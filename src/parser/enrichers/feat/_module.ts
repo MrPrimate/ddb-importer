@@ -198,6 +198,8 @@ export { default as TransmutationAdept } from "./TransmutationAdept";
 export { default as TransmutedAnatomy } from "./TransmutedAnatomy";
 export { default as UnarmedFighting } from "./UnarmedFighting";
 export { default as VitaeConcentration } from "./VitaeConcentration";
+export { default as WandExpert } from "./WandExpert";
+export { default as Wandslinger } from "./Wandslinger";
 export { default as WarCaster } from "./WarCaster";
 export { default as WardersIntuition } from "./WardersIntuition";
 export { default as WarlikeFamiliar } from "./WarlikeFamiliar";
