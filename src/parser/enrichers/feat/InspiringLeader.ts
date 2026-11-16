@@ -65,13 +65,31 @@ export default class InspiringLeader extends DDBEnricherData {
     };
   }
 
-  _bolsteringPerformance(ability: "wis" | "cha", { suffix = true } = {}): IDDBAdditionalActivity {
+  /**
+   * The generated ids of the 2024 temp HP activities, pinned so each one's long rest forward can
+   * point at it: the chosen variant alone, or the Wisdom and Charisma pair the muncher builds.
+   */
+  static BOLSTERING_IDS = {
+    chosen: "addBolPerTemHP0I",
+    wis: "addBolsPeTeHPWi0",
+    cha: "addBolsPeTeHPCh1",
+  };
+
+  _bolsteringPerformance(ability: "wis" | "cha", { suffix = true } = {}): IDDBAdditionalActivity[] {
     const label = ability === "wis" ? "Wisdom" : "Charisma";
-    return this._temporaryHitPoints({
-      name: `Bolstering Performance: Temp HP${suffix ? ` (${label})` : ""}`,
-      ability,
-      activation: { type: "shortRest", value: 1, condition: "After you finish a Short or Long Rest" },
-    });
+    const name = `Bolstering Performance: Temp HP${suffix ? ` (${label})` : ""}`;
+    const id = suffix ? InspiringLeader.BOLSTERING_IDS[ability] : InspiringLeader.BOLSTERING_IDS.chosen;
+    return [
+      {
+        ...this._temporaryHitPoints({
+          name,
+          ability,
+          activation: { type: "shortRest", value: 1, condition: "After you finish a Short or Long Rest" },
+        }),
+        overrides: { id },
+      },
+      DDBEnricherData.longRestForward({ targetId: id, name, condition: "After you finish a Long Rest" }),
+    ];
   }
 
   /** The 2014 feat: a 10-minute speech, Charisma based; a creature benefits once per rest. */
@@ -90,8 +108,11 @@ export default class InspiringLeader extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.is2014) return [this._inspiringSpeech];
     const chosen = this._chosenAbility;
-    if (chosen) return [this._bolsteringPerformance(chosen, { suffix: false })];
-    return [this._bolsteringPerformance("wis"), this._bolsteringPerformance("cha")];
+    if (chosen) return this._bolsteringPerformance(chosen, { suffix: false });
+    // both targets before either forward, so the pair keeps its index-based ids
+    const [wis, wisForward] = this._bolsteringPerformance("wis");
+    const [cha, chaForward] = this._bolsteringPerformance("cha");
+    return [wis, cha, wisForward, chaForward];
   }
 
 }

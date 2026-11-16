@@ -12,12 +12,24 @@ export default class WhispersOfTheDead extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
+      // the generated id, pinned for the long rest forward
+      id: "utilityWOTDclass",
       name: "Choose Proficiency",
       activationType: "shortRest",
       activationCondition: "When you finish a Short or Long Rest",
       targetType: "self",
       rangeSelf: true,
     };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      DDBEnricherData.longRestForward({
+        targetId: "utilityWOTDclass",
+        name: "Choose Proficiency",
+        condition: "When you finish a Long Rest",
+      }),
+    ];
   }
 
 }

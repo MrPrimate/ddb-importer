@@ -13,11 +13,24 @@ export default class FiendishResilience extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
+      // the generated id, pinned for the long rest forward
+      id: "utilityFiReclass",
       name: "Resistance",
       activationType: "shortRest",
       activationCondition: "Finish a short or long rest",
       addItemConsume: true,
     };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      DDBEnricherData.longRestForward({
+        targetId: "utilityFiReclass",
+        name: "Resistance",
+        condition: "Finish a long rest",
+        consumeItemUse: true,
+      }),
+    ];
   }
 
   override get override(): IDDBOverrideData {

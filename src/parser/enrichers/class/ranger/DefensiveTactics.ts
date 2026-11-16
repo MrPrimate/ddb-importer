@@ -8,6 +8,8 @@ export default class DefensiveTactics extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
+      // the generated id, pinned for the 2024 long rest forward
+      id: "utilityDeTaclass",
       name: "Choice",
       addItemConsume: true,
       targetType: "self",
@@ -15,6 +17,18 @@ export default class DefensiveTactics extends DDBEnricherData {
       activationType: this.is2014 ? "special" : "shortRest",
       activationCondition: this.is2014 ? "Chosen when you gain this feature" : "Finish a short or long rest",
     };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    if (this.is2014) return [];
+    return [
+      DDBEnricherData.longRestForward({
+        targetId: "utilityDeTaclass",
+        name: "Choice",
+        condition: "Finish a long rest",
+        consumeItemUse: true,
+      }),
+    ];
   }
 
   override get effects(): IDDBEffectHint[] {

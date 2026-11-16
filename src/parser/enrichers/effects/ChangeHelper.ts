@@ -201,6 +201,19 @@ export default class ChangeHelper {
     return ChangeHelper.addChange(formula, priority, "system.attributes.ac.formulas");
   }
 
+  /**
+   * Add an AC formula that only applies while no armor is worn (shields still allowed). dnd5e's
+   * ACFormulasField keeps an object value as is, filling the label from the effect name.
+   */
+  static acUnarmoredFormulaAddChange(formula: string, priority = 20): IActiveEffectChangeData {
+    return {
+      key: "system.attributes.ac.formulas",
+      value: { formula, armored: false },
+      type: "add",
+      priority,
+    };
+  }
+
   /** Hard override of the final AC value - bypasses shield/bonus/cover stacking, so prefer calcs/formulas. */
   static acOverrideChange(value: string | number, priority = 20): IActiveEffectChangeData {
     return ChangeHelper.overrideChange(value, priority, "system.attributes.ac.override");

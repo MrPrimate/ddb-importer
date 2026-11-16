@@ -60,7 +60,7 @@ export function itemActivity(
     ? foundry.utils.mergeObject(defaults, overrides.data ?? {}, { inplace: false })
     : overrides.data;
   return {
-    init: { name, type, id: utils.namedIDStub(name, { prefix: "ddbItem" }) },
+    init: { name, type, id: itemActivityId(name) },
     build: {
       generateActivation: true,
       generateTarget: true,
@@ -83,6 +83,11 @@ export function itemActivity(
       data,
     },
   };
+}
+
+/** The id `itemActivity` and `itemProperty` give the activity they build. */
+export function itemActivityId(name: string): string {
+  return utils.namedIDStub(name, { prefix: "ddbItem" });
 }
 
 /** The id `itemCast` gives a spell's cast activity. */
@@ -191,7 +196,7 @@ export function itemProperty(
     });
   }
   return {
-    init: { name, type, id: utils.namedIDStub(name, { prefix: "ddbItem" }) },
+    init: { name, type, id: itemActivityId(name) },
     build: {
       generateActivation: true,
       generateTarget: true,

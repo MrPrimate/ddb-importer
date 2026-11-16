@@ -107,6 +107,7 @@ export { default as GreatWeaponMaster } from "./GreatWeaponMaster";
 export { default as HarperTeamwork } from "./HarperTeamwork";
 export { default as Healer } from "./Healer";
 export { default as HeavyArmorMaster } from "./HeavyArmorMaster";
+export { default as HewnForBattle } from "./HewnForBattle";
 export { default as HighDestiny } from "./HighDestiny";
 export { default as HotStreak } from "./HotStreak";
 export { default as HuntersIntuition } from "./HuntersIntuition";
@@ -132,6 +133,7 @@ export { default as NakudamasElectricBloodline } from "./NakudamasElectricBloodl
 export { default as NecromancyAdept } from "./NecromancyAdept";
 export { default as Observant } from "./Observant";
 export { default as Opportunist } from "./Opportunist";
+export { default as OrbExpertFortuneTeller } from "./OrbExpertFortuneTeller";
 export { default as OrdersResilience } from "./OrdersResilience";
 export { default as OtherworldlyFamiliar } from "./OtherworldlyFamiliar";
 export { default as OttosIrresistableDance } from "./OttosIrresistableDance";

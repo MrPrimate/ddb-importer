@@ -623,6 +623,38 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
     };
   }
 
+  /**
+   * A forward activity for a feature used when you finish a Short or Long Rest. Its target keeps the
+   * `shortRest` activation, and dnd5e's long rest chat card lists only `longRest` activations, so
+   * this forward runs the same use (its effects, rolls and Midi properties) from the long rest card.
+   * A forward spends its own consumption, never the target's, so pass `consumeItemUse` when the
+   * target spends the feature's uses. The target needs a fixed id: pin it with `id` on the target.
+   */
+  static longRestForward({ targetId, name, condition, consumeItemUse = false }: {
+    targetId: string;
+    name: string;
+    condition: string;
+    consumeItemUse?: boolean;
+  }): IDDBAdditionalActivity {
+    return {
+      init: {
+        name: `${name} (Long Rest)`,
+        type: DDBEnricherData.ACTIVITY_TYPES.FORWARD,
+      },
+      build: {},
+      overrides: {
+        activationType: "longRest",
+        activationCondition: condition,
+        ...(consumeItemUse ? { addItemConsume: true } : { noConsumeTargets: true }),
+        data: {
+          activity: {
+            id: targetId,
+          },
+        },
+      },
+    };
+  }
+
   static allDamageTypes(exclude: string[] = []): string[] {
     return DICTIONARY.actions.damageType
       .filter((d) => d.name !== null)

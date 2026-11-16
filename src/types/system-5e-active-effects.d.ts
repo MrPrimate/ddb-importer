@@ -48,11 +48,23 @@ global {
   type TDAEEffectExpiryTypes = T5eEffectExpiry;
   type TEffectShowIcon = 0 | 1 | 2; // NEVER | CONDITIONAL | ALWAYS
 
+  /**
+   * One `system.attributes.ac.formulas` entry as an object change value (Foundry 14 change values
+   * are an AnyField). dnd5e skips a formula whose boolean `armored`/`shielded` disagrees with the
+   * equipped gear; a plain string formula leaves both null and applies with or without armor.
+   */
+  interface I5eACFormulaChangeValue {
+    formula: string;
+    armored?: boolean | null;
+    shielded?: boolean | null;
+    label?: string;
+  }
+
   interface IActiveEffectChangeData {
     _id?: string;
     key: string;
     type: TActiveEffectChangeType;
-    value: string | number | null;
+    value: string | number | null | I5eACFormulaChangeValue;
     phase?: TActiveEffectChangePhase;
     priority?: number;
     /** dnd5e 6.0 FiltersField - JSON string, e.g. `{"k":"roll.attack.type","v":"melee"}`. Keep simple; shape in flux upstream. */

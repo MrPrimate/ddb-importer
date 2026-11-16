@@ -14,6 +14,8 @@ export default class Connoisseur extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
+      // the generated id, pinned for the long rest forward
+      id: "healConnoissfeat",
       name: "Gastronomic Bliss: Temporary Hit Points",
       activationType: "shortRest",
       activationCondition: "You eat a satisfying meal as part of a Short or Long Rest",
@@ -42,6 +44,8 @@ export default class Connoisseur extends DDBEnricherData {
           generateActivation: true,
         },
         overrides: {
+          // the generated id, pinned for the long rest forward
+          id: "addGasBliHerIns1",
           name: "Gastronomic Bliss: Heroic Inspiration",
           activationType: "shortRest",
           activationCondition: "You eat a satisfying meal as part of a Short or Long Rest",
@@ -49,6 +53,16 @@ export default class Connoisseur extends DDBEnricherData {
           noConsumeTargets: true,
         },
       },
+      DDBEnricherData.longRestForward({
+        targetId: "healConnoissfeat",
+        name: "Gastronomic Bliss: Temporary Hit Points",
+        condition: "You eat a satisfying meal as part of a Long Rest",
+      }),
+      DDBEnricherData.longRestForward({
+        targetId: "addGasBliHerIns1",
+        name: "Gastronomic Bliss: Heroic Inspiration",
+        condition: "You eat a satisfying meal as part of a Long Rest",
+      }),
     ];
   }
 

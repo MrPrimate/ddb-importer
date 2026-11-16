@@ -22,6 +22,18 @@ export default class ArmorModel extends DDBEnricherData {
     return this.is2014 ? bonus : `${bonus} + @scale.${this.subclassIdentifier("Armorer")}.improved-armorer`;
   }
 
+  /**
+   * The generated ids of the model enchant activities, pinned so each model's long rest forward can
+   * point at it. 2014 has no Guardian Pull Creature, so Infiltrator sits one place earlier.
+   */
+  get _modelIds(): { guardian: string; infiltrator: string; dreadnaught: string } {
+    return {
+      guardian: "addGuardian0IIII",
+      infiltrator: this.is2014 ? "addInfiltrator3I" : "addInfiltrator4I",
+      dreadnaught: "addDreadnaught8I",
+    };
+  }
+
   get _guardianActivities(): IDDBAdditionalActivity[] {
     const defensiveFieldUses = this._getUsesWithSpent({
       type: "class",
@@ -56,6 +68,7 @@ export default class ArmorModel extends DDBEnricherData {
           },
         },
         overrides: {
+          id: this._modelIds.guardian,
           data: {
             midiProperties: {
               triggeredActivityId: "none",
@@ -235,6 +248,7 @@ export default class ArmorModel extends DDBEnricherData {
           },
         },
         overrides: {
+          id: this._modelIds.infiltrator,
           data: {
             midiProperties: {
               triggeredActivityId: "none",
@@ -423,6 +437,7 @@ export default class ArmorModel extends DDBEnricherData {
           },
         },
         overrides: {
+          id: this._modelIds.dreadnaught,
           data: {
             midiProperties: {
               triggeredActivityId: "none",
@@ -603,6 +618,18 @@ export default class ArmorModel extends DDBEnricherData {
     if (this.is2024) {
       results.push(...this._dreadnaughtActivities);
     }
+
+    // last, so the index-based ids of the activities above stay as they were
+    const models: [string, string][] = [
+      ["Guardian", this._modelIds.guardian],
+      ["Infiltrator", this._modelIds.infiltrator],
+      ...(this.is2024 ? [["Dreadnaught", this._modelIds.dreadnaught] as [string, string]] : []),
+    ];
+    results.push(...models.map(([name, targetId]) => DDBEnricherData.longRestForward({
+      targetId,
+      name,
+      condition: "Finish a Long Rest: change the armor's model",
+    })));
 
     return results;
   }

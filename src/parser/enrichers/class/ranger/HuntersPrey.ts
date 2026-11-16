@@ -8,6 +8,8 @@ export default class HuntersPrey extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
+      // the generated id, pinned for the 2024 long rest forward
+      id: "utilityHuPrclass",
       name: "Choice",
       addItemConsume: true,
       targetType: "self",
@@ -103,6 +105,14 @@ export default class HuntersPrey extends DDBEnricherData {
           },
         },
       },
+      ...(this.is2014
+        ? []
+        : [DDBEnricherData.longRestForward({
+          targetId: "utilityHuPrclass",
+          name: "Choice",
+          condition: "Finish a long rest",
+          consumeItemUse: true,
+        })]),
     ];
   }
 

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { itemActivity, itemProperty } from "./_ItemActivities";
+import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
 
 /**
  * Kinesthetic Projection: a +2 shortsword with an extra 1d6 psychic on a hit (DDB's "On hit"
@@ -14,6 +14,8 @@ import { itemActivity, itemProperty } from "./_ItemActivities";
 export default class KinestheticProjection extends WeaponProperties {
 
   static REACH = "Visceral Reach";
+
+  static CURSE = "Curse: Violent Nightmares";
 
   // the 1d6 psychic on every hit is set on the attack: the curse's self damage rolls the same die,
   // which the parser would otherwise read as already rolling it; the 1 minute is Visceral Reach's
@@ -29,7 +31,7 @@ export default class KinestheticProjection extends WeaponProperties {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      itemProperty("Curse: Violent Nightmares", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
+      itemProperty(KinestheticProjection.CURSE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["psychic"] })],
         activationType: "shortRest",
         condition: "Whenever you finish a short or long rest while the sword is attached to your hand, attuned or not",
@@ -52,6 +54,11 @@ export default class KinestheticProjection extends WeaponProperties {
         condition: "During Visceral Reach, when an action melee weapon attack with the sword hits a creature within 30 feet: it is pulled up to 25 feet directly toward you on a failure",
         range: { value: "30", units: "ft" },
         noeffect: true,
+      }),
+      DDBEnricherData.longRestForward({
+        targetId: itemActivityId(KinestheticProjection.CURSE),
+        name: KinestheticProjection.CURSE,
+        condition: "Whenever you finish a long rest while the sword is attached to your hand, attuned or not",
       }),
     ];
   }

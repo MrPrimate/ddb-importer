@@ -61,6 +61,8 @@ export default class MysticBrew extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
+      // the generated id, pinned for the long rest forward
+      id: "utilityMyBrclass",
       name: "Brew",
       activationType: "shortRest",
       activationCondition: "You finish a Short or Long Rest holding Brewer's Supplies",
@@ -160,6 +162,12 @@ export default class MysticBrew extends DDBEnricherData {
         },
       },
       ...wizened,
+      // last, so the index-based ids of the activities above stay as they were
+      DDBEnricherData.longRestForward({
+        targetId: "utilityMyBrclass",
+        name: "Brew",
+        condition: "You finish a Long Rest holding Brewer's Supplies",
+      }),
     ];
   }
 
