@@ -74,6 +74,14 @@ import AggressiveDefense from "../../../src/parser/enrichers/class/fighter/Aggre
 import CelestialRevelation from "../../../src/parser/enrichers/trait/aasimar/CelestialRevelation";
 import DivineSmite from "../../../src/parser/enrichers/class/paladin/DivineSmite";
 import PaladinsSmite from "../../../src/parser/enrichers/class/paladin/PaladinsSmite";
+import AshboundInitiate from "../../../src/parser/enrichers/feat/AshboundInitiate";
+import StoneEyesPowerfulPetrification from "../../../src/parser/enrichers/feat/StoneEyesPowerfulPetrification";
+import HewnForBattle from "../../../src/parser/enrichers/feat/HewnForBattle";
+import GatekeeperInitiateProtectionAgainstAberrations from "../../../src/parser/enrichers/feat/GatekeeperInitiateProtectionAgainstAberrations";
+import RodExpert from "../../../src/parser/enrichers/feat/RodExpert";
+import StaffExpert from "../../../src/parser/enrichers/feat/StaffExpert";
+import WandExpert from "../../../src/parser/enrichers/feat/WandExpert";
+import Wandslinger from "../../../src/parser/enrichers/feat/Wandslinger";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -276,6 +284,56 @@ describe("Once-per-turn opt-in AC5e damage bonuses", () => {
       key: "flags.automated-conditions-5e.grants.damage.bonus",
       value: "bonus=1d6[necrotic]; oncePerTurn; effectOriginTokenId === tokenId && hasAttack",
     });
+  });
+});
+
+describe("Frontiers of Eberron feat AC5e flags", () => {
+  it.each([
+    [AshboundInitiate, "flags.automated-conditions-5e.grants.attack.advantage", "effectOriginTokenId === tokenId"],
+    [GatekeeperInitiateProtectionAgainstAberrations, "flags.automated-conditions-5e.save.bonus", "bonus=1d4; optin; opponentActor.creatureType.includes('aberration')"],
+    [RodExpert, "flags.automated-conditions-5e.damage.modifier", "modifier=r<=2; optin; isCantrip"],
+    [StaffExpert, "flags.automated-conditions-5e.damage.modifier", "modifier=r<=2; optin; isCantrip"],
+    [WandExpert, "flags.automated-conditions-5e.attack.advantage", "optin; isSpell && combat.round === 1 && combat.turn < opponentActor.combatTurn"],
+    [Wandslinger, "flags.automated-conditions-5e.save.modifyDC", "bonus=1; isCantrip"],
+  ] as [TEnricher, string, string][])("%o pins its AC5e flag", (Enricher, key, value) => {
+    const changes = ac5eChanges(Enricher);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ key, value, type: "ac5e" });
+  });
+
+  it("applies Arcane Enmity to the creature, ending at the end of the initiate's next turn", () => {
+    const [change] = ac5eChanges(AshboundInitiate);
+    expect(change.hint).toMatchObject({ activityMatch: "Arcane Enmity", options: { expiry: "sourceEnd" } });
+    expect(change.hint.options.transfer).toBeUndefined();
+  });
+
+  it("offers Hewn for Battle's two Thickened Hide formulas from a rest activity, both unarmored only", () => {
+    const enricher = makeEnricherData(HewnForBattle, { name: "Hewn for Battle", actions: null }) as any;
+    expect(enricher.activity).toMatchObject({ name: "Thickened Hide", activationType: "shortRest", targetType: "self" });
+    expect(enricher.activity.data.midiProperties).toEqual({ chooseEffects: true });
+    // the long rest card only lists longRest activations, so a forward runs the same use there
+    const [forward] = enricher.additionalActivities;
+    expect(forward.init).toMatchObject({ name: "Thickened Hide (Long Rest)", type: "forward" });
+    expect(forward.overrides).toMatchObject({ activationType: "longRest", data: { activity: { id: enricher.activity.id } } });
+    expect(enricher.clearAutoEffects).toBe(true);
+    const effects = enricher.effects as any[];
+    expect(effects.map((e) => e.activityMatch)).toEqual(["Thickened Hide", "Thickened Hide"]);
+    expect(effects.every((e) => e.options.expiry === "shortRest" && !e.options.transfer)).toBe(true);
+    expect(effects.flatMap((e) => e.changes.map((c: any) => c.value))).toEqual([
+      { formula: "14 + @abilities.dex.mod", armored: false },
+      { formula: "18", armored: false },
+    ]);
+  });
+
+  it("gives Stone Eyes a lasting Petrified activity outside Concentration", () => {
+    const enricher = makeEnricherData(StoneEyesPowerfulPetrification, { name: "Powerful Petrification", actions: null }) as any;
+    expect(enricher.activity.data.duration).toMatchObject({ units: "minute", concentration: true });
+    const [permanent] = enricher.additionalActivities;
+    expect(permanent.init.name).toBe("Permanent Petrification");
+    expect(permanent.overrides.data.duration).toMatchObject({ units: "perm", concentration: false });
+    const lasting = enricher.effects.find((e: any) => e.activityMatch === "Permanent Petrification");
+    expect(lasting.statuses).toEqual(["Petrified"]);
+    expect(lasting.options.durationSeconds).toBeNull();
   });
 });
 

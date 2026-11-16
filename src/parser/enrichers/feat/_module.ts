@@ -176,6 +176,7 @@ export { default as StaffExpert } from "./StaffExpert";
 export { default as StaffExpertExplosiveCasting } from "./StaffExpertExplosiveCasting";
 export { default as StaggerAndSway } from "./StaggerAndSway";
 export { default as StandardBearer } from "./StandardBearer";
+export { default as StoneEyesPowerfulPetrification } from "./StoneEyesPowerfulPetrification";
 export { default as StrikeAndFade } from "./StrikeAndFade";
 export { default as StrikeOfTheGiants } from "./StrikeOfTheGiants";
 export { default as SuperiorDisciplineCelerity } from "./SuperiorDisciplineCelerity";
