@@ -84,6 +84,8 @@ import WandExpert from "../../../src/parser/enrichers/feat/WandExpert";
 import Wandslinger from "../../../src/parser/enrichers/feat/Wandslinger";
 import VitalSacrifice from "../../../src/parser/enrichers/feat/VitalSacrifice";
 import CarefulCrafter from "../../../src/parser/enrichers/feat/CarefulCrafter";
+import BanditCunning from "../../../src/parser/enrichers/feat/BanditCunning";
+import SpeechOfTheAncientBeasts from "../../../src/parser/enrichers/feat/SpeechOfTheAncientBeasts";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -363,6 +365,24 @@ describe("Lairs of Etharis Careful Crafter", () => {
     const changes = ac5eChanges(CarefulCrafter);
     expect(changes.map((c) => [c.key, c.value])).toEqual([
       ["flags.automated-conditions-5e.check.advantage", "optin; name=Careful Crafter: Crafting Check; description=Roll with advantage when this check is made to craft an item."],
+    ]);
+    expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+  });
+});
+
+describe("Humblewood feat AC5e opt-ins", () => {
+  it("Bandit Cunning adds the Intelligence modifier to a save and spends the feat's use", () => {
+    const changes = ac5eChanges(BanditCunning);
+    expect(changes.map((c) => [c.key, c.value])).toEqual([
+      ["flags.automated-conditions-5e.save.bonus", "bonus=@abilities.int.mod; optin; usesCount=Item.ddbimporter-self-identifier; name=Sense for Danger"],
+    ]);
+    expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+  });
+
+  it("Speech of the Ancient Beasts offers advantage on Charisma checks only", () => {
+    const changes = ac5eChanges(SpeechOfTheAncientBeasts);
+    expect(changes.map((c) => [c.key, c.value])).toEqual([
+      ["flags.automated-conditions-5e.check.advantage", "optin; name=Speech of the Ancient Beasts: Great Beast; description=Advantage when the check is made against a Large or larger beast.; ability.cha"],
     ]);
     expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
   });
