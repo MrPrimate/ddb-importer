@@ -467,6 +467,16 @@ export default class DDBFeature extends DDBFeatureMixin {
     //   Increase the chosen ability score by 1, to a maximum of 20.
     // Ability Score Increase. Increase an ability score of your choice by 1, to a maximum of 20.
 
+    // "Increase one ability score of your choice by 2, or two ability scores of your choice by 1"
+    // (LotR Prowess) is a full two-point ASI; it also matches the one-point wording below
+    const twoPointRegex = /by 2,? or (?:you can increase )?two ability scores/i;
+    if (twoPointRegex.test(this.ddbDefinition.description)) {
+      configuration.points = 2;
+      configuration.cap = 2;
+      this._addFeatAbilityScoreAdvancement({ configuration, hint }, advancement);
+      return;
+    }
+
     const anyRegex = /choose one ability|increase (one|a|an) ability score of your choice/i;
     const anyMatch = this.ddbDefinition.description.match(anyRegex);
 

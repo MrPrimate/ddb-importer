@@ -18,6 +18,8 @@ export const DAE_SPECIAL_DURATIONS = [
   "1Attack",
   "1Attack:mwak",
   "1Attack:rwak",
+  "1Attack:msak",
+  "1Attack:rsak",
   "1Reaction",
   "1Save",
   "1Spell",

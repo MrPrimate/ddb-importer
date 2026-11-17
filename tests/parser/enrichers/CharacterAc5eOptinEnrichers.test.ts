@@ -86,6 +86,12 @@ import VitalSacrifice from "../../../src/parser/enrichers/feat/VitalSacrifice";
 import CarefulCrafter from "../../../src/parser/enrichers/feat/CarefulCrafter";
 import BanditCunning from "../../../src/parser/enrichers/feat/BanditCunning";
 import SpeechOfTheAncientBeasts from "../../../src/parser/enrichers/feat/SpeechOfTheAncientBeasts";
+import DarkForDarkBusiness from "../../../src/parser/enrichers/feat/DarkForDarkBusiness";
+import DragonSlayer from "../../../src/parser/enrichers/feat/DragonSlayer";
+import SmallFolk from "../../../src/parser/enrichers/feat/SmallFolk";
+import DwarfFriend from "../../../src/parser/enrichers/feat/DwarfFriend";
+import GleamOfWrathDimLight from "../../../src/parser/enrichers/feat/GleamOfWrathDimLight";
+import BarukKhazad from "../../../src/parser/enrichers/feat/BarukKhazad";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -385,6 +391,47 @@ describe("Humblewood feat AC5e opt-ins", () => {
       ["flags.automated-conditions-5e.check.advantage", "optin; name=Speech of the Ancient Beasts: Great Beast; description=Advantage when the check is made against a Large or larger beast.; ability.cha"],
     ]);
     expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+  });
+});
+
+describe("LotR Roleplaying feat AC5e flags", () => {
+  const values = (Enricher: TEnricher) => ac5eChanges(Enricher).map((c) => [c.key, c.value]);
+
+  it("advantage virtues offer a d20 opt-in that spends the feat's use", () => {
+    expect(values(DarkForDarkBusiness)).toEqual([
+      ["flags.automated-conditions-5e.d20.advantage", "optin; usesCount=Item.ddbimporter-self-identifier; name=Dark for Dark Business; description=Advantage while you are in dim light, in darkness, or underground."],
+    ]);
+    expect(ac5eChanges(DarkForDarkBusiness)[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+  });
+
+  it("Dragon-Slayer reads the target's size, Small Folk the attacker's", () => {
+    expect(values(DragonSlayer)).toEqual([
+      ["flags.automated-conditions-5e.attack.advantage", "['lg', 'huge', 'grg'].includes(opponentActor.traits.size)"],
+    ]);
+    expect(values(SmallFolk)).toEqual([
+      ["flags.automated-conditions-5e.grants.attack.noAdvantage", "['med', 'lg', 'huge', 'grg'].includes(rollingActor.traits.size) && !opponentActor.statuses.incapacitated"],
+    ]);
+  });
+
+  it("Dwarf-Friend gates its Persuasion opt-in on the skill", () => {
+    expect(values(DwarfFriend)).toEqual([
+      ["flags.automated-conditions-5e.check.advantage", "optin; name=Dwarf-Friend: Dwarves; description=Advantage when persuading a Dwarf.; skill.per"],
+    ]);
+  });
+
+  it("Gleam of Wrath enchants only the chosen melee weapon, with no AC5e flag on every melee attack", () => {
+    const enricher = makeEnricherData(GleamOfWrathDimLight, { name: "Test", actions: null }) as any;
+    expect(enricher.activity.data.restrictions).toMatchObject({ type: "weapon", categories: ["simpleM", "martialM"] });
+    const [hint] = enricher.effects as any[];
+    expect(hint).toMatchObject({ type: "enchant", activityMatch: "Gleam of Wrath (Dim Light)" });
+    expect(hint.changes.map((c: any) => [c.key, c.value])).toContainEqual(["system.damage.base.types", "radiant"]);
+    expect(values(GleamOfWrathDimLight)).toEqual([]);
+  });
+
+  it("Baruk Khazâd! grants advantage against the frightened", () => {
+    expect(values(BarukKhazad)).toEqual([
+      ["flags.automated-conditions-5e.grants.attack.advantage", "1"],
+    ]);
   });
 });
 

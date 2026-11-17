@@ -44,6 +44,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Actor": "ActorFeat",
     // the enricher is filed under a misspelt name
     "Aberrant Dragonmark": "AbberantDragonmark",
+    // pascal-casing drops the circumflex, which would name the enricher BarukKhazd
+    "Baruk Khazâd!": "BarukKhazad",
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -66,6 +68,7 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     // NAME_HINTS targets: the default loader pascal-cases the feat NAME, so hinted files need a map entry
     "ActorFeat": FeatEnrichers.ActorFeat,
     "AbberantDragonmark": FeatEnrichers.AbberantDragonmark,
+    "BarukKhazad": FeatEnrichers.BarukKhazad,
     None: GenericEnrichers.None,
     Generic: FeatEnrichers.Generic,
     "Unarmed Strike": GenericEnrichers.UnarmedStrike,
