@@ -199,6 +199,7 @@ export { default as Telekinetic } from "./Telekinetic";
 export { default as Telepathic } from "./Telepathic";
 export { default as ThinBlooded } from "./ThinBlooded";
 export { default as ThinBloodedFeed } from "./ThinBloodedFeed";
+export { default as ThrownArmsMaster } from "./ThrownArmsMaster";
 export { default as TouchOfDeath } from "./TouchOfDeath";
 export { default as TransmutationAdept } from "./TransmutationAdept";
 export { default as TransmutedAnatomy } from "./TransmutedAnatomy";
