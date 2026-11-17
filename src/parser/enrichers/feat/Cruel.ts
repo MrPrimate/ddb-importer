@@ -1,8 +1,8 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
- * Cruel: proficiency bonus d6 cruelty dice, one per turn. Spent for extra damage (the activity), or
- * rolled for a saving throw penalty or an Intimidation bonus (the plain roll).
+ * Cruel: proficiency bonus d6 cruelty dice, one per turn. Spent for extra damage (the activity),
+ * Temporary Hit Points on a critical hit, or rolled as an Intimidation bonus (the plain roll).
  */
 export default class Cruel extends DDBEnricherData {
 
@@ -40,10 +40,29 @@ export default class Cruel extends DDBEnricherData {
           activationOverride: {
             type: "special",
             value: 1,
-            condition: "A creature saves against you (subtract) or you make an Intimidation check (add)",
+            condition: "You make a Charisma (Intimidation) check (add the roll)",
           },
         },
         overrides: { addItemConsume: true },
+      },
+      {
+        init: {
+          name: "Cruelty Die Temp HP",
+          type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+        },
+        build: {
+          generateConsumption: true,
+          generateTarget: true,
+          generateActivation: true,
+          generateHealing: true,
+          healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["temphp"] }),
+          activationOverride: {
+            type: "special",
+            value: 1,
+            condition: "You score a critical hit (one cruelty die per turn)",
+          },
+        },
+        overrides: { addItemConsume: true, targetType: "self", rangeSelf: true },
       },
     ];
   }
