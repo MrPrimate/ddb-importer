@@ -803,7 +803,7 @@ export default class ArmorModel extends DDBEnricherData {
         name: "Giant Stature (Huge)",
         activityMatch: "Giant Stature (Huge)",
         changes: [
-          DDBEnricherData.ChangeHelper.overrideChange("hg", 20, "system.traits.size"),
+          DDBEnricherData.ChangeHelper.overrideChange("huge", 20, "system.traits.size"),
           // DDBEnricherData.ChangeHelper.addChange("", 20, "system.range"),
         ],
         data: {

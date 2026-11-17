@@ -22,7 +22,7 @@ export default class RageOfTheTitans extends DDBEnricherData {
           description: "Huge size: carrying capacity triples, reach increases by 5 feet, Advantage on Strength checks and saving throws, weapon and Unarmed Strike attacks deal two additional dice of damage.",
         },
         changes: [
-          DDBEnricherData.ChangeHelper.overrideChange("hg", 20, "system.traits.size"),
+          DDBEnricherData.ChangeHelper.overrideChange("huge", 20, "system.traits.size"),
         ],
       },
     ];

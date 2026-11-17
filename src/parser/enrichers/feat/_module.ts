@@ -177,6 +177,7 @@ export { default as Shapechanger } from "./Shapechanger";
 export { default as SharpEye } from "./SharpEye";
 export { default as Sharpshooter } from "./Sharpshooter";
 export { default as ShieldMaster } from "./ShieldMaster";
+export { default as SizeUpOpponent } from "./SizeUpOpponent";
 export { default as Skulker } from "./Skulker";
 export { default as Slasher } from "./Slasher";
 export { default as SmallFolk } from "./SmallFolk";

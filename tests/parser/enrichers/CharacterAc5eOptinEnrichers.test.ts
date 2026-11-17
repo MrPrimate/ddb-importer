@@ -85,6 +85,7 @@ import Wandslinger from "../../../src/parser/enrichers/feat/Wandslinger";
 import VitalSacrifice from "../../../src/parser/enrichers/feat/VitalSacrifice";
 import CarefulCrafter from "../../../src/parser/enrichers/feat/CarefulCrafter";
 import BanditCunning from "../../../src/parser/enrichers/feat/BanditCunning";
+import SizeUpOpponent from "../../../src/parser/enrichers/feat/SizeUpOpponent";
 import SpeechOfTheAncientBeasts from "../../../src/parser/enrichers/feat/SpeechOfTheAncientBeasts";
 import DarkForDarkBusiness from "../../../src/parser/enrichers/feat/DarkForDarkBusiness";
 import DragonSlayer from "../../../src/parser/enrichers/feat/DragonSlayer";
@@ -383,6 +384,19 @@ describe("Humblewood feat AC5e opt-ins", () => {
       ["flags.automated-conditions-5e.save.bonus", "bonus=@abilities.int.mod; optin; usesCount=Item.ddbimporter-self-identifier; name=Sense for Danger"],
     ]);
     expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+  });
+
+  it("Bandit Cunning's Size Up Opponent rolls Intelligence (Investigation) without spending the feat's use", () => {
+    const enricher = makeEnricherData(SizeUpOpponent, { name: "Size Up Opponent", actions: null }) as any;
+    expect(enricher.type).toBe("check");
+    expect(enricher.activity).toMatchObject({
+      id: "utilitySizUOfNe1",
+      activationType: "action",
+      targetType: "self",
+      noConsumeTargets: true,
+      data: { check: { ability: "int", associated: ["inv"], dc: { calculation: "", formula: "" } } },
+    });
+    expect(enricher.activity.addItemConsume).toBeUndefined();
   });
 
   it("Speech of the Ancient Beasts offers advantage on Charisma checks only", () => {

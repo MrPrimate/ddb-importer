@@ -18,7 +18,7 @@ export default class DemiurgicColossus extends DDBEnricherData {
       {
         name: "Demiurgic Colossus",
         changes: [
-          DDBEnricherData.ChangeHelper.overrideChange("hg", 20, "system.traits.size"),
+          DDBEnricherData.ChangeHelper.overrideChange("huge", 20, "system.traits.size"),
         ],
       },
     ];
