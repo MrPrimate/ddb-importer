@@ -82,6 +82,7 @@ import RodExpert from "../../../src/parser/enrichers/feat/RodExpert";
 import StaffExpert from "../../../src/parser/enrichers/feat/StaffExpert";
 import WandExpert from "../../../src/parser/enrichers/feat/WandExpert";
 import Wandslinger from "../../../src/parser/enrichers/feat/Wandslinger";
+import VitalSacrifice from "../../../src/parser/enrichers/feat/VitalSacrifice";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -334,6 +335,25 @@ describe("Frontiers of Eberron feat AC5e flags", () => {
     const lasting = enricher.effects.find((e: any) => e.activityMatch === "Permanent Petrification");
     expect(lasting.statuses).toEqual(["Petrified"]);
     expect(lasting.options.durationSeconds).toBeNull();
+  });
+});
+
+describe("Tal'Dorei Reborn Vital Sacrifice blood boons", () => {
+  it("counts boons as feat uses, starting with none", () => {
+    const enricher = makeEnricherData(VitalSacrifice, { name: "Vital Sacrifice", actions: null }) as any;
+    expect(enricher.override.uses).toMatchObject({ max: "10", spent: 10, recovery: [{ period: "sr", type: "loseAll" }] });
+    // DDB cannot hold the count, so a re-import keeps the Foundry one
+    expect(enricher.override.retainUseSpent).toBe(true);
+  });
+
+  it("offers the attack and damage opt-ins only while a boon is held, never on the boon's own damage", () => {
+    const self = "ddbimporter-self-identifier";
+    const changes = ac5eChanges(VitalSacrifice);
+    expect(changes.map((c) => [c.key, c.value])).toEqual([
+      ["flags.automated-conditions-5e.attack.bonus", `bonus=1d6; optin; usesCount=Item.${self}; name=Blood Boon: Attack Roll`],
+      ["flags.automated-conditions-5e.damage.bonus", `bonus=2d6[necrotic]; optin; usesCount=Item.${self}; name=Blood Boon: Necrotic Damage; !['Blood Boon', 'Blood Boon: Necrotic Damage'].includes(activity.name)`],
+    ]);
+    expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
   });
 });
 
