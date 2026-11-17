@@ -42,6 +42,7 @@ export { default as BoonOfTheFuriousStorm } from "./BoonOfTheFuriousStorm";
 export { default as BoonOfTheNightSpirit } from "./BoonOfTheNightSpirit";
 export { default as BoonOfTheSoulDrinker } from "./BoonOfTheSoulDrinker";
 export { default as BrutalExtraDamage } from "./BrutalExtraDamage";
+export { default as CarefulCrafter } from "./CarefulCrafter";
 export { default as Charger } from "./Charger";
 export { default as CharmTwister } from "./CharmTwister";
 export { default as Chef } from "./Chef";

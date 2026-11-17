@@ -83,6 +83,7 @@ import StaffExpert from "../../../src/parser/enrichers/feat/StaffExpert";
 import WandExpert from "../../../src/parser/enrichers/feat/WandExpert";
 import Wandslinger from "../../../src/parser/enrichers/feat/Wandslinger";
 import VitalSacrifice from "../../../src/parser/enrichers/feat/VitalSacrifice";
+import CarefulCrafter from "../../../src/parser/enrichers/feat/CarefulCrafter";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -352,6 +353,16 @@ describe("Tal'Dorei Reborn Vital Sacrifice blood boons", () => {
     expect(changes.map((c) => [c.key, c.value])).toEqual([
       ["flags.automated-conditions-5e.attack.bonus", `bonus=1d6; optin; usesCount=Item.${self}; name=Blood Boon: Attack Roll`],
       ["flags.automated-conditions-5e.damage.bonus", `bonus=2d6[necrotic]; optin; usesCount=Item.${self}; name=Blood Boon: Necrotic Damage; !['Blood Boon', 'Blood Boon: Necrotic Damage'].includes(activity.name)`],
+    ]);
+    expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+  });
+});
+
+describe("Lairs of Etharis Careful Crafter", () => {
+  it("offers crafting advantage as an opt-in on ability checks, which AC5e also applies to skill and tool checks", () => {
+    const changes = ac5eChanges(CarefulCrafter);
+    expect(changes.map((c) => [c.key, c.value])).toEqual([
+      ["flags.automated-conditions-5e.check.advantage", "optin; name=Careful Crafter: Crafting Check; description=Roll with advantage when this check is made to craft an item."],
     ]);
     expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
   });
