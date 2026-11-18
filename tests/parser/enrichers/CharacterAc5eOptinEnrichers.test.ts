@@ -94,6 +94,9 @@ import DwarfFriend from "../../../src/parser/enrichers/feat/DwarfFriend";
 import GleamOfWrathDimLight from "../../../src/parser/enrichers/feat/GleamOfWrathDimLight";
 import BarukKhazad from "../../../src/parser/enrichers/feat/BarukKhazad";
 import FieldMedic from "../../../src/parser/enrichers/feat/FieldMedic";
+import BoomerangExpert from "../../../src/parser/enrichers/feat/BoomerangExpert";
+import NakudamasToxinBloodline from "../../../src/parser/enrichers/feat/NakudamasToxinBloodline";
+import WetlandExplorer from "../../../src/parser/enrichers/feat/WetlandExplorer";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -457,6 +460,33 @@ describe("Humblewood Tales Field Medic", () => {
       ["flags.automated-conditions-5e.check.advantage", "optin; name=Field Medic: Diagnosis; description=Advantage when the check diagnoses a curse, disease, possession or affliction.; skill.med || skill.arc || skill.rel"],
     ]);
     expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+  });
+});
+
+describe("Obojima feat AC5e flags", () => {
+  const values = (Enricher: TEnricher) => ac5eChanges(Enricher).map((c) => [c.key, c.value]);
+
+  it("Boomerang Expert drops long-range disadvantage for both boomerang base weapons", () => {
+    expect(values(BoomerangExpert)).toEqual([
+      ["flags.automated-conditions-5e.range", "noLongDisadvantage; ['boomerang', 'boomerang(obojima)'].includes(item.type?.baseItem)"],
+    ]);
+  });
+
+  it("Nakudama's Toxin Bloodline has advantage on saves that would poison", () => {
+    expect(values(NakudamasToxinBloodline)).toEqual([
+      ["flags.automated-conditions-5e.save.advantage", "riderStatuses.poisoned"],
+    ]);
+  });
+
+  it("Wetland Explorer offers its three bonuses as opt-ins", () => {
+    const changes = values(WetlandExplorer);
+    expect(changes.map(([key]) => key)).toEqual([
+      "flags.automated-conditions-5e.initiative.bonus",
+      "flags.automated-conditions-5e.check.bonus",
+      "flags.automated-conditions-5e.attack.bonus",
+    ]);
+    expect(changes.every(([, value]) => value.includes("optin"))).toBe(true);
+    expect(changes[1][1]).toMatch(/skill\.ste \|\| skill\.sur$/);
   });
 });
 
