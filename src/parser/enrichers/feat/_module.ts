@@ -160,6 +160,8 @@ export { default as LuckyBrew } from "./LuckyBrew";
 export { default as MageSlayer } from "./MageSlayer";
 export { default as MarkOfSentinel } from "./MarkOfSentinel";
 export { default as MarkOfStorm } from "./MarkOfStorm";
+export { default as MarksmansLuckEnhancedCritical } from "./MarksmansLuckEnhancedCritical";
+export { default as MarksmansLuckFlipDie } from "./MarksmansLuckFlipDie";
 export { default as MartialAdept } from "./MartialAdept";
 export { default as MasterCutDefensiveStance } from "./MasterCutDefensiveStance";
 export { default as MasterCutHeadStrike } from "./MasterCutHeadStrike";
