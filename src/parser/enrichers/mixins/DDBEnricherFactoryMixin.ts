@@ -280,6 +280,29 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     return this.ddbParser.isAction ?? false;
   }
 
+  /**
+   * Enchantment profiles name their rider activities by id. When an action document's activities
+   * are copied onto this document under new keys, point the riders at those keys: in the copied
+   * enchant activities' effect links (which the item's `flags.dnd5e.riders` is rebuilt from) and in
+   * the copied effects' hint flags.
+   */
+  static remapActivityRiders(
+    { activities, effects }: { activities: Record<string, I5eActivity>; effects: { flags?: Record<string, any> }[] },
+    renamedKeys: Map<string, string>,
+  ): void {
+    if (renamedKeys.size === 0) return;
+    const remap = (ids: string[]): string[] => ids.map((id) => renamedKeys.get(id) ?? id);
+    for (const activity of Object.values(activities)) {
+      for (const link of activity.effects ?? []) {
+        if (link.riders?.activity) link.riders.activity = remap(link.riders.activity);
+      }
+    }
+    for (const effect of effects) {
+      const ddbFlags = effect.flags?.ddbimporter;
+      if (Array.isArray(ddbFlags?.activityRiders)) ddbFlags.activityRiders = remap(ddbFlags.activityRiders);
+    }
+  }
+
   static async getCompendiumSpellUuidsFromNames(names: string[], { use2024Spells }: { use2024Spells?: boolean; getDocuments?: boolean } = {}): Promise<ICompendiumLookup[]> {
     const spellChoice = utils.getSetting<string>("munching-policy-force-spell-version");
     const spells = await CompendiumHelper.retrieveCompendiumSpellReferences(names, {
@@ -1514,6 +1537,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       if (!("activities" in feature.system)) continue;
       const freeIds = (foundry.utils.getProperty(feature, "flags.ddbimporter.ignoredConsumptionActivityIds") as string[] | undefined) ?? [];
       const freeNames = (foundry.utils.getProperty(feature, "flags.ddbimporter.ignoredConsumptionActivities") as string[] | undefined) ?? [];
+      const renamedKeys = new Map<string, string>();
       for (const activityKey of (Object.keys(feature.system.activities))) {
         if (keysLimited.length > 0 && !keysLimited.includes(activityKey)) continue;
         // slice enough of the original key to keep a valid 16 character id; the suffix climbs until
@@ -1529,6 +1553,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
         if (freeIds.includes(activityKey) || freeNames.includes(sourceActivity.name ?? "")) result.freeActivityIds.push(`${newKey}`);
         result.activities[newKey] = foundry.utils.deepClone(sourceActivity);
         result.activities[newKey]._id = `${newKey}`;
+        renamedKeys.set(activityKey, `${newKey}`);
         if (rename) {
           foundry.utils.setProperty(result.activities[newKey], "name", (rename[i] ?? ""));
         } else if (!result.activities[newKey].name) {
@@ -1538,7 +1563,12 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
           result.activities[newKey].name = activityName;
         }
       }
-      result.effects.push(...(foundry.utils.deepClone(feature.effects ?? [])));
+      const clonedEffects = foundry.utils.deepClone(feature.effects ?? []);
+      DDBEnricherFactoryMixin.remapActivityRiders({
+        activities: Object.fromEntries([...renamedKeys.values()].map((key) => [key, result.activities[key]])),
+        effects: clonedEffects,
+      }, renamedKeys);
+      result.effects.push(...clonedEffects);
       result.advancements.push(...(foundry.utils.deepClone(Object.values(feature.system.advancement ?? {}))));
       i++;
     };
@@ -1676,6 +1706,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
         const freeIds = (foundry.utils.getProperty(feature, "flags.ddbimporter.ignoredConsumptionActivityIds") as string[] | undefined) ?? [];
         const freeNames = (foundry.utils.getProperty(feature, "flags.ddbimporter.ignoredConsumptionActivities") as string[] | undefined) ?? [];
 
+        const renamedKeys = new Map<string, string>();
         for (const activityKey of activityKeys) {
           // slice enough of the original key to keep a valid 16 character id
           const buildKey = (suffix: number): string => `${activityKey.slice(0, -(2 + String(suffix).length))}Ne${suffix}`;
@@ -1687,6 +1718,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
           }
           activityData.activities[newKey] = foundry.utils.deepClone(feature.system.activities[activityKey]);
           activityData.activities[newKey]._id = `${newKey}`;
+          renamedKeys.set(activityKey, newKey);
           if (freeIds.includes(activityKey) || freeNames.includes(feature.system.activities[activityKey].name ?? "")) {
             this._markActivityConsumesNothing(activityData.activities[newKey]);
           }
@@ -1701,7 +1733,9 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
           }
           nameData[newKey] = Array.from(new Set([featureName, activityData.activities[newKey].name]));
         }
-        activityData.effects.push(...foundry.utils.deepClone(feature.effects));
+        const clonedEffects = foundry.utils.deepClone(feature.effects);
+        DDBEnricherFactoryMixin.remapActivityRiders({ activities: activityData.activities, effects: clonedEffects }, renamedKeys);
+        activityData.effects.push(...clonedEffects);
         DDBEffectImporter.mergeStandaloneEffects(this.data, feature);
 
         // the cloned activities can carry named itemUses targets; the consumption
