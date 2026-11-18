@@ -93,6 +93,7 @@ import SmallFolk from "../../../src/parser/enrichers/feat/SmallFolk";
 import DwarfFriend from "../../../src/parser/enrichers/feat/DwarfFriend";
 import GleamOfWrathDimLight from "../../../src/parser/enrichers/feat/GleamOfWrathDimLight";
 import BarukKhazad from "../../../src/parser/enrichers/feat/BarukKhazad";
+import FieldMedic from "../../../src/parser/enrichers/feat/FieldMedic";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -446,6 +447,16 @@ describe("LotR Roleplaying feat AC5e flags", () => {
     expect(values(BarukKhazad)).toEqual([
       ["flags.automated-conditions-5e.grants.attack.advantage", "1"],
     ]);
+  });
+});
+
+describe("Humblewood Tales Field Medic", () => {
+  it("offers diagnosis advantage on Medicine, Arcana and Religion checks", () => {
+    const changes = ac5eChanges(FieldMedic);
+    expect(changes.map((c) => [c.key, c.value])).toEqual([
+      ["flags.automated-conditions-5e.check.advantage", "optin; name=Field Medic: Diagnosis; description=Advantage when the check diagnoses a curse, disease, possession or affliction.; skill.med || skill.arc || skill.rel"],
+    ]);
+    expect(changes[0].hint).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
   });
 });
 
