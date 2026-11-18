@@ -499,8 +499,15 @@ export default class DDBFeature extends DDBFeatureMixin {
     // Ability Score Increase. Increase your Charisma score by 1, to a maximum of 20.
     // Increase your Charisma score by 1, to a maximum of 20.
 
+    // Third-party and 2014 printings often drop "score" ("Increase your Intelligence by 1"); that
+    // form only counts when it names an ability, so "increase your reach by 1" is not an ASI. Every
+    // match is scanned, so such an earlier sentence does not hide the ASI after it.
+    const isAbility = (word: string) => DICTIONARY.actor.abilities.some((a) => a.long === word.trim().toLowerCase());
     const fixedRegex = /Increase your (\w+) score by (\d)/i;
-    const fixedMatch = this.ddbDefinition.description.match(fixedRegex);
+    const fixedNoScoreRegex = /Increase your (\w+) by (\d)/gi;
+    const fixedMatch = this.ddbDefinition.description.match(fixedRegex)
+      ?? [...this.ddbDefinition.description.matchAll(fixedNoScoreRegex)].find((match) => isAbility(match[1]))
+      ?? null;
     if (fixedMatch) {
       // eslint-disable-next-line no-useless-assignment
       hasMatch = true;
@@ -521,12 +528,15 @@ export default class DDBFeature extends DDBFeatureMixin {
     // Increase your Strength or Dexterity score by 1, to a maximum of 20.
     // Increase your Strength, Constitution, or Charisma score by 1, to a maximum of 20.
 
+    // Increase your Intelligence, Wisdom, or Charisma by 1, to a maximum of 20. (no "score")
+    const abilityList = (text: string) => text.replaceAll(", or ", ", ").replaceAll(" or ", ", ").split(",");
     const lockedRegex = /increase your (.*?) score/i;
-    const lockedMatches = this.ddbDefinition.description.match(lockedRegex);
+    const lockedNoScoreRegex = /increase your ([^.]*?) by \d/gi;
+    const lockedMatches = this.ddbDefinition.description.match(lockedRegex)
+      ?? [...this.ddbDefinition.description.matchAll(lockedNoScoreRegex)].find((match) => abilityList(match[1]).some(isAbility))
+      ?? null;
     if (lockedMatches) {
-      const splits = lockedMatches[1].replaceAll(", or ", ", ").replaceAll(" or ", ", ").split(",");
-      hasMatch = true;
-      configuration.points = 1;
+      const splits = abilityList(lockedMatches[1]);
       const locked = new Set(DICTIONARY.actor.abilities.map((a) => a.value));
       for (const split of splits) {
         const ability = DICTIONARY.actor.abilities.find((a) => a.long === split.trim().toLowerCase());
@@ -534,7 +544,12 @@ export default class DDBFeature extends DDBFeatureMixin {
           locked.delete(ability.value);
         }
       }
-      configuration.locked = Array.from(locked);
+      // no ability named means the sentence increases something else
+      if (locked.size < DICTIONARY.actor.abilities.length) {
+        hasMatch = true;
+        configuration.points = 1;
+        configuration.locked = Array.from(locked);
+      }
     }
 
     if (!hasMatch) return;
