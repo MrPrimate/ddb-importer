@@ -690,8 +690,11 @@ global {
 
   interface IDDBImporterTransferEnchantmentTargetItemMatches {
     field: string;
-    /** Compared with strict equality, or with `includes` when the item field is an array. */
-    value: string | number | boolean;
+    /**
+     * Compared with strict equality, or with `includes` when the item field is an array. A list of
+     * values matches when the item field equals (or contains) any one of them.
+     */
+    value: string | number | boolean | (string | number | boolean)[];
   }
 
   interface IDDBImporterTransferEnchantmentFlags {

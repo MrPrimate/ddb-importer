@@ -22,6 +22,12 @@ describe("matchFields", () => {
     expect(matchFields(weapon, [{ field: "flags.ddbimporter.dndbeyond.classFeatures", value: "hexWarrior" }])).toBe(false);
   });
 
+  it("matches a clause listing several values when any one matches", () => {
+    expect(matchFields(weapon, [{ field: "system.type.value", value: ["simpleM", "martialM"] }])).toBe(true);
+    expect(matchFields(weapon, [{ field: "system.type.value", value: ["simpleM", "simpleR"] }])).toBe(false);
+    expect(matchFields(weapon, [{ field: "flags.ddbimporter.dndbeyond.classFeatures", value: ["hexWarrior", "OffHand"] }])).toBe(true);
+  });
+
   it("fails when the field is missing or any clause fails", () => {
     expect(matchFields(weapon, [{ field: "flags.ddbimporter.pactWeapon", value: true }])).toBe(false);
     expect(matchFields(weapon, [

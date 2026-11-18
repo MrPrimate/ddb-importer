@@ -222,17 +222,17 @@ export async function linkSelectedEnchantment(item: TImporterItem, effect: Activ
 /**
  * Does every `targetItemMatches` clause hold for the item? An array-valued field (the weapon's
  * scraped `classFeatures`, used to find the DDB-marked pact weapon) matches when it contains the
- * value; anything else must equal it.
+ * value; anything else must equal it. A clause listing several values holds when any one matches.
  */
 export function matchFields(item: TAll5eDocuments, flags: IDDBImporterTransferEnchantmentTargetItemMatches[]): boolean {
   for (const flag of flags) {
     const itemValue = foundry.utils.getProperty(item, flag.field);
     if (itemValue === undefined) return false;
-    if (Array.isArray(itemValue)) {
-      if (!itemValue.includes(flag.value)) return false;
-    } else if (itemValue !== flag.value) {
-      return false;
-    }
+    const wanted = Array.isArray(flag.value) ? flag.value : [flag.value];
+    const matched = Array.isArray(itemValue)
+      ? wanted.some((value) => itemValue.includes(value))
+      : wanted.includes(itemValue as string | number | boolean);
+    if (!matched) return false;
   }
   return true;
 }
