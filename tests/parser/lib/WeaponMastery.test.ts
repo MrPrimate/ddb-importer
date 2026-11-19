@@ -54,6 +54,7 @@ describe("parseWeaponMastery word order", () => {
       { id: 232, name: "Bola", categoryId: 2 },
       { id: 234, name: "Pitchfork", categoryId: 1 },
       { id: 233, name: "Weighted Chain", categoryId: 2 },
+      { id: 186, name: "Blunderbuss (Steinhardt's)", categoryId: 3 },
     ] };
   });
   afterAll(() => {
@@ -73,5 +74,15 @@ describe("parseWeaponMastery word order", () => {
       weapon: "Battleaxe", mastery: "Topple", dnd5eName: "battleaxe", advancement: "mar:battleaxe",
     });
     expect(parseWeaponMastery("Battleaxe (Topple)")?.dnd5eName).toBe("battleaxe");
+  });
+
+  it("reads a catalogue weapon whose name carries its own parentheses", () => {
+    // the key must match the item's base item, DDBItem's squashed lowercase DDB type
+    expect(parseWeaponMastery("Topple (Blunderbuss (Steinhardt's))")).toEqual({
+      weapon: "Blunderbuss (Steinhardt's)",
+      mastery: "Topple",
+      dnd5eName: "blunderbuss(steinhardt's)",
+      advancement: "mar:blunderbuss(steinhardt's)",
+    });
   });
 });
