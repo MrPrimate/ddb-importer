@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import { CompendiumHelper, DDBCompendiumFolders, DDBEffectImporter, DDBItemImporter, logger, SystemHelpers, utils } from "../../../lib/_module";
+import DDBEnricherData from "../data/DDBEnricherData";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
 
@@ -33,12 +34,6 @@ function abilityLabel(ability: DDBAbilityLookup): string {
   return utils.capitalize(ability.long);
 }
 
-function damageTypes(): string[] {
-  return DICTIONARY.actions.damageType
-    .map((type) => type.name)
-    .filter((name): name is string => typeof name === "string");
-}
-
 /** One disabled skill proficiency toggle per skill. */
 function skillToggles(): IArtifactPropertyRider[] {
   return DICTIONARY.actor.skills.map((skill) => ({
@@ -52,7 +47,7 @@ function skillToggles(): IArtifactPropertyRider[] {
 }
 
 function resistanceToggles(): IArtifactPropertyRider[] {
-  return damageTypes().map((type) => ({
+  return DDBEnricherData.allDamageTypes().map((type) => ({
     variant: utils.capitalize(type),
     label: `Artifact Resistance (${utils.capitalize(type)})`,
     description: `<p>Resistance to ${utils.capitalize(type)} damage. Enable the effect for the damage type the DM chose.</p>`,

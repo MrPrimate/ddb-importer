@@ -12,9 +12,9 @@ const ABSORB_ACTIVITY = "Absorb Spell";
  */
 export default class CabalsRuin extends DDBEnricherData {
 
-  static ABSORB_DAMAGE_TYPES = [
-    "acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "psychic", "radiant", "thunder",
-  ];
+  static get ABSORB_DAMAGE_TYPES(): string[] {
+    return DDBEnricherData.allDamageTypes(["bludgeoning", "piercing", "slashing"]);
+  }
 
   get stage(): TCabalStage {
     const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.name);

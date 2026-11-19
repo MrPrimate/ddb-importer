@@ -24,10 +24,8 @@ export default class BoonOfTheNightSpirit extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     const shadow = {
       name: "Shadowy Form",
-      changes: [
-        "bludgeoning", "piercing", "slashing",
-        "acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "thunder",
-      ].map((element) =>
+      // Resistance to all damage except Psychic and Radiant
+      changes: DDBEnricherData.allDamageTypes(["psychic", "radiant"]).map((element) =>
         DDBEnricherData.ChangeHelper.damageResistanceChange(element),
       ),
       activityMatch: "Shadowy Form",

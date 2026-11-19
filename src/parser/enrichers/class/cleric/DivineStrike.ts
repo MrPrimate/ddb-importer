@@ -1,10 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 
-const DAMAGE_TYPES = [
-  "acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic",
-  "piercing", "poison", "psychic", "radiant", "slashing", "thunder",
-];
-
 /**
  * The 2014 domain Divine Strike. The 2024 Blessed Strikes option is BlessedStrikesDivineStrike.
  */
@@ -18,7 +13,7 @@ export default class DivineStrike extends DDBEnricherData {
   get textDamageTypes(): string[] {
     const text = (this.ddbParser.ddbDefinition?.description ?? "").replace(/<[^>]+>/g, " ");
     const phrase = text.match(/extra 1d8 ([a-z ,]+?) damage/i)?.[1]?.toLowerCase() ?? "";
-    return DAMAGE_TYPES.filter((type) => new RegExp(`\\b${type}\\b`).test(phrase));
+    return DDBEnricherData.allDamageTypes().filter((type) => new RegExp(`\\b${type}\\b`).test(phrase));
   }
 
   /**

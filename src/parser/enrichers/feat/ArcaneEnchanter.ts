@@ -18,11 +18,6 @@ import DDBEnricherData from "../data/DDBEnricherData";
  */
 export default class ArcaneEnchanter extends DDBEnricherData {
 
-  static DAMAGE_TYPES = [
-    "acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic",
-    "radiant", "slashing", "thunder",
-  ];
-
   static WONDROUS_RIDER_ID = "ddbArcEnWondrous";
 
   static resistanceRiderId(damageType: string): string {
@@ -94,7 +89,7 @@ export default class ArcaneEnchanter extends DDBEnricherData {
       changes: [
         DDBEnricherData.ChangeHelper.overrideChange("{} [Enchanted]", 20, "name"),
         DDBEnricherData.ChangeHelper.unsignedAddChange(
-          JSON.stringify({ number: 1, denomination: 6, bonus: data.bonus, types: ArcaneEnchanter.DAMAGE_TYPES }),
+          JSON.stringify({ number: 1, denomination: 6, bonus: data.bonus, types: DDBEnricherData.allDamageTypes() }),
           20,
           "activities[attack].damage.parts",
         ),
@@ -113,7 +108,7 @@ export default class ArcaneEnchanter extends DDBEnricherData {
   }
 
   get armorEffects(): IDDBEffectHint[] {
-    return ArcaneEnchanter.DAMAGE_TYPES.map((damageType) => {
+    return DDBEnricherData.allDamageTypes().map((damageType) => {
       const label = `Arcane Enchanter: ${utils.capitalize(damageType)} Resistance`;
       const riderId = ArcaneEnchanter.resistanceRiderId(damageType);
       return [

@@ -1,3 +1,4 @@
+import DDBEnricherData from "../../data/DDBEnricherData";
 import ChangeHelper from "../../effects/ChangeHelper";
 
 /**
@@ -8,10 +9,7 @@ import ChangeHelper from "../../effects/ChangeHelper";
  * GrantResistance, FormResistance and the Shape-Shift form effects.
  */
 
-export const DAMAGE_TYPES = [
-  "acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison",
-  "psychic", "radiant", "slashing", "thunder",
-];
+export const DAMAGE_TYPES = DDBEnricherData.allDamageTypes();
 
 const PHYSICAL_TYPES = ["bludgeoning", "piercing", "slashing"];
 
