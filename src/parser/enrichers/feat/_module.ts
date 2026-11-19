@@ -151,6 +151,7 @@ export { default as FimbulwintersGrasp } from "./FimbulwintersGrasp";
 export { default as FingersOfFrost } from "./FingersOfFrost";
 export { default as FirearmSpecialist } from "./FirearmSpecialist";
 export { default as Fisher } from "./Fisher";
+export { default as FistsOfFury } from "./FistsOfFury";
 export { default as FjordJumper } from "./FjordJumper";
 export { default as FocusedCritical } from "./FocusedCritical";
 export { default as ForcefulPresenceAwe } from "./ForcefulPresenceAwe";
