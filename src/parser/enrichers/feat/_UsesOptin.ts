@@ -17,9 +17,10 @@ export default abstract class _UsesOptin extends DDBEnricherData {
   /**
    * The AC5e flags the opt-in sits on, each with the keywords that narrow it: the flag after
    * `flags.automated-conditions-5e.` ("skill.advantage") and the extra keywords ("skill.prc",
-   * "bonus=@prof; ability.str").
+   * "bonus=@prof; ability.str"), and optionally a label of its own for a feat offering several
+   * opt-ins at once (one per ability), each still spending the feat's uses.
    */
-  abstract get optinFlags(): { flag: string; keywords: string }[];
+  abstract get optinFlags(): { flag: string; keywords: string; name?: string }[];
 
   override get useDefaultAdditionalActivities(): boolean {
     return true;
@@ -28,7 +29,8 @@ export default abstract class _UsesOptin extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     // a same-name DDB action merges into the feat and would build the transfer effect twice
     if (this.isAction) return [];
-    const optin = `optin; usesCount=Item.${DDBEnricherData.ChangeHelper.SELF_IDENTIFIER}; name=${this.optinName}; description=${this.optinDescription}`;
+    const optin = (name: string) =>
+      `optin; usesCount=Item.${DDBEnricherData.ChangeHelper.SELF_IDENTIFIER}; name=${name}; description=${this.optinDescription}`;
     return [
       {
         name: this.optinName,
@@ -39,8 +41,8 @@ export default abstract class _UsesOptin extends DDBEnricherData {
           expiry: null,
           description: this.optinDescription,
         },
-        ac5eChanges: this.optinFlags.map(({ flag, keywords }) =>
-          DDBEnricherData.ChangeHelper.ac5eChange(`${keywords}; ${optin}`, 20, `flags.automated-conditions-5e.${flag}`),
+        ac5eChanges: this.optinFlags.map(({ flag, keywords, name }) =>
+          DDBEnricherData.ChangeHelper.ac5eChange(`${keywords}; ${optin(name ?? this.optinName)}`, 20, `flags.automated-conditions-5e.${flag}`),
         ),
       },
     ];
