@@ -1,6 +1,26 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
+/**
+ * Bigby Presents: Glory of the Giants Strike of the Giants, one feat definition per strike. DDB's
+ * action carries the activity and its effects, which the feat copies. Each strike's save uses its
+ * own ability (Cloud: Wisdom; Frost, Storm: Constitution; Hill, Stone: Strength), and the DC is
+ * 8 + Proficiency Bonus + "your Strength or Constitution modifier", a choice made at use rather than
+ * a recorded pick, so it takes the better of the two. Hill Strike's extra die is the weapon's type,
+ * offered as the three weapon damage types.
+ */
 export default class StrikeOfTheGiants extends DDBEnricherData {
+
+  static SAVE_ABILITIES: Record<string, string> = {
+    "Cloud Strike": "wis",
+    "Frost Strike": "con",
+    "Hill Strike": "str",
+    "Stone Strike": "str",
+    "Storm Strike": "con",
+  };
+
+  get strikeName(): string {
+    return this.nameArray[1].trim();
+  }
 
   override get type(): IDDBActivityType | null {
     if (!this.isAction) return DDBEnricherData.ACTIVITY_TYPES.NONE;
@@ -12,14 +32,25 @@ export default class StrikeOfTheGiants extends DDBEnricherData {
 
 
   override get activity(): IDDBActivityData {
-    const nameArray = this.nameArray;
+    const strikeName = this.strikeName;
+    const saveAbility = StrikeOfTheGiants.SAVE_ABILITIES[strikeName];
     return {
-      name: nameArray[1].trim(),
+      name: strikeName,
       data: {
         damage: {
           onSave: "full",
+          ...(strikeName === "Hill Strike"
+            ? { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["bludgeoning", "piercing", "slashing"] })] }
+            : {}),
         },
-        effectConditionText: ["Cloud Strike"].includes(nameArray[1].trim()) ? "false" : "",
+        ...(saveAbility
+          ? {
+            save: {
+              ability: [saveAbility],
+              dc: { calculation: "", formula: "8 + @prof + max(@abilities.str.mod, @abilities.con.mod)" },
+            },
+          }
+          : {}),
       },
     };
   }
@@ -67,7 +98,9 @@ export default class StrikeOfTheGiants extends DDBEnricherData {
     };
   }
 
-  override get clearAutoEffects(): boolean {
+  // the feat's text names every strike's condition, so its parsed status effect is dropped; a full
+  // clearAutoEffects would also strip the merged action activities' links to their own effects
+  override get clearAutoStatusEffect(): boolean {
     return !this.isAction;
   }
 
@@ -105,19 +138,31 @@ export default class StrikeOfTheGiants extends DDBEnricherData {
 
     switch (this.name) {
       case "Strike of the Giants: Cloud Strike":
+        // "you become invisible to it": applied to the target on a failed save, the effect scopes
+        // the invisibility to you with AC5e (your attacks on it have Advantage, its attacks on
+        // you Disadvantage), and AC5e's `once` ends it after your next attack against it. A
+        // status on either creature would make the wrong one invisible to everyone. Ending it when
+        // you attack another creature or cast a spell has no expiry in dnd5e, DAE or AC5e (they
+        // key off the holder's own rolls), so the description leaves that to the player.
         results.push({
           name: "Cloud Cover: Invisible to target",
-          statuses: ["Invisible"],
+          activityMatch: this.strikeName,
           options: {
-            // "you become invisible to it until the start of your next turn"
+            // "until the start of your next turn"
             expiry: "sourceStart",
+            description: "The striker is invisible to this creature until the start of the striker's next turn, or until immediately after the striker makes an attack roll or casts a spell.",
           },
-          daeSpecialDurations: ["1Attack", "1Spell"],
+          ac5eChanges: [
+            // a grants flag is read on rolls against the holder: the roller (the striker) is `tokenId`
+            DDBEnricherData.ChangeHelper.ac5eChange("once; effectOriginTokenId === tokenId", 20, "flags.automated-conditions-5e.grants.attack.advantage"),
+            DDBEnricherData.ChangeHelper.ac5eChange("opponentId === effectOriginTokenId", 20, "flags.automated-conditions-5e.attack.disadvantage"),
+          ],
         });
         break;
       case "Strike of the Giants: Frost Strike":
         results.push({
           name: "Frost Struck: Speed Reduction",
+          activityMatch: this.strikeName,
           changes: [
             DDBEnricherData.ChangeHelper.movementMultiplierChange("0", 100),
           ],
@@ -129,6 +174,7 @@ export default class StrikeOfTheGiants extends DDBEnricherData {
       case "Strike of the Giants: Storm Strike":
         results.push({
           name: "Storm Struck: Disadvantage on attack rolls",
+          activityMatch: this.strikeName,
           changes: [
             DDBEnricherData.ChangeHelper.ruleDisadvantageChange("attack"),
           ],
