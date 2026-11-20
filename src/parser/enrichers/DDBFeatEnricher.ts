@@ -64,6 +64,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Elemental Adept (": "Elemental Adept",
     // a 2014 pick with a class spell list is named for the class
     "Spell Sniper (": "Spell Sniper",
+    // DDB's Teleport and Familiar Reaction actions
+    "Strixhaven Mascot (": "Strixhaven Mascot",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -83,6 +85,7 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Transmutation Adept": FeatEnrichers.TransmutationAdept,
     "Elemental Adept": FeatEnrichers.ElementalAdept,
     "Spell Sniper": FeatEnrichers.SpellSniper,
+    "Strixhaven Mascot": FeatEnrichers.StrixhavenMascot,
     "Greater Aberrant Mark": FeatEnrichers._GreaterMarkOf,
     "Epic Boon: Choose an Epic Boon feat": FeatEnrichers.EpicBoon,
     "Fighting Style: Interception": GenericEnrichers.FightingStyleInterception,

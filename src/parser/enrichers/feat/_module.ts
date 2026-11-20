@@ -342,6 +342,7 @@ export { default as StrengthenFlames } from "./StrengthenFlames";
 export { default as StrengthOfWill } from "./StrengthOfWill";
 export { default as StrikeAndFade } from "./StrikeAndFade";
 export { default as StrikeOfTheGiants } from "./StrikeOfTheGiants";
+export { default as StrixhavenMascot } from "./StrixhavenMascot";
 export { default as SuperiorDisciplineCelerity } from "./SuperiorDisciplineCelerity";
 export { default as SuperiorDisciplineObfuscate } from "./SuperiorDisciplineObfuscate";
 export { default as SuperiorDisciplinePotence } from "./SuperiorDisciplinePotence";
