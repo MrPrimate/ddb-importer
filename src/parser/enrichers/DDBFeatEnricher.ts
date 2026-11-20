@@ -68,6 +68,12 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Strixhaven Mascot (": "Strixhaven Mascot",
     // DDB's Chromatic Infusion and Reactive Resistance actions
     "Gift of the Chromatic Dragon:": "Gift of the Chromatic Dragon",
+    // DDB's Dragonlance feat actions ("Knight of the Rose: Bolstering Rally")
+    "Adept of the Black Robes:": "Adept of the Black Robes",
+    "Adept of the White Robes:": "Adept of the White Robes",
+    "Knight of the Crown:": "Knight of the Crown",
+    "Knight of the Rose:": "Knight of the Rose",
+    "Knight of the Sword:": "Knight of the Sword",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -89,6 +95,11 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Spell Sniper": FeatEnrichers.SpellSniper,
     "Strixhaven Mascot": FeatEnrichers.StrixhavenMascot,
     "Gift of the Chromatic Dragon": FeatEnrichers.GiftOfTheChromaticDragon,
+    "Adept of the Black Robes": FeatEnrichers.AdeptOfTheBlackRobes,
+    "Adept of the White Robes": FeatEnrichers.AdeptOfTheWhiteRobes,
+    "Knight of the Crown": FeatEnrichers.KnightOfTheCrown,
+    "Knight of the Rose": FeatEnrichers.KnightOfTheRose,
+    "Knight of the Sword": FeatEnrichers.KnightOfTheSword,
     "Greater Aberrant Mark": FeatEnrichers._GreaterMarkOf,
     "Epic Boon: Choose an Epic Boon feat": FeatEnrichers.EpicBoon,
     "Fighting Style: Interception": GenericEnrichers.FightingStyleInterception,

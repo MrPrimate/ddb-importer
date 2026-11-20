@@ -671,3 +671,62 @@ describe("PHB 2014 feat pass", () => {
     expect(enricher.override?.uses?.recovery).toEqual([{ period: "lr", type: "recoverAll" }]);
   });
 });
+
+describe("Adept of the White Robes Protective Ward", () => {
+  const name = "Adept of the White Robes: Protective Ward";
+  const ward = (character: Record<string, any> = {}) => makeEnricherData(FeatEnrichers.AdeptOfTheWhiteRobes, {
+    name,
+    isAction: true,
+    character,
+    ddbParser: { ddbDefinition: { componentId: 1158424 } },
+  }) as any;
+  const grant = { spells: { feat: [{ componentId: 1158424, spellCastingAbilityId: 4, definition: { name: "Test Spell" } }] } };
+
+  it("adds the ability DDB stamps on the feat's granted spell", () => {
+    expect(ward(grant).activity.data.roll.formula).toBe("(@scaling)d6 + @abilities.int.mod");
+  });
+
+  it("falls back to the spellcasting ability without a granted spell", () => {
+    expect(ward().activity.data.roll.formula).toBe("(@scaling)d6 + @attributes.spell.mod");
+    expect(ward().additionalActivities).toEqual([]);
+  });
+
+  it("adds a Pact Magic ward spending a pact slot", () => {
+    const warlock = {
+      ...grant,
+      classes: [{
+        level: 5,
+        definition: { name: "Warlock" },
+        subclassDefinition: null,
+        classFeatures: [{ definition: { name: "Pact Magic", requiredLevel: 1 } }],
+      }],
+    };
+    const enricher = ward(warlock);
+    expect(enricher.addToDefaultAdditionalActivities).toBe(true);
+    const [pact] = enricher.additionalActivities;
+    expect(pact.init.name).toBe("Protective Ward (Pact Magic)");
+    expect(pact.build.rollOverride.formula).toBe("(@spells.pact.level)d6 + @abilities.int.mod");
+    expect(pact.build.consumptionOverride.targets).toEqual([
+      expect.objectContaining({ type: "attribute", target: "spells.pact.value", value: "1" }),
+    ]);
+  });
+});
+
+describe("Knight of the Sword Demoralizing Strike", () => {
+  it("puts the successful save's effect on its own free activity, built on DDB's action", () => {
+    const action: any = makeEnricherData(FeatEnrichers.KnightOfTheSword, { name: "Knight of the Sword: Demoralizing Strike", isAction: true });
+    expect(action.addToDefaultAdditionalActivities).toBe(true);
+    expect(action.additionalActivities.map((a: any) => a.init.name)).toEqual(["Demoralizing Strike: Saved"]);
+    expect(action.additionalActivities[0].overrides.noConsumeTargets).toBe(true);
+    // the parsed Frightened would link to both activities, so it is rebuilt on the save alone
+    expect(action.clearAutoEffects).toBe(true);
+    expect(action.effects).toEqual([
+      expect.objectContaining({ name: "Status: Frightened", activityMatch: "Knight of the Sword: Demoralizing Strike", statuses: ["Frightened"] }),
+      expect.objectContaining({ name: "Demoralized", activityMatch: "Demoralizing Strike: Saved" }),
+    ]);
+
+    const feat: any = makeEnricherData(FeatEnrichers.KnightOfTheSword, { name: "Knight of the Sword" });
+    expect(feat.additionalActivities).toEqual([]);
+    expect(feat.effects).toEqual([]);
+  });
+});
