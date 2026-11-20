@@ -76,6 +76,12 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Knight of the Sword:": "Knight of the Sword",
     // DDB's Hidden Ace actions
     "Cartomancer:": "Cartomancer",
+    // DDB's Glory of the Giants feat actions ("Vigor of the Hill Giant: Bulwark")
+    "Ember of the Fire Giant:": "Ember of the Fire Giant",
+    "Fury of the Frost Giant:": "Fury of the Frost Giant",
+    "Guile of the Cloud Giant:": "Guile of the Cloud Giant",
+    "Keenness of the Stone Giant:": "Keenness of the Stone Giant",
+    "Vigor of the Hill Giant:": "Vigor of the Hill Giant",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -103,6 +109,11 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Knight of the Rose": FeatEnrichers.KnightOfTheRose,
     "Knight of the Sword": FeatEnrichers.KnightOfTheSword,
     "Cartomancer": FeatEnrichers.Cartomancer,
+    "Ember of the Fire Giant": FeatEnrichers.EmberOfTheFireGiant,
+    "Fury of the Frost Giant": FeatEnrichers.FuryOfTheFrostGiant,
+    "Guile of the Cloud Giant": FeatEnrichers.GuileOfTheCloudGiant,
+    "Keenness of the Stone Giant": FeatEnrichers.KeennessOfTheStoneGiant,
+    "Vigor of the Hill Giant": FeatEnrichers.VigorOfTheHillGiant,
     "Greater Aberrant Mark": FeatEnrichers._GreaterMarkOf,
     "Epic Boon: Choose an Epic Boon feat": FeatEnrichers.EpicBoon,
     "Fighting Style: Interception": GenericEnrichers.FightingStyleInterception,
