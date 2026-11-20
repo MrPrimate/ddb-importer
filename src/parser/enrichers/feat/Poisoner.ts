@@ -30,6 +30,8 @@ export default class Poisoner extends DDBEnricherData {
       {
         name: "Poisoned",
         statuses: ["Poisoned"],
+        // "until the end of your next turn": sourceEnd skips the poisoner's turn it lands on
+        options: { durationSeconds: null, expiry: "sourceEnd" },
         activitiesMatch: [
           "Poison Save", "Poison Save (Dexterity)",
           "Poison Save (Intelligence)",
