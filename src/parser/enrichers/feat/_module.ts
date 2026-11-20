@@ -287,6 +287,7 @@ export { default as RavensWhispers } from "./RavensWhispers";
 export { default as ReliableTalent } from "./ReliableTalent";
 export { default as RemarkableRecoveryRegainHitPoints } from "./RemarkableRecoveryRegainHitPoints";
 export { default as RevealLineage } from "./RevealLineage";
+export { default as RevenantBlade } from "./RevenantBlade";
 export { default as RitualCaster } from "./RitualCaster";
 export { default as RodExpert } from "./RodExpert";
 export { default as RodExpertRoughAndTumble } from "./RodExpertRoughAndTumble";
