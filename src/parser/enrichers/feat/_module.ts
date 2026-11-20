@@ -171,6 +171,7 @@ export { default as GatheredWhispersUnearthlyScream } from "./GatheredWhispersUn
 export { default as GatheredWhispersVoicesFromBeyond } from "./GatheredWhispersVoicesFromBeyond";
 export { default as Generic } from "./Generic";
 export { default as GiftedScribe } from "./GiftedScribe";
+export { default as GiftOfTheChromaticDragon } from "./GiftOfTheChromaticDragon";
 export { default as GiftOfTheMetallicDragon } from "./GiftOfTheMetallicDragon";
 export { default as GleamOfWrathDimLight } from "./GleamOfWrathDimLight";
 export { default as Glima } from "./Glima";
