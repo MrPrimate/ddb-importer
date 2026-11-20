@@ -248,10 +248,18 @@ describe("feat action hints match what DDB ships", () => {
         ddbParser: { isMuncher: true, _chosen: [{ label: "Wisdom" }] },
       }).additionalActivities;
       expect(hints.some((a) => a.action)).toBe(false);
-      expect(hints.map((a) => a.init.name))
-        .toEqual(["Bolstering Performance: Temp HP (Wisdom)", "Bolstering Performance: Temp HP (Charisma)"]);
-      expect(hints.map((a) => a.build.healingPart.custom.formula))
+      // both heals first, then a long rest forward to each (the pair keeps its index-based ids)
+      expect(hints.map((a) => a.init.name)).toEqual([
+        "Bolstering Performance: Temp HP (Wisdom)",
+        "Bolstering Performance: Temp HP (Charisma)",
+        "Bolstering Performance: Temp HP (Wisdom) (Long Rest)",
+        "Bolstering Performance: Temp HP (Charisma) (Long Rest)",
+      ]);
+      const heals = hints.filter((a) => a.init.type === "heal");
+      expect(heals.map((a) => a.build.healingPart.custom.formula))
         .toEqual(["@details.level + @abilities.wis.mod", "@details.level + @abilities.cha.mod"]);
+      expect(hints.slice(2).map((a) => a.overrides.data.activity.id)).toEqual(heals.map((a) => a.overrides.id));
+      expect(hints[2].overrides.activationType).toBe("longRest");
       expect(hints[0].build.healingPart.types).toEqual(["temphp"]);
       // the official style: a Short Rest activation, so the temp HP shows on the rest card
       expect(hints[0].build.activationOverride.type).toBe("shortRest");
@@ -263,7 +271,8 @@ describe("feat action hints match what DDB ships", () => {
       const hints: any[] = makeEnricherData(FeatEnrichers.InspiringLeader, {
         ddbParser: { isMuncher: false, _chosen: [{ label: "Charisma" }] },
       }).additionalActivities;
-      expect(hints.map((a) => a.init.name)).toEqual(["Bolstering Performance: Temp HP"]);
+      expect(hints.map((a) => a.init.name))
+        .toEqual(["Bolstering Performance: Temp HP", "Bolstering Performance: Temp HP (Long Rest)"]);
       expect(hints[0].build.healingPart.custom.formula).toBe("@details.level + @abilities.cha.mod");
     });
 
@@ -271,7 +280,7 @@ describe("feat action hints match what DDB ships", () => {
       const hints: any[] = makeEnricherData(FeatEnrichers.InspiringLeader, {
         ddbParser: { isMuncher: false, _chosen: [] },
       }).additionalActivities;
-      expect(hints.map((a) => a.build.healingPart.custom.formula))
+      expect(hints.filter((a) => a.init.type === "heal").map((a) => a.build.healingPart.custom.formula))
         .toEqual(["@details.level + @abilities.wis.mod", "@details.level + @abilities.cha.mod"]);
     });
   });
