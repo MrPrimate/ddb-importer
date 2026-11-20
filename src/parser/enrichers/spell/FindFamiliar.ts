@@ -9,11 +9,18 @@ export default class FindFamiliar extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (!["Pact of the Chain"].includes(this.ddbParser.lookupName ?? "")) return [];
+    const lookupName = this.ddbParser.lookupName ?? "";
+    // companions/types/FindFamiliar.ts lists the forms for each of these activity names
+    const name = lookupName === "Pact of the Chain"
+      ? "Find Familiar (Expanded Options)"
+      : lookupName === "Strixhaven Mascot"
+        ? "Find Familiar (Strixhaven Mascot)"
+        : null;
+    if (!name) return [];
     return [
       {
         init: {
-          name: "Find Familiar (Expanded Options)",
+          name,
           type: DDBEnricherData.ACTIVITY_TYPES.SUMMON,
         },
         build: {

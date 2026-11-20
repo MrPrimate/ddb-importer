@@ -183,6 +183,33 @@ const undeadFamiliars2024 = [
   },
 ];
 
+// Strixhaven Mascot's forms, one per Strixhaven college; each keeps its own creature type
+const strixhavenMascots2014 = [
+  {
+    name: "Art Elemental Mascot",
+    id: 2160297,
+  },
+  {
+    name: "Fractal Mascot",
+    id: 2160304,
+  },
+  {
+    name: "Inkling Mascot",
+    id: 2160307,
+  },
+  {
+    name: "Pest Mascot",
+    id: 2160317,
+  },
+  {
+    name: "Spirit Statue Mascot",
+    id: 2160334,
+  },
+];
+
+/** Activity name the Find Familiar spell enricher gives the spell Strixhaven Mascot grants. */
+const MASCOT_FORMS_ACTIVITY = "Find Familiar (Strixhaven Mascot)";
+
 /** Activity name NecromancySpellbook gives its Skeleton or Zombie summon. */
 const UNDEAD_FORMS_ACTIVITY = "Cast Find Familiar (Skeleton or Zombie)";
 
@@ -199,17 +226,20 @@ export async function getFindFamiliarActivityData(activity: I5eActivity, options
 
   const isPactActivity = activity.name === "Find Familiar (Expanded Options)";
   const isUndeadFormsActivity = !is2014 && activity.name === UNDEAD_FORMS_ACTIVITY;
+  const isMascotActivity = activity.name === MASCOT_FORMS_ACTIVITY;
   const isPactSpell = foundry.utils.getProperty(options.originDocument, "flags.ddbimporter.dndbeyond.lookupName") === "Pact of the Chain";
   const originalName = foundry.utils.getProperty(options.originDocument, "flags.ddbimporter.originalName") as string | undefined;
   const isPactFeature = originalName?.includes("Pact of the Chain") ?? false;
   // the Necromancer's Undead Familiar lets a normal form take the Undead creature type
   const isNecromancySpellbook = originalName === "Necromancy Spellbook";
 
-  const mapInUse = isUndeadFormsActivity
-    ? undeadFamiliars2024
-    : isPactActivity && (isPactSpell || isPactFeature) ? packMap : baseMap;
+  const mapInUse = isMascotActivity
+    ? strixhavenMascots2014
+    : isUndeadFormsActivity
+      ? undeadFamiliars2024
+      : isPactActivity && (isPactSpell || isPactFeature) ? packMap : baseMap;
   // named forms are listed as profiles; the 2024 normal forms are any CR 0 Beast
-  const listsNamedForms = is2014 || isPactActivity || isUndeadFormsActivity;
+  const listsNamedForms = is2014 || isPactActivity || isUndeadFormsActivity || isMascotActivity;
 
   if (game.user.isGM) await monsterFactory.processIntoCompendium(mapInUse.map((i) => i.id));
 
@@ -220,8 +250,9 @@ export async function getFindFamiliarActivityData(activity: I5eActivity, options
   const profiles = [];
 
   for (const familiar of mapInUse) {
+    // the mascots have one printing, which a 2024 character's grant still summons
     const i = ddbCompendium?.index.find((i) => i.name === familiar.name
-      && foundry.utils.getProperty(i, "system.source.rules") === rules);
+      && (isMascotActivity || foundry.utils.getProperty(i, "system.source.rules") === rules));
     if (i) {
       profiles.push({
         name: familiar.name,
@@ -256,7 +287,7 @@ export async function getFindFamiliarActivityData(activity: I5eActivity, options
 
   const activityData: IFindFamiliarActivityData = {
     // Skeleton and Zombie keep their own Undead type
-    creatureTypes: isUndeadFormsActivity
+    creatureTypes: isUndeadFormsActivity || isMascotActivity
       ? []
       : isNecromancySpellbook
         ? ["celestial", "fey", "fiend", "undead"]

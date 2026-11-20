@@ -52,4 +52,19 @@ describe("getFindFamiliarActivityData creature types", () => {
     expect(data.creatureTypes).toEqual([]);
     expect(data.summon.mode).toBe("");
   });
+
+  it("lists the Strixhaven mascots on their own type for either ruleset", async () => {
+    const names = ["Art Elemental Mascot", "Fractal Mascot", "Inkling Mascot", "Pest Mascot", "Spirit Statue Mascot"];
+    const index = names.map((name) => ({ name, uuid: `Compendium.test.${name}`, system: { source: { rules: "2014" } } }));
+    (CompendiumHelper as any).getCompendiumType = () => ({ index, getIndex: async () => index });
+    for (const is2014 of [true, false]) {
+      const data = await getFindFamiliarActivityData(
+        { name: "Find Familiar (Strixhaven Mascot)" } as any,
+        { is2014, originDocument: originDocument("Find Familiar") },
+      );
+      expect(data.creatureTypes).toEqual([]);
+      expect(data.summon.mode).toBe("");
+      expect(data.profiles.map((p: any) => p.name)).toEqual(names);
+    }
+  });
 });
