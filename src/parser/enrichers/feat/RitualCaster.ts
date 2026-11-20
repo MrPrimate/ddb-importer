@@ -12,6 +12,8 @@ export default class RitualCaster extends DDBEnricherData {
     if (!this.is2014) {
       return {
         name: "Quick Ritual",
+        activationType: "special",
+        activationCondition: "Cast a prepared Ritual spell at its regular casting time without a spell slot",
         data: {
           img: "systems/dnd5e/icons/svg/activity/summon.svg",
         },
@@ -27,15 +29,19 @@ export default class RitualCaster extends DDBEnricherData {
 
     if (this.ddbParser.isMuncher) return results;
 
-    const chosenAbilities = DICTIONARY.actor.abilities.map((a) => a.long.toLowerCase());
     const chosen = this.ddbEnricher.ddbParser._chosen ?? [];
-    const ability = chosen.find((c) => chosenAbilities.includes(c.label));
-    const spells = chosen.filter((c) => !chosenAbilities.includes(c.label.toLowerCase()));
+    // the 2024 feat's spellcasting ability is a choice labelled with the ability's full name
+    const abilityOf = (label: string) => DICTIONARY.actor.abilities.find((a) => a.long === label.toLowerCase());
+    const ability = chosen.map((c) => abilityOf(c.label)).find((a) => a !== undefined)?.value;
+    const spells = chosen.filter((c) => !abilityOf(c.label));
 
-
+    // DDB can list the same ritual under more than one choice; one cast activity each
+    const seen = new Set<string>();
     for (const spell of spells) {
 
       const name = utils.nameString(spell.label);
+      if (seen.has(name)) continue;
+      seen.add(name);
 
       const activity: IDDBAdditionalActivity = {
         init: {
@@ -48,7 +54,7 @@ export default class RitualCaster extends DDBEnricherData {
           generateSpell: true,
           generateActivation: true,
           spellOverride: {
-            ability: ability ? ability.value : undefined,
+            ability,
             uuid: undefined,
             properties: [],
             challenge: {
@@ -77,6 +83,7 @@ export default class RitualCaster extends DDBEnricherData {
         uses: {
           spent: null,
           max: "1",
+          recovery: [{ period: "lr", type: "recoverAll" }],
         },
         retainUseSpent: true,
       };

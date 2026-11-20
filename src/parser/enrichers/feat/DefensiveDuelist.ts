@@ -7,6 +7,9 @@ export default class DefensiveDuelist extends DDBEnricherData {
   // }
 
   override get effects(): IDDBEffectHint[] {
+    // the 2014 reaction is DDB's same-named action, which merges into the feat and brings its own
+    // copy of the effect; the feat's copy would be left unlinked
+    if (this.is2014 && !this.isAction && !this.ddbParser.isMuncher) return [];
     return [
       {
         options: {

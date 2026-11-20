@@ -2,6 +2,7 @@ import Chef from "../../../src/parser/enrichers/feat/Chef";
 import ForcefulPresenceAwe from "../../../src/parser/enrichers/feat/ForcefulPresenceAwe";
 import * as FeatEnrichers from "../../../src/parser/enrichers/feat/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
+import { withSystemVersion } from "../../_fixtures/systemVersion";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
 beforeAll(() => {
@@ -288,9 +289,17 @@ describe("feat action hints match what DDB ships", () => {
 
 describe("DefensiveDuelist expiry by ruleset (dnd5e #7434)", () => {
   it("2014: the bonus covers that attack only, so the current turn is the ceiling and DAE ends it on the attack", () => {
-    const [effect] = makeEnricherData(FeatEnrichers.DefensiveDuelist, { is2014: true }).effects;
+    const [effect] = makeEnricherData(FeatEnrichers.DefensiveDuelist, { is2014: true, isAction: true }).effects;
     expect(effect.options?.expiry).toBe("turnEnd");
     expect(effect.daeSpecialDurations).toEqual(["isAttacked"]);
+  });
+
+  // the 2014 reaction is DDB's same-named action, which merges into the feat with its own copy
+  it("2014: the feat builds no effect of its own on a character import, only its action does", () => {
+    expect(makeEnricherData(FeatEnrichers.DefensiveDuelist, { is2014: true, ddbParser: { isMuncher: false } }).effects)
+      .toEqual([]);
+    expect(makeEnricherData(FeatEnrichers.DefensiveDuelist, { is2014: true, ddbParser: { isMuncher: true } }).effects)
+      .toHaveLength(1);
   });
 
   it("2024: the bonus lasts until the start of your next turn", () => {
@@ -619,5 +628,46 @@ describe("feat uses DDB sends with the Other reset", () => {
   it("gives Charm Twister no uses and frees its Twisted Hex", () => {
     const e: any = makeEnricherData(FeatEnrichers.CharmTwister, { actions: { feat: [action("Twisted Hex: Wisdom"), action("Unrelated")] } });
     expect(e.override).toEqual({ uses: { spent: 0, max: "", recovery: [] }, noConsumeTargetActivities: ["Twisted Hex: Wisdom"] });
+  });
+});
+
+describe("PHB 2014 feat pass", () => {
+  it.each([true, false])("Heavy Armor Master reduction is suppressed out of heavy armor on 6.1 (is2014 %s)", (is2014) => {
+    withSystemVersion("6.1.0", () => {
+      const [effect]: any[] = makeEnricherData(FeatEnrichers.HeavyArmorMaster, { is2014 }).effects;
+      expect(JSON.parse(effect.data.system.conditions))
+        .toEqual({ k: "attributes.ac.equippedArmor.system.type.value", o: "exact", v: "heavy" });
+    });
+  });
+
+  // 6.0.x finds the equipped armor only after effects apply, so the condition would never match
+  it("Heavy Armor Master stays ungated before dnd5e 6.1", () => {
+    withSystemVersion("6.0.6", () => {
+      const [effect]: any[] = makeEnricherData(FeatEnrichers.HeavyArmorMaster, { is2014: false }).effects;
+      expect(effect.data.system).toBeUndefined();
+    });
+  });
+
+  it("Charger: 2014 claims a flat +5 with no AC5e effect, 2024 claims 1d8 with one", () => {
+    const legacy: any = makeEnricherData(FeatEnrichers.Charger, { is2014: true });
+    expect(legacy.activity.data.damage.parts[0].bonus).toBe("5");
+    expect(legacy.effects).toEqual([]);
+    const modern: any = makeEnricherData(FeatEnrichers.Charger, { is2014: false });
+    expect(modern.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 8 });
+    expect(modern.effects).toHaveLength(1);
+  });
+
+  it("Mage Slayer: 2014 is the reaction attack with no uses, 2024 Guarded Mind recovers on a Short Rest", () => {
+    const legacy = makeEnricherData(FeatEnrichers.MageSlayer, { is2014: true });
+    expect(legacy.activity).toMatchObject({ name: "Mage Slayer Attack", activationType: "reaction" });
+    expect(legacy.override.uses).toBeUndefined();
+    const modern: any = makeEnricherData(FeatEnrichers.MageSlayer, { is2014: false });
+    expect(modern.activity).toMatchObject({ name: "Guarded Mind", activationType: "special" });
+    expect(modern.override.uses.recovery).toEqual([{ period: "sr", type: "recoverAll" }]);
+  });
+
+  it("Ritual Caster 2024: Quick Ritual recovers on a Long Rest", () => {
+    const enricher = makeEnricherData(FeatEnrichers.RitualCaster, { is2014: false });
+    expect(enricher.override?.uses?.recovery).toEqual([{ period: "lr", type: "recoverAll" }]);
   });
 });

@@ -62,6 +62,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Transmutation Adept (": "Transmutation Adept",
     // the 2014 feat definitions carry the damage type in the name
     "Elemental Adept (": "Elemental Adept",
+    // a 2014 pick with a class spell list is named for the class
+    "Spell Sniper (": "Spell Sniper",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -80,6 +82,7 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Arcane Overload": FeatEnrichers.ArcaneOverload,
     "Transmutation Adept": FeatEnrichers.TransmutationAdept,
     "Elemental Adept": FeatEnrichers.ElementalAdept,
+    "Spell Sniper": FeatEnrichers.SpellSniper,
     "Greater Aberrant Mark": FeatEnrichers._GreaterMarkOf,
     "Epic Boon: Choose an Epic Boon feat": FeatEnrichers.EpicBoon,
     "Fighting Style: Interception": GenericEnrichers.FightingStyleInterception,
