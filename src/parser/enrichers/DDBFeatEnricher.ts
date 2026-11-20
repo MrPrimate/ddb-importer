@@ -74,6 +74,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Knight of the Crown:": "Knight of the Crown",
     "Knight of the Rose:": "Knight of the Rose",
     "Knight of the Sword:": "Knight of the Sword",
+    // DDB's Hidden Ace actions
+    "Cartomancer:": "Cartomancer",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -100,6 +102,7 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Knight of the Crown": FeatEnrichers.KnightOfTheCrown,
     "Knight of the Rose": FeatEnrichers.KnightOfTheRose,
     "Knight of the Sword": FeatEnrichers.KnightOfTheSword,
+    "Cartomancer": FeatEnrichers.Cartomancer,
     "Greater Aberrant Mark": FeatEnrichers._GreaterMarkOf,
     "Epic Boon: Choose an Epic Boon feat": FeatEnrichers.EpicBoon,
     "Fighting Style: Interception": GenericEnrichers.FightingStyleInterception,

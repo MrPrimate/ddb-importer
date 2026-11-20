@@ -69,6 +69,7 @@ export { default as BrazenCourage } from "./BrazenCourage";
 export { default as BrutalExtraDamage } from "./BrutalExtraDamage";
 export { default as CannonProficiency } from "./CannonProficiency";
 export { default as CarefulCrafter } from "./CarefulCrafter";
+export { default as Cartomancer } from "./Cartomancer";
 export { default as CatchJaws } from "./CatchJaws";
 export { default as CatsCaress } from "./CatsCaress";
 export { default as CatsCaressBonusAttack } from "./CatsCaressBonusAttack";
