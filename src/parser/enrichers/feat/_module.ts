@@ -65,6 +65,7 @@ export { default as BoonOfTheNightSpirit } from "./BoonOfTheNightSpirit";
 export { default as BoonOfTheSoulDrinker } from "./BoonOfTheSoulDrinker";
 export { default as BrazenCourage } from "./BrazenCourage";
 export { default as BrutalExtraDamage } from "./BrutalExtraDamage";
+export { default as CannonProficiency } from "./CannonProficiency";
 export { default as CarefulCrafter } from "./CarefulCrafter";
 export { default as CatchJaws } from "./CatchJaws";
 export { default as CatsCaress } from "./CatsCaress";
