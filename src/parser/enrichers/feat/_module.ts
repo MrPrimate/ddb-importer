@@ -48,6 +48,7 @@ export { default as BloodyResolve } from "./BloodyResolve";
 export { default as BolsteringPerformance } from "./BolsteringPerformance";
 export { default as BoomerangExpert } from "./BoomerangExpert";
 export { default as BoonOfBloodshed } from "./BoonOfBloodshed";
+export { default as BoonOfBountifulHealth } from "./BoonOfBountifulHealth";
 export { default as BoonOfCommunication } from "./BoonOfCommunication";
 export { default as BoonOfDesperateResilience } from "./BoonOfDesperateResilience";
 export { default as BoonOfDimensionalTravel } from "./BoonOfDimensionalTravel";
@@ -62,6 +63,7 @@ export { default as BoonOfIrresistibleOffense } from "./BoonOfIrresistibleOffens
 export { default as BoonOfPerfectFlight } from "./BoonOfPerfectFlight";
 export { default as BoonOfPoisonMastery } from "./BoonOfPoisonMastery";
 export { default as BoonOfRecovery } from "./BoonOfRecovery";
+export { default as BoonOfTerror } from "./BoonOfTerror";
 export { default as BoonOfTheBrightSun } from "./BoonOfTheBrightSun";
 export { default as BoonOfTheElderHorror } from "./BoonOfTheElderHorror";
 export { default as BoonOfTheFuriousStorm } from "./BoonOfTheFuriousStorm";
@@ -425,4 +427,5 @@ export { default as Woodwise } from "./Woodwise";
 export { default as YokaScout } from "./YokaScout";
 export { default as YsgardianSpirit } from "./YsgardianSpirit";
 export { default as ZealousGrasp } from "./ZealousGrasp";
+export { default as ZhentarimTactics } from "./ZhentarimTactics";
 

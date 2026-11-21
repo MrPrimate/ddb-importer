@@ -46,6 +46,9 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Aberrant Dragonmark": "AbberantDragonmark",
     // pascal-casing drops the circumflex, which would name the enricher BarukKhazd
     "Baruk Khazâd!": "BarukKhazad",
+    // DDB's Heroes of Faerûn feat actions with names of their own
+    "Flee, Fools!": "Boon of Terror",
+    "Retaliate": "Zhentarim Tactics",
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -88,6 +91,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Cohort of Chaos:": "Cohort of Chaos",
     "Planar Wanderer:": "Planar Wanderer",
     "Righteous Heritor:": "Righteous Heritor",
+    // DDB's Zhentarim Tactics action ("Versatile Merc: Assign Expertise")
+    "Versatile Merc:": "Zhentarim Tactics",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -125,6 +130,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Cohort of Chaos": FeatEnrichers.CohortOfChaos,
     "Planar Wanderer": FeatEnrichers.PlanarWanderer,
     "Righteous Heritor": FeatEnrichers.RighteousHeritor,
+    "Boon of Terror": FeatEnrichers.BoonOfTerror,
+    "Zhentarim Tactics": FeatEnrichers.ZhentarimTactics,
     "Greater Aberrant Mark": FeatEnrichers._GreaterMarkOf,
     "Epic Boon: Choose an Epic Boon feat": FeatEnrichers.EpicBoon,
     "Fighting Style: Interception": GenericEnrichers.FightingStyleInterception,
