@@ -20,8 +20,9 @@ export default class Dragonscarred extends DDBEnricherData {
           generateTarget: true,
         },
         overrides: {
-          activationType: "special",
-          activationCondition: "Deal damage as part of an Attack or Magic Action",
+          // "you can use the Dragon's Terror benefit ... as a Bonus Action this turn"
+          activationType: "bonus",
+          activationCondition: "You dealt damage to a creature as part of the Attack or Magic action this turn",
           targetType: "creature",
           data: {
             save: {

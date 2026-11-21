@@ -832,3 +832,51 @@ describe("EFotA feat pass", () => {
     });
   });
 });
+
+describe("Heroes of Faerûn feat pass", () => {
+  it("builds Boon of Bountiful Health's Augmented Health bonus and a Superior Recuperation per Hit Die size", () => {
+    const munched = makeEnricherData(FeatEnrichers.BoonOfBountifulHealth, { name: "Boon of Bountiful Health", ddbParser: { isMuncher: true } });
+    // a separate Temporary Hit Points heal would not stack, so the +5 rides on every grant
+    expect(munched.effects).toEqual([expect.objectContaining({
+      name: "Augmented Health",
+      changes: [expect.objectContaining({ key: "system.traits.dm.amount.temphp", type: "add", value: "5" })],
+    })]);
+    expect(munched.additionalActivities.map((a: any) => a.init.name)).toEqual([
+      "Superior Recuperation (d12)", "Superior Recuperation (d10)", "Superior Recuperation (d8)", "Superior Recuperation (d6)",
+    ]);
+    expect(munched.additionalActivities[0].build).toMatchObject({
+      healingPart: expect.objectContaining({ custom: { enabled: true, formula: "@scaling * (12 + @abilities.con.mod)" } }),
+      consumptionOverride: { scaling: { allowed: true }, targets: [expect.objectContaining({ type: "hitDice", target: "d12" })] },
+    });
+    const character = makeEnricherData(FeatEnrichers.BoonOfBountifulHealth, {
+      name: "Boon of Bountiful Health",
+      ddbParser: { ddbCharacter: { source: { ddb: { character: { classes: [{ definition: { hitDice: 8 } }, { definition: { hitDice: 10 } }, { definition: { hitDice: 8 } }] } } } } },
+    });
+    expect(character.additionalActivities.map((a: any) => a.init.name)).toEqual(["Superior Recuperation (d10)", "Superior Recuperation (d8)"]);
+  });
+
+  it("gives Flee, Fools! the Charisma DC and leaves the Boon of Terror feat alone", () => {
+    const action = makeEnricherData(FeatEnrichers.BoonOfTerror, { name: "Flee, Fools!", isAction: true });
+    expect((action.activity?.data as any)?.save).toEqual({ ability: ["wis"], dc: { calculation: "cha", formula: "" } });
+    expect(makeEnricherData(FeatEnrichers.BoonOfTerror, { name: "Boon of Terror" }).activity).toBeNull();
+  });
+
+  it("makes Retaliate a Reaction and Versatile Merc a free Long Rest activation", () => {
+    const retaliate = makeEnricherData(FeatEnrichers.ZhentarimTactics, { name: "Retaliate", isAction: true });
+    expect(retaliate.activity).toMatchObject({ activationType: "reaction" });
+    const merc = makeEnricherData(FeatEnrichers.ZhentarimTactics, { name: "Versatile Merc: Assign Expertise", isAction: true });
+    expect(merc.activity).toMatchObject({ activationType: "longRest", noConsumeTargets: true });
+    expect(merc.override).toBeNull();
+    expect(makeEnricherData(FeatEnrichers.ZhentarimTactics, { name: "Zhentarim Tactics" }).override?.uses).toEqual({ spent: 0, max: "", recovery: [] });
+  });
+
+  it("uses Dragon's Terror as a Bonus Action and gates Stronger Together on a nearby ally with AC5e", () => {
+    const scarred = makeEnricherData(FeatEnrichers.Dragonscarred, { name: "Dragonscarred" });
+    expect(scarred.additionalActivities[0].overrides).toMatchObject({ activationType: "bonus" });
+    const order = makeEnricherData(FeatEnrichers.OrdersResilience, { name: "Order's Resilience" });
+    expect(order.effects[1].ac5eChanges?.[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.save.advantage",
+      value: "ability.str && !rollingActor.statuses.incapacitated && checkNearby(tokenId, 'ally', 5, {count: 1})",
+    });
+  });
+});
