@@ -82,6 +82,12 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Guile of the Cloud Giant:": "Guile of the Cloud Giant",
     "Keenness of the Stone Giant:": "Keenness of the Stone Giant",
     "Vigor of the Hill Giant:": "Vigor of the Hill Giant",
+    // DDB's Planescape feat actions ("Baleful Scion: Grasp of Avarice")
+    "Agent of Order:": "Agent of Order",
+    "Baleful Scion:": "Baleful Scion",
+    "Cohort of Chaos:": "Cohort of Chaos",
+    "Planar Wanderer:": "Planar Wanderer",
+    "Righteous Heritor:": "Righteous Heritor",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -114,6 +120,11 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Guile of the Cloud Giant": FeatEnrichers.GuileOfTheCloudGiant,
     "Keenness of the Stone Giant": FeatEnrichers.KeennessOfTheStoneGiant,
     "Vigor of the Hill Giant": FeatEnrichers.VigorOfTheHillGiant,
+    "Agent of Order": FeatEnrichers.AgentOfOrder,
+    "Baleful Scion": FeatEnrichers.BalefulScion,
+    "Cohort of Chaos": FeatEnrichers.CohortOfChaos,
+    "Planar Wanderer": FeatEnrichers.PlanarWanderer,
+    "Righteous Heritor": FeatEnrichers.RighteousHeritor,
     "Greater Aberrant Mark": FeatEnrichers._GreaterMarkOf,
     "Epic Boon: Choose an Epic Boon feat": FeatEnrichers.EpicBoon,
     "Fighting Style: Interception": GenericEnrichers.FightingStyleInterception,
