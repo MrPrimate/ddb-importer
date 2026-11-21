@@ -1342,6 +1342,9 @@ ${description}`;
     this._final();
     // with no choice documents to follow, this parent is the finished feature
     if (this.suppressesChoiceBuild) await this.enricher.cleanup();
+    // otherwise cleanup waits for a merging option, or never runs when the parent is emitted beside
+    // its options, but the parent's own effects are final here and need their identifier now
+    else this.enricher.resolveSelfIdentifier();
   }
 
   override async build(_choice?: unknown) {

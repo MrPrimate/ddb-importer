@@ -2095,11 +2095,16 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     await this.loadedEnricher?.customFunction(options);
   }
 
+  /** Swap `ChangeHelper.SELF_IDENTIFIER` in the document's effects for the document's identifier. */
+  resolveSelfIdentifier(): void {
+    if (!this.data) return;
+    const identifier = (foundry.utils.getProperty(this.data, "system.identifier") as string | undefined)
+      || this.loadedEnricher?.documentIdentifier;
+    if (identifier) ChangeHelper.resolveSelfIdentifier(this.data.effects, identifier);
+  }
+
   async cleanup(options: any = {}): Promise<void> {
-    if (this.data && this.loadedEnricher) {
-      const identifier = foundry.utils.getProperty(this.data, "system.identifier") as string | undefined;
-      ChangeHelper.resolveSelfIdentifier(this.data.effects, identifier || this.loadedEnricher.documentIdentifier);
-    }
+    this.resolveSelfIdentifier();
     await this.loadedEnricher?.cleanup(options);
     const paladinAura = DDBDataUtils.baseClassName(this.ddbParser?.klass) === "Paladin" && (/^Aura of /i).test(this.ddbParser.originalName);
     if (this.data) {

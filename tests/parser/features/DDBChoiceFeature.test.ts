@@ -6,6 +6,7 @@ import "../../../src/parser/features/CharacterFeatureFactory";
 import DDBChoiceFeature from "../../../src/parser/features/DDBChoiceFeature";
 import DDBFeature from "../../../src/parser/features/DDBFeature";
 import DDBEnricherFactoryMixin from "../../../src/parser/enrichers/mixins/DDBEnricherFactoryMixin";
+import ChangeHelper from "../../../src/parser/enrichers/effects/ChangeHelper";
 import {
   makeDdbCharacterData,
   makeDdbChoice,
@@ -411,6 +412,22 @@ describe("DDBChoiceFeature.buildChoiceFeatures", () => {
   // differently: Gunslinger "Maneuvers" wants one feature carrying the options as
   // text, Fighter "Maneuvers" wants a child feature per maneuver. A flat name list
   // cannot express both.
+  // the parent's enricher cleanup waits for a merging option, or never runs when the parent is
+  // emitted beside its options, so an AC5e opt-in naming the parent's uses (Chromatic Affinity)
+  // kept the placeholder and AC5e hid it
+  it("resolves the self identifier in a choice parent's own effects", async () => {
+    const parent = makeParentFeature();
+    const value = `usesCount=Item.${ChangeHelper.SELF_IDENTIFIER}; optin`;
+    const addEffects = parent._addEffects.bind(parent);
+    vi.spyOn(parent, "_addEffects").mockImplementation(async (...args: any[]) => {
+      await addEffects(...args);
+      parent.data.effects = [{ name: "Opt-in", system: { changes: [{ key: "flags.automated-conditions-5e.damage.bonus", type: "ac5e", value }] } }];
+    });
+    await parent.loadEnricher();
+    await parent.build();
+    expect(parent.data.effects[0].system.changes[0].value).toBe("usesCount=Item.test-feature; optin");
+  });
+
   it("builds nothing when the enricher sets noChoiceBuild", async () => {
     const parent = makeParentFeature();
     vi.spyOn(parent.enricher, "noChoiceBuild", "get").mockReturnValue(true);
