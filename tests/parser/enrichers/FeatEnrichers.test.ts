@@ -2,6 +2,7 @@ import Chef from "../../../src/parser/enrichers/feat/Chef";
 import ForcefulPresenceAwe from "../../../src/parser/enrichers/feat/ForcefulPresenceAwe";
 import * as FeatEnrichers from "../../../src/parser/enrichers/feat/_module";
 import * as SpellEnrichers from "../../../src/parser/enrichers/spell/_module";
+import { matchFields } from "../../../src/parser/character/infusions";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { withSystemVersion } from "../../_fixtures/systemVersion";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -759,17 +760,46 @@ describe("EFotA feat pass", () => {
     expect(enricher.effects[0].changes?.[0].key).toBe("system.scale.aberrant-dragonmark.die.faces");
   });
 
-  it("rolls Aberrant Fortitude from the die scale, recovering on a Short Rest with Greater Aberrant Mark", () => {
+  it("rolls Aberrant Fortitude from the die scale, whatever Greater feats the character has", () => {
     const plain = makeEnricherData(FeatEnrichers.AbberantDragonmark, { name: "Aberrant Dragonmark" });
     expect((plain.activity?.data as any)?.roll?.formula).toBe("@scale.aberrant-dragonmark.die");
     expect(plain.additionalAdvancements).toEqual([expect.objectContaining({ type: "ScaleValue" })]);
     expect(plain.override?.uses?.recovery?.[0]?.period).toBe("lr");
     const greater = makeEnricherData(FeatEnrichers.AbberantDragonmark, { name: "Aberrant Dragonmark", character: greaterAberrant });
-    expect(greater.override?.uses?.recovery?.[0]?.period).toBe("sr");
-    // a munch reads the mule's feats, which must not reach the compendium copy
-    const munched = makeEnricherData(FeatEnrichers.AbberantDragonmark, { name: "Aberrant Dragonmark", character: greaterAberrant, ddbParser: { isMuncher: true } });
-    expect(munched.override?.uses?.recovery?.[0]?.period).toBe("lr");
+    expect(greater.override?.uses?.recovery?.[0]?.period).toBe("lr");
     expect(makeEnricherData(FeatEnrichers.AbberantDragonmark, { name: "Aberrant Dragonmark", is2014: true }).additionalAdvancements).toEqual([]);
+  });
+
+  it("carries Improved Fortitude's Short Rest recovery as an enchantment on Aberrant Dragonmark", () => {
+    const greater = makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Aberrant Mark" });
+    // DDB's own Improved Fortitude action must not pick up the enchantment
+    const enchant = greater.additionalActivities.find((a: any) => a.init.name === "Apply Improved Fortitude");
+    expect(enchant).toMatchObject({
+      id: "ddbGrAbMarkEnc01",
+      init: { type: "enchant" },
+      overrides: { data: { restrictions: { type: "feat" }, duration: { units: "perm" } } },
+    });
+    const [profile, copy] = greater.effects.filter((e: any) => e.type === "enchant");
+    expect(profile).toMatchObject({
+      name: "Improved Fortitude",
+      activityMatch: "Apply Improved Fortitude",
+      changes: [{ key: "system.uses.recovery", type: "override", value: [{ period: "sr", type: "recoverAll" }] }],
+      data: { _id: "ddbGrAbMarkEff01", system: { magical: false } },
+    });
+    expect(copy.activityMatch).toBeUndefined();
+    expect(copy.data).toMatchObject({ _id: "ddbGrAbMarkAeff1", flags: { ddbimporter: { noeffect: true } } });
+    expect(greater.additionalAdvancements).toEqual([expect.objectContaining({
+      type: "ModifyItem",
+      level: 0,
+      configuration: { changes: [expect.objectContaining({ _id: "ddbGrAbMarkAeff1", identifiers: ["feat:aberrant-dragonmark"] })] },
+    })]);
+    expect(greater.override?.data?.flags?.ddbimporter?.transferEnchantment).toEqual({
+      targetItemName: "Aberrant Dragonmark", effectId: "ddbGrAbMarkEff01", activityId: "ddbGrAbMarkEnc01",
+    });
+    // a compendium copy relies on the advancement: no character item to transfer to
+    const munched = makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Aberrant Mark", ddbParser: { isMuncher: true } });
+    expect(munched.override).toBeNull();
+    expect(munched.additionalAdvancements).toHaveLength(1);
   });
 
   it("builds Mark of Inspiration as Force damage from one or two spent Hit Dice", () => {
@@ -785,38 +815,69 @@ describe("EFotA feat pass", () => {
     ]);
   });
 
-  it("gives Mark of Storm's Gust of Wind Improved Storm's free modified use with the Fly Speed", () => {
-    expect(makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Mark of Storm" }).additionalActivities).toEqual([]);
-    const greaterStorm = { feats: [{ definition: { name: "Greater Mark of Storm" } }] };
-    const gust = (lookupName: string, character?: any) =>
-      makeEnricherData(SpellEnrichers.GustOfWind, { name: "Gust of Wind", character, ddbParser: { lookupName } });
-    const storm = gust("Mark of Storm", greaterStorm);
-    expect(storm.effects).toEqual([expect.objectContaining({
-      name: "Improved Storm: Fly Speed",
-      activityMatch: "Cast (Improved Storm)",
-      changes: [expect.objectContaining({ key: "system.attributes.movement.speeds.fly", type: "upgrade", value: "60" })],
-    })]);
-    // the official "free modified use": its own once per Long Rest use, no spell slot
-    expect(storm.additionalActivities[0]).toMatchObject({
-      duplicate: true,
-      overrides: { name: "Cast (Improved Storm)", removeSpellSlotConsume: true, addActivityConsume: true, data: { uses: { max: "1" } } },
+  it("rides Improved Storm's free cast onto Mark of Storm's Gust of Wind, spending the mark's use", () => {
+    const greater = makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Mark of Storm" });
+    expect(greater.additionalActivities.map((a: any) => a.init.name)).toEqual(["Apply Improved Storm", "Cast (Improved Storm)"]);
+    const [enchant, cast] = greater.additionalActivities;
+    expect(enchant).toMatchObject({ id: "ddbGrStormEnch01", overrides: { data: { restrictions: { type: "spell", allowMagical: true } } } });
+    expect(cast).toMatchObject({
+      id: "ddbGrStormCast01",
+      init: { type: "save" },
+      build: { saveOverride: { ability: ["str"], dc: { calculation: "spellcasting" } } },
+      overrides: {
+        removeSpellSlotConsume: true,
+        addItemConsume: true,
+        itemConsumeTargetName: "feat:mark-of-storm",
+        data: {
+          duration: { value: "1", units: "minute", concentration: true },
+          target: { template: { type: "line", size: "60", width: "10" } },
+          // the spell's own Ongoing Save, a sibling once the cast rides on Gust of Wind
+          behaviors: [expect.objectContaining({ type: "ddbMacro", config: expect.objectContaining({ activity: "ddbGustWiZoneSa1" }) })],
+        },
+      },
     });
-    expect(storm.additionalActivities.map((a: any) => a.overrides?.name)).toEqual(["Cast (Improved Storm)", "Ongoing Save"]);
-    expect(gust("Mark of Storm").effects).toEqual([]);
-    expect(gust("Mark of Storm").additionalActivities).toHaveLength(1);
-    // the mark's own free cast stands down so the character keeps one
+    const enchantEffects = greater.effects.filter((e: any) => e.type === "enchant");
+    expect(enchantEffects[0]).toMatchObject({
+      activityMatch: "Apply Improved Storm",
+      changes: [],
+      data: { _id: "ddbGrStormEff001", flags: { ddbimporter: { activityRiders: ["ddbGrStormCast01"] } } },
+    });
+    // the advancement's copy has no activity profile to read its riders from
+    expect(enchantEffects[1].data).toMatchObject({ _id: "ddbGrStormAeff01", system: { rider: { activities: ["ddbGrStormCast01"] } } });
+    expect(greater.effects.find((e: any) => e.name === "Improved Storm: Fly Speed")).toMatchObject({
+      activityMatch: "Cast (Improved Storm)",
+      options: { transfer: false },
+      changes: [expect.objectContaining({ key: "system.attributes.movement.speeds.fly", type: "upgrade", value: "60" })],
+    });
+    expect(greater.override?.data?.flags?.ddbimporter?.transferEnchantment).toEqual({
+      // Mark of Storm also grants Thunderclap, which must not get the cast
+      targetItemMatches: [
+        { field: "flags.ddbimporter.dndbeyond.lookupName", value: "Mark of Storm" },
+        { field: "system.identifier", value: "gust-of-wind" },
+      ],
+      effectId: "ddbGrStormEff001",
+      activityId: "ddbGrStormEnch01",
+    });
+    expect(greater.additionalAdvancements).toEqual([expect.objectContaining({
+      type: "ModifyItem",
+      configuration: { changes: [expect.objectContaining({ _id: "ddbGrStormAeff01", identifiers: ["spell:gust-of-wind"] })] },
+    })]);
+    const granted = (identifier: string) => ({
+      type: "spell",
+      system: { identifier },
+      flags: { ddbimporter: { dndbeyond: { lookupName: "Mark of Storm" } } },
+    }) as unknown as TAll5eDocuments;
+    const matches = greater.override?.data?.flags?.ddbimporter?.transferEnchantment?.targetItemMatches ?? [];
+    expect(matchFields(granted("gust-of-wind"), matches)).toBe(true);
+    expect(matchFields(granted("thunderclap"), matches)).toBe(false);
+    // the lesser items stay as they are with the Greater feat on the character
+    const greaterStorm = { feats: [{ definition: { name: "Greater Mark of Storm" } }] };
     const mark = makeEnricherData(FeatEnrichers.MarkOfStorm, { name: "Mark of Storm", character: greaterStorm });
-    expect(mark.additionalActivities).toEqual([]);
-    expect(mark.override).toBeNull();
-    const plainMark = makeEnricherData(FeatEnrichers.MarkOfStorm, { name: "Mark of Storm" });
-    expect(plainMark.additionalActivities.map((a: any) => a.init.name)).toEqual(["Gust of Wind"]);
-    expect(plainMark.override?.uses).toMatchObject({ max: "1" });
-    expect(gust("Wizard", greaterStorm).effects).toEqual([]);
-    const munchedGust = makeEnricherData(SpellEnrichers.GustOfWind, { name: "Gust of Wind", character: greaterStorm, ddbParser: { lookupName: "Mark of Storm", isGeneric: true } });
-    expect(munchedGust.effects).toEqual([]);
-    expect(munchedGust.additionalActivities).toHaveLength(1);
-    const munchedMark = makeEnricherData(FeatEnrichers.MarkOfStorm, { name: "Mark of Storm", character: greaterStorm, ddbParser: { isMuncher: true } });
-    expect(munchedMark.additionalActivities.map((a: any) => a.init.name)).toEqual(["Gust of Wind"]);
+    expect(mark.additionalActivities.map((a: any) => a.init.name)).toEqual(["Gust of Wind"]);
+    expect(mark.override?.uses).toMatchObject({ max: "1" });
+    const gust = makeEnricherData(SpellEnrichers.GustOfWind, { name: "Gust of Wind", character: greaterStorm, ddbParser: { lookupName: "Mark of Storm" } });
+    expect(gust.effects).toEqual([]);
+    expect(gust.additionalActivities.map((a: any) => a.overrides?.name)).toEqual(["Ongoing Save"]);
   });
 
   it("adds Improved Hospitality per ability and Improved Healing's min3", () => {
@@ -830,6 +891,58 @@ describe("EFotA feat pass", () => {
       key: "flags.automated-conditions-5e.damage.modifier",
       value: "modifier=min3; isHeal && item.identifier === 'cure-wounds'",
     });
+  });
+
+  it("carries Improved Healing as enchantments: min3 on every Cure Wounds, Proficiency Bonus free casts", () => {
+    const healing = makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Mark of Healing" });
+    expect(healing.additionalActivities.find((a: any) => a.init.name === "Apply Improved Healing")).toMatchObject({
+      id: "ddbGrHealEnch001",
+      // the free casts are on the Mark of Healing feat, the healing dice on the spells
+      overrides: { data: { restrictions: { type: "", allowMagical: true } } },
+    });
+    const enchants = healing.effects.filter((e: any) => e.type === "enchant");
+    expect(enchants.map((e: any) => [e.name, e.data._id, e.activityMatch ?? null])).toEqual([
+      ["Improved Healing: Healing Dice", "ddbGrHealDiceE01", "Apply Improved Healing"],
+      ["Improved Healing: Healing Dice", "ddbGrHealDiceA01", null],
+      ["Improved Healing: Free Casts", "ddbGrHealCastE01", "Apply Improved Healing"],
+      ["Improved Healing: Free Casts (Spell)", "ddbGrHealUsesE01", "Apply Improved Healing"],
+    ]);
+    expect(enchants[0].changes).toEqual([expect.objectContaining({ key: "activities[heal].healing.modifiers", type: "add", value: "min3" })]);
+    // the id the spell grant parser gives Mark of Healing's Cure Wounds cast (seen on a live import)
+    expect(enchants[2].changes).toEqual([expect.objectContaining({ key: "system.activities.grCureWoundIMaOH.uses.max", type: "override", value: "@prof" })]);
+    expect(enchants[3].changes).toEqual([expect.objectContaining({ key: "system.uses.max", type: "override", value: "@prof" })]);
+    // the AC5e effect stays alongside
+    expect(healing.effects.some((e: any) => e.name === "Improved Healing" && e.ac5eOnly)).toBe(true);
+    // the free casts cannot be told apart by identifier, so only the dice reach the advancement
+    expect(healing.additionalAdvancements).toEqual([expect.objectContaining({
+      type: "ModifyItem",
+      configuration: { changes: [expect.objectContaining({ _id: "ddbGrHealDiceA01", identifiers: ["spell:cure-wounds"] })] },
+    })]);
+    const transfers = healing.override?.data?.flags?.ddbimporter?.transferEnchantment;
+    expect(Array.isArray(transfers)).toBe(true);
+    const [dice, cast, uses] = transfers as IDDBImporterTransferEnchantmentFlags[];
+    expect(dice).toMatchObject({ effectId: "ddbGrHealDiceE01", activityId: "ddbGrHealEnch001" });
+    expect(cast).toMatchObject({ effectId: "ddbGrHealCastE01", activityId: "ddbGrHealEnch001" });
+    expect(uses).toMatchObject({ effectId: "ddbGrHealUsesE01", activityId: "ddbGrHealEnch001" });
+    const mark = (activities: Record<string, unknown>) => ({
+      type: "feat",
+      _source: { system: { activities } },
+      flags: { ddbimporter: { originalName: "Mark of Healing" } },
+    }) as unknown as TAll5eDocuments;
+    expect(matchFields(mark({ grCureWoundIMaOH: { type: "cast" } }), cast.targetItemMatches!)).toBe(true);
+    // no cast to change (the spell-copy fallback): nothing is written onto the feat
+    expect(matchFields(mark({}), cast.targetItemMatches!)).toBe(false);
+    const cure = (lookupName: string, usesSpellSlot: boolean) => ({
+      type: "spell",
+      system: { identifier: "cure-wounds" },
+      flags: { ddbimporter: { dndbeyond: { lookupName, usesSpellSlot } } },
+    }) as unknown as TAll5eDocuments;
+    expect(matchFields(cure("Mark of Healing", false), dice.targetItemMatches!)).toBe(true);
+    expect(matchFields(cure("Bard", true), dice.targetItemMatches!)).toBe(true);
+    expect(matchFields(cure("Mark of Healing", false), uses.targetItemMatches!)).toBe(true);
+    expect(matchFields(cure("Mark of Healing", true), uses.targetItemMatches!)).toBe(false);
+    expect(matchFields(cure("Bard", false), uses.targetItemMatches!)).toBe(false);
+    expect(makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Mark of Healing", ddbParser: { isMuncher: true } }).override).toBeNull();
   });
 });
 
@@ -923,6 +1036,43 @@ describe("Astarion's Book of Hungers feat pass", () => {
 });
 
 describe("Exploring Eberron feat pass", () => {
+  it("carries Superior Shifting as an enchantment on Shifting, applied on import or by its advancement", () => {
+    const enricher = makeEnricherData(FeatEnrichers.SuperiorShifting, { name: "Superior Shifting" });
+    expect(enricher.type).toBe("enchant");
+    expect(enricher.activity).toMatchObject({
+      id: "ddbSupShiftEnc01",
+      data: { duration: { units: "perm" }, restrictions: { type: "feat", categories: ["race"] } },
+    });
+    const [profile, copy] = enricher.effects;
+    expect(profile).toMatchObject({
+      type: "enchant",
+      activityMatch: "Apply Superior Shifting",
+      options: { durationSeconds: null, expiry: null },
+      data: { _id: "ddbSupShiftEff01", system: { magical: false } },
+    });
+    expect(profile.changes).toEqual([
+      expect.objectContaining({ key: "system.uses.max", type: "add", value: "+ 1" }),
+      expect.objectContaining({
+        key: "system.uses.recovery",
+        type: "override",
+        value: [{ period: "sr", type: "formula", formula: "1" }, { period: "lr", type: "recoverAll" }],
+      }),
+      expect.objectContaining({ key: "activities[enchant].duration.value", type: "override", value: "10" }),
+      expect.objectContaining({ key: "activities[enchant].activation.condition", type: "override" }),
+    ]);
+    expect(copy.activityMatch).toBeUndefined();
+    expect(copy.data).toMatchObject({ _id: "ddbSupShiftAeff1", flags: { ddbimporter: { noeffect: true } } });
+    expect(enricher.additionalAdvancements).toEqual([expect.objectContaining({
+      type: "ModifyItem",
+      level: 0,
+      configuration: { changes: [expect.objectContaining({ _id: "ddbSupShiftAeff1", identifiers: ["feat:shifting"] })] },
+    })]);
+    expect(enricher.override?.data?.flags?.ddbimporter?.transferEnchantment).toEqual({
+      targetItemName: "Shifting", effectId: "ddbSupShiftEff01", activityId: "ddbSupShiftEnc01",
+    });
+    expect(makeEnricherData(FeatEnrichers.SuperiorShifting, { name: "Superior Shifting", ddbParser: { isMuncher: true } }).override).toBeNull();
+  });
+
   it("turns Critical Hits against a Juggernaut Plating wearer into normal hits with midi-qol and AC5e", () => {
     const [effect] = makeEnricherData(FeatEnrichers.JuggernautPlating, { name: "Juggernaut Plating" }).effects;
     expect(effect.midiChanges).toEqual([expect.objectContaining({ key: "flags.midi-qol.grants.noCritical.all" })]);

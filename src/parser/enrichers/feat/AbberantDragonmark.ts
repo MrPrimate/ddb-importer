@@ -8,16 +8,9 @@ import DDBDataUtils from "../../lib/DDBDataUtils";
  * failed Constitution save, once per long rest) and Aberrant Surge (spend the feat's use and a
  * Hit Die when casting its level 1 spell to deal force damage equal to the die). As the official
  * item, Aberrant Fortitude rolls the feat's `die` scale, which Greater Aberrant Mark raises to a
- * d6; that feat also returns the use on a Short Rest.
+ * d6; that feat's enchantment (_GreaterMarkOf) also returns the use on a Short Rest.
  */
 export default class AbberantDragonmark extends Generic {
-
-  get hasGreaterMark(): boolean {
-    // a munch reads the mule's feats, which must not shape the compendium copy
-    if (this.ddbParser.isMuncher) return false;
-    const feats = this.ddbParser.ddbData?.character?.feats ?? [];
-    return feats.some((feat) => feat.definition?.name === "Greater Aberrant Mark");
-  }
 
   // the 2024 DDB action duplicates Aberrant Fortitude, which the main activity already builds
   override get useDefaultAdditionalActivities(): boolean {
@@ -56,7 +49,7 @@ export default class AbberantDragonmark extends Generic {
         type: "feat",
         name: this.ddbParser.originalName,
         max: "1",
-        period: this.hasGreaterMark ? "sr" : "lr",
+        period: "lr",
       }),
     };
   }

@@ -1,38 +1,21 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
- * Gust of Wind. With Greater Mark of Storm on the character, the copy Mark of Storm grants gets the
- * official module's "free modified use": a duplicate Cast with its own once per Long Rest use and
- * no spell slot, carrying Improved Storm's 60 ft Fly Speed. Applied to yourself from that card, the
- * effect depends on the spell's concentration and ends with it. Mark of Storm's own Cast activity
- * casts a cached compendium copy that an enricher cannot add an effect to, and a cast with a slot
- * gives no Fly Speed, so the plain Cast carries none.
+ * Gust of Wind: a line save whose region runs the ongoing save each turn. Greater Mark of Storm's
+ * enchantment (_GreaterMarkOf) adds its free Improved Storm cast to this spell with the same
+ * region behaviour, so the behaviour is shared from here.
  */
 export default class GustOfWind extends DDBEnricherData {
 
-  static IMPROVED_STORM = "Cast (Improved Storm)";
+  static ZONE_SAVE_ID = "ddbGustWiZoneSa1";
 
-  get hasImprovedStorm(): boolean {
-    // a munched (generic) spell has no character of its own, so the mule's feats must not shape it
-    const generic = Boolean(this.ddbParser) && "isGeneric" in this.ddbParser && this.ddbParser.isGeneric;
-    if (generic || this.ddbParser?.lookupName !== "Mark of Storm") return false;
-    const feats = this.ddbParser.ddbData?.character?.feats ?? [];
-    return feats.some((feat) => feat.definition?.name === "Greater Mark of Storm");
-  }
-
-  override get effects(): IDDBEffectHint[] {
-    if (!this.hasImprovedStorm) return [];
+  /** The line's region behaviour, running the Ongoing Save sibling activity. */
+  static castBehaviors(is2014: boolean): I5eActivityBehavior[] {
     return [
-      {
-        name: "Improved Storm: Fly Speed",
-        activityMatch: GustOfWind.IMPROVED_STORM,
-        options: {
-          description: "Greater Mark of Storm: apply to yourself for a Fly Speed of 60 feet while the spell lasts.",
-        },
-        changes: [
-          DDBEnricherData.ChangeHelper.upgradeChange("60", 20, "system.attributes.movement.speeds.fly"),
-        ],
-      },
+      DDBEnricherData.BehaviorHelper.activity({
+        events: [is2014 ? "tokenTurnStart" : "tokenTurnEnd"],
+        activityId: GustOfWind.ZONE_SAVE_ID,
+      }),
     ];
   }
 
@@ -40,12 +23,7 @@ export default class GustOfWind extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        behaviors: [
-          DDBEnricherData.BehaviorHelper.activity({
-            events: [this.is2014 ? "tokenTurnStart" : "tokenTurnEnd"],
-            activityId: "ddbGustWiZoneSa1",
-          }),
-        ],
+        behaviors: GustOfWind.castBehaviors(this.is2014),
         target: {
           override: true,
           template: {
@@ -69,24 +47,10 @@ export default class GustOfWind extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const improvedStorm: IDDBAdditionalActivity[] = this.hasImprovedStorm
-      ? [{
-        duplicate: true,
-        overrides: {
-          name: GustOfWind.IMPROVED_STORM,
-          removeSpellSlotConsume: true,
-          addActivityConsume: true,
-          data: {
-            uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
-          },
-        },
-      }]
-      : [];
     return [
-      ...improvedStorm,
       {
         duplicate: true,
-        id: "ddbGustWiZoneSa1",
+        id: GustOfWind.ZONE_SAVE_ID,
         overrides: {
           name: "Ongoing Save",
           activationType: "special",

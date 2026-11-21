@@ -64,7 +64,8 @@ global {
     _id?: string;
     key: string;
     type: TActiveEffectChangeType;
-    value: string | number | null | I5eACFormulaChangeValue;
+    /** A uses recovery list is a real array: Foundry 14 casts a JSON string onto one array element. */
+    value: string | number | null | I5eACFormulaChangeValue | I5eSystemLimitedUsesRecovery[];
     phase?: TActiveEffectChangePhase;
     priority?: number;
     /** dnd5e 6.0 FiltersField - JSON string, e.g. `{"k":"roll.attack.type","v":"melee"}`. Keep simple; shape in flux upstream. */

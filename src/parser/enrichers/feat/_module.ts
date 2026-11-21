@@ -376,6 +376,7 @@ export { default as StrixhavenMascot } from "./StrixhavenMascot";
 export { default as SuperiorDisciplineCelerity } from "./SuperiorDisciplineCelerity";
 export { default as SuperiorDisciplineObfuscate } from "./SuperiorDisciplineObfuscate";
 export { default as SuperiorDisciplinePotence } from "./SuperiorDisciplinePotence";
+export { default as SuperiorShifting } from "./SuperiorShifting";
 export { default as SupremeDisciplineAuspex } from "./SupremeDisciplineAuspex";
 export { default as SupremeDisciplineCelerity } from "./SupremeDisciplineCelerity";
 export { default as SupremeDisciplineFortitude } from "./SupremeDisciplineFortitude";

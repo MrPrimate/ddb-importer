@@ -6,6 +6,10 @@ import DDBEnricherData from "../../data/DDBEnricherData";
  * is the shift itself. It lasts 1 minute and carries the type's rider activities and its
  * "Shifted" transfer effect, so everything ends together when the enchantment expires or the
  * activity is used again to end it early.
+ *
+ * The enchantments and riders carry no duration of their own: the enchantment takes the Shift
+ * activity's, and the riders end with it, so Superior Shifting's enchantment (SuperiorShifting)
+ * can lengthen the shift by changing the activity alone.
  */
 export default class Shifting extends DDBEnricherData {
 
@@ -167,7 +171,8 @@ export default class Shifting extends DDBEnricherData {
         ],
         activityMatch: "Shift",
         options: {
-          durationSeconds: 60,
+          durationSeconds: null,
+          expiry: null,
         },
         data: {
           _id: utils.namedIDStub(shifterType, { prefix: "choice", postfix: "ef" }),
@@ -213,7 +218,8 @@ export default class Shifting extends DDBEnricherData {
         {
           name: `Shifted: ${shifterType}`,
           options: {
-            durationSeconds: 60,
+            durationSeconds: null,
+            expiry: null,
             transfer: true,
           },
           activityMatch: `Shift ${shifterType}`,
@@ -233,18 +239,21 @@ export default class Shifting extends DDBEnricherData {
     return results;
   }
 
-  override get override(): IDDBOverrideData {
-    const uses = this.ddbParser.ddbCharacter?._ddbRace.isLegacy
-      ? {}
-      : this._getUsesWithSpent({
-        type: "race",
-        name: "Shift",
-        max: "@prof",
-        period: "lr",
-      });
+  /**
+   * DDB's "Shift" action (the 2024 trait, which DDB also gives some legacy Shifters) has
+   * Proficiency Bonus uses per Long Rest; the legacy "Shifting" action's own once per Short Rest
+   * use reaches the item without help. A legacy race with the "Shift" action used to get no uses.
+   */
+  get shiftUses(): I5eSystemLimitedUses {
+    if (this.hasAction({ name: "Shift", type: "race" }) || !this.ddbParser.ddbCharacter?._ddbRace.isLegacy) {
+      return this._getUsesWithSpent({ type: "race", name: "Shift", max: "@prof", period: "lr" });
+    }
+    return {};
+  }
 
+  override get override(): IDDBOverrideData {
     return {
-      uses,
+      uses: this.shiftUses,
       data: {
         "name": "Shifting",
       },

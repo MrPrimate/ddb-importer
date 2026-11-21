@@ -137,6 +137,19 @@ export default class ChangeHelper {
     };
   }
 
+  /**
+   * Replace an item's uses recovery. The value stays an array: Foundry 14's ArrayField casts a
+   * JSON string as one element, which fails validation and leaves the recovery unchanged.
+   */
+  static overrideRecoveryChange(recovery: I5eSystemLimitedUsesRecovery[], priority = 20, key = "system.uses.recovery"): IActiveEffectChangeData {
+    return {
+      key,
+      value: recovery,
+      type: "override",
+      priority,
+    };
+  }
+
   static multiplyChange(value: string | number, priority: number, key: string): IActiveEffectChangeData {
     return {
       key,

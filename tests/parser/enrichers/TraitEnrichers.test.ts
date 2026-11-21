@@ -212,6 +212,27 @@ describe("shifter Shifting", () => {
     expect(swiftstride([{ name: "Shift" }, { name: "Beasthide: Temporary Hit Points" }])).toEqual([]);
     expect(swiftstride([{ name: "Shift" }, { name: "Swiftstride" }]).map((a: any) => a.action.name)).toEqual(["Swiftstride"]);
   });
+  const shiftAction = { name: "Shift", limitedUse: { maxUses: 0, useProficiencyBonus: true, numberUsed: 0, resetType: 2 } };
+  const superior = { feats: [{ definition: { name: "Superior Shifting" } }] };
+  const shifting = (options: Record<string, any>) => makeEnricherData(Shifting as any, options) as any;
+
+  it("keeps Proficiency Bonus uses for a legacy Shifter whose DDB action is the newer Shift", () => {
+    const legacy = shifting({ actions: { race: [shiftAction] }, ddbParser: { ddbCharacter: { _ddbRace: { isLegacy: true } } } });
+    expect(legacy.override.uses).toMatchObject({ max: "@prof", recovery: [{ period: "lr", type: "recoverAll" }] });
+    // the legacy "Shifting" action brings its own Short Rest use
+    const oldAction = shifting({ actions: { race: [{ name: "Shifting", limitedUse: { maxUses: 1, numberUsed: 0, resetType: 1 } }] }, ddbParser: { ddbCharacter: { _ddbRace: { isLegacy: true } } } });
+    expect(oldAction.override.uses).toEqual({});
+  });
+
+  it("leaves the shift's length to the Shift activity, which Superior Shifting's enchantment changes", () => {
+    const shifter = shifting({ actions: { race: [shiftAction] }, character: superior });
+    expect(shifter.override.uses.max).toBe("@prof");
+    expect(shifter.activity.data.duration).toEqual({ value: "1", units: "minute" });
+    expect(shifter.activity.activationCondition).toBeUndefined();
+    // the enchantments take the activity's duration and the riders end with them
+    expect(shifter.effects.length).toBeGreaterThan(0);
+    expect(shifter.effects.every((e: any) => e.options.durationSeconds === null && e.options.expiry === null)).toBe(true);
+  });
 });
 
 describe("SaveAdvantageVsCondition", () => {
