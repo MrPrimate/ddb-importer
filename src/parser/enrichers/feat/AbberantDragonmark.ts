@@ -1,13 +1,23 @@
 import Generic from "./Generic";
 import DDBEnricherData from "../data/DDBEnricherData";
+import DDBDataUtils from "../../lib/DDBDataUtils";
 
 /**
  * Aberrant Dragonmark. The 2014 Eberron feat spends Hit Dice for temporary hit points; the 2024
  * Forge of the Artificer printing instead adds Aberrant Fortitude (a d4 reaction bonus to a
  * failed Constitution save, once per long rest) and Aberrant Surge (spend the feat's use and a
- * Hit Die when casting its level 1 spell to deal force damage equal to the die).
+ * Hit Die when casting its level 1 spell to deal force damage equal to the die). As the official
+ * item, Aberrant Fortitude rolls the feat's `die` scale, which Greater Aberrant Mark raises to a
+ * d6; that feat also returns the use on a Short Rest.
  */
 export default class AbberantDragonmark extends Generic {
+
+  get hasGreaterMark(): boolean {
+    // a munch reads the mule's feats, which must not shape the compendium copy
+    if (this.ddbParser.isMuncher) return false;
+    const feats = this.ddbParser.ddbData?.character?.feats ?? [];
+    return feats.some((feat) => feat.definition?.name === "Greater Aberrant Mark");
+  }
 
   // the 2024 DDB action duplicates Aberrant Fortitude, which the main activity already builds
   override get useDefaultAdditionalActivities(): boolean {
@@ -29,7 +39,8 @@ export default class AbberantDragonmark extends Generic {
       addItemConsume: true,
       data: {
         roll: {
-          formula: "1d4",
+          // the identifier _GreaterMarkOf derives for its upgrade
+          formula: `@scale.${DDBDataUtils.classIdentifierName(this.ddbParser?.originalName ?? this.name)}.die`,
           name: "Bonus to Save",
           prompt: false,
           visible: true,
@@ -45,9 +56,21 @@ export default class AbberantDragonmark extends Generic {
         type: "feat",
         name: this.ddbParser.originalName,
         max: "1",
-        period: "lr",
+        period: this.hasGreaterMark ? "sr" : "lr",
       }),
     };
+  }
+
+  override get additionalAdvancements(): I5eAdvancement[] {
+    if (!this.is2024) return [];
+    return [
+      DDBEnricherData.AdvancementBuilder.buildDiceScale({
+        name: "Aberrant Fortitude",
+        identifier: "die",
+        hint: "A scale value for Aberrant Fortitude which can be updated by its Greater Mark feat.",
+        scale: { 0: { number: 1, faces: 4 } },
+      }),
+    ];
   }
 
   get surgeActivities(): IDDBAdditionalActivity[] {

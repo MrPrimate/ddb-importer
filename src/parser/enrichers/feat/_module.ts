@@ -238,6 +238,7 @@ export { default as LordsAllianceAgent } from "./LordsAllianceAgent";
 export { default as LuckyBrew } from "./LuckyBrew";
 export { default as MageSlayer } from "./MageSlayer";
 export { default as MagicItemRecharge } from "./MagicItemRecharge";
+export { default as MarkOfInspiration } from "./MarkOfInspiration";
 export { default as MarkOfSentinel } from "./MarkOfSentinel";
 export { default as MarkOfStorm } from "./MarkOfStorm";
 export { default as MarksmansLuckEnhancedCritical } from "./MarksmansLuckEnhancedCritical";
