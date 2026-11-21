@@ -880,3 +880,44 @@ describe("Heroes of Faerûn feat pass", () => {
     });
   });
 });
+
+describe("Astarion's Book of Hungers feat pass", () => {
+  it("makes Sanguine Feast a heal per Hit Die size spending a use and the die", () => {
+    const feast = makeEnricherData(FeatEnrichers.Bloodlust, { name: "Sanguine Feast", isAction: true });
+    expect((feast.activity?.data as any)?.healing).toMatchObject({ custom: { enabled: true, formula: "@consumed.hd + @abilities.con.mod" } });
+    expect((feast.activity?.data as any)?.consumption.targets).toEqual([
+      expect.objectContaining({ type: "itemUses" }), expect.objectContaining({ type: "hitDice", target: "largest" }),
+    ]);
+    expect(feast.additionalActivities.map((a: any) => a.init.name)).toEqual(["Sanguine Feast (Smallest Hit Die)"]);
+    expect(makeEnricherData(FeatEnrichers.Bloodlust, { name: "Bloodlust" }).activity).toBeNull();
+  });
+
+  it("gives Sun's Healing its own Short Rest use and a Hit Die heal", () => {
+    const sun = makeEnricherData(FeatEnrichers.LightBringer, { name: "Sun's Healing", isAction: true });
+    expect(sun.activity).toMatchObject({ activationType: "bonus" });
+    expect((sun.activity?.data as any)?.uses).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
+    expect((sun.activity?.data as any)?.consumption.targets.map((t: any) => t.type)).toEqual(["activityUses", "hitDice"]);
+  });
+
+  it.each([
+    [FeatEnrichers.LoveBites, "Love Bites", "Endearing Pain", "Charmed", "sourceStart"],
+    [FeatEnrichers.Putrefy, "Putrefy", "Necrosis", "Poisoned", "sourceStart"],
+    [FeatEnrichers.Rebuke, "Rebuke", "Radiant Strike", "Prone", undefined],
+  ])("links %s's condition to its DDB action", (Enricher: any, name: string, activity: string, status: string, expiry?: string) => {
+    const [effect] = (makeEnricherData(Enricher, { name }) as any).effects as IDDBEffectHint[];
+    expect(effect).toMatchObject({ name: `${activity}: ${status}`, activityMatch: activity, statuses: [status] });
+    expect(effect.options?.expiry).toBe(expiry);
+    expect((makeEnricherData(Enricher, { name: activity, isAction: true }) as any).effects).toEqual([]);
+  });
+
+  it("adds Toughened Flesh's resistances, Dodging, Burst of Sunlight's light and Inevitable Betrayal", () => {
+    expect(makeEnricherData(FeatEnrichers.DeliciousPain, { name: "Delicious Pain" }).effects[0].changes).toHaveLength(3);
+    expect(makeEnricherData(FeatEnrichers.BoonOfLoomingShadows, { name: "Boon of Looming Shadows" }).effects[0]).toMatchObject({ statuses: ["dodging"], activityMatch: "Dancing Silhouette: Dodge" });
+    expect(makeEnricherData(FeatEnrichers.BoonOfBlazingDawn, { name: "Boon of Blazing Dawn" }).effects[0].changes?.map((c: any) => c.key)).toEqual([
+      "token.light.bright", "token.light.dim", "token.light.color", "token.light.alpha",
+    ]);
+    expect(makeEnricherData(FeatEnrichers.TreacherousAllure, { name: "Treacherous Allure" }).effects[0].ac5eChanges?.[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.attack.advantage", value: "opponentActor.statuses.charmed",
+    });
+  });
+});
