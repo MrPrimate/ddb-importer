@@ -49,6 +49,9 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     // DDB's Heroes of Faerûn feat actions with names of their own
     "Flee, Fools!": "Boon of Terror",
     "Retaliate": "Zhentarim Tactics",
+    // DDB's Astarion's Book of Hungers feat actions that change shape
+    "Sanguine Feast": "Bloodlust",
+    "Sun's Healing": "Light Bringer",
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -132,6 +135,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Righteous Heritor": FeatEnrichers.RighteousHeritor,
     "Boon of Terror": FeatEnrichers.BoonOfTerror,
     "Zhentarim Tactics": FeatEnrichers.ZhentarimTactics,
+    "Bloodlust": FeatEnrichers.Bloodlust,
+    "Light Bringer": FeatEnrichers.LightBringer,
     "Greater Aberrant Mark": FeatEnrichers._GreaterMarkOf,
     "Epic Boon: Choose an Epic Boon feat": FeatEnrichers.EpicBoon,
     "Fighting Style: Interception": GenericEnrichers.FightingStyleInterception,
