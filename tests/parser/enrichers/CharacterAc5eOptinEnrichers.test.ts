@@ -148,14 +148,14 @@ describe("Once-per-turn opt-in AC5e damage bonuses", () => {
     [ApexPredator, "bonus=2d10[force]; oncePerTurn; optin"],
     [LunarForm, "bonus=2d10[radiant]; oncePerTurn; optin"],
     [OakAndThorn, "bonus=1d6[piercing]; oncePerTurn; optin; actionType.mwak"],
-    [AgentOfOrder, "bonus=1d8[force]; oncePerTurn; optin"],
     // Tier 3: resource-consuming opt-ins (usesCount grammar)
+    [AgentOfOrder, "bonus=1d8[force]; usesCount=Item.ddbimporter-self-identifier; oncePerTurn; optin; activity.name !== 'Agent of Order: Stasis Strike'"],
     [EldritchSmite, "bonus=(1 + @spells.pact.level)d8[force]; usesCount=spells.pact; oncePerTurn; optin; actionType.mwak || actionType.rwak"],
-    [EldritchHeads, "bonus=(1 + @prof)[psychic]; usesCount=origin; oncePerTurn; optin; hasAttack"],
+    [EldritchHeads, "bonus=(1 + @prof)[psychic]; usesCount=Item.ddbimporter-self-identifier; oncePerTurn; optin; hasAttack"],
     [HandOfHarm, "bonus=(@scale.monk.die + @abilities.wis.mod)[necrotic]; usesCount=Item.monks-focus; oncePerTurn; optin; item.name.includes('Unarmed')"],
-    [ChromaticAffinity, "bonus=@classes.cleric.levels; usesCount=origin; oncePerTurn; optin"],
+    [ChromaticAffinity, "bonus=@classes.cleric.levels; usesCount=Item.ddbimporter-self-identifier; oncePerTurn; optin"],
     [AngelMask, "bonus=@scale.bard.inspiration[radiant]; usesCount=Item.bardic-inspiration; oncePerTurn; optin"],
-    [PowerSurge, "bonus=floor(@classes.wizard.levels / 2)[force]; usesCount=origin; oncePerTurn; optin; isSpell && item.classIdentifier === 'wizard'"],
+    [PowerSurge, "bonus=floor(@classes.wizard.levels / 2)[force]; usesCount=Item.ddbimporter-self-identifier; oncePerTurn; optin; isSpell && item.classIdentifier === 'wizard'"],
     [AggressiveDefense, "bonus=(bonusScale); usesCount=hptemp,{min:1,max:floor(rollingActor.classes.fighter.levels / 2),step:1}; oncePerTurn; optin; actionType.mwak"],
   ] as [TEnricher, string][])("%o pins its opt-in bonus value", (Enricher, value) => {
     const changes = ac5eChanges(Enricher);

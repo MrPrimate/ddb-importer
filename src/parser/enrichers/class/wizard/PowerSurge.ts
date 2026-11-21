@@ -47,8 +47,10 @@ export default class PowerSurge extends DDBEnricherData {
           description: "Optional once per turn extra damage when you damage a creature with a wizard spell, spending one power surge from this feature's uses.",
         },
         ac5eChanges: [
+          // the opt-in spends this feature's uses by its identifier; `origin` would hide it, because
+          // importer transfer effects have no origin
           DDBEnricherData.ChangeHelper.ac5eChange(
-            `bonus=floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)[force]; usesCount=origin; oncePerTurn; optin; isSpell && item.classIdentifier === 'wizard'`,
+            `bonus=floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)[force]; usesCount=Item.${DDBEnricherData.ChangeHelper.SELF_IDENTIFIER}; oncePerTurn; optin; isSpell && item.classIdentifier === 'wizard'`,
             20,
             "flags.automated-conditions-5e.damage.bonus",
           ),
