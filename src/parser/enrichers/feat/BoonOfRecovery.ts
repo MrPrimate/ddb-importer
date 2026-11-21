@@ -16,6 +16,7 @@ export default class BoonOfRecovery extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You would be reduced to 0 Hit Points; you drop to 1 Hit Point instead",
       targetType: "self",
+      rangeSelf: true,
       addItemConsume: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "1 + floor(@attributes.hp.max / 2)", types: ["healing"] }),
@@ -41,6 +42,8 @@ export default class BoonOfRecovery extends DDBEnricherData {
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["healing"], scalingMode: "whole", scalingFormula: "1" }),
           generateTarget: true,
           targetOverride: { affects: { type: "self" } },
+          generateRange: true,
+          rangeOverride: { units: "self" },
         },
       },
     ];

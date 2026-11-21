@@ -7,6 +7,7 @@ export default class BoonOfFortitude extends DDBEnricherData {
       name: "Healing Bonus",
       type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
       targetType: "self",
+      rangeSelf: true,
       activationType: "special",
       activationCondition: "Once a turn",
       data: {

@@ -730,3 +730,22 @@ describe("Knight of the Sword Demoralizing Strike", () => {
     expect(feat.effects).toEqual([]);
   });
 });
+
+describe("PHB 2024 feat pass", () => {
+  it("returns Boon of Fate's use on a Short Rest and on rolling Initiative", () => {
+    const enricher = makeEnricherData(FeatEnrichers.BoonOfFate, { name: "Boon of Fate" });
+    expect(enricher.override.uses?.recovery?.map((r: any) => r.period)).toEqual(["sr", "initiative"]);
+  });
+
+  it("links Protected to the Protect reaction, imposing Disadvantage through midi-qol and AC5e", () => {
+    const enricher = makeEnricherData(FeatEnrichers.Protection, { name: "Protection" });
+    expect(enricher.activity).toMatchObject({ id: "utilityProtefNe0", name: "Protect", activationType: "reaction", targetType: "creature" });
+    expect(enricher.effects).toEqual([expect.objectContaining({
+      name: "Protected",
+      activityMatch: "Protect",
+      options: expect.objectContaining({ expiry: "sourceStart" }),
+      midiChanges: [expect.objectContaining({ key: "flags.midi-qol.grants.disadvantage.attack.all", value: "1" })],
+      ac5eChanges: [expect.objectContaining({ key: "flags.automated-conditions-5e.grants.attack.disadvantage", value: "checkDistance(opponentId, effectOriginTokenId) <= 5" })],
+    })]);
+  });
+});

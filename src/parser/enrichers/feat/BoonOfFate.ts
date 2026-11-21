@@ -1,5 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
+/**
+ * Improve Fate: once used, it returns when you roll Initiative or finish a Short or Long Rest (a
+ * Short Rest recovery also runs on a Long Rest).
+ */
 export default class BoonOfFate extends DDBEnricherData {
 
   override get type(): IDDBActivityType | null {
@@ -12,7 +16,7 @@ export default class BoonOfFate extends DDBEnricherData {
       addItemConsume: true,
       targetType: "creature",
       activationType: "special",
-      activationCondition: "Failed d20 test",
+      activationCondition: "You or another creature within 60 feet succeeds on or fails a D20 Test",
       data: {
         range: {
           units: "ft",
@@ -34,7 +38,8 @@ export default class BoonOfFate extends DDBEnricherData {
         spent: null,
         max: "1",
         recovery: [
-          { period: "lr", type: "recoverAll", formula: undefined },
+          { period: "sr", type: "recoverAll", formula: undefined },
+          { period: "initiative", type: "recoverAll", formula: undefined },
         ],
       },
       retainUseSpent: true,
