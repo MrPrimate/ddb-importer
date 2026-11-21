@@ -1,4 +1,5 @@
 import EffectGenerator from "../../../../src/parser/enrichers/effects/EffectGenerator";
+import { withSystemVersion } from "../../../_fixtures/systemVersion";
 
 // DDB carries a few attack-shape gates in the modifier subtype rather than in a restriction
 // string, so they survive restriction filtering and used to be flattened onto every melee or
@@ -86,6 +87,18 @@ describe("EffectGenerator attack mode gated damage", () => {
     // only the gated one carries a condition; the untyped bonus still applies to everything
     expect(generator.effect.system.changes[1].conditions).toBeUndefined();
     expect(generator.effect.system.changes[1].value).toBe("1");
+  });
+
+  it("emits Thrown Weapon Fighting as a damage rule gated on a thrown attack", () => {
+    // it used to add +2 to every melee and ranged weapon damage roll
+    const generator = buildGenerator([modifier("damage", "thrown-weapon-attacks", 2)]);
+    generator._addGlobalDamageBonus();
+
+    expect(generator.effect.system.changes).toHaveLength(1);
+    const [change] = generator.effect.system.changes;
+    expect(change).toMatchObject({ key: "damage", value: "2", type: "dnd5e.bonus", priority: 22 });
+    // `thrown` and `thrown-offhand`
+    expect(JSON.parse(change.conditions)).toEqual({ k: "roll.attack.mode", o: "startswith", v: "thrown" });
   });
 
   it("emits nothing when no modifier uses a gated subtype", () => {
@@ -215,5 +228,35 @@ describe("EffectGenerator weapon-specific damage bonuses", () => {
     ]);
     expect(changes[1].value).toBe("1");
     expect(changes[2].value).toBe("1");
+  });
+});
+
+describe("EffectGenerator armored AC bonus", () => {
+  const ARMORED = { k: "attributes.ac.equippedArmor.system.type.value", o: "in", v: ["light", "medium", "heavy"] };
+
+  it("gates the Defense bonus on wearing armor on dnd5e 6.1.0", () => {
+    withSystemVersion("6.1.0", () => {
+      const generator = buildGenerator([modifier("bonus", "armored-armor-class", 1)]);
+      generator._addACBonusChanges("armored-armor-class");
+      const [change] = generator.effect.system.changes;
+      expect(change).toMatchObject({ key: "system.attributes.ac.bonus", value: "1", type: "add" });
+      expect(JSON.parse(change.conditions)).toEqual(ARMORED);
+    });
+  });
+
+  it("leaves it ungated before dnd5e 6.1.0, which gathers the armor after effects apply", () => {
+    withSystemVersion("6.0.6", () => {
+      const generator = buildGenerator([modifier("bonus", "armored-armor-class", 1)]);
+      generator._addACBonusChanges("armored-armor-class");
+      expect(generator.effect.system.changes[0].conditions).toBeUndefined();
+    });
+  });
+
+  it("does not gate a plain AC bonus", () => {
+    withSystemVersion("6.1.0", () => {
+      const generator = buildGenerator([modifier("bonus", "armor-class", 1)]);
+      generator._addACBonusChanges("armor-class");
+      expect(generator.effect.system.changes[0].conditions).toBeUndefined();
+    });
   });
 });

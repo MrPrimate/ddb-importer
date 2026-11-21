@@ -2,6 +2,7 @@ import logger from "../../../lib/Logger";
 import utils from "../../../lib/Utils";
 import AutoEffects from "./AutoEffects";
 import ChangeHelper from "./ChangeHelper";
+import SystemHelpers from "../../../lib/SystemHelpers";
 import MidiEffects from "./MidiEffects";
 import RestrictionRules from "./RestrictionRules";
 import DDBModifiers from "../../lib/DDBModifiers";
@@ -1122,6 +1123,8 @@ export default class EffectGenerator {
    */
   static ATTACK_MODE_DAMAGE_SUBTYPES: Record<string, IEffectChangeFilter> = {
     "one-handed-melee-attacks": { k: "roll.attack.mode", v: "oneHanded" },
+    // a weapon thrown as a ranged attack, from either hand (`thrown`, `thrown-offhand`)
+    "thrown-weapon-attacks": { k: "roll.attack.mode", o: "startswith", v: "thrown" },
     "unarmed-attacks": ChangeHelper.UNARMED_FILTER,
   };
 
@@ -1426,13 +1429,26 @@ export default class EffectGenerator {
   }
 
 
+  /**
+   * The armor an "armored" AC bonus (the Defense fighting style) needs. dnd5e 6.1.0 gathers the
+   * equipped armor before effects apply; earlier releases gather it afterwards (#7705), so there the
+   * condition would never match and the bonus stays ungated.
+   */
+  static get ARMORED_AC_CONDITION(): IEffectChangeFilter | null {
+    if (!SystemHelpers.dnd5eAtLeast("6.1.0")) return null;
+    return { k: "attributes.ac.equippedArmor.system.type.value", o: "in", v: ["light", "medium", "heavy"] };
+  }
+
   _addACBonusChanges(subType: string, restrictions: (string | null)[] = AC_RESTRICTIONS) {
     const bonusModifiers = DDBModifiers.filterModifiersOld(this.grantedModifiers, "bonus", subType, restrictions);
     // I added subtype here, but this might need to be null
     const bonus = DDBModifiers.getValueFromModifiers(bonusModifiers, "bonus", subType);
     if (bonus) {
       logger.debug(`Generating ${subType} bonus for ${this.document.name}: ${bonus}`);
-      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(`+ ${bonus}`, 18, "system.attributes.ac.bonus"));
+      const change = ChangeHelper.unsignedAddChange(`+ ${bonus}`, 18, "system.attributes.ac.bonus");
+      const armored = subType === "armored-armor-class" ? EffectGenerator.ARMORED_AC_CONDITION : null;
+      if (armored) change.conditions = ChangeHelper.conditions(armored);
+      this.effect.system.changes.push(change);
     }
   }
 
