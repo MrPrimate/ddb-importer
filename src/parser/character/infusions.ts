@@ -108,11 +108,22 @@ export function buildRiderCopies({ riders, origin, target, appliedId, systemOrig
  * and before this every re-import added another copy beside it (and older imports left copies
  * under random ids). Riders go first: dnd5e also deletes an enchantment's dependents when the
  * enchantment is deleted, and removing them beforehand leaves that cascade nothing to race.
+ *
+ * `sourceEffectIds` names the Modify Item advancement copies of the same enchantment on the
+ * feature (a feat added from the compendium before the import). dnd5e marks the clone it applies
+ * with `flags.dnd5e.sourceId`, the copy's uuid, not with a profile, so retaining it beside the
+ * import's copy would apply the enchantment twice.
  */
-export async function removeAppliedCopies(item: TImporterItem, profileId: string): Promise<void> {
+export async function removeAppliedCopies(item: TImporterItem, profileId: string, sourceEffectIds: string[] = []): Promise<void> {
   const effects = Array.from((item.effects ?? []) as Iterable<ActiveEffect.Implementation>);
+  const fromAdvancement = (e: ActiveEffect.Implementation) => {
+    const sourceId = foundry.utils.getProperty(e, "flags.dnd5e.sourceId");
+    return typeof sourceId === "string" && sourceEffectIds.some((id) => sourceId.endsWith(`.ActiveEffect.${id}`));
+  };
   // dnd5e-types does not declare the enchantmentProfile flag dnd5e stamps on an applied copy
-  const applied = effects.filter((e) => foundry.utils.getProperty(e, "flags.dnd5e.enchantmentProfile") === profileId);
+  const applied = effects.filter((e) =>
+    foundry.utils.getProperty(e, "flags.dnd5e.enchantmentProfile") === profileId || fromAdvancement(e),
+  );
   if (applied.length === 0) return;
 
   // dnd5e stamps a dependent with the bare id on the same item, or with the uuid
@@ -153,10 +164,12 @@ export async function removeAppliedCopies(item: TImporterItem, profileId: string
  * so the profile is named only in `flags.dnd5e.enchantmentProfile` (which dnd5e still uses to
  * recognise its own applications) and never in `system.origin`.
  */
-export async function linkSelectedEnchantment(item: TImporterItem, effect: ActiveEffect.Implementation, activity: any, featureName: string) {
+export async function linkSelectedEnchantment(
+  item: TImporterItem, effect: ActiveEffect.Implementation, activity: any, featureName: string, sourceEffectIds: string[] = [],
+) {
   const effectData = effect.toObject() as unknown as I5eEffectData;
   const profileId = effectData._id;
-  if (profileId) await removeAppliedCopies(item, profileId);
+  if (profileId) await removeAppliedCopies(item, profileId, sourceEffectIds);
   const appliedId = stableCopyId(profileId ?? "enchantment", new Set(item.effects?.keys() ?? []));
   effectData._id = appliedId;
   effectData.origin = activity.uuid;
@@ -238,63 +251,86 @@ export function matchFields(item: TAll5eDocuments, flags: IDDBImporterTransferEn
 }
 
 
+/** The advancement source fields modifyItemEffectIds reads: the I5eAdvancement union has no ModifyItem member. */
+interface IModifyItemSource {
+  type?: string;
+  configuration?: { changes?: { _id?: string }[] };
+}
+
+/** The effects a feature's Modify Item advancements apply, read from source data (a live advancement collection is a Map). */
+export function modifyItemEffectIds(item: { toObject: () => unknown }): string[] {
+  const advancement = foundry.utils.getProperty(item.toObject() as object, "system.advancement") as
+    Record<string, IModifyItemSource> | IModifyItemSource[] | undefined;
+  const entries = Array.isArray(advancement) ? advancement : Object.values(advancement ?? {});
+  return entries
+    .filter((entry) => entry.type === "ModifyItem")
+    .flatMap((entry) => entry.configuration?.changes ?? [])
+    .map((change) => change._id)
+    .filter((id): id is string => !!id);
+}
+
 export async function linkSelectedEnchantments(actor: TImporterActor) {
   const items = actor.getEmbeddedCollection("Item");
 
   for (const item of items) {
-    const enchantmentFlag = foundry.utils.getProperty(item, "flags.ddbimporter.transferEnchantment") as IDDBImporterTransferEnchantmentFlags;
-    if (!enchantmentFlag) continue;
+    const transferFlag = foundry.utils.getProperty(item, "flags.ddbimporter.transferEnchantment") as
+      IDDBImporterTransferEnchantmentFlags | IDDBImporterTransferEnchantmentFlags[] | undefined;
+    if (!transferFlag) continue;
+    // a feature whose profiles go to different items (Greater Mark of Healing) carries a list
+    const enchantmentFlags = Array.isArray(transferFlag) ? transferFlag : [transferFlag];
 
-    logger.debug(`Found enchantment transfer flag on item ${item.name}`, {
-      item,
-      enchantmentFlag,
-    });
+    for (const enchantmentFlag of enchantmentFlags) {
+      logger.debug(`Found enchantment transfer flag on item ${item.name}`, {
+        item,
+        enchantmentFlag,
+      });
 
-    const effect = item.getEmbeddedCollection("ActiveEffect")
-      .find((e: ActiveEffect.Implementation) => e._id === enchantmentFlag.effectId);
+      const effect = item.getEmbeddedCollection("ActiveEffect")
+        .find((e: ActiveEffect.Implementation) => e._id === enchantmentFlag.effectId);
 
-    if (!effect) continue;
+      if (!effect) continue;
 
-    // loot items don't have activities, so we can't link the enchantment to them
-    if (!item.system.activities) continue;
+      // loot items don't have activities, so we can't link the enchantment to them
+      if (!item.system.activities) continue;
 
-    // dnd5e-types types the initialized ActivitiesField as a plain record; the runtime value is an ActivityCollection
-    const enchantActivities = (item.system.activities as unknown as dnd5e.types.Activity.Collection)
-      .getByType("enchant") as unknown as I5eEnchantActivity[];
-    const activity = enchantActivities.find((a) => a._id === enchantmentFlag.activityId);
+      // dnd5e-types types the initialized ActivitiesField as a plain record; the runtime value is an ActivityCollection
+      const enchantActivities = (item.system.activities as unknown as dnd5e.types.Activity.Collection)
+        .getByType("enchant") as unknown as I5eEnchantActivity[];
+      const activity = enchantActivities.find((a) => a._id === enchantmentFlag.activityId);
 
-    if (!activity) continue;
+      if (!activity) continue;
 
-    let targetItem: TImporterItem | null = null;
+      let targetItem: TImporterItem | null = null;
 
-    if ("equipped" in item.system && item.system.equipped === false) continue;
-    if ("attuned" in item.system && item.system.attuned === false) {
-      if (item.system.attunement === "required") continue;
-    }
-    if (enchantmentFlag.targetItemId === "self") {
-      targetItem = item as TImporterItem;
-    } else if (enchantmentFlag.targetItemName) {
-      targetItem = items.find((i) => ((foundry.utils.getProperty(i, "flags.ddbimporter.originalName") as string) ?? i.name) === enchantmentFlag.targetItemName) as TImporterItem ?? null;
-    } else if (enchantmentFlag.targetItemMatches) {
-      const matchedFields = enchantmentFlag.targetItemMatches;
-      const targetItems = items.filter((i) => matchFields(i as unknown as TAll5eDocuments, matchedFields));
-      if (targetItems.length === 0) {
-        logger.warn(`No items matched for enchantment transfer on ${item.name}. Skipping enchantment transfer.`, {
-          item,
-          enchantmentFlag,
-          items,
-        });
-      } else {
-        for (const matchedItem of targetItems) {
-          await linkSelectedEnchantment(matchedItem as TImporterItem, effect, activity, item.name);
-        }
-        continue;
+      if ("equipped" in item.system && item.system.equipped === false) continue;
+      if ("attuned" in item.system && item.system.attuned === false) {
+        if (item.system.attunement === "required") continue;
       }
+      if (enchantmentFlag.targetItemId === "self") {
+        targetItem = item as TImporterItem;
+      } else if (enchantmentFlag.targetItemName) {
+        targetItem = items.find((i) => ((foundry.utils.getProperty(i, "flags.ddbimporter.originalName") as string) ?? i.name) === enchantmentFlag.targetItemName) as TImporterItem ?? null;
+      } else if (enchantmentFlag.targetItemMatches) {
+        const matchedFields = enchantmentFlag.targetItemMatches;
+        const targetItems = items.filter((i) => matchFields(i as unknown as TAll5eDocuments, matchedFields));
+        if (targetItems.length === 0) {
+          logger.warn(`No items matched for enchantment transfer on ${item.name}. Skipping enchantment transfer.`, {
+            item,
+            enchantmentFlag,
+            items,
+          });
+        } else {
+          for (const matchedItem of targetItems) {
+            await linkSelectedEnchantment(matchedItem as TImporterItem, effect, activity, item.name, modifyItemEffectIds(item));
+          }
+          continue;
+        }
+      }
+
+      if (!targetItem) continue;
+
+      await linkSelectedEnchantment(targetItem, effect, activity, item.name, modifyItemEffectIds(item));
     }
-
-    if (!targetItem) continue;
-
-    await linkSelectedEnchantment(targetItem, effect, activity, item.name);
   }
 }
 

@@ -4472,10 +4472,7 @@ Starting at 5th level, you can cast the ${lineageMatch.five} spell with this tra
         }
 
         const activity = new DDBBasicActivity({
-          nameIdPrefix: utils.namedIDStub(spellGrant.name, {
-            prefix: "gr",
-            length: 12,
-          }),
+          id: DDBDataUtils.grantedCastActivityId(spellGrant.name, feature.name),
           type: "cast",
           foundryFeature: feature,
         });

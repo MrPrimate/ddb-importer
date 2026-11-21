@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildRiderCopies, linkSelectedEnchantment, matchFields, removeAppliedCopies, stableCopyId } from "../../../src/parser/character/infusions";
+import { buildRiderCopies, linkSelectedEnchantment, linkSelectedEnchantments, matchFields, modifyItemEffectIds, removeAppliedCopies, stableCopyId } from "../../../src/parser/character/infusions";
 
 /**
  * `targetItemMatches` clauses on a transferEnchantment flag: scalar fields compare strictly,
@@ -172,6 +172,27 @@ describe("removeAppliedCopies", () => {
     ]);
   });
 
+  it("also removes a Modify Item advancement's copy of the enchantment", async () => {
+    const item = sickle();
+    item.effects.push(effectDoc("advancementClone", { sourceId: "Actor.a.Item.feat.ActiveEffect.ddbSupShiftAeff1", advancementOrigin: "feat.adv" }));
+    await removeAppliedCopies(item, "ddbSupShiftEff01", ["ddbSupShiftAeff1"]);
+    expect(item.deleteEmbeddedDocuments.mock.calls).toEqual([["ActiveEffect", ["advancementClone"]]]);
+    // without the advancement's effect id it is someone else's effect
+    const other = sickle();
+    other.effects.push(effectDoc("advancementClone", { sourceId: "Actor.a.Item.feat.ActiveEffect.ddbSupShiftAeff1" }));
+    await removeAppliedCopies(other, "ddbSupShiftEff01");
+    expect(other.deleteEmbeddedDocuments).not.toHaveBeenCalled();
+  });
+
+  it("reads the effect ids a feature's Modify Item advancements apply", () => {
+    const record = { toObject: () => ({ system: { advancement: {
+      a: { type: "ModifyItem", configuration: { changes: [{ _id: "ddbSupShiftAeff1", identifiers: ["feat:shifting"] }] } },
+      b: { type: "AbilityScoreImprovement", configuration: {} },
+    } } }) };
+    expect(modifyItemEffectIds(record)).toEqual(["ddbSupShiftAeff1"]);
+    expect(modifyItemEffectIds({ toObject: () => ({ system: { advancement: [] } }) })).toEqual([]);
+  });
+
   it("leaves an item without a copy of the profile untouched", async () => {
     const item = sickle();
     await removeAppliedCopies(item, "notOnThisItem000");
@@ -301,5 +322,61 @@ describe("buildRiderCopies", () => {
     const second = run();
     expect(Object.keys(second.activities)).toEqual(Object.keys(first.activities));
     expect(second.effects.map((effect) => effect._id)).toEqual(first.effects.map((effect) => effect._id));
+  });
+});
+
+/**
+ * A feature whose profiles go to different items (Greater Mark of Healing: min3 on every Cure
+ * Wounds, Proficiency Bonus uses on the free-cast copy) carries a list of transfer flags.
+ */
+describe("linkSelectedEnchantments", () => {
+  const originalActiveEffect = (globalThis as any).ActiveEffect;
+
+  afterEach(() => {
+    (globalThis as any).ActiveEffect = originalActiveEffect;
+  });
+
+  function profileEffect(id: string) {
+    const data = { _id: id, name: id, type: "enchantment", transfer: false, disabled: false, system: { changes: [] } };
+    return { _id: id, id, toObject: () => foundry.utils.deepClone(data) };
+  }
+
+  function spell(name: string, usesSpellSlot: boolean) {
+    return {
+      name,
+      type: "spell",
+      system: { identifier: "cure-wounds" },
+      flags: { ddbimporter: { dndbeyond: { lookupName: "Mark of Healing", usesSpellSlot } } },
+      effects: new Map(),
+    };
+  }
+
+  it("applies every profile in a list to the items its own clauses match", async () => {
+    const create = vi.fn(async (data: any, _operation?: any) => data);
+    (globalThis as any).ActiveEffect = { create, implementation: {} };
+    const activity = { _id: "ddbGrHealEnch001", uuid: "Actor.a.Item.feat.Activity.ddbGrHealEnch001", effects: [] };
+    const effects = [profileEffect("ddbGrHealDiceE01"), profileEffect("ddbGrHealUsesE01")];
+    const feat = {
+      name: "Greater Mark of Healing",
+      system: { activities: { getByType: () => [activity] } },
+      flags: { ddbimporter: { transferEnchantment: [
+        { effectId: "ddbGrHealDiceE01", activityId: "ddbGrHealEnch001", targetItemMatches: [{ field: "system.identifier", value: "cure-wounds" }] },
+        { effectId: "ddbGrHealUsesE01", activityId: "ddbGrHealEnch001", targetItemMatches: [{ field: "flags.ddbimporter.dndbeyond.usesSpellSlot", value: false }] },
+      ] } },
+      getEmbeddedCollection: () => effects,
+      toObject: () => ({ system: { advancement: [] } }),
+    };
+    const free = spell("Cure Wounds (free)", false);
+    const slot = spell("Cure Wounds (slot)", true);
+    const actor = { getEmbeddedCollection: () => [feat, free, slot] } as any;
+
+    await linkSelectedEnchantments(actor);
+
+    const applied = create.mock.calls.map(([data, operation]: any[]) => [operation.parent.name, data.flags.dnd5e.enchantmentProfile]);
+    expect(applied).toEqual([
+      ["Cure Wounds (free)", "ddbGrHealDiceE01"],
+      ["Cure Wounds (slot)", "ddbGrHealDiceE01"],
+      ["Cure Wounds (free)", "ddbGrHealUsesE01"],
+    ]);
   });
 });

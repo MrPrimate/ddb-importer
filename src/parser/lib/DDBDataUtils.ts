@@ -596,6 +596,16 @@ export default class DDBDataUtils {
     return DICTIONARY.parsing.subclassBaseNames[`${(className ?? "").trim()}|${name}`] ?? name;
   }
 
+  /**
+   * The id of the Cast activity a feature gets for a spell it grants (AdvancementHelper), stable
+   * across imports, so an enchantment can change that one cast (Greater Mark of Healing's uses).
+   */
+  static grantedCastActivityId(spellName: string, featureName: string): string {
+    return utils.namedIDStub(featureName, {
+      prefix: utils.namedIDStub(spellName, { prefix: "gr", length: 12 }),
+    });
+  }
+
   static classIdentifierName(className: string) {
     let result = utils.referenceNameString(className.split("(")[0].trim());
     const removals = [

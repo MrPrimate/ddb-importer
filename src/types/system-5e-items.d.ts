@@ -918,7 +918,8 @@ global {
     disposition?: IDDBImporterFlagsDisposition;
 
     // enchantment transfer
-    transferEnchantment?: IDDBImporterTransferEnchantmentFlags;
+    /** a list when the feature's profiles go to different items */
+    transferEnchantment?: IDDBImporterTransferEnchantmentFlags | IDDBImporterTransferEnchantmentFlags[];
 
   }
 
