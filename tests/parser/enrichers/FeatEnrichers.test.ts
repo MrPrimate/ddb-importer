@@ -1,6 +1,7 @@
 import Chef from "../../../src/parser/enrichers/feat/Chef";
 import ForcefulPresenceAwe from "../../../src/parser/enrichers/feat/ForcefulPresenceAwe";
 import * as FeatEnrichers from "../../../src/parser/enrichers/feat/_module";
+import * as SpellEnrichers from "../../../src/parser/enrichers/spell/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { withSystemVersion } from "../../_fixtures/systemVersion";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -747,5 +748,87 @@ describe("PHB 2024 feat pass", () => {
       midiChanges: [expect.objectContaining({ key: "flags.midi-qol.grants.disadvantage.attack.all", value: "1" })],
       ac5eChanges: [expect.objectContaining({ key: "flags.automated-conditions-5e.grants.attack.disadvantage", value: "checkDistance(opponentId, effectOriginTokenId) <= 5" })],
     })]);
+  });
+});
+
+describe("EFotA feat pass", () => {
+  const greaterAberrant = { feats: [{ definition: { name: "Greater Aberrant Mark" } }] };
+
+  it("raises Aberrant Dragonmark's die scale from Greater Aberrant Mark", () => {
+    const enricher = makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Aberrant Mark" });
+    expect(enricher.effects[0].changes?.[0].key).toBe("system.scale.aberrant-dragonmark.die.faces");
+  });
+
+  it("rolls Aberrant Fortitude from the die scale, recovering on a Short Rest with Greater Aberrant Mark", () => {
+    const plain = makeEnricherData(FeatEnrichers.AbberantDragonmark, { name: "Aberrant Dragonmark" });
+    expect((plain.activity?.data as any)?.roll?.formula).toBe("@scale.aberrant-dragonmark.die");
+    expect(plain.additionalAdvancements).toEqual([expect.objectContaining({ type: "ScaleValue" })]);
+    expect(plain.override?.uses?.recovery?.[0]?.period).toBe("lr");
+    const greater = makeEnricherData(FeatEnrichers.AbberantDragonmark, { name: "Aberrant Dragonmark", character: greaterAberrant });
+    expect(greater.override?.uses?.recovery?.[0]?.period).toBe("sr");
+    // a munch reads the mule's feats, which must not reach the compendium copy
+    const munched = makeEnricherData(FeatEnrichers.AbberantDragonmark, { name: "Aberrant Dragonmark", character: greaterAberrant, ddbParser: { isMuncher: true } });
+    expect(munched.override?.uses?.recovery?.[0]?.period).toBe("lr");
+    expect(makeEnricherData(FeatEnrichers.AbberantDragonmark, { name: "Aberrant Dragonmark", is2014: true }).additionalAdvancements).toEqual([]);
+  });
+
+  it("builds Mark of Inspiration as Force damage from one or two spent Hit Dice", () => {
+    const enricher = makeEnricherData(FeatEnrichers.MarkOfInspiration, { name: "Mark of Inspiration", isAction: true });
+    expect((enricher.activity?.data as any)?.damage?.parts?.[0]).toMatchObject({ types: ["force"], custom: { enabled: true, formula: "@consumed.hd" } });
+    expect(enricher.activity?.data?.consumption).toMatchObject({
+      scaling: { allowed: true, max: "2" },
+      targets: [expect.objectContaining({ type: "itemUses" }), expect.objectContaining({ type: "hitDice", target: "largest" })],
+    });
+    expect(enricher.additionalActivities.map((a: any) => a.init.name)).toEqual([
+      "Mark of Inspiration (Smallest Hit Die)",
+      "Mark of Inspiration: Temporary Hit Points",
+    ]);
+  });
+
+  it("gives Mark of Storm's Gust of Wind Improved Storm's free modified use with the Fly Speed", () => {
+    expect(makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Mark of Storm" }).additionalActivities).toEqual([]);
+    const greaterStorm = { feats: [{ definition: { name: "Greater Mark of Storm" } }] };
+    const gust = (lookupName: string, character?: any) =>
+      makeEnricherData(SpellEnrichers.GustOfWind, { name: "Gust of Wind", character, ddbParser: { lookupName } });
+    const storm = gust("Mark of Storm", greaterStorm);
+    expect(storm.effects).toEqual([expect.objectContaining({
+      name: "Improved Storm: Fly Speed",
+      activityMatch: "Cast (Improved Storm)",
+      changes: [expect.objectContaining({ key: "system.attributes.movement.speeds.fly", type: "upgrade", value: "60" })],
+    })]);
+    // the official "free modified use": its own once per Long Rest use, no spell slot
+    expect(storm.additionalActivities[0]).toMatchObject({
+      duplicate: true,
+      overrides: { name: "Cast (Improved Storm)", removeSpellSlotConsume: true, addActivityConsume: true, data: { uses: { max: "1" } } },
+    });
+    expect(storm.additionalActivities.map((a: any) => a.overrides?.name)).toEqual(["Cast (Improved Storm)", "Ongoing Save"]);
+    expect(gust("Mark of Storm").effects).toEqual([]);
+    expect(gust("Mark of Storm").additionalActivities).toHaveLength(1);
+    // the mark's own free cast stands down so the character keeps one
+    const mark = makeEnricherData(FeatEnrichers.MarkOfStorm, { name: "Mark of Storm", character: greaterStorm });
+    expect(mark.additionalActivities).toEqual([]);
+    expect(mark.override).toBeNull();
+    const plainMark = makeEnricherData(FeatEnrichers.MarkOfStorm, { name: "Mark of Storm" });
+    expect(plainMark.additionalActivities.map((a: any) => a.init.name)).toEqual(["Gust of Wind"]);
+    expect(plainMark.override?.uses).toMatchObject({ max: "1" });
+    expect(gust("Wizard", greaterStorm).effects).toEqual([]);
+    const munchedGust = makeEnricherData(SpellEnrichers.GustOfWind, { name: "Gust of Wind", character: greaterStorm, ddbParser: { lookupName: "Mark of Storm", isGeneric: true } });
+    expect(munchedGust.effects).toEqual([]);
+    expect(munchedGust.additionalActivities).toHaveLength(1);
+    const munchedMark = makeEnricherData(FeatEnrichers.MarkOfStorm, { name: "Mark of Storm", character: greaterStorm, ddbParser: { isMuncher: true } });
+    expect(munchedMark.additionalActivities.map((a: any) => a.init.name)).toEqual(["Gust of Wind"]);
+  });
+
+  it("adds Improved Hospitality per ability and Improved Healing's min3", () => {
+    const hospitality = makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Mark of Hospitality" });
+    expect(hospitality.additionalActivities.map((a: any) => a.init.name)).toEqual([
+      "Improved Hospitality (Intelligence)", "Improved Hospitality (Wisdom)", "Improved Hospitality (Charisma)",
+    ]);
+    expect(hospitality.override?.uses).toMatchObject({ max: "1" });
+    const healing = makeEnricherData(FeatEnrichers._GreaterMarkOf, { name: "Greater Mark of Healing" });
+    expect(healing.effects[1].ac5eChanges?.[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.damage.modifier",
+      value: "modifier=min3; isHeal && item.identifier === 'cure-wounds'",
+    });
   });
 });

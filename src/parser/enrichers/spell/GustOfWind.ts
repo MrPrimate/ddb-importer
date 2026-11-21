@@ -1,6 +1,40 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
+/**
+ * Gust of Wind. With Greater Mark of Storm on the character, the copy Mark of Storm grants gets the
+ * official module's "free modified use": a duplicate Cast with its own once per Long Rest use and
+ * no spell slot, carrying Improved Storm's 60 ft Fly Speed. Applied to yourself from that card, the
+ * effect depends on the spell's concentration and ends with it. Mark of Storm's own Cast activity
+ * casts a cached compendium copy that an enricher cannot add an effect to, and a cast with a slot
+ * gives no Fly Speed, so the plain Cast carries none.
+ */
 export default class GustOfWind extends DDBEnricherData {
+
+  static IMPROVED_STORM = "Cast (Improved Storm)";
+
+  get hasImprovedStorm(): boolean {
+    // a munched (generic) spell has no character of its own, so the mule's feats must not shape it
+    const generic = Boolean(this.ddbParser) && "isGeneric" in this.ddbParser && this.ddbParser.isGeneric;
+    if (generic || this.ddbParser?.lookupName !== "Mark of Storm") return false;
+    const feats = this.ddbParser.ddbData?.character?.feats ?? [];
+    return feats.some((feat) => feat.definition?.name === "Greater Mark of Storm");
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    if (!this.hasImprovedStorm) return [];
+    return [
+      {
+        name: "Improved Storm: Fly Speed",
+        activityMatch: GustOfWind.IMPROVED_STORM,
+        options: {
+          description: "Greater Mark of Storm: apply to yourself for a Fly Speed of 60 feet while the spell lasts.",
+        },
+        changes: [
+          DDBEnricherData.ChangeHelper.upgradeChange("60", 20, "system.attributes.movement.speeds.fly"),
+        ],
+      },
+    ];
+  }
 
   override get activity(): IDDBActivityData {
     return {
@@ -35,7 +69,21 @@ export default class GustOfWind extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
+    const improvedStorm: IDDBAdditionalActivity[] = this.hasImprovedStorm
+      ? [{
+        duplicate: true,
+        overrides: {
+          name: GustOfWind.IMPROVED_STORM,
+          removeSpellSlotConsume: true,
+          addActivityConsume: true,
+          data: {
+            uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
+          },
+        },
+      }]
+      : [];
     return [
+      ...improvedStorm,
       {
         duplicate: true,
         id: "ddbGustWiZoneSa1",
