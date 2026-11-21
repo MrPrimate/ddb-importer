@@ -921,3 +921,18 @@ describe("Astarion's Book of Hungers feat pass", () => {
     });
   });
 });
+
+describe("Exploring Eberron feat pass", () => {
+  it("turns Critical Hits against a Juggernaut Plating wearer into normal hits with midi-qol and AC5e", () => {
+    const [effect] = makeEnricherData(FeatEnrichers.JuggernautPlating, { name: "Juggernaut Plating" }).effects;
+    expect(effect.midiChanges).toEqual([expect.objectContaining({ key: "flags.midi-qol.grants.noCritical.all" })]);
+    expect(effect.ac5eChanges).toEqual([expect.objectContaining({ key: "flags.automated-conditions-5e.grants.attack.noCritical", value: "1" })]);
+  });
+
+  it("raises Thoughtsinger's telepathy to 120 feet or 10 times the level", () => {
+    const [effect] = makeEnricherData(FeatEnrichers.Thoughtsinger, { name: "Thoughtsinger" }).effects;
+    expect(effect.changes).toEqual([expect.objectContaining({
+      key: "system.traits.languages.communication.telepathy.value", type: "upgrade", value: "max(120, 10 * @details.level)",
+    })]);
+  });
+});
