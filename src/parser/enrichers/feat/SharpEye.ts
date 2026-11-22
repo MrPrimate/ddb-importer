@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
  * Ravenloft origin feat. A failed check does not spend the use, so the activity is the manual
- * step taken after a successful Search or Study check (the official module's shape).
+ * step taken after a successful Search or Study check.
  */
 export default class SharpEye extends DDBEnricherData {
 
