@@ -1086,3 +1086,110 @@ describe("Exploring Eberron feat pass", () => {
     })]);
   });
 });
+
+describe("D&D Beyond Drops feat pass", () => {
+  const FEAT_ID = 5151;
+  const picked = (ability: string, isAction = false) => ({
+    isAction,
+    ddbParser: { isMuncher: false, ddbDefinition: isAction ? { id: 99, componentId: FEAT_ID } : { id: FEAT_ID } },
+    character: {
+      choices: { feat: [], choiceDefinitions: [] },
+      modifiers: {
+        feat: [{ componentId: FEAT_ID, type: "bonus", subType: `${ability.toLowerCase()}-score` }],
+        class: [], race: [], background: [], item: [], condition: [],
+      },
+    },
+  });
+
+  it("reads the feat's pick from a DDB action through its componentId", () => {
+    const e: any = makeEnricherData(FeatEnrichers.SorrowfulEmbrace, picked("Wisdom", true));
+    expect(e.activity.name).toBe("Sorrowful Embrace");
+    expect(e.activity.data.save).toEqual({ ability: ["wis"], dc: { calculation: "wis", formula: "" } });
+    expect(e.activity.data.damage.onSave).toBe("none");
+    expect(e.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 4, bonus: "@abilities.wis.mod", types: ["psychic"] });
+    expect(e.additionalActivities).toEqual([]);
+  });
+
+  it("builds Domino Strike as a Dexterity save per ability without a pick", () => {
+    const e: any = makeEnricherData(FeatEnrichers.DominoStrike, { isAction: true, ddbParser: { isMuncher: true } });
+    expect(e.activity.name).toBe("Domino Strike (Strength)");
+    expect(e.activity.data.save).toEqual({ ability: ["dex"], dc: { calculation: "str", formula: "" } });
+    expect(e.activity.data.damage.onSave).toBe("none");
+    expect(e.additionalActivities).toEqual([
+      expect.objectContaining({ duplicate: true, overrides: expect.objectContaining({ name: "Domino Strike (Dexterity)" }) }),
+    ]);
+  });
+
+  it("gives Devilish Aura its own Frightened and Devil's Favor a +2 D20 Test opt-in", () => {
+    const e: any = makeEnricherData(FeatEnrichers.InfernalDragoon, { name: "Infernal Dragoon", ...picked("Charisma") });
+    expect(e.activity).toMatchObject({ name: "Devilish Aura", activationType: "action", noConsumeTargets: true });
+    expect(e.activity.data.save.dc.calculation).toBe("cha");
+    expect(e.clearAutoStatusEffect).toBe(true);
+    expect(e.addToDefaultAdditionalActivities).toBe(true);
+    const [optin, frightened] = e.effects;
+    expect(optin.ac5eChanges.map((change: any) => change.key)).toEqual([
+      "flags.automated-conditions-5e.attack.bonus",
+      "flags.automated-conditions-5e.check.bonus",
+      "flags.automated-conditions-5e.save.bonus",
+    ]);
+    expect(optin.ac5eChanges[0].value).toContain("bonus=2; optin; usesCount=Item.");
+    expect(frightened).toMatchObject({ activityTypesMatch: ["save"], statuses: ["Frightened"], options: { expiry: "targetEnd" } });
+    expect(makeEnricherData(FeatEnrichers.DevilsFavor, { name: "Devil's Favor", isAction: true }).clearAutoStatusEffect).toBe(true);
+  });
+
+  it("sets Devil's Flesh's unarmored, unshielded AC from the pick, or one disabled effect per ability", () => {
+    const [flesh] = makeEnricherData(FeatEnrichers.InfernalBulwark, picked("Constitution")).effects;
+    expect(flesh.options?.disabled).toBe(false);
+    expect(flesh.changes).toEqual([{
+      key: "system.attributes.ac.formulas",
+      type: "add",
+      priority: 20,
+      value: { formula: "10 + @abilities.dex.mod + @abilities.con.mod", armored: false, shielded: false },
+    }]);
+    const unpicked = makeEnricherData(FeatEnrichers.InfernalBulwark, { ddbParser: { isMuncher: true } }).effects;
+    expect(unpicked.map((effect) => [effect.name, effect.options?.disabled])).toEqual([
+      ["Devil's Flesh (Constitution)", true],
+      ["Devil's Flesh (Charisma)", true],
+    ]);
+  });
+
+  it("gives Vengeful Surge Fire damage and Faerie Time Warp its save and penalties", () => {
+    const surge: any = makeEnricherData(FeatEnrichers.VengefulSurge, { isAction: true });
+    expect(surge.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 10, types: ["fire"] });
+    const warp: any = makeEnricherData(FeatEnrichers.FeyTormentor, picked("Wisdom"));
+    expect(warp.activity).toMatchObject({ name: "Faerie Time Warp", activationType: "bonus", addItemConsume: true, targetCount: "3" });
+    expect(warp.activity.data.save).toEqual({ ability: ["wis"], dc: { calculation: "wis", formula: "" } });
+    expect(warp.effects[0].changes).toEqual([
+      expect.objectContaining({ key: "system.attributes.movement.bonus", value: "-10" }),
+      expect.objectContaining({ key: "system.attributes.ac.bonus", value: "-2" }),
+    ]);
+  });
+
+  it("emits the AC5e Prone, Pack, Shadow and Fearless Leap flags", () => {
+    const keys = (Enricher: any, options = {}) => (makeEnricherData(Enricher, options) as any).effects.flatMap((effect: any) => (effect.ac5eChanges ?? []).map((change: any) => change.key));
+    expect(keys(FeatEnrichers.ProneFighting)).toEqual([
+      "flags.automated-conditions-5e.attack.noDisadvantage",
+      "flags.automated-conditions-5e.grants.attack.noAdvantage",
+    ]);
+    const pack = makeEnricherData(FeatEnrichers.PackFighting).effects[0].ac5eChanges ?? [];
+    expect(pack.map((change) => change.value)).toEqual([
+      expect.stringMatching(/^bonus=1; actionType\.mwak && !!rollingActor\.token && checkNearby\(opponentId, rollingActor\.token\.document\.disposition, 5/),
+      expect.stringMatching(/^bonus=1; optin; /),
+    ]);
+    const shroudAction: any = makeEnricherData(FeatEnrichers.ShroudOfShadows, { isAction: true });
+    expect(shroudAction.activity).toMatchObject({ targetType: "self", data: { target: { override: true, template: { type: "" } } } });
+    const [shroud, blood] = makeEnricherData(FeatEnrichers.ShadowPact).effects;
+    expect(shroud).toMatchObject({ activityMatch: "Shroud of Shadows", changes: [expect.objectContaining({ key: "token.light.dim", value: "5" })] });
+    expect(blood.ac5eChanges?.[0]).toMatchObject({ key: "flags.automated-conditions-5e.damage.modifier", value: expect.stringContaining("modifier=r1; optin;") });
+    expect(blood.ac5eChanges?.[0].value).toContain("!rollingActor.lightLevel.bright");
+    expect(keys(FeatEnrichers.ShadowTrapper)).toEqual(["flags.automated-conditions-5e.attack.advantage"]);
+    // DDB's same-name actions merge into these feats, so the action docs build no second copy
+    for (const Enricher of [FeatEnrichers.ShadowPact, FeatEnrichers.PackFighting, FeatEnrichers.ProneFighting]) {
+      expect(makeEnricherData(Enricher, { isAction: true }).effects).toEqual([]);
+    }
+    const [leap] = makeEnricherData(FeatEnrichers.FearlessLeap, { isAction: true }).effects;
+    expect(leap.options?.expiry).toBe("sourceStart");
+    expect(leap.ac5eChanges?.[0].key).toBe("flags.automated-conditions-5e.grants.attack.disadvantage");
+    expect(leap.midiChanges?.[0].key).toBe("flags.midi-qol.grants.disadvantage.attack.all");
+  });
+});
