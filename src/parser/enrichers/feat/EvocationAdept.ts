@@ -8,6 +8,11 @@ import DDBEnricherData from "../data/DDBEnricherData";
  */
 export default class EvocationAdept extends DDBEnricherData {
 
+  // the roll joins the spell's own damage, so the range is the caster's, as the official feat has it
+  static get SELF_RANGE(): I5eActivityRange {
+    return { override: true, value: null, units: "self" };
+  }
+
   static ACTIVATION_CONDITION = "Once per turn when you cast an Evocation spell and deal damage: add the roll to one of its damage rolls";
 
   override get type(): IDDBActivityType | null {
@@ -47,6 +52,9 @@ export default class EvocationAdept extends DDBEnricherData {
       noTemplate: true,
       removeDamageParts: true,
       damageParts: [EvocationAdept.hitDiceDamage("smallest")],
+      data: {
+        range: EvocationAdept.SELF_RANGE,
+      },
     };
   }
 
@@ -72,6 +80,9 @@ export default class EvocationAdept extends DDBEnricherData {
         overrides: {
           targetType: "creature",
           noTemplate: true,
+          data: {
+            range: EvocationAdept.SELF_RANGE,
+          },
         },
       },
     ];

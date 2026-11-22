@@ -63,8 +63,14 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Familiar Friend (": "Familiar Friend",
     "Elemental Familiar (": "Elemental Familiar",
     "Warlike Familiar (": "Warlike Familiar",
-    // DM play-along reprints of Arcana Unleashed feats carry a "(DMAU)" suffix
+    // DM play-along reprints of Arcana Unleashed feats carry a "(DMAU)" suffix, and DDB ships the
+    // Adept feats once per spellcasting ability ("Conjuration Adept (Wisdom)")
     "Arcane Overload (": "Arcane Overload",
+    "Abjuration Adept (": "Abjuration Adept",
+    "Conjuration Adept (": "Conjuration Adept",
+    "Divination Adept (": "Divination Adept",
+    "Evocation Adept (": "Evocation Adept",
+    "Necromancy Adept (": "Necromancy Adept",
     "Transmutation Adept (": "Transmutation Adept",
     // the 2014 feat definitions carry the damage type in the name
     "Elemental Adept (": "Elemental Adept",
@@ -112,6 +118,11 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "Elemental Familiar": FeatEnrichers.ElementalFamiliar,
     "Warlike Familiar": FeatEnrichers.WarlikeFamiliar,
     "Arcane Overload": FeatEnrichers.ArcaneOverload,
+    "Abjuration Adept": FeatEnrichers.AbjurationAdept,
+    "Conjuration Adept": FeatEnrichers.ConjurationAdept,
+    "Divination Adept": FeatEnrichers.DivinationAdept,
+    "Evocation Adept": FeatEnrichers.EvocationAdept,
+    "Necromancy Adept": FeatEnrichers.NecromancyAdept,
     "Transmutation Adept": FeatEnrichers.TransmutationAdept,
     "Elemental Adept": FeatEnrichers.ElementalAdept,
     "Spell Sniper": FeatEnrichers.SpellSniper,

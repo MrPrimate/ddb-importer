@@ -29,3 +29,13 @@ export function chosenAbility<T extends { key: string; label: RegExp }>(enricher
   );
   return scoreBonus ? abilities.find((ability) => ability.label.test(scoreBonus.subType)) ?? null : null;
 }
+
+/**
+ * The ability a DDB per-ability variant names ("Conjuration Adept (Wisdom)"). DDB ships some feats
+ * once per spellcasting ability; the variant sets the granted spells' ability, and the player
+ * normally raises the same score, so it stands in for the pick when none is recorded.
+ */
+export function variantAbility<T extends { name: string }>(enricher: DDBEnricherData, abilities: T[]): T | null {
+  const name = enricher.name ?? "";
+  return abilities.find((ability) => name.endsWith(`(${ability.name})`)) ?? null;
+}

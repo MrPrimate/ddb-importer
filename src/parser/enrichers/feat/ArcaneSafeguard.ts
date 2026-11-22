@@ -46,12 +46,16 @@ export default class ArcaneSafeguard extends DDBEnricherData {
           generateHealing: true,
           generateTarget: true,
           generateActivation: true,
-          activationOverride: { type: "action", value: null, condition: "When you take the Help action" },
+          // a rider on the Help action, which spends the action itself
+          activationOverride: { type: "special", value: null, condition: "When you take the Help action to assist with an ally's ability check" },
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["temphp"] }),
         },
         overrides: {
           noConsumeTargets: true,
           targetType: "ally",
+          data: {
+            range: { override: true, value: null, units: "any" },
+          },
         },
       },
     ];

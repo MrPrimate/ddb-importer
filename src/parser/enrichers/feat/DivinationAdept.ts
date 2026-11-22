@@ -49,6 +49,9 @@ export default class DivinationAdept extends DDBEnricherData {
           targetType: "self",
           addItemConsume: true,
           itemConsumeValue: "-1",
+          data: {
+            range: { override: true, value: null, units: "self" },
+          },
         },
       },
     ];

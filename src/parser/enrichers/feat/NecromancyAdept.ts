@@ -8,6 +8,10 @@ import DDBEnricherData from "../data/DDBEnricherData";
  */
 export default class NecromancyAdept extends DDBEnricherData {
 
+  static get SELF_RANGE(): I5eActivityRange {
+    return { override: true, value: null, units: "self" };
+  }
+
   static ACTIVATION_CONDITION = "When you cast a Necromancy spell using a spell slot; add the slot level to the total";
 
   override get type(): IDDBActivityType | null {
@@ -46,6 +50,7 @@ export default class NecromancyAdept extends DDBEnricherData {
       addConsumptionScalingMax: "2",
       noTemplate: true,
       data: {
+        range: NecromancyAdept.SELF_RANGE,
         healing: NecromancyAdept.hitDiceHealing("smallest"),
       },
     };
@@ -73,6 +78,9 @@ export default class NecromancyAdept extends DDBEnricherData {
         overrides: {
           targetType: "self",
           noTemplate: true,
+          data: {
+            range: NecromancyAdept.SELF_RANGE,
+          },
         },
       },
     ];

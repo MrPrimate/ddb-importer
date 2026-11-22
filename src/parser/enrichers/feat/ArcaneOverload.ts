@@ -27,6 +27,10 @@ export default class ArcaneOverload extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       removeDamageParts: true,
+      // the bonus joins the spell's own damage roll, wherever its target is
+      data: {
+        range: { override: true, value: null, units: "any" },
+      },
       damageParts: [
         DDBEnricherData.basicDamagePart({ bonus: "@prof", types: DDBEnricherData.allDamageTypes(), scalingMode: "none" }),
       ],

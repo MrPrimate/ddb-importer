@@ -1193,3 +1193,55 @@ describe("D&D Beyond Drops feat pass", () => {
     expect(leap.midiChanges?.[0].key).toBe("flags.midi-qol.grants.disadvantage.attack.all");
   });
 });
+
+describe("Arcana Unleashed feat pass", () => {
+  const FEAT_ID = 6262;
+  const picked = (ability: string, name?: string) => ({
+    ...(name ? { name } : {}),
+    ddbParser: { isMuncher: false, ddbDefinition: { id: FEAT_ID } },
+    character: {
+      choices: { feat: [], choiceDefinitions: [] },
+      modifiers: {
+        feat: [{ componentId: FEAT_ID, type: "bonus", subType: `${ability.toLowerCase()}-score` }],
+        class: [], race: [], background: [], item: [], condition: [],
+      },
+    },
+  });
+  const concentration = (effect: IDDBEffectHint) => [effect.name, effect.options?.disabled, effect.changes?.[0]?.value];
+
+  it("adds the picked score to concentration saves for Persistent Conjuration", () => {
+    const effects = makeEnricherData(FeatEnrichers.ConjurationAdept, picked("Charisma", "Conjuration Adept (Wisdom)")).effects;
+    expect(effects.map(concentration)).toEqual([["Persistent Conjuration", false, "@abilities.cha.mod"]]);
+  });
+
+  it("falls back to the variant's ability, then to one disabled effect per ability", () => {
+    const variant = makeEnricherData(FeatEnrichers.ConjurationAdept, { name: "Conjuration Adept (Wisdom)", ddbParser: { isMuncher: true } }).effects;
+    expect(variant.map(concentration)).toEqual([["Persistent Conjuration", false, "@abilities.wis.mod"]]);
+    const base = makeEnricherData(FeatEnrichers.ConjurationAdept, { name: "Conjuration Adept", ddbParser: { isMuncher: true } }).effects;
+    expect(base.map(concentration)).toEqual([
+      ["Persistent Conjuration (Intelligence)", true, "@abilities.int.mod"],
+      ["Persistent Conjuration (Wisdom)", true, "@abilities.wis.mod"],
+      ["Persistent Conjuration (Charisma)", true, "@abilities.cha.mod"],
+    ]);
+  });
+
+  it("counts Shrouding Spells uses from the picked score, else the spellcasting modifier", () => {
+    expect(makeEnricherData(FeatEnrichers.SpellSubterfuge, picked("Intelligence")).override.uses?.max).toBe("@abilities.int.mod");
+    expect(makeEnricherData(FeatEnrichers.SpellSubterfuge, { ddbParser: { isMuncher: true } }).override.uses?.max).toBe("@attributes.spell.mod");
+  });
+
+  it("gives the riders the official feats' ranges and activation", () => {
+    const self = { override: true, value: null, units: "self" };
+    const evocation: any = makeEnricherData(FeatEnrichers.EvocationAdept);
+    expect(evocation.activity.data.range).toEqual(self);
+    expect(evocation.additionalActivities[0].overrides.data.range).toEqual(self);
+    const necromancy: any = makeEnricherData(FeatEnrichers.NecromancyAdept);
+    expect(necromancy.activity.data.range).toEqual(self);
+    expect(necromancy.additionalActivities[0].overrides.data.range).toEqual(self);
+    expect((makeEnricherData(FeatEnrichers.DivinationAdept) as any).additionalActivities[0].overrides.data.range).toEqual(self);
+    expect((makeEnricherData(FeatEnrichers.ArcaneOverload) as any).activity.data.range.units).toBe("any");
+    const [aid]: any[] = makeEnricherData(FeatEnrichers.ArcaneSafeguard).additionalActivities;
+    expect(aid.build.activationOverride.type).toBe("special");
+    expect(aid.overrides.data.range.units).toBe("any");
+  });
+});

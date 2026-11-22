@@ -1,9 +1,17 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { chosenAbility } from "./_ChosenAbility";
+
+const ABILITIES = [
+  { key: "int", label: /intelligence/i },
+  { key: "wis", label: /wisdom/i },
+  { key: "cha", label: /charisma/i },
+];
 
 /**
  * Arcana Unleashed general feat. Shrouding Spells: Dash and Hide as one bonus action after casting
- * an action spell with a slot, spellcasting-modifier uses per long rest (DDB records no uses; the
- * feat raises a spellcasting score, whose modifier sets the count). Sneaky Casting is text only.
+ * an action spell with a slot, as many times per long rest as the modifier of the score the feat
+ * raised (DDB records no uses). Without a recorded pick the spellcasting modifier stands in, since
+ * the feat can only raise a spellcasting score. Sneaky Casting is text only.
  */
 export default class SpellSubterfuge extends DDBEnricherData {
 
@@ -29,11 +37,15 @@ export default class SpellSubterfuge extends DDBEnricherData {
     };
   }
 
+  static usesMax(abilityKey?: string): string {
+    return abilityKey ? `@abilities.${abilityKey}.mod` : "@attributes.spell.mod";
+  }
+
   override get override(): IDDBOverrideData {
     return {
       uses: {
         spent: null,
-        max: "max(1, @attributes.spell.mod)",
+        max: SpellSubterfuge.usesMax(chosenAbility(this, ABILITIES)?.key),
         recovery: [{ period: "lr", type: "recoverAll" }],
       },
     };
