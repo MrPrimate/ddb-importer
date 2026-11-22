@@ -215,13 +215,14 @@ export default class ChangeHelper {
   }
 
   /**
-   * Add an AC formula that only applies while no armor is worn (shields still allowed). dnd5e's
-   * ACFormulasField keeps an object value as is, filling the label from the effect name.
+   * Add an AC formula that only applies while no armor is worn (shields still allowed unless
+   * `noShield`). dnd5e's ACFormulasField keeps an object value as is, filling the label from the
+   * effect name.
    */
-  static acUnarmoredFormulaAddChange(formula: string, priority = 20): IActiveEffectChangeData {
+  static acUnarmoredFormulaAddChange(formula: string, priority = 20, noShield = false): IActiveEffectChangeData {
     return {
       key: "system.attributes.ac.formulas",
-      value: { formula, armored: false },
+      value: noShield ? { formula, armored: false, shielded: false } : { formula, armored: false },
       type: "add",
       priority,
     };
