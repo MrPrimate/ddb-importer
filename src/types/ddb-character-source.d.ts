@@ -458,6 +458,15 @@ global {
     actionSource?: IActionTypes | null;
     // set on custom actions injected into the action pipeline (see CharacterFeatureFactory)
     isCustomAction?: boolean;
+    // set by the proxy's feat mule on actions DDB only sends once the feat's choice is picked:
+    // which option's copy this is (DDB keeps one copy per option)
+    ddbiChoiceOption?: IDDBChoiceOptionTag;
+  }
+
+  export interface IDDBChoiceOptionTag {
+    choiceId: string;
+    optionId: number;
+    label: string | null;
   }
 
   export interface IDDBActions {

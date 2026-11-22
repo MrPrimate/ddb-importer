@@ -243,6 +243,44 @@ describe("FeatTraitAdvancements.build", () => {
         { description: WEAPON_MASTER });
       expect(trait.value.chosen).toEqual(["weapon:mar:greataxe"]);
     });
+
+    it("one mastery pick per option choice, the pool spanning options a pick removed", () => {
+      const THREE_KINDS = "<p>Your training with weapons allows you to use the mastery properties of three kinds of weapons of your choice.</p>";
+      const rest = masteryLabels.filter((label) => label !== "Greataxe (Cleave)");
+      const [trait] = build(ddbData([
+        { type: 3, subType: null, labels: masteryLabels, pick: "Greataxe (Cleave)" },
+        { type: 3, subType: null, labels: rest, pick: null },
+        { type: 3, subType: null, labels: rest, pick: null },
+      ]), { description: THREE_KINDS });
+      expect(trait.configuration).toMatchObject({ mode: "mastery", choices: [{ count: 3, pool: ["weapon:*"] }] });
+      expect(trait.value.chosen).toEqual(["weapon:mar:greataxe"]);
+    });
+
+    it("a weapon another feat already masters, which DDB leaves out of the options, still reads as weapon:*", () => {
+      const THREE_KINDS = "<p>Your training with weapons allows you to use the mastery properties of three kinds of weapons of your choice.</p>";
+      const rest = masteryLabels.filter((label) => label !== "Greataxe (Cleave)");
+      const data = ddbData([
+        { type: 3, subType: null, labels: rest, pick: null },
+        { type: 3, subType: null, labels: ["Greataxe (Cleave)"], pick: "Greataxe (Cleave)" },
+      ]);
+      // the second choice belongs to another feat
+      (data.character.choices.feat as any[])[1].componentId = 1;
+      const [trait] = build(data, { description: THREE_KINDS });
+      expect(trait.configuration.choices).toEqual([{ count: 1, pool: ["weapon:*"] }]);
+    });
+
+    it("a pool short of the core weapons lists its weapons, and a choice of other options is not counted", () => {
+      const melee = masteryLabels.filter((label) => !(/^(?:Longbow|Shortbow|Sling|Dart|Blowgun)\b/).test(label));
+      const [trait] = build(ddbData([
+        { type: 3, subType: null, labels: melee, pick: null },
+        { type: 3, subType: null, labels: melee, pick: null },
+        { type: 3, subType: null, labels: ["Strength", "Dexterity"], pick: null },
+      ]), { isMuncher: true, description: WEAPON_MASTER });
+      expect(trait.configuration.choices).toHaveLength(1);
+      expect(trait.configuration.choices[0].count).toBe(2);
+      expect(trait.configuration.choices[0].pool).toContain("weapon:mar:greataxe");
+      expect(trait.configuration.choices[0].pool).not.toContain("weapon:mar:longbow");
+    });
   });
 
   it("Boon of Skill: every skill granted, Expertise pick is forcedExpertise, and the pick keeps its proficiency", () => {

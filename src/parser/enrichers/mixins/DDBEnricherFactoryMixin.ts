@@ -1731,6 +1731,12 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
               activityData.activities[newKey].name = `${featureName} (${utils.capitalize(activityData.activities[newKey].type ?? "")})`;
             }
           }
+          // one copy per choice option (munched feats): the option tells the activities apart
+          const optionLabel = foundry.utils.getProperty(feature, "flags.ddbimporter.choiceOptionLabel") as string | undefined;
+          const optionActivityName = activityData.activities[newKey].name ?? featureName;
+          if (optionLabel && !optionActivityName.endsWith(`(${optionLabel})`)) {
+            activityData.activities[newKey].name = `${optionActivityName} (${optionLabel})`;
+          }
           nameData[newKey] = Array.from(new Set([featureName, activityData.activities[newKey].name]));
         }
         const clonedEffects = foundry.utils.deepClone(feature.effects);
@@ -2044,10 +2050,54 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
   }
 
 
+  /** Action fields that carry no mechanics: DDB rewrites the text of each option's copy. */
+  static CHOICE_COPY_TEXT_FIELDS = new Set(["id", "ddbiChoiceOption", "entityTypeId", "description", "snippet"]);
+
+  /** Whether same-named choice option copies of an action differ in anything but their text. */
+  static _choiceCopiesDiffer(copies: IDDBAction[]): boolean {
+    const mechanics = (action: IDDBAction) => JSON.stringify(Object.entries(action)
+      .filter(([key]) => !DDBEnricherFactoryMixin.CHOICE_COPY_TEXT_FIELDS.has(key))
+      .sort(([a], [b]) => a.localeCompare(b)));
+    const first = mechanics(copies[0]);
+    return copies.slice(1).some((copy) => mechanics(copy) !== first);
+  }
+
+  /**
+   * Whether a built action feature already has one activity per choice option, named
+   * "<name> (<option>)": an enricher that expands an unknown pick itself (Domino Strike).
+   */
+  static _featureCoversChoiceOptions(features: T5eFeatureMixinDataTypes[], labels: string[]): boolean {
+    const names = features.flatMap((feature) => Object.values(foundry.utils.getProperty(feature, "system.activities") ?? {})
+      .map((activity: any) => activity.name ?? ""));
+    return labels.length > 0 && labels.every((label) => names.some((name) => name.endsWith(`(${label})`)));
+  }
+
+  /**
+   * Group the choice option copies of an action by name. The feat mule collects every option's
+   * copy of an action DDB only sends once the feat's choice is picked, tagged with
+   * `ddbiChoiceOption`; a character import carries just the picked copy, so has no groups.
+   */
+  static _choiceCopyGroups(actions: IDDBAction[]): Map<string, IDDBAction[]> {
+    const groups = new Map<string, IDDBAction[]>();
+    for (const action of actions) {
+      if (!action.ddbiChoiceOption) continue;
+      const group = groups.get(action.name) ?? [];
+      group.push(action);
+      groups.set(action.name, group);
+    }
+    for (const [name, group] of groups) {
+      if (group.length < 2) groups.delete(name);
+    }
+    return groups;
+  }
+
   async _buildDefaultActionFeatures({ type = null }: { type?: IActionTypes | null } = {}): Promise<void> {
     const derivedType = type ?? this.ddbActionType ?? this.enricherType;
     if (!derivedType) return;
     const actions = this.getFeatureActionsName({ type: derivedType as IActionTypes });
+    const choiceCopies = DDBEnricherFactoryMixin._choiceCopyGroups(actions.all);
+    // per copy group: build only the first copy, or every copy labelled with its option
+    const buildAllCopies = new Map<string, boolean>();
 
     const actionsToBuild = actions.all.map((action) => {
       return {
@@ -2071,7 +2121,32 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       const actionActivity = foundry.utils.getProperty(activityHint, "action") as IDDBActivityAction;
 
       logger.debug(`Building activity from action ${actionActivity.name}`, { actionActivity, i });
+      const copies = choiceCopies.get(actionActivity.name);
+      const copy = copies?.find((action) => String(action.id) === String(actionActivity.id));
+      if (copies && copy && copy !== copies[0] && !buildAllCopies.get(actionActivity.name)) {
+        i++;
+        continue;
+      }
       const actionFeatures = await this._buildFeaturesFromAction(actionActivity);
+      if (copies && copy) {
+        if (copy === copies[0]) {
+          const labels = copies.map((action) => action.ddbiChoiceOption?.label).filter((label): label is string => !!label);
+          buildAllCopies.set(actionActivity.name, DDBEnricherFactoryMixin._choiceCopiesDiffer(copies)
+            && labels.length === copies.length
+            && !DDBEnricherFactoryMixin._featureCoversChoiceOptions(actionFeatures, labels));
+        }
+        if (buildAllCopies.get(actionActivity.name)) {
+          for (const feature of actionFeatures) {
+            foundry.utils.setProperty(feature, "flags.ddbimporter.choiceOptionLabel", copy.ddbiChoiceOption?.label);
+          }
+          this.defaultActionFeatures[actionActivity.name] = [
+            ...(copy === copies[0] ? [] : this.defaultActionFeatures[actionActivity.name] ?? []),
+            ...actionFeatures,
+          ];
+          i++;
+          continue;
+        }
+      }
       this.defaultActionFeatures[actionActivity.name] = actionFeatures;
 
       // console.warn(`Features from actions ${this.ddbParser.originalName}`, {

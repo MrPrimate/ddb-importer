@@ -13,8 +13,9 @@ const ABILITIES = [
  * Dragonlance Knight of the Rose. Bolstering Rally grants one creature within 30 feet (you
  * included) 1d8 + your Proficiency Bonus + the modifier of the ability this feat increased in
  * temporary hit points. DDB ships the action only once that ability is picked, carrying it as the
- * action's ability; routed here by name, it becomes the temp HP heal. Without a pick (the muncher)
- * the feat builds one heal per candidate ability instead, as the official content does.
+ * action's ability; routed here by name, it becomes the temp HP heal. The feat mule collects one
+ * copy of the action per ability option, so a munched feat gets one heal per candidate ability, as
+ * the official content does; without the action and without a pick the feat builds that set itself.
  * Extends Generic so DDB's action-matched activities still build on the feat.
  */
 export default class KnightOfTheRose extends Generic {
@@ -48,8 +49,18 @@ export default class KnightOfTheRose extends Generic {
     return this.name === KnightOfTheRose.BOLSTERING_RALLY;
   }
 
+  /**
+   * The feat mule collects DDB's Bolstering Rally copies, one per ability option; when they are
+   * present they build the heals (one per option), so the hand-built set stands down.
+   */
+  get #hasRallyActions(): boolean {
+    const featId = this.ddbParser.ddbDefinition?.id;
+    return (this.ddbParser.ddbData?.character?.actions?.feat ?? [])
+      .some((action) => action.componentId === featId && action.name === KnightOfTheRose.BOLSTERING_RALLY);
+  }
+
   get #unpicked(): boolean {
-    return !this.isAction && chosenAbility(this, ABILITIES) === null;
+    return !this.isAction && !this.#hasRallyActions && chosenAbility(this, ABILITIES) === null;
   }
 
   get #actionAbility(): string {

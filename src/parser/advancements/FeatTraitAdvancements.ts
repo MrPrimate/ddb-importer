@@ -235,22 +235,53 @@ export default class FeatTraitAdvancements {
 
   /**
    * A weapon mastery pick DDB models as a type 3 option per weapon and mastery (2024 Weapon Master:
-   * "Greataxe (Cleave)", ...). A pool covering every dictionary weapon that has a mastery reads as
-   * "weapon:*", the official shape; third-party weapons in DDB's list are left out.
+   * "Greataxe (Cleave)", ...), one choice per weapon kind (two for Death Knight Weapon Mastery,
+   * three for Warrior Weapon Mastery). On a character each later choice drops the weapons already
+   * picked from its options, so the pool is every choice's options plus the picks. A pool covering
+   * every dictionary weapon that has a mastery reads as "weapon:*", the official shape; third-party
+   * weapons in DDB's list are left out.
    */
   get #optionMasteryGroup(): IFeatChoiceGroup | null {
     if (!(/\bmastery propert/i).test(this.#text)) return null;
+    const keys = new Set<string>();
+    const picks: string[] = [];
+    let count = 0;
     for (const { labels, picked } of this.#optionChoices) {
-      const keys = labels.map((label) => FeatTraitAdvancements.#masteryKey(label)).filter((key): key is string => key !== null);
-      if (keys.length < 2 || keys.length * 2 < labels.length) continue;
-      const core = DICTIONARY.actor.proficiencies
-        .filter((prof) => prof.type === "Weapon" && "mastery" in prof && prof.mastery && prof.foundryValue && prof.advancement)
-        .map((prof) => `weapon:${prof.advancement}:${prof.foundryValue}`);
-      const pool = core.every((key) => keys.includes(key)) ? ["weapon:*"] : [...new Set(keys)];
+      const choiceKeys = labels.map((label) => FeatTraitAdvancements.#masteryKey(label)).filter((key): key is string => key !== null);
+      if (choiceKeys.length < 2 || choiceKeys.length * 2 < labels.length) continue;
+      count += 1;
+      choiceKeys.forEach((key) => keys.add(key));
       const pick = FeatTraitAdvancements.#masteryKey(picked);
-      return { mode: "mastery", pool, count: 1, picks: pick ? [pick] : [] };
+      if (pick) {
+        keys.add(pick);
+        picks.push(pick);
+      }
     }
-    return null;
+    if (count === 0) return null;
+    const core = DICTIONARY.actor.proficiencies
+      .filter((prof) => prof.type === "Weapon" && "mastery" in prof && prof.mastery && prof.foundryValue && prof.advancement)
+      .map((prof) => `weapon:${prof.advancement}:${prof.foundryValue}`);
+    const elsewhere = this.#otherMasteryPicks;
+    const pool = core.every((key) => keys.has(key) || elsewhere.has(key)) ? ["weapon:*"] : [...keys];
+    return { mode: "mastery", pool, count, picks };
+  }
+
+  /**
+   * The weapon mastery picks the character's other feats made. DDB leaves a weapon another feat
+   * already masters out of this feat's options (Shaman Weapon Mastery's Greataxe is not offered to
+   * Warrior Weapon Mastery), so these still count toward a full pool.
+   */
+  get #otherMasteryPicks(): Set<string> {
+    const definitions = this.ddbData.character.choices.choiceDefinitions ?? [];
+    const picks = new Set<string>();
+    for (const choice of ((this.ddbData.character.choices as Record<string, any>).feat ?? [])) {
+      if (choice.type !== OPTION_CHOICE_TYPE || !choice.optionValue || String(choice.componentId) === String(this.definition.id)) continue;
+      const definition = definitions.find((selection) => selection.id === `${choice.componentTypeId}-${choice.type}`);
+      const label = (definition?.options ?? []).find((option) => option.id === choice.optionValue)?.label;
+      const key = FeatTraitAdvancements.#masteryKey(label);
+      if (key) picks.add(key);
+    }
+    return picks;
   }
 
   /**

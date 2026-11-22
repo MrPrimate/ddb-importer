@@ -532,3 +532,116 @@ describe("DDBEnricherFactoryMixin._addDefaultActionMatchedActivities", () => {
     expect(e.data.flags.ddbimporter.replaceActivityUses).toBeUndefined();
   });
 });
+
+// =============================================================================
+// choice option copies (the feat mule collects one copy of a choice-gated action per option)
+// =============================================================================
+describe("DDBEnricherFactoryMixin choice option copies", () => {
+  const copy = (id: number, name: string, ability: number | null, label: string, extra: Record<string, any> = {}): any => ({
+    id,
+    name,
+    abilityModifierStatId: ability,
+    saveStatId: 2,
+    description: `Uses your ${label} modifier.`,
+    snippet: `${label} text`,
+    componentId: 1405417,
+    componentTypeId: 1088085227,
+    ddbiChoiceOption: { choiceId: "3-0", optionId: id + 1000, label },
+    ...extra,
+  });
+
+  const featureWith = (id: number, activityNames: string[]): any => ({
+    name: "Searing Ignition",
+    type: "feat",
+    effects: [],
+    flags: { ddbimporter: { originalName: "Searing Ignition", id } },
+    system: {
+      activities: Object.fromEntries(activityNames.map((name, i) => [`abcdefghijklm00${i}`, { _id: `abcdefghijklm00${i}`, type: "save", name }])),
+    },
+  });
+
+  it("groups only tagged actions that share a name and come more than once", () => {
+    const groups = DDBEnricherFactoryMixin._choiceCopyGroups([
+      copy(1, "Searing Ignition", 1, "Strength"),
+      copy(2, "Searing Ignition", 3, "Constitution"),
+      copy(3, "Lone Copy", 1, "Strength"),
+      { id: 4, name: "Searing Ignition" } as any,
+    ]);
+    expect([...groups.keys()]).toEqual(["Searing Ignition"]);
+    expect(groups.get("Searing Ignition")!.map((a) => a.id)).toEqual([1, 2]);
+  });
+
+  it("treats copies that differ only in id, text and tag as the same", () => {
+    expect(DDBEnricherFactoryMixin._choiceCopiesDiffer([
+      copy(1, "Fearless Leap", null, "Strength"),
+      copy(2, "Fearless Leap", null, "Dexterity"),
+    ])).toBe(false);
+    expect(DDBEnricherFactoryMixin._choiceCopiesDiffer([
+      copy(1, "Searing Ignition", 1, "Strength"),
+      copy(2, "Searing Ignition", 3, "Constitution"),
+    ])).toBe(true);
+  });
+
+  it("detects a built feature that already names one activity per option", () => {
+    expect(DDBEnricherFactoryMixin._featureCoversChoiceOptions(
+      [featureWith(1, ["Domino Strike (Strength)", "Domino Strike (Dexterity)"])],
+      ["Strength", "Dexterity"],
+    )).toBe(true);
+    expect(DDBEnricherFactoryMixin._featureCoversChoiceOptions(
+      [featureWith(1, ["Searing Ignition"])],
+      ["Strength", "Constitution"],
+    )).toBe(false);
+  });
+
+  function makeBuildEnricher(actions: any[], built: Record<number, string[]>): any {
+    const e = makeEnricher({ ddbParser: { originalName: "Ember of the Fire Giant" } });
+    e.defaultActionFeatures = {};
+    e.getFeatureActionsName = () => ({ all: actions });
+    e._buildFeaturesFromAction = vi.fn(async ({ id }: { id: number }) => [featureWith(id, built[id] ?? ["Searing Ignition"])]);
+    return e;
+  }
+
+  it("builds every differing copy and labels it with its option", async () => {
+    const actions = [copy(1, "Searing Ignition", 1, "Strength"), copy(2, "Searing Ignition", 3, "Constitution"), copy(3, "Searing Ignition", 5, "Wisdom")];
+    const e = makeBuildEnricher(actions, {});
+    await e._buildDefaultActionFeatures({ type: "feat" });
+    expect(e._buildFeaturesFromAction).toHaveBeenCalledTimes(3);
+    const features = e.defaultActionFeatures["Searing Ignition"];
+    expect(features.map((f: any) => [f.flags.ddbimporter.id, f.flags.ddbimporter.choiceOptionLabel])).toEqual([
+      [1, "Strength"], [2, "Constitution"], [3, "Wisdom"],
+    ]);
+  });
+
+  it("builds only the first copy when the copies differ only in text", async () => {
+    const actions = [copy(1, "Fearless Leap", null, "Strength"), copy(2, "Fearless Leap", null, "Dexterity")];
+    const e = makeBuildEnricher(actions, {});
+    await e._buildDefaultActionFeatures({ type: "feat" });
+    expect(e._buildFeaturesFromAction).toHaveBeenCalledTimes(1);
+    expect(e.defaultActionFeatures["Fearless Leap"]).toHaveLength(1);
+    expect(e.defaultActionFeatures["Fearless Leap"][0].flags.ddbimporter.choiceOptionLabel).toBeUndefined();
+  });
+
+  it("builds only the first copy when its enricher already expands each option", async () => {
+    const actions = [copy(1, "Domino Strike", 1, "Strength"), copy(2, "Domino Strike", 2, "Dexterity")];
+    const e = makeBuildEnricher(actions, { 1: ["Domino Strike (Strength)", "Domino Strike (Dexterity)"] });
+    await e._buildDefaultActionFeatures({ type: "feat" });
+    expect(e._buildFeaturesFromAction).toHaveBeenCalledTimes(1);
+    expect(e.defaultActionFeatures["Domino Strike"]).toHaveLength(1);
+  });
+
+  it("suffixes the option label onto the copied activity names once", () => {
+    const e = makeEnricher();
+    e.document = { type: "feat", effects: [], flags: {}, system: { activities: {} } };
+    const strength = featureWith(1, [""]);
+    strength.flags.ddbimporter.choiceOptionLabel = "Strength";
+    const wisdom = featureWith(3, ["Searing Ignition (Wisdom)"]);
+    wisdom.system.activities = { abcdefghijklm009: { _id: "abcdefghijklm009", type: "save", name: "Searing Ignition (Wisdom)" } };
+    wisdom.flags.ddbimporter.choiceOptionLabel = "Wisdom";
+    e.defaultActionFeatures = { "Searing Ignition": [strength, wisdom] };
+    e._addDefaultActionMatchedActivities();
+    expect(Object.values(e.data.system.activities).map((a: any) => a.name)).toEqual([
+      "Searing Ignition (Strength)",
+      "Searing Ignition (Wisdom)",
+    ]);
+  });
+});
