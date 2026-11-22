@@ -1245,3 +1245,63 @@ describe("Arcana Unleashed feat pass", () => {
     expect(aid.overrides.data.range.units).toBe("any");
   });
 });
+
+describe("Uncaptured feats pass", () => {
+  it("gives Resolute AC5e save Advantage against any condition the save would apply", () => {
+    const [resolute] = makeEnricherData(FeatEnrichers.FreeSwordMercenarysWill).effects;
+    expect(resolute).toMatchObject({ name: "Resolute", ac5eOnly: true });
+    const change = resolute.ac5eChanges?.[0];
+    expect(change?.key).toBe("flags.automated-conditions-5e.save.advantage");
+    expect(change?.value).toContain("riderStatuses.charmed");
+    expect(change?.value).toContain("riderStatuses.exhaustion");
+    expect(change?.value).not.toContain("diseased");
+  });
+
+  it("adds Vigilant as a self activity whose effect disadvantages the next attack once", () => {
+    const e: any = makeEnricherData(FeatEnrichers.TyroOfTheGauntlet, { name: "Tyro of the Gauntlet" });
+    expect(e.addToDefaultAdditionalActivities).toBe(true);
+    expect(e.additionalActivities[0]).toMatchObject({
+      init: { name: "Vigilant" },
+      build: { activationOverride: { type: "special", condition: "When you take the Ready action" } },
+      overrides: { targetType: "self" },
+    });
+    const [vigilant] = e.effects;
+    expect(vigilant).toMatchObject({ activityMatch: "Vigilant", options: { expiry: "sourceStart" } });
+    expect(vigilant.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.disadvantage", value: "once; 1" });
+    expect(vigilant.midiChanges[0].key).toBe("flags.midi-qol.grants.disadvantage.attack.all");
+    expect(vigilant.daeSpecialDurations).toEqual(["isAttacked"]);
+  });
+
+  it("makes Family First an Initiative opt-in that spends Heroic Inspiration", () => {
+    const [family] = makeEnricherData(FeatEnrichers.ZhentarimRuffian).effects;
+    const change = family.ac5eChanges?.[0];
+    expect(change?.key).toBe("flags.automated-conditions-5e.initiative.advantage");
+    expect(change?.value).toContain("optin");
+    expect(change?.value).toContain("usesCount=inspiration");
+  });
+
+  it("offers Encouraging Song on a Short Rest with a long rest forward to it", () => {
+    const e: any = makeEnricherData(FeatEnrichers.Musician);
+    expect(e.activity).toMatchObject({ id: "utilityEncSong01", activationType: "shortRest", targetType: "ally" });
+    expect(e.activity.data.target.affects.count).toBe("@prof");
+    expect(e.additionalActivities[0].overrides).toMatchObject({ activationType: "longRest", data: { activity: { id: "utilityEncSong01" } } });
+  });
+
+  it("gives Rallying Cry the official Initiative activation and Proficiency Bonus creatures", () => {
+    const e: any = makeEnricherData(FeatEnrichers.RallyingCry, { isAction: true });
+    expect(e.activity.activationType).toBe("encounter");
+    expect(e.activity.data.range).toMatchObject({ value: "30", units: "ft" });
+    expect(e.activity.data.target.affects).toMatchObject({ count: "@prof", type: "creature" });
+  });
+
+  it("links Dragon's Terror's Frightened to the save only", () => {
+    const cult = makeEnricherData(FeatEnrichers.CultOfTheDragonInitiate, { name: "Cult of the Dragon Initiate" });
+    expect(cult.clearAutoStatusEffect).toBe(true);
+    expect(cult.effects).toEqual([
+      expect.objectContaining({ activityTypesMatch: ["save"], statuses: ["Frightened"], options: expect.objectContaining({ expiry: "sourceEnd" }) }),
+    ]);
+    expect(makeEnricherData(FeatEnrichers.CultOfTheDragonInitiate, { isAction: true }).effects).toEqual([]);
+    expect(makeEnricherData(FeatEnrichers.InspiredByFear, { name: "Inspired by Fear", isAction: true }).clearAutoStatusEffect).toBe(true);
+    expect(makeEnricherData(FeatEnrichers.DragonsTerror, { name: "Dragon's Terror", isAction: true }).clearAutoStatusEffect).toBe(true);
+  });
+});
