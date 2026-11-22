@@ -40,7 +40,6 @@ export default class DDBCompanionMixin {
   addMonsterEffects: boolean;
   removeSplitCreatureActions: boolean;
   removeCreatureOnlyNames: boolean;
-  addChrisPremades: boolean;
   summons: IDDBCompanionSummons;
   statBlockOverride: IDDBStatBlockOverride;
   // the block's numeric challenge rating; null when it prints "None", "—" or no challenge at all
@@ -49,7 +48,7 @@ export default class DDBCompanionMixin {
 
   constructor(block: HTMLElement | string, options: IDDBCompanionMixinOptions = {}, {
     addMonsterEffects = false, removeSplitCreatureActions = true, removeCreatureOnlyNames = true,
-    addChrisPremades = true, useItemAC = false, legacyName = false,
+    useItemAC = false, legacyName = false,
   }: IDDBCompanionMixinParserOptions = {}) {
     // console.warn("DDBCompanion", { block });
     this.options = options;
@@ -69,7 +68,6 @@ export default class DDBCompanionMixin {
     this.removeCreatureOnlyNames = removeCreatureOnlyNames && !this.options.template;
     this.statBlockOverride = {};
     this.challengeRating = null;
-    this.addChrisPremades = addChrisPremades;
 
     this.summons = {
       match: {
@@ -273,7 +271,6 @@ export default class DDBCompanionMixin {
       useItemAC: this.useItemAC,
       legacyName: this.legacyName,
       addMonsterEffects: this.addMonsterEffects,
-      addChrisPremades: this.addChrisPremades,
       forceRulesVersion: this.options.forceRulesVersion,
     };
     const ddbMonster = new DDBMonster(null, options);

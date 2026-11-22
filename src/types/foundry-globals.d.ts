@@ -90,7 +90,6 @@ declare global {
   const DAE: any;
   const Sequencer: any;
   const Sequence: any;
-  const chrisPremades: any;
   const AutomatedAnimations: any;
   const AdventureImporter: any;
   const ForgeVTT: any;
@@ -286,9 +285,6 @@ declare global {
       weaponTypeMap: Record<string, string>;
     };
     DDB: IDDBConfig;
-    chrisPremades: {
-      renamedItems: Record<string, string>;
-    };
     debug: {
       ddbimporter: IDDBImporterDebugConfig;
     };

@@ -1,5 +1,15 @@
 # Next Up
 
+## New
+
+- **Coven's Automation Toolkit:** the character and muncher automation options gain "Use Automations from Coven's Automation Toolkit?", which switches CAT's own `cat.ddbiIntegration` world setting. CAT then applies automations from its enabled sources (such as Cauldron of Plentiful Resources, Gambit's Premades and Midi-QOL) after DDB Importer has finished. This feature still requires a supported CAT release (Coming soon).
+- **`ddb-importer.munchComplete` hook:** called at the end of every munch (spells, items, monsters, vehicles, feats, backgrounds, classes, species, frames, adventures, encounters, world monster updates, and the compendium writes of a character import), once per compendium written, with `{ type, compendium, created, updated, success, runId }`. `created` and `updated` are Actor and Item uuids; `compendium` is the pack collection id, or `null` for world documents; `success` is false when the munch failed part way; `runId` ties together the calls of one munch. A munch that wrote nothing still calls it once.
+- The `ddb-importer.<type>CompendiumUpdateComplete` hooks now include `compendium`, the pack collection id written to.
+
+## Removed
+
+- The built-in Cauldron of Plentiful Resources integration, which had no Foundry 14 release, its two "Cauldron of Plentiful Resources" options, and the per-item "Ignore this item when replacing Active Effects with those from the Cauldron of Plentiful Resources module" option. Coven's Automation Toolkit replaces it. `DDBImporter.lib.CPRHelper` and `ChrisPremadesHelper` remain only as stubs that log a warning.
+
 # 7.6.3
 
 ## New

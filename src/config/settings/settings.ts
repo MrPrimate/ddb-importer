@@ -822,11 +822,6 @@ const SETTINGS = {
             type: Boolean,
             default: false,
           },
-          "character-update-policy-use-chris-premades": {
-            scope: "player",
-            type: Boolean,
-            default: false,
-          },
           "character-update-policy-include-versatile-features": {
             scope: "player",
             type: Boolean,
@@ -1129,11 +1124,6 @@ const SETTINGS = {
             default: true,
           },
           "munching-policy-add-monster-midi-effects": {
-            type: Boolean,
-            default: false,
-          },
-
-          "munching-policy-use-chris-premades": {
             type: Boolean,
             default: false,
           },

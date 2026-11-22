@@ -245,7 +245,6 @@ export class DDBInfusion {
 
   async addInfusionsToCompendium(documents: I5ePCItem[]) {
     const handlerOptions = {
-      chrisPremades: false,
       deleteBeforeUpdate: false,
       filterDuplicates: false,
       matchFlags: ["infusionId"],

@@ -308,7 +308,6 @@ declare global {
     "ddb-importer.character-update-policy-use-srd-icons": boolean;
     "ddb-importer.character-update-policy-use-combined-description": boolean;
     "ddb-importer.character-update-policy-active-effect-copy": boolean;
-    "ddb-importer.character-update-policy-use-chris-premades": boolean;
     "ddb-importer.character-update-policy-include-versatile-features": boolean;
     "ddb-importer.character-update-policy-remove-2024": boolean;
     "ddb-importer.character-update-policy-remove-legacy": boolean;
@@ -374,7 +373,6 @@ declare global {
     "ddb-importer.munching-policy-use-ddb-generic-item-icons": boolean;
     "ddb-importer.munching-policy-add-midi-effects": boolean;
     "ddb-importer.munching-policy-add-monster-midi-effects": boolean;
-    "ddb-importer.munching-policy-use-chris-premades": boolean;
     "ddb-importer.munching-policy-force-spell-version": string;
     "ddb-importer.munching-policy-hide-description": boolean;
     "ddb-importer.munching-policy-hide-item-name": boolean;
@@ -510,7 +508,7 @@ declare global {
     "midi-qol.splashWarnings": boolean;
     "midi-qol.last-run-version": string;
     "midi-qol.instanceId": string;
-    "chris-premades.effectInterface": boolean;
+    "cat.ddbiIntegration": boolean;
     "itemacro.defaultmacro": boolean;
 
   }

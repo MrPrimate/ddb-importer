@@ -982,7 +982,6 @@ export default class ArtifactProperties {
     await folders.createEffectFoldersForItemDocuments(hosts);
     await folders.addCompendiumFolderIds(hosts);
     await DDBItemImporter.buildHandler("items", hosts, updateBool, {
-      chrisPremades: false,
       filterDuplicates: false,
       deleteBeforeUpdate: false,
       matchFlags: ["artifactProperty", "is2014"],

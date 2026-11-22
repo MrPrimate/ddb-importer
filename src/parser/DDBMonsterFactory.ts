@@ -14,7 +14,6 @@ import {
   DDBRunContext,
   MunchProgressTracker,
   DDBProxyCache,
-  SystemHelpers,
 } from "../lib/_module";
 import DDBMonster from "./DDBMonster";
 import { setMonsterBatch } from "./monster/batch";
@@ -23,6 +22,7 @@ import { applyBookMonsterLore, clearBookMonsterLoreCache } from "../muncher/adve
 import { DDBReferenceLinker } from "./lib/_module";
 import DDBMonsterSocket, { DDBMonsterEvent, DDBMonsterStartParams } from "../lib/streaming/DDBMonsterSocket";
 import { StreamUnavailableError } from "../lib/streaming/BaseStreamSocket";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 // Custom proxies may not expose the /monsters socket namespace. A connect/auth/start failure
 // latches this for the page-load and every later fetch goes over HTTP.
@@ -374,7 +374,6 @@ export default class DDBMonsterFactory {
   useItemAC: boolean;
   legacyName: boolean;
   addMonsterEffects: boolean;
-  addChrisPremades: boolean;
   use2024Spells: boolean | null;
   currentDocument: number;
   totalDocuments: number;
@@ -459,8 +458,6 @@ export default class DDBMonsterFactory {
     this.useItemAC = utils.getSetting<boolean>("munching-policy-monster-use-item-ac");
     this.legacyName = utils.getSetting<boolean>("munching-policy-legacy-postfix");
     this.addMonsterEffects = utils.getSetting<boolean>("munching-policy-add-monster-midi-effects");
-    this.addChrisPremades = utils.getSetting<boolean>("munching-policy-use-chris-premades")
-      && SystemHelpers.cprAvailable();
     const spellChoice = utils.getSetting<string>("munching-policy-force-spell-version");
     this.use2024Spells = spellChoice === "FORCE_2024"
       ? true
@@ -802,7 +799,6 @@ export default class DDBMonsterFactory {
           useItemAC: this.useItemAC,
           legacyName: this.legacyName,
           addMonsterEffects: this.addMonsterEffects,
-          addChrisPremades: this.addChrisPremades,
           use2024Spells: this.use2024Spells,
           updateExisting: this.update,
           retainBiography: this.retainBiography,
@@ -978,6 +974,10 @@ export default class DDBMonsterFactory {
    * If ids is not null, returns a Promise that resolves with an array of the parsed monster documents
    */
   async processIntoCompendium(ids: number[] | null = null, searchTerm: string | null = null): Promise<number | any[]> {
+    return DDBMunchRun.wrap("monsters", () => this.#processIntoCompendium(ids, searchTerm));
+  }
+
+  async #processIntoCompendium(ids: number[] | null, searchTerm: string | null): Promise<number | any[]> {
 
     logger.time("Monster Import Time");
     await this.#prepareImporter();

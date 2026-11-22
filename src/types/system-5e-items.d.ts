@@ -849,8 +849,6 @@ global {
 
     // Effect flags
     effectsApplied?: boolean;
-    chrisEffectsApplied?: boolean;
-    chrisPreEffectName?: string;
     addSpellEffects?: boolean;
     generic?: boolean;
     effectLabelOverride?: string;
@@ -885,7 +883,6 @@ global {
     // Import control
     ignoreItemImport?: boolean;
     ignoreItemUpdate?: boolean;
-    ignoreItemForChrisPremades?: boolean;
     ignoreIcon?: boolean;
     retainResourceConsumption?: boolean;
     retainOriginalConsumption?: boolean;

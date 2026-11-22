@@ -174,8 +174,9 @@ export const API_BASE = {
     copyFieldGroups: (scenes: Scene[] = []) => sceneFieldGroups(scenes),
   },
   lib: {
-    CPRHelper: External.ChrisPremadesHelper,
-    ChrisPremadesHelper: External.ChrisPremadesHelper,
+    // removed integration: these warn when called
+    CPRHelper: External.CPRHelperStub,
+    ChrisPremadesHelper: External.CPRHelperStub,
     CompendiumHelper: lib.CompendiumHelper,
     DDBCampaigns: lib.DDBCampaigns,
     DDBPartyInventory,

@@ -152,7 +152,6 @@ export default class EerieToken extends DDBEnricherData {
   }
 
   static handlerOptions = {
-    chrisPremades: true,
     filterDuplicates: false,
     deleteBeforeUpdate: false,
     matchFlags: ["is2014", "is2024"],

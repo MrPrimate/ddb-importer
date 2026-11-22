@@ -24,6 +24,7 @@ import DDBEncounterFactory from "../parser/DDBEncounterFactory";
 import DDBDebugger from "./DDBDebugger";
 import { SETTINGS } from "../config/_module";
 import DDBMuleHandler from "../muncher/DDBMuleHandler";
+import DDBMunchRun from "../lib/DDBMunchRun";
 import DDBCharacter from "../parser/DDBCharacter";
 import DDBItemsImporter from "../muncher/DDBItemsImporter";
 import DDBVehicleFactory from "../parser/DDBVehicleFactory";
@@ -1801,7 +1802,8 @@ export default class DDBMuncher extends DDBAppV2 {
       this._disableButtons();
       // a category or class change a moment ago may still be writing; read settings after it lands
       await this.awaitSettingUpdates();
-      const notice = await this._parseWithMule("feat");
+      // one run for the whole button press: each mule batch joins it
+      const notice = await DDBMunchRun.wrap("feats", () => this._parseWithMule("feat"));
       this.#notifyImportResult("Finished importing feats!", notice);
     } catch (error) {
       logger.error(error);
@@ -1826,7 +1828,8 @@ export default class DDBMuncher extends DDBAppV2 {
       this._disableButtons();
       // a category or class change a moment ago may still be writing; read settings after it lands
       await this.awaitSettingUpdates();
-      const notice = await this._parseWithMule("background");
+      // one run for the whole button press: each mule batch joins it
+      const notice = await DDBMunchRun.wrap("backgrounds", () => this._parseWithMule("background"));
       this.#notifyImportResult("Finished importing backgrounds!", notice);
     } catch (error) {
       logger.error(error);
@@ -1851,7 +1854,8 @@ export default class DDBMuncher extends DDBAppV2 {
       this._disableButtons();
       // a category or class change a moment ago may still be writing; read settings after it lands
       await this.awaitSettingUpdates();
-      const notice = await this._parseClassesWithMule();
+      // one run for the whole button press: each class and subclass batch joins it
+      const notice = await DDBMunchRun.wrap("classes", () => this._parseClassesWithMule());
       this.#notifyImportResult("Finished importing classes!", notice);
     } catch (error) {
       logger.error(error);
@@ -1876,7 +1880,8 @@ export default class DDBMuncher extends DDBAppV2 {
       this._disableButtons();
       // a category or class change a moment ago may still be writing; read settings after it lands
       await this.awaitSettingUpdates();
-      const notice = await this._parseWithMule("species");
+      // one run for the whole button press: each mule batch joins it
+      const notice = await DDBMunchRun.wrap("species", () => this._parseWithMule("species"));
       this.#notifyImportResult("Finished importing species!", notice);
     } catch (error) {
       logger.error(error);

@@ -69,6 +69,7 @@ import DDBClass from "../parser/classes/DDBClass";
 import DDBRace from "../parser/race/DDBRace";
 import { DDBReferenceLinker } from "../parser/lib/_module";
 import DDBCharacterImporter from "./DDBCharacterImporter";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 // The class, feat, background, species and subclass lists depend on what the account owns and what
 // the campaign shares, neither of which is in the cache key, so a list fetched before a purchase or
@@ -1499,7 +1500,24 @@ export default class DDBMuleHandler {
     this._streamProcessedAll = true;
   }
 
+  /**
+   * The munch run type a mule handler type reports under.
+   */
+  static munchRunType(type: string | null | undefined): TDDBMunchRunType {
+    switch (type) {
+      case "class": return "classes";
+      case "feat": return "feats";
+      case "background": return "backgrounds";
+      case "species": return "species";
+      default: return "classes";
+    }
+  }
+
   async process() {
+    return DDBMunchRun.wrap(DDBMuleHandler.munchRunType(this.type), () => this._process());
+  }
+
+  async _process() {
     this._streamProcessingErrors = 0;
     this._resetSecondaryProgress();
     await this._init();

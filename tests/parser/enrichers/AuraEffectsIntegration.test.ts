@@ -17,7 +17,7 @@ function modules({ aura = false, ac5e = false, midi = false, dae = false } = {})
   CONFIG.DDBI.EFFECT_CONFIG.MODULES.installedModules = {
     auraeffectsInstalled: aura, ac5eInstalled: ac5e, midiQolInstalled: midi, daeInstalled: dae,
     hasCore: midi && dae, hasMonster: midi && dae, tokenMagicInstalled: false,
-    autoAnimationsInstalled: false, chrisInstalled: false, vision5eInstalled: false,
+    autoAnimationsInstalled: false, catInstalled: false, vision5eInstalled: false,
   };
 }
 

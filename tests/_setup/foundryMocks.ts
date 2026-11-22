@@ -275,9 +275,54 @@ export function resetMockModules(): void {
   mockModules.clear();
 }
 
+// Hooks: a working registry (on/once/off/call/callAll) so code that listens for its own events
+// can be exercised. Tests that need a different Hooks replace the global and restore it.
+type TMockHookFn = (...args: unknown[]) => unknown;
+const mockHooks = new Map<string, { id: number; fn: TMockHookFn; once: boolean }[]>();
+let mockHookId = 0;
+
+function mockHookOn(hook: string, fn: TMockHookFn, once = false): number {
+  const id = ++mockHookId;
+  const list = mockHooks.get(hook) ?? [];
+  list.push({ id, fn, once });
+  mockHooks.set(hook, list);
+  return id;
+}
+
+function mockHookRun(hook: string, args: unknown[], stopOnFalse: boolean): boolean {
+  for (const entry of [...(mockHooks.get(hook) ?? [])]) {
+    if (entry.once) mockHookOff(hook, entry.id);
+    const result = entry.fn(...args);
+    if (stopOnFalse && result === false) return false;
+  }
+  return true;
+}
+
+function mockHookOff(hook: string, fnOrId: number | TMockHookFn): void {
+  const list = mockHooks.get(hook);
+  if (!list) return;
+  mockHooks.set(hook, list.filter((entry) => (typeof fnOrId === "number" ? entry.id !== fnOrId : entry.fn !== fnOrId)));
+}
+
+export const mockHooksApi = {
+  on: (hook: string, fn: TMockHookFn) => mockHookOn(hook, fn),
+  once: (hook: string, fn: TMockHookFn) => mockHookOn(hook, fn, true),
+  off: mockHookOff,
+  call: (hook: string, ...args: unknown[]) => mockHookRun(hook, args, true),
+  callAll: (hook: string, ...args: unknown[]) => mockHookRun(hook, args, false),
+};
+
+export function resetMockHooks(): void {
+  mockHooks.clear();
+}
+
+(globalThis as any).Hooks = mockHooksApi;
+
 afterEach(() => {
   resetMockSettings();
   resetMockModules();
+  resetMockHooks();
+  (globalThis as any).Hooks = mockHooksApi;
   (globalThis as any).CONFIG.DDBI = pristineDDBI();
 });
 

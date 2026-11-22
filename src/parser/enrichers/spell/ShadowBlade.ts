@@ -23,7 +23,6 @@ export default class ShadowBlade extends DDBEnricherData {
   ];
 
   static handlerOptions = {
-    chrisPremades: false,
     filterDuplicates: false,
     deleteBeforeUpdate: false,
     matchFlags: ["is2014", "is2024", "shadowBlade", "shadowBladeTier"],

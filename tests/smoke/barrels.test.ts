@@ -28,6 +28,6 @@ describe("barrel smoke imports", () => {
   it("loads src/effects/_module", async () => {
     const effects = await import("../../src/effects/_module");
     expect(effects.DDBEffectHelper).toBeDefined();
-    expect(effects.ExternalAutomations).toBeDefined();
+    expect(effects.External.CPRHelperStub).toBeDefined();
   });
 });

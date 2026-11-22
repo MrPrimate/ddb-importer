@@ -1230,7 +1230,6 @@ export default class CharacterFeatureFactory {
 
   static FEATURE_HANDLER_OPTIONS = {
     recursive: false,
-    chrisPremades: true,
     filterDuplicates: false,
     deleteBeforeUpdate: false,
     matchFlags: ["id", "is2014"],
@@ -1246,7 +1245,6 @@ export default class CharacterFeatureFactory {
 
   static TRAIT_HANDLER_OPTIONS = {
     recursive: false,
-    chrisPremades: true,
     matchFlags: ["id", "groupName", "isLineage", "is2014"],
     useCompendiumFolders: true,
     deleteBeforeUpdate: false,
@@ -1261,7 +1259,6 @@ export default class CharacterFeatureFactory {
 
   static FEAT_HANDLER_OPTIONS = {
     recursive: false,
-    chrisPremades: true,
     deleteBeforeUpdate: false,
     matchFlags: ["id", "is2014"],
   };

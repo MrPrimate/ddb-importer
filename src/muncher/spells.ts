@@ -16,12 +16,12 @@ import {
   postJson,
   DDBProxyCache,
 } from "../lib/_module";
-import { ExternalAutomations } from "../effects/_module";
 import GenericSpellFactory from "../parser/spells/GenericSpellFactory";
 import { DDBReferenceLinker } from "../parser/lib/_module";
 import DDBSpellListFactory from "../parser/spells/DDBSpellListFactory";
 import DDBSpellSocket, { DDBSpellEvent, DDBSpellStartParams } from "../lib/streaming/DDBSpellSocket";
 import { StreamUnavailableError } from "../lib/streaming/BaseStreamSocket";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 /**
  * Dev-only capture buffer.
@@ -241,7 +241,14 @@ interface IParseSpellsOptions {
   forceUpdate?: boolean | null;
 }
 
-export async function parseSpells({
+/**
+ * Munch spells into the spell compendium, reported to listeners as one munch run.
+ */
+export async function parseSpells(options: IParseSpellsOptions = {}) {
+  return DDBMunchRun.wrap("spells", () => parseSpellsRun(options));
+}
+
+async function parseSpellsRun({
   ids = null,
   deleteBeforeUpdate = null,
   notifier = null,
@@ -366,7 +373,7 @@ export async function parseSpells({
       return definitionId && wantedIds.has(String(definitionId));
     })
     : itemHandler.documents;
-  itemHandler.documents = await ExternalAutomations.applyChrisPremadeEffects({ documents: filteredSpells, compendiumItem: true }) as I5eSpellItem[];
+  itemHandler.documents = filteredSpells;
 
   const finalCount = itemHandler.documents.length;
   resolvedNotifier(`Importing ${finalCount} spells...`, { nameField: true });

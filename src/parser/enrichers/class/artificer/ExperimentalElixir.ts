@@ -658,7 +658,6 @@ export default class ExperimentalElixir extends DDBEnricherData {
   elixirs: I5eInventoryItem[] = [];
 
   static featureHandlerOptions = {
-    chrisPremades: true,
     filterDuplicates: false,
     deleteBeforeUpdate: false,
     matchFlags: ["is2014", "is2024"],

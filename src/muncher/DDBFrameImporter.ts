@@ -11,6 +11,7 @@ import {
   utils,
 } from "../lib/_module";
 import { clearDDBFrameCache } from "../hooks/init/tokenizer2Frames";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 interface IDDBFrameCatalogEntry {
   name: string;
@@ -143,7 +144,15 @@ export default class DDBFrameImporter {
     bar.style.width = `${pct}%`;
   }
 
+  /**
+   * Import the DDB frame catalog as image files. Frames write no documents, so the munch run only
+   * signals that the import has finished.
+   */
   static async parseFrames(notifier?: INotifierV2): Promise<number> {
+    return DDBMunchRun.wrap("frames", () => DDBFrameImporter._parseFrames(notifier));
+  }
+
+  static async _parseFrames(notifier?: INotifierV2): Promise<number> {
     // Call both the v2 notifier (for the structured progress channel) AND
     // utils.munchNote (the legacy global-id jQuery helper) so the user sees
     // the name/progress text regardless of any v2 wiring issue.

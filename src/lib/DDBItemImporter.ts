@@ -698,7 +698,10 @@ ${item.system.description.chat}
 
     this.results = createResults.concat(results);
     await Promise.all(this.results);
-    Hooks.callAll(`ddb-importer.${this.type}CompendiumUpdateComplete`, { results: this.results });
+    Hooks.callAll(`ddb-importer.${this.type}CompendiumUpdateComplete`, {
+      results: this.results,
+      compendium: this.compendium.collection,
+    });
     return this.results;
   }
 
@@ -958,7 +961,7 @@ ${item.system.description.chat}
   }
 
   static async buildHandler<TType extends TDDBItemImporterDocument = TDDBItemImporterDocument>(type: TDDBImporterTypes, documents: TType[], updateBool: boolean,
-    { ids = null, chrisPremades = false, matchFlags = [], matchFields = [], indexFilter = null,
+    { ids = null, matchFlags = [], matchFields = [], indexFilter = null,
       deleteBeforeUpdate = null, filterDuplicates = true, useCompendiumFolders = null, updateIcons = true, notifier = null, recursive = null }: IDDBItemImporterBuildHandlerOptions,
     overrideHandler: DDBItemImporter | null = null,
   ): Promise<DDBItemImporter> {
@@ -981,14 +984,6 @@ ${item.system.description.chat}
       : handler.documents;
 
     handler.documents = filteredItems;
-    if (chrisPremades) {
-      // Lazy import: a static one would recreate the lib <-> effects barrel cycle.
-      const { default: ExternalAutomations } = await import(/* webpackMode: "eager" */ "../effects/external/ExternalAutomations");
-      handler.documents = await ExternalAutomations.applyChrisPremadeEffects({
-        documents: handler.documents as TExternalAutomationDocuments[],
-        compendiumItem: true,
-      });
-    }
     if (notifier) notifier(`Importing ${handler.documents.length} ${type} documents!`, { nameField: true });
     logger.debug(`Importing ${handler.documents.length} ${type} documents!`, foundry.utils.deepClone(documents));
     // logger.warn("data", {

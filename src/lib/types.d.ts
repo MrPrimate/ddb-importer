@@ -244,7 +244,6 @@ global {
 
   interface IDDBItemImporterBuildHandlerOptions {
     ids?: string[] | null;
-    chrisPremades?: boolean;
     matchFlags?: string[];
     matchFields?: string[];
     indexFilter?: CompendiumCollection.GetIndexOptions | null;
@@ -457,5 +456,38 @@ global {
      */
     status: "ok" | "remapped" | "cross-scene" | "dangling" | "ambiguous";
     to?: string;
+  }
+
+  /** The kind of munch a `ddb-importer.munchComplete` call reports on. */
+  type TDDBMunchRunType = "spells"
+    | "items"
+    | "monsters"
+    | "vehicles"
+    | "feats"
+    | "backgrounds"
+    | "classes"
+    | "species"
+    | "frames"
+    | "adventures"
+    | "encounters"
+    | "worldMonsters"
+    | "character";
+
+  /**
+   * Payload of `ddb-importer.munchComplete`, called once per compendium a munch run wrote (or once
+   * against the run's primary compendium when it wrote nothing).
+   */
+  interface IDDBMunchCompletePayload {
+    type: TDDBMunchRunType;
+    /** pack collection id, e.g. "world.ddb-dnd5e-spells"; null for world documents */
+    compendium: string | null;
+    /** uuids of top level Actors and Items created by the run */
+    created: string[];
+    /** uuids of top level Actors and Items updated by the run, including delete-and-recreate replacements */
+    updated: string[];
+    /** false when the run threw part way through */
+    success: boolean;
+    /** shared by every call for the same run */
+    runId: string;
   }
 }

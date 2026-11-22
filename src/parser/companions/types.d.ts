@@ -68,7 +68,6 @@ global {
     addMonsterEffects?: boolean;
     removeSplitCreatureActions?: boolean;
     removeCreatureOnlyNames?: boolean;
-    addChrisPremades?: boolean;
     useItemAC?: boolean;
     legacyName?: boolean;
   }

@@ -247,7 +247,7 @@ global {
     tokenMagicInstalled: boolean;
     auraeffectsInstalled: boolean;
     autoAnimationsInstalled: boolean;
-    chrisInstalled: boolean;
+    catInstalled: boolean;
     vision5eInstalled: boolean;
     ac5eInstalled: boolean;
   }

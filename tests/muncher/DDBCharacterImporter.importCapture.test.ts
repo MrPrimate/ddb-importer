@@ -17,7 +17,6 @@ const SETTINGS = {
   ignoreNonDDBItems: false,
   useExistingCompendiumItems: false,
   useOverrideCompendiumItems: false,
-  useChrisPremades: false,
   updatePolicyInspiration: true,
   keepHPDamage: false,
   keepHPTemp: false,

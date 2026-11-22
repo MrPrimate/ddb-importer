@@ -140,7 +140,6 @@ export default class DDBRace {
   };
 
   static SPECIES_HANDLER_OPTIONS = {
-    chrisPremades: true,
     matchFlags: ["baseRaceId", "fullRaceName", "groupName", "isLineage", "is2014", "isLegacy"],
     useCompendiumFolders: true,
     deleteBeforeUpdate: false,

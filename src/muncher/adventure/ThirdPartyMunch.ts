@@ -4,6 +4,7 @@ import { generateAdventureConfig } from "../adventure";
 import AdventureMunch from "./AdventureMunch";
 import { PageFinder } from "./PageFinder";
 import MonsterReplacer from "../../apps/MonsterReplacer";
+import DDBMunchRun from "../../lib/DDBMunchRun";
 
 const MR_PRIMATES_THIRD_PARTY_REPO = "MrPrimate/ddb-third-party-scenes";
 const RAW_BASE_URL = `https://raw.githubusercontent.com/${MR_PRIMATES_THIRD_PARTY_REPO}`;
@@ -629,6 +630,13 @@ export default class ThirdPartyMunch extends FormApplication {
   }
 
   async _dialogButton(event: any) {
+    if (event.currentTarget?.dataset?.button === "import") {
+      return DDBMunchRun.wrap("adventures", () => this._dialogButtonAction(event));
+    }
+    return this._dialogButtonAction(event);
+  }
+
+  async _dialogButtonAction(event: any) {
     event.preventDefault();
     event.stopPropagation();
     const a = event.currentTarget;

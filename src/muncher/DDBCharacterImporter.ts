@@ -11,7 +11,6 @@ import {
   DDBMacros,
   DDBRunContext,
   DDBToolProficiencies,
-  SystemHelpers,
 } from "../lib/_module";
 import { DICTIONARY, SETTINGS } from "../config/_module";
 import DDBCharacter, { IDDBCharacterDataStub } from "../parser/DDBCharacter";
@@ -19,9 +18,9 @@ import { DDBDataUtils } from "../parser/lib/_module";
 import { abilityOverrideEffect } from "../effects/abilityOverrides";
 import { createInfusedItems, linkSelectedEnchantments } from "../parser/character/infusions";
 import { setConditions } from "../parser/character/conditions";
-import { ExternalAutomations } from "../effects/_module";
 import MidiImportGuard from "./MidiImportGuard";
 import PlayStateReview from "./PlayStateReview";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 interface IDDBCharacterImporter {
   actorId: string;
@@ -55,7 +54,6 @@ export default class DDBCharacterImporter {
     ignoreNonDDBItems: boolean;
     useExistingCompendiumItems: boolean;
     useOverrideCompendiumItems: boolean;
-    useChrisPremades: boolean;
     keepHPDamage: boolean;
     keepHPTemp: boolean;
     retainDefaults: IPlayStateRetainDefaults;
@@ -103,8 +101,11 @@ export default class DDBCharacterImporter {
     notifier: ((title: any, props?: NotifierV1Props) => void) | undefined,
     run: () => Promise<boolean>,
   ): Promise<boolean> {
+    // The actor itself is announced by characterProcessDataComplete; the run reports only the
+    // compendium documents the import adds (features, spells and items written to DDB compendiums).
+    const munch = () => DDBMunchRun.wrap("character", run, { includeWorld: false, isSuccess: (result) => result });
     const actorId = actor.id;
-    if (!actorId) return run();
+    if (!actorId) return munch();
     if (DDBCharacterImporter.RUNNING_IMPORTS.has(actorId)) {
       const message = `${actor.name} is already being imported, wait for that import to finish before starting another.`;
       logger.warn(message);
@@ -112,7 +113,7 @@ export default class DDBCharacterImporter {
       notifier?.(message, { isError: true });
       return false;
     }
-    const running = run();
+    const running = munch();
     DDBCharacterImporter.RUNNING_IMPORTS.set(actorId, running);
     try {
       return await running;
@@ -684,7 +685,6 @@ ${itemDescription.chat}
     // we retain some flags that might change the nature of the import for this item
     // these flags are used elsewhere
     [
-      "ignoreItemForChrisPremades",
       "ignoreItemImport",
       "ignoreItemUpdate",
       "overrideId",
@@ -1127,8 +1127,6 @@ ${itemDescription.chat}
       ignoreNonDDBItems: utils.getSetting<boolean>("character-update-policy-ignore-non-ddb-items"),
       useExistingCompendiumItems: false, // utils.getSetting<boolean>("character-update-policy-use-existing"),
       useOverrideCompendiumItems: utils.getSetting<boolean>("character-update-policy-use-override"),
-      useChrisPremades: utils.getSetting<boolean>("character-update-policy-use-chris-premades")
-        && SystemHelpers.cprAvailable(),
       keepHPDamage: utils.getSetting<boolean>("character-update-policy-hp-keep-damage"),
       keepHPTemp: utils.getSetting<boolean>("character-update-policy-hp-keep-temp"),
       retainDefaults: {
@@ -1757,11 +1755,6 @@ ${itemDescription.chat}
       await createInfusedItems(ddbSource.ddb, this.actor);
       await linkSelectedEnchantments(this.actor);
 
-      if (this.settings.useChrisPremades) {
-        this.notifier(`Applying CPR...`);
-        logger.debug("Applying CPR effects...");
-        await ExternalAutomations.addChrisEffectsToActorDocuments(this.actor as unknown as Actor);
-      }
       this.notifier(`Updating conditions...`);
       logger.debug("Updating conditions...");
       await setConditions(this.actor, ddbSource.ddb, this.settings.activeEffectCopy);

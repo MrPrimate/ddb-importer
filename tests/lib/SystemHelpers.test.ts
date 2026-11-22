@@ -1,5 +1,5 @@
 import SystemHelpers from "../../src/lib/SystemHelpers";
-import { setMockModules } from "../_setup/foundryMocks";
+import { setMockModules, setMockSettings } from "../_setup/foundryMocks";
 
 const globals: any = globalThis;
 
@@ -233,7 +233,7 @@ describe("effectModules", () => {
     expect(result.hasCore).toBe(false);
     expect(result.midiQolInstalled).toBe(false);
     expect(result.daeInstalled).toBe(false);
-    expect(result.chrisInstalled).toBe(false);
+    expect(result.catInstalled).toBe(false);
     expect(result.vision5eInstalled).toBe(false);
   });
 
@@ -274,24 +274,31 @@ describe("effectModules", () => {
     expect(result.daeInstalled).toBe(false);
   });
 
-  it("chris-premades stays uninstalled under the stubbed isNewerVersion", () => {
-    // The foundry mock isNewerVersion always returns false, so the version
-    // gate never passes; this pins the active && version-check combination.
-    setMockModules({ "chris-premades": { active: true, version: "2.0.0" } });
-    const result = SystemHelpers.effectModules();
-    expect(result.chrisInstalled).toBe(false);
+  it("detects Coven's Automation Toolkit", () => {
+    setMockModules({ cat: { active: true } });
+    expect(SystemHelpers.effectModules().catInstalled).toBe(true);
   });
 
-  it("chris-premades is unavailable while CPR_SUPPORTED is off, even when it passes the version gate", () => {
-    const isNewerVersion = globals.foundry.utils.isNewerVersion;
-    globals.foundry.utils.isNewerVersion = () => true;
+  it("reads the Coven's Automation Toolkit integration switch from CAT's own setting", () => {
+    setMockSettings({ "cat.ddbiIntegration": true });
+    // the module is inactive: its setting is not consulted
+    expect(SystemHelpers.catIntegrationEnabled()).toBe(false);
+    setMockModules({ cat: { active: true } });
+    expect(SystemHelpers.catIntegrationEnabled()).toBe(true);
+    setMockSettings({ "cat.ddbiIntegration": false });
+    expect(SystemHelpers.catIntegrationEnabled()).toBe(false);
+  });
+
+  it("treats an unregistered CAT setting as off", () => {
+    setMockModules({ cat: { active: true } });
+    const get = globals.game.settings.get;
+    globals.game.settings.get = () => {
+      throw new Error("not registered");
+    };
     try {
-      setMockModules({ "chris-premades": { active: true, version: "2.0.0" } });
-      expect(SystemHelpers.CPR_SUPPORTED).toBe(false);
-      expect(SystemHelpers.cprAvailable()).toBe(false);
-      expect(SystemHelpers.effectModules().chrisInstalled).toBe(false);
+      expect(SystemHelpers.catIntegrationEnabled()).toBe(false);
     } finally {
-      globals.foundry.utils.isNewerVersion = isNewerVersion;
+      globals.game.settings.get = get;
     }
   });
 

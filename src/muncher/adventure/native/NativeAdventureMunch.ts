@@ -21,6 +21,7 @@ import { buildScenes } from "./NativeSceneBuilder";
 import { applyScenes, captureExistingSnips } from "./NativeSceneApplier";
 import BookData, { type NativeBookZip } from "./BookData";
 import { DDBReferenceLinker } from "../../../parser/lib/_module";
+import DDBMunchRun from "../../../lib/DDBMunchRun";
 
 const CONTENT_QUERY
   = "SELECT ID as id, CobaltID as cobaltId, ParentID as parentId, Slug as slug, Title as title, RenderedHTML as html FROM Content";
@@ -122,7 +123,7 @@ export default class NativeAdventureMunch {
     this.#phase("Decrypting content");
     const rows = (await decryptAndQuery(db3Bytes, key, CONTENT_QUERY)) as ContentRow[];
     logger.info(`NativeAdventureMunch: decrypted ${rows.length} Content rows for ${bookCode} ("${resolvedName}")`);
-    return this.#process(rows, bookCode, resolvedName, undefined, [], new Map(), options);
+    return DDBMunchRun.wrap("adventures", () => this.#process(rows, bookCode, resolvedName, undefined, [], new Map(), options));
   }
 
   /** Full automatic import: fetch key + zip via proxy, decrypt, build journals + images. */
@@ -138,7 +139,7 @@ export default class NativeAdventureMunch {
       logger.info(`NativeAdventureMunch: decrypted ${rows.length} Content rows for ${bookCode} ("${resolvedName}")`);
       const enhancements = await fetchEnhancements(bookId);
       const tableHints = await fetchTableHints(bookCode);
-      return await this.#process(rows, bookCode, resolvedName, zip, enhancements, tableHints, options);
+      return await DDBMunchRun.wrap("adventures", () => this.#process(rows, bookCode, resolvedName, zip, enhancements, tableHints, options));
     } finally {
       await zip.close();
     }

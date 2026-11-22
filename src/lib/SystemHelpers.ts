@@ -50,20 +50,33 @@ export default class SystemHelpers {
     return parents ? `${parents}:${language.value}` : language.value;
   }
 
-  /**
-   * Cauldron of Plentiful Resources (chris-premades) has no Foundry 14 / dnd5e 6 release, so its
-   * integration is switched off here: the options show as unavailable and nothing is applied, even
-   * when the module is active or the settings were left on. Flip to true to re-enable.
-   */
-  static CPR_SUPPORTED = false;
+  /** Module id of Coven's Automation Toolkit. */
+  static CAT_MODULE_ID = "cat";
 
-  /** Whether the Cauldron of Plentiful Resources integration can run in this world. */
-  static cprAvailable(): boolean {
-    if (!SystemHelpers.CPR_SUPPORTED) return false;
-    const chrisModule = game.modules?.get("chris-premades");
-    return (chrisModule?.active
-      && foundry.utils.isNewerVersion(chrisModule.version, "1.1.10")
-    ) ?? false;
+  /** Whether Coven's Automation Toolkit is active in this world. */
+  static catAvailable(): boolean {
+    return game.modules?.get(SystemHelpers.CAT_MODULE_ID)?.active ?? false;
+  }
+
+  /**
+   * Whether Coven's Automation Toolkit will apply its automations to what DDB Importer imports.
+   * The switch is CAT's own world setting: CAT does the work, from DDB Importer's
+   * munchComplete and characterProcessDataComplete hooks, so DDB Importer only shows and sets it.
+   */
+  static catIntegrationEnabled(): boolean {
+    if (!SystemHelpers.catAvailable()) return false;
+    try {
+      return utils.getSetting<boolean>("ddbiIntegration", SystemHelpers.CAT_MODULE_ID) === true;
+    } catch {
+      // a CAT release that has not registered the setting yet
+      return false;
+    }
+  }
+
+  /** Turn Coven's Automation Toolkit's DDB Importer integration on or off (GM only: it is a world setting). */
+  static async setCatIntegration(value: boolean): Promise<void> {
+    if (!SystemHelpers.catAvailable() || !game.user?.isGM) return;
+    await utils.setSetting<boolean>("ddbiIntegration", value, SystemHelpers.CAT_MODULE_ID);
   }
 
   /**
@@ -116,7 +129,7 @@ export default class SystemHelpers {
     const auraeffectsInstalled = game.modules?.get("auraeffects")?.active ?? false;
     const tokenMagicInstalled = game.modules?.get("tokenmagic")?.active ?? false;
     const autoAnimationsInstalled = game.modules?.get("autoanimations")?.active ?? false;
-    const chrisInstalled = SystemHelpers.cprAvailable();
+    const catInstalled = SystemHelpers.catAvailable();
     const vision5eInstalled = game.modules?.get("vision-5e")?.active ?? false;
     const ac5eInstalled = game.modules?.get("automated-conditions-5e")?.active ?? false;
 
@@ -128,7 +141,7 @@ export default class SystemHelpers {
       tokenMagicInstalled,
       auraeffectsInstalled,
       autoAnimationsInstalled,
-      chrisInstalled,
+      catInstalled,
       vision5eInstalled,
       ac5eInstalled,
     };

@@ -2084,7 +2084,6 @@ export default abstract class DDBBaseClass {
   }
 
   static CLASS_HANDLER_OPTIONS: IDDBItemImporterBuildHandlerOptions = {
-    chrisPremades: false,
     filterDuplicates: false,
     deleteBeforeUpdate: false,
     useCompendiumFolders: true,

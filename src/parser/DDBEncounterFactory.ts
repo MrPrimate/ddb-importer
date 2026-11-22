@@ -1,6 +1,7 @@
 
 import { logger, utils, FileHelper, Secrets, DDBCampaigns, DDBProxy, PatreonHelper, postJson } from "../lib/_module";
 import DDBEncounter from "./encounters/DDBEncounter";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 export default class DDBEncounterFactory {
 
@@ -89,7 +90,7 @@ export default class DDBEncounterFactory {
 
   async importEncounter(id: string, { img = null, sceneId = null }: { img?: string | null; sceneId?: string | null } = {}) {
     const encounter = this.encounters[id];
-    await encounter.importEncounter({ img, sceneId });
+    await DDBMunchRun.wrap("encounters", () => encounter.importEncounter({ img, sceneId }));
   }
 
   resetEncounters() {

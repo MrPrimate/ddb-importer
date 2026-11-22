@@ -16,7 +16,6 @@ import {
   DDBProxyCache,
 } from "../lib/_module";
 import DDBCharacter from "../parser/DDBCharacter";
-import { ExternalAutomations } from "../effects/_module";
 import GenericSpellFactory from "../parser/spells/GenericSpellFactory";
 import { DDBReferenceLinker, DDBRuleJournalFactory, SystemHelpers } from "../parser/lib/_module";
 import DDBItemSocket, { DDBItemEvent } from "../lib/streaming/DDBItemSocket";
@@ -24,6 +23,7 @@ import { StreamUnavailableError } from "../lib/streaming/BaseStreamSocket";
 // the guard module only, not the enricher: importing enrichers from the muncher closes a module cycle
 import { resetEvolvedHostItems } from "../parser/enrichers/item/_EvolvedItemHosts";
 import ArtifactProperties from "../parser/enrichers/item/_ArtifactProperties";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 
 // Parsed documents generated from the raw DDB item data by _processDDBItemData.
@@ -516,10 +516,7 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
         && wantedIds.has(String(s.flags.ddbimporter.definitionId)),
       )
       : itemHandler.documents;
-    itemHandler.documents = await ExternalAutomations.applyChrisPremadeEffects({
-      documents: this.data as TExternalAutomationDocuments[],
-      compendiumItem: true,
-    });
+    itemHandler.documents = this.data;
 
     const finalCount = itemHandler.documents.length;
     this.notifier(`Preparing to import ${finalCount} items!`, { nameField: true });
@@ -600,7 +597,7 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
       sources,
       forceUpdate,
     });
-    await ddbItems.process();
+    await DDBMunchRun.wrap("items", () => ddbItems.process());
     return ddbItems.updateResults;
   }
 }

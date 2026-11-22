@@ -40,7 +40,6 @@ export class DDBItemConfig extends FormApplication {
       ? ` Unticked, the importer still keeps them for: ${activityList.join(", ")}.`
       : "";
     const quantity = item.flags.ddbimporter?.retainQuantity;
-    const chris = item.flags.ddbimporter?.ignoreItemForChrisPremades;
     const ignoreItemUpdate = item.flags.ddbimporter?.ignoreItemUpdate;
     const overrideId = item.flags.ddbimporter?.overrideId;
 
@@ -54,11 +53,6 @@ export class DDBItemConfig extends FormApplication {
         name: "ignoreItemUpdate",
         isChecked: ignoreItemUpdate,
         description: "Ignore this item when when updating the character back to DDB?",
-      },
-      {
-        name: "ignoreItemForChrisPremades",
-        isChecked: chris,
-        description: "Ignore this item when replacing Active Effects with those from the Cauldron of Plentiful Resources module.",
       },
       {
         name: "ignoreIcon",
@@ -146,7 +140,6 @@ export class DDBItemConfig extends FormApplication {
     item.flags.ddbimporter.overrideId = formData["override"];
     item.flags.ddbimporter.ignoreIcon = formData["ignoreIcon"];
     item.flags.ddbimporter.ignoreItemImport = formData["ignoreItemImport"];
-    item.flags.ddbimporter.ignoreItemForChrisPremades = formData["ignoreItemForChrisPremades"];
     item.flags.ddbimporter.retainResourceConsumption = formData["retainResourceConsumption"];
     item.flags.ddbimporter.retainUseSpent = formData["retainUseSpent"];
     item.flags.ddbimporter.retainActivityUseSpent = DDBItemImporter.configuredActivitySelection(

@@ -15,12 +15,12 @@ import {
   DDBRunContext,
   MunchProgressTracker,
   DDBProxyCache,
-  SystemHelpers,
 } from "../lib/_module";
 import DDBMonsterFactory from "../parser/DDBMonsterFactory";
 import DDBMonsterImporter from "../muncher/DDBMonsterImporter";
 import { DDBReferenceLinker } from "./lib/_module";
 import DDBVehicle from "./DDBVehicle";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 interface IDDBVehicleFactoryOptions {
   ddbData?: IDDBVehicleSourceData[] | null;
@@ -59,7 +59,6 @@ export default class DDBVehicleFactory {
   updateImages: boolean;
   addMonsterEffects: boolean;
   uploadDirectory: string;
-  addChrisPremades: boolean;
   totalDocuments: number;
   currentDocument: number;
   overallProgress: MunchProgressTracker;
@@ -90,8 +89,6 @@ export default class DDBVehicleFactory {
     this.uploadDirectory = (utils.getSetting<string>("other-image-upload-directory")).replace(/^\/|\/$/g, "");
 
     this.addMonsterEffects = utils.getSetting<boolean>("munching-policy-add-monster-midi-effects");
-    this.addChrisPremades = utils.getSetting<boolean>("munching-policy-use-chris-premades")
-      && SystemHelpers.cprAvailable();
 
     this.currentDocument = 1;
     this.totalDocuments = 0;
@@ -362,6 +359,10 @@ export default class DDBVehicleFactory {
    * If ids is not null, returns a Promise that resolves with an array of the parsed vehicle documents
    */
   async processIntoCompendium(ids: number[] | null = null, searchTerm: any = null) {
+    return DDBMunchRun.wrap("vehicles", () => this.#processIntoCompendium(ids, searchTerm));
+  }
+
+  async #processIntoCompendium(ids: number[] | null, searchTerm: any) {
 
     logger.time("Vehicle Import Time");
     await this.#prepareImporter();
@@ -451,7 +452,6 @@ export default class DDBVehicleFactory {
           ddbVehicle: vehicle,
           legacyName: this.legacyName,
           addMonsterEffects: this.addMonsterEffects,
-          addChrisPremades: this.addChrisPremades,
         });
         await ddbVehicle.parse();
         foundryActors.push(foundry.utils.duplicate(ddbVehicle.data) as unknown as I5eVehicleData);

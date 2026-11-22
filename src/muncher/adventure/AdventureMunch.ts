@@ -8,6 +8,7 @@ import MonsterReplacer from "../../apps/MonsterReplacer";
 import SceneSnipProcessor from "../../lib/SceneSnipProcessor";
 import { promptGridDetectionForScenes } from "./GridDetectionPrompt";
 import { drawingHasVisibleContent, isPerfectVisionDarknessArea, perfectVisionDrawingToRegion } from "./MetaRegions";
+import DDBMunchRun from "../../lib/DDBMunchRun";
 
 
 export const DEFAULT_LEVEL_ID = "defaultLevel0000";
@@ -781,6 +782,10 @@ export default class AdventureMunch {
   }
 
   async importAdventure() {
+    return DDBMunchRun.wrap("adventures", () => this.#importAdventure());
+  }
+
+  async #importAdventure() {
     try {
 
       if (this.addToCompendiums) {

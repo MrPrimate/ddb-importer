@@ -3,7 +3,6 @@ import { specialCases } from "./monster/special";
 import { monsterFeatureEffectAdjustment } from "../effects/specialMonsters";
 import { logger, utils, CompendiumHelper } from "../lib/_module";
 import DDBMonsterFeatureFactory from "./monster/features/DDBMonsterFeatureFactory";
-import ExternalAutomations from "../effects/external/ExternalAutomations";
 
 export interface IDDBMonsterOverrides {
   name?: string;
@@ -16,7 +15,6 @@ interface IDDBMonsterConstructorOptions {
   useItemAC?: boolean;
   legacyName?: boolean;
   addMonsterEffects?: boolean;
-  addChrisPremades?: boolean;
   use2024Spells?: boolean | null;
   useCastActivity?: boolean | null;
   forceRulesVersion?: string | null;
@@ -100,7 +98,6 @@ class DDBMonster {
   useItemAC: boolean;
   legacyName: boolean;
   addMonsterEffects: boolean;
-  addChrisPremades: boolean;
   updateExisting: boolean | null;
   retainBiography: boolean | null;
   // assigned via setProperty() in the constructor
@@ -163,7 +160,7 @@ class DDBMonster {
   }
 
   constructor(ddbObject: any = null, { existingNpc = null, extra = false, useItemAC = true,
-    legacyName = true, addMonsterEffects = false, addChrisPremades = false, use2024Spells = null,
+    legacyName = true, addMonsterEffects = false, use2024Spells = null,
     useCastActivity = null, forceRulesVersion = null, updateExisting = null, retainBiography = null }: IDDBMonsterConstructorOptions = {},
   overrides: IDDBMonsterOverrides = {},
   ) {
@@ -178,7 +175,6 @@ class DDBMonster {
     this.useItemAC = useItemAC;
     this.legacyName = legacyName;
     this.addMonsterEffects = addMonsterEffects;
-    this.addChrisPremades = addChrisPremades;
     this.updateExisting = updateExisting;
     this.retainBiography = retainBiography;
 
@@ -413,16 +409,6 @@ class DDBMonster {
     this.npc = await monsterFeatureEffectAdjustment(this, this.addMonsterEffects) as TParsedMonsterData;
     // specialCases mutates and returns the same npc document
     this.npc = specialCases(this.npc) as TParsedMonsterData;
-
-    if (this.addChrisPremades) {
-      for (const item of this.npc.items) {
-        await ExternalAutomations.applyChrisPremadeEffect({
-          document: item,
-          type: "monsterfeature",
-          monsterName: this.npc.name,
-        });
-      }
-    }
 
     this._generateTaggerFlags();
     this._generate3DModels();

@@ -27,8 +27,7 @@ const MuncherSettings = {
     game.settings.set(SETTINGS.MODULE_ID, "character-update-policy-add-midi-effects", false);
     $(html).find("#character-import-policy-active-effect-copy").prop("checked", false);
     game.settings.set(SETTINGS.MODULE_ID, "character-update-policy-active-effect-copy", false);
-    $(html).find("#character-update-policy-use-chris-premades").prop("checked", false);
-    game.settings.set(SETTINGS.MODULE_ID, "character-update-policy-use-chris-premades", false);
+    MuncherSettings.setCatIntegration(false);
   },
 
   setRecommendedCharacterActiveEffectSettings: (html: string) => {
@@ -36,14 +35,35 @@ const MuncherSettings = {
     game.settings.set(SETTINGS.MODULE_ID, "character-update-policy-add-midi-effects", SystemHelpers.effectModules().hasCore);
     $(html).find("#character-import-policy-active-effect-copy").prop("checked", false);
     game.settings.set(SETTINGS.MODULE_ID, "character-update-policy-active-effect-copy", false);
-    $(html).find("#character-update-policy-use-chris-premades").prop("checked", SystemHelpers.effectModules().chrisInstalled);
-    game.settings.set(SETTINGS.MODULE_ID, "character-update-policy-use-chris-premades", SystemHelpers.effectModules().chrisInstalled);
+    MuncherSettings.setCatIntegration(SystemHelpers.effectModules().catInstalled);
   },
 
-  cprUnsupportedNote: () => {
-    return SystemHelpers.CPR_SUPPORTED
-      ? ""
-      : "<br><b>Cauldron of Plentiful Resources does not yet support Foundry 14, so this option is disabled.</b>";
+  /** Checkbox name (and data-section) of the Coven's Automation Toolkit switch on the character and muncher tabs. */
+  CAT_INTEGRATION_SECTION: "cat-ddbi-integration",
+
+  /**
+   * The Coven's Automation Toolkit switch. It shows and sets CAT's own world setting
+   * (cat.ddbiIntegration) rather than a DDB Importer one, so the same box appears on the character
+   * and muncher tabs and only a GM can change it.
+   * @param subject what CAT applies its automations to, for the hint
+   */
+  catIntegrationConfig: (subject: string): ISettingsPolicyExpandedItem => {
+    const catInstalled = SystemHelpers.effectModules().catInstalled;
+    const icon = MuncherSettings.getInstalledIcon("catInstalled");
+    const gmNote = catInstalled && !game.user?.isGM ? "<br><i>This is a world setting, only a GM can change it.</i>" : "";
+    return {
+      name: MuncherSettings.CAT_INTEGRATION_SECTION,
+      isChecked: SystemHelpers.catIntegrationEnabled(),
+      label: "Use Automations from Coven's Automation Toolkit?",
+      hint: `Coven's Automation Toolkit ${icon} applies automations from your enabled automation sources to ${subject}, such as Cauldron of Plentiful Resources, Gambit's Premades and Midi-QOL. Set up Coven's Automation Toolkit and its automation sources before importing with this option selected. Requires Coven's Automation Toolkit ${icon}.<br>These will replace any effects created by DDB Importer.${gmNote}`,
+      enabled: catInstalled && (game.user?.isGM ?? false),
+    };
+  },
+
+  /** Set Coven's Automation Toolkit's integration switch and keep every open copy of the checkbox in step. */
+  setCatIntegration: async (checked: boolean): Promise<void> => {
+    await SystemHelpers.setCatIntegration(checked);
+    $(`#${MuncherSettings.CAT_INTEGRATION_SECTION}`).prop("checked", SystemHelpers.catIntegrationEnabled());
   },
 
   getInstalledIcon: (name: string) => {
@@ -179,7 +199,6 @@ const MuncherSettings = {
     ];
 
     const effectModulesAvailable = SystemHelpers.effectModules();
-    const chrisInstalled = effectModulesAvailable.chrisInstalled;
     const generateMidiEffects = utils.getSetting<boolean>("character-update-policy-add-midi-effects");
     if (generateMidiEffects && !effectModulesAvailable.hasCore) {
       game.settings.set(SETTINGS.MODULE_ID, "character-update-policy-add-midi-effects", false);
@@ -355,13 +374,7 @@ const MuncherSettings = {
         hint: `Generates high degree of automation Effects for MidiQOL? <br> <i>This is not recommended for new users to Foundry.</i><br> Requires MidiQOL ${MuncherSettings.getInstalledIcon("midiQolInstalled")} module.<br>These will replace any effects created by DDB Importer.`,
         enabled: effectModulesAvailable.hasCore,
       },
-      {
-        name: "character-update-policy-use-chris-premades",
-        isChecked: chrisInstalled && utils.getSetting<boolean>("character-update-policy-use-chris-premades"),
-        label: "Use Automation Effects from the Cauldron of Plentiful Resources module?",
-        hint: `Cauldron of Plentiful Resources ${MuncherSettings.getInstalledIcon("chrisInstalled")} offer even more automation for all aspects of D&D, but have even more pre-requisites. You should investigate and set up this module before importing with this option selected. Requires Cauldron of Plentiful Resources ${MuncherSettings.getInstalledIcon("chrisInstalled")} module.<br>These will replace any effects created by DDB Importer.${MuncherSettings.cprUnsupportedNote()}`,
-        enabled: chrisInstalled,
-      },
+      MuncherSettings.catIntegrationConfig("the imported character"),
       {
         name: "character-update-policy-active-effect-copy",
         isChecked: utils.getSetting<boolean>("character-update-policy-active-effect-copy"),
@@ -480,6 +493,10 @@ const MuncherSettings = {
     const selection = (event.currentTarget as HTMLElement).dataset.section;
     const checked = (event.currentTarget as HTMLInputElement).checked;
     if (!selection) return;
+    if (selection === MuncherSettings.CAT_INTEGRATION_SECTION) {
+      await MuncherSettings.setCatIntegration(checked);
+      return;
+    }
 
     await utils.setSetting(selection, checked);
     logger.debug(`Updating munching-policy-${selection} to ${checked}`);
@@ -552,7 +569,6 @@ const MuncherSettings = {
     const effectModulesAvailable = SystemHelpers.effectModules();
     const campaignId = utils.getSetting<string>("campaign-id");
     const isCampaign = campaignId && campaignId !== "";
-    const chrisInstalled = effectModulesAvailable.chrisInstalled;
     const compendiumFolderMonsterStyles = MuncherSettings.getCompendiumFolderLookups("monster");
     const compendiumFolderSpellStyles = MuncherSettings.getCompendiumFolderLookups("spell");
     const compendiumFolderItemStyles = MuncherSettings.getCompendiumFolderLookups("item");
@@ -854,13 +870,7 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
         hint: "Use icons from the SRD compendiums.",
         enabled: true,
       },
-      {
-        name: "munching-policy-use-chris-premades",
-        isChecked: chrisInstalled && utils.getSetting<boolean>("munching-policy-use-chris-premades"),
-        label: "Cauldron of Plentiful Resources Automation?",
-        hint: `Use Automation Effects from the Cauldron of Plentiful Resources module? These provide high quality automations for spells, features, monsters, etc. (Requires Cauldron of Plentiful Resources ${MuncherSettings.getInstalledIcon("chrisInstalled")} module).<br>These will replace any effects created by DDB Importer.${MuncherSettings.cprUnsupportedNote()}`,
-        enabled: chrisInstalled,
-      },
+      MuncherSettings.catIntegrationConfig("the imported documents"),
       // {
       //   name: "use-srd",
       //   isChecked: utils.getSetting<boolean>("munching-policy-use-srd"),
@@ -1220,6 +1230,10 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
     const selection = target.dataset.section;
     const checked = target.checked;
     logger.debug(`Updating ${selection} to ${checked}`);
+    if (selection === MuncherSettings.CAT_INTEGRATION_SECTION) {
+      await MuncherSettings.setCatIntegration(checked);
+      return;
+    }
 
     await game.settings.set(SETTINGS.MODULE_ID, selection as any, checked);
 

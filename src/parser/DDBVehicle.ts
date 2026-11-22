@@ -152,7 +152,6 @@ interface IDDBVehicle {
   ddbVehicle?: IDDBVehicleSourceData;
   legacyName?: boolean;
   addMonsterEffects?: boolean;
-  addChrisPremades?: boolean;
 }
 
 /**
@@ -194,7 +193,6 @@ export default class DDBVehicle {
   configurations: Record<string, string | boolean>;
   legacyName: boolean;
   addMonsterEffects: boolean;
-  addChrisPremades: boolean;
   primaryComponent: IDDBVehicleComponent | undefined;
   mods: Record<string, number>;
   // legacy/is2014/is2024 are assigned in #generateSource(), data in _generateDataStub();
@@ -205,7 +203,7 @@ export default class DDBVehicle {
   data!: TParsedVehicleData;
 
 
-  constructor({ ddbVehicle, legacyName = false, addMonsterEffects = false, addChrisPremades = false }: IDDBVehicle = {}) {
+  constructor({ ddbVehicle, legacyName = false, addMonsterEffects = false }: IDDBVehicle = {}) {
     if (!ddbVehicle) {
       throw new Error("DDBVehicle constructed without vehicle source data (ddbVehicle)");
     }
@@ -218,7 +216,6 @@ export default class DDBVehicle {
 
     this.legacyName = legacyName;
     this.addMonsterEffects = addMonsterEffects;
-    this.addChrisPremades = addChrisPremades;
 
     this.mods = this.getAbilityMods();
 

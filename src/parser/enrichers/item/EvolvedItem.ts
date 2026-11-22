@@ -16,7 +16,6 @@ import { shippedItemSpellNames } from "./_ItemActivities";
 export default class EvolvedItem extends DDBEnricherData {
 
   static handlerOptions = {
-    chrisPremades: false,
     filterDuplicates: false,
     deleteBeforeUpdate: false,
     matchFlags: ["evolvedProperty"],

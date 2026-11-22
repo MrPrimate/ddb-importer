@@ -9,6 +9,7 @@ import DDBMonsterFactory from "../parser/DDBMonsterFactory";
 import DDBVehicleFactory from "../parser/DDBVehicleFactory";
 import DDBMonsterImporter from "./DDBMonsterImporter";
 import { preserveGearOptions } from "../hooks/init/preserveGear";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 
 let totalTargets = 0;
@@ -68,7 +69,15 @@ async function updateActorsWithActor(targetActors: TImporterActor[], sourceActor
   return Promise.all(results);
 }
 
+/**
+ * Update world monsters from their compendium entries, reported to listeners as a munch run of
+ * world documents.
+ */
 export async function updateWorldMonsters() {
+  return DDBMunchRun.wrap("worldMonsters", () => updateWorldMonstersRun());
+}
+
+async function updateWorldMonstersRun() {
   const results = [];
   // get ddb monsters compendium
   const monsterCompendiumLabel = CompendiumHelper.getCompendiumLabel("monster");

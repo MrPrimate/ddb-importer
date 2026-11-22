@@ -6,6 +6,7 @@ import {
   DDBItemImporter,
   utils,
 } from "../lib/_module";
+import DDBMunchRun from "../lib/DDBMunchRun";
 
 interface IFilterOption {
   value: string;
@@ -160,6 +161,10 @@ export default class DDBSelectiveMonsterUpdate extends DDBAppV2 {
   }
 
   async _performUpdate(actorIds: string[]) {
+    return DDBMunchRun.wrap("worldMonsters", () => this.#performUpdate(actorIds));
+  }
+
+  async #performUpdate(actorIds: string[]) {
     if (actorIds.length === 0) {
       ui.notifications.warn("No monsters selected for update.");
       return;
