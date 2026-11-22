@@ -29,7 +29,23 @@ export default class DDBCookie extends FormApplication {
     options.id = "ddb-importer-cobalt-change";
     options.template = "modules/ddb-importer/handlebars/cobalt.hbs";
     options.width = 500;
+    // the window stays open on a failed cookie check and re-renders itself instead
+    options.closeOnSubmit = false;
     return options;
+  }
+
+  /**
+   * Only one cookie window can exist at a time: they share a DOM id, and a second instance rendered
+   * while the first is still in the DOM adopts the first one's element, which is then removed when
+   * the first closes, leaving the second without an element (setPosition then throws).
+   */
+  override render(force?: boolean, options?: Application.RenderOptions<FormApplication.Options>): this {
+    const existing = Object.values(ui.windows).find((app) => app instanceof DDBCookie && app !== this);
+    if (existing) {
+      existing.close().then(() => super.render(force, options));
+      return this;
+    }
+    return super.render(force, options);
   }
 
   override get title() {
@@ -42,7 +58,7 @@ export default class DDBCookie extends FormApplication {
   override async getData() {
     const keyPostFix = this.localCobalt && this.actor ? this.actor.id ?? undefined : undefined;
     const cobalt = Secrets.getCobalt(keyPostFix);
-    const cobaltStatus = cobalt == "" ? { success: true } : await Secrets.checkCobalt();
+    const cobaltStatus = cobalt == "" ? { success: true } : await Secrets.checkCobalt(keyPostFix);
     const expired = !cobaltStatus.success;
 
     return {
@@ -62,8 +78,12 @@ export default class DDBCookie extends FormApplication {
     const cobaltStatus = await Secrets.checkCobalt(keyPostFix);
 
     if (!cobaltStatus.success) {
-      new DDBCookie({ actor: this.actor, localCobalt: this.localCobalt, callMuncher: this.callMuncher }).render(true);
-    } else if (this.callMuncher) {
+      this.render();
+      return;
+    }
+
+    await this.close();
+    if (this.callMuncher) {
       DDBMuncher.open();
     } else if (this.callback) {
       this.callback();
