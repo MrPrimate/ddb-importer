@@ -187,6 +187,7 @@ export default class DDBCharacterManager extends DDBAppV2 {
   /** @inheritDoc */
   override async _onRender(context: any, options: any) {
     await super._onRender(context, options);
+    this.#holdImportWhileRunning();
     // custom listeners
     // watch the change of the muncher-policy-selector checkboxes
     this.element.querySelectorAll("fieldset :is(dnd5e-checkbox)").forEach((checkbox) => {
@@ -586,7 +587,36 @@ export default class DDBCharacterManager extends DDBAppV2 {
     return;
   }
 
+  /**
+   * Disables Import while this actor is importing on this client, and enables it again once that
+   * import ends. A window opened during an import (the sheet's DDB button renders a new one over
+   * the window that is still importing) would otherwise offer an enabled button.
+   */
+  #holdImportWhileRunning() {
+    const running = DDBCharacterImporter.runningImport(this.actor.id);
+    if (!running) return;
+    this.#setDisabled("#dndbeyond-character-import-start", true);
+    this.showCurrentTask("This character is already being imported, Import is available again once it finishes.");
+    const enable = () => {
+      if (!this.rendered) return;
+      const next = DDBCharacterImporter.runningImport(this.actor.id);
+      // a newer import started meanwhile: wait for that one instead
+      if (next && next !== running) {
+        this.#holdImportWhileRunning();
+        return;
+      }
+      const characterId = (this.actor.flags as IActorFlagConfig)?.ddbimporter?.dndbeyond?.characterId;
+      this.#setDisabled("#dndbeyond-character-import-start", !characterId);
+      this.showCurrentTask("The earlier import has finished.");
+    };
+    running.then(enable, enable);
+  }
+
   static async importCharacterClickEvent(this: DDBCharacterManager, _event: any, _target: any) {
+    if (DDBCharacterImporter.runningImport(this.actor.id)) {
+      this.#holdImportWhileRunning();
+      return;
+    }
     try {
       this.#setDisabled("#dndbeyond-character-import-start", true);
 

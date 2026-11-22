@@ -81,6 +81,46 @@ export default class DDBCharacterImporter {
   // the GM user holding the Midi-QOL suspension for this import, see MidiImportGuard
   midiGuardHolder: string | null = null;
 
+  /**
+   * The imports running on this client, by actor id. Two overlapping imports of one actor both
+   * delete and recreate its items under their kept ids, so the later create fails with "already
+   * exists" and that import rolls back. The importer window can start a second one: reopening it
+   * from the sheet renders a fresh, enabled Import button over the window that is still importing.
+   */
+  static RUNNING_IMPORTS = new Map<string, Promise<boolean>>();
+
+  /** The import of this actor running on this client, if there is one. */
+  static runningImport(actorId: string | null | undefined): Promise<boolean> | undefined {
+    return actorId ? DDBCharacterImporter.RUNNING_IMPORTS.get(actorId) : undefined;
+  }
+
+  /**
+   * Runs an import of the actor unless one is already running on this client, in which case it
+   * warns and resolves false without touching the actor.
+   */
+  static async runExclusiveImport(
+    actor: TImporterActor,
+    notifier: ((title: any, props?: NotifierV1Props) => void) | undefined,
+    run: () => Promise<boolean>,
+  ): Promise<boolean> {
+    const actorId = actor.id;
+    if (!actorId) return run();
+    if (DDBCharacterImporter.RUNNING_IMPORTS.has(actorId)) {
+      const message = `${actor.name} is already being imported, wait for that import to finish before starting another.`;
+      logger.warn(message);
+      ui.notifications?.warn(message);
+      notifier?.(message, { isError: true });
+      return false;
+    }
+    const running = run();
+    DDBCharacterImporter.RUNNING_IMPORTS.set(actorId, running);
+    try {
+      return await running;
+    } finally {
+      DDBCharacterImporter.RUNNING_IMPORTS.delete(actorId);
+    }
+  }
+
   constructor({ actorId, ddbCharacter = null, notifier, interactive = false }: IDDBCharacterImporter) {
     this.interactive = interactive;
     this.actor = game.actors.get(actorId) as TImporterActor;
@@ -1763,7 +1803,13 @@ ${itemDescription.chat}
   }
 
 
-  async importCharacter({ characterId = null }: { characterId?: string | null } = {}) {
+  /** Fetches the actor's character from DDB and imports it, unless the actor is already importing. */
+  async importCharacter({ characterId = null }: { characterId?: string | null } = {}): Promise<boolean> {
+    return DDBCharacterImporter.runExclusiveImport(this.actor, this.notifier, () => this.fetchAndImportCharacter({ characterId }));
+  }
+
+  /** The import behind importCharacter, without the check for an import already running. */
+  async fetchAndImportCharacter({ characterId = null }: { characterId?: string | null } = {}): Promise<boolean> {
 
     try {
       this.notifier("Getting Character data");
@@ -1832,9 +1878,18 @@ ${itemDescription.chat}
    */
   static async importCharacter({ actor, notifier, source = null } : {
     actor: TImporterActor;
-    notifier?: (title: any, { message, isError }?: NotifierV1Props) => void;
+    notifier?: (title: any, props?: NotifierV1Props) => void;
     source?: unknown;
-  }) {
+  }): Promise<boolean> {
+    return DDBCharacterImporter.runExclusiveImport(actor, notifier, () => DDBCharacterImporter.importActor({ actor, notifier, source }));
+  }
+
+  /** The import behind importCharacter, without the check for an import already running. */
+  static async importActor({ actor, notifier, source = null } : {
+    actor: TImporterActor;
+    notifier?: (title: any, props?: NotifierV1Props) => void;
+    source?: unknown;
+  }): Promise<boolean> {
     try {
       const actorData = actor.toObject() as unknown as I5ePCData;
       if (!actorData._id) throw new Error("DDBCharacterImporter: actor data is missing an id");
