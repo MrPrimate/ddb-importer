@@ -34,13 +34,17 @@ export async function getGraspingVines({
           custom: "Summon",
         },
       },
+      // the 2014 vine (a Dexterity save pull) is its own actor: the summons compendium ids an
+      // actor by name and ruleset, so without it both printings shared one document
+      ...(ddbParser.is2014 ? { source: { rules: "2014" } } : {}),
     },
     img: "icons/magic/nature/root-vine-beanstalk-moon.webp",
   }) as I5eMonsterData;
 
   const description = `<p><em><strong>Vine Attack.</strong></em> ${(ddbParser.is2014 ? raw : raw.split("\r\n")[1]).replace("<p>", "")}</p>`;
 
-  const manager = new DDBCompanionMixin(description, {}, { addMonsterEffects: true });
+  // the vine's monster enricher (VineAttack) shapes the 2014 lash and the 2024 attack differently
+  const manager = new DDBCompanionMixin(description, { forceRulesVersion: ddbParser.is2014 ? "2014" : "2024" }, { addMonsterEffects: true });
   manager.npc = stub;
   const features = await manager.getFeature(description, "action");
   stub.items = features;
@@ -52,8 +56,9 @@ export async function getGraspingVines({
   //   enriched,
   // });
 
+  // the 2024 vine keeps the key (and so the document) both printings used to share
   const result: ICompanionResult = {
-    GraspingVine: {
+    [ddbParser.is2014 ? "GraspingVine2014" : "GraspingVine"]: {
       name: "Grasping Vine",
       version: enriched ? "2" : "1",
       required: null,

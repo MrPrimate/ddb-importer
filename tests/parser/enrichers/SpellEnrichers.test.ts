@@ -43,6 +43,7 @@ import * as SpellEnrichers from "../../../src/parser/enrichers/spell/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import SRDEffects from "../../../src/parser/enrichers/effects/SRDEffects";
+import VineAttack from "../../../src/parser/enrichers/monster/GraspingVine/VineAttack";
 
 beforeAll(() => {
   installActivityConfigStubs();
@@ -2042,5 +2043,29 @@ describe("Basic Rules spell pass (2026-11-22)", () => {
       consumeActivity: true,
     });
     expect(attack.build.damageParts[0]).toMatchObject({ number: 1, denomination: 6, bonus: "@mod", types: ["bludgeoning"] });
+  });
+});
+
+describe("PHB 2014 spell pass (2026-11-23)", () => {
+  it("Grasping Vine leaves the grapple to the vine's attack rather than the summon", () => {
+    expect(build(SpellEnrichers.GraspingVine).clearAutoEffects).toBe(true);
+  });
+
+  it("Grasping Vine summons a vine of its own printing", () => {
+    expect(build(SpellEnrichers.GraspingVine, { is2014: true }).activity.profileKeys).toEqual([{ count: 1, name: "GraspingVine2014" }]);
+    expect(build(SpellEnrichers.GraspingVine).activity.profileKeys).toEqual([{ count: 1, name: "GraspingVine" }]);
+  });
+
+  it("the 2014 vine lashes with a Dexterity save; the 2024 vine attacks and grapples", () => {
+    const legacy = build(VineAttack, { is2014: true });
+    expect(legacy.type).toBe("save");
+    expect(legacy.activity).toMatchObject({ name: "Lash", activationType: "bonus", data: { save: { ability: ["dex"] }, damage: { parts: [] } } });
+    expect(legacy.additionalActivities).toEqual([]);
+    expect(legacy.effects).toEqual([]);
+
+    const modern = build(VineAttack);
+    expect(modern.type).toBe("attack");
+    expect(modern.activity.data.attack.type).toEqual({ value: "melee", classification: "spell" });
+    expect(modern.additionalActivities[0].init.name).toBe("Escape Check");
   });
 });

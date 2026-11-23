@@ -14,12 +14,21 @@ export default class GraspingVine extends DDBEnricherData {
     return true;
   }
 
+  /**
+   * DDB's Grappled from the 2024 text would sit on the summon activity, and dnd5e applies a summon
+   * activity's effects to the creatures it summons, grappling the vine itself. The vine's own attack
+   * is built from the same text and grapples its target.
+   */
+  override get clearAutoEffects(): boolean {
+    return true;
+  }
+
   override get activity(): IDDBActivityData {
     return {
       type: DDBEnricherData.ACTIVITY_TYPES.SUMMON,
       noTemplate: true,
       profileKeys: [
-        { count: 1, name: "GraspingVine" },
+        { count: 1, name: this.is2014 ? "GraspingVine2014" : "GraspingVine" },
       ],
       summons: {
         "match": {
