@@ -41,6 +41,8 @@ export default class ConjureFey extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
+    // the 2014 fey takes its own turns; only the 2024 spirit teleports and attacks on your turn
+    if (this.is2014) return [];
     return [
       {
         init: {
@@ -61,7 +63,7 @@ export default class ConjureFey extends DDBEnricherData {
         },
         overrides: {
           targetType: "ally",
-          activationType: "special",
+          activationType: "bonus",
           noTemplate: true,
           data: {
             range: {
@@ -72,6 +74,15 @@ export default class ConjureFey extends DDBEnricherData {
         },
       },
     ];
+  }
+
+  /**
+   * DDB lists Frightened on the 2024 spell, and a summon activity applies its effects to the
+   * creatures it summons, so the spirit frightened itself. The spirit's Psychic Attack carries the
+   * condition instead.
+   */
+  override get clearAutoEffects(): boolean {
+    return !this.is2014;
   }
 
   override get override(): IDDBOverrideData {

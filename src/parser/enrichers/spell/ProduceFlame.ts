@@ -25,10 +25,11 @@ export default class ProduceFlame extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
+    // DDB gives the range as Self; the flame is hurled up to 30 feet (2014) or 60 feet (2024)
     return {
       data: {
         "system.range": {
-          value: "30",
+          value: this.is2014 ? "30" : "60",
           units: "ft",
         },
       },
@@ -36,12 +37,14 @@ export default class ProduceFlame extends DDBEnricherData {
   }
 
   override get effects(): IDDBEffectHint[] {
+    // bright light 10 feet and dim 10 more (2014), or 20 and 20 more (2024)
+    const bright = this.is2014 ? 10 : 20;
     return [
       {
         activityMatch: "Light Effect",
         changes: [
-          DDBEnricherData.ChangeHelper.upgradeChange("40", 20, "token.light.dim"),
-          DDBEnricherData.ChangeHelper.upgradeChange("20", 20, "token.light.bright"),
+          DDBEnricherData.ChangeHelper.upgradeChange(`${bright * 2}`, 20, "token.light.dim"),
+          DDBEnricherData.ChangeHelper.upgradeChange(`${bright}`, 20, "token.light.bright"),
           DDBEnricherData.ChangeHelper.overrideChange("#ffffff", 20, "token.light.color"),
           DDBEnricherData.ChangeHelper.overrideChange("0.25", 20, "token.light.alpha"),
           DDBEnricherData.ChangeHelper.overrideChange("1", 20, "token.light.animation.intensity"),

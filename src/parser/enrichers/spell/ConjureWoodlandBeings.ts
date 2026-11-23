@@ -78,6 +78,28 @@ export default class ConjureWoodlandBeings extends DDBEnricherData {
           },
         },
       },
+      {
+        // "you can take the Disengage action as a Bonus Action for the spell's duration"
+        init: {
+          name: "Disengage",
+          type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        },
+        build: {
+          generateConsumption: false,
+          generateDuration: true,
+          generateActivation: true,
+          generateTarget: true,
+          noSpellslot: true,
+          noeffect: true,
+          activationOverride: { type: "bonus", condition: "" },
+          durationOverride: { units: "inst", concentration: false },
+        },
+        overrides: {
+          targetType: "self",
+          overrideTarget: true,
+          noTemplate: true,
+        },
+      },
     ];
   }
 

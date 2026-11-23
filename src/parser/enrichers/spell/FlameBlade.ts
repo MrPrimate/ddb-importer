@@ -116,6 +116,7 @@ export default class FlameBlade extends DDBEnricherData {
           targetType: "creature",
           data: {
             range: {
+              override: true,
               value: 5,
               units: "ft",
             },

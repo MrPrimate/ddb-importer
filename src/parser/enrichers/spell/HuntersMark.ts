@@ -41,7 +41,8 @@ export default class HuntersMark extends DDBEnricherData {
           onsave: false,
           noeffect: true,
           activationOverride: { type: "special", condition: "When you hit creature with attack" },
-          damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, types: damageTypes, scalingFormula: "" })],
+          // a higher slot lengthens the concentration, not the damage
+          damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, types: damageTypes, scalingMode: "none" })],
         },
       },
       {

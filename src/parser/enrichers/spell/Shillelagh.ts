@@ -29,7 +29,7 @@ export default class Shillelagh extends DDBEnricherData {
   }
 
   override get effects(): IDDBEffectHint[] {
-    const name = this.data.name.split("(")[0];
+    const name = this.data.name.split("(")[0].trim();
     if (this.is2014) {
       const changes = [
         DDBEnricherData.ChangeHelper.overrideChange(`{} [${name}]`, 20, "name"),
@@ -58,7 +58,6 @@ export default class Shillelagh extends DDBEnricherData {
         const changes = [
           // unlike the 2014 spell, the 2024 one does not make the weapon magical
           DDBEnricherData.ChangeHelper.overrideChange(`{} [${name}]`, 20, "name"),
-          DDBEnricherData.ChangeHelper.unsignedAddChange("mgc", 20, "system.properties"),
           DDBEnricherData.ChangeHelper.overrideChange(`${data.number ?? 1}`, 20, "system.damage.base.number"),
           DDBEnricherData.ChangeHelper.overrideChange(`${data.denomination}`, 50, "system.damage.base.denomination"),
           DDBEnricherData.ChangeHelper.unsignedAddChange("force", 50, "system.damage.base.types"),

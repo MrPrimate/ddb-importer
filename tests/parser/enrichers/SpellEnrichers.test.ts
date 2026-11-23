@@ -1400,6 +1400,8 @@ describe("self-enchanting spells", () => {
       expect(e.additionalActivities[0].overrides.data.damage.parts[0]).toMatchObject({
         number: 3, denomination: 6, bonus: is2014 ? "" : "@mod", scaling: { mode: is2014 ? "half" : "whole", number: 1 },
       });
+      // without the override the attack shows the spell's Self range
+      expect(e.additionalActivities[0].overrides.data.range).toEqual({ override: true, value: 5, units: "ft" });
     }
     const names = (is2014: boolean) => build(SpellEnrichers.FlameBlade, { is2014 }).effects
       .filter((f: IDDBEffectHint) => f.type === "enchant").map((f: IDDBEffectHint) => f.name);
@@ -1909,5 +1911,105 @@ describe("PowerWordHeal", () => {
     const e = build(SpellEnrichers.PowerWordHeal);
     expect(e.type).toBe("heal");
     expect(e.activity.data.healing).toMatchObject({ bonus: "10000", types: ["healing"] });
+  });
+});
+
+describe("Basic Rules spell pass (2026-11-22)", () => {
+  const changeValue = (effect: any, key: string): string | undefined =>
+    effect.changes.find((change: any) => change.key === key)?.value;
+
+  it("Produce Flame lights 10/20 feet and throws 30 feet in 2014, 20/40 and 60 feet in 2024", () => {
+    const legacy = build(SpellEnrichers.ProduceFlame, { is2014: true });
+    expect(changeValue(legacy.effects[0], "token.light.bright")).toBe("10");
+    expect(changeValue(legacy.effects[0], "token.light.dim")).toBe("20");
+    expect(legacy.override.data["system.range"]).toEqual({ value: "30", units: "ft" });
+
+    const modern = build(SpellEnrichers.ProduceFlame);
+    expect(changeValue(modern.effects[0], "token.light.bright")).toBe("20");
+    expect(changeValue(modern.effects[0], "token.light.dim")).toBe("40");
+    expect(modern.override.data["system.range"]).toEqual({ value: "60", units: "ft" });
+  });
+
+  it("Conjure Fey teleports its 2024 spirit as a Bonus Action and frightens nothing itself", () => {
+    const modern = build(SpellEnrichers.ConjureFey);
+    expect(modern.additionalActivities).toHaveLength(1);
+    expect(modern.additionalActivities[0].overrides.activationType).toBe("bonus");
+    // the spirit's own attack carries Frightened; on the summon it would land on the spirit
+    expect(modern.clearAutoEffects).toBe(true);
+
+    const legacy = build(SpellEnrichers.ConjureFey, { is2014: true });
+    expect(legacy.additionalActivities).toEqual([]);
+    expect(legacy.clearAutoEffects).toBe(false);
+  });
+
+  it("Conjure Woodland Beings gives the 2024 caster a slot-free Bonus Action Disengage", () => {
+    const disengage = build(SpellEnrichers.ConjureWoodlandBeings).additionalActivities
+      .find((activity: any) => activity.init.name === "Disengage");
+    expect(disengage.init.type).toBe("utility");
+    expect(disengage.build).toMatchObject({
+      noSpellslot: true,
+      activationOverride: { type: "bonus" },
+      durationOverride: { units: "inst", concentration: false },
+    });
+    expect(build(SpellEnrichers.ConjureWoodlandBeings, { is2014: true }).additionalActivities).toBeNull();
+  });
+
+  it("Entangle escapes with a Strength check in 2014 and Strength (Athletics) in 2024", () => {
+    const [legacy] = build(SpellEnrichers.Entangle, { is2014: true }).additionalActivities;
+    expect(legacy.init).toEqual({ name: "Escape Check", type: "check" });
+    expect(legacy.build.checkOverride).toMatchObject({ ability: "str", associated: [], dc: { calculation: "spellcasting" } });
+    expect(legacy.overrides).toMatchObject({ noeffect: true, activationType: "action" });
+
+    const [modern] = build(SpellEnrichers.Entangle).additionalActivities;
+    expect(modern.build.checkOverride).toMatchObject({ ability: "", associated: ["ath"] });
+  });
+
+  it("Hunter's Mark damage does not grow with the slot", () => {
+    for (const is2014 of [true, false]) {
+      const [damage] = build(SpellEnrichers.HuntersMark, { is2014 }).additionalActivities[0].build.damageParts;
+      expect(damage.scaling.mode).toBe("none");
+    }
+  });
+
+  it("Wall of Thorns' traversal save scales its slashing damage with the slot", () => {
+    const traversal = build(SpellEnrichers.WallOfThorns).additionalActivities
+      .find((activity: any) => activity.init.name === "Save to Travel Through Wall");
+    expect(traversal.build.damageParts).toEqual([
+      expect.objectContaining({ number: 7, denomination: 8, types: ["slashing"], scaling: expect.objectContaining({ mode: "whole", number: 1 }) }),
+    ]);
+  });
+
+  it("Shillelagh makes the weapon magical only in 2014 and names the effect without a trailing space", () => {
+    const legacy = build(SpellEnrichers.Shillelagh, { is2014: true, name: "Shillelagh (Legacy)", data: { name: "Shillelagh (Legacy)" } });
+    expect(legacy.effects[0].name).toBe("Shillelagh");
+    expect(changeValue(legacy.effects[0], "name")).toBe("{} [Shillelagh]");
+    expect(changeValue(legacy.effects[0], "system.properties")).toBe("mgc");
+
+    const modern = build(SpellEnrichers.Shillelagh, { name: "Shillelagh", data: { name: "Shillelagh" } });
+    expect(modern.effects).toHaveLength(4);
+    for (const effect of modern.effects) {
+      expect(changeValue(effect, "system.properties")).toBeUndefined();
+    }
+  });
+
+  it("Branding Smite brands the target with light and no invisibility unless midi drives it", () => {
+    const [brand] = build(SpellEnrichers.BrandingSmite, { is2014: true }).effects;
+    expect(brand.name).toBe("Smite Brand");
+    expect(changeValue(brand, "token.light.dim")).toBe("5");
+    expect(changeValue(brand, "system.traits.ci.value")).toBe("invisible");
+
+    const midi = build(SpellEnrichers.BrandingSmite, { is2014: true, ddbParser: { useMidiAutomations: true } });
+    expect(midi.effects.map((effect: any) => effect.name)).not.toContain("Smite Brand");
+  });
+
+  it("Antilife Shell's barrier is an emanation that moves with the caster", () => {
+    for (const is2014 of [true, false]) {
+      expect(build(SpellEnrichers.AntilifeShell, { is2014 }).override.data.system.target.template.type).toBe("radius");
+    }
+  });
+
+  it("Reincarnate rolls on the d100 race table in 2014 and the d10 species table in 2024", () => {
+    expect(build(SpellEnrichers.Reincarnate, { is2014: true }).activity.data.roll).toMatchObject({ formula: "1d100", visible: true });
+    expect(build(SpellEnrichers.Reincarnate).activity.data.roll).toMatchObject({ formula: "1d10", visible: true });
   });
 });

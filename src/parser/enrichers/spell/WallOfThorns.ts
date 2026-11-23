@@ -88,7 +88,13 @@ export default class WallOfThorns extends DDBEnricherData {
           generateSave: true,
           img: "icons/magic/nature/root-vine-entangled-humanoid.webp",
           generateTarget: true,
-          partialDamageParts: [1],
+          // both damages increase by 1d8 per slot level above 6, but DDB's 2024 slashing part has
+          // no scaling of its own
+          damageParts: [
+            DDBEnricherData.basicDamagePart({
+              number: 7, denomination: 8, type: "slashing", scalingMode: "whole", scalingNumber: 1,
+            }),
+          ],
           noSpellslot: true,
           activationOverride: { type: "special", condition: "Enters the wall's area or ends its turn there" },
           durationOverride: { units: "inst", concentration: false },

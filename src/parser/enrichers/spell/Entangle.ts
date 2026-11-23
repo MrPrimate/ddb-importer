@@ -12,6 +12,31 @@ export default class Entangle extends DDBEnricherData {
     };
   }
 
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    // a Restrained creature uses its action on a Strength check (2014) or a Strength (Athletics)
+    // check (2024) against the spell save DC to free itself
+    return [
+      {
+        init: { name: "Escape Check", type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
+        build: {
+          generateDuration: true,
+          durationOverride: { units: "inst", concentration: false },
+          generateCheck: true,
+          generateTarget: false,
+          generateRange: false,
+          generateConsumption: false,
+          noSpellslot: true,
+          checkOverride: {
+            ability: this.is2014 ? "str" : "",
+            associated: this.is2014 ? [] : ["ath"],
+            dc: { calculation: "spellcasting", formula: "" },
+          },
+        },
+        overrides: { noeffect: true, noTemplate: true, activationType: "action" },
+      },
+    ];
+  }
+
   override get effects(): IDDBEffectHint[] {
     if (this.is2014) {
       return [

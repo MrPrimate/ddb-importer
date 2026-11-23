@@ -45,33 +45,51 @@ export default class BrandingSmite extends DDBEnricherData {
 
 
   override get effects(): IDDBEffectHint[] {
-    return this.is2014 && this.useMidiAutomations
-      ? [
+    const midiAutomation = this.is2014 && this.useMidiAutomations;
+    if (!midiAutomation) {
+      // the struck target sheds dim light in a 5-foot radius and can't become invisible until the
+      // spell ends; the midi macro handles both itself
+      return [
         {
-          name: `${this.data.name} (Automation)`,
-          activityMatch: "Cast (Automation)",
-          midiOnly: true,
-          midiChanges: [
-            DDBEnricherData.ChangeHelper.unsignedAddChange("@item.level", 20, "flags.midi-qol.brandingSmite.level"),
-          ],
-          damageBonusMacroChanges: [
-            { macroType: "spell", macroName: "brandingSmite.js", document: this.data },
-          ],
+          name: "Smite Brand",
           options: {
             durationSeconds: 60,
           },
-          daeSpecialDurations: ["1Hit:rwak", "1Hit:mwak"],
-          data: {
-            flags: {
-              dae: {
-                selfTarget: true,
-                selfTargetAlways: true,
-              },
+          changes: [
+            DDBEnricherData.ChangeHelper.upgradeChange("5", 20, "token.light.dim"),
+            DDBEnricherData.ChangeHelper.overrideChange("#bb8c25", 20, "token.light.color"),
+            DDBEnricherData.ChangeHelper.overrideChange("0.25", 20, "token.light.alpha"),
+            DDBEnricherData.ChangeHelper.overrideChange("starlight", 20, "token.light.animation.type"),
+            DDBEnricherData.ChangeHelper.unsignedAddChange("invisible", 20, "system.traits.ci.value"),
+          ],
+        },
+      ];
+    }
+    return [
+      {
+        name: `${this.data.name} (Automation)`,
+        activityMatch: "Cast (Automation)",
+        midiOnly: true,
+        midiChanges: [
+          DDBEnricherData.ChangeHelper.unsignedAddChange("@item.level", 20, "flags.midi-qol.brandingSmite.level"),
+        ],
+        damageBonusMacroChanges: [
+          { macroType: "spell", macroName: "brandingSmite.js", document: this.data },
+        ],
+        options: {
+          durationSeconds: 60,
+        },
+        daeSpecialDurations: ["1Hit:rwak", "1Hit:mwak"],
+        data: {
+          flags: {
+            dae: {
+              selfTarget: true,
+              selfTargetAlways: true,
             },
           },
         },
-      ]
-      : [];
+      },
+    ];
   }
 
   override get setMidiOnUseMacroFlag(): IDDBSetMidiOnUseMacroFlag | null {
