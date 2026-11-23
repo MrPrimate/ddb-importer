@@ -518,6 +518,19 @@ export default class DDBSpellActivity extends DDBBasicActivity {
     this.data.duration = { ...foundry.utils.deepClone(duration), concentration: false, override: true };
   }
 
+  /**
+   * DDB's attackType (1 melee, 2 ranged) names the attack the spell makes. A spell whose range is
+   * Self can still throw a ranged attack (Produce Flame), and a ranged spell can make a melee one
+   * (Spiritual Weapon, Thorn Whip), so the range is only the fallback when DDB sends none.
+   */
+  #attackType(): "melee" | "ranged" {
+    if (this.ddbDefinition.attackType === 1) return "melee";
+    if (this.ddbDefinition.attackType === 2) return "ranged";
+    return this.ddbDefinition.range.rangeValue && this.ddbDefinition.range.rangeValue > 0
+      ? "ranged"
+      : "melee";
+  }
+
   override build({
     activationOverride = null,
     additionalTargets = [],
@@ -639,9 +652,7 @@ export default class DDBSpellActivity extends DDBBasicActivity {
         ability: "spellcasting",
         bonus: "",
         criticalThreshold: undefined,
-        type: this.ddbDefinition.range.rangeValue && this.ddbDefinition.range.rangeValue > 0
-          ? "ranged"
-          : "melee",
+        type: this.#attackType(),
         flat: false,
         classification: "spell",
       }, attackData),
