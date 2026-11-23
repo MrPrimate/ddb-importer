@@ -2047,6 +2047,50 @@ describe("Basic Rules spell pass (2026-11-22)", () => {
 });
 
 describe("PHB 2014 spell pass (2026-11-23)", () => {
+  const changeValue = (effect: any, key: string): string | undefined =>
+    effect.changes?.find((change: any) => change.key === key)?.value;
+
+  it("Aura of Purity keeps the 2014 aura's creatures from becoming diseased", () => {
+    const [legacy] = build(SpellEnrichers.AuraOfPurity, { is2014: true }).effects;
+    expect(changeValue(legacy, "system.traits.ci.value")).toBe("diseased");
+    const [modern] = build(SpellEnrichers.AuraOfPurity).effects;
+    expect(modern.changes).toEqual([]);
+  });
+
+  it("Conjure Barrage and Conjure Volley deal a weapon damage type in 2014 and keep DDB's Force in 2024", () => {
+    for (const [enricher, number] of [[SpellEnrichers.ConjureBarrage, 3], [SpellEnrichers.ConjureVolley, 8]] as const) {
+      const [part] = build(enricher, { is2014: true }).activity.data.damage.parts;
+      expect(part).toMatchObject({ number, denomination: 8, types: ["bludgeoning", "piercing", "slashing"], scaling: { mode: "none" } });
+      expect(build(enricher).activity).toBeNull();
+    }
+  });
+
+  it("Cordon of Arrows' strike neither scales with the slot nor deals damage on a success", () => {
+    for (const is2014 of [true, false]) {
+      const [save] = build(SpellEnrichers.CordonOfArrows, { is2014 }).additionalActivities;
+      expect(save.build.damageParts[0].scaling.mode).toBe("none");
+      expect(save.overrides.data.damage.onSave).toBe("none");
+    }
+  });
+
+  it("Elemental Weapon gives +1 up to 4th-level slots and the bonus only to attack rolls", () => {
+    const effects = build(SpellEnrichers.ElementalWeapon).effects;
+    const acid1 = effects.find((effect: any) => effect.name === "Elemental Weapon: Acid +1");
+    expect(acid1.data.flags.ddbimporter.effectIdLevel).toEqual({ min: null, max: 4 });
+    expect(acid1.magicalBonus).toMatchObject({ makeMagical: true, bonus: null });
+    expect(changeValue(acid1, "system.attack.bonus")).toBe("1");
+    const fire3 = effects.find((effect: any) => effect.name === "Elemental Weapon: Fire +3");
+    expect(changeValue(fire3, "system.attack.bonus")).toBe("3");
+  });
+
+  it("Ensnaring Strike frees the target with a Strength check in 2014 and Strength (Athletics) in 2024", () => {
+    const escape = (is2014: boolean) => build(SpellEnrichers.EnsnaringStrike, { is2014 }).additionalActivities
+      .find((activity: any) => activity.init.name === "Escape Check");
+    expect(escape(true).build.checkOverride).toMatchObject({ ability: "str", associated: [], dc: { calculation: "spellcasting" } });
+    expect(escape(false).build.checkOverride).toMatchObject({ ability: "", associated: ["ath"] });
+    expect(escape(false).overrides).toMatchObject({ noeffect: true, activationType: "action" });
+  });
+
   it("Grasping Vine leaves the grapple to the vine's attack rather than the summon", () => {
     expect(build(SpellEnrichers.GraspingVine).clearAutoEffects).toBe(true);
   });
@@ -2067,5 +2111,13 @@ describe("PHB 2014 spell pass (2026-11-23)", () => {
     expect(modern.type).toBe("attack");
     expect(modern.activity.data.attack.type).toEqual({ value: "melee", classification: "spell" });
     expect(modern.additionalActivities[0].init.name).toBe("Escape Check");
+  });
+
+  it("Searing Smite 2014 burns only on a failed save at a fixed 1d6; 2024 burns first and scales", () => {
+    const ongoing = (is2014: boolean) => build(SpellEnrichers.SearingSmite, { is2014 }).additionalActivities[0];
+    expect(ongoing(true).overrides.data.damage.onSave).toBe("none");
+    expect(ongoing(true).build.damageParts[0].scaling.mode).toBe("none");
+    expect(ongoing(false).overrides.data.damage.onSave).toBe("full");
+    expect(ongoing(false).build.damageParts[0].scaling.mode).toBe("whole");
   });
 });

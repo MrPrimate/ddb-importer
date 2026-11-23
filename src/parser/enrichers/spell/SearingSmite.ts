@@ -44,12 +44,13 @@ export default class SearingSmite extends DDBEnricherData {
             },
           },
           generateDamage: true,
+          // 2014: only the hit's damage grows with the slot; 2024: all of it does
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
               denomination: 6,
               type: "fire",
-              scalingMode: "whole",
+              scalingMode: this.is2014 ? "none" : "whole",
               scalingNumber: 1,
             }),
           ],
@@ -59,7 +60,8 @@ export default class SearingSmite extends DDBEnricherData {
         },
         overrides: {
           data: {
-            damage: { onSave: "full" },
+            // 2024 burns before the save; 2014 burns only on a failed one
+            damage: { onSave: this.is2014 ? "none" : "full" },
             save: {
               ability: ["con"],
               dc: {

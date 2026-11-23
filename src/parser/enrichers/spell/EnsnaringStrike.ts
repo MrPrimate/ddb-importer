@@ -65,6 +65,25 @@ export default class EnsnaringStrike extends DDBEnricherData {
           activationCondition: "Start of Targets Turn",
         },
       },
+      {
+        // the target, or a creature that can reach it, takes an action to try to free it
+        init: { name: "Escape Check", type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
+        build: {
+          generateDuration: true,
+          durationOverride: { units: "inst", concentration: false },
+          generateCheck: true,
+          generateTarget: false,
+          generateRange: false,
+          generateConsumption: false,
+          noSpellslot: true,
+          checkOverride: {
+            ability: this.is2014 ? "str" : "",
+            associated: this.is2014 ? [] : ["ath"],
+            dc: { calculation: "spellcasting", formula: "" },
+          },
+        },
+        overrides: { noeffect: true, noTemplate: true, activationType: "action" },
+      },
     ];
   }
 

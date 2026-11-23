@@ -28,6 +28,10 @@ export default class AuraOfPurity extends DDBEnricherData {
       {
         name: "Aura of Purity",
         standalone: true,
+        // the 2014 aura also keeps those in it from becoming diseased
+        changes: this.is2014
+          ? [DDBEnricherData.ChangeHelper.unsignedAddChange("diseased", 20, "system.traits.ci.value")]
+          : [],
         ac5eChanges: [
           DDBEnricherData.ChangeHelper.ac5eChange(
             statuses.map((status) => `riderStatuses.${status}`).join(" || "),

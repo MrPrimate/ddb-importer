@@ -57,10 +57,11 @@ export default class CordonOfArrows extends DDBEnricherData {
             },
           },
           generateDamage: true,
+          // a higher slot plants more ammunition, not more damage
           damageParts: [
             this.is2014
-              ? DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "piercing" })
-              : DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "piercing" }),
+              ? DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "piercing", scalingMode: "none" })
+              : DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "piercing", scalingMode: "none" }),
           ],
           activationOverride: {
             type: "special",
@@ -81,6 +82,8 @@ export default class CordonOfArrows extends DDBEnricherData {
               override: true,
               units: "spec",
             },
+            // a creature that succeeds takes no damage
+            damage: { onSave: "none" },
           },
         },
       },
