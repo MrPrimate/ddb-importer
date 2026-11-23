@@ -1,5 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
+/**
+ * The caster attacks with their own weapon, so the spell carries the extra thunder damage on a hit
+ * (no dice before 5th level, then 1d8 per cantrip tier) and the movement damage the sheathed target
+ * takes (1d8, growing with the same tiers). DDB sends the 2014 range as a Self 5-foot sphere; it
+ * is one creature within 5 feet.
+ */
 export default class BoomingBlade extends DDBEnricherData {
 
   override get type(): IDDBActivityType | null {
@@ -50,7 +56,7 @@ export default class BoomingBlade extends DDBEnricherData {
             affects: { type: "creature", count: "1" },
             template: {},
           },
-          activationOverride: { type: "special", condition: "Creature moves more than 5 ft" },
+          activationOverride: { type: "special", condition: "The weapon attack hits" },
         },
         overrides: {
           overrideTemplate: true,
@@ -66,6 +72,9 @@ export default class BoomingBlade extends DDBEnricherData {
                 allow: true,
               },
             },
+            // no extra damage before 5th level; dnd5e reads a cantrip's visibility level from the
+            // character level (details.level)
+            visibility: { level: { min: 5, max: null } },
           },
         },
       },
@@ -90,7 +99,7 @@ export default class BoomingBlade extends DDBEnricherData {
             affects: { type: "creature", count: "1" },
             template: {},
           },
-          activationOverride: { type: "special", condition: "Creature moves more than 5 ft" },
+          activationOverride: { type: "special", condition: "The target willingly moves 5 feet or more" },
         },
         overrides: {
           overrideTemplate: true,
@@ -105,12 +114,27 @@ export default class BoomingBlade extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     return [{
-      name: "Booming Blade: Sheaved in Booming Energy",
+      name: "Booming Blade: Sheathed in Booming Energy",
       options: {
         description: `If the target willingly moves 5 feet or more before then, [[/item ${this.data.name} activity="Movement Damage"]](it takes thunder damage), and the spell ends.`,
       },
       midiNever: true,
     }];
+  }
+
+  override get override(): IDDBOverrideData {
+    return {
+      data: {
+        "system.range": {
+          value: "5",
+          units: "ft",
+        },
+        "system.target": {
+          affects: { count: "1", type: "creature" },
+          template: { size: "", type: "" },
+        },
+      },
+    };
   }
 
   override get itemMacro(): IDDBItemMacro {

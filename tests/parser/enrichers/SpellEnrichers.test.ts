@@ -2169,3 +2169,41 @@ describe("Elemental Evil spell pass (2026-11-23)", () => {
     expect(reaction.overrides).toMatchObject({ activationType: "reaction", midiDamageReaction: true, targetType: "self" });
   });
 });
+
+describe("SCAG spell pass (2026-11-23)", () => {
+  const cantripTier = (part: any) => ({ number: part.number, mode: part.scaling.mode, formula: part.scaling.formula });
+
+  it("Booming Blade adds thunder on the hit, sheathes the target, and is one creature within 5 feet", () => {
+    const enricher = build(SpellEnrichers.BoomingBlade);
+    const [extra, movement] = enricher.additionalActivities;
+    expect(extra.build.activationOverride.condition).toBe("The weapon attack hits");
+    expect(extra.overrides.data.visibility).toEqual({ level: { min: 5, max: null } });
+    expect(cantripTier(extra.build.damageParts[0])).toEqual({ number: null, mode: "whole", formula: "1d8" });
+    expect(movement.build.activationOverride.condition).toBe("The target willingly moves 5 feet or more");
+    expect(enricher.effects[0].name).toBe("Booming Blade: Sheathed in Booming Energy");
+    expect(enricher.override.data["system.range"]).toEqual({ value: "5", units: "ft" });
+    expect(enricher.override.data["system.target"].affects).toEqual({ count: "1", type: "creature" });
+  });
+
+  it("Green-Flame Blade's extra fire on the hit starts, and shows, at 5th level", () => {
+    const main = build(SpellEnrichers.GreenFlameBlade).additionalActivities.find((activity: any) => activity.init.name === "Main Weapon Damage");
+    const [part] = main.build.damageParts;
+    expect(part.custom?.enabled ?? false).toBe(false);
+    expect(main.overrides.data.visibility).toEqual({ level: { min: 5, max: null } });
+    expect(cantripTier(part)).toEqual({ number: null, mode: "whole", formula: "1d8" });
+  });
+
+  it("Lightning Lure targets one creature with no area", () => {
+    expect(build(SpellEnrichers.LightningLure).override.data["system.target"]).toEqual({
+      affects: { count: "1", type: "creature" },
+      template: { size: "", type: "" },
+    });
+  });
+
+  it("Sword Burst sweeps a 5-foot radius around the caster", () => {
+    const data = build(SpellEnrichers.SwordBurst).override.data;
+    expect(data["system.range"]).toEqual({ value: null, units: "self" });
+    expect(data["system.target"].template).toEqual({ type: "radius", size: "5", units: "ft" });
+    expect(data.flags["midi-qol"].AoETargetTypeIncludeSelf).toBe(false);
+  });
+});

@@ -52,10 +52,11 @@ export default class GreenFlameBlade extends DDBEnricherData {
           generateDamage: true,
           generateConsumption: false,
           damageParts: [
+            // no dice before 5th level, then 1d8 per cantrip tier, as Booming Blade
             DDBEnricherData.basicDamagePart({
-              customFormula: "(ceil((@details.level+1)/6))d8",
               types: ["fire"],
-              scalingMode: "none",
+              scalingMode: "whole",
+              scalingFormula: "1d8",
             }),
           ],
         },
@@ -66,6 +67,9 @@ export default class GreenFlameBlade extends DDBEnricherData {
                 allow: true,
               },
             },
+            // no extra damage before 5th level; dnd5e reads a cantrip's visibility level from the
+            // character level (details.level)
+            visibility: { level: { min: 5, max: null } },
           },
         },
       },

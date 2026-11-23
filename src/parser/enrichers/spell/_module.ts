@@ -295,6 +295,7 @@ export { default as LaeralsSilverLance } from "./LaeralsSilverLance";
 export { default as Lifesink } from "./Lifesink";
 export { default as Light } from "./Light";
 export { default as LightningArrow } from "./LightningArrow";
+export { default as LightningLure } from "./LightningLure";
 export { default as LightningRing } from "./LightningRing";
 export { default as LivingShadows } from "./LivingShadows";
 export { default as Longstrider } from "./Longstrider";
