@@ -6,7 +6,11 @@ import { findSRDItemSummon, srdCreatureKey } from "./SRDItemSummonTable";
 
 /**
  * DDB monster ids for the ordinary creatures SRD magic items and spells call, per ruleset. Giant Fly and
- * Avatar of Death are Dungeon Master's Guide monsters DDB publishes once for both rulesets.
+ * Avatar of Death are Dungeon Master's Guide monsters DDB publishes once for both rulesets; the
+ * Peryton is a Monster Manual creature outside the SRD that Find Greater Steed names.
+ *
+ * Every id here must also be in the proxy's no-auth summon list (NO_AUTH_SUMMON_IDS in
+ * ddb-proxy-private's module/ddb/monsters.js), or users without a Patreon key cannot fetch it.
  */
 const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Air Elemental": { "2014": "16774", "2024": "5194878" },
@@ -54,13 +58,17 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Nightmare": { "2014": "16964", "2024": "5195143" },
   "Owl": { "2014": "16974", "2024": "4775831" },
   "Panther": { "2014": "16976", "2024": "4775832" },
+  "Pegasus": { "2014": "16977", "2024": "5195153" },
+  "Peryton": { "2014": "17190", "2024": "5195157" },
   "Pony": { "2014": "16984", "2024": "4775833" },
   "Rat": { "2014": "16991", "2024": "4775836" },
   "Bat": { "2014": "16802", "2024": "4775803" },
   "Frog": { "2014": "16866", "2024": "4775816" },
   "Raven": { "2014": "16992", "2024": "4775837" },
+  "Rhinoceros": { "2014": "16996", "2024": "5195183" },
   "Riding Horse": { "2014": "16997", "2024": "4775839" },
   "Roc": { "2014": "16998", "2024": "5195184" },
+  "Saber-Toothed Tiger": { "2014": "17002", "2024": "5195187" },
   "Spider": { "2014": "17018", "2024": "4775844" },
   "Stone Golem": { "2014": "17025", "2024": "4904850" },
   "Swarm of Rats": { "2014": "17032", "2024": "5195228" },
@@ -110,6 +118,11 @@ export async function getSRDCreatures(names: string[], is2014: boolean): Promise
 /** The five steeds the 2014 spell names; the 2024 spell has its own Otherworldly Steed block. */
 export async function getFindSteed2014(_data: ICompanionData): Promise<ICompanionResult> {
   return getSRDCreatures(["Warhorse", "Pony", "Camel", "Elk", "Mastiff"], true);
+}
+
+/** The six steeds Find Greater Steed (2014 only) names, from their 2014 stat blocks. */
+export async function getFindGreaterSteed(_data: ICompanionData): Promise<ICompanionResult> {
+  return getSRDCreatures(["Griffon", "Pegasus", "Peryton", "Dire Wolf", "Rhinoceros", "Saber-Toothed Tiger"], true);
 }
 
 /** The giant forms the 2014 spell transforms vermin into; the 2024 spell has its own block. */
