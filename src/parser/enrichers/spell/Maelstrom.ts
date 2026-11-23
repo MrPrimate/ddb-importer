@@ -6,8 +6,8 @@ import { area } from "./_SpellRegions";
  * not an emanation, which would attach to the token that cast it.
  * The area is difficult terrain, and the region fires the save only on turn start, because the
  * spell harms a creature that starts its turn there and entering does nothing. It fires for any
- * creature, the caster included. Nothing branches on the printing. The 10-foot pull toward the
- * centre on a failed save is left to the table.
+ * creature, the caster included. Nothing branches on the printing. A failed save deals the damage,
+ * which the spell never scales; the 10-foot pull toward the centre is left to the table.
  */
 export default class Maelstrom extends DDBEnricherData {
 
@@ -55,7 +55,7 @@ export default class Maelstrom extends DDBEnricherData {
           },
           generateDamage: true,
           damageParts: [
-            DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "bludgeoning" }),
+            DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "bludgeoning", scalingMode: "none" }),
           ],
           activationOverride: {
             type: "special",
@@ -76,6 +76,7 @@ export default class Maelstrom extends DDBEnricherData {
               override: true,
               units: "spec",
             },
+            damage: { onSave: "none" },
           },
         },
       },

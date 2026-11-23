@@ -63,6 +63,12 @@ describe("activities linking alternative effects prompt for one under Midi", () 
     expect(wards[1].standalone).toBe(true);
   });
 
+  it("Primordial Ward's reaction offers one elemental immunity", () => {
+    const e: any = makeEnricherData(SpellEnrichers.PrimordialWard);
+    expect(e.additionalActivities[0].overrides.data).toMatchObject(CHOOSE);
+    expect(e.effects.filter((effect: any) => effect.activityMatch === "Elemental Immunity")).toHaveLength(5);
+  });
+
   it("Cogwork Wings offers the flight of the wearer's weight band", () => {
     const e: any = makeEnricherData(ItemEnrichers.CogworkWings);
     expect(e.additionalActivities[0].overrides.data).toMatchObject(CHOOSE);

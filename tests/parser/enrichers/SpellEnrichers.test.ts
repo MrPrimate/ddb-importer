@@ -2121,3 +2121,51 @@ describe("PHB 2014 spell pass (2026-11-23)", () => {
     expect(ongoing(false).build.damageParts[0].scaling.mode).toBe("whole");
   });
 });
+
+describe("Elemental Evil spell pass (2026-11-23)", () => {
+  it("Beast Bond targets one creature and, with AC5e, grants advantage near the caster", () => {
+    const enricher = build(SpellEnrichers.BeastBond);
+    expect(enricher.activity.data.target).toEqual({ override: true, affects: { count: "1", type: "creature" } });
+    const [effect] = enricher.effects;
+    expect(effect.name).toBe("Beast Bond");
+    expect(effect.ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.attack.advantage",
+      value: "checkDistance(opponentId, effectOriginTokenId) <= 5",
+    });
+  });
+
+  it("Bones of the Earth adds pillars per slot, takes nothing on a success and escapes by Strength or Dexterity", () => {
+    const enricher = build(SpellEnrichers.BonesOfTheEarth);
+    expect(enricher.activity.data.damage.onSave).toBe("none");
+    expect(enricher.override.data["system.target.template"].count).toBe("2 * @item.level - 6");
+    const checks = enricher.additionalActivities.map((activity: any) => [activity.init.name, activity.build.checkOverride.ability]);
+    expect(checks).toEqual([["Escape Check (Strength)", "str"], ["Escape Check (Dexterity)", "dex"]]);
+    for (const activity of enricher.additionalActivities) {
+      expect(activity.build).toMatchObject({ noSpellslot: true, checkOverride: { dc: { calculation: "spellcasting" } } });
+      expect(activity.overrides).toMatchObject({ noeffect: true, activationType: "action" });
+    }
+  });
+
+  it("Maelstrom's turn-start save is all or nothing and does not scale", () => {
+    const [ongoing] = build(SpellEnrichers.Maelstrom).additionalActivities;
+    expect(ongoing.overrides.data.damage.onSave).toBe("none");
+    expect(ongoing.build.damageParts[0].scaling.mode).toBe("none");
+  });
+
+  it("Primordial Ward resists five elements, then a reaction offers one immunity until the end of the next turn", () => {
+    const enricher = build(SpellEnrichers.PrimordialWard);
+    const [ward, ...immunities] = enricher.effects;
+    expect(ward.changes.map((change: any) => change.value)).toEqual(["acid", "cold", "fire", "lightning", "thunder"]);
+    expect(ward.name).toBe("Primordial Ward: Resistance");
+    expect(ward.options.durationSeconds).toBe(60);
+    expect(immunities.map((effect: any) => effect.changes[0])).toEqual(
+      ["acid", "cold", "fire", "lightning", "thunder"].map((value) => expect.objectContaining({ key: "system.traits.di.value", value })),
+    );
+    expect(immunities.every((effect: any) => effect.activityMatch === "Elemental Immunity" && effect.options.expiry === "targetEnd")).toBe(true);
+    const [reaction] = enricher.additionalActivities;
+    expect(reaction.build.noSpellslot).toBe(true);
+    // keeps the spell's concentration so the immunity is tied to it
+    expect(reaction.build.durationOverride).toBeUndefined();
+    expect(reaction.overrides).toMatchObject({ activationType: "reaction", midiDamageReaction: true, targetType: "self" });
+  });
+});
