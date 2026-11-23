@@ -394,3 +394,44 @@ describe("DDBSpell.prototype.targetsCreature", () => {
     expect(mock.targetsCreature()).toBeNull();
   });
 });
+
+// =============================================================================
+// _generateTarget - areas that move with the caster
+// =============================================================================
+describe("DDBSpell.prototype._generateTarget (areas that move with the caster)", () => {
+  const targetType = (description: string, range: Record<string, any>) => {
+    const spell = makeSpellMock({
+      ddbDefinition: { ...makeSpellMock().ddbDefinition, description, range, modifiers: [] },
+    });
+    spell._generateTarget();
+    return spell.data.system.target.template.type;
+  };
+
+  it("makes a Self sphere that moves with the caster an emanation", () => {
+    expect(targetType(
+      "<p>A shimmer spreads around you. Until the spell ends, the glow moves with you, centered on you.</p>",
+      { origin: "Self", rangeValue: null, aoeType: "Sphere", aoeValue: 20 },
+    )).toBe("radius");
+  });
+
+  it("keeps a Self sphere that stays where it was cast", () => {
+    expect(targetType(
+      "<p>A cloud of sparks bursts out around you and lingers there.</p>",
+      { origin: "Self", rangeValue: null, aoeType: "Sphere", aoeValue: 20 },
+    )).toBe("sphere");
+  });
+
+  it("keeps a sphere whose caster only chooses whether it moves with them", () => {
+    expect(targetType(
+      "<p>You choose whether the mist stays put or if it moves with you, centered on you.</p>",
+      { origin: "Self", rangeValue: null, aoeType: "Sphere", aoeValue: 20 },
+    )).toBe("sphere");
+  });
+
+  it("keeps a sphere placed at a point within range", () => {
+    expect(targetType(
+      "<p>A ball of light appears at a point you choose and moves with you if you will it.</p>",
+      { origin: "Ranged", rangeValue: 60, aoeType: "Sphere", aoeValue: 20 },
+    )).toBe("sphere");
+  });
+});

@@ -555,6 +555,18 @@ export default class DDBSpell extends DDBActivityFactoryMixin<"spell"> {
 
 
   /**
+   * DDB sends the 2014 auras centred on the caster (Aura of Purity, Circle of Power, Antimagic
+   * Field) as a Sphere, which dnd5e places as a fixed area. Their text says the area moves with the
+   * caster, which is an emanation. A spell that only offers to move the area ("whether ... or if
+   * it moves with you") stays a placed area.
+   */
+  _movesWithCaster(aoeType: string): boolean {
+    if (aoeType !== "sphere" || this.ddbDefinition.range.origin !== "Self") return false;
+    const text = this.ddbDefinition.description;
+    return (/\bmoves with you\b/i).test(text) && !(/\bwhether\b[^.]*\bmoves with you\b/i).test(text);
+  }
+
+  /**
    * Generates the target details for the spell.
    */
   _generateTarget() {
@@ -599,7 +611,7 @@ export default class DDBSpell extends DDBActivityFactoryMixin<"spell"> {
     if (this.ddbDefinition.range.aoeType && this.ddbDefinition.range.aoeValue) {
       const type = this.ddbDefinition.range.aoeType.toLowerCase();
       target.template.size = String(this.ddbDefinition.range.aoeValue);
-      target.template.type = type === "emanation" ? "radius" : type as TTemplate;
+      target.template.type = type === "emanation" || this._movesWithCaster(type) ? "radius" : type as TTemplate;
       if (targetsCreatures) {
         target.affects.type = "creature";
       }
