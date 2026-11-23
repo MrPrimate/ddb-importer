@@ -2012,4 +2012,35 @@ describe("Basic Rules spell pass (2026-11-22)", () => {
     expect(build(SpellEnrichers.Reincarnate, { is2014: true }).activity.data.roll).toMatchObject({ formula: "1d100", visible: true });
     expect(build(SpellEnrichers.Reincarnate).activity.data.roll).toMatchObject({ formula: "1d10", visible: true });
   });
+
+  it("Arc Blade offers its one attack as melee or ranged", () => {
+    const arcBlade = build(SpellEnrichers.ArcBlade);
+    expect(arcBlade.activity.name).toBe("Melee Attack");
+    const [ranged] = arcBlade.additionalActivities;
+    expect(ranged.init).toEqual({ name: "Ranged Attack", type: "attack" });
+    expect(ranged.build).toMatchObject({ generateAttack: true, generateDamage: true, attackData: { type: "ranged" } });
+  });
+
+  it("Magic Stone imbues pebbles as a self-enchant whose rider attack has three uses", () => {
+    const magicStone = build(SpellEnrichers.MagicStone);
+    expect(magicStone.type).toBe("enchant");
+    expect(magicStone.activity).toMatchObject({ name: "Imbue Pebbles", id: "ddbMagicStoneImb", data: { enchant: { self: true } } });
+
+    const [profile] = magicStone.effects;
+    expect(profile).toMatchObject({ type: "enchant", activityMatch: "Imbue Pebbles", options: { durationSeconds: 60 } });
+    expect(profile.data.flags.ddbimporter.activityRiders).toEqual(["ddbMagicStoneAtk"]);
+    expect(profile.changes.find((change: any) => change.key === "system.activities.ddbMagicStoneImb.name").value)
+      .toBe("End Magic Stone");
+
+    const [attack] = magicStone.additionalActivities;
+    expect(attack.init).toEqual({ name: "Hurl Magic Stone", type: "attack" });
+    expect(attack.overrides.id).toBe("ddbMagicStoneAtk");
+    expect(attack.overrides.data.range).toEqual({ override: true, value: 60, units: "ft" });
+    expect(attack.build).toMatchObject({
+      attackData: { type: "ranged" },
+      usesOverride: { max: "3", spent: 0, recovery: [] },
+      consumeActivity: true,
+    });
+    expect(attack.build.damageParts[0]).toMatchObject({ number: 1, denomination: 6, bonus: "@mod", types: ["bludgeoning"] });
+  });
 });
