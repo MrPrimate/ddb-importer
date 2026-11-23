@@ -74,6 +74,12 @@ const MULTI_COMPANIONS_2024: Record<string, string[]> = {
   "Vestige Companion": ["Celestial", "Fiend", "Undead"],
 };
 
+// Companion spells whose target is not the unoccupied space the creature appears in: Animate
+// Objects targets the objects it animates.
+const NON_SPACE_COMPANION_SPELLS = [
+  "Animate Objects",
+];
+
 const COMPANION_FEATURES = [
   "Steel Defender",
   "Vestige Companion",
@@ -168,6 +174,7 @@ export const COMPANIONS = {
   COMPANION_FEATURES,
   COMPANION_SPELLS_2014,
   COMPANION_SPELLS_2024,
+  NON_SPACE_COMPANION_SPELLS,
   COMPANION_OPTIONS,
   SPELL_COMPANION_FEATURES_2024,
   CR_SUMMONING_SPELLS_2014,

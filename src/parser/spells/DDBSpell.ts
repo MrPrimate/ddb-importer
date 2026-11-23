@@ -567,6 +567,16 @@ export default class DDBSpell extends DDBActivityFactoryMixin<"spell"> {
   }
 
   /**
+   * Companion summon spells built by the companion parser rather than a summon-type enricher. Their
+   * creature appears in an unoccupied space, which DDB's data does not say (it gives no target, or
+   * one creature), so they take the same target as the summon enrichers.
+   */
+  get isSpaceSummon(): boolean {
+    if (!this.isCompanionSpell2014 && !this.isCompanionSpell2024) return false;
+    return !DICTIONARY.companions.NON_SPACE_COMPANION_SPELLS.includes(this.originalName);
+  }
+
+  /**
    * Generates the target details for the spell.
    */
   _generateTarget() {
@@ -688,7 +698,7 @@ export default class DDBSpell extends DDBActivityFactoryMixin<"spell"> {
       }
     }
 
-    if (this.enricher.type === "summon") {
+    if (this.enricher.type === "summon" || this.isSpaceSummon) {
       target = {
         "template": {
           "contiguous": false,

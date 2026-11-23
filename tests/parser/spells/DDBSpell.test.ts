@@ -435,3 +435,29 @@ describe("DDBSpell.prototype._generateTarget (areas that move with the caster)",
     )).toBe("sphere");
   });
 });
+
+describe("DDBSpell.prototype._generateTarget (companion summons)", () => {
+  const affects = (props: Record<string, any>) => {
+    const spell = makeSpellMock({
+      ddbDefinition: { ...makeSpellMock().ddbDefinition, name: "Spirit", description: "<p>A spirit appears.</p>", modifiers: [] },
+      enricher: { type: null },
+      isCompanionSpell2014: false,
+      isCompanionSpell2024: false,
+      ...props,
+    });
+    spell._generateTarget();
+    return spell.data.system.target.affects;
+  };
+
+  it("puts a companion summon in one unoccupied space", () => {
+    expect(affects({ originalName: "Summon Spirit", isCompanionSpell2014: true }))
+      .toMatchObject({ type: "space", count: "1", special: "unoccupied" });
+    expect(affects({ originalName: "Summon Spirit", isCompanionSpell2024: true }))
+      .toMatchObject({ type: "space", count: "1", special: "unoccupied" });
+  });
+
+  it("leaves companion spells listed as non-space and other spells alone", () => {
+    expect(affects({ originalName: "Animate Objects", isCompanionSpell2024: true }).type).not.toBe("space");
+    expect(affects({ originalName: "Summon Spirit" }).type).not.toBe("space");
+  });
+});
