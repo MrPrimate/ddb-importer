@@ -19,6 +19,8 @@ export default class HealingSpirit extends DDBEnricherData {
             events: ["tokenEnter", "tokenTurnStart"],
             enterOn: "movement",
             activityName: "Ongoing Heal",
+            // "The spirit can't heal constructs or undead"
+            excludeTypes: ["construct", "undead"],
           }),
         ],
       },

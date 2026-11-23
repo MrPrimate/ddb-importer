@@ -2207,3 +2207,75 @@ describe("SCAG spell pass (2026-11-23)", () => {
     expect(data.flags["midi-qol"].AoETargetTypeIncludeSelf).toBe(false);
   });
 });
+
+describe("XGtE spell pass (2026-11-23)", () => {
+  const changeKeys = (effect: any) => effect.changes.map((change: any) => `${change.key}=${change.value}`);
+
+  it("Chaos Bolt offers the eight d8 types and upcasts by the 1d6 alone", () => {
+    const [part] = build(SpellEnrichers.ChaosBolt).activity.data.damage.parts;
+    expect(part).toMatchObject({ number: 2, denomination: 8, bonus: "1d6", scaling: { mode: "whole", number: 0, formula: "1d6" } });
+    expect(part.custom.enabled).toBe(false);
+    expect(part.types).toEqual(["acid", "cold", "fire", "force", "lightning", "poison", "psychic", "thunder"]);
+  });
+
+  it("Druid Grove summons up to four awakened trees", () => {
+    const enricher = build(SpellEnrichers.DruidGrove, { is2014: true });
+    expect(enricher.type).toBe("summon");
+    expect(enricher.activity.profileKeys).toEqual([{ count: "4", name: expect.stringContaining("Awakened") }]);
+  });
+
+  it("Find Greater Steed offers the six named steeds as a celestial, fey or fiend", () => {
+    const activity = build(SpellEnrichers.FindGreaterSteed, { is2014: true }).activity;
+    expect(activity.profileKeys).toHaveLength(6);
+    expect(activity.data.creatureTypes).toEqual(["celestial", "fey", "fiend"]);
+  });
+
+  it("Guardian of Nature gives each form its own activity and effect", () => {
+    const enricher = build(SpellEnrichers.GuardianOfNature);
+    const [beast, tree] = enricher.effects;
+    expect(beast.activityMatch).toBe("Primal Beast");
+    expect(changeKeys(beast)).toEqual(expect.arrayContaining([
+      "system.attributes.movement.walk=10",
+      "system.attributes.senses.ranges.darkvision=120",
+      "system.rolls.damage.mwak.bonus=1d6[force]",
+    ]));
+    expect(tree.activityMatch).toBe("Great Tree");
+    expect(changeKeys(tree)).toHaveLength(3);
+    const [great] = enricher.additionalActivities;
+    expect(great.init.type).toBe("heal");
+    expect(great.build.healingPart).toMatchObject({ bonus: "10", types: ["temphp"] });
+  });
+
+  it("Healing Spirit's region skips constructs and undead", () => {
+    const [behavior] = build(SpellEnrichers.HealingSpirit).activity.data.behaviors;
+    expect(behavior.config.excludeTypes).toEqual(["construct", "undead"]);
+  });
+
+  it("Wrath of Nature splits the grove into its timed rolls", () => {
+    const enricher = build(SpellEnrichers.WrathOfNature);
+    const byName = Object.fromEntries(enricher.additionalActivities.map((activity: any) => [activity.init.name, activity]));
+    expect(Object.keys(byName)).toEqual(["Trees", "Roots and Vines", "Escape Check", "Rock", "Rock: Prone"]);
+    expect(byName.Trees.build.partialDamageParts).toEqual([0]);
+    expect(byName.Trees.overrides.data.damage.onSave).toBe("none");
+    expect(byName["Roots and Vines"].overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    expect(byName.Rock.build.partialDamageParts).toEqual([1]);
+    expect(byName.Rock.overrides.data.attack.type).toEqual({ value: "ranged", classification: "spell" });
+    expect(enricher.effects.map((effect: any) => [effect.activityMatch, effect.statuses[0]])).toEqual([
+      ["Roots and Vines", "Restrained"],
+      ["Rock: Prone", "Prone"],
+    ]);
+  });
+
+  it("Zephyr Strike casts a lasting effect and strikes once for 1d8 force and 30 feet", () => {
+    const enricher = build(SpellEnrichers.ZephyrStrike);
+    expect(enricher.activity.name).toBe("Cast");
+    const [strike, speedActivity] = enricher.additionalActivities;
+    expect(strike.build.damageParts[0]).toMatchObject({ number: 1, denomination: 8, types: ["force"] });
+    expect(strike.overrides.noeffect).toBe(true);
+    // the speed lands on the caster, not on the struck target
+    expect(speedActivity.init.name).toBe("Zephyr Speed");
+    expect(speedActivity.overrides.targetType).toBe("self");
+    const speed = enricher.effects.find((effect: any) => effect.name === "Zephyr Strike: Speed");
+    expect(speed).toMatchObject({ activityMatch: "Zephyr Speed", midiNever: true, options: { expiry: "turnEnd", durationSeconds: null } });
+  });
+});
