@@ -699,14 +699,11 @@ describe("aura marker regions", () => {
     expect(e.effects.find((h: any) => h.name === "Shielded").activityMatch).toBe("Cast");
   });
 
-  it("Cacophonic Shield gives the shielded caster core ranged weapon attack disadvantage", () => {
+  it("Cacophonic Shield leaves the shielded caster's own attack rolls alone", () => {
     const e = build(SpellEnrichers.CacophonicShield);
     const shielded = e.effects.find((h: any) => h.name === "Shielded");
-    expect(shielded.changes.map((c: any) => c.key)).toEqual([
-      "system.traits.dr.value",
-      "system.rolls.attack.rwak.mode",
-    ]);
-    expect(shielded.midiChanges).toBeUndefined();
+    // dnd5e reads rolls.attack from the attacker, so that key would hinder the caster's own attacks
+    expect(shielded.changes.map((c: any) => c.key)).toEqual(["system.traits.dr.value"]);
   });
 });
 
@@ -728,15 +725,13 @@ describe("unconditional attack disadvantage on the core actor-level mode key", (
     ]);
   });
 
-  it("Death Armor marks enemies within 5 feet via its Cast emanation", () => {
+  it("Death Armor's Cast targets the touched creature, with the inky aura only under Aura Effects", () => {
     const e = build(SpellEnrichers.DeathArmor);
     const cast = e.additionalActivities.find((a: any) => a.init.name === "Cast");
-    expect(cast.build.targetOverride.template).toMatchObject({ type: "radius", size: "5" });
-    expect(cast.build.targetOverride.affects.type).toBe("enemy");
-    const [behavior] = cast.overrides.data.behaviors;
-    expect(behavior.config.effects).toEqual(["Inky Aura (Death Armor)"]);
-    expect(e.effects.find((h: any) => h.standalone).auraeffectsNever).toBe(true);
-    expect(e.effects.find((h: any) => h.auraeffects).auraeffectsOnly).toBe(true);
+    expect(cast.build.targetOverride).toBeUndefined();
+    expect(cast.overrides.data.behaviors).toBeUndefined();
+    const aura = e.effects.find((h: any) => h.auraeffects);
+    expect(aura).toMatchObject({ activityMatch: "Cast", auraeffectsOnly: true, auraeffects: { distanceFormula: "5", disposition: -1 } });
   });
 });
 
@@ -1412,12 +1407,12 @@ describe("self-enchanting spells", () => {
     expect(names(false)).toEqual(["3d6", "4d6", "5d6", "6d6", "7d6", "8d6", "9d6", "10d6"].map((d) => `Flame Blade (${d})`));
   });
 
-  it("Holy Star of Mystra has a profile per elemental immunity, each with the mote", () => {
+  it("Holy Star of Mystra has one profile, carrying the mote", () => {
     const e = build(SpellEnrichers.HolyStarOfMystra);
     const profiles = e.effects.filter((f: IDDBEffectHint) => f.type === "enchant");
-    expect(profiles.map((f: IDDBEffectHint) => f.name)).toEqual(["Acid", "Cold", "Fire", "Lightning", "Thunder"].map((t) => `Holy Star of Mystra: ${t}`));
+    expect(profiles.map((f: IDDBEffectHint) => f.name)).toEqual(["Holy Star of Mystra"]);
     const mote = e.effects.find((f: IDDBEffectHint) => f.name === "Mote of Light");
-    for (const profile of profiles) expect(profile.data.flags.ddbimporter.effectRiders).toContain(mote.data._id);
+    expect(profiles[0].data.flags.ddbimporter.effectRiders).toContain(mote.data._id);
   });
 });
 
@@ -2338,5 +2333,110 @@ describe("Forge of the Artificer spell pass (2026-11-24)", () => {
     const { activity } = build(ChannelMagic, { name: "Channel Magic" });
     expect(activity).not.toHaveProperty("activationCondition");
     expect(activity.data.range).toEqual({ value: 120, units: "ft", override: true });
+  });
+});
+
+describe("Heroes of Faerûn spell pass (2026-11-24)", () => {
+  const changeKeys = (changes: any[] = []) => changes.map((change: any) => `${change.key}=${change.value}`);
+
+  it("Holy Star of Mystra has one profile carrying the bolt and the mote, and the bolt does not upcast", () => {
+    const enricher = build(SpellEnrichers.HolyStarOfMystra);
+    expect(enricher.effects.map((effect: any) => effect.name)).toEqual(["Mote of Light", "Holy Star of Mystra"]);
+    const profile = enricher.effects[1];
+    expect(profile.data.flags.ddbimporter.activityRiders).toEqual([SpellEnrichers.HolyStarOfMystra.ATTACK_ID]);
+    expect(profile.data.flags.ddbimporter.effectRiders).toEqual([SpellEnrichers.HolyStarOfMystra.MOTE_ID]);
+    const [part] = enricher.additionalActivities[0].overrides.data.damage.parts;
+    expect(part).toMatchObject({ types: ["radiant", "force"], scaling: { mode: "none" } });
+  });
+
+  it("Elminster's Effulgent Spheres holds one sphere per slot level, by a profile for each level", () => {
+    const profiles = build(SpellEnrichers.ElminstersEffulgentSpheres).effects.filter((effect: any) => effect.type === "enchant");
+    expect(profiles.map((profile: any) => profile.changes.find((c: any) => c.key === "system.uses.max").value)).toEqual(["6", "7", "8", "9"]);
+    for (const profile of profiles) expect(profile.options).toEqual({ durationSeconds: 3600, expiry: null });
+    expect(profiles.map((profile: any) => profile.data.flags.ddbimporter.effectIdLevel)).toEqual([
+      { min: 6, max: 6 }, { min: 7, max: 7 }, { min: 8, max: 8 }, { min: 9, max: null },
+    ]);
+  });
+
+  it("Elminster's Effulgent Spheres blasts with one ranged spell attack of the chosen type", () => {
+    const blast = build(SpellEnrichers.ElminstersEffulgentSpheres).additionalActivities.find((a: any) => a.init.name === "Energy Blast");
+    expect(blast.overrides.data.attack.type).toEqual({ value: "ranged", classification: "spell" });
+    expect(blast.overrides.data.damage.parts).toHaveLength(1);
+    expect(blast.overrides.data.damage.parts[0]).toMatchObject({ number: 3, denomination: 6, scaling: { mode: "none" } });
+    expect(blast.overrides.data.damage.parts[0].types).toHaveLength(5);
+  });
+
+  it("Alustriel's Mooncloak's Respite heals one creature within 20 feet without upcasting, and Liberation is the caster's", () => {
+    const [liberation, respite] = build(SpellEnrichers.AlustrielsMooncloak).additionalActivities;
+    expect(liberation.overrides).toMatchObject({ targetSelf: true, activationType: "reaction" });
+    expect(liberation.overrides.activationCondition).toMatch(/\S/);
+    expect(respite.build.healingPart.scaling.mode).toBe("none");
+    expect(respite.build.rangeOverride).toEqual({ value: 20, units: "ft" });
+    expect(respite.overrides.data.target.affects.count).toBe("1");
+  });
+
+  it("Backlash's save is part of the cast's reaction", () => {
+    const { activity } = build(SpellEnrichers.Backlash);
+    expect(activity).toMatchObject({ activationType: "special", overrideActivation: true, targetType: "creature" });
+  });
+
+  it("Cacophonic Shield gives Disadvantage to ranged attacks against the caster, not the caster's own", () => {
+    const shielded = build(SpellEnrichers.CacophonicShield).effects.find((effect: any) => effect.name === "Shielded");
+    expect(changeKeys(shielded.changes)).toEqual(["system.traits.dr.value=thunder"]);
+    expect(changeKeys(shielded.ac5eChanges)).toEqual(["flags.automated-conditions-5e.grants.attack.disadvantage=rwak || rsak"]);
+    expect(changeKeys(shielded.midiChanges)).toEqual([
+      "flags.midi-qol.grants.disadvantage.attack.rwak=1",
+      "flags.midi-qol.grants.disadvantage.attack.rsak=1",
+    ]);
+  });
+
+  it("Death Armor gives the touched creature Advantage on Death Saving Throws and retaliates once per turn", () => {
+    const enricher = build(SpellEnrichers.DeathArmor);
+    expect(enricher.type).toBe("damage");
+    expect(enricher.activity).toMatchObject({ name: "Retaliate", activationType: "special", data: { range: { value: 5, units: "ft" } } });
+    const armor = enricher.effects.find((effect: any) => effect.name === "Death Armor");
+    expect(armor.activityMatch).toBe("Cast");
+    expect(changeKeys(armor.changes)).toEqual(["system.attributes.death.roll.mode=1"]);
+  });
+
+  it("Elminster's Elusion wards saves against magic through AC5e and midi", () => {
+    const [effect] = build(SpellEnrichers.ElminstersElusion).effects;
+    expect(effect.options.durationSeconds).toBe(600);
+    expect(changeKeys(effect.ac5eChanges)).toEqual(["flags.automated-conditions-5e.save.advantage=isSpell || isMagical"]);
+    // semi super saver: no damage on a success, a failure unchanged
+    expect(changeKeys(effect.midiChanges)).toEqual(["flags.midi-qol.magicResistance.all=1", "flags.midi-qol.semiSuperSaver.all=1"]);
+  });
+
+  it("Circle of Power, like Elusion, leaves a failed save's damage alone under midi", () => {
+    const [effect] = build(SpellEnrichers.CircleOfPower).effects;
+    expect(changeKeys(effect.midiChanges)).toContain("flags.midi-qol.semiSuperSaver.all=1");
+    expect(changeKeys(effect.midiChanges).some((key: string) => key.startsWith("flags.midi-qol.superSaver"))).toBe(false);
+  });
+
+  it("Simbul's Synostodweomer marks the touched creature and builds no modifier-only heal", () => {
+    const enricher = build(SpellEnrichers.SimbulsSynostodweomer);
+    expect(enricher.type).toBe("utility");
+    expect(enricher.addAutoAdditionalActivities).toBe(false);
+    expect(enricher.effects[0]).toMatchObject({ activityMatch: "Cast", options: { durationSeconds: 3600 } });
+  });
+
+  it("Songal's Elemental Suffusion offers one resistance with the flight, and its pulse is not an action", () => {
+    const enricher = build(SpellEnrichers.SongalsElementalSuffusion);
+    expect(enricher.activity).toMatchObject({ activationType: "special", overrideActivation: true });
+    const suffusions = enricher.effects.filter((effect: any) => effect.activityMatch === "Cast");
+    expect(suffusions.map((effect: any) => changeKeys(effect.changes)[0])).toEqual([
+      "system.traits.dr.value=acid", "system.traits.dr.value=cold", "system.traits.dr.value=fire",
+      "system.traits.dr.value=lightning", "system.traits.dr.value=thunder",
+    ]);
+    for (const effect of suffusions) expect(changeKeys(effect.changes)).toContain("system.attributes.movement.speeds.fly=30");
+    expect(enricher.effects.find((effect: any) => effect.name === "Prone").options).toEqual({ durationSeconds: null });
+  });
+
+  it("Syluné's Viper names its attack Venomous Bite and keeps the activity id", () => {
+    const enricher = build(SpellEnrichers.SylunsViper);
+    const [bite] = enricher.additionalActivities;
+    expect(bite.init.name).toBe("Venomous Bite");
+    expect(bite.overrides.id).toBe("addSpecSnakAtta1");
+    expect(enricher.effects.find((effect: any) => effect.name === "Viper Poison").activityMatch).toBe("Venomous Bite");
   });
 });

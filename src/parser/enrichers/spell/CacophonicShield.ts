@@ -88,7 +88,14 @@ export default class CacophonicShield extends DDBEnricherData {
         },
         changes: [
           DDBEnricherData.ChangeHelper.damageResistanceChange("thunder"),
-          DDBEnricherData.ChangeHelper.disadvantageAttackChange("rwak"),
+        ],
+        // ranged attack rolls against the caster: dnd5e has no rule for attacks made against an actor
+        ac5eChanges: [
+          DDBEnricherData.ChangeHelper.ac5eChange("rwak || rsak", 20, "flags.automated-conditions-5e.grants.attack.disadvantage"),
+        ],
+        midiChanges: [
+          DDBEnricherData.ChangeHelper.unsignedAddChange("1", 20, "flags.midi-qol.grants.disadvantage.attack.rwak"),
+          DDBEnricherData.ChangeHelper.unsignedAddChange("1", 20, "flags.midi-qol.grants.disadvantage.attack.rsak"),
         ],
       },
       {

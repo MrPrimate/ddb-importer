@@ -11,8 +11,14 @@ export default class Backlash extends DDBEnricherData {
       name: "Creature Save vs Damage",
       removeSpellSlotConsume: true,
       noConsumeTargets: true,
+      // part of the same reaction as the cast, not a second one
+      activationType: "special",
+      activationCondition: "The triggering damage was from a creature within range",
+      overrideActivation: true,
+      targetType: "creature",
       data: {
         sort: 2,
+        target: { affects: { count: "1" } },
       },
     };
   }

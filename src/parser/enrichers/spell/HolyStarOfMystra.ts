@@ -1,12 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import utils from "../../../lib/Utils";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
 
 /**
- * Cast as a self-enchantment (see _SelfEnchantSpell) with one profile per elemental immunity, so the
- * choice is made in the cast's usage dialog. Each profile carries its immunity and the mote's cover
- * and light as effect riders, and the bolt Attack as an activity rider, so the bolt only appears
- * while the spell lasts (the first bolt, made as part of the cast, is used straight after it).
+ * Cast as a self-enchantment (see _SelfEnchantSpell). Its one profile carries the mote's cover and
+ * light as an effect rider and the bolt Attack as an activity rider, so the bolt only appears while
+ * the spell lasts (the first bolt, made as part of the cast, is used straight after it). The bolt's
+ * Force or Radiant is a damage type choice. The reflected spell stays text.
  */
 export default class HolyStarOfMystra extends DDBEnricherData {
 
@@ -16,21 +15,7 @@ export default class HolyStarOfMystra extends DDBEnricherData {
 
   static MOTE_ID = "ddbHolyStarMMote";
 
-  static ELEMENTS = [
-    { type: "Acid", img: "icons/magic/acid/dissolve-bone-white.webp" },
-    { type: "Cold", img: "icons/magic/water/barrier-ice-crystal-wall-jagged-blue.webp" },
-    { type: "Fire", img: "icons/magic/fire/barrier-wall-flame-ring-yellow.webp" },
-    { type: "Lightning", img: "icons/magic/lightning/bolt-strike-blue.webp" },
-    { type: "Thunder", img: "icons/magic/sonic/explosion-shock-wave-teal.webp" },
-  ];
-
-  static immunityId(type: string): string {
-    return utils.namedIDStub(type, { prefix: "hsm", postfix: "imm" });
-  }
-
-  static profileId(type: string): string {
-    return utils.namedIDStub(type, { prefix: "hsm", postfix: "enc" });
-  }
+  static PROFILE_ID = "ddbHolyStarMEnch";
 
   override get type(): IDDBActivityType | null {
     return DDBEnricherData.ACTIVITY_TYPES.ENCHANT;
@@ -74,6 +59,8 @@ export default class HolyStarOfMystra extends DDBEnricherData {
                   denomination: 10,
                   bonus: "@mod",
                   types: ["radiant", "force"],
+                  // the spell has no higher-level casting
+                  scalingMode: "none",
                 }),
               ],
             },
@@ -89,20 +76,6 @@ export default class HolyStarOfMystra extends DDBEnricherData {
   }
 
   override get effects(): IDDBEffectHint[] {
-    const immunities: IDDBEffectHint[] = HolyStarOfMystra.ELEMENTS.map((element) => ({
-      name: `Elemental Immunity: ${element.type}`,
-      changes: [
-        DDBEnricherData.ChangeHelper.damageImmunityChange(element.type, 1),
-      ],
-      img: element.img,
-      options: {
-        transfer: true,
-        durationSeconds: 60,
-      },
-      data: {
-        _id: HolyStarOfMystra.immunityId(element.type),
-      },
-    }));
     const mote: IDDBEffectHint = {
       name: "Mote of Light",
       changes: [
@@ -118,23 +91,22 @@ export default class HolyStarOfMystra extends DDBEnricherData {
         _id: HolyStarOfMystra.MOTE_ID,
       },
     };
-    const profiles: IDDBEffectHint[] = HolyStarOfMystra.ELEMENTS.map((element) => ({
-      name: `Holy Star of Mystra: ${element.type}`,
-      img: element.img,
+    const profile: IDDBEffectHint = {
+      name: "Holy Star of Mystra",
       type: "enchant",
       activityMatch: "Cast Spell",
       changes: endSpellChanges(HolyStarOfMystra.CAST_ID, "End Holy Star of Mystra"),
       data: {
-        _id: HolyStarOfMystra.profileId(element.type),
+        _id: HolyStarOfMystra.PROFILE_ID,
         flags: {
           ddbimporter: riders({
             activities: [HolyStarOfMystra.ATTACK_ID],
-            effects: [HolyStarOfMystra.immunityId(element.type), HolyStarOfMystra.MOTE_ID],
+            effects: [HolyStarOfMystra.MOTE_ID],
           }),
         },
       },
-    }));
-    return [...immunities, mote, ...profiles];
+    };
+    return [mote, profile];
   }
 
 }

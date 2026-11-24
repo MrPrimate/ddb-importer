@@ -1,6 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { endSpellChanges } from "./_SelfEnchantSpell";
+import { endSpellChanges, slotLevels } from "./_SelfEnchantSpell";
 
+/**
+ * The spheres are the spell's uses, set by a self-enchantment while it lasts. There is one profile
+ * per slot level, each holding that many spheres (six at 6th, one more per level above), since
+ * `@item.level` in an enchantment is the spell's own level, not the level it was cast at.
+ */
 export default class ElminstersEffulgentSpheres extends DDBEnricherData {
 
   override get type(): IDDBActivityType | null {
@@ -83,6 +88,20 @@ export default class ElminstersEffulgentSpheres extends DDBEnricherData {
           data: {
             img: "systems/dnd5e/icons/svg/damage/force.svg",
             sort: 3,
+            attack: {
+              type: { value: "ranged", classification: "spell" },
+            },
+            // one 3d6 of the caster's chosen type; more spheres, not more damage, at higher levels
+            damage: {
+              parts: [
+                DDBEnricherData.basicDamagePart({
+                  number: 3,
+                  denomination: 6,
+                  types: ["acid", "cold", "fire", "lightning", "thunder"],
+                  scalingMode: "none",
+                }),
+              ],
+            },
           },
         },
       },
@@ -110,11 +129,13 @@ export default class ElminstersEffulgentSpheres extends DDBEnricherData {
       };
     }) as IDDBEffectHint[];
 
-    const enchant = {
-      name: "Elminster's Effulgent Spheres",
+    const profiles: IDDBEffectHint[] = slotLevels(6).map(({ level, effectIdLevel }) => ({
+      name: `Elminster's Effulgent Spheres (${level} spheres)`,
       type: "enchant",
+      // the spell's hour: without it the profile picks up Absorb Energy's start-of-turn expiry
+      options: { durationSeconds: 3600, expiry: null },
       changes: [
-        DDBEnricherData.ChangeHelper.overrideChange("@item.level", 20, "system.uses.max"),
+        DDBEnricherData.ChangeHelper.overrideChange(`${level}`, 20, "system.uses.max"),
         DDBEnricherData.ChangeHelper.overrideChange("charges", 20, "system.uses.per"),
         DDBEnricherData.ChangeHelper.overrideChange("{} (Active)", 90, "name"),
         ...endSpellChanges("activities[enchant]", "Disable Effulgent Spheres"),
@@ -126,12 +147,12 @@ export default class ElminstersEffulgentSpheres extends DDBEnricherData {
           ddbimporter: {
             activityRiders: ["AbsorbEnergySphe", "EnergyBlastSpher"],
             effectRiders: [],
+            effectIdLevel,
           },
         },
       },
-    } as IDDBEffectHint;
-    absorb.push(enchant);
-    return absorb;
+    }));
+    return [...absorb, ...profiles];
   }
 
   override get override(): IDDBOverrideData {

@@ -1,15 +1,31 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
+/**
+ * Cast gives the touched creature Advantage on Death Saving Throws (and, with Aura Effects, the
+ * inky aura that marks enemies within 5 feet of it). Retaliate is the necrotic damage dealt to an
+ * attacker, used once per turn when one within 5 feet hits the creature with a melee attack.
+ */
 export default class DeathArmor extends DDBEnricherData {
 
+  override get type(): IDDBActivityType | null {
+    return DDBEnricherData.ACTIVITY_TYPES.DAMAGE;
+  }
 
   override get activity(): IDDBActivityData {
     return {
-      name: "Save vs Damage",
+      name: "Retaliate",
       removeSpellSlotConsume: true,
       noConsumeTargets: true,
+      activationType: "special",
+      activationCondition: "Once per turn, when a creature within 5 feet of the target hits it with a melee attack roll",
+      overrideActivation: true,
+      targetType: "creature",
+      noTemplate: true,
       data: {
         sort: 2,
+        duration: { override: true, units: "inst", concentration: false },
+        range: { override: true, value: 5, units: "ft" },
+        target: { affects: { count: "1" } },
       },
     };
   }
@@ -27,31 +43,17 @@ export default class DeathArmor extends DDBEnricherData {
         },
         build: {
           generateAttack: false,
+          generateDamage: false,
           onsave: false,
-          noeffect: true,
           generateTarget: true,
-          targetOverride: {
-            override: true,
-            affects: {
-              type: "enemy",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "5",
-              units: "ft",
-            },
-          },
+          generateRange: true,
+          generateActivation: true,
+          generateConsumption: true,
+          generateDuration: true,
         },
         overrides: {
-          activationType: "special",
           data: {
-            behaviors: [
-              DDBEnricherData.BehaviorHelper.applyEffect({
-                effects: "Inky Aura (Death Armor)",
-                auraeffectsNever: true,
-              }),
-            ],
+            sort: 1,
           },
         },
       },
@@ -61,12 +63,15 @@ export default class DeathArmor extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     return [
       {
-        name: "Inky Aura (Death Armor)",
-        standalone: true,
-        auraeffectsNever: true,
+        name: "Death Armor",
+        activityMatch: "Cast",
         options: {
-          description: "Within 5 feet of the armored caster's inky aura: melee hits against the caster trigger the Save vs Damage activity.",
+          durationSeconds: 3600,
+          description: "Advantage on Death Saving Throws. Once per turn, a creature within 5 feet that hits this creature with a melee attack roll takes the caster's Retaliate damage.",
         },
+        changes: [
+          DDBEnricherData.ChangeHelper.advantageDeathSaveChange(),
+        ],
       },
       {
         name: "Inky Aura (Death Armor)",

@@ -40,7 +40,7 @@ export default class SylunsViper extends DDBEnricherData {
       },
       {
         name: "Viper Poison",
-        activityMatch: "Spectral Snake Attack",
+        activityMatch: "Venomous Bite",
         options: {
           expiry: "sourceStart",
         },
@@ -57,7 +57,7 @@ export default class SylunsViper extends DDBEnricherData {
     return [
       {
         init: {
-          name: "Spectral Snake Attack",
+          name: "Venomous Bite",
           type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
         },
         build: {
@@ -65,6 +65,8 @@ export default class SylunsViper extends DDBEnricherData {
           generateDamage: true,
         },
         overrides: {
+          // fixed id, which imported copies of the spell already carry
+          id: "addSpecSnakAtta1",
           activationType: "action",
           removeSpellSlotConsume: true,
           noConsumeTargets: true,

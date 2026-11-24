@@ -56,8 +56,9 @@ export default class AlustrielsMooncloak extends DDBEnricherData {
           id: AlustrielsMooncloak.LIBERATION_ID,
           // not the spell's moonlight area: one creature in it
           noTemplate: true,
-          targetType: "creature",
+          targetSelf: true,
           activationType: "reaction",
+          activationCondition: "You fail a saving throw to avoid or end the Frightened, Grappled, or Restrained condition",
           overrideActivation: true,
         },
       },
@@ -79,13 +80,19 @@ export default class AlustrielsMooncloak extends DDBEnricherData {
             denomination: 10,
             bonus: "@mod",
             type: "healing",
+            // the spell has no higher-level casting
+            scalingMode: "none",
           }),
+          rangeOverride: { value: 20, units: "ft" },
         },
         overrides: {
           id: AlustrielsMooncloak.RESPITE_ID,
-          // not the spell's moonlight area: one creature in it
+          // not the spell's moonlight area: you or one ally in it
           noTemplate: true,
           targetType: "creature",
+          data: {
+            target: { affects: { count: "1" } },
+          },
           activationType: "action",
         },
       },

@@ -24,7 +24,8 @@ export default class CircleOfPower extends DDBEnricherData {
         standalone: true,
         midiChanges: [
           DDBEnricherData.ChangeHelper.customChange("1", 20, "flags.midi-qol.magicResistance.all"),
-          DDBEnricherData.ChangeHelper.customChange("1", 20, "flags.midi-qol.superSaver.all"),
+          // no damage on a successful save; a failure is unchanged (superSaver would halve it)
+          DDBEnricherData.ChangeHelper.customChange("1", 20, "flags.midi-qol.semiSuperSaver.all"),
         ],
         ac5eChanges: [
           DDBEnricherData.ChangeHelper.ac5eChange("isSpell", 20, "flags.automated-conditions-5e.save.advantage"),
