@@ -5,8 +5,84 @@ export default class DDBCompanion2014 extends DDBCompanionMixin {
   blockDatas: NodeListOf<HTMLElement>;
 
   constructor(block: HTMLElement, options: IDDBCompanionMixinOptions = {}) {
-    super(block, options);
+    super(DDBCompanion2014.classicStatBlock(block), options);
     this.blockDatas = this.block.querySelectorAll("p.Stat-Block-Styles_Stat-Block-Data");
+  }
+
+  static MODERN_STAT_BLOCK_SELECTOR = "div.monster--stat-block";
+
+  /**
+   * Newer 2014 printings (The Book of Many Things' Spirit of Death) use DDB's `monster--` stat block
+   * markup: a heading for the title, unclassed data lines and a `monster--stats` grid of alternating
+   * ability names and scores. This parser reads the older `Stat-Block-Styles_` markup, so such a
+   * block is converted on a copy, leaving the description's own markup alone. Any other block is
+   * returned as is.
+   */
+  static classicStatBlock(block: HTMLElement): HTMLElement {
+    if (!block.matches(DDBCompanion2014.MODERN_STAT_BLOCK_SELECTOR)) return block;
+    const doc = block.ownerDocument;
+    const copy = block.cloneNode(true) as HTMLElement;
+    const children = Array.from(copy.children) as HTMLElement[];
+
+    const heading = children.find((el) => (/^H[1-6]$/).test(el.tagName));
+    if (heading) {
+      const title = doc.createElement("p");
+      title.className = "Stat-Block-Styles_Stat-Block-Title";
+      title.innerHTML = heading.innerHTML;
+      heading.replaceWith(title);
+    }
+
+    // The data lines run from the title to the Challenge line, which DDB classes `monster--data-last`.
+    // The features follow it and are read from there, so without that class the Challenge line
+    // stands in.
+    const dataLast = children.find((el) => el.classList.contains("monster--data-last"))
+      ?? children.find((el) => el.tagName === "P" && (el.textContent ?? "").trim().startsWith("Challenge"));
+    let metadataDone = false;
+    for (const el of children) {
+      if (el === heading || el.tagName !== "P") continue;
+      if (el === dataLast) {
+        el.classList.add("Stat-Block-Styles_Stat-Block-Data-Last");
+        break;
+      }
+      const startsWithStrong = el.firstElementChild?.tagName === "STRONG"
+        && (el.textContent ?? "").trim().startsWith((el.firstElementChild.textContent ?? "").trim());
+      if (startsWithStrong) {
+        el.classList.add("Stat-Block-Styles_Stat-Block-Data");
+      } else if (!metadataDone) {
+        el.classList.add("Stat-Block-Styles_Stat-Block-Metadata");
+      }
+      metadataDone = true;
+    }
+
+    const stats = copy.querySelector(":scope > div.monster--stats");
+    if (stats) {
+      const scores = doc.createElement("div");
+      scores.className = "stat-block-ability-scores";
+      // DDB prints the grid flat, a name cell then its "16 (+3)" score cell, so cells pair in order
+      const cells = Array.from(stats.children).map((el) => (el.textContent ?? "").trim());
+      for (let i = 0; i + 1 < cells.length; i += 2) {
+        const [, score, modifier] = cells[i + 1].match(/^(\d+)\s*(\([^)]*\))?/) ?? [];
+        const stat = doc.createElement("div");
+        stat.className = "stat-block-ability-scores-stat";
+        const name = doc.createElement("div");
+        name.className = "stat-block-ability-scores-heading";
+        name.textContent = cells[i];
+        const data = doc.createElement("div");
+        data.className = "stat-block-ability-scores-data";
+        const scoreSpan = doc.createElement("span");
+        scoreSpan.className = "stat-block-ability-scores-score";
+        scoreSpan.textContent = score ?? cells[i + 1];
+        const modifierSpan = doc.createElement("span");
+        modifierSpan.className = "stat-block-ability-scores-modifier";
+        modifierSpan.textContent = modifier ?? "";
+        data.append(scoreSpan, " ", modifierSpan);
+        stat.append(name, data);
+        scores.append(stat);
+      }
+      stats.replaceWith(scores);
+    }
+
+    return copy;
   }
 
   #generateAbilities() {

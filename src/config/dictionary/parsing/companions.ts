@@ -10,7 +10,7 @@ const COMPANION_SPELLS_2014 = [
   "Summon Shadowspawn",
   "Summon Undead",
   "Summon Draconic Spirit",
-  // "Spirit of Death",
+  "Spirit of Death",
 ];
 
 const MULTI_COMPANIONS_2014: Record<string, string[]> = {

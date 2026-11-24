@@ -127,7 +127,10 @@ export default class DDBCompanionFactory {
     return this.templates.map((c) => c.data);
   }
 
-  static STAT_BLOCK_SELECTOR_2014 = "div.stat-block-background, div.stat-block-finder, div.basic-text-frame";
+  // a getter: DDBCompanion2014 is not yet initialised while this module's statics are (circular import)
+  static get STAT_BLOCK_SELECTOR_2014() {
+    return `div.stat-block-background, div.stat-block-finder, div.basic-text-frame, ${DDBCompanion2014.MODERN_STAT_BLOCK_SELECTOR}`;
+  }
 
   static STAT_BLOCK_SELECTOR_2024 = "div.stat-block";
 
@@ -138,6 +141,7 @@ export default class DDBCompanionFactory {
   static blockName(block: Element, is2014: boolean): string {
     const title = is2014
       ? block.querySelector("p.Stat-Block-Styles_Stat-Block-Title")
+        ?? (block.matches(DDBCompanion2014.MODERN_STAT_BLOCK_SELECTOR) ? block.querySelector(":scope > h3, :scope > h4, :scope > h5") : null)
       : block.querySelector("h3.compendium-hr, h4.compendium-hr, h5.compendium-hr, h4");
     return (title?.textContent ?? "")
       .trim()
