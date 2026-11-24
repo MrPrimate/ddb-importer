@@ -51,6 +51,7 @@ export * as MinotaurInfiltrator from "./MinotaurInfiltrator/_module";
 export * as Nosferatu from "./Nosferatu/_module";
 export * as PlasmoidBoss from "./PlasmoidBoss/_module";
 export * as PurpleWorm from "./PurpleWorm/_module";
+export * as ReaperSpirit from "./ReaperSpirit/_module";
 export * as Rictavio from "./Rictavio/_module";
 export * as ServokBuilder from "./ServokBuilder/_module";
 export * as ShieldGuardian from "./ShieldGuardian/_module";

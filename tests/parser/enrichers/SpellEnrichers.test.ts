@@ -44,6 +44,7 @@ import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import SRDEffects from "../../../src/parser/enrichers/effects/SRDEffects";
 import VineAttack from "../../../src/parser/enrichers/monster/GraspingVine/VineAttack";
+import ReapingScythe from "../../../src/parser/enrichers/monster/ReaperSpirit/ReapingScythe";
 
 beforeAll(() => {
   installActivityConfigStubs();
@@ -2111,6 +2112,16 @@ describe("PHB 2014 spell pass (2026-11-23)", () => {
     expect(modern.type).toBe("attack");
     expect(modern.activity.data.attack.type).toEqual({ value: "melee", classification: "spell" });
     expect(modern.additionalActivities[0].init.name).toBe("Escape Check");
+  });
+
+  it("the Spirit of Death's Reaping Scythe attacks with advantage, scoped to its own rolls", () => {
+    const scythe = build(ReapingScythe, { name: "Reaping Scythe" });
+    expect(scythe.effects).toHaveLength(1);
+    expect(scythe.effects[0].options.transfer).toBe(true);
+    expect(scythe.effects[0].changes).toEqual([
+      expect.objectContaining({ key: "attack", type: "dnd5e.advantage", value: "1" }),
+    ]);
+    expect(JSON.stringify(scythe.effects[0].changes[0].conditions)).toContain("item.identifier");
   });
 
   it("Searing Smite 2014 burns only on a failed save at a fixed 1d6; 2024 burns first and scales", () => {
