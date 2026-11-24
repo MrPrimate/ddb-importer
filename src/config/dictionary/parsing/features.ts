@@ -339,9 +339,15 @@ export const PARSING_CHOICE_FEATURES = {
     "Signature Spells",
   ],
   // features whose options take their identifier from the option's own name, as the SRD's do
-  // ("thirsting-blade", not "eldritch-invocations-thirsting-blade")
+  // ("thirsting-blade", not "eldritch-invocations-thirsting-blade"). The Battle Master parents are
+  // "Maneuvers" (2014) and "Maneuver Options" (2024); the PHB module's maneuvers are "trip-attack".
+  // metamagic picks are built from DDB's actions instead, see FEATURE_IDENTIFIER_STRIPPED_PREFIXES
   OPTION_NAME_IDENTIFIERS: [
     "Eldritch Invocations",
+    "Maneuvers",
+    "Maneuver Options",
+    "Fighting Style",
+    "Additional Fighting Style",
   ],
   // features whose options are a table of spells by class level, granted always prepared
   SPELL_TABLE_OPTION_GRANTS: [
@@ -662,6 +668,15 @@ export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
   "Elemental Fury: Potent Spellcasting": "potent-spellcasting",
   "Elemental Fury: Primal Strike": "primal-strike",
 };
+
+/**
+ * Name prefixes dropped from a feature's `system.identifier`, for option-like features built from
+ * DDB's class actions rather than as options of a parent: the 2024 "Metamagic: Careful Spell" is
+ * the PHB's "careful-spell". (2014 metamagic picks are activities on the one Metamagic item.)
+ */
+export const FEATURE_IDENTIFIER_STRIPPED_PREFIXES: string[] = [
+  "Metamagic: ",
+];
 
 /**
  * Class features whose level scale lives on the feature's own item, as in the dnd5e content, keyed

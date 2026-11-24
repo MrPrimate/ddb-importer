@@ -107,8 +107,22 @@ describe("DDBChoiceFeature._defaultIdentifier", () => {
     expect(identifier("Eldritch Invocations: Devil\u2019s Sight", "Devil\u2019s Sight")).toBe("devils-sight");
   });
 
+  it("gives Battle Master maneuvers the PHB module's identifier under both rulesets", () => {
+    expect(identifier("Maneuvers: Trip Attack", "Trip Attack", "Maneuvers")).toBe("trip-attack");
+    expect(identifier("Maneuvers: Commander\u2019s Strike", "Commander\u2019s Strike", "Maneuvers"))
+      .toBe("commanders-strike");
+    expect(identifier("Maneuver Options: Bait and Switch", "Bait and Switch", "Maneuver Options"))
+      .toBe("bait-and-switch");
+  });
+
+  it("gives fighting styles the PHB module's identifier", () => {
+    expect(identifier("Fighting Style: Archery", "Archery", "Fighting Style")).toBe("archery");
+    expect(identifier("Fighting Style: Druidic Warrior", "Druidic Warrior", "Fighting Style")).toBe("druidic-warrior");
+    expect(identifier("Additional Fighting Style: Archery", "Archery", "Additional Fighting Style")).toBe("archery");
+  });
+
   it("keeps the prefixed identifier for other options", () => {
-    expect(identifier("Metamagic Options: Quickened Spell", "Quickened Spell", "Metamagic Options"))
-      .toBe("metamagic-options-quickened-spell");
+    expect(identifier("Persona Mask Options: Angel Mask", "Angel Mask", "Persona Mask Options"))
+      .toBe("persona-mask-options-angel-mask");
   });
 });

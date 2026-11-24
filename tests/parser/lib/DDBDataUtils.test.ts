@@ -1060,4 +1060,10 @@ describe("DDBDataUtils class base names (World of Warcraft classes)", () => {
     expect(DDBDataUtils.featureIdentifier("Elemental Fury: Potent Spellcasting", "Druid")).toBe("potent-spellcasting");
     expect(DDBDataUtils.featureIdentifier("Divine Order: Protector", "Cleric")).toBe("divine-order-protector");
   });
+
+  it("drops the 2024 metamagic action prefix, as the PHB names its metamagic", () => {
+    expect(DDBDataUtils.featureIdentifier("Metamagic: Quickened Spell", "Sorcerer")).toBe("quickened-spell");
+    expect(DDBDataUtils.featureIdentifier("Metamagic", "Sorcerer")).toBe("metamagic");
+    expect(DDBDataUtils.featureIdentifier("Metamagic Adept")).toBe("metamagic-adept");
+  });
 });

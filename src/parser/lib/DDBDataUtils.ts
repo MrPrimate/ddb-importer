@@ -569,7 +569,8 @@ export default class DDBDataUtils {
     const baseName = utils.nameString(name).replace(/^\d+: /, "").trim();
     const override = DICTIONARY.parsing.featureIdentifierOverrides[baseName];
     if (override) return override;
-    const identifier = utils.referenceNameString(name.toLowerCase());
+    const prefix = DICTIONARY.parsing.featureIdentifierStrippedPrefixes.find((p) => baseName.startsWith(p));
+    const identifier = utils.referenceNameString((prefix ? baseName.slice(prefix.length) : name).toLowerCase());
     if (!className) return identifier;
     if (!DICTIONARY.parsing.classSuffixedFeatureIdentifiers.includes(baseName)) return identifier;
     // a class built from a core one keeps that class's suffix (the WoW Priest's Channel Divinity is
