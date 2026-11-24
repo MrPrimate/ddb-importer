@@ -237,6 +237,32 @@ export default class CharacterClassFactory {
     });
   }
 
+  /**
+   * The DDB option a character document was built from: a choice option's id, or for a feature
+   * built from an option's action (Metamagic) the option the action belongs to.
+   */
+  static #choiceOptionId(doc: TAdvancementHolderDocument): string {
+    const flags = doc.flags?.ddbimporter as IDDBImporterFlags | undefined;
+    const optionId = flags?.isChoice
+      ? foundry.utils.getProperty(flags, "dndbeyond.choice.optionId")
+      : flags?.action ? flags.componentId : flags?.id;
+    return String(optionId ?? "");
+  }
+
+  /**
+   * The class level DDB records each of a feature's option picks at, keyed by option id, from its
+   * "Choose a Level 10 Option" choice labels (the feature's own level when a label names none).
+   */
+  static #ddbChoiceLevels(ddbClass: DDBClass | DDBSubClass, feature: IDDBClassDefinitionFeature): Map<string, number> {
+    const levels = new Map<string, number>();
+    for (const choice of ddbClass.ddbData.character.choices.class ?? []) {
+      if (choice.type !== 3 || choice.componentId !== feature.id || choice.optionValue === null) continue;
+      const labelLevel = (/level (\d+) /i).exec(choice.label ?? "");
+      levels.set(String(choice.optionValue), labelLevel ? Number(labelLevel[1]) : (feature.requiredLevel ?? 0));
+    }
+    return levels;
+  }
+
   /** Whether a character document is the compendium document a choice pool offers. */
   static #isPoolDocument(doc: TAdvancementHolderDocument, entry: TIndexEntry): boolean {
     const entryFlags = foundry.utils.getProperty(entry, "flags.ddbimporter") as IDDBImporterFlags | undefined;
@@ -291,16 +317,28 @@ export default class CharacterClassFactory {
         if (picks.length === 0) continue;
 
         const added: Record<string, Record<string, string>> = {};
+        // a level with no count only allows replacing an earlier pick
         const levels = Object.entries(configuration.choices ?? {})
-          .map(([level, choice]) => ({ level: Number(level), count: Number((choice as { count?: number }).count ?? 1) }))
-          .filter((choice) => choice.level <= classLevel)
+          .map(([level, choice]) => ({ level: Number(level), count: Number((choice as { count?: number }).count ?? 0) }))
+          .filter((choice) => choice.count > 0 && choice.level <= classLevel)
           .sort((a, b) => a.level - b.level);
-        for (const { level, count } of levels) {
-          for (const pick of picks.splice(0, count)) {
-            (added[level] ??= {})[pick.doc._id as string] = pick.uuid;
-            foundry.utils.setProperty(pick.doc, "flags.dnd5e.sourceId", pick.uuid);
-            AdvancementOrigin.link(pick.doc, feature, advancement._id);
-          }
+        const remaining = new Map(levels.map(({ level, count }) => [level, count]));
+        const place = (pick: { doc: TAdvancementHolderDocument; uuid: string }, level: number) => {
+          remaining.set(level, (remaining.get(level) ?? 0) - 1);
+          (added[level] ??= {})[pick.doc._id as string] = pick.uuid;
+          foundry.utils.setProperty(pick.doc, "flags.dnd5e.sourceId", pick.uuid);
+          AdvancementOrigin.link(pick.doc, feature, advancement._id);
+        };
+        const pickLevels = CharacterClassFactory.#ddbChoiceLevels(ddbClass, owned.feature);
+        const unplaced = picks.filter((pick) => {
+          const level = pickLevels.get(CharacterClassFactory.#choiceOptionId(pick.doc));
+          if (level === undefined || !((remaining.get(level) ?? 0) > 0)) return true;
+          place(pick, level);
+          return false;
+        });
+        for (const pick of unplaced) {
+          const free = levels.find(({ level }) => (remaining.get(level) ?? 0) > 0);
+          if (free) place(pick, free.level);
         }
         if (Object.keys(added).length === 0) continue;
         advancement.value = { added, replaced: {} } as unknown as I5eAdvancement["value"];

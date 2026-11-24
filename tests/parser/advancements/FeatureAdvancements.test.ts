@@ -295,6 +295,7 @@ describe("CharacterClassFactory choice picks", () => {
       ddbClasses: { Paladin: {
         data: { name: "Paladin" },
         ddbClass: { level: classLevel },
+        ddbData: { character: { choices: { class: [] } } },
         _compendiums: {
           features: { index: [] },
           feats: { index: [
@@ -337,6 +338,7 @@ describe("CharacterClassFactory choice picks", () => {
       ddbClasses: { Sorcerer: {
         data: { name: "Sorcerer" },
         ddbClass: { level: 3 },
+        ddbData: { character: { choices: { class: [] } } },
         _compendiums: {
           feats: { index: [] },
           features: { index: [
@@ -350,6 +352,54 @@ describe("CharacterClassFactory choice picks", () => {
     factory.linkFeatures();
     expect(parent.system.advancement.metamagicChoice0.value.added).toEqual({
       2: { twinnedItem00000: "Compendium.world.features.Item.twinned000000000" },
+    });
+  });
+
+  it("puts each pick at the level DDB chose it, and none at levels that only allow replacing", () => {
+    const feature = { id: 372, name: "Metamagic", requiredLevel: 3 } as IDDBClassDefinitionFeature;
+    const uuid = (name: string) => `Compendium.world.features.Item.${name.padEnd(16, "0")}`;
+    // the 2014 Metamagic offers 2 picks at 3 and 1 each at 10 and 17, and allows replacing between
+    const choice = { _id: "metamagicChoice0", type: "ItemChoice", name: "Metamagic",
+      configuration: {
+        choices: { 3: { count: 2 }, 4: { replacement: true }, 10: { count: 1, replacement: true }, 11: { replacement: true }, 17: { count: 1, replacement: true } },
+        pool: ["careful", "distant", "heightened", "twinned"].map((name) => ({ uuid: uuid(name) })),
+      } } as unknown as I5eAdvancement;
+    const sorcerer: any = { _id: "sorcerer00000000", name: "Sorcerer", type: "class", flags: {}, system: { advancement: {} } };
+    const parent: any = { _id: "metamagicItem000", name: "Metamagic", type: "feat", flags: { ddbimporter: { id: 372, type: "class" } }, system: { advancement: {} } };
+    // built from DDB's option actions: the action's component is the option
+    const action = (name: string, id: number, componentId: number): any => ({ _id: `${name}Item`.padEnd(16, "0"), name: `Metamagic - ${name}`, type: "feat",
+      flags: { ddbimporter: { id, componentId, action: true } }, system: {} });
+    const careful = action("careful", 2772301, 106);
+    const distant = action("distant", 2772325, 107);
+    const heightened = action("heightened", 2772302, 110);
+    const ddbCharacter: any = { raw: { character: {} }, source: { ddb: {} },
+      data: { features: [parent, careful, distant, heightened], actions: [], classes: [sorcerer] } };
+    const ddbChoices = [
+      { type: 3, componentId: 372, optionValue: 110, label: "Choose a Level 3 Option" },
+      { type: 3, componentId: 372, optionValue: 106, label: "Choose a Level 3 Option" },
+      { type: 3, componentId: 372, optionValue: 107, label: "Choose a Level 17 Option" },
+    ];
+    const factory = Object.assign(new CharacterClassFactory(ddbCharacter, { updateCompendiumItems: false }), {
+      ddbClasses: { Sorcerer: {
+        data: { name: "Sorcerer" },
+        ddbClass: { level: 20 },
+        ddbData: { character: { choices: { class: ddbChoices } } },
+        _compendiums: {
+          feats: { index: [] },
+          features: { index: [
+            { uuid: uuid("careful"), flags: { ddbimporter: { id: 2772301 } } },
+            { uuid: uuid("distant"), flags: { ddbimporter: { id: 2772325 } } },
+            { uuid: uuid("heightened"), flags: { ddbimporter: { id: 2772302 } } },
+            { uuid: uuid("twinned"), flags: { ddbimporter: { id: 2772255 } } },
+          ] },
+        },
+        ownedFeatureAdvancements: new Map([[feature.id, { feature, advancements: [choice] }]]),
+      } },
+    });
+    factory.linkFeatures();
+    expect(parent.system.advancement.metamagicChoice0.value.added).toEqual({
+      3: { [careful._id]: uuid("careful"), [heightened._id]: uuid("heightened") },
+      17: { [distant._id]: uuid("distant") },
     });
   });
 

@@ -119,6 +119,8 @@ export default class DDBClassFeatureEnricher extends DDBEnricherFactoryMixin {
     "Mystic Arcanum (7th level)": "Mystic Arcanum (Level 7 Spell)",
     "Mystic Arcanum (8th level)": "Mystic Arcanum (Level 8 Spell)",
     "Mystic Arcanum (9th level)": "Mystic Arcanum (Level 9 Spell)",
+    // costs the spell's level, which DDB's 2014 action leaves out (the 2024 option is a flat 1)
+    "Metamagic - Twinned Spell": "Metamagic Twinned Spell",
   };
 
   override NAME_HINTS: Record<string, string> = {
@@ -362,6 +364,7 @@ export default class DDBClassFeatureEnricher extends DDBEnricherFactoryMixin {
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
     "Metamagic:": "MetamagicGeneric",
+    "Metamagic - ": "MetamagicGeneric",
     "Enchantments:": "EnchantmentsExtras",
     "Eldritch Invocations: Agonizing Blast": "Eldritch Invocations: Agonizing Blast",
     " Domain Spells": "Cleric Domain Spells",

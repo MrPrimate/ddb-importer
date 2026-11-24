@@ -18,6 +18,7 @@ export const PARSING_ACTIONS = {
   ],
   KEEP_ACTIONS_STARTSWITH: [
     "Metamagic:",
+    "Metamagic - ",
     // "Strike of the Giants:",
   ],
   SKIPPED_2014_ONLY_ACTIONS: [

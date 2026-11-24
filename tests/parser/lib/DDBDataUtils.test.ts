@@ -1061,7 +1061,8 @@ describe("DDBDataUtils class base names (World of Warcraft classes)", () => {
     expect(DDBDataUtils.featureIdentifier("Divine Order: Protector", "Cleric")).toBe("divine-order-protector");
   });
 
-  it("drops the 2024 metamagic action prefix, as the PHB names its metamagic", () => {
+  it("drops the metamagic action prefixes, as the PHB names its metamagic", () => {
+    expect(DDBDataUtils.featureIdentifier("Metamagic - Careful Spell", "Sorcerer")).toBe("careful-spell");
     expect(DDBDataUtils.featureIdentifier("Metamagic: Quickened Spell", "Sorcerer")).toBe("quickened-spell");
     expect(DDBDataUtils.featureIdentifier("Metamagic", "Sorcerer")).toBe("metamagic");
     expect(DDBDataUtils.featureIdentifier("Metamagic Adept")).toBe("metamagic-adept");

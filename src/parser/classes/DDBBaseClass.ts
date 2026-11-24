@@ -63,6 +63,8 @@ export default abstract class DDBBaseClass {
       fields: [
         "name",
         "flags.ddbimporter.id",
+        // the option an action feature belongs to (Metamagic), which choice pools match on
+        "flags.ddbimporter.componentId",
         "flags.ddbimporter.classId",
         "flags.ddbimporter.class",
         "flags.ddbimporter.subClass",
@@ -131,6 +133,8 @@ export default abstract class DDBBaseClass {
 
   static FORCE_ADVANCEMENT_REPLACE = [
     "Metamagic Options",
+    // the 2014 feature holds its own choices (the 2024 Metamagic has none)
+    "Metamagic",
   ];
 
   static DISCARD_FEATURE_AFTER_CHOICES = DICTIONARY.parsing.choiceFeatures.DISCARD_FEATURE_AFTER_CHOICES;
