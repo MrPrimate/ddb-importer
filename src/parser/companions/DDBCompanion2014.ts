@@ -327,10 +327,7 @@ export default class DDBCompanion2014 extends DDBCompanionMixin {
       } else if (!this.removeSplitCreatureActions || !feature.name.toLowerCase().includes("only")) {
         this.npc.items.push(feature);
       }
-      if (foundry.utils.getProperty(feature, "flags.ddbimporter.levelBonus")) {
-        this.summons.bonuses.attackDamage = "@item.level";
-        this.summons.bonuses.saveDamage = "@item.level";
-      }
+      this._applyLevelDamageBonus(feature);
       if (foundry.utils.getProperty(feature, "flags.ddbimporter.profBonus")) {
         this.summons.bonuses.attackDamage = "@prof";
       }

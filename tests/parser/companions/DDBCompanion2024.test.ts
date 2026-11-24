@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import DDBCompanion2024 from "../../../src/parser/companions/DDBCompanion2024";
+import DDBCompanion2014 from "../../../src/parser/companions/DDBCompanion2014";
 
 // The 2024 stat block format puts damage and condition immunities on a single
 // "Immunities" line, so the parser has to sort them itself.
@@ -159,5 +160,57 @@ describe("DDBCompanion2024 info line", () => {
   it("reads a comma separated alignment", async () => {
     expect((await infoFor(`<h4>Test Spirit</h4>`, "Small Beast, Chaotic Good")).alignment).toBe("Chaotic Good");
     expect((await infoFor(`<h4>Test Spirit</h4>`, "Medium Undead (Amalgamation), your Alignment")).alignment).toBe("your Alignment");
+  });
+});
+
+// "+ the spell's level" damage: the summon's attack and save damage bonuses each come from a feature
+// of their own kind that names the spell's level.
+describe("DDBCompanion2024 spell level damage bonuses", () => {
+  const feature = (text: string, types: string[], levelBonus = false) => ({
+    name: "Feature",
+    system: {
+      description: { value: `<p>${text}</p>` },
+      activities: Object.fromEntries(types.map((type, i) => [`act${i}`, { type }])),
+    },
+    flags: { ddbimporter: { levelBonus } },
+  });
+
+  function bonusesFor(features: any[]) {
+    const companion = new DDBCompanion2024("<div></div>" as unknown as HTMLElement, {});
+    for (const f of features) (companion as any)._applyLevelDamageBonus(f);
+    const { attackDamage, saveDamage } = (companion as any).summons.bonuses;
+    return { attackDamage, saveDamage };
+  }
+
+  it("raises attacks but not a save printed without the spell's level", () => {
+    expect(bonusesFor([
+      feature("Hit: 1d8 + 2 + the spell's level Slashing damage.", ["attack"], true),
+      feature("Dexterity Saving Throw: DC equals your spell save DC. Failure: 2d6 Cold damage.", ["save"]),
+    ])).toEqual({ attackDamage: "@item.level", saveDamage: "" });
+  });
+
+  it("raises a save whose own text adds this spell's level", () => {
+    expect(bonusesFor([
+      feature("Constitution Saving Throw: DC equals your spell save DC. Failure: 2d4 plus this spell’s level Acid damage.", ["save"]),
+    ])).toEqual({ attackDamage: "", saveDamage: "@item.level" });
+  });
+
+  it("does not read a count of half the spell's level as damage", () => {
+    expect(bonusesFor([
+      feature("Dexterity Saving Throw: DC equals your spell save DC, a number of creatures equal to half the spell's level. Failure: 2d6 Fire damage.", ["save"]),
+    ])).toEqual({ attackDamage: "", saveDamage: "" });
+  });
+
+  it("applies the same rule to 2014 companions", () => {
+    const companion = new DDBCompanion2014(document.createElement("div"), {});
+    (companion as any)._applyLevelDamageBonus(feature("Hit: 1d8 + 3 + the spell's level piercing damage.", ["attack"], true));
+    (companion as any)._applyLevelDamageBonus(feature("Each creature must succeed on a Wisdom saving throw or take 2d6 psychic damage.", ["save"]));
+    const { attackDamage, saveDamage } = (companion as any).summons.bonuses;
+    expect({ attackDamage, saveDamage }).toEqual({ attackDamage: "@item.level", saveDamage: "" });
+  });
+
+  it("ignores a feature with neither an attack nor a save", () => {
+    expect(bonusesFor([feature("It makes a number of attacks equal to half the spell's level.", ["utility"])]))
+      .toEqual({ attackDamage: "", saveDamage: "" });
   });
 });

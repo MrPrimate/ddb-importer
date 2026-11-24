@@ -18,7 +18,7 @@ export default class DDBCompanionMixin {
    * this when a change alters the companion actors themselves (stat block parsing, monster feature
    * enrichers such as the Vestige Companion's), not only the summoning feature.
    */
-  static VERSION = 4;
+  static VERSION = 5;
 
   /**
    * A bond trait handing the companion the summoner's proficiency: "Add your Proficiency Bonus to
@@ -26,6 +26,9 @@ export default class DDBCompanionMixin {
    * beast, a grim or a defender, some with "attack roll" in the list.
    */
   static PROFICIENCY_BOND = /Add your Proficiency Bonus to any ability check(?:, attack roll,)? or saving throw (?:that )?the [\w' -]{1,40}? makes/i;
+  // damage wording only, so "half the spell's level" (a count) does not match
+  static SPELL_LEVEL_DAMAGE = /(?:\+|\bplus) (?:the|this) spell's level\b/i;
+
   // npc, data and name are populated by parse() before consumers read them
   npc!: I5eMonsterData;
   data!: I5eMonsterData;
@@ -326,6 +329,25 @@ export default class DDBCompanionMixin {
     );
     bond.effects ??= [];
     bond.effects.push(effect);
+  }
+
+  /**
+   * "+ the spell's level" damage becomes the summon activity's attack or save damage bonus, which
+   * reaches every attack or every save of the summoned creature. Each is set only from a feature of
+   * its own kind that names the spell's level, so a save printed without it (Summon Dragon's Breath
+   * Weapon, Summon Aberration's Whispering Aura) is not raised by an attack that has it. The text is
+   * read as well as the parser's levelBonus flag, which misses "plus this spell's level" (Summon
+   * Fiend's Death Throes).
+   */
+  _applyLevelDamageBonus(feature: I5eMonsterItem) {
+    const scales = foundry.utils.getProperty(feature, "flags.ddbimporter.levelBonus")
+      || DDBCompanionMixin.SPELL_LEVEL_DAMAGE.test(utils.stripHtml(feature.system?.description?.value ?? "").replaceAll("’", "'"));
+    if (!scales) return;
+    // a container's system data has no activities, so name the shape read here
+    const activities = (feature.system as { activities?: Record<string, { type?: string }> } | undefined)?.activities ?? {};
+    const types = Object.values(activities).map((activity) => activity.type);
+    if (types.includes("attack")) this.summons.bonuses.attackDamage = "@item.level";
+    if (types.includes("save")) this.summons.bonuses.saveDamage = "@item.level";
   }
 
   // async _processFeatureElements(element, featType) {
