@@ -45,6 +45,7 @@ import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import SRDEffects from "../../../src/parser/enrichers/effects/SRDEffects";
 import VineAttack from "../../../src/parser/enrichers/monster/GraspingVine/VineAttack";
 import ReapingScythe from "../../../src/parser/enrichers/monster/ReaperSpirit/ReapingScythe";
+import ChannelMagic from "../../../src/parser/enrichers/monster/HomunculusServant/ChannelMagic";
 
 beforeAll(() => {
   installActivityConfigStubs();
@@ -2329,5 +2330,13 @@ describe("PHB 2024 spell pass (2026-11-24)", () => {
 
   it("Tasha's Bubbling Cauldron holds at least one potion", () => {
     expect(build(SpellEnrichers.TashasBubblingCauldron).override.uses.max).toBe("max(1, @attributes.spell.mod)");
+  });
+});
+
+describe("Forge of the Artificer spell pass (2026-11-24)", () => {
+  it("the Homunculus Servant's Channel Magic reaction reaches 120 feet from its creator", () => {
+    const { activity } = build(ChannelMagic, { name: "Channel Magic" });
+    expect(activity).not.toHaveProperty("activationCondition");
+    expect(activity.data.range).toEqual({ value: 120, units: "ft", override: true });
   });
 });

@@ -18,7 +18,7 @@ export default class DDBCompanionMixin {
    * this when a change alters the companion actors themselves (stat block parsing, monster feature
    * enrichers such as the Vestige Companion's), not only the summoning feature.
    */
-  static VERSION = 5;
+  static VERSION = 6;
 
   /**
    * A bond trait handing the companion the summoner's proficiency: "Add your Proficiency Bonus to
