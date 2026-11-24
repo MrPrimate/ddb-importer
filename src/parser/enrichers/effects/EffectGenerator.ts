@@ -29,6 +29,9 @@ export const DAE_SPECIAL_DURATIONS = [
   "isDamaged",
   "DamageDealt",
   "isSave",
+  // midi-qol registers these with DAE: the creature makes an ability check, or any skill check
+  "isCheck",
+  "isSkill",
   "isInitiative",
   "Initiative",
   // Skill check triggers
