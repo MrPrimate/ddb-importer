@@ -9,6 +9,7 @@ export default class StarryWisp extends DDBEnricherData {
           expiry: "sourceEnd",
         },
         changes: [
+          DDBEnricherData.ChangeHelper.conditionImmunityChange("invisible"),
           DDBEnricherData.ChangeHelper.upgradeChange("10", 20, "token.light.dim"),
           DDBEnricherData.ChangeHelper.overrideChange("#ffffff", 20, "token.light.color"),
           DDBEnricherData.ChangeHelper.overrideChange("0.25", 20, "token.light.alpha"),

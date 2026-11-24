@@ -2290,3 +2290,44 @@ describe("XGtE spell pass (2026-11-23)", () => {
     expect(speed).toMatchObject({ activityMatch: "Zephyr Speed", midiNever: true, options: { expiry: "turnEnd", durationSeconds: null } });
   });
 });
+
+describe("PHB 2024 spell pass (2026-11-24)", () => {
+  const changeKeys = (effect: any) => effect.changes.map((change: any) => `${change.key}=${change.value}`);
+
+  it("Arcane Vigor spends and rolls two Hit Point Dice, one more per slot level the dialog picks", () => {
+    const heals = build(SpellEnrichers.ArcaneVigor).additionalActivities;
+    expect(heals.map((heal: any) => heal.build.consumptionOverride.targets[0].target)).toEqual(["d4", "d6", "d8", "d10", "d12"]);
+    for (const heal of heals) {
+      const { consumptionOverride, healingPart } = heal.build;
+      // dnd5e scales a leveled spell's activities from the slot picked, spent or not
+      expect(consumptionOverride.spellSlot).toBe(false);
+      expect(consumptionOverride.targets[0]).toMatchObject({ type: "hitDice", value: 2, scaling: { mode: "amount", formula: "1" } });
+      expect(healingPart).toMatchObject({ number: 2, bonus: "@mod", scaling: { mode: "whole", number: 1 } });
+    }
+  });
+
+  it("Fount of Moonlight's reaction answers any damage, and blinds until the end of the caster's next turn", () => {
+    const enricher = build(SpellEnrichers.FountOfMoonlight);
+    const reaction = enricher.additionalActivities[0];
+    expect(reaction.overrides.activationCondition).not.toMatch(/melee/i);
+    const blinded = enricher.effects.find((effect: any) => effect.name === "Blinded by Moonlight");
+    expect(blinded.options).toEqual({ expiry: "sourceEnd" });
+  });
+
+  it("Shining Smite's target can't benefit from Invisible and grants Advantage to attackers", () => {
+    const [effect] = build(SpellEnrichers.ShiningSmite).effects;
+    expect(changeKeys(effect)).toContain("system.traits.ci.value=invisible");
+    expect(changeKeys({ changes: effect.ac5eChanges })).toEqual(["flags.automated-conditions-5e.grants.attack.advantage=1"]);
+    expect(changeKeys({ changes: effect.midiChanges })).toEqual(["flags.midi-qol.grants.advantage.attack.all=1"]);
+  });
+
+  it("Starry Wisp's mote stops the target benefiting from Invisible", () => {
+    const [effect] = build(SpellEnrichers.StarryWisp).effects;
+    expect(changeKeys(effect)).toContain("system.traits.ci.value=invisible");
+    expect(effect.options.expiry).toBe("sourceEnd");
+  });
+
+  it("Tasha's Bubbling Cauldron holds at least one potion", () => {
+    expect(build(SpellEnrichers.TashasBubblingCauldron).override.uses.max).toBe("max(1, @attributes.spell.mod)");
+  });
+});

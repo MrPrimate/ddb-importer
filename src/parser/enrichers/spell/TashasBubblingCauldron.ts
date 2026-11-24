@@ -90,7 +90,8 @@ export default class TashasBubblingCauldron extends DDBEnricherData {
     return {
       descriptionSuffix,
       uses: {
-        max: "@attributes.spell.mod",
+        // "equal to your spellcasting ability modifier (minimum 1)"
+        max: "max(1, @attributes.spell.mod)",
         spent: null,
       },
     };

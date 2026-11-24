@@ -66,7 +66,7 @@ export default class FountOfMoonlight extends DDBEnricherData {
           id: FountOfMoonlight.SAVE_ID,
           activationType: "reaction",
           overrideActivation: true,
-          activationCondition: "While Fount of Moonlight lasts: a creature you can see within 60 feet damages you with a melee attack roll",
+          activationCondition: "While Fount of Moonlight lasts: immediately after a creature you can see within 60 feet damages you",
         },
       },
     ];
@@ -116,7 +116,7 @@ export default class FountOfMoonlight extends DDBEnricherData {
         name: "Blinded by Moonlight",
         activityMatch: "Force Blinding Save",
         options: {
-          durationSeconds: 6,
+          expiry: "sourceEnd",
         },
         statuses: ["Blinded"],
       },
