@@ -2440,3 +2440,22 @@ describe("Heroes of Faerûn spell pass (2026-11-24)", () => {
     expect(enricher.effects.find((effect: any) => effect.name === "Viper Poison").activityMatch).toBe("Venomous Bite");
   });
 });
+
+describe("Exploring Eberron spell pass (2026-11-24)", () => {
+  it("Concussive Burst adds 2d4 per slot level and deafens until the end of the caster's next turn", () => {
+    const enricher = build(SpellEnrichers.ConcussiveBurst);
+    expect(enricher.type).toBe("save");
+    expect(enricher.activity.data.damage.parts[0]).toMatchObject({ number: 2, denomination: 4, types: ["force"], scaling: { mode: "whole", number: 2, formula: "" } });
+    expect(enricher.effects[0]).toMatchObject({ statuses: ["Deafened"], options: { expiry: "sourceEnd" } });
+  });
+
+  it("Magecraft offers a 1d6 tool bonus for each artisan's tool and the herbalism kit, once each", () => {
+    const effects = build(SpellEnrichers.Magecraft).effects;
+    const keys = effects.map((effect: any) => effect.changes[0].key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toContain("system.tools.smith.roll.bonus");
+    expect(keys).toContain("system.tools.herb.roll.bonus");
+    expect(keys).not.toContain("system.tools.thief.roll.bonus");
+    for (const effect of effects) expect(effect).toMatchObject({ activityMatch: "Cast", options: { durationSeconds: 60 }, changes: [{ value: "1d6" }] });
+  });
+});
