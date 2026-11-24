@@ -34,7 +34,7 @@ export default class DeflectMissile extends _MonsterFeatureSupport {
       const reduction = this.activities.find((a) => a._id === "ddbDeflectRoll01");
       const save = this.activities.find((a) => a.type === "save");
       if (reduction && save) {
-        reduction.activation = { ...save.activation, type: "reaction", value: 1, condition: this.text };
+        reduction.activation = { ...save.activation, type: "reaction", value: 1, condition: this.parser.reactionTrigger ?? this.text };
         reduction.consumption = foundry.utils.deepClone(save.consumption);
         save.activation = {
           type: "special",

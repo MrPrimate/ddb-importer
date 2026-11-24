@@ -805,3 +805,37 @@ describe("DDBMonsterFeature.prototype.getUses from the title", () => {
     expect(uses.recovery).toEqual([]);
   });
 });
+
+describe("DDBMonsterFeature reaction triggers", () => {
+  function reaction(text: string, { type = "reaction", condition = "" }: { type?: string; condition?: string } = {}) {
+    return makeFeatureMock({
+      name: "Snap Shut",
+      type,
+      strippedHtml: text,
+      actionData: { properties: {}, activation: { type: undefined, value: null, condition } },
+    });
+  }
+
+  it("reads a 2024 reaction's trigger sentence as its activation condition", () => {
+    const activation = reaction("Snap Shut. Trigger: A creature touches the chest. Response: The chest bites it.").getActivation();
+    expect(activation.type).toBe("reaction");
+    expect(activation.condition).toBe("A creature touches the chest.");
+  });
+
+  it.each([
+    ["Effect", "Trigger: The lantern is hit by an attack. Effect: The lantern dims."],
+    ["Failure", "Trigger: The lantern would be moved. Failure: The lantern stays put."],
+    ["a saving throw Response", "Trigger: The lantern is hit by an attack. Response\u2014Dexterity Saving Throw: DC 12, the attacker."],
+    ["a hyphenated Response", "Trigger: The lantern is hit by an attack. Response - Dexterity Saving Throw: DC 12, the attacker."],
+    ["a stray colon", "Trigger: The lantern is hit by an attack: Response: The lantern dims."],
+  ])("ends the trigger at %s as well", (_label, text) => {
+    expect(reaction(text).getActivation().condition).toMatch(/^The lantern (?:is hit by an attack|would be moved)\.$/);
+  });
+
+  it("keeps a reaction with no trigger, a condition already set, and other activations as they are", () => {
+    expect(reaction("The chest bites a creature that touches it.").getActivation().condition).toBe("");
+    expect(reaction("Trigger: A creature touches the chest. Response: It bites.", { condition: "When touched" }).getActivation().condition)
+      .toBe("When touched");
+    expect(reaction("Trigger: A creature touches the chest. Response: It bites.", { type: "bonus" }).getActivation().condition).toBe("");
+  });
+});

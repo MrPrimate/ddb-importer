@@ -319,6 +319,21 @@ describe("wounds, healing and shared-name buffs", () => {
       build: { rollOverride: { formula: "1d10 + 3" } },
     });
   });
+  it("conditions the damage reduction on the reaction's trigger, else its text", async () => {
+    const text = "Trigger: The test giant is hit by a thrown rock. Response: It reduces the damage it takes from the attack by 8 (1d10 + 3).";
+    const reduced = async (parser: Record<string, unknown>) => {
+      const e = feature(DeflectMissile, "Deflect Missile", text, parser);
+      e.document.system.activities = {
+        save: { _id: "save", type: "save", activation: { type: "reaction", value: 1, condition: "" }, consumption: { targets: [], spellSlot: false } },
+        ddbDeflectRoll01: { _id: "ddbDeflectRoll01", type: "utility", activation: { type: "special", value: null, condition: "" } },
+      };
+      await e.cleanup();
+      return e.document.system.activities.ddbDeflectRoll01.activation;
+    };
+    expect(await reduced({ reactionTrigger: "The test giant is hit by a thrown rock." }))
+      .toMatchObject({ type: "reaction", condition: "The test giant is hit by a thrown rock." });
+    expect((await reduced({})).condition).toBe(text);
+  });
   it("keeps charming melody free of damage", () => {
     const e = feature(
       FeyMelody,

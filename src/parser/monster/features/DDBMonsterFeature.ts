@@ -724,10 +724,27 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     return null;
   }
 
+  /**
+   * 2024 stat blocks print a reaction as "Trigger: <when>. Response: <what>.", or "Response" and a
+   * dash (or a spaced hyphen) before the save line when the response is a saving throw. A few
+   * homebrew blocks close the trigger with "Effect:", "Failure:" or "Success:" instead. The trigger
+   * sentence is the reaction's activation condition.
+   */
+  static REACTION_TRIGGER = /\bTrigger:\s*(?<trigger>.+?)\s*(?=\b(?:Response|Effect|Failure|Success)\s*(?:[:\u2014\u2013]|-\s)|$)/s;
+
+  get reactionTrigger(): string | null {
+    const trigger = this.strippedHtml.match(DDBMonsterFeature.REACTION_TRIGGER)?.groups?.trigger?.trim();
+    // DDB sometimes ends the trigger with the colon meant for "Response:" (2024 Hobgoblin Warlord)
+    return trigger?.replace(/\s*:$/, ".") || null;
+  }
+
   getActivation(): I5eActivityActivation {
     const activation: I5eActivityActivation = foundry.utils.deepClone(this.actionData.activation);
     activation.value = this.getActivationValue() ?? undefined;
     activation.type = this.getActionType();
+    if (activation.type === "reaction" && !activation.condition) {
+      activation.condition = this.reactionTrigger ?? activation.condition;
+    }
     return activation;
   }
 
