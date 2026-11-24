@@ -29,6 +29,9 @@ export default class PinkySwear extends DDBEnricherData {
         },
         overrides: {
           targetType: "self",
+          activationType: "special",
+          activationCondition: "Start of each of your turns, once you knowingly break the promise",
+          overrideActivation: true,
         },
       },
     ];

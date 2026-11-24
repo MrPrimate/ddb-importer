@@ -2459,3 +2459,75 @@ describe("Exploring Eberron spell pass (2026-11-24)", () => {
     for (const effect of effects) expect(effect).toMatchObject({ activityMatch: "Cast", options: { durationSeconds: 60 }, changes: [{ value: "1d6" }] });
   });
 });
+
+describe("D&D Beyond Drops spell pass (2026-11-24)", () => {
+  const changeKeys = (changes: any[] = []) => changes.map((change: any) => `${change.key}=${change.value}`);
+
+  it("Astral Flood rolls one part of the chosen type, with an effect for each type", () => {
+    const enricher = build(SpellEnrichers.AstralFlood);
+    expect(enricher.activity.data.damage.parts).toHaveLength(1);
+    expect(enricher.activity.data.damage.parts[0]).toMatchObject({ number: 4, denomination: 10, types: ["cold", "radiant"] });
+    const [cold, radiant] = enricher.effects;
+    expect(changeKeys(cold.changes)).toContain("system.rolls.attack.mode=-1");
+    expect(changeKeys(cold.changes)).toContain("system.abilities.str.check.roll.mode=-1");
+    expect(changeKeys(cold.changes)).toContain("system.abilities.cha.save.roll.mode=-1");
+    expect(cold.changes).toHaveLength(15);
+    expect(changeKeys(cold.changes)).toContain("system.attributes.concentration.roll.mode=-1");
+    expect(changeKeys(cold.changes)).toContain("system.attributes.death.roll.mode=-1");
+    expect(cold.daeSpecialDurations).toEqual(["1Attack", "isCheck", "isSkill", "isSave", "isInitiative"]);
+    expect(changeKeys(cold.ac5eChanges)).toEqual([
+      "flags.automated-conditions-5e.attack.disadvantage=once; 1",
+      "flags.automated-conditions-5e.check.disadvantage=once; 1",
+      "flags.automated-conditions-5e.save.disadvantage=once; 1",
+    ]);
+    expect(enricher.activity.data.midiProperties).toEqual({ chooseEffects: true });
+    // the actor-wide modes are ignored by dnd5e 6.1 on actors that store no rolls.ability data
+    expect(changeKeys(cold.changes).some((key: string) => key.startsWith("system.rolls.ability."))).toBe(false);
+    expect(radiant).toMatchObject({ statuses: ["Blinded"], options: { expiry: "sourceEnd" } });
+  });
+
+  it("Buzzing Bee hinders Perception, Stealth and Concentration and stops Invisible", () => {
+    const [effect] = build(SpellEnrichers.BuzzingBee).effects;
+    expect(changeKeys(effect.changes)).toEqual([
+      "system.skills.prc.roll.mode=-1", "system.skills.ste.roll.mode=-1",
+      "system.attributes.concentration.roll.mode=-1", "system.traits.ci.value=invisible",
+    ]);
+  });
+
+  it("Insidious Rhythm hinders Intelligence checks and Concentration", () => {
+    const [effect] = build(SpellEnrichers.InsidiousRhythm).effects;
+    expect(changeKeys(effect.changes)).toEqual(["system.abilities.int.check.roll.mode=-1", "system.attributes.concentration.roll.mode=-1"]);
+  });
+
+  it("Leomund's Lamentable Belaborment charms and holds a creature in place", () => {
+    const [effect] = build(SpellEnrichers.LeomundsLamentableBelaborment).effects;
+    expect(effect.statuses).toEqual(["Charmed"]);
+    expect(changeKeys(effect.changes)).toEqual(["system.attributes.movement.multiplier=0"]);
+  });
+
+  it("Searing Orb's orb hits one creature and blinds through its save only, until the end of each creature's next turn", () => {
+    const enricher = build(SpellEnrichers.SearingOrb);
+    expect(enricher.additionalActivities[0].init).toEqual({ name: "Save", type: "save" });
+    expect(enricher.effects[0]).toMatchObject({ activityMatch: "Save", statuses: ["Blinded"], options: { expiry: "targetEnd" } });
+    expect(enricher.activity).toMatchObject({ targetType: "creature", noTemplate: true, data: { target: { affects: { count: "1" } } } });
+  });
+
+  it("Tortoise Shell gives +3 AC", () => {
+    expect(changeKeys(build(SpellEnrichers.TortoiseShell).effects[0].changes)).toEqual(["system.attributes.ac.bonus=+3"]);
+  });
+
+  it("Void Star's hit is 6d12, with the 3d12 later damage and the heal as their own activities", () => {
+    const enricher = build(SpellEnrichers.VoidStar);
+    expect(enricher.activity.data.damage.parts).toHaveLength(1);
+    expect(enricher.activity.data.damage.parts[0]).toMatchObject({ number: 6, denomination: 12 });
+    const [later, heal] = enricher.additionalActivities;
+    expect(later.build.damageParts[0]).toMatchObject({ number: 3, denomination: 12, types: ["necrotic"] });
+    expect(later.build.activationOverride.type).toBe("special");
+    expect(heal.build.healingPart.custom.formula).toBe("0");
+  });
+
+  it("Pinky Swear's burn is a special activation, not an action", () => {
+    const [burn] = build(SpellEnrichers.PinkySwear).additionalActivities;
+    expect(burn.overrides).toMatchObject({ activationType: "special", overrideActivation: true });
+  });
+});
