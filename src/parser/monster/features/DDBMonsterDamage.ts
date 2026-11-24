@@ -19,10 +19,15 @@ export class DDBMonsterDamage {
   additionalActivities: IAdditionalActivityOutline[];
 
 
+  // "+ the spell's level" (most summons) or "plus this spell's level" (Summon Fiend's Death Throes)
+  static SPELL_LEVEL = /(?:the|this) spell[’']s level/i;
+
+  static SPELL_LEVEL_TERM = /\s*(?:\+|plus)\s*(?:the|this) spell[’']s level/gi;
+
   // Adjustments
   // removed space in damage detection this might be a problem, for 2024 Summon Construct
   // eslint-disable-next-line no-useless-escape
-  static DAMAGE_EXPRESSION = new RegExp(/(?<prefix>(?:takes|saving throw or take\s+)|(?:[\w]*\s+))(?:(?<diceminor>[0-9]+))?(?:\s*\(?(?<dice>[0-9]*d[0-9]+(?:\s*(?:[-+]|plus)\s*(?:[0-9]+|PB|the spell[’']s level))*(?:\s+plus [^\)]+)?)\)?)?\s*(?<type>[\w]*?|[\w]* or [\w]*?)\s*damage(?: when used with | if (?:used|wielded) with )?(?<suffix>\s?two hands|\s?at the start of|\son a failed save)?/gi);
+  static DAMAGE_EXPRESSION = new RegExp(/(?<prefix>(?:takes|saving throw or take\s+)|(?:[\w]*\s+))(?:(?<diceminor>[0-9]+))?(?:\s*\(?(?<dice>[0-9]*d[0-9]+(?:\s*(?:[-+]|plus)\s*(?:[0-9]+|PB|(?:the|this) spell[’']s level))*(?:\s+plus [^\)]+)?)\)?)?\s*(?<type>[\w]*?|[\w]* or [\w]*?)\s*damage(?: when used with | if (?:used|wielded) with )?(?<suffix>\s?two hands|\s?at the start of|\son a failed save)?/gi);
 
   // "The target gains 10 (3d6) Temporary Hit Points": rolled dice only, as a flat "gains 5 temporary
   // hit points at the start of each of its turns" is a lasting effect, not a roll
@@ -53,7 +58,9 @@ export class DDBMonsterDamage {
   #recurringMatches = new Set<TDamageMatch>();
 
   constructor(hit: string, { ddbMonsterFeature, splitSaves = false } : { ddbMonsterFeature: DDBMonsterFeature; splitSaves?: boolean }) {
-    this.hit = hit;
+    // DDB sometimes prints "Hit:1d6 + 4" with no space (Summon Dragon's Rend); the damage expression
+    // needs one before the dice
+    this.hit = hit.replace(/\bHit:(?=\S)/g, "Hit: ");
 
     this.versatile = false;
 
@@ -142,11 +149,11 @@ export class DDBMonsterDamage {
 
     const hasProfBonus = dmg.groups.dice?.includes(" + PB") || dmg.groups.dice?.includes(" plus PB");
     const profBonus = hasProfBonus ? "@prof" : "";
-    const levelBonus = dmg.groups.dice && (/the spell[’']s level/i).test(dmg.groups.dice); // ? "@item.level" : "";
+    const levelBonus = dmg.groups.dice && DDBMonsterDamage.SPELL_LEVEL.test(dmg.groups.dice); // ? "@item.level" : "";
 
 
     if (hasProfBonus || levelBonus) {
-      damage = `${dmg.groups.diceminor}${dmg.groups.dice.replace(" + PB", "").replace(" plus PB", "").replace(" + the spell’s level", "").replace(" + the spell's level", "")}`;
+      damage = `${dmg.groups.diceminor ?? ""}${dmg.groups.dice.replace(" + PB", "").replace(" plus PB", "").replace(DDBMonsterDamage.SPELL_LEVEL_TERM, "")}`;
     } else if (dmg.groups.dice && dmg.groups.dice.startsWith("d") && dmg.groups.diceminor) {
       // tweaked for Aberrant Spirit (Mind Flayer)
       damage = `${dmg.groups.diceminor}${dmg.groups.dice}`;
@@ -189,7 +196,7 @@ export class DDBMonsterDamage {
 
     const hasProfBonus = dmg.groups.dice?.includes(" + PB") || dmg.groups.dice?.includes(" plus PB");
     const profBonus = hasProfBonus ? "@prof" : "";
-    const levelBonus = dmg.groups.dice ? (/the spell[’']s level/i).test(dmg.groups.dice) : false; // ? "@item.level" : "";
+    const levelBonus = dmg.groups.dice ? DDBMonsterDamage.SPELL_LEVEL.test(dmg.groups.dice) : false; // ? "@item.level" : "";
 
     if (hasProfBonus) this.profBonus = true;
     if (levelBonus) this.levelBonus = true;
@@ -493,7 +500,7 @@ export class DDBMonsterDamage {
       return {
         part, damageString, damageTypes, includesDice,
         profBonus: damageString.includes("@prof") ? "@prof" : "",
-        levelBonus: (/the spell[’']s level/i).test(match.groups.dice ?? ""),
+        levelBonus: DDBMonsterDamage.SPELL_LEVEL.test(match.groups.dice ?? ""),
         versatile: false, other: false, noBonus: part.bonus === "", damageHasMod: damageString.includes("@mod"),
       };
     });

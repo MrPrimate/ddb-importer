@@ -197,6 +197,22 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     expect(dmg.damageParts[0].part).toBeDefined(); // I5eDamagePart object
   });
 
+  it("reads hit damage printed with no space after Hit:", () => {
+    const dmg = makeDamage("Hit:1d6 + 4 + the spell's level Piercing damage.");
+    expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["1d6 + 4", ["piercing"]]]);
+    expect(dmg.levelBonus).toBe(true);
+  });
+
+  it("reads save damage that adds this spell's level, in either wording", () => {
+    const older = makeDamage("each creature within 5 feet must make a Constitution saving throw. A creature takes 3d6 + this spell’s level cold damage on a failed save, or half as much damage on a successful one.");
+    const newer = makeDamage("Constitution Saving Throw: DC equals your spell save DC. Failure: 3d6 plus this spell’s level Cold damage. Success: Half damage.");
+    for (const dmg of [older, newer]) {
+      expect(dmg.levelBonus).toBe(true);
+      expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["3d6", ["cold"]]]);
+      expect(dmg.saveParts.map((p) => [p.number, p.denomination, p.types])).toEqual([[3, 6, ["cold"]]]);
+    }
+  });
+
   it("generates a { damageString, damageTypes } part for plain hit damage", () => {
     const dmg = makeDamage("Hit: 10 (2d6 + 3) slashing damage.");
     expect(dmg.damageParts).toHaveLength(1);
