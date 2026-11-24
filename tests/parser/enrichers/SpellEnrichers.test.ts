@@ -2531,3 +2531,29 @@ describe("D&D Beyond Drops spell pass (2026-11-24)", () => {
     expect(burn.overrides).toMatchObject({ activationType: "special", overrideActivation: true });
   });
 });
+
+describe("Frontiers of Eberron spell pass (2026-11-24)", () => {
+  const changeKeys = (changes: any[] = []) => changes.map((change: any) => `${change.type}:${change.key}=${change.value}`);
+
+  it("Earthbind caps a flying speed at 0 without granting one", () => {
+    const [effect] = build(SpellEnrichers.Earthbind).effects;
+    expect(effect.options).toEqual({ durationSeconds: 60 });
+    expect(changeKeys(effect.changes)).toEqual([
+      "add:system.attributes.movement.speeds.fly=0",
+      "downgrade:system.attributes.movement.speeds.fly=0",
+    ]);
+  });
+
+  it("Orien Step teleports 5 feet", () => {
+    const enricher = build(SpellEnrichers.OrienStep);
+    expect(enricher.type).toBe("teleport");
+    expect(enricher.activity.data.range).toMatchObject({ override: true, value: "5", units: "ft" });
+    expect(enricher.activity.data.target.affects).toEqual({ count: "1", type: "self" });
+  });
+
+  it("Absorb Elements names the five damage types it triggers on", () => {
+    const enricher = build(SpellEnrichers.AbsorbElements);
+    expect(enricher.activity.data.description.chatFlavor).toContain("Thunder");
+    expect(enricher.activity.data.description.chatFlavor).not.toContain("Poison");
+  });
+});

@@ -67,6 +67,7 @@ export default class DDBSpellEnricher extends DDBEnricherFactoryMixin {
     "Absorb Elements (Frontiers of Eberron)": SpellEnrichers.AbsorbElements,
     "Mold Earth (Frontiers of Eberron)": SpellEnrichers.MoldEarth,
     "Earth Tremor (Frontiers of Eberron)": SpellEnrichers.EarthTremor,
+    "Earthbind (Frontiers of Eberron)": SpellEnrichers.Earthbind,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};
