@@ -2557,3 +2557,38 @@ describe("Frontiers of Eberron spell pass (2026-11-24)", () => {
     expect(enricher.activity.data.description.chatFlavor).not.toContain("Poison");
   });
 });
+
+describe("Tal'Dorei Campaign Setting Reborn spell pass (2026-11-24)", () => {
+  it("Freedom of the Waves deals nothing on a success and offers the in-area teleport without its Prone effect", () => {
+    const enricher = build(SpellEnrichers.FreedomOfTheWaves);
+    expect(enricher.activity.data.damage.onSave).toBe("none");
+    expect(enricher.override.data["system.target.template"]).toEqual({ size: "15", height: "10" });
+    const [teleport] = enricher.additionalActivities;
+    expect(teleport.init).toEqual({ name: "Vanish into the Deluge", type: "teleport" });
+    expect(teleport.build.activationOverride.type).toBe("special");
+    expect(teleport.build.rangeOverride).toMatchObject({ value: "30", units: "ft" });
+    expect(teleport.overrides).toMatchObject({ noeffect: true, noSpellslot: true });
+  });
+
+  it("Freedom of the Winds grants a 60 ft flying speed, save Advantage against restraint, and a reaction teleport", () => {
+    const enricher = build(SpellEnrichers.FreedomOfTheWinds);
+    const [effect] = enricher.effects;
+    expect(effect.activityMatch).toBe("Cast");
+    expect(effect.options.durationSeconds).toBe(600);
+    expect(effect.changes).toEqual([expect.objectContaining({ key: "system.attributes.movement.speeds.fly", value: "60", type: "upgrade" })]);
+    expect(effect.ac5eChanges).toEqual([
+      expect.objectContaining({
+        key: "flags.automated-conditions-5e.save.advantage",
+        value: "riderStatuses.restrained || riderStatuses.paralyzed",
+      }),
+      expect.objectContaining({
+        key: "flags.automated-conditions-5e.skill.advantage",
+        value: expect.stringMatching(/^optin; .*skill\.ath \|\| skill\.acr$/),
+      }),
+    ]);
+    const [teleport] = enricher.additionalActivities;
+    expect(teleport.init.type).toBe("teleport");
+    expect(teleport.build.activationOverride.type).toBe("reaction");
+    expect(teleport.build.rangeOverride).toMatchObject({ value: "60", units: "ft" });
+  });
+});

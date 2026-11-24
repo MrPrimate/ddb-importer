@@ -234,6 +234,8 @@ export { default as ForestOfDread } from "./ForestOfDread";
 export { default as FountOfMoonlight } from "./FountOfMoonlight";
 export { default as FracturedAwareness } from "./FracturedAwareness";
 export { default as FreedomOfMovement } from "./FreedomOfMovement";
+export { default as FreedomOfTheWaves } from "./FreedomOfTheWaves";
+export { default as FreedomOfTheWinds } from "./FreedomOfTheWinds";
 export { default as FreezingFog } from "./FreezingFog";
 export { default as FreyjasAllure } from "./FreyjasAllure";
 export { default as Friends } from "./Friends";
