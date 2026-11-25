@@ -1343,6 +1343,7 @@ describe("self-enchanting spells", () => {
     ["FlameBlade", "Dismiss Flame Blade"],
     ["HolyStarOfMystra", "End Holy Star of Mystra"],
     ["HungeringBlade", "End Hungering Blade"],
+    ["ClawsOfDarkness", "Dismiss Claws"],
   ];
 
   describe.each([true, false])("is2014 %s", (is2014) => {
@@ -1563,13 +1564,12 @@ describe("follow-up activities on concentration spells do not require concentrat
     expect(activity.overrides.data.duration).toEqual(SPELL_WITHOUT_CONCENTRATION);
   });
 
-  it("Shadow Puppets' incapacitating save keeps the spell's duration", () => {
-    const e = build(SpellEnrichers.ShadowPuppets, {
-      ...SPELL,
-      ddbParser: { _originalActivity: { type: "save" } },
-    });
-    e.ddbEnricher._originalActivity = { type: "save" };
-    expect(e.activity?.data.duration).toEqual(SPELL_WITHOUT_CONCENTRATION);
+  it("Shadow Puppets' incapacitating save starts no concentration and its effect ends at the caster's next turn", () => {
+    const e = build(SpellEnrichers.ShadowPuppets, SPELL);
+    const save = e.additionalActivities.find((a: any) => a.init?.name === "Save vs Incapacitation");
+    expect(save.build.durationOverride).toEqual({ units: "inst", concentration: false });
+    const effect = e.effects.find((hint: IDDBEffectHint) => hint.activityMatch === "Save vs Incapacitation");
+    expect(effect.options.expiry).toBe("sourceStart");
   });
 
   it.each([
@@ -2854,5 +2854,85 @@ describe("Book of Ebon Tides spell pass (2026-11-25)", () => {
     expect(build(SpellEnrichers.PolychromaticBubble).activity.data.target.affects.count).toBe("@item.level - 3");
     expect(build(SpellEnrichers.UglyDuckling).activity.data.target.affects.count).toBe("@item.level - 1");
     expect(build(SpellEnrichers.DoomOfFalseFriends).activity.data.target.affects.count).toBe("2 + (2 * floor(@item.level / 9))");
+  });
+});
+
+describe("Tales from the Shadows spell pass (2026-11-25)", () => {
+  it("Become Nightwing grants a flying speed and spends the spell's recharging use on a slot-free breath that each cast refills", () => {
+    const enricher = build(SpellEnrichers.BecomeNightwing);
+    expect(enricher.type).toBe("utility");
+    expect(enricher.activity.removeDamageParts).toBe(true);
+    expect(enricher.effects[0].changes[0]).toMatchObject({ key: "system.attributes.movement.speeds.fly", value: "60" });
+    expect(enricher.override.uses.recovery[0]).toMatchObject({ period: "recharge", formula: "4" });
+    expect(enricher.activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "-@item.uses.spent" });
+    const [breath] = enricher.additionalActivities;
+    expect(breath.build.noSpellslot).toBe(true);
+    expect(breath.overrides.addItemConsume).toBe(true);
+    expect(breath.build.targetOverride.template).toMatchObject({ type: "cone", size: "30" });
+  });
+
+  it("Become Nightwing keeps the uses DDB gives a granted copy and puts the recharge on the breath instead", () => {
+    const enricher = build(SpellEnrichers.BecomeNightwing, { ddbParser: { limitedUse: { maxUses: 1, resetType: "Long Rest" } } });
+    expect(enricher.override).toEqual({});
+    expect(enricher.activity).not.toHaveProperty("addItemConsume");
+    const [breath] = enricher.additionalActivities;
+    expect(breath.overrides.addActivityConsume).toBe(true);
+    expect(breath.build.usesOverride.recovery[0]).toMatchObject({ period: "recharge", formula: "4" });
+  });
+
+  it("Black Well places the well on the cast and rolls the pull, entry and inside saves as slot-free activities", () => {
+    const enricher = build(SpellEnrichers.BlackWell);
+    expect(enricher.type).toBe("utility");
+    expect(enricher.activity.data.target.template).toMatchObject({ type: "sphere", size: "2.5" });
+    expect(enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name)).toEqual(["Pull Save", "Enter Well", "Inside Save"]);
+    const [pull, enter] = enricher.additionalActivities;
+    expect(pull.build.saveOverride.ability).toEqual(["str"]);
+    expect(enter.build.damageParts[0]).toMatchObject({ number: 6, denomination: 8 });
+    const [stunned, incapacitated] = enricher.effects;
+    expect(stunned.onSave).toBeUndefined();
+    expect(incapacitated.onSave).toBe(true);
+    expect(incapacitated.options.expiry).toBe("targetStart");
+  });
+
+  it("follow-up saves that apply conditions join the concentration", () => {
+    const creeping = build(SpellEnrichers.CreepingDarkness);
+    expect(creeping.type).toBe("utility");
+    expect(creeping.activity.data.behaviors[0].type).toBe("difficultTerrain");
+    expect(creeping.effects[0].activityMatch).toBe("Turn Save");
+    expect(creeping.additionalActivities[0].overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    const puppetSave = build(SpellEnrichers.ShadowPuppets).additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === "Save vs Incapacitation");
+    expect(puppetSave.overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    const tendrils = build(SpellEnrichers.ShadowTendrils);
+    const save = tendrils.additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === "Save");
+    expect(save.overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    expect(tendrils.effects[0].activityMatch).toBe("Save");
+    expect(tendrils.addAutoAdditionalActivities).toBe(false);
+  });
+
+  it("Shadow Bite is a save with no attack and a turn-edge speed effect", () => {
+    const enricher = build(SpellEnrichers.ShadowBite);
+    expect(enricher.type).toBe("save");
+    expect(enricher.addAutoAdditionalActivities).toBe(false);
+    expect(enricher.effects[0].options.expiry).toBe("sourceStart");
+    expect(enricher.effects[0].changes[0]).toMatchObject({ key: "system.attributes.movement.multiplier", value: "0.5" });
+  });
+
+  it("Hide in One's Shadow is immune to every damage type but psychic and radiant", () => {
+    const values = build(SpellEnrichers.HideInOnesShadow).effects[0].changes.map((change: IActiveEffectChangeData) => change.value);
+    expect(values).toContain("fire");
+    expect(values).not.toContain("psychic");
+    expect(values).not.toContain("radiant");
+  });
+
+  it("Shadow Puppets splits the bonus action attack on the cast from the action attack on later turns", () => {
+    const enricher = build(SpellEnrichers.ShadowPuppets);
+    const [bonus, action] = enricher.additionalActivities;
+    expect(bonus.build.activationOverride.type).toBe("bonus");
+    expect(action.build.activationOverride.type).toBe("action");
+    expect(enricher.effects[0].options.expiry).toBeNull();
+  });
+
+  it("Shadow Trove's duration reads the slot level", () => {
+    expect(build(SpellEnrichers.ShadowTrove).activity.data.duration.value).toBe("1 + (2 * (@item.level - 3))");
   });
 });

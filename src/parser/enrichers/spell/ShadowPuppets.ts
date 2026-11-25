@@ -1,50 +1,76 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
+/**
+ * The cast animates the target's shadow (a marker effect for the concentration). Its attack is a
+ * slot-free melee spell attack, a bonus action on the turn the spell is cast and an action on later
+ * turns, so there is one activity for each. A hit deals 2d8 psychic (+1d8 per slot level above 2nd)
+ * and calls for the Intelligence save, whose failure incapacitates until the start of the caster's
+ * next turn or the spell ends (the save joins the concentration).
+ */
 export default class ShadowPuppets extends DDBEnricherData {
 
-  override get useDefaultAdditionalActivities(): boolean {
-    return true;
+  static ATTACK: I5eActivityAttack = {
+    ability: "spellcasting",
+    type: { value: "melee", classification: "spell" },
+  };
+
+  static TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "The creature whose shadow is animated" }, template: {} };
+
+  override get type(): IDDBActivityType | null {
+    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
   }
 
-  override get addToDefaultAdditionalActivities(): boolean {
-    return true;
-  }
-
-  override get activity(): IDDBActivityData | null {
-    if (!["save", "attack"].includes(this.ddbEnricher?._originalActivity?.type ?? "")) return null;
+  override get activity(): IDDBActivityData {
     return {
-      name: this.ddbEnricher?._originalActivity?.type === "save" ? "Save vs Incapacitation" : "Bonus Attack",
-      noSpellslot: true,
-      noeffect: this.ddbEnricher?._originalActivity?.type !== "save",
-      activationType: this.ddbEnricher?._originalActivity?.type === "save" ? "special" : "bonus",
+      name: "Cast",
+      removeDamageParts: true,
       data: {
-        sort: this.ddbEnricher?._originalActivity?.type === "save" ? 2 : 3,
-        // used on later turns while concentrating, so it must not start (and replace) the
-        // concentration; the Incapacitated the save applies lasts as long as the spell
-        duration: this.followUpDuration,
+        sort: 1,
+        target: ShadowPuppets.TARGET,
       },
     };
   }
 
+  override get addAutoAdditionalActivities(): boolean {
+    return false;
+  }
+
+  attackActivity(name: string, activation: I5eActivityActivation, sort: number): IDDBAdditionalActivity {
+    return slotFreeActivity({
+      name,
+      type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
+      activation,
+      target: ShadowPuppets.TARGET,
+      build: {
+        noeffect: true,
+        generateAttack: true,
+        attackOverride: ShadowPuppets.ATTACK,
+        generateDamage: true,
+        damageParts: [
+          DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "psychic", scalingMode: "whole", scalingNumber: 1 }),
+        ],
+      },
+      overrides: { data: { sort } },
+    });
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Cast",
-          type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        },
+      this.attackActivity("Bonus Attack", { type: "bonus", value: 1, condition: "When you cast the spell" }, 2),
+      this.attackActivity("Shadow Attack", { type: "action", value: 1, condition: "On a later turn while you concentrate on the spell" }, 3),
+      slotFreeActivity({
+        name: "Save vs Incapacitation",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", value: 1, condition: "The shadow's attack hits" },
+        target: ShadowPuppets.TARGET,
         build: {
-          generateConsumption: true,
-          generateTarget: true,
-          generateRange: true,
-          generateDamage: true,
+          generateSave: true,
+          generateDamage: false,
+          saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
         },
-        overrides: {
-          data: {
-            sort: 1,
-          },
-        },
-      },
+        overrides: { data: { sort: 4, flags: { ddbimporter: { joinConcentration: true } } } },
+      }),
     ];
   }
 
@@ -58,13 +84,18 @@ export default class ShadowPuppets extends DDBEnricherData {
         activityMatch: "Cast",
         name: "Animated Shadow",
         options: {
-          durationSeconds: 60,
+          expiry: null,
+          description: "Your shadow is animated and attacks you while the caster concentrates.",
         },
       },
       {
         activityMatch: "Save vs Incapacitation",
-        name: "Incapacitated",
+        name: "Shadow Puppets: Incapacitated",
         statuses: ["Incapacitated"],
+        options: {
+          expiry: "sourceStart",
+          description: "Incapacitated until the start of the caster's next turn.",
+        },
       },
     ];
   }
