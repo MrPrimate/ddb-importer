@@ -2708,3 +2708,35 @@ describe("Dungeons of Drakkenheim spell pass (2026-11-25)", () => {
     expect(teleport.overrides.noSpellslot).toBe(true);
   });
 });
+
+describe("Humblewood spell pass (2026-11-25)", () => {
+  it("Ambush Prey turns the caster invisible with a spell-level opt-in that ends the effect, and keeps a scaling extra damage", () => {
+    const enricher = build(SpellEnrichers.AmbushPrey);
+    expect(enricher.type).toBe("utility");
+    const [effect] = enricher.effects;
+    expect(effect).toMatchObject({ activityMatch: "Cast", statuses: ["Invisible"] });
+    expect(effect.changes.map((change: any) => change.key)).toEqual(["system.skills.ste.roll.mode"]);
+    expect(effect.ac5eChanges[0].value).toMatch(/^bonus=\(@spellLevel - 1\)d6; once; optin; /);
+    const [extra] = enricher.additionalActivities;
+    expect(extra.init).toEqual({ name: "Extra Damage", type: "damage" });
+    expect(extra.build.damageParts[0]).toMatchObject({ number: 1, denomination: 6, scaling: { mode: "whole", number: 1 } });
+    expect(extra.overrides.noSpellslot).toBe(true);
+  });
+
+  it("Feathered Reach adds slot-free flight and glide activities and a jump opt-in", () => {
+    const enricher = build(SpellEnrichers.FeatheredReach);
+    expect(enricher.additionalActivities.map((activity: any) => [activity.init.name, activity.build.activationOverride.type]))
+      .toEqual([["Wing Flight", "bonus"], ["Glide", "reaction"]]);
+    expect(enricher.additionalActivities.every((activity: any) => activity.overrides.noSpellslot)).toBe(true);
+    expect(enricher.effects[0].ac5eChanges[0].value).toMatch(/skill\.ath$/);
+  });
+
+  it("Veil of Dusk targets one creature for +1 AC and Stealth Advantage", () => {
+    const enricher = build(SpellEnrichers.VeilOfDusk);
+    expect(enricher.activity.data.target.affects).toMatchObject({ count: "1", type: "creature" });
+    expect(enricher.effects[0].changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.attributes.ac.bonus", "+1"],
+      ["system.skills.ste.roll.mode", "1"],
+    ]);
+  });
+});
