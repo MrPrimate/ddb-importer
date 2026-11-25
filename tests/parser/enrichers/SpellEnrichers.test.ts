@@ -2764,3 +2764,95 @@ describe("Grim Hollow Player's Pack spell pass (2026-11-25)", () => {
     expect(check.build.noSpellslot).toBe(true);
   });
 });
+
+describe("Book of Ebon Tides spell pass (2026-11-25)", () => {
+  it("Blade of Blood and Bone lowers the hit point maximum per cast level and its slot-free blade scales per two levels", () => {
+    const enricher = build(SpellEnrichers.BladeOfBloodAndBone);
+    const effects = enricher.effects;
+    expect(effects).toHaveLength(9);
+    expect(effects[0].changes[0]).toMatchObject({ key: "system.attributes.hp.tempmax", value: "-3" });
+    expect(effects[0].data.flags.ddbimporter.effectIdLevel).toEqual({ min: 1, max: 1 });
+    expect(effects[1].changes[0].value).toBe("-5");
+    expect(effects[8].changes[0].value).toBe("-12");
+    expect(effects[8].data.flags.ddbimporter.effectIdLevel).toEqual({ min: 9, max: null });
+    const [blade] = enricher.additionalActivities;
+    expect(blade.build.noSpellslot).toBe(true);
+    expect(blade.build.damageParts[0].custom).toEqual({ enabled: true, formula: "(1 + floor(max(@item.level - 2, 0) / 2))d6" });
+  });
+
+  it("Krail's Rot deals no damage on the save and its slot-free rot steps up at 7th and 9th level", () => {
+    const enricher = build(SpellEnrichers.KrailsRot);
+    expect(enricher.activity.removeDamageParts).toBe(true);
+    expect(enricher.activity.damageParts).toBeUndefined();
+    const [rot] = enricher.additionalActivities;
+    expect(rot.build.damageParts[0].custom.formula).toBe("(3 + (3 * floor(@item.level / 7)) + (3 * floor(@item.level / 9)))d8");
+    expect(rot.build.activationOverride.type).toBe("special");
+    expect(enricher.effects[0].options.durationSeconds).toBe(60);
+  });
+
+  it("Leiloch's Irritating Kazoo deals no damage on the save and links the success effect with onSave", () => {
+    const enricher = build(SpellEnrichers.LeilochsIrritatingKazoo);
+    expect(enricher.activity.removeDamageParts).toBe(true);
+    expect(enricher.activity.damageParts).toBeUndefined();
+    expect(enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name)).toEqual(["Success Damage", "Droning Damage", "Repeat Save"]);
+    const [failure, success] = enricher.effects;
+    expect(failure.options.expiry).toBeNull();
+    expect(failure.onSave).toBeUndefined();
+    expect(success.onSave).toBe(true);
+    expect(success.options.expiry).toBe("targetEnd");
+  });
+
+  it("Doom of Stacked Stones applies Restrained on the cast and the stages on the concentration-joined turn save, Petrified apart without a duration", () => {
+    const enricher = build(SpellEnrichers.DoomOfStackedStones);
+    const effects = enricher.effects;
+    expect(effects.map((effect: IDDBEffectHint) => effect.statuses?.[0])).toEqual(["Restrained", "Incapacitated", "Stunned", "Paralyzed", "Petrified"]);
+    expect(effects[0].activitiesMatch).toEqual(["Cast", "Turn Save"]);
+    expect(effects[1].activitiesMatch).toEqual(["Turn Save"]);
+    expect(effects[4].activitiesMatch).toEqual(["Turned to Stone"]);
+    expect(enricher.activity.data.target.affects.count).toBe("4");
+    expect(enricher.additionalActivities[0].overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    expect(effects[4].options.durationSeconds).toBeNull();
+    expect(effects[3].options).not.toHaveProperty("durationSeconds");
+  });
+
+  it("Storm Door splits the indoor and outdoor damage and adds slot-free 120 and 240-foot teleports", () => {
+    const enricher = build(SpellEnrichers.StormDoor);
+    expect(enricher.activity.damageParts).toHaveLength(1);
+    expect(enricher.activity.damageParts[0]).toMatchObject({ number: 1, denomination: 12 });
+    const [teleport, outdoorTeleport, door, outdoor] = enricher.additionalActivities;
+    expect(teleport.init.type).toBe("teleport");
+    expect(teleport.build.rangeOverride.value).toBe("120");
+    expect(outdoorTeleport.build.rangeOverride.value).toBe("240");
+    expect(door.build.activationOverride.type).toBe("bonus");
+    expect(outdoor.build.damageParts[0].number).toBe(2);
+    for (const activity of [teleport, outdoorTeleport, door, outdoor]) expect(activity.overrides.noSpellslot).toBe(true);
+  });
+
+  it("Hero of Fable grants Advantage per ability rather than on the global ability roll keys", () => {
+    const enricher = build(SpellEnrichers.HeroOfFable);
+    const keys = enricher.effects[0].changes.map((change: IActiveEffectChangeData) => change.key);
+    expect(keys).toContain("system.abilities.str.check.roll.mode");
+    expect(keys).toContain("system.abilities.cha.save.roll.mode");
+    expect(keys).toContain("system.rolls.attack.mode");
+    expect(keys.some((key: string) => key.startsWith("system.rolls.ability"))).toBe(false);
+    expect(enricher.activity.data.target.affects.count).toBe("1 + max(@item.level - 6, 0)");
+  });
+
+  it("Word of Misfortune uses a once bonus with AC5e and a save bonus without it, keeping the spell's range", () => {
+    const enricher = build(SpellEnrichers.WordOfMisfortune);
+    const [ac5e, plain] = enricher.effects;
+    expect(ac5e.ac5eOnly).toBe(true);
+    expect(ac5e.ac5eChanges[0].value).toBe("bonus=-1d4; once");
+    expect(plain.ac5eNever).toBe(true);
+    expect(plain.changes[0]).toMatchObject({ key: "system.rolls.ability.save.bonus", value: "-1d4" });
+    expect(enricher.activity).not.toHaveProperty("targetType");
+    expect(enricher.activity.data.target.affects).toMatchObject({ count: "1", type: "creature" });
+  });
+
+  it("target counts that grow with the slot read the cast level", () => {
+    expect(build(SpellEnrichers.OminousWinds).activity.data.target.affects.count).toBe("@item.level + 1");
+    expect(build(SpellEnrichers.PolychromaticBubble).activity.data.target.affects.count).toBe("@item.level - 3");
+    expect(build(SpellEnrichers.UglyDuckling).activity.data.target.affects.count).toBe("@item.level - 1");
+    expect(build(SpellEnrichers.DoomOfFalseFriends).activity.data.target.affects.count).toBe("2 + (2 * floor(@item.level / 9))");
+  });
+});
