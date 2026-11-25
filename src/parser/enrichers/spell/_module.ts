@@ -479,6 +479,7 @@ export { default as StormSphere } from "./StormSphere";
 export { default as Suggestion } from "./Suggestion";
 export { default as SummonElemental } from "./SummonElemental";
 export { default as Sunbeam } from "./Sunbeam";
+export { default as SupernalSmite } from "./SupernalSmite";
 export { default as SwiftQuiver } from "./SwiftQuiver";
 export { default as SwordBurst } from "./SwordBurst";
 export { default as SylunsViper } from "./SylunsViper";

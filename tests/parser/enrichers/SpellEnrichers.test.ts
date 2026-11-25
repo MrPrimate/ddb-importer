@@ -2740,3 +2740,27 @@ describe("Humblewood spell pass (2026-11-25)", () => {
     ]);
   });
 });
+
+describe("Grim Hollow Player's Pack spell pass (2026-11-25)", () => {
+  it("Ride the Lightning's line and teleport grow with the slot, and both printings scale damage", () => {
+    for (const is2014 of [true, false]) {
+      const enricher = build(SpellEnrichers.RideTheLightning, { is2014 });
+      expect(enricher.activity.data.target.template).toMatchObject({
+        type: "line", size: "60 + (10 * (@item.level - 4))", width: is2014 ? "10" : "5",
+      });
+      expect(enricher.activity.damageParts[0]).toMatchObject({ number: 4, scaling: { mode: "whole", number: 1 } });
+      const [teleport] = enricher.additionalActivities;
+      expect(teleport.build.rangeOverride.value).toBe("60 + (10 * (@item.level - 4))");
+      expect(teleport.overrides.noSpellslot).toBe(true);
+    }
+  });
+
+  it("Supernal Smite can crit and adds a slot-free spellcasting check", () => {
+    const enricher = build(SpellEnrichers.SupernalSmite);
+    expect(enricher.activity.allowCritical).toBe(true);
+    const [check] = enricher.additionalActivities;
+    expect(check.init).toEqual({ name: "Spell Check", type: "check" });
+    expect(check.build.checkOverride.ability).toBe("spellcasting");
+    expect(check.build.noSpellslot).toBe(true);
+  });
+});

@@ -1,11 +1,46 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
- * The caster teleports along the line before the save, so the teleport is a separate
- * activity used as part of the casting. It does not read the cast level, so the extra 10 feet
- * per slot level above 4th is left in its condition.
+ * The caster teleports along the line before the save, so the teleport is a separate activity used
+ * as part of the casting. Both printings add 10 feet per slot level above 4th to the distance, so
+ * the line's length and the teleport's range read the cast level. DDB sends the 2024 line as 5 feet
+ * long and its damage without the 1d6 per level. The 2014 line catches creatures within 5 feet of
+ * it, a 10-foot-wide band.
  */
 export default class RideTheLightning extends DDBEnricherData {
+
+  static DISTANCE = "60 + (10 * (@item.level - 4))";
+
+  override get activity(): IDDBActivityData {
+    return {
+      data: {
+        target: {
+          override: true,
+          prompt: true,
+          affects: { count: "", type: "creature", choice: false, special: "" },
+          template: {
+            count: "",
+            contiguous: false,
+            type: "line",
+            size: RideTheLightning.DISTANCE,
+            width: this.is2014 ? "10" : "5",
+            height: "",
+            units: "ft",
+          },
+        },
+      },
+      removeDamageParts: true,
+      damageParts: [
+        DDBEnricherData.basicDamagePart({
+          number: 4,
+          denomination: 6,
+          type: "lightning",
+          scalingMode: "whole",
+          scalingNumber: 1,
+        }),
+      ],
+    };
+  }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
@@ -25,10 +60,10 @@ export default class RideTheLightning extends DDBEnricherData {
           generateTarget: true,
           activationOverride: {
             type: "special",
-            condition: "As part of casting Ride the Lightning (+10 feet for each slot level above 4th)",
+            condition: "As part of casting Ride the Lightning, to the end of the line",
           },
           rangeOverride: {
-            value: "60",
+            value: RideTheLightning.DISTANCE,
             units: "ft",
             special: "",
           },
