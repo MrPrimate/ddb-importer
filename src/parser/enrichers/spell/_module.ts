@@ -372,6 +372,7 @@ export { default as MassSuggestion } from "./MassSuggestion";
 export { default as Maze } from "./Maze";
 export { default as MeldIntoStone } from "./MeldIntoStone";
 export { default as MelodyOfShelteredRest } from "./MelodyOfShelteredRest";
+export { default as MendPlants } from "./MendPlants";
 export { default as Metamorphosis } from "./Metamorphosis";
 export { default as MindBlank } from "./MindBlank";
 export { default as MindSliver } from "./MindSliver";

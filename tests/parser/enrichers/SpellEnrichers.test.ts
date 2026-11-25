@@ -2993,3 +2993,18 @@ describe("The Illrigger Revised spell pass (2026-11-25)", () => {
     expect(enricher.effects[0]).toMatchObject({ activityMatch: "Dark Aura", options: { expiry: "sourceStart" } });
   });
 });
+
+describe("Humblewood Tales spell pass (2026-11-25)", () => {
+  it("Mend Plants gives the temporary hit points to one plant and splits the flourishing cube by form", () => {
+    const enricher = build(SpellEnrichers.MendPlants);
+    expect(enricher.activity).toMatchObject({ name: "Temporary Hit Points", noTemplate: true });
+    expect(enricher.activity.data.target.affects).toMatchObject({ count: "1", type: "creature" });
+    expect(enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name))
+      .toEqual(["Mend or Grow", "Flourish (Concealing)", "Flourish (Difficult Terrain)"]);
+    const [mend, conceal, overgrow] = enricher.additionalActivities;
+    expect(mend.build.targetOverride.template).toEqual({});
+    expect(conceal.build.targetOverride.template).toMatchObject({ type: "cube", size: "5" });
+    expect(conceal.overrides.data.behaviors).toBeUndefined();
+    expect(overgrow.overrides.data.behaviors[0]).toMatchObject({ type: "difficultTerrain", config: { types: ["plants"] } });
+  });
+});
