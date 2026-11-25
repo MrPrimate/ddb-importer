@@ -2648,3 +2648,63 @@ describe("Lairs of Etharis spell pass (2026-11-24)", () => {
     expect(enricher.override.midiManualReaction).toBe(true);
   });
 });
+
+describe("Dungeons of Drakkenheim spell pass (2026-11-25)", () => {
+  it("Contaminated Power applies a self effect with single-target spell damage and save opt-ins, and keeps a slot-free extra damage", () => {
+    const enricher = build(SpellEnrichers.ContaminatedPower);
+    expect(enricher.type).toBe("utility");
+    const [extra] = enricher.additionalActivities;
+    expect(extra.init).toEqual({ name: "Extra Damage", type: "damage" });
+    expect(extra.build.damageParts[0]).toMatchObject({ number: 1, denomination: 12, types: ["necrotic"] });
+    expect(extra.overrides.noSpellslot).toBe(true);
+    const [effect] = enricher.effects;
+    expect(effect.activityMatch).toBe("Cast");
+    expect(effect.ac5eChanges.map((change: any) => change.key)).toEqual([
+      "flags.automated-conditions-5e.damage.bonus",
+      "flags.automated-conditions-5e.grants.save.disadvantage",
+    ]);
+    expect(effect.ac5eChanges[0].value).toMatch(/^bonus=1d12\[necrotic\]; oncePerTurn; optin; .*isSpell && singleTarget$/);
+    expect(effect.ac5eChanges[1].value).toMatch(/^optin; .*isSpell$/);
+    expect(effect.midiOptionalChanges).toBeUndefined();
+  });
+
+  it("Delerium Blast's Incapacitated ends at the end of the target's next turn", () => {
+    expect(build(SpellEnrichers.DeleriumBlast).effects[0]).toMatchObject({
+      statuses: ["Incapacitated"], options: { expiry: "targetEnd" },
+    });
+    expect(build(SpellEnrichers.DeleriumBlast).effects[0].options.durationSeconds).toBeUndefined();
+  });
+
+  it("Delerium Orb and Octarine Spray roll one part offering the listed damage types", () => {
+    const orb = build(SpellEnrichers.DeleriumOrb).activity;
+    expect(orb.damageParts).toHaveLength(1);
+    expect(orb.damageParts[0]).toMatchObject({ number: 6, denomination: 6, scaling: { mode: "whole", number: 2 } });
+    expect(orb.damageParts[0].types).toHaveLength(6);
+    expect(orb.data.save.ability).toHaveLength(6);
+    const spray = build(SpellEnrichers.OctarineSpray);
+    expect(spray.activity.damageParts).toHaveLength(1);
+    expect(spray.activity.damageParts[0]).toMatchObject({ number: 20, scaling: { mode: "none" } });
+    expect(spray.additionalActivities.map((activity: any) => activity.build.saveOverride.ability)).toEqual([["wis"], ["con"]]);
+    expect(spray.effects.every((effect: any) => effect.activityMatch === "Cast" && effect.options.expiry === null)).toBe(true);
+  });
+
+  it("Ray of Contamination and Warp Bolt scale targets, not damage", () => {
+    const ray = build(SpellEnrichers.RayOfContamination);
+    expect(ray.activity.data.target.affects.count).toBe("@item.level - 5");
+    expect(ray.activity.damageParts[0].scaling.mode).toBe("none");
+    expect(ray.additionalActivities[0].overrides.data.roll.formula).toBe("1d4");
+    const bolt = build(SpellEnrichers.WarpBolt);
+    expect(bolt.activity.data.target.affects.count).toBe("@item.level - 1");
+    expect(bolt.activity.damageParts[0].scaling.mode).toBe("none");
+    const [newBolt] = bolt.additionalActivities;
+    expect(newBolt.init).toEqual({ name: "New Bolt", type: "attack" });
+    expect(newBolt.build.noSpellslot).toBe(true);
+  });
+
+  it("Ride the Rifts teleports within the line after the save", () => {
+    const [teleport] = build(SpellEnrichers.RideTheRifts).additionalActivities;
+    expect(teleport.init.type).toBe("teleport");
+    expect(teleport.build.rangeOverride.value).toBe("60");
+    expect(teleport.overrides.noSpellslot).toBe(true);
+  });
+});
