@@ -2936,3 +2936,60 @@ describe("Tales from the Shadows spell pass (2026-11-25)", () => {
     expect(build(SpellEnrichers.ShadowTrove).activity.data.duration.value).toBe("1 + (2 * (@item.level - 3))");
   });
 });
+
+describe("The Illrigger Revised spell pass (2026-11-25)", () => {
+  it("Hell's Lash takes no damage on a save, scales its tether damage by a die per level and burns a seal on a reaction", () => {
+    const enricher = build(SpellEnrichers.HellsLash);
+    expect(enricher.activity).toMatchObject({ splitDamage: true, data: { damage: { onSave: "none" } } });
+    const [turnStart, turnEnd, burn] = enricher.additionalActivities;
+    expect(turnStart.build.damageParts[0]).toMatchObject({ number: 2, denomination: 4, scaling: { mode: "whole", number: 1, formula: "" } });
+    expect(turnEnd.build.saveOverride.ability).toEqual(["con"]);
+    expect(burn.build.activationOverride.type).toBe("reaction");
+    expect(burn.overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    const seals = enricher.effects.filter((effect: IDDBEffectHint) => effect.activityMatch === "Burn Seal");
+    expect(seals.map((effect: IDDBEffectHint) => [effect.ac5eNever ?? false, effect.ac5eOnly ?? false])).toEqual([[true, false], [false, true]]);
+    // only the save against this spell: no native change, and the AC5e flag names the spell's identifier
+    expect(seals[0].changes).toBeUndefined();
+    expect(seals.map((effect: IDDBEffectHint) => effect.options?.expiry)).toEqual(["targetEnd", "targetEnd"]);
+    expect(seals[1].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.disadvantage", value: "once; ability.con && item.identifier === 'hells-lash'" });
+  });
+
+  it("Infernal Challenge adds a signed AC bonus and limits the target's disadvantage to other creatures", () => {
+    const enricher = build(SpellEnrichers.InfernalChallenge);
+    const [issued, answered] = enricher.effects;
+    expect(issued.changes[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "+2" });
+    expect(answered.ac5eChanges[0].value).toBe("effectOriginTokenId !== opponentId");
+    expect(enricher.additionalActivities[0].build.durationOverride).toEqual({ units: "inst", concentration: false });
+    // the caster's AC comes from a self activity, so midi never applies it to the target with the save's effects
+    const challengeAnswered = enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === "Challenge Answered");
+    expect(issued.activityMatch).toBe("Challenge Answered");
+    expect(challengeAnswered.build.targetOverride.affects.type).toBe("self");
+    expect(challengeAnswered.overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    expect(answered.activityMatch).toBe("Initial Save");
+  });
+
+  it("Maligned Weapon enchants a weapon and keeps the burst for a slot-free bonus action", () => {
+    const enricher = build(SpellEnrichers.MalignedWeapon);
+    expect(enricher.type).toBe("enchant");
+    expect(enricher.activity.data.restrictions).toEqual({ type: "weapon", allowMagical: true });
+    const [enchant, frightened] = enricher.effects;
+    expect(enchant.type).toBe("enchant");
+    expect(enchant.changes[0].key).toBe("activities[attack].damage.parts");
+    expect(JSON.parse(enchant.changes[0].value)).toMatchObject({ number: 2, denomination: 6, types: ["necrotic"] });
+    const [burst, repeat] = enricher.additionalActivities;
+    expect(burst.build.activationOverride.type).toBe("bonus");
+    expect(burst.build.targetOverride.template).toMatchObject({ type: "radius", size: "30" });
+    expect(burst.build.onSave).toBe("half");
+    expect(repeat.build.noeffect).toBe(true);
+    expect(frightened.activityMatch).toBe("Dark Burst");
+  });
+
+  it("Vengeful Blade marks the target on a hit and scales both damages by cantrip tier", () => {
+    const enricher = build(SpellEnrichers.VengefulBlade);
+    expect(enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name)).toEqual(["Dark Aura", "Extra Attack Damage", "Aura Damage"]);
+    const [, extra, aura] = enricher.additionalActivities;
+    expect(extra.overrides.data.visibility.level.min).toBe(5);
+    expect(aura.build.damageParts[0]).toMatchObject({ number: 1, denomination: 8, scaling: { mode: "whole", number: 1 } });
+    expect(enricher.effects[0]).toMatchObject({ activityMatch: "Dark Aura", options: { expiry: "sourceStart" } });
+  });
+});

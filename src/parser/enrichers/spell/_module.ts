@@ -366,6 +366,7 @@ export { default as MagicMirror } from "./MagicMirror";
 export { default as MagicStone } from "./MagicStone";
 export { default as MagicWeapon } from "./MagicWeapon";
 export { default as MajorImage } from "./MajorImage";
+export { default as MalignedWeapon } from "./MalignedWeapon";
 export { default as MarrowTransplant } from "./MarrowTransplant";
 export { default as MassSuggestion } from "./MassSuggestion";
 export { default as Maze } from "./Maze";

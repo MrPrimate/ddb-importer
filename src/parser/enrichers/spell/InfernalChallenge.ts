@@ -1,9 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
- * The challenge gives the caster +2 AC and imposes disadvantage on the target's
- * attacks against anyone else; a second save covers the target trying to move
- * away, which costs neither a slot nor concentration.
+ * An answered challenge gives the caster +2 AC through a slot-free self activity (Challenge
+ * Answered) that joins the concentration, so midi never applies the bonus to the target with the
+ * Initial Save's effect. The target has Disadvantage on attacks against anyone but the caster (AC5e only: there is no native or midi
+ * flag limited by target). The first time the target tries to move away on a turn it saves again
+ * (Move Away Save, slot-free), and a failure drops its speed to 0 until the start of its next turn.
+ * The spell ending when the caster ends a turn more than 30 feet away is left to the table.
  */
 export default class InfernalChallenge extends DDBEnricherData {
 
@@ -15,54 +19,48 @@ export default class InfernalChallenge extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Move Away Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        },
+      slotFreeActivity({
+        name: "Move Away Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", value: 1, condition: "The target tries to move away from you for the first time on a turn" },
         build: {
           generateSave: true,
-          generateTarget: true,
+          generateDamage: false,
+          saveOverride: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
+        },
+      }),
+      slotFreeActivity({
+        name: "Challenge Answered",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: { type: "special", value: 1, condition: "The target fails its save and answers your challenge" },
+        target: SELF_TARGET,
+        build: {
+          generateDamage: false,
           generateRange: true,
-          generateActivation: true,
-          generateEffects: true,
-          noSpellslot: true,
-          saveOverride: {
-            ability: ["cha"],
-            dc: {
-              calculation: "spellcasting",
-              formula: "",
-            },
-          },
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "The target tries to move away from you for the first time on a turn",
-          },
+          rangeOverride: SELF_RANGE,
         },
         overrides: {
-          noSpellslot: true,
-          data: {
-            duration: {
-              concentration: false,
-              override: true,
-            },
-          },
+          data: { flags: { ddbimporter: { joinConcentration: true } } },
         },
-      },
+      }),
     ];
+  }
+
+  override get clearAutoEffects(): boolean {
+    return true;
   }
 
   override get effects(): IDDBEffectHint[] {
     return [
       {
         name: "Infernal Challenge Issued",
-        activityMatch: "Initial Save",
+        activityMatch: "Challenge Answered",
         options: {
           durationSeconds: 60,
+          description: "Your challenge was answered: you have a +2 bonus to AC while it lasts.",
         },
         changes: [
-          DDBEnricherData.ChangeHelper.unsignedAddChange("2", 20, "system.attributes.ac.bonus"),
+          DDBEnricherData.ChangeHelper.signedAddChange("2", 20, "system.attributes.ac.bonus"),
         ],
       },
       {
@@ -70,13 +68,10 @@ export default class InfernalChallenge extends DDBEnricherData {
         activityMatch: "Initial Save",
         options: {
           durationSeconds: 60,
+          description: "Disadvantage on attack rolls against creatures other than the challenger. The first time you try to move away from the challenger on a turn, make a Charisma saving throw or your speed becomes 0 until the start of your next turn.",
         },
         ac5eChanges: [
-          DDBEnricherData.ChangeHelper.ac5eChange(
-            "(opponentActor.actorId === effectOriginActor.actorId ? 0 : 1)",
-            20,
-            "flags.automated-conditions-5e.attack.disadvantage",
-          ),
+          DDBEnricherData.ChangeHelper.ac5eChange("effectOriginTokenId !== opponentId", 20, "flags.automated-conditions-5e.attack.disadvantage"),
         ],
       },
       {
@@ -84,6 +79,7 @@ export default class InfernalChallenge extends DDBEnricherData {
         activityMatch: "Move Away Save",
         options: {
           expiry: "targetStart",
+          description: "Your speed is 0 until the start of your next turn.",
         },
         changes: [
           DDBEnricherData.ChangeHelper.movementMultiplierChange("0", 50),
