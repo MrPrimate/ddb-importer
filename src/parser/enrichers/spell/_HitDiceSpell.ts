@@ -14,6 +14,8 @@ interface IHitDieDamageOptions {
   perLevel?: boolean;
   /** spend the dice (and the slot) when this activity is used */
   spend?: boolean;
+  /** a spell attack that deals the dice on a hit, rather than a damage roll */
+  attack?: boolean;
 }
 
 /**
@@ -23,14 +25,15 @@ interface IHitDieDamageOptions {
  * without it the activity is a later roll of dice spent when the spell was cast.
  */
 export function hitDieDamageActivities({
-  name, count, type, perLevel = false, spend = true,
+  name, count, type, perLevel = false, spend = true, attack = false,
 }: IHitDieDamageOptions): IDDBAdditionalActivity[] {
   return HIT_DIE_SIZES.map((die) => ({
     init: {
       name: `${name} (d${die})`,
-      type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      type: attack ? DDBEnricherData.ACTIVITY_TYPES.ATTACK : DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
     },
     build: {
+      generateAttack: attack,
       generateDamage: true,
       generateConsumption: spend,
       noSpellslot: !spend,

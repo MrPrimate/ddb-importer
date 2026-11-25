@@ -2592,3 +2592,59 @@ describe("Tal'Dorei Campaign Setting Reborn spell pass (2026-11-24)", () => {
     expect(teleport.build.rangeOverride).toMatchObject({ value: "60", units: "ft" });
   });
 });
+
+describe("Lairs of Etharis spell pass (2026-11-24)", () => {
+  it("Arboreal Curse restrains on the cast and petrifies through the repeat save, with 2024's Speed 0 on a success", () => {
+    for (const is2014 of [true, false]) {
+      const enricher = build(SpellEnrichers.ArborealCurse, { is2014 });
+      const [repeat] = enricher.additionalActivities;
+      expect(repeat.init).toEqual({ name: "Petrification Save", type: "save" });
+      expect(repeat.build.activationOverride.type).toBe("special");
+      expect(repeat.overrides.data.midiProperties).toEqual({ chooseEffects: true });
+      const byName = Object.fromEntries(enricher.effects.map((effect: any) => [effect.name.replace("Arboreal Curse: ", ""), effect]));
+      expect(byName.Restrained).toMatchObject({ activityMatch: "Cast", statuses: ["Restrained"] });
+      expect(byName.Petrified).toMatchObject({
+        activityMatch: "Petrification Save", statuses: ["Petrified"], options: { durationSeconds: null, expiry: null },
+      });
+      expect(byName["Successful Save"].onSave).toBe(true);
+      expect(Boolean(byName["Unable to Move"])).toBe(!is2014);
+    }
+    const unable = build(SpellEnrichers.ArborealCurse, { is2014: false }).effects.find((effect: any) => effect.name.endsWith("Unable to Move"));
+    expect(unable).toMatchObject({ onSave: true, options: { expiry: "sourceStart" } });
+  });
+
+  it("Heartseeker attacks for six Hit Point Dice of each size, then saves by ruleset", () => {
+    for (const is2014 of [true, false]) {
+      const activities = build(SpellEnrichers.Heartseeker, { is2014 }).additionalActivities;
+      const attacks = activities.filter((activity: any) => activity.init.type === "attack");
+      expect(attacks.map((activity: any) => activity.init.name)).toEqual(["Attack (d6)", "Attack (d8)", "Attack (d10)", "Attack (d12)"]);
+      expect(attacks[1].build.damageParts[0]).toMatchObject({ number: 6, denomination: 8, types: ["piercing"] });
+      expect(attacks[1].build.consumptionOverride.targets[0]).toMatchObject({ type: "hitDice", target: "d8", value: "6" });
+      expect(attacks[0].build.noeffect).toBe(is2014);
+      const save = activities.find((activity: any) => activity.init.name === "Heart Save");
+      expect(save.overrides.id).toBe(is2014 ? "saveHeartsLegacy" : "saveHeartseekerI");
+      expect(save.overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+      expect(activities.some((activity: any) => activity.init.name === "Spell Ends Damage")).toBe(!is2014);
+    }
+    const [exposed] = build(SpellEnrichers.Heartseeker, { is2014: true }).effects;
+    expect(exposed.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.criticalThreshold", value: "set=19" });
+    expect(exposed.midiChanges[0]).toMatchObject({ key: "flags.midi-qol.grants.criticalThreshold", value: "19" });
+    const [lodged] = build(SpellEnrichers.Heartseeker, { is2014: false }).effects;
+    expect(lodged.ac5eChanges[0].key).toBe("flags.automated-conditions-5e.grants.damage.critical");
+    expect(lodged.ac5eChanges[0].value).toMatch(/^optin; /);
+  });
+
+  it("Hunter Sense raises the Perception d20 minimum to 10 without stacking", () => {
+    expect(build(SpellEnrichers.HunterSense).effects[0].changes[0]).toMatchObject({
+      key: "system.skills.prc.roll.min", value: "10", type: "upgrade",
+    });
+  });
+
+  it("Magic Mirror adds a slot-free spellcasting check for higher-level spells", () => {
+    const enricher = build(SpellEnrichers.MagicMirror);
+    const [check] = enricher.additionalActivities;
+    expect(check.init.type).toBe("check");
+    expect(check.overrides.data.check.ability).toBe("spellcasting");
+    expect(enricher.override.midiManualReaction).toBe(true);
+  });
+});
