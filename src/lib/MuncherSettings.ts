@@ -1536,13 +1536,15 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
           selected: selectedSubIds.includes(parseInt(sc.id)) ? "selected" : "",
         }))
         .sort((a: any, b: any) => ((a.label > b.label) ? 1 : ((b.label > a.label) ? -1 : 0)));
-      // subclass-level dedupe: hide a class whose subclasses are all already present
-      if (dontGrabExisting && subclasses.length === 0) continue;
+      // subclass-level dedupe: a class whose subclasses are all already present keeps its row, shown
+      // disabled, so the picker does not silently vanish and look broken
+      const allImported = dontGrabExisting && subclasses.length === 0;
       subclassSelection.push({
         classId,
         className: klass.name,
         subclasses,
-        allSelected: selectedSubIds.length === 0,
+        allSelected: !allImported && selectedSubIds.length === 0,
+        allImported,
       });
     }
     if (app) app.subClassMap = subClassMap;

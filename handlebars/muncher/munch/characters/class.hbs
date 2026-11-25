@@ -26,10 +26,13 @@
       </multi-select>
     </div>
 
+    {{#if dontGrabExistingCharacterThings}}
+    <p class="hint">"Don't grab existing things?" is on in the character munch settings: subclasses already in your class compendium are hidden from these pickers and skipped when munching.</p>
+    {{/if}}
     {{#each subclassSelection}}
     <div class="form-group">
-      <label>{{this.className}} subclasses {{#if this.allSelected}}<em>(ALL)</em>{{/if}}</label>
-      <multi-select class="ddb-subclass-select ddb-source-select" data-class-id="{{this.classId}}">
+      <label>{{this.className}} subclasses {{#if this.allImported}}<em>(all imported)</em>{{else if this.allSelected}}<em>(ALL)</em>{{/if}}</label>
+      <multi-select class="ddb-subclass-select ddb-source-select" data-class-id="{{this.classId}}" {{#if this.allImported}}disabled{{/if}}>
         {{#each this.subclasses}}
         <option value="{{this.id}}" {{this.selected}}> {{this.label}}</option>
         {{/each}}
