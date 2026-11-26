@@ -15,6 +15,7 @@ export default class MisfortunateMissile extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           noSpellslot: true,
+          generateRoll: true,
           activationOverride: { type: "reaction", value: 1, condition: "Immediately after the target you hit makes a D20 Test, before the start of your next turn" },
           rollOverride: {
             prompt: false,
