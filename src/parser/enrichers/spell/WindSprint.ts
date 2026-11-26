@@ -1,8 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Parses as an attack from the description wording; it is a self buff that adds
- * a one-off damage rider to the next hit.
+ * a one-off 2d6 slashing rider to the next melee weapon hit this turn: with AC5e a once-only
+ * damage bonus, otherwise the slot-free Wind Damage activity.
  */
 export default class WindSprint extends DDBEnricherData {
 
@@ -15,6 +17,25 @@ export default class WindSprint extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
     };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      slotFreeActivity({
+        name: "Wind Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", value: 1, condition: "Your next melee weapon hit before the end of the turn" },
+        build: {
+          noeffect: true,
+          generateDamage: true,
+          damageParts: [
+            DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "slashing", scalingMode: "none", scalingNumber: null }),
+          ],
+        },
+        // the dice ride the weapon hit, so they double on a critical
+        overrides: { allowCritical: true },
+      }),
+    ];
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -30,7 +51,7 @@ export default class WindSprint extends DDBEnricherData {
         },
         ac5eChanges: [
           DDBEnricherData.ChangeHelper.ac5eChange(
-            "bonus=1d6; addTo=base,types(slashing); cadence=once",
+            "bonus=2d6[slashing]; once; mwak",
             20,
             "flags.automated-conditions-5e.damage.bonus",
           ),

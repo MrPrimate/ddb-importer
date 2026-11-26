@@ -27,6 +27,10 @@ export default class RagefulNimbus extends DDBEnricherData {
           generateRange: true,
           generateConsumption: true,
           noeffect: true,
+          // +1d8 for every two slot levels above 2nd
+          damageParts: [
+            DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "lightning", scalingMode: "half", scalingNumber: 1 }),
+          ],
         },
         overrides: {
           activationType: "reaction",

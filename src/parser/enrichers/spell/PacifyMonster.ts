@@ -1,9 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * A pacified creature can't attack, cast a spell that affects an enemy, or deal
  * damage. None of that is expressible as a change, so the effect carries the
- * restrictions as its description and the repeat save is driven by midi.
+ * restrictions as its description. The repeat save at the end of each of its turns is a slot-free
+ * activity, and midi drives it through OverTime.
  */
 export default class PacifyMonster extends DDBEnricherData {
 
@@ -13,9 +15,14 @@ export default class PacifyMonster extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
-      targetType: "creature",
-      targetCount: 1,
       data: {
+        range: { override: true, value: "60", units: "ft" },
+        target: {
+          override: true,
+          // one more creature per slot level above 4th
+          affects: { count: "@item.level - 3", type: "creature", choice: false, special: "Creatures within 30 feet of each other" },
+          template: {},
+        },
         save: {
           ability: ["wis"],
           dc: {
@@ -28,6 +35,22 @@ export default class PacifyMonster extends DDBEnricherData {
         },
       },
     };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      slotFreeActivity({
+        name: "Repeat Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", value: 1, condition: "The end of each of the pacified creature's turns" },
+        build: {
+          noeffect: true,
+          generateSave: true,
+          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          generateDamage: false,
+        },
+      }),
+    ];
   }
 
   override get effects(): IDDBEffectHint[] {

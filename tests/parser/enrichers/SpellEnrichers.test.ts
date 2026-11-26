@@ -3008,3 +3008,133 @@ describe("Humblewood Tales spell pass (2026-11-25)", () => {
     expect(overgrow.overrides.data.behaviors[0]).toMatchObject({ type: "difficultTerrain", config: { types: ["plants"] } });
   });
 });
+
+describe("Obojima spell pass (2026-11-25)", () => {
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name);
+
+  it("casts that DDB rolled as their follow-up become utilities with slot-free follow-ups", () => {
+    const cases: [string, string[]][] = [
+      ["CreateSpiritTrainStop", ["Short Rest Healing"]],
+      ["CrustaceanForm", ["Claw Attack"]],
+      ["EmberBelly", ["Exhale"]],
+      ["MushroomBallista", ["Mushroom Hit", "Push Save"]],
+      ["SproutFoliage", ["Hurl"]],
+      ["VegetableBlade", ["Blade Attack", "Bite"]],
+    ];
+    for (const [key, followUps] of cases) {
+      const enricher = build((SpellEnrichers as Record<string, any>)[key]);
+      expect(enricher.type).toBe("utility");
+      expect(enricher.addAutoAdditionalActivities).toBe(false);
+      expect(names(enricher)).toEqual(followUps);
+      for (const activity of enricher.additionalActivities) expect(activity.build.noSpellslot).toBe(true);
+    }
+  });
+
+  it("weapon attacks on a spell set their attack block as data", () => {
+    const blade = build(SpellEnrichers.VegetableBlade).additionalActivities[0];
+    expect(blade.overrides.data.attack).toEqual({ ability: "dex", type: { value: "melee", classification: "weapon" } });
+    const claw = build(SpellEnrichers.CrustaceanForm).additionalActivities[0];
+    expect(claw.overrides.data.attack.type.classification).toBe("weapon");
+  });
+
+  it("Crustacean Form sets a minimum AC, a swim speed and blindsight with its token sense", () => {
+    const keys = build(SpellEnrichers.CrustaceanForm).effects[0].changes.map((change: IActiveEffectChangeData) => change.key);
+    expect(keys).toEqual(expect.arrayContaining([
+      "system.attributes.ac.min",
+      "system.attributes.movement.speeds.swim",
+      "system.attributes.senses.ranges.blindsight",
+      "token.detectionModes.blindsight.range",
+    ]));
+  });
+
+  it("Divine Arrow has one vulnerability effect per listed damage type, chosen under midi", () => {
+    const enricher = build(SpellEnrichers.DivineArrow);
+    expect(enricher.effects.map((effect: IDDBEffectHint) => effect.changes![0].value)).toEqual(["acid", "cold", "fire", "lightning", "necrotic", "radiant", "thunder"]);
+    expect(enricher.activity.data.midiProperties).toEqual({ chooseEffects: true });
+  });
+
+  it("target counts grow with the slot level", () => {
+    const count = (key: string) => build((SpellEnrichers as Record<string, any>)[key]).activity.data.target.affects.count;
+    expect(count("AtYourSide")).toBe("@item.level + 2");
+    expect(count("MonkeysGrasp")).toBe("@item.level - 1");
+    expect(count("WhelmWeapon")).toBe("2 * @item.level + 1");
+    expect(count("SharedVision")).toBe("@item.level - 1");
+    expect(count("PacifyMonster")).toBe("@item.level - 3");
+  });
+
+  it("Dara Blocks moves a block with a slot-free Strength check", () => {
+    const [move] = build(SpellEnrichers.DaraBlocks).additionalActivities;
+    expect(move.init).toMatchObject({ name: "Move Block", type: "check" });
+    expect(move.build.checkOverride).toMatchObject({ ability: "str", dc: { calculation: "spellcasting" } });
+  });
+
+  it("Monkey's Grasp grapples on a failed Strength or Dexterity save and rolls damage and escape separately", () => {
+    const enricher = build(SpellEnrichers.MonkeysGrasp);
+    expect(enricher.type).toBe("save");
+    expect(enricher.activity.data.save.ability).toEqual(["str", "dex"]);
+    expect(names(enricher)).toEqual(["Turn Start Damage", "Escape"]);
+    expect(enricher.effects[0]).toMatchObject({ activityMatch: "Grasp", statuses: ["Grappled"] });
+  });
+
+  it("Resilient Friendship's temporary hit point die grows with the cantrip tier", () => {
+    const enricher = build(SpellEnrichers.ResilientFriendship);
+    expect(enricher.addAutoAdditionalActivities).toBe(false);
+    expect(enricher.additionalActivities[0].build.healingPart.custom).toEqual({ enabled: true, formula: "1d(4 + 2 * @scaling.increase)" });
+  });
+
+  it("Swallow Magic's three benefits each spend the slot, and the check bonus has native and AC5e forms", () => {
+    const enricher = build(SpellEnrichers.SwallowMagic);
+    expect(enricher.type).toBe("heal");
+    expect(names(enricher)).toEqual(["Increase Speed", "Ability Check Bonus"]);
+    for (const activity of enricher.additionalActivities) expect(activity.build.noSpellslot).toBeUndefined();
+    const checks = enricher.effects.filter((effect: IDDBEffectHint) => effect.activityMatch === "Ability Check Bonus");
+    expect(checks.map((effect: IDDBEffectHint) => [effect.ac5eNever ?? false, effect.ac5eOnly ?? false])).toEqual([[true, false], [false, true]]);
+    // the bonus is for one check of the caster's choice
+    expect(checks[0].daeSpecialDurations).toEqual(["isCheck", "isSkill"]);
+    expect(checks[1].ac5eChanges[0].value).toBe("bonus=1d4; once; optin");
+  });
+
+  it("weapon-hit riders can crit and Beast Transmutation's duration scales", () => {
+    expect(build(SpellEnrichers.WindSprint).additionalActivities[0].overrides.allowCritical).toBe(true);
+    const [hit, push] = build(SpellEnrichers.MushroomBallista).additionalActivities;
+    expect(hit).toMatchObject({ init: { type: "damage" }, overrides: { allowCritical: true } });
+    expect(push.init.type).toBe("save");
+    const beast = build(SpellEnrichers.BeastTransmutation);
+    expect(beast.activity.data.duration).toMatchObject({ value: "@item.level - 1", units: "hour" });
+    // the marker takes the scaled activity duration when applied
+    expect(beast.effects[0].options).toMatchObject({ durationSeconds: null, expiry: null });
+  });
+
+  it("Beast Transmutation transforms into the ruleset's DDB Commoner, keeping mental scores", () => {
+    const [modern] = build(SpellEnrichers.BeastTransmutation).additionalActivities;
+    expect(modern.init.type).toBe("transform");
+    expect(modern.build).toMatchObject({ noSpellslot: true, noConcentration: true });
+    expect(modern.overrides.data.transform).toMatchObject({ customize: true, mode: "" });
+    expect(modern.overrides.data.settings.keep).toEqual(["mental", "bio"]);
+    expect(modern.overrides.data.profiles[0]).toMatchObject({ name: "Commoner#5194951" });
+    const [legacy] = build(SpellEnrichers.BeastTransmutation, { is2014: true }).additionalActivities;
+    expect(legacy.overrides.data.profiles[0]).toMatchObject({ name: "Commoner#16829" });
+  });
+
+  it("Storm Stallion is a line save, not an attack, with a separate carry save", () => {
+    const enricher = build(SpellEnrichers.StormStallion);
+    expect(enricher.type).toBe("save");
+    expect(enricher.activity.data.target.template).toMatchObject({ type: "line", size: "60", width: "5" });
+    expect(enricher.activity.data.damage.parts[0]).toMatchObject({ number: 6, denomination: 8, scaling: { mode: "whole", number: 1 } });
+    expect(names(enricher)).toEqual(["Carry Save"]);
+  });
+
+  it("Rageful Nimbus scales its attack by a die per two slot levels and Wind Sprint adds 2d6", () => {
+    const nimbus = build(SpellEnrichers.RagefulNimbus).additionalActivities[0];
+    expect(nimbus.build.damageParts[0].scaling).toMatchObject({ mode: "half", number: 1 });
+    const sprint = build(SpellEnrichers.WindSprint);
+    expect(sprint.effects[0].ac5eChanges[0].value).toBe("bonus=2d6[slashing]; once; mwak");
+    expect(sprint.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 2, denomination: 6 });
+  });
+
+  it("turn-edge effects carry their pseudo expiry", () => {
+    expect(build(SpellEnrichers.LightSnare).effects[0].options.expiry).toBe("targetEnd");
+    expect(build(SpellEnrichers.RootGrab).effects[0].options.expiry).toBe("sourceStart");
+    expect(build(SpellEnrichers.Transparency).effects[0]).toMatchObject({ options: { expiry: "sourceEnd" }, daeSpecialDurations: ["1Attack", "1Spell"] });
+  });
+});
