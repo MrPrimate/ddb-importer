@@ -3293,3 +3293,133 @@ describe("Valda's Spire of Secrets Player Pack spell pass (2026-11-26)", () => {
     expect(guns.override.data.system.range.value).toBe("60 + 30 * @scaling.increase");
   });
 });
+
+describe("The Crooked Moon Part One spell pass (2026-11-26)", () => {
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+
+  it("turns DDB's utilities and damage rolls into saves", () => {
+    for (const [Enricher, ability] of [
+      [SpellEnrichers.BuriedAlive, "str"],
+      [SpellEnrichers.CreepingRot, "con"],
+      [SpellEnrichers.CursedCacophony, "wis"],
+      [SpellEnrichers.HarrowingBallad, "int"],
+    ] as const) {
+      const enricher = build(Enricher);
+      expect(enricher.type).toBe("save");
+      expect(enricher.activity.data.save.ability).toEqual([ability]);
+    }
+    expect(build(SpellEnrichers.CreepingRot).activity.data.target.affects.count).toBe("@item.level + 1");
+    expect(build(SpellEnrichers.HarrowingBallad).activity.data.damage.parts).toEqual([]);
+    expect(build(SpellEnrichers.CursedCacophony).activity.data.range.units).toBe("spec");
+  });
+
+  it("repeat saves are slot-free, apply nothing and sort last", () => {
+    for (const Enricher of [
+      SpellEnrichers.ChainOfConviction, SpellEnrichers.ChorusOfTheLost, SpellEnrichers.ConsumingPyre, SpellEnrichers.CreepingRot,
+      SpellEnrichers.CursedCacophony, SpellEnrichers.HarrowingBallad, SpellEnrichers.Isolation, SpellEnrichers.MurderOfCrows,
+      SpellEnrichers.PuppetMaster,
+    ]) {
+      const repeat = build(Enricher).additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === "Repeat Save");
+      expect(repeat.init.type).toBe("save");
+      expect(repeat.build).toMatchObject({ noSpellslot: true, noeffect: true, generateDamage: false });
+      expect(repeat.overrides.data.sort).toBe(10);
+    }
+  });
+
+  it("follow-up damage and healing spend no slot", () => {
+    const pyre = build(SpellEnrichers.ConsumingPyre);
+    expect(pyre.activity.data.damage.parts[1].types).toEqual(["necrotic", "radiant"]);
+    expect(names(pyre)).toEqual(["Lingering Flames", "Repeat Save"]);
+    const sickle = build(SpellEnrichers.CullingSickle);
+    expect(sickle.activity.data.range.value).toBe("30");
+    expect(names(sickle)).toEqual(["Sickle Strike", "Temporary Hit Points"]);
+    expect(sickle.additionalActivities[1].build.healingPart.custom).toEqual({ enabled: true, formula: "0" });
+    const blood = build(SpellEnrichers.BloodSacrifice);
+    expect(blood.activity.data.target.affects.type).toBe("self");
+    expect(blood.additionalActivities[0].build.damageParts[0].types.length).toBeGreaterThan(5);
+    const moonglow = build(SpellEnrichers.HarvestMoonglow);
+    expect(moonglow.type).toBe("utility");
+    expect(moonglow.additionalActivities[0].build.healingPart).toMatchObject({ number: 2, denomination: 6, types: ["temphp"] });
+    for (const activity of [...pyre.additionalActivities, ...sickle.additionalActivities, ...blood.additionalActivities, ...moonglow.additionalActivities]) {
+      expect(activity.build.noSpellslot).toBe(true);
+    }
+  });
+
+  it("Devil's Due heals with one Hit Point Die of each size, spent with the slot", () => {
+    const enricher = build(SpellEnrichers.DevilsDue);
+    expect(enricher.type).toBe("none");
+    expect(names(enricher)).toEqual(["Absorb Essence (d6)", "Absorb Essence (d8)", "Absorb Essence (d10)", "Absorb Essence (d12)"]);
+    const [d6] = enricher.additionalActivities;
+    expect(d6.build.healingPart).toMatchObject({ number: 1, denomination: 6, bonus: "@mod", types: ["healing"], scaling: { mode: "whole", number: 1 } });
+    expect(d6.build.consumptionOverride.spellSlot).toBe(true);
+    expect(d6.build.consumptionOverride.targets[0]).toMatchObject({ type: "hitDice", target: "d6", value: "1", scaling: { mode: "amount", formula: "1" } });
+    expect(d6.build.targetOverride.affects.type).toBe("self");
+    expect(d6.build.generateRange).toBeUndefined();
+  });
+
+  it("Sacrificial Siphon's temporary hit points start no concentration, and Cursed Cacophony's item range is special", () => {
+    for (const activity of build(SpellEnrichers.SacrificialSiphon).additionalActivities) {
+      expect(activity.build.durationOverride).toEqual({ units: "inst", concentration: false });
+      expect(activity.build.rangeOverride.units).toBe("self");
+    }
+    expect(build(SpellEnrichers.CursedCacophony).override.data.system.range.units).toBe("spec");
+  });
+
+  it("effects carry their turn edges and rule changes", () => {
+    expect(effect(build(SpellEnrichers.CallOfTheWild), "Call of the Wild: Commanded").options).toMatchObject({ durationSeconds: 60, expiry: null });
+    expect(effect(build(SpellEnrichers.CallOfTheWild), "Call of the Wild: Brief Charm").options.expiry).toBe("sourceStart");
+    expect(effect(build(SpellEnrichers.EyeBurn), "Eye Burn: Stung").changes[0]).toMatchObject({ key: "attack", type: "dnd5e.bonus", value: "-1d4" });
+    expect(effect(build(SpellEnrichers.CursedCacophony), "Cursed Cacophony: Cursed").options.durationSeconds).toBe(600);
+    expect(effect(build(SpellEnrichers.Dissolution), "Dissolution: Weakened").changes[0].value).toBe("-1");
+    expect(effect(build(SpellEnrichers.SanctumOfTheShepherd), "Sanctum of the Shepherd").changes[0].value).toBe("+1");
+    const siphoned = effect(build(SpellEnrichers.SacrificialSiphon), "Siphoned");
+    expect(siphoned.options.expiry).toBeNull();
+    expect(siphoned.changes.map((change: IActiveEffectChangeData) => change.key)).toEqual(["attack", "check"]);
+    const lucky = build(SpellEnrichers.LuckyCharm);
+    expect(effect(lucky, "Lucky Charm: Lucky").changes[0]).toMatchObject({ key: "d20", value: "1" });
+    expect(effect(lucky, "Lucky Charm: Luck Given")).toMatchObject({ activityMatch: "Luck Given", changes: [{ key: "d20", value: "-1" }] });
+    expect(lucky.additionalActivities[0].overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    const whisper = build(SpellEnrichers.UnravelingWhisper);
+    expect(whisper.activity.data.target.affects.count).toBe("@item.level - 1");
+    expect(whisper.effects.map((hint: IDDBEffectHint) => hint.changes?.[0].value)).toEqual(["bludgeoning", "piercing", "slashing"]);
+    const veil = build(SpellEnrichers.VeilOfTheReaper);
+    expect(effect(veil, "Veil of the Reaper: Invisible")).toMatchObject({ activityMatch: "Fade", statuses: ["Invisible"], options: { expiry: "sourceStart" } });
+    expect(build(SpellEnrichers.Martyr).activity.data.healing.custom.formula).toBe("@attributes.hp.value");
+    expect(build(SpellEnrichers.MirroredAgony).activity.data.damage).toMatchObject({ onSave: "half", parts: [{ custom: { formula: "0" } }] });
+  });
+
+  it("success-only effects apply on a successful save, and alternatives are a midi choice", () => {
+    for (const [Enricher, names] of [
+      [SpellEnrichers.BuriedAlive, ["Buried Alive: Prone", "Buried Alive: Stuck"]],
+      [SpellEnrichers.CallOfTheWild, ["Call of the Wild: Brief Charm"]],
+      [SpellEnrichers.CaptivateUndead, ["Captivate Undead: Resisted"]],
+      [SpellEnrichers.ChorusOfTheLost, ["Chorus of the Lost: Short Fear"]],
+      [SpellEnrichers.EyeBurn, ["Eye Burn: Stung"]],
+      [SpellEnrichers.SacrificialSiphon, ["Sacrificial Siphon: Resisted"]],
+    ] as const) {
+      const enricher = build(Enricher);
+      for (const hint of enricher.effects) expect(hint.onSave ?? false).toBe((names as readonly string[]).includes(hint.name));
+    }
+    const resisted = effect(build(SpellEnrichers.SacrificialSiphon), "Sacrificial Siphon: Resisted");
+    expect(resisted).toMatchObject({ options: { expiry: "sourceStart" }, changes: [{ key: "check", value: "-1d4" }] });
+    expect(effect(build(SpellEnrichers.EyeBurn), "Eye Burn: Stung").daeSpecialDurations).toEqual(["1Attack"]);
+    expect(build(SpellEnrichers.UnravelingWhisper).activity.data.midiProperties.chooseEffects).toBe(true);
+  });
+
+  it("the Sanctums last the rest of the day and Flock's Advantage needs a proficient Charisma skill", () => {
+    expect(effect(build(SpellEnrichers.SanctumOfTheShepherd), "Sanctum of the Shepherd").options.durationSeconds).toBe(57600);
+    const flock = effect(build(SpellEnrichers.SanctumOfTheFlock), "Sanctum of the Flock");
+    expect(flock.options.durationSeconds).toBe(57600);
+    expect(flock.changes).toHaveLength(1);
+    expect(flock.changes[0]).toMatchObject({ key: "check", type: "dnd5e.advantage", value: "1" });
+    expect(flock.changes[0].conditions).toContain("roll.proficient");
+  });
+
+  it("Veil's marker does not prefix its Invisible effect, and Fade joins the concentration", () => {
+    const veil = build(SpellEnrichers.VeilOfTheReaper);
+    expect(veil.effects.map((hint: IDDBEffectHint) => hint.name)).toEqual(["Veil of the Reaper: Veiled", "Veil of the Reaper: Invisible"]);
+    expect(veil.additionalActivities[0].overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    expect(build(SpellEnrichers.BloodSacrifice).additionalActivities[0].overrides.data.damage.critical.allow).toBe(true);
+  });
+});
