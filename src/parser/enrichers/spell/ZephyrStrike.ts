@@ -105,7 +105,7 @@ export default class ZephyrStrike extends DDBEnricherData {
         activityMatch: "Zephyr Speed",
         midiNever: true,
         changes: [
-          DDBEnricherData.ChangeHelper.addChange("30", 20, "system.attributes.movement.walk"),
+          DDBEnricherData.ChangeHelper.addChange("30", 20, "system.attributes.movement.speeds.walk"),
         ],
         options: {
           // "until the end of that turn": the effect rides the caster, applied on their own turn

@@ -518,7 +518,7 @@ const PROPERTIES_2014: TArtifactPropertySpec[] = [
     riders: () => [{
       label: "Artifact Swiftness",
       description: "<p>Walking speed increases by 10 feet.</p>",
-      changes: [ChangeHelper.addChange("10", 20, "system.attributes.movement.walk")],
+      changes: [ChangeHelper.addChange("10", 20, "system.attributes.movement.speeds.walk")],
     }],
   },
   spellProperty("majorBeneficial", 4, "2014"),

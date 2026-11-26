@@ -167,7 +167,7 @@ describe("2014 artifact property table", () => {
     expect(strikes.system?.changes?.[0]).toMatchObject({ key: "damage", type: "dnd5e.bonus", value: "1d6" });
 
     const [walk] = ArtifactProperties.riderEffects(property("Swiftness", "2014"));
-    expect(walk.system?.changes?.[0]).toMatchObject({ key: "system.attributes.movement.walk", value: "10" });
+    expect(walk.system?.changes?.[0]).toMatchObject({ key: "system.attributes.movement.speeds.walk", value: "10" });
 
     // the spell-save disadvantage exists only as module changes
     expect(ArtifactProperties.riderEffects(property("Spell Susceptibility", "2014"))[0].system?.changes).toEqual([]);

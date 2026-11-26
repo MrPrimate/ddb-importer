@@ -2242,7 +2242,7 @@ describe("XGtE spell pass (2026-11-23)", () => {
     const [beast, tree] = enricher.effects;
     expect(beast.activityMatch).toBe("Primal Beast");
     expect(changeKeys(beast)).toEqual(expect.arrayContaining([
-      "system.attributes.movement.walk=10",
+      "system.attributes.movement.speeds.walk=10",
       "system.attributes.senses.ranges.darkvision=120",
       "system.rolls.damage.mwak.bonus=1d6[force]",
     ]));

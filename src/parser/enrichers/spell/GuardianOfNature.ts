@@ -43,7 +43,7 @@ export default class GuardianOfNature extends DDBEnricherData {
         name: "Guardian of Nature: Primal Beast",
         activityMatch: "Primal Beast",
         changes: [
-          ChangeHelper.addChange("10", 20, "system.attributes.movement.walk"),
+          ChangeHelper.addChange("10", 20, "system.attributes.movement.speeds.walk"),
           ChangeHelper.upgradeChange("120", 20, "system.attributes.senses.ranges.darkvision"),
           ChangeHelper.advantageAbilityAttackChange("str"),
           ChangeHelper.unsignedAddChange("1d6[force]", 0, "system.rolls.damage.mwak.bonus"),
