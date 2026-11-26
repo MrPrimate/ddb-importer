@@ -52,4 +52,19 @@ describe("resolveTransformProfileUuids", () => {
     expect(profiles[0].uuid).toBeUndefined();
     expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("No session"));
   });
+
+  it("tries every name search even when an earlier one fails", async () => {
+    const pack: any = { index: [] as any[] };
+    pack.getIndex = async () => pack.index;
+    lib.compendium = pack;
+    factory.process.mockImplementation(async (_ids: any, name: string) => {
+      if (name === "First Beast") throw new Error("No session");
+      pack.index = [{ name: "Second Beast", uuid: "Compendium.test.Actor.second", system: { source: { rules: "2024" } } }];
+    });
+    const profiles: any[] = [{ name: "First Beast" }, { name: "Second Beast" }];
+    await resolveTransformProfileUuids({ profiles, is2014: false });
+    expect(factory.process).toHaveBeenCalledTimes(2);
+    expect(profiles[0].uuid).toBeUndefined();
+    expect(profiles[1].uuid).toBe("Compendium.test.Actor.second");
+  });
 });

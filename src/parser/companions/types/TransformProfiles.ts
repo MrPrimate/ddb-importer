@@ -86,18 +86,22 @@ export async function resolveTransformProfileUuids(
     const idMisses = unresolved.filter((p) => p.ddbId !== null).map((p) => p.ddbId as number);
     const nameMisses = [...new Set(unresolved.filter((p) => p.ddbId === null).map((p) => p.name))];
 
-    // a failed fetch (no cobalt token, proxy down) leaves the profile unlinked rather than
-    // failing the import of the spell, feature or character that carries it
-    try {
-      const monsterFactory = new DDBMonsterFactory({ forceUpdate: false, bookLore: false });
-      if (idMisses.length > 0) {
-        await monsterFactory.processIntoCompendium([...new Set(idMisses)]);
+    // a failed fetch (no cobalt token, proxy down) leaves those profiles unlinked rather than
+    // failing the import of the spell, feature or character that carries them; the id batch and
+    // each name search fail on their own
+    const monsterFactory = new DDBMonsterFactory({ forceUpdate: false, bookLore: false });
+    const tryImport = async (label: string, run: () => Promise<unknown>) => {
+      try {
+        await run();
+      } catch (err) {
+        logger.warn(`Could not import transform profile monsters (${label}): ${err instanceof Error ? err.message : String(err)}`);
       }
-      for (const name of nameMisses) {
-        await monsterFactory.processIntoCompendium(undefined, name);
-      }
-    } catch (err) {
-      logger.warn(`Could not import transform profile monsters: ${err instanceof Error ? err.message : String(err)}`);
+    };
+    if (idMisses.length > 0) {
+      await tryImport(idMisses.join(", "), () => monsterFactory.processIntoCompendium([...new Set(idMisses)]));
+    }
+    for (const name of nameMisses) {
+      await tryImport(name, () => monsterFactory.processIntoCompendium(undefined, name));
     }
 
     await compendium.getIndex(indexOptions);
