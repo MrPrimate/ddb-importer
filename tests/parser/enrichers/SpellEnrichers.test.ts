@@ -3138,3 +3138,92 @@ describe("Obojima spell pass (2026-11-25)", () => {
     expect(build(SpellEnrichers.Transparency).effects[0]).toMatchObject({ options: { expiry: "sourceEnd" }, daeSpecialDurations: ["1Attack", "1Spell"] });
   });
 });
+
+describe("Heliana's Guide spell pass (2026-11-26)", () => {
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name);
+
+  it("self-buff casts become utilities with slot-free attacks and follow-ups", () => {
+    for (const [Enricher, follow] of [
+      [SpellEnrichers.Feverskin, ["Burning Touch", "Turn Start Temporary Hit Points"]],
+      [SpellEnrichers.Frogskin, ["Frog Touch", "Slime Save"]],
+      [SpellEnrichers.BoneCage, ["Small Corpse", "Medium Corpse", "Large Corpse", "Huge Corpse", "Gargantuan Corpse", "Erupt"]],
+    ] as const) {
+      const enricher = build(Enricher);
+      expect(enricher.type).toBe("utility");
+      expect(enricher.addAutoAdditionalActivities).toBe(false);
+      expect(names(enricher)).toEqual(follow);
+      for (const activity of enricher.additionalActivities) expect(activity.build.noSpellslot).toBe(true);
+    }
+    const feverskin = build(SpellEnrichers.Feverskin).additionalActivities;
+    expect(feverskin[0].overrides.data.attack).toMatchObject({ ability: "spellcasting", type: { value: "melee", classification: "spell" } });
+    expect(feverskin[1].build.activationOverride.type).toBe("turnStart");
+  });
+
+  it("Bone Cage erupts for the remaining temporary hit points over a radius that grows with the slot", () => {
+    const erupt = build(SpellEnrichers.BoneCage).additionalActivities.at(-1);
+    expect(erupt.build.damageParts[0].custom).toEqual({ enabled: true, formula: "@attributes.hp.temp" });
+    expect(erupt.build.targetOverride.template).toMatchObject({ type: "radius", size: "20 + 10 * (@item.level - 5)" });
+    expect(build(SpellEnrichers.BoneCage).additionalActivities[1].build.healingPart).toMatchObject({ number: 1, denomination: 8, bonus: "2", types: ["temphp"] });
+  });
+
+  it("damage fixes: Depth Charge splits the submerged damage, Lungburst scales both types, Zippit! drops the cast damage", () => {
+    const depth = build(SpellEnrichers.DepthCharge);
+    expect(depth.activity.data.damage.parts).toHaveLength(1);
+    expect(depth.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 9, denomination: 6, scaling: { mode: "whole", number: 1 } });
+    const lung = build(SpellEnrichers.Lungburst).activity.data.damage.parts;
+    expect(lung.map((part: any) => [part.types[0], part.scaling.mode])).toEqual([["thunder", "whole"], ["necrotic", "whole"]]);
+    const zip = build(SpellEnrichers.Zippit);
+    expect(zip.activity).toMatchObject({ removeDamageParts: true, data: { damage: { parts: [] } } });
+    expect(names(zip)).toEqual(["Tear Open Save", "Tear Damage"]);
+    const ichor = build(SpellEnrichers.CorruptingIchor);
+    expect(ichor.activity.data.damage.parts).toHaveLength(1);
+    expect(ichor.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, scaling: { mode: "whole" } });
+  });
+
+  it("scaled targets, range and cantrip damage", () => {
+    expect(build(SpellEnrichers.ChameleonSkin).activity.data.target.affects.count).toBe("@item.level");
+    expect(build(SpellEnrichers.Daydream).activity.data.target.affects.count).toBe("@item.level");
+    expect(build(SpellEnrichers.Switcheroo).activity.data.range.value).toBe("90 + 30 * (@item.level - 3)");
+    expect(build(SpellEnrichers.Swarm).activity.data.damage.parts[0].custom.formula).toBe("(@scaling.increase)d10");
+    expect(build(SpellEnrichers.ConjureAnomaly).activity.data.profiles[0]).toMatchObject({ cr: "@item.level", types: ["aberration"] });
+  });
+
+  it("effects carry their turn edges and roll modes", () => {
+    expect(build(SpellEnrichers.Concussion).effects[0].options.expiry).toBe("sourceStart");
+    expect(build(SpellEnrichers.Swarm).effects[0].options.expiry).toBe("targetEnd");
+    const [drained, metabolism] = build(SpellEnrichers.Endoleech).effects;
+    expect(drained.options.expiry).toBe("targetEnd");
+    expect(drained.changes[0]).toMatchObject({ key: "system.attributes.movement.bonus", value: "-15" });
+    // no caster turn edge matches the end of the drained creature's next turn
+    expect(metabolism).toMatchObject({ activityMatch: "Bolstered Metabolism", options: { durationSeconds: null, expiry: null } });
+    expect(drained.ac5eChanges[0].key).toBe("flags.automated-conditions-5e.use.fail");
+    // dnd5e 6 speeds live under movement.speeds; the old keys are a shim removed in dnd5e 7
+    expect(build(SpellEnrichers.Feverskin).effects[0].changes[0].key).toBe("system.attributes.movement.speeds.walk");
+    expect(build(SpellEnrichers.Riptide).effects[1].changes[0].key).toBe("system.attributes.movement.speeds.swim");
+    // the target's own spellcasting ability, which the caster's activity cannot name
+    expect(build(SpellEnrichers.Cantrip).additionalActivities[0].build.checkOverride.ability).toBe("");
+    const daydream = build(SpellEnrichers.Daydream).effects[0].changes;
+    // dnd5e already lowers passive Perception by 5 for the disadvantage
+    expect(daydream.map((change: any) => change.key)).toEqual(["system.skills.prc.roll.mode"]);
+    const pins = build(SpellEnrichers.PinsNeedles);
+    // midi applies a save's effects on any failure, so the margin effect has its own activity
+    expect(names(pins)).toEqual(["Lost Control"]);
+    const [native, ac5e] = pins.effects;
+    expect(native).toMatchObject({ activityMatch: "Lost Control", ac5eNever: true, daeSpecialDurations: ["1Attack"] });
+    expect(ac5e.activityMatch).toBe("Lost Control");
+    expect(native.changes[0].key).toBe("system.rolls.attack.mode");
+    expect(ac5e.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.disadvantage", value: "once" });
+    // markers whose spell text holds a turn edge for a different effect keep the spell duration
+    expect(build(SpellEnrichers.Riptide).effects[0].options.expiry).toBeNull();
+    expect(build(SpellEnrichers.Frogskin).effects[0].options.expiry).toBeNull();
+    expect(build(SpellEnrichers.Magnetobolt).effects[0].activityTypesMatch).toEqual(["save"]);
+  });
+
+  it("Preserve only enriches the 2nd-level spell, not a same-named cantrip from another source", () => {
+    const heliana = build(SpellEnrichers.Preserve, { ddbParser: { ddbDefinition: { sources: [{ sourceId: 162 }] } } });
+    expect(heliana.effects.map((effect: any) => effect.name)).toEqual(["Preserve: Soulbound"]);
+    const other = build(SpellEnrichers.Preserve, { ddbParser: { ddbDefinition: { sources: [{ sourceId: 1 }] } } });
+    expect(other.effects).toEqual([]);
+    expect(other.clearAutoEffects).toBe(false);
+  });
+});
