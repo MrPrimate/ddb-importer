@@ -11,11 +11,12 @@ export default class SanctumOfTheShepherd extends DDBEnricherData {
       {
         name: "Sanctum of the Shepherd",
         options: {
-          durationSeconds: 86400,
-          description: "Apply to the chosen creatures that finish a Long Rest in the Sphere. They gain a +1 bonus to AC for the remainder of the duration.",
+          // the rest of the 24 hours after an 8-hour Long Rest begun as the spell was cast
+          durationSeconds: 57600,
+          description: "Apply to the chosen creatures that finish a Long Rest in the Sphere. They gain a +1 bonus to AC for the remainder of the 24 hours; the duration assumes an 8-hour rest begun as the spell was cast, so set it to what is left of the 24 hours if the rest started later or was shorter.",
         },
         changes: [
-          DDBEnricherData.ChangeHelper.unsignedAddChange("1", 20, "system.attributes.ac.bonus"),
+          DDBEnricherData.ChangeHelper.signedAddChange("1", 20, "system.attributes.ac.bonus"),
         ],
       },
     ];

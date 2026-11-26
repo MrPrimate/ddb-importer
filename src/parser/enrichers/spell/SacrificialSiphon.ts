@@ -48,6 +48,10 @@ export default class SacrificialSiphon extends DDBEnricherData {
           value: 1,
           condition: "",
         },
+        generateDuration: true,
+        durationOverride: { units: "inst", concentration: false },
+        generateRange: true,
+        rangeOverride: { override: true, units: "self" },
         healingPart: DDBEnricherData.basicDamagePart({ bonus: amount, type: "temphp", scalingMode: "none" }),
       },
       overrides: {
@@ -67,12 +71,28 @@ export default class SacrificialSiphon extends DDBEnricherData {
     return [
       {
         name: "Siphoned",
+        activityMatch: "Cast Spell",
+        options: {
+          // the text's "until the start of your next turn" belongs to the successful save, not the curse
+          expiry: null,
+          description: "Cursed: subtract 1d4 from your attack rolls and ability checks. When you take damage, the caster can take a Reaction to gain 10 Temporary Hit Points.",
+        },
         changes: [
-          DDBEnricherData.ChangeHelper.signedAddChange("-1d4", 0, "system.rolls.attack.mwak.bonus"),
-          DDBEnricherData.ChangeHelper.signedAddChange("-1d4", 0, "system.rolls.attack.rwak.bonus"),
-          DDBEnricherData.ChangeHelper.signedAddChange("-1d4", 0, "system.rolls.attack.msak.bonus"),
-          DDBEnricherData.ChangeHelper.signedAddChange("-1d4", 0, "system.rolls.attack.rsak.bonus"),
-          DDBEnricherData.ChangeHelper.signedAddChange("-1d4", 20, "system.rolls.ability.check.bonus"),
+          DDBEnricherData.ChangeHelper.ruleBonusChange("attack", "-1d4"),
+          DDBEnricherData.ChangeHelper.ruleBonusChange("check", "-1d4"),
+        ],
+      },
+      {
+        name: "Sacrificial Siphon: Resisted",
+        activityMatch: "Cast Spell",
+        onSave: true,
+        options: {
+          durationSeconds: null,
+          expiry: "sourceStart",
+          description: "On a successful save: subtract 1d4 from your ability checks until the start of the caster's next turn.",
+        },
+        changes: [
+          DDBEnricherData.ChangeHelper.ruleBonusChange("check", "-1d4"),
         ],
       },
     ];
