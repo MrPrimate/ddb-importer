@@ -3423,3 +3423,88 @@ describe("The Crooked Moon Part One spell pass (2026-11-26)", () => {
     expect(build(SpellEnrichers.BloodSacrifice).additionalActivities[0].overrides.data.damage.critical.allow).toBe(true);
   });
 });
+
+describe("Monsters of Drakkenheim spell pass (2026-11-26)", () => {
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+
+  it("Bacterial Barrage splits the two dice into two attacks", () => {
+    const enricher = build(SpellEnrichers.BacterialBarrage);
+    expect(enricher.activity.data.damage.parts).toHaveLength(1);
+    expect(enricher.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 8 });
+    const [poisoned] = enricher.additionalActivities;
+    expect(poisoned.duplicate).toBe(true);
+    expect(poisoned.overrides.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 12, scaling: { mode: "whole", number: 1 } });
+  });
+
+  it("casts with no save become utilities with slot-free follow-ups", () => {
+    for (const Enricher of [SpellEnrichers.BanishToTheSpaceBetweenWorlds, SpellEnrichers.BloodWorm, SpellEnrichers.Infect, SpellEnrichers.GrievousWounds]) {
+      const enricher = build(Enricher);
+      expect(enricher.type).toBe("utility");
+      expect(enricher.activity.data.target.affects.count).toBe("1");
+      for (const activity of enricher.additionalActivities ?? []) expect(activity.build.noSpellslot).toBe(true);
+    }
+    expect(names(build(SpellEnrichers.BanishToTheSpaceBetweenWorlds))).toEqual(["Escape Check", "Failed Escape Damage"]);
+    expect(build(SpellEnrichers.BanishToTheSpaceBetweenWorlds).additionalActivities[0].build.checkOverride.dc.calculation).toBe("spellcasting");
+    expect(names(build(SpellEnrichers.BloodWorm))).toEqual(["Parasite Damage", "Attacker Healing", "Repeat Save"]);
+    const infect = build(SpellEnrichers.Infect).additionalActivities[0];
+    expect(infect.build.damageParts[0].scaling).toEqual({ mode: "half", number: 1, formula: "" });
+    expect(infect.overrides.data.damage.onSave).toBe("half");
+  });
+
+  it("Blood Worm's AC5e bonus reads the effect's cast level", () => {
+    const [change] = effect(build(SpellEnrichers.BloodWorm), "Blood Worm: Infected").ac5eChanges;
+    expect(change.key).toBe("flags.automated-conditions-5e.grants.damage.bonus");
+    expect(change.value).toContain("(spellLevel)d6[necrotic]");
+    expect(build(SpellEnrichers.BloodWorm).additionalActivities[0].overrides.data.damage.critical.allow).toBe(true);
+  });
+
+  it("Caustic Grip attacks, restrains until the caster's next turn ends and escapes with a check", () => {
+    const enricher = build(SpellEnrichers.CausticGrip);
+    expect(enricher.activity.data.range.value).toBe("5");
+    expect(names(enricher)).toEqual(["Grip Attack", "Escape Check", "Turn End Damage"]);
+    expect(enricher.additionalActivities[1].init.type).toBe("check");
+    const restrained = effect(enricher, "Caustic Grip: Restrained");
+    expect(restrained.activitiesMatch).toEqual(["Cast", "Grip Attack"]);
+    expect(restrained.options.expiry).toBe("sourceEnd");
+    expect(enricher.additionalActivities[0].overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+  });
+
+  it("Comet Shards adds the modifier and one target per comet", () => {
+    const data = build(SpellEnrichers.CometShards).activity.data;
+    expect(data.damage.parts[0]).toMatchObject({ number: 2, denomination: 4, bonus: "@mod" });
+    expect(data.target.affects.count).toBe("2 + @item.level");
+  });
+
+  it("Controlled Mutation offers a plain and a contaminated effect per ability", () => {
+    const enricher = build(SpellEnrichers.ControlledMutation);
+    expect(enricher.activity.data.midiProperties.chooseEffects).toBe(true);
+    expect(enricher.effects).toHaveLength(12);
+    const strength = effect(enricher, "Controlled Mutation: Strength");
+    expect(strength.changes.map((change: IActiveEffectChangeData) => change.key)).toContain("system.abilities.str.attack.roll.mode");
+    const constitution = effect(enricher, "Controlled Mutation: Contaminated Constitution");
+    expect(constitution.changes.filter((change: IActiveEffectChangeData) => change.key === "system.traits.dr.value")).toHaveLength(3);
+    const wisdom = effect(enricher, "Controlled Mutation: Wisdom");
+    expect(wisdom.changes.find((change: IActiveEffectChangeData) => change.key === "attack").conditions).toBeDefined();
+    expect(effect(enricher, "Controlled Mutation: Contaminated Dexterity").ac5eChanges[0].value).toMatch(/^set=18;/);
+    const strengthBoon = effect(enricher, "Controlled Mutation: Contaminated Strength").changes.find((change: IActiveEffectChangeData) => change.key === "damage");
+    expect(strengthBoon).toMatchObject({ type: "dnd5e.bonus", value: "2d6[necrotic]" });
+    expect(effect(enricher, "Controlled Mutation: Contaminated Strength").ac5eChanges).toEqual([]);
+  });
+
+  it("effects carry their saves, turn edges and levels", () => {
+    expect(effect(build(SpellEnrichers.GrievousWounds), "Grievous Wounds").options.expiry).toBe("sourceEnd");
+    expect(effect(build(SpellEnrichers.SepticShock), "Septic Shock: Exhaustion").statuses).toEqual(["Exhaustion:1"]);
+    const siphon = build(SpellEnrichers.SiphonTime);
+    expect(siphon.activity.data.target.affects.count).toBe("3");
+    expect(names(siphon)).toEqual(["Action Save"]);
+    expect(build(SpellEnrichers.StormOfContamination).activity.data.target.affects).toMatchObject({ count: "6", type: "creatureOrObject" });
+    expect(names(build(SpellEnrichers.VileNecrosis))).toEqual(["Repeat Save"]);
+    const weave = build(SpellEnrichers.WeaveTheElderSign);
+    expect(weave.activity.data.damage.parts).toEqual([]);
+    expect(names(weave)).toEqual(["Stupor Damage"]);
+    expect(effect(weave, "Weave the Elder Sign: Blinded")).toMatchObject({ onSave: true, options: { expiry: "sourceEnd" } });
+    expect(effect(weave, "Weave the Elder Sign: Stunned").daeSpecialDurations).toEqual(["isDamaged"]);
+    expect(effect(build(SpellEnrichers.Infect), "Infect: Infected").midiChanges).toBeUndefined();
+  });
+});
