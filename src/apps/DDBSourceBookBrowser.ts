@@ -423,7 +423,7 @@ export default class DDBSourceBookBrowser extends DDBAppV2 {
     const actionLabel = currentlyIncluded ? "Remove Category" : "Add Category";
     const categoryName = escapeHtml(category.name);
     const context = book
-      ? `<p><strong>${escapeHtml(book.description || book.name)}</strong> belongs to the <strong>${categoryName}</strong> category.</p>`
+      ? `<p><strong>${escapeHtml(DDBSources.getBookDisplayName(book))}</strong> belongs to the <strong>${categoryName}</strong> category.</p>`
       : `<p>The <strong>${categoryName}</strong> category is ${currentlyIncluded ? "currently selected" : "not currently selected"}.</p>`;
     const confirmed = await foundry.applications.api.DialogV2.confirm({
       rejectClose: false,
@@ -542,7 +542,7 @@ export default class DDBSourceBookBrowser extends DDBAppV2 {
           .map((book) => ({
             id: book.id,
             code: book.name,
-            name: book.description || book.name,
+            name: DDBSources.getBookDisplayName(book),
             avatarURL: DDBSources.getSourceCoverURL(book),
             selected,
           }))

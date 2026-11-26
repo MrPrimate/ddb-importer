@@ -561,6 +561,43 @@ const MuncherSettings = {
     }));
   },
 
+  /**
+   * The spell/item/monster rules version choices, with the system rules option naming the version
+   * it currently resolves to.
+   */
+  getContentRulesChoices: (): ISettingChoiceLookup[] => {
+    const systemRules = utils.getSetting<string>("rulesVersion", "dnd5e") === "modern" ? "2024" : "2014";
+    return MuncherSettings.systemChoiceFirst(MuncherSettings.getSettingChoiceLookups("munching-policy-content-rules-version"))
+      .map((choice) => (choice.key === "SYSTEM"
+        ? { ...choice, label: `${choice.label} (${systemRules})` }
+        : choice));
+  },
+
+  /**
+   * Move the SYSTEM choice to the front. Object keys that look like integers ("2014", "2024") always
+   * enumerate before string keys, so the registered choice order cannot put it first on its own.
+   */
+  systemChoiceFirst: (choices: ISettingChoiceLookup[]): ISettingChoiceLookup[] => [
+    ...choices.filter((choice) => choice.key === "SYSTEM"),
+    ...choices.filter((choice) => choice.key !== "SYSTEM"),
+  ],
+
+  /**
+   * The class/species/feat/background rules version choices, with the system rules option naming
+   * the version it currently resolves to. Older worlds store "" for system rules.
+   */
+  getCharacterRulesChoices: (): ISettingChoiceLookup[] => {
+    const systemRules = utils.getSetting<string>("rulesVersion", "dnd5e") === "modern" ? "2024" : "2014";
+    const stored = utils.getSetting<string>("munching-policy-character-class-rules-version") ?? "SYSTEM";
+    const current = stored === "2014" || stored === "2024" ? stored : "SYSTEM";
+    return MuncherSettings.systemChoiceFirst(MuncherSettings.getSettingChoiceLookups("munching-policy-character-class-rules-version"))
+      .map((choice) => ({
+        ...choice,
+        label: choice.key === "SYSTEM" ? `${choice.label} (${systemRules})` : choice.label,
+        selected: choice.key === current,
+      }));
+  },
+
   getMuncherSettings: (includeHomebrew = true): IMuncherSettings => {
     const cobalt = Secrets.getCobalt() != "";
     const betaKey = PatreonHelper.getPatreonKey() != "";
@@ -1009,6 +1046,8 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
       compendiumFolderItemStyles,
       compendiumFolderSpellStyles,
       monsterSpellVersionChoices: MuncherSettings.getSettingChoiceLookups("munching-policy-force-spell-version"),
+      contentRulesChoices: MuncherSettings.getContentRulesChoices(),
+      characterRulesChoices: MuncherSettings.getCharacterRulesChoices(),
       sourcesSelected,
       sourceDescription,
       enableSources,
@@ -1173,7 +1212,7 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
           .map((book) => ({
             id: book.id,
             code: book.name,
-            name: book.description || book.name,
+            name: DDBSources.getBookDisplayName(book),
             avatarURL: DDBSources.getSourceCoverURL(book),
           }))
           .sort((a, b) => a.name.localeCompare(b.name));
@@ -1191,8 +1230,14 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
    * the deprecated per-book filter when that filter names at least one book inside them. This
    * calls the same helper the import paths do, so the preview cannot drift from what is sent to
    * the proxy - unlike getIncludedCategoryBookMapping, which describes the category picker alone.
+   * @param {object} [options]
+   * @param {T5eRulesVersion | null} [options.rules] the rules version the import is limited to, which
+   *   drops the other ruleset's books since the import discards their content; null lists them all
+   * @returns {IMuncherEffectiveSources} the selection
    */
-  getEffectiveSourceSelection: (): IMuncherEffectiveSources => {
+  getEffectiveSourceSelection: (
+    { rules = null }: { rules?: T5eRulesVersion | null } = {},
+  ): IMuncherEffectiveSources => {
     const bookFilter = DDBSources.getBookFilter();
     const categoriesById = new Map(CONFIG.DDB.sourceCategories.map((category) => [category.id, category]));
     const booksById = new Map(CONFIG.DDB.sources.map((book) => [book.id, book]));
@@ -1205,8 +1250,9 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
           .map((sourceId) => booksById.get(sourceId))
           // unreleased books are part of the request but can never come back with content, so
           // listing them would only pad the preview with books that import nothing
-          .filter((book): book is IDDBConfigSource => book !== undefined && book.isReleased)
-          .map((book) => ({ id: book.id, code: book.name, name: book.description || book.name }))
+          .filter((book): book is IDDBConfigSource => book !== undefined && book.isReleased
+            && DDBSources.bookMatchesMunchRules(book.id, rules))
+          .map((book) => ({ id: book.id, code: book.name, name: DDBSources.getBookDisplayName(book) }))
           .sort((a, b) => a.name.localeCompare(b.name)),
       }))
       .filter((category) => category.books.length > 0)
@@ -1214,6 +1260,7 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
 
     return {
       categories,
+      rules,
       bookCount: categories.reduce((count, category) => count + category.books.length, 0),
       bookFilterActive: bookFilter.enabled && bookFilter.effective.length > 0,
       ignoredBooks: bookFilter.ignored
@@ -1423,12 +1470,7 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
     const disableUse = !tiers.experimentalMid;
 
     const muleURL = utils.getSetting<string>("munching-policy-character-url");
-    let rulesVersion = utils.getSetting<T5eRulesVersion | "">("munching-policy-character-class-rules-version") ?? "";
-    if (rulesVersion === "") {
-      rulesVersion = utils.getSetting<string>("rulesVersion", "dnd5e") === "modern"
-        ? "2024"
-        : "2014";
-    }
+    const rulesVersion = DDBSources.getCharacterRulesVersion();
     const otherRulesVersion = rulesVersion === "2024" ? "2014" : "2024";
 
     const allowHomebrew = utils.getSetting<boolean>("munching-policy-character-fetch-homebrew");

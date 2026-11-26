@@ -14,6 +14,8 @@ interface ISpellFilterOptions {
   sources: number[];
   exactMatch: boolean;
   searchFilter?: string | null;
+  // the only rules version to keep (DDBSources.getMunchRulesFilter); null or absent keeps both
+  rules?: T5eRulesVersion | null;
 }
 
 interface IItemFilterOptions {
@@ -23,6 +25,8 @@ interface IItemFilterOptions {
   sources: number[];
   exactMatch: boolean;
   searchFilter: string | null;
+  // the only rules version to keep (DDBSources.getMunchRulesFilter); null or absent keeps both
+  rules?: T5eRulesVersion | null;
 }
 
 function finalCount(counts: ISourceFilterCounts): number {
@@ -38,6 +42,7 @@ export function sumCounts(list: ISourceFilterCounts[]): ISourceFilterCounts {
     total.homebrew += counts.homebrew;
     total.search += counts.search;
     if (counts.ids !== undefined) total.ids = (total.ids ?? 0) + counts.ids;
+    if (counts.rules !== undefined) total.rules = (total.rules ?? 0) + counts.rules;
   }
   return total;
 }
@@ -49,7 +54,7 @@ export function sumCounts(list: ISourceFilterCounts[]): ISourceFilterCounts {
  */
 export function applySpellFilters(
   raw: IDDBSpellEntry[],
-  { sourceFilter, sources, exactMatch, searchFilter }: ISpellFilterOptions,
+  { sourceFilter, sources, exactMatch, searchFilter, rules = null }: ISpellFilterOptions,
 ): { data: IDDBSpellEntry[]; counts: ISourceFilterCounts } {
   let data = raw;
   const counts: ISourceFilterCounts = { raw: raw.length, category: raw.length, book: raw.length, homebrew: raw.length, search: raw.length };
@@ -67,6 +72,10 @@ export function applySpellFilters(
       });
     counts.category = data.length;
   }
+  if (rules !== null) {
+    data = data.filter((spell) => DDBSources.definitionMatchesRules(spell.definition, rules));
+    counts.rules = data.length;
+  }
   if (sources.length > 0 && sourceFilter) {
     data = data.filter((spell) =>
       spell.definition.sources?.some((source) => sources.includes(source.sourceId)) ?? false,
@@ -78,7 +87,7 @@ export function applySpellFilters(
       data = data.filter((spell) => !spell.definition.isHomebrew);
     }
   }
-  counts.book = sources.length > 0 && sourceFilter ? data.length : counts.category;
+  counts.book = sources.length > 0 && sourceFilter ? data.length : (counts.rules ?? counts.category);
   counts.homebrew = data.length;
   if (searchFilter && searchFilter !== "") {
     if (exactMatch) {
@@ -111,6 +120,7 @@ export function applyItemFilters(input: IDDBItemsSource, {
   sources,
   exactMatch,
   searchFilter,
+  rules = null,
 }: IItemFilterOptions): { data: IDDBItemsSource; counts: ISourceFilterCounts } {
   let data = input;
   const rawCount = input.items.length;
@@ -131,6 +141,16 @@ export function applyItemFilters(input: IDDBItemsSource, {
       });
     data = { items: categoryItems, spells: data.spells, extra: data.extra };
     counts.category = data.items.length;
+    // explicit ids (adventure imports) ask for exact items, so the rules stage is skipped with them
+    if (rules !== null) {
+      // DDBItem treats a legacy item with any 2014 source as the 2014 printing
+      data = {
+        items: data.items.filter((item) => DDBSources.definitionMatchesRules(item, rules, { anySource2014: !!item.isLegacy })),
+        spells: data.spells,
+        extra: data.extra,
+      };
+      counts.rules = data.items.length;
+    }
   }
   // source filtering
   // Generic parents ("Weapon, +1", "Spell Scroll") cannot be added to an inventory, but adventure
@@ -236,7 +256,9 @@ export function preflightSourceSettings(kind: TSourceFilterKind, notifier?: TFil
 export function reportFilterResult(kind: TSourceFilterKind, counts: ISourceFilterCounts, notifier?: TFilterNotifier | null): void {
   logger.info(`[${kind}] filter stages`, counts);
   if (counts.raw === 0 || finalCount(counts) > 0) return;
-  const stages = `raw ${counts.raw} > category ${counts.category} > book ${counts.book} > homebrew ${counts.homebrew}`
+  const stages = `raw ${counts.raw} > category ${counts.category}`
+    + (counts.rules !== undefined ? ` > rules ${counts.rules}` : "")
+    + ` > book ${counts.book} > homebrew ${counts.homebrew}`
     + (counts.ids !== undefined ? ` > ids ${counts.ids}` : "")
     + ` > search ${counts.search}`;
   const message = `No ${kind} matched the muncher source settings (${stages}); ${describeActiveFilters()}.`;

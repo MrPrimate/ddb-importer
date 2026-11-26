@@ -523,3 +523,118 @@ describe("DDBSources category presets", () => {
     expect(DDBSources.resolveCategoryPreset("partnered", "remove", [1, 18, 21, 24])).toEqual([1, 24]);
   });
 });
+
+describe("DDBSources.getMunchRulesFilter", () => {
+  it("follows the system rules by default", () => {
+    setMockSettings({ "munching-policy-content-rules-version": "SYSTEM" });
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+    expect(DDBSources.getMunchRulesFilter()).toBe("2024");
+    setMockSettings({ rulesVersion: "legacy" }, "dnd5e");
+    expect(DDBSources.getMunchRulesFilter()).toBe("2014");
+  });
+
+  it("returns the forced version whatever the system rules", () => {
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+    setMockSettings({ "munching-policy-content-rules-version": "2014" });
+    expect(DDBSources.getMunchRulesFilter()).toBe("2014");
+    setMockSettings({ rulesVersion: "legacy" }, "dnd5e");
+    setMockSettings({ "munching-policy-content-rules-version": "2024" });
+    expect(DDBSources.getMunchRulesFilter()).toBe("2024");
+  });
+
+  it("returns null for both", () => {
+    setMockSettings({ "munching-policy-content-rules-version": "BOTH" });
+    expect(DDBSources.getMunchRulesFilter()).toBeNull();
+  });
+});
+
+describe("DDBSources.getCharacterRulesVersion", () => {
+  it("follows the system rules for SYSTEM and for the empty value older worlds store", () => {
+    for (const choice of ["SYSTEM", ""]) {
+      setMockSettings({ "munching-policy-character-class-rules-version": choice });
+      setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+      expect(DDBSources.getCharacterRulesVersion()).toBe("2024");
+      setMockSettings({ rulesVersion: "legacy" }, "dnd5e");
+      expect(DDBSources.getCharacterRulesVersion()).toBe("2014");
+    }
+  });
+
+  it("returns the chosen version whatever the system rules", () => {
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+    setMockSettings({ "munching-policy-character-class-rules-version": "2014" });
+    expect(DDBSources.getCharacterRulesVersion()).toBe("2014");
+    setMockSettings({ rulesVersion: "legacy" }, "dnd5e");
+    setMockSettings({ "munching-policy-character-class-rules-version": "2024" });
+    expect(DDBSources.getCharacterRulesVersion()).toBe("2024");
+  });
+});
+
+describe("DDBSources.definitionMatchesRules", () => {
+  const phb = { sources: [makeSource(2)] };
+  const phb2024 = { sources: [makeSource(145)] };
+  const both = { sources: [makeSource(2), makeSource(145)] };
+
+  it("keeps everything without a rules filter", () => {
+    expect(DDBSources.definitionMatchesRules(phb, null)).toBe(true);
+    expect(DDBSources.definitionMatchesRules(phb2024, null)).toBe(true);
+  });
+
+  it("splits 2014 and 2024 books", () => {
+    expect(DDBSources.definitionMatchesRules(phb, "2014")).toBe(true);
+    expect(DDBSources.definitionMatchesRules(phb, "2024")).toBe(false);
+    expect(DDBSources.definitionMatchesRules(phb2024, "2014")).toBe(false);
+    expect(DDBSources.definitionMatchesRules(phb2024, "2024")).toBe(true);
+  });
+
+  it("counts a mixed definition as 2024 unless any 2014 source is enough", () => {
+    expect(DDBSources.definitionMatchesRules(both, "2024")).toBe(true);
+    expect(DDBSources.definitionMatchesRules(both, "2014", { anySource2014: true })).toBe(true);
+  });
+
+  it("always keeps unsourced definitions", () => {
+    expect(DDBSources.definitionMatchesRules({ sources: [] }, "2014")).toBe(true);
+    expect(DDBSources.definitionMatchesRules({}, "2024")).toBe(true);
+  });
+});
+
+describe("DDBSources.bookMatchesMunchRules", () => {
+  it("keeps only the requested ruleset's books", () => {
+    expect(DDBSources.bookMatchesMunchRules(27, "2024")).toBe(false);
+    expect(DDBSources.bookMatchesMunchRules(145, "2024")).toBe(true);
+    expect(DDBSources.bookMatchesMunchRules(27, "2014")).toBe(true);
+    expect(DDBSources.bookMatchesMunchRules(145, "2014")).toBe(false);
+  });
+
+  it("keeps every book without a rules version", () => {
+    expect(DDBSources.bookMatchesMunchRules(27, null)).toBe(true);
+    expect(DDBSources.bookMatchesMunchRules(145, null)).toBe(true);
+  });
+});
+
+describe("DDBSources.getBookDisplayName", () => {
+  const phb = { id: 2, name: "PHB", description: "Player's Handbook" };
+  const phb2024 = { id: 145, name: "PHB-2024", description: "Player's Handbook (2024)" };
+  const xgte = { id: 27, name: "XGtE", description: "Xanathar's Guide to Everything" };
+
+  it("marks 2014 books on a modern system", () => {
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+    expect(DDBSources.getBookDisplayName(xgte)).toBe("Xanathar's Guide to Everything (2014)");
+    expect(DDBSources.getBookDisplayName(phb2024)).toBe("Player's Handbook (2024)");
+  });
+
+  it("does not repeat a year the title already carries", () => {
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+    expect(DDBSources.getBookDisplayName({ id: 5, name: "MM", description: "Monster Manual (2014)" }))
+      .toBe("Monster Manual (2014)");
+    setMockSettings({ rulesVersion: "legacy" }, "dnd5e");
+    expect(DDBSources.getBookDisplayName({ id: 146, name: "DMG-2024", description: "Dungeon Master's Guide (2024)" }))
+      .toBe("Dungeon Master's Guide (2024)");
+  });
+
+  it("marks 2024 books on a legacy system", () => {
+    setMockSettings({ rulesVersion: "legacy" }, "dnd5e");
+    expect(DDBSources.getBookDisplayName(phb)).toBe("Player's Handbook");
+    expect(DDBSources.getBookDisplayName({ id: 146, name: "DMG-2024", description: "Dungeon Master's Guide" }))
+      .toBe("Dungeon Master's Guide (2024)");
+  });
+});

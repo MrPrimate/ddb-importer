@@ -413,6 +413,8 @@ global {
     book: number;
     homebrew: number;
     ids?: number;
+    // after the rules version stage, present only when that stage ran
+    rules?: number;
     search: number;
   }
 

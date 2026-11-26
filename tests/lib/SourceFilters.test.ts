@@ -56,6 +56,41 @@ function settings(overrides: Record<string, unknown> = {}) {
 const spellOptions = { sourceFilter: true, sources: [] as number[], exactMatch: false, searchFilter: "" };
 const itemOptions = { ids: [] as number[], useSourceFilter: true, useGenerics: true, sources: [] as number[], exactMatch: false, searchFilter: null as string | null };
 
+describe("rules version stage", () => {
+  // PHB (2) is a 2014 book in category 26, PHB-2024 (145) a 2024 book in category 24
+  beforeEach(() => settings({ "munching-policy-muncher-included-source-categories": [24, 26] }));
+
+  it("keeps only the requested rules version of spells and counts the stage", () => {
+    const raw = [spell("Fireball", [2]), spell("Fireball", [145]), spell("Brew", [], { isHomebrew: true })];
+    setMockSettings({ "munching-policy-spell-homebrew": true });
+    const { data, counts } = applySpellFilters(raw, { ...spellOptions, rules: "2024" });
+    expect(data.map((s) => s.definition.sources?.map((source) => source.sourceId))).toEqual([[145], []]);
+    expect(counts).toEqual({ raw: 3, category: 3, rules: 2, book: 2, homebrew: 2, search: 2 });
+  });
+
+  it("skips the stage without a rules filter", () => {
+    const raw = [spell("Fireball", [2]), spell("Fireball", [145])];
+    const { data, counts } = applySpellFilters(raw, { ...spellOptions, rules: null });
+    expect(data).toHaveLength(2);
+    expect(counts.rules).toBeUndefined();
+  });
+
+  it("treats a legacy item with any 2014 source as 2014", () => {
+    const legacyNet = { ...item("Net", [2, 145], { id: 38 }), isLegacy: true } as IDDBItemDefinition;
+    const raw = itemSource([legacyNet, item("Net", [145], { id: 39 })]);
+    const only2014 = applyItemFilters(raw, { ...itemOptions, rules: "2014" });
+    expect(only2014.data.items.map((i) => i.id)).toEqual([38]);
+    expect(only2014.counts.rules).toBe(1);
+  });
+
+  it("does not run the rules stage for explicit ids", () => {
+    const raw = itemSource([item("Net", [2], { id: 38 })]);
+    const { data, counts } = applyItemFilters(raw, { ...itemOptions, ids: [38], rules: "2024" });
+    expect(data.items.map((i) => i.id)).toEqual([38]);
+    expect(counts.rules).toBeUndefined();
+  });
+});
+
 describe("applySpellFilters", () => {
   it("keeps Critical Role spells and drops core-only spells when only the Critical Role category is included", () => {
     settings();

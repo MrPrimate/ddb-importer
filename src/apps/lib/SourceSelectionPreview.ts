@@ -10,7 +10,7 @@ export default class SourceSelectionPreview {
   /** Gap between the anchor button and the panel, and the minimum gap to the viewport edge. */
   static MARGIN_PX = 8;
 
-  private getSelection: () => IMuncherEffectiveSources;
+  private getSelection: (button: HTMLElement) => IMuncherEffectiveSources;
 
   private openSources: (() => void) | null;
 
@@ -40,11 +40,11 @@ export default class SourceSelectionPreview {
   };
 
   /**
-   * @param {Function} getSelection  Returns the selection the import will run with.
+   * @param {Function} getSelection  Returns the selection the import behind a button will run with.
    * @param {Function} [openSources]  Opens the Sources and Cache window. The panel often covers
    *   the button it is anchored to, so it carries its own button to open the window.
    */
-  constructor(getSelection: () => IMuncherEffectiveSources, openSources: (() => void) | null = null) {
+  constructor(getSelection: (button: HTMLElement) => IMuncherEffectiveSources, openSources: (() => void) | null = null) {
     this.getSelection = getSelection;
     this.openSources = openSources;
   }
@@ -80,7 +80,7 @@ export default class SourceSelectionPreview {
   show(button: HTMLElement): void {
     this.clearHide();
     const panel = this.ensurePanel();
-    panel.replaceChildren(...this.buildContent());
+    panel.replaceChildren(...this.buildContent(button));
     this.position(button);
     window.addEventListener("scroll", this.boundHide, true);
     window.addEventListener("resize", this.boundHide);
@@ -147,8 +147,8 @@ export default class SourceSelectionPreview {
     return element;
   }
 
-  private buildContent(): HTMLElement[] {
-    const selection = this.getSelection();
+  private buildContent(button: HTMLElement): HTMLElement[] {
+    const selection = this.getSelection(button);
     const nodes: HTMLElement[] = [];
 
     const header = SourceSelectionPreview.element("header", "ddb-source-preview-header");
@@ -173,6 +173,13 @@ export default class SourceSelectionPreview {
     }
     nodes.push(header);
 
+    if (selection.rules) {
+      nodes.push(SourceSelectionPreview.element(
+        "p",
+        "ddb-source-preview-note",
+        `Rules version ${selection.rules}: books from the other ruleset are left out.`,
+      ));
+    }
     if (selection.bookFilterActive) {
       nodes.push(SourceSelectionPreview.element(
         "p",

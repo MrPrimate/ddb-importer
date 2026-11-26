@@ -663,8 +663,7 @@ export default class DDBMuleHandler {
     const proxyCampaignId = campaignId === "" ? null : campaignId;
 
     const isModern = utils.getSetting<string>("rulesVersion", "dnd5e") === "modern";
-    const munchingRulesVersion = utils.getSetting<string>("munching-policy-character-class-rules-version");
-    const is2024Import = munchingRulesVersion === "2024" || (munchingRulesVersion === "" && isModern);
+    const is2024Import = DDBSources.getCharacterRulesVersion() === "2024";
 
     const body: IDDBMuleRequestBody = {
       cobalt: Secrets.getCobalt(),

@@ -1138,6 +1138,19 @@ const SETTINGS = {
             },
             default: "DEFAULT",
           },
+          // shared by the spell, item and monster munch tabs; see DDBSources.getMunchRulesFilter
+          "munching-policy-content-rules-version": {
+            name: "ddb-importer.settings.munching-policy-content-rules-version.name",
+            hint: "ddb-importer.settings.munching-policy-content-rules-version.hint",
+            type: String,
+            choices: {
+              SYSTEM: "Use system rules",
+              "2014": "2014 only",
+              "2024": "2024 only",
+              BOTH: "Both",
+            },
+            default: "SYSTEM",
+          },
           "munching-policy-hide-description": {
             name: "ddb-importer.settings.munching-policy-hide-description.name",
             hint: "ddb-importer.settings.munching-policy-hide-description.hint",
@@ -1349,9 +1362,19 @@ const SETTINGS = {
             type: Object,
             default: {},
           },
+          // shared by the class, species, feat and background munch tabs; see
+          // DDBSources.getCharacterRulesVersion. Worlds saved before the choices existed store "" for
+          // system rules, which the readers treat the same as SYSTEM.
           "munching-policy-character-class-rules-version": {
+            name: "ddb-importer.settings.munching-policy-character-class-rules-version.name",
+            hint: "ddb-importer.settings.munching-policy-character-class-rules-version.hint",
             type: String,
-            default: "",
+            choices: {
+              SYSTEM: "Use system rules",
+              "2014": "2014",
+              "2024": "2024",
+            },
+            default: "SYSTEM",
           },
           "munching-policy-character-species": {
             type: Array,

@@ -1,0 +1,16 @@
+{{! The rules version selector shared by the class, species, feat and background munch tabs. All
+    four show the same setting, so changing one re-renders the window to keep the others in step. }}
+<fieldset {{#if disabled}}disabled{{/if}}>
+  <legend>Rules Version</legend>
+  <div class="form-group">
+    <label>{{localize "ddb-importer.settings.munching-policy-character-class-rules-version.name"}}</label>
+    <div class="form-fields">
+      <select name="munching-policy-character-class-rules-version" class="muncher-character-rules-select">
+        {{#each characterRulesChoices}}
+        <option value="{{this.key}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <p class="hint">{{localize "ddb-importer.settings.munching-policy-character-class-rules-version.hint"}}</p>
+  </div>
+</fieldset>

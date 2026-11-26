@@ -65,8 +65,7 @@ function categoryIdsOfSources(sourceIds: number[]): number[] {
  */
 function currentMuleRules(): { worldRules: string; importRules: string; include2014Adjusted: boolean } {
   const isModern = utils.getSetting<string>("rulesVersion", "dnd5e") === "modern";
-  const chosen = utils.getSetting<string>("munching-policy-character-class-rules-version") ?? "";
-  const is2024Import = chosen === "2024" || (chosen === "" && isModern);
+  const is2024Import = DDBSources.getCharacterRulesVersion() === "2024";
   return {
     worldRules: isModern ? "2024" : "2014",
     importRules: is2024Import ? "2024" : "2014",

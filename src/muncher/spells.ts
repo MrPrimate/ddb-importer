@@ -61,9 +61,11 @@ interface IGetSpellDataHttpOptions {
   notifier?: (message: string) => void;
   searchFilter?: string;
   sourcesOverride?: number[] | null;
+  // the munch rules filter (DDBSources.getMunchRulesFilter); null keeps both rules versions
+  rules?: T5eRulesVersion | null;
 }
 
-function getSpellDataHttp({ className, sourceFilter, rulesVersion = null, notifier, searchFilter, sourcesOverride = null }: IGetSpellDataHttpOptions) {
+function getSpellDataHttp({ className, sourceFilter, rulesVersion = null, notifier, searchFilter, sourcesOverride = null, rules = null }: IGetSpellDataHttpOptions) {
   const cobaltCookie = Secrets.getCobalt();
   const campaignId = DDBCampaigns.getCampaignId(utils.munchNote);
   const parsingApi = DDBProxy.getProxy();
@@ -102,7 +104,7 @@ function getSpellDataHttp({ className, sourceFilter, rulesVersion = null, notifi
           FileHelper.download(JSON.stringify({ success: true, data: raw }), `spells-raw.json`, "application/json");
         }
         collectRawSpellsBySource(raw, className, rulesVersion ?? "2014");
-        const { data, counts } = SourceFilters.applySpellFilters(raw, { sourceFilter: effectiveSourceFilter, sources, exactMatch, searchFilter });
+        const { data, counts } = SourceFilters.applySpellFilters(raw, { sourceFilter: effectiveSourceFilter, sources, exactMatch, searchFilter, rules });
         logger.debug(`[spells] ${className} (${rulesVersion ?? "2014"}) filter stages`, counts);
         resolve({ className, rulesVersion: rulesVersion ?? "2014", spellData: data, counts });
       })
@@ -124,6 +126,8 @@ interface IStreamAllClassSpellsOptions {
   sourceFilter: boolean;
   searchFilter: string;
   sourcesOverride?: number[] | null;
+  // the munch rules filter (DDBSources.getMunchRulesFilter); null keeps both rules versions
+  rules?: T5eRulesVersion | null;
 }
 
 /**
@@ -157,7 +161,7 @@ export async function runClassSpellsJob(socket: Pick<DDBSpellSocket, "runJob">, 
 // Stream every class' spells over a SINGLE reused socket connection: connect +
 // auth once, then issue one `class-spells` job per class on the same socket.
 // Replaces the old per-class connect/auth/start/close churn (~24 connections).
-async function streamAllClassSpells({ sourceFilter, searchFilter, sourcesOverride = null }: IStreamAllClassSpellsOptions): Promise<ClassSpellSet[]> {
+async function streamAllClassSpells({ sourceFilter, searchFilter, sourcesOverride = null, rules: rulesFilter = null }: IStreamAllClassSpellsOptions): Promise<ClassSpellSet[]> {
   const cobaltCookie = Secrets.getCobalt();
   const campaignId = DDBCampaigns.getCampaignId(utils.munchNote);
   const parsingApi = DDBProxy.getProxy();
@@ -210,7 +214,7 @@ async function streamAllClassSpells({ sourceFilter, searchFilter, sourcesOverrid
 
         if (debugJson) debugDump.push(...raw);
         collectRawSpellsBySource(raw, className, rules);
-        const { data, counts } = SourceFilters.applySpellFilters(raw, { sourceFilter: effectiveSourceFilter, sources, exactMatch, searchFilter });
+        const { data, counts } = SourceFilters.applySpellFilters(raw, { sourceFilter: effectiveSourceFilter, sources, exactMatch, searchFilter, rules: rulesFilter });
         logger.debug(`[spells] ${className} (${rules}) filter stages`, counts);
         out.push({ className, rulesVersion: rules, spellData: data, counts });
       }
@@ -239,6 +243,8 @@ interface IParseSpellsOptions {
   sources?: number[] | null;
   /** update existing compendium spells whatever the update-existing setting says */
   forceUpdate?: boolean | null;
+  /** apply the muncher's rules version selector; only the muncher's Spell Munch button asks for it */
+  useRulesFilter?: boolean;
 }
 
 /**
@@ -256,6 +262,7 @@ async function parseSpellsRun({
   searchFilter = null,
   sources = null,
   forceUpdate = null,
+  useRulesFilter = false,
 }: IParseSpellsOptions = {}) {
   await DDBReferenceLinker.importCacheLoad();
   const updateBool = forceUpdate ?? utils.getSetting<boolean>("munching-policy-update-existing");
@@ -279,6 +286,10 @@ async function parseSpellsRun({
   if (sources === null && !(ids !== null && ids.length > 0)) {
     SourceFilters.preflightSourceSettings("spells", resolvedNotifier);
   }
+  // an explicit source or id list names exact content, so the rules selector never narrows it
+  const rules = useRulesFilter && sources === null && !(ids !== null && ids.length > 0)
+    ? DDBSources.getMunchRulesFilter()
+    : null;
   const results: IDDBSpellEntry[] = [];
   const stageCounts: ISourceFilterCounts[] = [];
   const spellListFactory = new DDBSpellListFactory();
@@ -288,7 +299,7 @@ async function parseSpellsRun({
   let classSpellSets: ClassSpellSet[] | null = null;
   if (!_spellSocketDisabled) {
     try {
-      classSpellSets = await streamAllClassSpells({ sourceFilter, searchFilter: searchFilter ?? "", sourcesOverride: sources });
+      classSpellSets = await streamAllClassSpells({ sourceFilter, searchFilter: searchFilter ?? "", sourcesOverride: sources, rules });
     } catch (err) {
       logger.warn(`[spells] streaming failed, falling back to HTTP: ${(err as Error)?.message ?? String(err)}`);
       if (err instanceof StreamUnavailableError) _spellSocketDisabled = true;
@@ -311,6 +322,7 @@ async function parseSpellsRun({
           rulesVersion,
           searchFilter: searchFilter ?? "",
           sourcesOverride: sources,
+          rules,
         });
         spellListFactory.extractClassSpellListData(className, spellData);
         results.push(...spellData);

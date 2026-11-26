@@ -17,6 +17,7 @@ import {
 } from "../lib/_module";
 import DDBMonster from "./DDBMonster";
 import { setMonsterBatch } from "./monster/batch";
+import { resolveMonsterSource } from "./monster/resolveSource";
 import DDBMonsterImporter from "../muncher/DDBMonsterImporter";
 import { applyBookMonsterLore, clearBookMonsterLoreCache } from "../muncher/adventure/native/BookMonsterLore";
 import { DDBReferenceLinker } from "./lib/_module";
@@ -320,6 +321,8 @@ interface IDDBMonsterFactory {
    * mostly lore-less beasts, and a book download mid-import costs more than the lore is worth.
    */
   bookLore?: boolean | null;
+  /** Apply the muncher's rules version selector to bulk searches; only the Monster Munch button asks for it. */
+  useRulesFilter?: boolean;
 }
 
 interface IDDBMonsterFetchBody {
@@ -384,6 +387,7 @@ export default class DDBMonsterFactory {
   sourcePatches: Record<number, TMonsterSourcePatch>;
   retainBiography: boolean | null;
   bookLore: boolean | null;
+  useRulesFilter: boolean;
 
   static #noteStub(note: any, { nameField = false, monsterNote = false } = {}) {
     logger.info(note, { nameField, monsterNote });
@@ -433,7 +437,9 @@ export default class DDBMonsterFactory {
     sourcePatches = null,
     retainBiography = null,
     bookLore = null,
+    useRulesFilter = false,
   }: IDDBMonsterFactory = {}) {
+    this.useRulesFilter = useRulesFilter;
     this.sourcePatches = sourcePatches ?? {};
     this.retainBiography = retainBiography;
     this.bookLore = bookLore;
@@ -608,6 +614,17 @@ export default class DDBMonsterFactory {
       logger.info(`Retrieved ${raw.length} monsters from DDB`);
       this.source = applyCategoryFilter(raw);
       logger.info(`[monsters] ${this.source.length} of ${raw.length} monsters in the included source categories`);
+      const rules = this.useRulesFilter && !isIdLookup ? DDBSources.getMunchRulesFilter() : null;
+      if (rules !== null) {
+        const inCategories = this.source.length;
+        // the ruleset the parser will give each monster; unsourced homebrew has none of its own and is kept
+        this.source = this.source.filter((monster) => {
+          if (monster.isHomebrew && (monster.sources?.length ?? 0) === 0) return true;
+          const { is2014 } = resolveMonsterSource(monster);
+          return rules === "2014" ? is2014 : !is2014;
+        });
+        logger.info(`[monsters] ${this.source.length} of ${inCategories} monsters are ${rules} rules`);
+      }
       return this.source;
     };
 

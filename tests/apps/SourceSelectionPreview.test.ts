@@ -18,6 +18,7 @@ const SELECTION: IMuncherEffectiveSources = {
     { id: 2, name: "Expanded Rules", books: [{ id: 27, code: "XGE", name: "Xanathar's Guide" }] },
   ],
   bookCount: 3,
+  rules: null,
   bookFilterActive: false,
   ignoredBooks: [],
 };
@@ -121,9 +122,19 @@ describe("SourceSelectionPreview", () => {
     expect(notes[1]).toContain("Tasha's Cauldron of Everything, Volo's Guide to Monsters");
   });
 
+  it("builds the selection for the hovered button and names its rules version", () => {
+    const { preview, button, getSelection } = buildPreview({ ...SELECTION, rules: "2024" });
+
+    hover(button);
+
+    expect(getSelection).toHaveBeenCalledWith(button);
+    expect(preview.panel!.querySelector(".ddb-source-preview-note")?.textContent)
+      .toBe("Rules version 2024: books from the other ruleset are left out.");
+  });
+
   it("says so when nothing is selected", () => {
     const { preview, button } = buildPreview({
-      categories: [], bookCount: 0, bookFilterActive: false, ignoredBooks: [],
+      categories: [], bookCount: 0, rules: null, bookFilterActive: false, ignoredBooks: [],
     });
 
     hover(button);

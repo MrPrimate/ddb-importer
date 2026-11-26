@@ -21,6 +21,8 @@
 
   </fieldset>
 
+  {{> "modules/ddb-importer/handlebars/muncher/munch/rules-selection.hbs"}}
+
   <fieldset>
   <legend>Options</legend>
 
@@ -38,7 +40,7 @@
   <div class="munch-button-row">
     <button data-action="parseItems" type="button" id="munch-items-start" class="munch-button"
         {{#if cobalt}}enabled{{else}}disabled{{/if}}>Item Munch</button>
-    {{> "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs"}}
+    {{> "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs" rulesScope="content"}}
   </div>
 
   <div style="text-align:center">

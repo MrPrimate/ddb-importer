@@ -1,22 +1,15 @@
 <section id="ddb-importer-muncher-characters-feat" class="tab ddb-muncher {{ tab.cssClass }} {{#if tab.active}} active{{/if}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if characterMunch}}{{> "modules/ddb-importer/handlebars/muncher/munch/characters/rules-selection.hbs"}}{{/if}}
   <fieldset>
     <legend>Feats</legend>
     <p>Please import Feats before Backgrounds and Classes/Class Features.</p>
     {{#if characterMunch}}
     <p class="hint">Only feats matching the selected rules version are imported.</p>
-    <div class="form-group">
-      <label>Rules Version</label>
-      <div class="form-fields">
-        <button type="button" id="muncher-feat-rules-toggle" class="muncher-rules-toggle ddbimporter-small-button">
-          {{rulesVersion}}
-        </button>
-      </div>
-    </div>
     {{/if}}
     <div class="munch-button-row">
       <button data-action="parseFeats" type="button" id="munch-feats-start" class="munch-button"
         {{#if characterMunch}}enabled{{else}}disabled{{/if}}>Feat Munch</button>
-      {{> "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs"}}
+      {{> "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs" rulesScope="character"}}
     </div>
   </fieldset>
 </section>

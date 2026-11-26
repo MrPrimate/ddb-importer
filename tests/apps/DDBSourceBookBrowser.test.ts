@@ -4,6 +4,7 @@ import DDBSourceBookBrowser, { buildCacheGroups, describeCacheEntry } from "../.
 import DDBSources from "../../src/lib/DDBSources";
 import DDBProxyCache from "../../src/lib/DDBProxyCache";
 import DDBProxyCacheSettings from "../../src/lib/DDBProxyCacheSettings";
+import { setMockSettings } from "../_setup/foundryMocks";
 
 const noOpinion = (): IProxyCacheSettingsMatch => ({ supported: false, matches: false, adoptable: false, differences: [] });
 
@@ -115,6 +116,15 @@ describe("DDBSourceBookBrowser", () => {
     expect(groups).toHaveLength(1);
     expect(groups[0].books.map((book) => book.name)).toEqual([expectedName]);
     expect(groups[0].expanded).toBe(true);
+  });
+
+  it("lists every ruleset's books whatever the rules version selector says", () => {
+    CONFIG.DDB.sources.push(source({ id: 160, code: "NEW", name: "New Book", categoryId: CATEGORY_A.id }));
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+    setMockSettings({ "munching-policy-content-rules-version": "SYSTEM" });
+
+    expect(browser._buildCategoryGroups()[1].books.map((book) => book.name))
+      .toEqual(["Alpha Book (2014)", "Coverless Book (2014)", "New Book", "Zeta Book (2014)"]);
   });
 
   it("returns an empty result for an unmatched search", () => {

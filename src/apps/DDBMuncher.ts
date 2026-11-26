@@ -160,9 +160,23 @@ export default class DDBMuncher extends DDBAppV2 {
    * species, feat and background rules toggles. Falls back to the 5e system setting.
    */
   static getSelectedRulesVersion(): T5eRulesVersion {
-    const rulesVersion = utils.getSetting<T5eRulesVersion | "">("munching-policy-character-class-rules-version") ?? "";
-    if (rulesVersion !== "") return rulesVersion;
-    return utils.getSetting<string>("rulesVersion", "dnd5e") === "modern" ? "2024" : "2014";
+    return DDBSources.getCharacterRulesVersion();
+  }
+
+  /**
+   * The rules version an import limits its books to, for the source preview on a munch tab's
+   * Sources and Cache button. The button's data-rules-scope names the setting that tab follows:
+   * "content" for the spell, item and monster selector, "character" for the class, species, feat
+   * and background toggle. Tabs with no scope (vehicles) are not filtered by rules version.
+   * @param {HTMLElement} button the Sources and Cache button
+   * @returns {T5eRulesVersion | null} the rules version to keep, or null for every book
+   */
+  static getSourcePreviewRules(button: HTMLElement): T5eRulesVersion | null {
+    switch (button.dataset.rulesScope) {
+      case "content": return DDBSources.getMunchRulesFilter();
+      case "character": return DDBMuncher.getSelectedRulesVersion();
+      default: return null;
+    }
   }
 
   constructor({ loader = null }: { loader?: DDBMuncherLoader | null } = {}) {
@@ -340,6 +354,8 @@ export default class DDBMuncher extends DDBAppV2 {
         "modules/ddb-importer/handlebars/muncher/munch/characters/species.hbs",
         "modules/ddb-importer/handlebars/muncher/munch/characters/class.hbs",
         "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs",
+        "modules/ddb-importer/handlebars/muncher/munch/rules-selection.hbs",
+        "modules/ddb-importer/handlebars/muncher/munch/characters/rules-selection.hbs",
       ],
     },
     tools: {
@@ -502,7 +518,7 @@ export default class DDBMuncher extends DDBAppV2 {
 
     this.#sourcePreview?.hide();
     this.#sourcePreview ??= new SourceSelectionPreview(
-      () => MuncherSettings.getEffectiveSourceSelection(),
+      (button) => MuncherSettings.getEffectiveSourceSelection({ rules: DDBMuncher.getSourcePreviewRules(button) }),
       () => void DDBMuncher.openSourceBookBrowser.call(this),
     );
     for (const button of this.element.querySelectorAll<HTMLElement>(".ddb-munch-sources-button")) {
@@ -560,7 +576,7 @@ export default class DDBMuncher extends DDBAppV2 {
 
     this.element.querySelector("#muncher-class-select-core")?.addEventListener("click", async (event) => {
       event.preventDefault();
-      const rulesVersion = utils.getSetting<string>("munching-policy-character-class-rules-version") ?? "2024";
+      const rulesVersion = DDBMuncher.getSelectedRulesVersion();
       const coreCategoryId = rulesVersion === "2014" ? 26 : 24;
       const coreSourceIds = new Set(
         CONFIG.DDB.sources
@@ -592,35 +608,43 @@ export default class DDBMuncher extends DDBAppV2 {
       }, { key: "munching-policy-character-classes" });
     });
 
-    // shared by the class and species rules-version toggles (same setting)
-    this.element.querySelectorAll(".muncher-rules-toggle").forEach((el) => {
-      el.addEventListener("click", async (event) => {
-        event.preventDefault();
-        const current = utils.getSetting<string>("munching-policy-character-class-rules-version") ?? "2024";
-        const next = current === "2024" ? "2014" : "2024";
+    // shared by the class, species, feat and background rules version selectors (same setting)
+    this.element.querySelectorAll<HTMLSelectElement>(".muncher-character-rules-select").forEach((el) => {
+      el.addEventListener("change", async (event) => {
+        const value = (event.target as HTMLSelectElement).value;
+        const current = DDBMuncher.getSelectedRulesVersion();
         const systemIsModern = utils.getSetting<string>("rulesVersion", "dnd5e") === "modern";
+        const next: T5eRulesVersion = value === "2014" || value === "2024"
+          ? value
+          : (systemIsModern ? "2024" : "2014");
+        let proceed: boolean | null = true;
         if (next === "2014" && systemIsModern) {
-          const proceed = await foundry.applications.api.DialogV2.confirm({
+          proceed = await foundry.applications.api.DialogV2.confirm({
             rejectClose: false,
             window: { title: "Rules Version Warning" },
             content: `<p>You are switching to importing 2014 classes, subclasses and species, but your 5e system is set to modern/2024 rules. DDB now provides 2024 versions of the 2014 subclasses. Please be warned that importing a mix of 2014/2024 content into compendiums may result in odd behaviour.</p>`,
           });
-          if (!proceed) return;
-        }
-        if (next === "2024" && !systemIsModern) {
-          const proceed = await foundry.applications.api.DialogV2.confirm({
+        } else if (next === "2024" && !systemIsModern) {
+          proceed = await foundry.applications.api.DialogV2.confirm({
             rejectClose: false,
             window: { title: "Rules Version Warning" },
             content: `<p>You are switching to importing 2024/5.5e classes, subclasses and species, but your 5e system is set to 2014/classic. Please be warned these might not work properly in your system.</p>`,
           });
-          if (!proceed) return;
+        }
+        if (!proceed) {
+          // put the select back on the stored choice
+          await this.render();
+          return;
         }
         await this.queueSettingUpdate(async () => {
-          await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-character-class-rules-version", next);
-          await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-character-classes", []);
-          await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-character-subclasses", {});
-          await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-character-species", []);
-          this.subClassMap = {};
+          await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-character-class-rules-version", value);
+          // picks are of the old rules version's classes and species, so they cannot carry over
+          if (next !== current) {
+            await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-character-classes", []);
+            await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-character-subclasses", {});
+            await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-character-species", []);
+            this.subClassMap = {};
+          }
         }, { key: "munching-policy-character-class-rules-version" });
       });
     });
@@ -669,6 +693,16 @@ export default class DDBMuncher extends DDBAppV2 {
       this.queueSettingUpdate(async () => {
         await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-force-spell-version", value);
       }, { key: "munching-policy-force-spell-version", render: false });
+    });
+
+    this.element.querySelectorAll<HTMLSelectElement>(".muncher-content-rules-select").forEach((el) => {
+      el.addEventListener("change", (event) => {
+        const value = (event.target as HTMLSelectElement).value;
+        // re-rendered so the selectors on the other munch tabs show the new value
+        this.queueSettingUpdate(async () => {
+          await game.settings.set(SETTINGS.MODULE_ID, "munching-policy-content-rules-version", value);
+        }, { key: "munching-policy-content-rules-version" });
+      });
     });
 
     this.element.querySelector("#encounter-campaign-select")?.addEventListener("change", async (event) => {
@@ -1085,6 +1119,7 @@ export default class DDBMuncher extends DDBAppV2 {
       const monsterFactory = new DDBMonsterFactory({
         notifier: this.notifier.bind(this),
         notifierV2: this.notifierV2.bind(this),
+        useRulesFilter: true,
       });
       const result = await monsterFactory.processIntoCompendium(undefined, this.searchTermMonster);
       const count = Array.isArray(result) ? result.length : result;
@@ -1140,6 +1175,7 @@ export default class DDBMuncher extends DDBAppV2 {
         notifier: this.notifier.bind(this),
         notifierV2: this.notifierV2.bind(this),
         searchFilter: this.searchTermSpell,
+        useRulesFilter: true,
       });
       this.#notifyImportResult("Finished importing spells!",
         result.length === 0 ? DDBMuncher.#emptyImportMessage("spells") : undefined);
@@ -1167,6 +1203,7 @@ export default class DDBMuncher extends DDBAppV2 {
         notifier: this.notifier.bind(this),
         notifierV2: this.notifierV2.bind(this),
         searchFilter: this.searchTermItem,
+        useRulesFilter: true,
       });
       this.#notifyImportResult("Finished importing items!",
         (result?.length ?? 0) === 0 ? DDBMuncher.#emptyImportMessage("items") : undefined);

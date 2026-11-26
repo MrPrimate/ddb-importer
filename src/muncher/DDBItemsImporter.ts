@@ -193,6 +193,8 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
   deleteBeforeUpdate: boolean | null = null;
   sources: number[] | null = null;
   useSourceFilter = true;
+  // apply the muncher's rules version selector; only the muncher's Item Munch button asks for it
+  useRulesFilter = false;
   ids: (number | string)[] = [];
   searchFilter: string | null = null;
   itemHandler: DDBItemImporter | null = null;
@@ -211,8 +213,10 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
     searchFilter = null as string | null,
     sources = null as number[] | null,
     forceUpdate = null as boolean | null,
+    useRulesFilter = false,
   } = {}) {
     this.source = source;
+    this.useRulesFilter = useRulesFilter;
     if (notifier) this.notifier = notifier;
     if (notifierV2) this.notifierV2 = notifierV2;
     if (deleteBeforeUpdate !== null) this.deleteBeforeUpdate = deleteBeforeUpdate;
@@ -247,7 +251,7 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
     this.ready = true;
   }
 
-  static _resolveItemFetchContext({ useSourceFilter = true, ids = [] as (number | string)[], searchFilter = null as string | null, sourcesOverride = null as number[] | null } = {}) {
+  static _resolveItemFetchContext({ useSourceFilter = true, ids = [] as (number | string)[], searchFilter = null as string | null, sourcesOverride = null as number[] | null, rules = null as T5eRulesVersion | null } = {}) {
     const cobaltCookie = Secrets.getCobalt();
     const campaignId = DDBCampaigns.getCampaignId(utils.munchNote);
     const parsingApi = DDBProxy.getProxy();
@@ -261,12 +265,12 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
     return {
       cobaltCookie, campaignId, parsingApi, betaKey, debugJson,
       useGenerics, sources, exactMatch,
-      filters: { ids, useSourceFilter: effectiveUseSourceFilter, useGenerics, sources, exactMatch, searchFilter },
+      filters: { ids, useSourceFilter: effectiveUseSourceFilter, useGenerics, sources, exactMatch, searchFilter, rules },
     };
   }
 
-  static _getItemDataHttp({ useSourceFilter = true, ids = [] as (number | string)[], searchFilter = null as string | null, sourcesOverride = null as number[] | null } = {}): Promise<IItemFetchResult> {
-    const ctx = DDBItemsImporter._resolveItemFetchContext({ useSourceFilter, ids, searchFilter, sourcesOverride });
+  static _getItemDataHttp({ useSourceFilter = true, ids = [] as (number | string)[], searchFilter = null as string | null, sourcesOverride = null as number[] | null, rules = null as T5eRulesVersion | null } = {}): Promise<IItemFetchResult> {
+    const ctx = DDBItemsImporter._resolveItemFetchContext({ useSourceFilter, ids, searchFilter, sourcesOverride, rules });
     const { cobaltCookie, campaignId, parsingApi, betaKey, debugJson } = ctx;
     const body = { cobalt: cobaltCookie, campaignId, betaKey, addSpells: true };
 
@@ -298,8 +302,8 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
     });
   }
 
-  static _getItemDataStreaming({ useSourceFilter = true, ids = [] as (number | string)[], searchFilter = null as string | null, sourcesOverride = null as number[] | null } = {}): Promise<IItemFetchResult> {
-    const ctx = DDBItemsImporter._resolveItemFetchContext({ useSourceFilter, ids, searchFilter, sourcesOverride });
+  static _getItemDataStreaming({ useSourceFilter = true, ids = [] as (number | string)[], searchFilter = null as string | null, sourcesOverride = null as number[] | null, rules = null as T5eRulesVersion | null } = {}): Promise<IItemFetchResult> {
+    const ctx = DDBItemsImporter._resolveItemFetchContext({ useSourceFilter, ids, searchFilter, sourcesOverride, rules });
     const { cobaltCookie, campaignId, parsingApi, betaKey, debugJson } = ctx;
 
     logger.debug(`Streaming Items with:`, {
@@ -358,6 +362,7 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
     ids?: (number | string)[];
     searchFilter?: string | null;
     sourcesOverride?: number[] | null;
+    rules?: T5eRulesVersion | null;
   } = {}): Promise<IItemFetchResult> {
     if (!_itemSocketDisabled) {
       try {
@@ -482,11 +487,16 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
     if (this.sources === null && sourceFilter) {
       SourceFilters.preflightSourceSettings("items", this.notifier);
     }
+    // an explicit source or id list names exact content, so the rules selector never narrows it
+    const rules = this.useRulesFilter && this.sources === null && sourceFilter
+      ? DDBSources.getMunchRulesFilter()
+      : null;
     const { data, counts } = await DDBItemsImporter._getItemData({
       useSourceFilter: sourceFilter,
       ids: this.ids,
       searchFilter: this.searchFilter,
       sourcesOverride: this.sources,
+      rules,
     });
     this.source = data;
     SourceFilters.reportFilterResult("items", counts, this.notifier);
@@ -586,6 +596,7 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
     searchFilter = null as string | null,
     sources = null as number[] | null,
     forceUpdate = null as boolean | null,
+    useRulesFilter = false,
   } = {}) {
     const ddbItems = new DDBItemsImporter({
       useSourceFilter,
@@ -596,6 +607,7 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
       searchFilter,
       sources,
       forceUpdate,
+      useRulesFilter,
     });
     await DDBMunchRun.wrap("items", () => ddbItems.process());
     return ddbItems.updateResults;

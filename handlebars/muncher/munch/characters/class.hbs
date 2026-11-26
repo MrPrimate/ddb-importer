@@ -1,4 +1,5 @@
 <section id="ddb-importer-muncher-characters-class" class="tab ddb-muncher {{ tab.cssClass }} {{#if tab.active}} active{{/if}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if classFilterEnabled}}{{> "modules/ddb-importer/handlebars/muncher/munch/characters/rules-selection.hbs"}}{{else}}{{> "modules/ddb-importer/handlebars/muncher/munch/characters/rules-selection.hbs" disabled=true}}{{/if}}
   <fieldset {{#if classFilterEnabled}}{{else}}disabled{{/if}}>
     <legend>Classes &amp; Subclasses</legend>
     <p>Please import Feats before Backgrounds and Classes/Class Features.</p>
@@ -6,11 +7,8 @@
     <p class="hint">If your expected subclasses are not displayed below, make sure you have the correct source categories enabled in <a id="muncher-open-sources-settings" style="cursor: pointer; text-decoration: underline">Settings</a>.</p>
 
     <div class="form-group">
-      <label>Rules Version</label>
+      <label>Core Classes</label>
       <div class="form-fields">
-        <button type="button" id="muncher-class-rules-toggle" class="muncher-rules-toggle ddbimporter-small-button">
-          {{rulesVersion}}
-        </button>
         <button type="button" id="muncher-class-select-core" class="ddbimporter-small-button">
           Select Core Classes
         </button>
@@ -45,7 +43,7 @@
     <div class="munch-button-row">
       <button data-action="parseClasses" type="button" id="munch-classes-start" class="munch-button"
         {{#if classMunchEnabled}}enabled{{else}}disabled{{/if}}>Class Munch</button>
-      {{> "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs"}}
+      {{> "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs" rulesScope="character"}}
     </div>
   </fieldset>
 </section>

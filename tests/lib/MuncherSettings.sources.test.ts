@@ -139,6 +139,83 @@ describe("Muncher selected source summaries", () => {
     expect(selection.ignoredBooks).toEqual(["Other Book"]);
   });
 
+  it("leaves the other ruleset's books out of the preview for a rules-limited import", () => {
+    CONFIG.DDB.sources.push(source({ id: 160, code: "NEW", name: "New Book", categoryId: CATEGORY_A.id }));
+    setMockSettings({
+      "munching-policy-muncher-included-source-categories": [CATEGORY_A.id],
+      "munching-policy-use-source-filter": false,
+      "munching-policy-muncher-sources": [],
+    });
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+
+    const modern = MuncherSettings.getEffectiveSourceSelection({ rules: "2024" });
+    expect(modern.rules).toBe("2024");
+    expect(modern.categories[0].books.map((book) => book.name)).toEqual(["New Book"]);
+
+    const legacy = MuncherSettings.getEffectiveSourceSelection({ rules: "2014" });
+    expect(legacy.categories[0].books.map((book) => book.name))
+      .toEqual(["Alpha Book (2014)", "Coverless Book (2014)", "Zeta Book (2014)"]);
+
+    expect(MuncherSettings.getEffectiveSourceSelection().bookCount).toBe(4);
+  });
+
+  it("previews books by the rules setting the munch tab follows", () => {
+    const button = document.createElement("button");
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+    setMockSettings({
+      "munching-policy-content-rules-version": "BOTH",
+      "munching-policy-character-class-rules-version": "2014",
+    });
+
+    button.dataset.rulesScope = "content";
+    expect(DDBMuncher.getSourcePreviewRules(button)).toBeNull();
+    setMockSettings({ "munching-policy-content-rules-version": "SYSTEM" });
+    expect(DDBMuncher.getSourcePreviewRules(button)).toBe("2024");
+
+    button.dataset.rulesScope = "character";
+    expect(DDBMuncher.getSourcePreviewRules(button)).toBe("2014");
+
+    delete button.dataset.rulesScope;
+    expect(DDBMuncher.getSourcePreviewRules(button)).toBeNull();
+  });
+
+  it("offers the character rules choices with the system one resolved, treating an empty value as system", () => {
+    const registered = SETTINGS.DEFAULT_SETTINGS.READY.MUNCHER.MUNCH["munching-policy-character-class-rules-version"];
+    expect(registered).toMatchObject({ type: String, default: "SYSTEM" });
+    const settingsMap = new Map([[`${SETTINGS.MODULE_ID}.munching-policy-character-class-rules-version`, registered]]);
+    // the mock game.settings has no registry, so this test lends it one
+    const gameSettings = game.settings as unknown as { settings?: Map<string, unknown> };
+    gameSettings.settings = settingsMap;
+    onTestFinished(() => {
+      delete gameSettings.settings;
+    });
+    setMockSettings({ rulesVersion: "legacy" }, "dnd5e");
+
+    setMockSettings({ "munching-policy-character-class-rules-version": "" });
+    expect(MuncherSettings.getCharacterRulesChoices()).toEqual([
+      { key: "SYSTEM", label: "Use system rules (2014)", selected: true },
+      { key: "2014", label: "2014", selected: false },
+      { key: "2024", label: "2024", selected: false },
+    ]);
+
+    setMockSettings({ "munching-policy-character-class-rules-version": "2024" });
+    expect(MuncherSettings.getCharacterRulesChoices().find((choice) => choice.selected)?.key).toBe("2024");
+  });
+
+  it("lists the content rules choices with the system one first", () => {
+    const registered = SETTINGS.DEFAULT_SETTINGS.READY.MUNCHER.MUNCH["munching-policy-content-rules-version"];
+    const gameSettings = game.settings as unknown as { settings?: Map<string, unknown> };
+    gameSettings.settings = new Map([[`${SETTINGS.MODULE_ID}.munching-policy-content-rules-version`, registered]]);
+    onTestFinished(() => {
+      delete gameSettings.settings;
+    });
+    setMockSettings({ rulesVersion: "modern" }, "dnd5e");
+    setMockSettings({ "munching-policy-content-rules-version": "SYSTEM" });
+
+    expect(MuncherSettings.getContentRulesChoices().map((choice) => choice.label))
+      .toEqual(["Use system rules (2024)", "2014 only", "2024 only", "Both"]);
+  });
+
   it("previews nothing when no category is included", () => {
     setMockSettings({
       "munching-policy-muncher-included-source-categories": [],

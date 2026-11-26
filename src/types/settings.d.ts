@@ -83,6 +83,8 @@ declare global {
   interface IMuncherEffectiveSources {
     categories: { id: number; name: string; books: { id: number; code: string; name: string }[] }[];
     bookCount: number;
+    /** The rules version the import is limited to, its other-ruleset books left out; null for both. */
+    rules: T5eRulesVersion | null;
     /** The deprecated per-book filter is on and names at least one book inside the categories. */
     bookFilterActive: boolean;
     /** Books named by that filter which sit outside the included categories, so DDB never sees them. */
@@ -115,6 +117,8 @@ declare global {
     compendiumFolderItemStyles: ICompendiumFolderStyle[];
     compendiumFolderSpellStyles: ICompendiumFolderStyle[];
     monsterSpellVersionChoices: ISettingChoiceLookup[];
+    contentRulesChoices: ISettingChoiceLookup[];
+    characterRulesChoices: ISettingChoiceLookup[];
     sourcesSelected: boolean;
     sourceDescription: string;
     enableSources: boolean;
@@ -374,6 +378,7 @@ declare global {
     "ddb-importer.munching-policy-add-midi-effects": boolean;
     "ddb-importer.munching-policy-add-monster-midi-effects": boolean;
     "ddb-importer.munching-policy-force-spell-version": string;
+    "ddb-importer.munching-policy-content-rules-version": string;
     "ddb-importer.munching-policy-hide-description": boolean;
     "ddb-importer.munching-policy-hide-item-name": boolean;
     "ddb-importer.munching-policy-hide-description-choice": string;
@@ -423,7 +428,7 @@ declare global {
     "ddb-importer.munching-policy-character-url": string;
     "ddb-importer.munching-policy-character-classes": number[];
     "ddb-importer.munching-policy-character-subclasses": Record<string, number[]>;
-    "ddb-importer.munching-policy-character-class-rules-version": T5eRulesVersion;
+    "ddb-importer.munching-policy-character-class-rules-version": string;
     "ddb-importer.munching-policy-character-species": string[];
     "ddb-importer.munching-policy-character-dont-grab-existing": boolean;
     "ddb-importer.munching-policy-disable-monster-art": boolean;

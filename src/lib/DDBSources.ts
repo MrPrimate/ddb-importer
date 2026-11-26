@@ -84,6 +84,90 @@ export default class DDBSources {
     return Number.isInteger(source.sourceId) && source.sourceId >= 145;
   }
 
+  /**
+   * The rules version the spell, item and monster munches are limited to, from the shared muncher
+   * selector. "Use system rules" follows the dnd5e rulesVersion setting.
+   * @returns {T5eRulesVersion | null} the only rules version to keep, or null to keep both
+   */
+  static getMunchRulesFilter(): T5eRulesVersion | null {
+    const choice = utils.getSetting<string>("munching-policy-content-rules-version") ?? "SYSTEM";
+    if (choice === "2014" || choice === "2024") return choice;
+    if (choice === "BOTH") return null;
+    return utils.getSetting<string>("rulesVersion", "dnd5e") === "modern" ? "2024" : "2014";
+  }
+
+  /**
+   * The rules version the class, species, feat and background munches import, from the shared
+   * character muncher selector. "Use system rules" (stored as SYSTEM, or "" by older worlds)
+   * follows the dnd5e rulesVersion setting.
+   * @returns {T5eRulesVersion} the rules version to import
+   */
+  static getCharacterRulesVersion(): T5eRulesVersion {
+    const choice = utils.getSetting<string>("munching-policy-character-class-rules-version") ?? "SYSTEM";
+    if (choice === "2014" || choice === "2024") return choice;
+    return utils.getSetting<string>("rulesVersion", "dnd5e") === "modern" ? "2024" : "2014";
+  }
+
+  /**
+   * Does a sourced definition pass the munch rules filter? Unsourced homebrew always passes: it has
+   * no ruleset of its own (the parsers give it the system's), so the homebrew toggles govern it.
+   * @param {object} definition the DDB definition, after the category stage trimmed its sources
+   * @param {T5eRulesVersion | null} rules the rules version to keep, null keeps everything
+   * @param {object} [options]
+   * @param {boolean} [options.anySource2014=false] count it as 2014 when any source is 2014, rather
+   *   than only when every source is (items flagged legacy, matching DDBItem)
+   * @returns {boolean} whether to keep it
+   */
+  static definitionMatchesRules(
+    definition: { sources?: IDDBSource[] | null },
+    rules: T5eRulesVersion | null,
+    { anySource2014 = false }: { anySource2014?: boolean } = {},
+  ): boolean {
+    if (rules === null) return true;
+    const sources = definition.sources ?? [];
+    if (sources.length === 0) return true;
+    const is2014 = anySource2014
+      ? sources.some((source) => DDBSources.is2014Source(source))
+      : sources.every((source) => DDBSources.is2014Source(source));
+    return rules === "2014" ? is2014 : !is2014;
+  }
+
+  /**
+   * The rules version to show after a book's name when it differs from the dnd5e system rules, so
+   * books in mixed categories (Kobold Press, Critical Role) show which ruleset they belong to.
+   * @param {number} sourceId the DDB source id
+   * @returns {string | null} "2014" on a modern system for 2014 books, "2024" on a legacy system for
+   *   2024 books, otherwise null
+   */
+  static getBookRulesLabel(sourceId: number): T5eRulesVersion | null {
+    const source: IDDBSource = { sourceId, pageNumber: null, sourceType: 1 };
+    const systemIsModern = utils.getSetting<string>("rulesVersion", "dnd5e") === "modern";
+    if (systemIsModern) return DDBSources.is2014Source(source) ? "2014" : null;
+    return DDBSources.is2024Source(source) ? "2024" : null;
+  }
+
+  /**
+   * Is a book's content kept by an import limited to one rules version? The source preview on the
+   * munch buttons leaves out books that fail it. A book is judged as a definition sourced only from it.
+   * @param {number} sourceId the DDB source book id
+   * @param {T5eRulesVersion | null} rules the rules version to keep, null keeps every book
+   * @returns {boolean} whether the book is kept
+   */
+  static bookMatchesMunchRules(sourceId: number, rules: T5eRulesVersion | null): boolean {
+    return DDBSources.definitionMatchesRules({ sources: [{ sourceId, pageNumber: null, sourceType: 1 }] }, rules);
+  }
+
+  /**
+   * A book's display name with its rules label appended, see getBookRulesLabel. Some DDB titles
+   * already carry the year (e.g. "Monster Manual (2014)"), and those are left as they are.
+   */
+  static getBookDisplayName(book: Pick<IDDBConfigSource, "id" | "name" | "description">): string {
+    const name = book.description || book.name;
+    const label = DDBSources.getBookRulesLabel(book.id);
+    if (!label || name.includes(`(${label})`)) return name;
+    return `${name} (${label})`;
+  }
+
   static getAdjustedSourceBook(sourceBook: string) {
     const useBasicRules = utils.getSetting<boolean>("use-basic-rules");
     if (!useBasicRules && ["free-rules", "br-2024", "BR-2024"].includes(sourceBook)) {
