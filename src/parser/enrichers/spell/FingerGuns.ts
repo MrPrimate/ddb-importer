@@ -10,17 +10,18 @@ export default class FingerGuns extends DDBEnricherData {
   ];
 
 
+  /**
+   * The normal range grows by 30 feet at each cantrip tier (levels 5, 11 and 17), so it is a
+   * formula on the cantrip scaling rather than a value fixed at import: a munched copy dragged onto
+   * a higher level character, or a character that levels up, gets the right range. dnd5e activity
+   * ranges have no long range; it is always four times the normal one.
+   */
   getRange(): I5eActivityRange {
-    const level = this.ddbParser.isMuncher
-      ? 1
-      : ((foundry.utils.getProperty(this.ddbParser, "rawCharacter.flags.ddbimporter.dndbeyond.totalLevels") as number) ?? 1);
-    const rangeData = FingerGuns.RANGE_DATA.find((r) => level >= r.level && level <= (r.max ?? 20)) || FingerGuns.RANGE_DATA[0];
     return {
-      value: rangeData.range,
-      long: rangeData.rangeLong,
+      value: "60 + 30 * @scaling.increase",
       units: "ft",
       override: true,
-      special: `The long range is ${rangeData.rangeLong} ft`,
+      special: "The long range is four times the normal range",
     };
   }
 
