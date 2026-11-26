@@ -3139,6 +3139,18 @@ describe("Obojima spell pass (2026-11-25)", () => {
   });
 });
 
+describe("utility rolls on added activities", () => {
+  it("ask the builder to generate the roll, which it skips by default", () => {
+    const rolls = [
+      ...build(SpellEnrichers.TimeDilation).additionalActivities,
+      ...build(SpellEnrichers.MisfortunateMissile).additionalActivities,
+      ...build(SpellEnrichers.AccelerateDecelerate).additionalActivities,
+    ].filter((activity: IDDBAdditionalActivity) => activity.build?.rollOverride);
+    expect(rolls).toHaveLength(4);
+    for (const activity of rolls) expect(activity.build.generateRoll).toBe(true);
+  });
+});
+
 describe("Heliana's Guide spell pass (2026-11-26)", () => {
   const names = (enricher: any) => enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name);
 
@@ -3225,5 +3237,59 @@ describe("Heliana's Guide spell pass (2026-11-26)", () => {
     const other = build(SpellEnrichers.Preserve, { ddbParser: { ddbDefinition: { sources: [{ sourceId: 1 }] } } });
     expect(other.effects).toEqual([]);
     expect(other.clearAutoEffects).toBe(false);
+  });
+});
+
+describe("Valda's Spire of Secrets Player Pack spell pass (2026-11-26)", () => {
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name);
+
+  it("Accelerate adds damage of any type and Decelerate rolls the reduction, both scaling", () => {
+    const enricher = build(SpellEnrichers.AccelerateDecelerate);
+    expect(enricher.activity.name).toBe("Accelerate");
+    const part = enricher.activity.data.damage.parts[0];
+    expect(part).toMatchObject({ number: 2, denomination: 6, scaling: { mode: "whole", number: 1 } });
+    expect(part.types.length).toBeGreaterThan(5);
+    const [decelerate] = enricher.additionalActivities;
+    expect(decelerate.init.name).toBe("Decelerate");
+    expect(decelerate.build.noSpellslot).toBeUndefined();
+    expect(decelerate.build.activationOverride.type).toBe("reaction");
+    expect(decelerate.build.rollOverride.formula).toBe("(2 + @scaling.increase)d6");
+  });
+
+  it("saves that deal no damage on a success, or none at all", () => {
+    expect(build(SpellEnrichers.Defenestration).activity.data.damage.onSave).toBe("none");
+    const fate = build(SpellEnrichers.GameOfFate);
+    expect(fate.activity.data.damage.parts).toEqual([]);
+    expect(names(fate)).toEqual(["Loser's Damage"]);
+    expect(fate.additionalActivities[0].build).toMatchObject({ noSpellslot: true, damageParts: [{ number: 6, denomination: 6, types: ["psychic"] }] });
+    expect(fate.effects[0].activityMatch).toBe("Compel");
+    expect(build(SpellEnrichers.Paradox).activity.data.target.affects.count).toBe("1");
+  });
+
+  it("Mandy's Feral Follower transforms each beast into the 2024 Commoner keeping its hit points", () => {
+    const enricher = build(SpellEnrichers.MandysFeralFollower);
+    expect(enricher.activity.data.target.affects.count).toBe("@item.level - 3");
+    expect(enricher.activity.data.range.units).toBe("touch");
+    expect(names(enricher)).toEqual(["Transform", "Temporary Hit Points"]);
+    const [transform, temp] = enricher.additionalActivities;
+    expect(transform.overrides.data.settings.keep).toEqual(["hp"]);
+    expect(transform.overrides.data.profiles[0].name).toBe("Commoner#5194951");
+    expect(temp.build.healingPart).toMatchObject({ bonus: "10", types: ["temphp"] });
+    expect([transform.overrides.data.range.units, temp.build.rangeOverride.units]).toEqual(["touch", "touch"]);
+  });
+
+  it("effects and follow-ups", () => {
+    expect(build(SpellEnrichers.Hangover).effects[0]).toMatchObject({ statuses: ["Poisoned"], options: { expiry: "sourceEnd" } });
+    expect(build(SpellEnrichers.Delay).effects[0].options).toMatchObject({ durationSeconds: null, expiry: null });
+    expect(build(SpellEnrichers.Polybrachia).effects[0].changes[0].key).toBe("system.skills.ath.roll.mode");
+    const recall = build(SpellEnrichers.Recall);
+    expect(names(recall)).toEqual(["Teleport Back"]);
+    expect(recall.additionalActivities[0].build).toMatchObject({ noSpellslot: true, activationOverride: { type: "reaction" } });
+    expect(recall.effects[0]).toMatchObject({ activityMatch: "Record Location", options: { expiry: "sourceEnd" } });
+    expect(build(SpellEnrichers.Clue).activity.data.range.units).toBe("self");
+    // a munched copy is built without a character, so the range follows the cantrip tier at use
+    const guns = build(SpellEnrichers.FingerGuns);
+    expect(guns.activity.data.range.value).toBe("60 + 30 * @scaling.increase");
+    expect(guns.override.data.system.range.value).toBe("60 + 30 * @scaling.increase");
   });
 });
