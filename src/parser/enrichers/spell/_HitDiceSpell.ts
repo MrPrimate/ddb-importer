@@ -101,3 +101,54 @@ export function hitDieCastActivities({ count, perLevel = false }: { count: numbe
     },
   }));
 }
+
+/**
+ * Activities for a spell that spends Hit Point Dice to heal ("expend and roll one Hit Point Die. You
+ * regain Hit Points equal to the number rolled plus ..."): one per die size, spending that many
+ * dice of the size with the slot and rolling them, plus `bonus`, as healing.
+ */
+export function hitDieHealActivities({ name, count, bonus = "", perLevel = false }: {
+  name: string;
+  count: number;
+  bonus?: string;
+  perLevel?: boolean;
+}): IDDBAdditionalActivity[] {
+  return HIT_DIE_SIZES.map((die) => ({
+    init: {
+      name: `${name} (d${die})`,
+      type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+    },
+    build: {
+      generateDamage: false,
+      generateHealing: true,
+      generateConsumption: true,
+      noeffect: true,
+      healingPart: DDBEnricherData.basicDamagePart({
+        number: count,
+        denomination: die,
+        bonus,
+        type: "healing",
+        scalingMode: perLevel ? "whole" : "none",
+        scalingNumber: perLevel ? 1 : null,
+      }),
+      consumptionOverride: {
+        spellSlot: true,
+        scaling: {
+          allowed: false,
+          max: "",
+        },
+        targets: [
+          {
+            type: "hitDice",
+            target: `d${die}`,
+            value: `${count}`,
+            scaling: {
+              mode: perLevel ? "amount" : "",
+              formula: perLevel ? "1" : "",
+            },
+          },
+        ],
+      },
+    },
+  }));
+}

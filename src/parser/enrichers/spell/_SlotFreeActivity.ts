@@ -1,3 +1,5 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
 /**
  * A follow-up activity on a leveled spell that is used while the spell lasts without spending a
  * slot: no consumption, an instantaneous duration (so it starts no second concentration), and the
@@ -44,3 +46,23 @@ export function slotFreeActivity({
 export const SELF_TARGET: I5eActivityTarget = { override: true, affects: { type: "self" }, template: {} };
 
 export const SELF_RANGE: I5eActivityRange = { override: true, units: "self" };
+
+/**
+ * The slot-free save a creature repeats to end a spell's effect on itself, at the end of each of its
+ * turns or when the spell says. It applies nothing: a success ends the effect by hand, or through
+ * the midi OverTime the effect carries.
+ */
+export function repeatSave(ability: string, condition: string, name = "Repeat Save"): IDDBAdditionalActivity {
+  return slotFreeActivity({
+    name,
+    type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+    activation: { type: "special", value: 1, condition },
+    build: {
+      noeffect: true,
+      generateSave: true,
+      saveOverride: { ability: [ability], dc: { calculation: "spellcasting", formula: "" } },
+      generateDamage: false,
+    },
+    overrides: { data: { sort: 10 } },
+  });
+}
