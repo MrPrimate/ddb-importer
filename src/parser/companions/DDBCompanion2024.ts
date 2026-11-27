@@ -10,7 +10,7 @@ export default class DDBCompanion2024 extends DDBCompanionMixin {
     super(block, options);
 
     // the title is usually an h4; newer blocks (Vestige Companion) use an h3
-    this.headerTag = this.block.querySelector("h3, h4, h5");
+    this.headerTag = this.block.querySelector("h3, h4, h5") ?? DDBCompanion2024.boldTitle(block);
     this.infoTag = null;
 
     // If the h4 tag is found, get the next sibling element
@@ -22,6 +22,32 @@ export default class DDBCompanion2024 extends DDBCompanionMixin {
         this.infoTag = nextSibling;
       }
     }
+  }
+
+  /**
+   * A block with no heading tag may open with its title as a paragraph that is only bold text
+   * (Summon Leviathan Avatar's `<p><strong><span>Leviathan Avatar</span></strong></p>`).
+   */
+  static boldTitle(block: Element): HTMLElement | null {
+    const first = block.firstElementChild as HTMLElement | null;
+    if (first?.tagName !== "P" || first.querySelector("br")) return null;
+    const text = first.textContent.trim();
+    const bold = Array.from(first.querySelectorAll("strong, b")).map((node) => node.textContent).join("").trim();
+    return text !== "" && text === bold ? first : null;
+  }
+
+  static SECTION_NAMES = /^(traits|actions|bonus actions|reactions)$/i;
+
+  /**
+   * A section heading: a `monster-header` paragraph, or a paragraph of plain (unbolded) text that
+   * names a section, which some blocks print as a sized span ("TRAITS", "ACTIONS").
+   */
+  static isSectionHeader(element: Element | null): boolean {
+    if (!element) return false;
+    if (element.classList.contains("monster-header")) return true;
+    return element.tagName === "P"
+      && !element.querySelector("strong, b, em, i")
+      && DDBCompanion2024.SECTION_NAMES.test(element.textContent.trim());
   }
 
   #generateAbilities() {
@@ -286,14 +312,16 @@ export default class DDBCompanion2024 extends DDBCompanionMixin {
   }
 
   async #generateFeatures() {
-    for (const header of this.block.querySelectorAll(".monster-header")) {
+    const headers = Array.from(this.block.querySelectorAll("p, .monster-header"))
+      .filter((element) => DDBCompanion2024.isSectionHeader(element));
+    for (const header of headers) {
       let now = header.nextElementSibling as HTMLElement | null;
       if (!now) continue;
       // jsdom (the audit harness) has no innerText
       const featType = DDBCompanion2024._getActionType((header as HTMLElement).innerText ?? header.textContent ?? "");
       let block = now.outerHTML;
       while (now !== null) {
-        if (now.nextElementSibling === null || now.nextElementSibling.classList.contains("monster-header")) {
+        if (now.nextElementSibling === null || DDBCompanion2024.isSectionHeader(now.nextElementSibling)) {
           now = null;
         } else {
           now = now.nextElementSibling as HTMLElement | null;

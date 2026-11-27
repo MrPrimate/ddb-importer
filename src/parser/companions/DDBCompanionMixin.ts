@@ -674,6 +674,7 @@ export default class DDBCompanionMixin {
     // 5 + five times your ranger level (the beast has a number of Hit Dice [d8s] equal to your ranger level)
     // 1 + your Intelligence modifier + your artificer level (the homunculus has a number of Hit Dice [d4s] equal to your artificer level)
     // 40 + 15 for each spell level above 4th
+    // 70 + 10 for each spell slot level above 7th
     // 20 (Air only) or 30 (Land and Water only) + 5 for each spell level above 2nd
     // 50 (Demon only) or 40 (Devil only) or 60 (Yugoloth only) + 15 for each spell level above 6th
     // 30 (Ghostly and Putrid only) or 20 (Skeletal only) + 10 for each spell level above 3rd
@@ -705,7 +706,7 @@ export default class DDBCompanionMixin {
     }
 
     // spell level
-    const spellLevelMatch = hpString.match(/\+ (\d+) for each spell level above (\d)/);
+    const spellLevelMatch = hpString.match(/\+ (\d+) for each spell (?:slot )?level above (\d)/);
     const basicSpellLevelMatch = hpString.match(/\+ (\d+) per spell level/);
     if (spellLevelMatch) {
       hpAdjustments.push(`${spellLevelMatch[1]} * (@item.level - ${spellLevelMatch[2]})`);

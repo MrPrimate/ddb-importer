@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import DDBCompanion2024 from "../../../src/parser/companions/DDBCompanion2024";
 import DDBCompanion2014 from "../../../src/parser/companions/DDBCompanion2014";
+import DDBCompanionFactory from "../../../src/parser/companions/DDBCompanionFactory";
 
 // The 2024 stat block format puts damage and condition immunities on a single
 // "Immunities" line, so the parser has to sort them itself.
@@ -212,5 +213,67 @@ describe("DDBCompanion2024 spell level damage bonuses", () => {
   it("ignores a feature with neither an attack nor a save", () => {
     expect(bonusesFor([feature("It makes a number of attacks equal to half the spell's level.", ["utility"])]))
       .toEqual({ attackDamage: "", saveDamage: "" });
+  });
+});
+
+// Some blocks have no heading tag: the title is a bold paragraph and the sections are plain
+// paragraphs ("TRAITS", "ACTIONS") styled only by font size.
+describe("DDBCompanion2024 blocks without heading tags", () => {
+  const BLOCK = `<div class="stat-block">`
+    + `<p><strong><span style="font-size: 18px;"><span style="font-size: 24px;">Test Serpent</span> </span></strong></p>`
+    + `<p><strong><em>Huge Monstrosity, Neutral</em></strong></p>`
+    + `<p><strong>AC </strong>12 + the spell’s level<br /><strong> HP </strong>60 + 10 for each spell slot level above 6th<br /><strong> Speed </strong>10 ft.; Swim 40 ft.</p>`
+    + `<p><strong>&nbsp;</strong></p>`
+    + `<p><span style="font-size: 18px;">TRAITS</span></p>`
+    + `<p><strong><em>Gills.</em></strong> The serpent breathes water.</p>`
+    + `<p><span style="font-size: 18px;">ACTIONS</span></p>`
+    + `<p><em><strong>Bite.</strong></em> Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft.</p>`
+    + `<p><strong><em>Hiss.</em></strong> The serpent hisses.</p>`
+    + `</div>`;
+  const element = () => {
+    const doc = new DOMParser().parseFromString(BLOCK, "text/html");
+    return doc.querySelector("div.stat-block") as HTMLElement;
+  };
+
+  it("takes the bold first paragraph as the title", () => {
+    expect(DDBCompanion2024.boldTitle(element())?.textContent.trim()).toBe("Test Serpent");
+    expect(DDBCompanionFactory.blockName(element(), false)).toBe("Test Serpent");
+  });
+
+  it("does not take a labelled first paragraph as the title", () => {
+    const doc = new DOMParser().parseFromString(`<div><p><strong>AC</strong> 12</p></div>`, "text/html");
+    expect(DDBCompanion2024.boldTitle(doc.querySelector("div") as HTMLElement)).toBeNull();
+  });
+
+  it("tells plain section names from features", () => {
+    const doc = new DOMParser().parseFromString(
+      `<div><p><span>TRAITS</span></p><p class="monster-header">Actions</p><p><strong>Actions</strong></p><p>Actions are taken in turn.</p></div>`,
+      "text/html",
+    );
+    expect(Array.from(doc.querySelectorAll("p")).map((p) => DDBCompanion2024.isSectionHeader(p))).toEqual([true, true, false, false]);
+  });
+
+  it("reads the info line and splits the features by section", async () => {
+    const sections: [string, string][] = [];
+    class Probe extends DDBCompanion2024 {
+      override async _processFeatureElement(html: string, featType: TDDBMonsterActionType) {
+        sections.push([featType, html]);
+      }
+    }
+    const companion = new Probe(element(), {});
+    (companion as any).npc = {
+      name: "Test Serpent",
+      prototypeToken: { texture: {} },
+      system: { traits: {}, details: { type: {} }, attributes: { hp: {}, movement: {} }, abilities: {}, skills: {} },
+    };
+    await (companion as any)._generate();
+    const system = (companion as any).npc.system;
+    expect({ size: system.traits.size, type: system.details.type.value }).toEqual({ size: "huge", type: "monstrosity" });
+    expect(sections.map(([type]) => type)).toEqual(["special", "action"]);
+    expect(sections[0][1]).toContain("Gills.");
+    expect(sections[1][1]).toContain("Bite.");
+    expect(sections[1][1]).toContain("Hiss.");
+    expect(sections[1][1]).not.toContain("Gills.");
+    expect((companion as any).summons.bonuses).toMatchObject({ ac: "@item.level", hp: "10 * (@item.level - 6)" });
   });
 });

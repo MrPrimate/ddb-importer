@@ -142,7 +142,7 @@ export default class DDBCompanionFactory {
     const title = is2014
       ? block.querySelector("p.Stat-Block-Styles_Stat-Block-Title")
         ?? (block.matches(DDBCompanion2014.MODERN_STAT_BLOCK_SELECTOR) ? block.querySelector(":scope > h3, :scope > h4, :scope > h5") : null)
-      : block.querySelector("h3.compendium-hr, h4.compendium-hr, h5.compendium-hr, h4");
+      : block.querySelector("h3.compendium-hr, h4.compendium-hr, h5.compendium-hr, h4") ?? DDBCompanion2024.boldTitle(block);
     return (title?.textContent ?? "")
       .trim()
       .toLowerCase()
