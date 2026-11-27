@@ -3870,3 +3870,122 @@ describe("Grim Hollow: Player's Guide spell pass (2026-11-27)", () => {
     expect(effects[0].changes.map((change: IActiveEffectChangeData) => change.key)).not.toContain("system.damage.parts");
   });
 });
+
+describe("Heliana's Guide to Monster Hunting: Part 2 spell pass (2026-11-27)", () => {
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name ?? activity.overrides?.name);
+  const extra = (enricher: any, name: string) => enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => (activity.init?.name ?? activity.overrides?.name) === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+
+  it.each([
+    ["Eelskin", "Discharge"],
+    ["FirthersShadow", "Ongoing Save"],
+    ["HumperdinksHalitosis", "Lingering Fumes"],
+    ["PeppermintPlate", "Hot Icing"],
+    ["TentacleLash", "Lash"],
+    ["FungalInfection", "Amanita Rotgut Damage"],
+  ])("%s rolls its later damage on a slot-free %s", (key, name) => {
+    const activity = extra(build((SpellEnrichers as any)[key]), name);
+    expect(activity.build).toMatchObject({ noSpellslot: true, generateConsumption: false, durationOverride: { units: "inst", concentration: false } });
+    expect(activity.overrides).toMatchObject({ noConsumeTargets: true, noSpellslot: true });
+  });
+
+  it("splits damage DDB rolled together into the cast and its follow-up", () => {
+    const shadow = build(SpellEnrichers.FirthersShadow);
+    expect(shadow.activity).toMatchObject({ removeDamageParts: true, damageParts: [{ number: 4, denomination: 10, types: ["psychic"] }] });
+    expect(extra(shadow, "Ongoing Save").build.damageParts[0]).toMatchObject({ number: 4, denomination: 6, scaling: { mode: "whole", number: 1 } });
+    const bends = build(SpellEnrichers.TheBends);
+    expect(bends.activity.damageParts[0]).toMatchObject({ number: 5, denomination: 8 });
+    expect(extra(bends, "Cast (Submerged)")).toMatchObject({ duplicate: true, overrides: { removeDamageParts: true, damageParts: [{ number: 5, denomination: 10 }] } });
+    expect(effect(bends, "The Bends: Poisoned").activitiesMatch).toEqual(["Cast", "Cast (Submerged)"]);
+  });
+
+  it("Eelskin's extra damage grows every two slot levels and can crit", () => {
+    const discharge = extra(build(SpellEnrichers.Eelskin), "Discharge");
+    expect(discharge.build.damageParts[0]).toMatchObject({ number: 1, denomination: 8, types: ["lightning"], scaling: { mode: "half", number: 1 } });
+    expect(discharge.overrides.allowCritical).toBe(true);
+  });
+
+  it("puts riders that need a Critical Hit or a failure by 5 on their own activities", () => {
+    expect(effect(build(SpellEnrichers.Spark), "Spark: Blinded")).toMatchObject({ activityMatch: "Critical Hit", options: { expiry: "targetEnd" } });
+    expect(effect(build(SpellEnrichers.SporeCloud), "Spore Cloud: Poisoned").activityMatch).toBe("Failed by 5 or More");
+    const flare = effect(build(SpellEnrichers.Flare), "Flare: Glittering");
+    expect(flare.activityMatch).toBe("Glittering Light");
+    expect(flare.midiChanges[0].key).toBe("flags.midi-qol.grants.advantage.attack.all");
+  });
+
+  it("Fungal Infection offers one effect per fungus and leaves the one repeat save to Repeat Save", () => {
+    const fungal = build(SpellEnrichers.FungalInfection);
+    expect(fungal.type).toBe("save");
+    expect(fungal.activity.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(fungal.effects).toHaveLength(6);
+    for (const hint of fungal.effects) {
+      expect(hint.midiChanges.some((change: IActiveEffectChangeData) => String(change.value).includes("saveAbility"))).toBe(false);
+    }
+    expect(effect(fungal, "Fungal Infection: Amanita Rotgut").midiChanges[0].value).toContain("damageRoll=(@spellLevel - 2)d6");
+    expect(names(fungal)).toContain("Repeat Save");
+  });
+
+  it("joins the spell's concentration where a follow-up's effect lasts the spell", () => {
+    const joins = (key: string, name: string) => extra(build((SpellEnrichers as any)[key]), name).overrides.data.flags?.ddbimporter?.joinConcentration;
+    expect(joins("Inequality", "Favour")).toBe(true);
+    expect(joins("Influenza", "Spread")).toBe(true);
+    expect(joins("Protection", "Ward Triggers")).toBe(true);
+    expect(joins("TotemArrows", "Change Spirit")).toBe(true);
+    expect(joins("TotemArrows", "Snake Save")).toBe(true);
+    expect(joins("TotemArrows", "Hogweed Save")).toBeUndefined();
+    expect(joins("SugarRush", "Stomach Ache")).toBeUndefined();
+  });
+
+  it("keeps a chosen Prone off the save that offers it", () => {
+    expect(effect(build(SpellEnrichers.TentacleLash), "Tentacle Lash: Prone").activityMatch).toBe("Knock Prone");
+    expect(effect(build(SpellEnrichers.TotemArrows), "Totem Arrows: Prone").activityMatch).toBe("Elk Knock Prone");
+  });
+
+  it("scales target counts from the slot or the cantrip tier", () => {
+    expect(build(SpellEnrichers.Flipperform).activity.data.target.affects.count).toBe("@item.level");
+    expect(build(SpellEnrichers.SugarRush).activity.data.target.affects.count).toBe("@item.level - 1");
+    expect(build(SpellEnrichers.Enrage).additionalActivities[0].build.targetOverride.affects.count).toBe("@item.level - 2");
+    expect(build(SpellEnrichers.CantTrip).activity.data.target.affects.count).toBe("1 + @scaling.increase");
+  });
+
+  it("Smokescreen's cylinder steps through its tier sizes", () => {
+    const template = build(SpellEnrichers.Smokescreen).activity.data.target.template;
+    const evaluate = (formula: string, tier: number) => Function(`return ${formula.replaceAll("@scaling.increase", String(tier)).replaceAll("floor", "Math.floor")}`)();
+    expect([0, 1, 2, 3].map((tier) => evaluate(template.size, tier))).toEqual([2.5, 7.5, 12.5, 20]);
+    expect([0, 1, 2, 3].map((tier) => evaluate(template.height, tier))).toEqual([10, 15, 25, 40]);
+  });
+
+  it("Power Word Shield and Protection cover every damage type but psychic", () => {
+    const shield = effect(build(SpellEnrichers.PowerWordShield), "Power Word Shield");
+    const immunities = shield.changes.filter((change: IActiveEffectChangeData) => change.key === "system.traits.di.value").map((change: IActiveEffectChangeData) => change.value);
+    expect(immunities).toHaveLength(12);
+    expect(immunities).not.toContain("psychic");
+    const warded = effect(build(SpellEnrichers.Protection), "Protection: Warded");
+    expect(warded.activityMatch).toBe("Ward Triggers");
+    expect(warded.changes.map((change: IActiveEffectChangeData) => change.value)).not.toContain("psychic");
+    expect(effect(build(SpellEnrichers.Protection), "Protection: Warding Sigil").options.expiry).toBeNull();
+  });
+
+  it("Stalker's Eye has one effect per tier, each ended after one attack", () => {
+    const effects = build(SpellEnrichers.StalkersEye).effects;
+    expect(effects.map((hint: IDDBEffectHint) => hint.name)).toEqual(["Stalker's Eye: Advantage", "Stalker's Eye: Critical 19", "Stalker's Eye: Critical 18", "Stalker's Eye: Critical 17"]);
+    expect(effects[2].changes.find((change: IActiveEffectChangeData) => change.key === "flags.dnd5e.spellCriticalThreshold").value).toBe("18");
+    for (const hint of effects) expect(hint.daeSpecialDurations).toEqual(["1Attack"]);
+  });
+
+  it("Weavebend is the caster's own spellcasting check and Shackles of Pain a Charisma save", () => {
+    const weavebend = build(SpellEnrichers.Weavebend);
+    expect(weavebend.type).toBe("check");
+    expect(weavebend.activity.data.check).toMatchObject({ ability: "spellcasting", dc: { calculation: "", formula: "" } });
+    expect(build(SpellEnrichers.ShacklesOfPain).activity.data.save.ability).toEqual(["cha"]);
+    expect(extra(build(SpellEnrichers.ShacklesOfPain), "Linked Damage").build.damageParts[0]).toMatchObject({ custom: { enabled: true, formula: "0" } });
+  });
+
+  it("Totem Arrows switches spirits and gives each its rider", () => {
+    const totem = build(SpellEnrichers.TotemArrows);
+    expect(names(totem)).toEqual(["Change Spirit", "Cat Damage", "Cat Damage (Advantage)", "Elk Save", "Elk Knock Prone", "Hogweed Save", "Psilocybin Save", "Roc Save", "Snake Save", "Spider Save", "Repeat Save"]);
+    expect(effect(totem, "Totem Arrows: Hawk Spirit").activitiesMatch).toEqual(["Cast", "Change Spirit"]);
+    expect(extra(totem, "Snake Save").build).toMatchObject({ onSave: "full", damageParts: [{ number: 1, denomination: 6, types: ["poison"] }] });
+    expect(extra(totem, "Change Spirit").build.activationOverride.type).toBe("bonus");
+  });
+});

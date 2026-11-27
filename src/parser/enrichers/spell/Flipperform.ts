@@ -1,0 +1,31 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/**
+ * Each willing target (one more per slot level above 1st) gains a swimming speed equal to its
+ * walking speed. The doubling duration of higher slots is text.
+ */
+export default class Flipperform extends DDBEnricherData {
+
+  override get activity(): IDDBActivityData {
+    return {
+      data: {
+        target: { override: true, affects: { count: "@item.level", type: "willing", choice: false, special: "" }, template: {} },
+      },
+    };
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    return [
+      {
+        name: "Flipperform",
+        options: {
+          description: "You have webbed fingers and a swimming speed equal to your walking speed.",
+        },
+        changes: [
+          DDBEnricherData.ChangeHelper.upgradeChange("@attributes.movement.speeds.walk", 5, "system.attributes.movement.speeds.swim"),
+        ],
+      },
+    ];
+  }
+
+}
