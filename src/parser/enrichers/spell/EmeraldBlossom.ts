@@ -5,7 +5,8 @@ import { slotFreeActivity } from "./_SlotFreeActivity";
  * The cast conjures the bulb in a space within range (DDB made it a 20-point heal, the bulb's total).
  * At the end of each of the caster's turns, allies of their choice in its 10-foot emanation regain
  * 5 Hit Points each, the slot-free Blossom Healing; the bulb vanishes after restoring 20 in all, 5
- * more per slot level above 3rd, tracked by hand.
+ * more per slot level above 3rd, tracked by hand. The radius is stationary so it stays on the bulb
+ * instead of attaching to a token it is placed over.
  */
 export default class EmeraldBlossom extends DDBEnricherData {
 
@@ -36,7 +37,7 @@ export default class EmeraldBlossom extends DDBEnricherData {
         target: {
           override: true,
           affects: { type: "ally", choice: true, special: "Allies of your choice in the bulb's 10-foot emanation" },
-          template: { type: "radius", size: "10", units: "ft" },
+          template: { type: "radius", size: "10", units: "ft", stationary: true },
         },
         build: {
           generateHealing: true,

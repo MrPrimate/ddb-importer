@@ -37,7 +37,7 @@ export default class EntropicEmbrace extends DDBEnricherData {
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "necrotic", scalingMode: "whole", scalingNumber: 1 })],
         },
-        overrides: { data: { sort: 2 } },
+        overrides: { allowCritical: true, data: { sort: 2 } },
       }),
       slotFreeActivity({
         name: "Touch of the Void Healing",

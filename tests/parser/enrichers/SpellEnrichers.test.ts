@@ -4216,7 +4216,7 @@ describe("World of Warcraft spell pass (2026-11-27)", () => {
     expect(blossom.type).toBe("utility");
     const healing = extra(blossom, "Blossom Healing");
     expect(healing.build.healingPart).toMatchObject({ custom: { enabled: true, formula: "5" }, types: ["healing"] });
-    expect(healing.build.targetOverride.template).toMatchObject({ type: "radius", size: "10" });
+    expect(healing.build.targetOverride.template).toMatchObject({ type: "radius", size: "10", stationary: true });
   });
 
   it("Entropic Embrace passes concentration saves under AC5e and rolls Touch of the Void without a slot", () => {
@@ -4224,6 +4224,7 @@ describe("World of Warcraft spell pass (2026-11-27)", () => {
     const hint = effect(embrace, "Entropic Embrace");
     expect(hint.options.expiry).toBeNull();
     expect(hint.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.concentration.success", value: "1" });
+    expect(extra(embrace, "Touch of the Void Damage").overrides.allowCritical).toBe(true);
     expect(extra(embrace, "Touch of the Void Damage").build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, types: ["necrotic"], scaling: { mode: "whole", number: 1 } });
     expect(extra(embrace, "Touch of the Void Healing").build.healingPart).toMatchObject({ number: 1, denomination: 4, scaling: { mode: "whole", number: 1 } });
   });
