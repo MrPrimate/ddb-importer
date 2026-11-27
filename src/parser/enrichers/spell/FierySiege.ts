@@ -1,0 +1,55 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
+
+/**
+ * The cast imbues a siege weapon (DDB made the extra damage the cast): each of its hits deals the
+ * slot-free Extra Fire Damage, 1d10 Fire. Moving the imbuement to another siege weapon is the
+ * slot-free Bonus Action Transfer.
+ */
+export default class FierySiege extends DDBEnricherData {
+
+  override get type(): IDDBActivityType | null {
+    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Cast",
+      removeDamageParts: true,
+      data: {
+        sort: 1,
+        range: { override: true, units: "touch" },
+        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "A siege weapon" }, template: {} },
+      },
+    };
+  }
+
+  override get addAutoAdditionalActivities(): boolean {
+    return false;
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      slotFreeActivity({
+        name: "Extra Fire Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", value: 1, condition: "The imbued siege weapon hits" },
+        build: {
+          noeffect: true,
+          generateDamage: true,
+          damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, type: "fire", scalingMode: "none", scalingNumber: null })],
+        },
+        overrides: { allowCritical: true, data: { sort: 2 } },
+      }),
+      slotFreeActivity({
+        name: "Transfer",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: { type: "bonus", value: 1, condition: "Touch a different siege weapon" },
+        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "A different siege weapon" }, template: {} },
+        build: { generateDamage: false, generateRange: true, rangeOverride: { override: true, units: "touch" } },
+        overrides: { data: { sort: 3 } },
+      }),
+    ];
+  }
+
+}

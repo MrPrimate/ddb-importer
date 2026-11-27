@@ -4012,3 +4012,91 @@ describe("Dr Dhrolin's Dictionary of Dinosaurs spell pass (2026-11-27)", () => {
     ]);
   });
 });
+
+describe("Northlands Worldbook spell pass (2026-11-27)", () => {
+  const extra = (enricher: any, name: string) => enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => (activity.init?.name ?? activity.overrides?.name) === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+  const evaluate = (formula: string, level: number) => Function(`return ${formula.replaceAll("@item.level", String(level)).replaceAll("floor", "Math.floor").replaceAll("min", "Math.min")}`)();
+  const dice = (formula: string, level: number) => {
+    const split = formula.indexOf(")d(");
+    const faces = formula.slice(split + 2).replace(/ \+ @mod$/, "");
+    return `${evaluate(formula.slice(0, split + 1), level)}d${evaluate(faces, level)}`;
+  };
+
+  it.each([
+    ["FierySiege", "Extra Fire Damage"],
+    ["Giantbane", "Extra Force Damage"],
+    ["GiantsTeeth", "Crushing Teeth"],
+    ["TalonsOfTheEagle", "Talon Attack"],
+    ["HungryJawsOfFenris", "Bite"],
+    ["SunRune", "Rune Triggers"],
+    ["AwakenShipGuardian", "Guardian's Wrath"],
+    ["StormMaidensEdge", "Extra Lightning Damage"],
+  ])("%s's cast is a utility and %s spends no slot", (key, name) => {
+    const enricher = build((SpellEnrichers as any)[key]);
+    expect(enricher.type).toBe("utility");
+    expect(enricher.activity.removeDamageParts).toBe(true);
+    expect(extra(enricher, name).build).toMatchObject({ noSpellslot: true, generateConsumption: false, durationOverride: { units: "inst", concentration: false } });
+  });
+
+  it("steps Claws of the Bear and Giant's Teeth through their slot tables", () => {
+    const claw = build(SpellEnrichers.ClawsOfTheBear).activity.damageParts[0].custom.formula;
+    expect([4, 5, 6, 7, 8, 9].map((level) => dice(claw, level))).toEqual(["3d10", "4d10", "4d10", "5d10", "5d10", "6d8"]);
+    const teeth = extra(build(SpellEnrichers.GiantsTeeth), "Crushing Teeth").build.damageParts[0].custom.formula;
+    expect([3, 4, 5, 6, 7, 8, 9].map((level) => dice(teeth, level))).toEqual(["2d10", "2d10", "3d10", "3d10", "5d8", "5d8", "6d8"]);
+    const storm = extra(build(SpellEnrichers.StormMaidensEdge), "Extra Lightning Damage").build.damageParts[0].custom.formula;
+    expect([4, 5, 6, 7].map((level) => `${evaluate(storm.replace(/d8$/, ""), level)}d8`)).toEqual(["2d8", "3d8", "3d8", "4d8"]);
+  });
+
+  it("offers one effect per choice where the caster picks a damage type", () => {
+    const fury = build(SpellEnrichers.AngrbodasFury);
+    expect(fury.activity.data.midiProperties).toEqual({ chooseEffects: true });
+    const fire = effect(fury, "Angrboda's Fury: Fire Vulnerability");
+    expect(fire.changes).toEqual([
+      expect.objectContaining({ key: "system.traits.dv.value", value: "fire" }),
+      expect.objectContaining({ key: "system.traits.di.value", value: "-fire" }),
+    ]);
+    const beast = build(SpellEnrichers.BeastOfRagnarok);
+    expect(beast.effects).toHaveLength(12);
+    const thunder = effect(beast, "Beast of Ragnarok: 12. Thunder");
+    const immune = thunder.changes.filter((change: IActiveEffectChangeData) => change.key === "system.traits.di.value").map((change: IActiveEffectChangeData) => change.value);
+    expect(immune).toContain("cold");
+    expect(immune).not.toContain("thunder");
+    expect(build(SpellEnrichers.ProtectionRune).effects).toHaveLength(13);
+  });
+
+  it("puts riders that need a failure by 5 on their own activities", () => {
+    expect(effect(build(SpellEnrichers.SkaldicScolding), "Skaldic Scolding: Stunned").activityMatch).toBe("Failed by 5 or More");
+    expect(effect(build(SpellEnrichers.SkaldicScolding), "Skaldic Scolding: Incapacitated")).toMatchObject({ activityMatch: "Cast", options: { expiry: "sourceStart" } });
+    expect(effect(build(SpellEnrichers.StormMaidensEdge), "Storm Maiden's Edge: Prone").activityMatch).toBe("Failed by 5 or More");
+  });
+
+  it("fixes DDB's damage shapes", () => {
+    expect(build(SpellEnrichers.RepairHull).activity.data.healing).toMatchObject({ number: 4, denomination: 12, bonus: "@mod", types: ["healing"], scaling: { mode: "whole", number: 1 } });
+    expect(build(SpellEnrichers.MurmursOfDoom).activity.data.damage.onSave).toBe("none");
+    expect(build(SpellEnrichers.ShieldMaidensFavor).activity.data.roll.formula).toBe("(1 + @scaling.increase)d10 + @mod");
+    const fist = build(SpellEnrichers.FistOfTheFrostJarl);
+    expect(fist.activity.damageParts[0]).toMatchObject({ number: 4, denomination: 8, scaling: { mode: "whole", number: 1 } });
+    expect(extra(fist, "Fist's Grip").build.damageParts[0]).toMatchObject({ number: 2, denomination: 8 });
+    expect(extra(build(SpellEnrichers.AegirsBreath), "Cast (Submerged Target)").overrides.damageParts[0]).toMatchObject({ number: 1, denomination: 12 });
+    expect(build(SpellEnrichers.Extinguish).activity.data.target.template.size).toBe("50 + 10 * @item.level");
+  });
+
+  it("joins the concentration where a follow-up's effect lasts the spell", () => {
+    expect(extra(build(SpellEnrichers.InfectiousSkal), "Spread the Song").overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    expect(extra(build(SpellEnrichers.HungryJawsOfFenris), "Swallow").overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+  });
+
+  it("Fist of the Frost Jarl fills its Line and grapples only the chosen creature", () => {
+    const fist = build(SpellEnrichers.FistOfTheFrostJarl);
+    expect(fist.activity.data.target.template).toEqual({ type: "line", size: "120", width: "5", units: "ft" });
+    expect(effect(fist, "Fist of the Frost Jarl: Grappled").activityMatch).toBe("Seize");
+    expect(effect(build(SpellEnrichers.Coldheart), "Coldheart: Exhaustion")).toMatchObject({ activityMatch: "Cast", statuses: ["Exhaustion:1"] });
+  });
+
+  it("keeps DDB's Study Check apart from Bragi's cast", () => {
+    const bragi = build(SpellEnrichers.BragisTheatricalFall);
+    expect(bragi.activity.primaryOnly).toBe(true);
+    expect(effect(bragi, "Bragi's Theatrical Fall: Invisible").activityMatch).toBe("Cast");
+  });
+});

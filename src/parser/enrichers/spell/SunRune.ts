@@ -1,0 +1,60 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
+
+/**
+ * The cast etches the rune into a stone (DDB made the blast the cast). Once while the spell lasts,
+ * the creature holding it throws it up to 60 feet as an action and the rune triggers, the slot-free
+ * Rune Triggers: a 30-foot-radius Sphere, Constitution save, 4d6 Fire and 4d6 Radiant, half on a
+ * success. The burning objects and the fog from vaporised snow are text.
+ */
+export default class SunRune extends DDBEnricherData {
+
+  override get type(): IDDBActivityType | null {
+    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Cast",
+      removeDamageParts: true,
+      data: {
+        sort: 1,
+        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "The rune stone" }, template: {} },
+      },
+    };
+  }
+
+  override get addAutoAdditionalActivities(): boolean {
+    return false;
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      slotFreeActivity({
+        name: "Rune Triggers",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "action", value: 1, condition: "The creature holding the stone throws it; once while the spell lasts" },
+        target: {
+          override: true,
+          affects: { type: "creature", choice: false, special: "" },
+          template: { type: "sphere", size: "30", units: "ft" },
+        },
+        build: {
+          noeffect: true,
+          generateSave: true,
+          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          generateDamage: true,
+          onSave: "half",
+          damageParts: [
+            DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "fire", scalingMode: "none", scalingNumber: null }),
+            DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "radiant", scalingMode: "none", scalingNumber: null }),
+          ],
+          generateRange: true,
+          rangeOverride: { override: true, value: "60", units: "ft" },
+        },
+        overrides: { data: { sort: 2 } },
+      }),
+    ];
+  }
+
+}
