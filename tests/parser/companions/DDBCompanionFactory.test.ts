@@ -20,6 +20,13 @@ describe("DDBCompanionFactory.subTypesInBlock", () => {
     );
     expect(DDBCompanionFactory.subTypesInBlock("Not A Multi Companion", "anything")).toEqual([]);
   });
+
+  it("tells the two Shadow Spirit tables apart by the forms each block names", () => {
+    const newer = "Shadow Spirit. Hit Points 30 (Lurker only) or 20 (Stalker only). Strike (Infiltrator Only). Bolt (Assassin Only).";
+    expect(DDBCompanionFactory.subTypesInBlock("Shadow Spirit", newer)).toEqual(["Infiltrator", "Assassin"]);
+    const older = "Shadow Spirit. Fury, Despair or Fear. Weight of Sorrow (Despair Only).";
+    expect(DDBCompanionFactory.subTypesInBlock("Shadow Spirit", older)).toEqual(["Fury", "Despair", "Fear"]);
+  });
 });
 
 /**

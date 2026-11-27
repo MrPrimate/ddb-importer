@@ -49,6 +49,7 @@ const COMPANION_SPELLS_2024 = [
   "Summon Sea Spirit",
   "Battle Familiar",
   "Summon Dinosaur",
+  "Summon Shadow",
 ];
 
 const MULTI_COMPANIONS_2024: Record<string, string[]> = {
@@ -60,6 +61,9 @@ const MULTI_COMPANIONS_2024: Record<string, string[]> = {
   "Fey Spirit": ["Fuming", "Mirthful", "Tricksy"],
   "Fiendish Spirit": ["Demon", "Devil", "Yugoloth"],
   "Undead Spirit": ["Ghostly", "Putrid", "Skeletal"],
+  // Summon Shadow (Cthulhu by Torchlight). The 2014 Summon Shadowspawn forms are listed too, so a
+  // Shadowspawn block read under these rules still builds its own three.
+  "Shadow Spirit": ["Fury", "Despair", "Fear", "Infiltrator", "Assassin"],
   "Primal Companion": ["Beast of the Land", "Beast of the Sea", "Beast of the Sky"],
   "Animated Object": ["Tiny", "Small", "Medium", "Large", "Huge"],
   "Giant Insect": ["Centipede", "Spider", "Wasp"],
