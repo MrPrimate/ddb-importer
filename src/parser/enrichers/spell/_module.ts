@@ -379,6 +379,7 @@ export { default as FlamingSphere } from "./FlamingSphere";
 export { default as Flare } from "./Flare";
 export { default as FlashFever } from "./FlashFever";
 export { default as FlawedReconstruction } from "./FlawedReconstruction";
+export { default as Fleshcrawl } from "./Fleshcrawl";
 export { default as FleshToStone } from "./FleshToStone";
 export { default as Flipperform } from "./Flipperform";
 export { default as FloatingDisk } from "./FloatingDisk";

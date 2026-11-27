@@ -50,6 +50,8 @@ const COMPANION_SPELLS_2024 = [
   "Battle Familiar",
   "Summon Dinosaur",
   "Summon Shadow",
+  "Summon Leviathan Avatar",
+  "Fleshcrawl",
 ];
 
 const MULTI_COMPANIONS_2024: Record<string, string[]> = {
@@ -82,6 +84,8 @@ const MULTI_COMPANIONS_2024: Record<string, string[]> = {
 // Objects targets the objects it animates.
 const NON_SPACE_COMPANION_SPELLS = [
   "Animate Objects",
+  // the fleshling is the target's own flayed skin
+  "Fleshcrawl",
 ];
 
 const COMPANION_FEATURES = [

@@ -4243,3 +4243,19 @@ describe("World of Warcraft spell pass (2026-11-27)", () => {
     expect(heal.build.targetOverride.affects.count).toBe("1 + floor((@item.level - 1) / 2)");
   });
 });
+
+describe("Companion stat block pass (2026-11-27)", () => {
+  it("Fleshcrawl's save spends the slot and the summon follows without one", () => {
+    const fleshcrawl = build(SpellEnrichers.Fleshcrawl);
+    expect(fleshcrawl.activity).toMatchObject({
+      name: "Animate Flayed Skin",
+      noSpellslot: true,
+      data: { activation: { type: "special" }, flags: { ddbimporter: { joinConcentration: true } } },
+    });
+    const cast = fleshcrawl.additionalActivities[0];
+    expect(cast.init).toMatchObject({ name: "Cast", type: "save" });
+    expect(cast.build).toMatchObject({ onSave: "half", saveOverride: { ability: ["con"] } });
+    expect(cast.build.damageParts[0]).toMatchObject({ number: 8, denomination: 10, types: ["necrotic"] });
+    expect(cast.build.noSpellslot).toBeUndefined();
+  });
+});
