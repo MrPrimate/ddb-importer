@@ -4144,3 +4144,53 @@ describe("Steinhardt's Guide to the Eldritch Hunt Player Pack spell pass (2026-1
     expect(JSON.parse(fear.data.system.conditions)).toEqual({ o: "NOT", v: { k: "traits.ci.value", o: "has", v: "frightened" } });
   });
 });
+
+describe("Valda's Spire of Secrets: Player Pack 2 spell pass (2026-11-27)", () => {
+  const extra = (enricher: any, name: string) => enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+
+  it("enchants the weapon for the blade cantrips, as True Strike does", () => {
+    for (const [key, type] of [["BurningBlade", "fire"], ["FrigidBlade", "cold"]] as const) {
+      const enricher = build((SpellEnrichers as any)[key]);
+      expect(enricher.type).toBe("enchant");
+      expect(enricher.activity.data.restrictions.categories).toEqual(["simpleM", "martialM"]);
+      const changes = enricher.effects[0].changes.map((change: IActiveEffectChangeData) => [change.key, change.value]);
+      expect(changes).toContainEqual(["system.damage.base.types", type]);
+      expect(changes).toContainEqual(["activities[attack].attack.ability", "spellcasting"]);
+    }
+    const step = build(SpellEnrichers.FrigidBlade).effects[0].changes.find((change: IActiveEffectChangeData) => change.key === "system.damage.base.denomination");
+    expect(step).toMatchObject({ value: "2<=12" });
+    expect(JSON.parse(step.conditions)).toEqual({ k: "item.damage.base.number", o: "exact", v: 1 });
+    expect(build(SpellEnrichers.BurningBlade).effects[0].originReplacement).toBe(true);
+  });
+
+  it("Elegant Flair is a d20 minimum rule for Charisma rolls", () => {
+    const flair = effect(build(SpellEnrichers.MandysMarvelousDress), "Mandy's Marvelous Dress").changes[0];
+    expect(flair).toMatchObject({ key: "d20", type: "dnd5e.minimum", value: "10" });
+    expect(JSON.parse(flair.conditions)).toEqual({ k: "roll.ability", o: "exact", v: "cha" });
+  });
+
+  it("moves damage DDB put on the cast to the later trigger", () => {
+    for (const [key, name, ability, number, denomination] of [["ProtectThreshold", "Eldritch Guardian", "wis", 4, 6], ["SwordOfJudgment", "Falling Sword", "dex", 4, 8]] as const) {
+      const enricher = build((SpellEnrichers as any)[key]);
+      expect(enricher.type).toBe("utility");
+      const follow = extra(enricher, name);
+      expect(follow.build).toMatchObject({ noSpellslot: true, saveOverride: { ability: [ability] }, onSave: "half" });
+      expect(follow.build.damageParts[0]).toMatchObject({ number, denomination, scaling: { mode: "whole", number: 1 } });
+    }
+  });
+
+  it("keeps the caster's choices and the riders on their own activities", () => {
+    expect(effect(build(SpellEnrichers.Blunder), "Blunder: Prone").activityMatch).toBe("Prat Fall");
+    expect(effect(build(SpellEnrichers.RocksFall), "Rocks Fall: Buried")).toMatchObject({ statuses: ["Prone", "Restrained"], activityMatch: "Cast" });
+    expect(extra(build(SpellEnrichers.RocksFall), "Dig Free").build.checkOverride).toMatchObject({ ability: "str", associated: ["ath"] });
+    expect(extra(build(SpellEnrichers.FlawedReconstruction), "Imperfect Mending").build.damageParts[0]).toMatchObject({ number: 1, denomination: 6, types: ["maximum"], scaling: { mode: "whole", number: 1 } });
+    expect(build(SpellEnrichers.MandysMarvelousDress).type).toBe("utility");
+  });
+
+  it("Transient Bulwark's -10 is a one-time grants bonus", () => {
+    const bulwark = effect(build(SpellEnrichers.TransientBulwark), "Transient Bulwark");
+    expect(bulwark.daeSpecialDurations).toEqual(["isAttacked"]);
+    expect(bulwark.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.bonus", value: "bonus=-10; once" });
+  });
+});

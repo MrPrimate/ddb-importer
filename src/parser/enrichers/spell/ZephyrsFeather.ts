@@ -1,0 +1,43 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
+
+/**
+ * Four feathers orbit the caster. Cast is the first feather's ranged spell attack (1d8 Force, +1d8
+ * per slot level above 1st); each later one is the slot-free Bonus Action Feather, against a
+ * creature within 120 feet. The four-feather count is tracked by hand.
+ */
+export default class ZephyrsFeather extends DDBEnricherData {
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Cast",
+      // the spell's range is Self, but the feather flies at a creature within 120 feet
+      data: { sort: 1, range: { override: true, value: "120", units: "ft" } },
+    };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      slotFreeActivity({
+        name: "Feather",
+        type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
+        activation: { type: "bonus", value: 1, condition: "On a later turn, expend one of the remaining feathers" },
+        build: {
+          generateAttack: true,
+          generateDamage: true,
+          noeffect: true,
+          damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force", scalingMode: "whole", scalingNumber: 1 })],
+          generateRange: true,
+          rangeOverride: { override: true, value: "120", units: "ft" },
+        },
+        overrides: {
+          data: {
+            sort: 2,
+            attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
+          },
+        },
+      }),
+    ];
+  }
+
+}
