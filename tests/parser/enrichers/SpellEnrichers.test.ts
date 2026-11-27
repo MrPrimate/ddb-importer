@@ -4100,3 +4100,47 @@ describe("Northlands Worldbook spell pass (2026-11-27)", () => {
     expect(effect(bragi, "Bragi's Theatrical Fall: Invisible").activityMatch).toBe("Cast");
   });
 });
+
+describe("Steinhardt's Guide to the Eldritch Hunt Player Pack spell pass (2026-11-27)", () => {
+  const extra = (enricher: any, name: string) => enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+
+  it("moves damage DDB put on the wrong activity", () => {
+    const cannon = build(SpellEnrichers.ArmCannon);
+    expect(cannon.activity.damageParts[0]).toMatchObject({ number: 4, denomination: 8, types: ["piercing"], scaling: { mode: "whole", number: 1 } });
+    expect(cannon.addAutoAdditionalActivities).toBe(false);
+    expect(effect(cannon, "Arm Cannon: Impaled")).toMatchObject({ activityMatch: "Impaled", options: { expiry: "targetEnd" } });
+    const ambush = build(SpellEnrichers.BlindAmbush);
+    expect(ambush.type).toBe("utility");
+    expect(extra(ambush, "Maw Erupts").build.damageParts[0]).toMatchObject({ number: 2, denomination: 10, scaling: { mode: "whole", number: 1 } });
+    expect(effect(ambush, "Blind Ambush: Prone").activityMatch).toBe("Knock Prone");
+    expect(extra(build(SpellEnrichers.MaidenOfBones), "Bone Spikes").build.damageParts[0]).toMatchObject({ number: 3, denomination: 6 });
+    expect(build(SpellEnrichers.MaidenOfBones).activity.removeDamageParts).toBe(true);
+  });
+
+  it("splits the follow-up damage from the cast", () => {
+    expect(extra(build(SpellEnrichers.BrittleBoneThrow), "Redirected Shard").build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, scaling: { mode: "whole", number: 1 } });
+    const impalement = build(SpellEnrichers.OsseousImpalement);
+    expect(impalement.activity.data.damage.onSave).toBe("none");
+    expect(impalement.activity.data.target.affects.count).toBe("4");
+    expect(extra(impalement, "Break Free").build.checkOverride).toMatchObject({ ability: "str", associated: ["ath"] });
+    expect(extra(build(SpellEnrichers.FracturedShell), "Spiked Retaliation").build.damageParts[0]).toMatchObject({ number: 2, denomination: 4 });
+  });
+
+  it("fixes DDB's save results", () => {
+    expect(build(SpellEnrichers.GravitySpike).activity.data.damage.onSave).toBe("half");
+    expect(build(SpellEnrichers.PhalangealShot).activity.data).toMatchObject({ damage: { onSave: "none" }, target: { template: { type: "line", size: "30", width: "1" } } });
+  });
+
+  it("offers every damage type for the weapon's damage", () => {
+    expect(build(SpellEnrichers.SpectralFury).activity.damageParts[0]).toMatchObject({ number: 4, denomination: 8, scaling: { mode: "whole", number: 2 } });
+    expect(build(SpellEnrichers.SpectralSlash).activity.damageParts[0].types).toHaveLength(13);
+  });
+
+  it("Dread Scarecrow's fear holds the creature Prone at Speed 0", () => {
+    const fear = effect(build(SpellEnrichers.DreadScarecrow), "Dread Scarecrow: Frightened");
+    expect(fear.statuses).toEqual(["Frightened", "Prone"]);
+    expect(fear.changes[0]).toMatchObject({ key: "system.attributes.movement.multiplier", value: "0" });
+    expect(JSON.parse(fear.data.system.conditions)).toEqual({ o: "NOT", v: { k: "traits.ci.value", o: "has", v: "frightened" } });
+  });
+});
