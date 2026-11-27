@@ -18,7 +18,7 @@ export default class DDBCompanionMixin {
    * this when a change alters the companion actors themselves (stat block parsing, monster feature
    * enrichers such as the Vestige Companion's), not only the summoning feature.
    */
-  static VERSION = 6;
+  static VERSION = 7;
 
   /**
    * A bond trait handing the companion the summoner's proficiency: "Add your Proficiency Bonus to
@@ -338,16 +338,27 @@ export default class DDBCompanionMixin {
    * Weapon, Summon Aberration's Whispering Aura) is not raised by an attack that has it. The text is
    * read as well as the parser's levelBonus flag, which misses "plus this spell's level" (Summon
    * Fiend's Death Throes).
+   *
+   * dnd5e has no summon bonus for a plain damage activity (Fleshcrawl's Constrict), so a feature
+   * with no attack or save adds the cast level dnd5e records on the summoned actor,
+   * `@flags.dnd5e.summon.level`, to its first damage part instead.
    */
   _applyLevelDamageBonus(feature: I5eMonsterItem) {
     const scales = foundry.utils.getProperty(feature, "flags.ddbimporter.levelBonus")
       || DDBCompanionMixin.SPELL_LEVEL_DAMAGE.test(utils.stripHtml(feature.system?.description?.value ?? "").replaceAll("’", "'"));
     if (!scales) return;
     // a container's system data has no activities, so name the shape read here
-    const activities = (feature.system as { activities?: Record<string, { type?: string }> } | undefined)?.activities ?? {};
+    interface ILevelActivity { type?: string; damage?: { parts?: { bonus?: string }[] } }
+    const activities = (feature.system as { activities?: Record<string, ILevelActivity> } | undefined)?.activities ?? {};
     const types = Object.values(activities).map((activity) => activity.type);
     if (types.includes("attack")) this.summons.bonuses.attackDamage = "@item.level";
     if (types.includes("save")) this.summons.bonuses.saveDamage = "@item.level";
+    if (types.includes("attack") || types.includes("save")) return;
+    for (const activity of Object.values(activities)) {
+      const part = activity.type === "damage" ? activity.damage?.parts?.[0] : undefined;
+      if (!part || (part.bonus ?? "").includes("summon.level")) continue;
+      part.bonus = part.bonus ? `${part.bonus} + @flags.dnd5e.summon.level` : "@flags.dnd5e.summon.level";
+    }
   }
 
   // async _processFeatureElements(element, featType) {

@@ -214,6 +214,17 @@ describe("DDBCompanion2024 spell level damage bonuses", () => {
     expect(bonusesFor([feature("It makes a number of attacks equal to half the spell's level.", ["utility"])]))
       .toEqual({ attackDamage: "", saveDamage: "" });
   });
+
+  it("adds the summon's cast level to a plain damage activity, which has no summon bonus", () => {
+    const squeeze = feature("The spirit squeezes a creature it holds for 1d6 + the spell's level Bludgeoning damage.", ["damage"]);
+    (squeeze.system.activities.act0 as any).damage = { parts: [{ number: 1, denomination: 6, bonus: "" }] };
+    expect(bonusesFor([squeeze])).toEqual({ attackDamage: "", saveDamage: "" });
+    expect((squeeze.system.activities.act0 as any).damage.parts[0].bonus).toBe("@flags.dnd5e.summon.level");
+    const unscaled = feature("The spirit squeezes a creature it holds for 1d6 Bludgeoning damage.", ["damage"]);
+    (unscaled.system.activities.act0 as any).damage = { parts: [{ number: 1, denomination: 6, bonus: "" }] };
+    bonusesFor([unscaled]);
+    expect((unscaled.system.activities.act0 as any).damage.parts[0].bonus).toBe("");
+  });
 });
 
 // Some blocks have no heading tag: the title is a bold paragraph and the sections are plain
