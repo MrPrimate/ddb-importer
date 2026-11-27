@@ -313,6 +313,7 @@ export { default as EntrancingMirrors } from "./EntrancingMirrors";
 export { default as EruptingEarth } from "./EruptingEarth";
 export { default as Etherealness } from "./Etherealness";
 export { default as EvilEye } from "./EvilEye";
+export { default as EvolutionDevolution } from "./EvolutionDevolution";
 export { default as ExtractIron } from "./ExtractIron";
 export { default as Eyebite } from "./Eyebite";
 export { default as EyeBurn } from "./EyeBurn";

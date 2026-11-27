@@ -3989,3 +3989,26 @@ describe("Heliana's Guide to Monster Hunting: Part 2 spell pass (2026-11-27)", (
     expect(extra(totem, "Change Spirit").build.activationOverride.type).toBe("bonus");
   });
 });
+
+describe("Dr Dhrolin's Dictionary of Dinosaurs spell pass (2026-11-27)", () => {
+  it("Evolution/Devolution offers one effect per change and clamps lowered speeds and senses at 0", () => {
+    const enricher = build(SpellEnrichers.EvolutionDevolution);
+    expect(enricher.activity.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(enricher.effects).toHaveLength(12);
+    const slower = enricher.effects.find((hint: IDDBEffectHint) => hint.name === "Evolution/Devolution: Slower");
+    expect(slower.changes).toEqual([
+      expect.objectContaining({ key: "system.attributes.movement.speeds.walk", type: "subtract", value: "20", priority: 20 }),
+      expect.objectContaining({ key: "system.attributes.movement.speeds.walk", type: "upgrade", value: "0", priority: 30 }),
+    ]);
+    const blurred = enricher.effects.find((hint: IDDBEffectHint) => hint.name === "Evolution/Devolution: Blurred Vision");
+    expect(blurred.changes.map((change: IActiveEffectChangeData) => [change.key, change.value])).toEqual([
+      ["token.sight.range", "60"],
+      ["token.detectionModes.lightPerception.range", "60"],
+    ]);
+    const parts = enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => [activity.init?.name, activity.build?.healingPart ?? activity.build?.damageParts?.[0]]);
+    expect(parts).toEqual([
+      ["Hardier", expect.objectContaining({ number: 1, denomination: 4, bonus: "4", types: ["maximum"] })],
+      ["Frailer", expect.objectContaining({ number: 1, denomination: 4, bonus: "4", types: ["maximum"] })],
+    ]);
+  });
+});
