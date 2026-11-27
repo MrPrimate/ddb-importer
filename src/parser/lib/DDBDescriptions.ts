@@ -337,7 +337,9 @@ export default class DDBDescriptions {
   static #sliceSection(source: string, markers: ISectionMarker[], index: number): string {
     const target = markers[index];
     const next = markers.slice(index + 1).find((marker) => marker.rank >= target.rank);
-    let section = source.slice(target.end, next?.boundaryStart ?? source.length).trim();
+    // a label whose full stop or colon sits just outside its bold tag ("<strong>Name</strong>.")
+    // leaves that mark at the start of the section
+    let section = source.slice(target.end, next?.boundaryStart ?? source.length).trim().replace(/^[.:]\s*/, "");
 
     // Restore the partial block containing an inline heading so the result is
     // valid HTML; a list-item label is left for the balancer, which strips the

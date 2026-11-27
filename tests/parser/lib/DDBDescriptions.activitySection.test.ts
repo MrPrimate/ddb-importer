@@ -358,3 +358,20 @@ describe("DDBDescriptions.sections", () => {
       .toEqual(["Eye Rays", "1. Fear Ray", "2. Slowing Ray"]);
   });
 });
+
+describe("DDBDescriptions.extractActivitySection label punctuation", () => {
+  it("drops a full stop that follows the bold label outside its tag", () => {
+    const description = [
+      "<p><strong>Lantern Glow</strong>. Each lamp you can see flickers.</p>",
+      "<p><strong>Ember Rain.</strong> Sparks fall around you.</p>",
+    ].join("");
+
+    expect(DDBDescriptions.extractActivitySection(description, "Lantern Glow")).toBe("<p>Each lamp you can see flickers.</p>");
+    expect(DDBDescriptions.extractActivitySection(description, "Ember Rain")).toBe("<p>Sparks fall around you.</p>");
+  });
+
+  it("drops the full stop when a tag follows it directly", () => {
+    const description = "<p><strong>Lantern Glow</strong>.<br>Each lamp flickers.</p><p><strong>Ember Rain.</strong> Sparks fall.</p>";
+    expect(DDBDescriptions.extractActivitySection(description, "Lantern Glow")).toBe("<p><br>Each lamp flickers.</p>");
+  });
+});
