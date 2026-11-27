@@ -4194,3 +4194,51 @@ describe("Valda's Spire of Secrets: Player Pack 2 spell pass (2026-11-27)", () =
     expect(bulwark.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.bonus", value: "bonus=-10; once" });
   });
 });
+
+describe("World of Warcraft spell pass (2026-11-27)", () => {
+  const extra = (enricher: any, name: string) => enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+
+  it("sets the traps at the cast and fires them as slot-free saves", () => {
+    const explosive = build(SpellEnrichers.ExplosiveTrap);
+    expect(explosive.type).toBe("utility");
+    const explosion = extra(explosive, "Explosion");
+    expect(explosion.build).toMatchObject({ noSpellslot: true, onSave: "none", saveOverride: { ability: ["dex"] } });
+    expect(explosion.build.damageParts[0]).toMatchObject({ number: 8, denomination: 6, types: ["fire"] });
+    expect(explosion.build.targetOverride.template).toMatchObject({ type: "sphere", size: "20" });
+    const freezing = build(SpellEnrichers.FreezingTrap);
+    expect(extra(freezing, "Frost Burst").build.saveOverride.ability).toEqual(["con"]);
+    expect(effect(freezing, "Freezing Trap: Frozen")).toMatchObject({ activityMatch: "Frost Burst", statuses: ["Restrained"], daeSpecialDurations: ["isDamaged"] });
+  });
+
+  it("heals at the end of the caster's turns from Emerald Blossom's bulb", () => {
+    const blossom = build(SpellEnrichers.EmeraldBlossom);
+    expect(blossom.type).toBe("utility");
+    const healing = extra(blossom, "Blossom Healing");
+    expect(healing.build.healingPart).toMatchObject({ custom: { enabled: true, formula: "5" }, types: ["healing"] });
+    expect(healing.build.targetOverride.template).toMatchObject({ type: "radius", size: "10" });
+  });
+
+  it("Entropic Embrace passes concentration saves under AC5e and rolls Touch of the Void without a slot", () => {
+    const embrace = build(SpellEnrichers.EntropicEmbrace);
+    const hint = effect(embrace, "Entropic Embrace");
+    expect(hint.options.expiry).toBeNull();
+    expect(hint.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.concentration.success", value: "1" });
+    expect(extra(embrace, "Touch of the Void Damage").build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, types: ["necrotic"], scaling: { mode: "whole", number: 1 } });
+    expect(extra(embrace, "Touch of the Void Healing").build.healingPart).toMatchObject({ number: 1, denomination: 4, scaling: { mode: "whole", number: 1 } });
+  });
+
+  it("Eye Beam repeats the burst as a slot-free Magic action", () => {
+    const burst = build(SpellEnrichers.EyeBeam).additionalActivities[0];
+    expect(burst).toMatchObject({ duplicate: true, overrides: { name: "Fel Burst", noSpellslot: true, data: { activation: { type: "action" } } } });
+  });
+
+  it("Living Flame casts either option at more targets from higher slots", () => {
+    const flame = build(SpellEnrichers.LivingFlame);
+    expect(flame.activity.name).toBe("Searing Flames");
+    expect(flame.activity.data.target.affects.count).toBe("1 + floor((@item.level - 1) / 2)");
+    const heal = extra(flame, "Healing Flames");
+    expect(heal.build.healingPart).toMatchObject({ number: 2, denomination: 6 });
+    expect(heal.build.targetOverride.affects.count).toBe("1 + floor((@item.level - 1) / 2)");
+  });
+});
