@@ -3675,3 +3675,56 @@ describe("The Cthulhu by Torchlight spell pass (2026-11-27)", () => {
     expect(effect(build(SpellEnrichers.BreathOfTheDeep), "Breath of the Deep: Silenced").statuses).toEqual(["Silenced"]);
   });
 });
+
+describe("Abomination Vaults spell pass (2026-11-27)", () => {
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+  const extra = (enricher: any, name: string) => enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === name);
+
+  it.each([
+    ["DaydreamersCurse", "Daydreamer's Curse", "wis", ["system.skills.ins.roll.mode", "system.skills.prc.roll.mode"]],
+    ["OutcastsCurse", "Outcast's Curse", "cha", ["system.abilities.cha.check.roll.mode"]],
+    ["SagesCurse", "Sage's Curse", "int", ["arc", "his", "nat", "rel"].map((skill) => `system.skills.${skill}.roll.mode`)],
+  ])("%s lasts until removed, with one repeat save", (key, name, ability, keys) => {
+    const enricher = build((SpellEnrichers as any)[key]);
+    const curse = effect(enricher, name);
+    expect(curse.options.durationSeconds).toBeNull();
+    expect(curse.changes.map((change: IActiveEffectChangeData) => change.key)).toEqual(keys);
+    const repeat = extra(enricher, "Repeat Save");
+    expect(repeat.build).toMatchObject({ noSpellslot: true, saveOverride: { ability: [ability] } });
+  });
+
+  it("Worm's Repast rolls the worms apart from the initial damage", () => {
+    const enricher = build(SpellEnrichers.WormsRepast);
+    const parts = enricher.activity.data.damage.parts;
+    expect(parts).toHaveLength(1);
+    expect(parts[0]).toMatchObject({ number: 4, denomination: 6, scaling: { number: 1 } });
+    const turn = extra(enricher, "End of Turn Damage");
+    expect(turn.build.damageParts[0]).toMatchObject({ number: 2, denomination: 6, scaling: { number: 1 } });
+    expect(effect(enricher, "Worm's Repast").midiChanges[0].value).toMatch(/turn=end,damageRoll=\(@spellLevel\)d6/);
+  });
+
+  it("Awaken Portal's cast has no save and the rest risk rolls the reduction", () => {
+    const enricher = build(SpellEnrichers.AwakenPortal);
+    expect(enricher.type).toBe("utility");
+    expect(enricher.activity.data.target.affects.type).toBe("object");
+    const risk = extra(enricher, "Long Rest Risk");
+    expect(risk.build.activationOverride.type).toBe("longRest");
+    expect(risk.overrides.data.roll.formula).toBe("1d4");
+  });
+
+  it("Ectoplasmic Expulsion offers an opt-in for saves against the expelled effects", () => {
+    const expulsion = effect(build(SpellEnrichers.EctoplasmicExpulsion), "Ectoplasmic Expulsion");
+    expect(expulsion.activityMatch).toBe("Cast");
+    expect(expulsion.ac5eChanges).toHaveLength(1);
+    expect(expulsion.ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.save.advantage",
+      value: "optin; name=Ectoplasmic Expulsion; description=A saving throw against an expelled spell or effect",
+    });
+  });
+
+  it("Sage's Curse offers an opt-in for Intelligence checks outside the recall skills", () => {
+    const [optin] = effect(build(SpellEnrichers.SagesCurse), "Sage's Curse").ac5eChanges;
+    expect(optin.key).toBe("flags.automated-conditions-5e.check.disadvantage");
+    expect(optin.value).toMatch(/^optin; .*; ability\.int && !\(skill\.arc \|\| skill\.his \|\| skill\.nat \|\| skill\.rel\)$/);
+  });
+});
