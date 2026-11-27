@@ -674,6 +674,7 @@ export default class DDBSpell extends DDBActivityFactoryMixin<"spell"> {
         this.data.system.range.units = "spec";
         break;
       case "Any":
+      case "Unlimited":
         this.data.system.range.units = "any";
         break;
       case undefined:
@@ -765,6 +766,8 @@ export default class DDBSpell extends DDBActivityFactoryMixin<"spell"> {
         units = "spec";
         break;
       case "Any":
+      case "Unlimited":
+        value = null;
         units = "any";
         break;
       case undefined:
