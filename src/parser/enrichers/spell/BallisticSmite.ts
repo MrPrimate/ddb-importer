@@ -15,6 +15,7 @@ export default class BallisticSmite extends DDBEnricherData {
     return {
       name: "Damage",
       activationType: "bonus",
+      activationCondition: "Immediately after hitting a creature with a Ranged weapon",
       allowCritical: true,
     };
   }

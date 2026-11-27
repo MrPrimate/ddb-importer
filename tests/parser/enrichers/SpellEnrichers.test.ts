@@ -3508,3 +3508,55 @@ describe("Monsters of Drakkenheim spell pass (2026-11-26)", () => {
     expect(effect(build(SpellEnrichers.Infect), "Infect: Infected").midiChanges).toBeUndefined();
   });
 });
+
+describe("The Gunslinger Class spell pass (2026-11-26)", () => {
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+
+  it("Antiballistics Field places a 40-foot emanation that hinders ranged weapon attacks inside it", () => {
+    const enricher = build(SpellEnrichers.AntiballisticsField);
+    expect(enricher.activity.data.target.template).toMatchObject({ type: "radius", size: "40" });
+    expect(enricher.activity.data.behaviors[0]).toMatchObject({ type: "applyActiveEffect", config: { effects: ["Antiballistics Field"] } });
+    const field = effect(enricher, "Antiballistics Field");
+    expect(field.standalone).toBe(true);
+    expect(field.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.disadvantage", value: "actionType.rwak" });
+    expect(field.midiChanges[0]).toMatchObject({ key: "flags.midi-qol.grants.disadvantage.attack.rwak", value: "1" });
+  });
+
+  it("Ballistic Smite keeps the trigger on its bonus action", () => {
+    expect(build(SpellEnrichers.BallisticSmite).activity.activationCondition).toMatch(/Ranged weapon/);
+  });
+
+  it("weapon enchantments target ranged weapons without making them magical", () => {
+    for (const Enricher of [SpellEnrichers.ConcealedShot, SpellEnrichers.JethrosInstantReload]) {
+      const enricher = build(Enricher);
+      expect(enricher.type).toBe("enchant");
+      expect(enricher.activity.data.restrictions.categories).toEqual(["simpleR", "martialR"]);
+      expect(enricher.effects[0].magicalBonus.makeMagical).toBe(false);
+    }
+    const reload = build(SpellEnrichers.JethrosInstantReload).effects[0];
+    expect(reload.changes.map((change: IActiveEffectChangeData) => change.value)).toEqual(["-lod", "-rel"]);
+    expect(reload.options.durationSeconds).toBe(28800);
+  });
+
+  it("Conjure Cannonball's explosion is a slot-free save that rolls nothing of its own", () => {
+    const enricher = build(SpellEnrichers.ConjureCannonball);
+    expect(enricher.addAutoAdditionalActivities).toBe(false);
+    expect(enricher.activity.data.target.affects.type).toBe("creatureOrObject");
+    const [explosion] = enricher.additionalActivities;
+    expect(explosion.init).toMatchObject({ name: "Explosion Save", type: "save" });
+    expect(explosion.build).toMatchObject({ noSpellslot: true, onSave: "none" });
+    expect(explosion.build.damageParts[0].custom).toEqual({ enabled: true, formula: "0" });
+  });
+
+  it("Jam Weapon marks the attacker until the weapon is fixed", () => {
+    const jam = effect(build(SpellEnrichers.JamWeapon), "Jam Weapon: Malfunctioning Weapon");
+    expect(jam.activityMatch).toBe("Cast");
+    expect(jam.options.durationSeconds).toBeNull();
+  });
+
+  it("Perforating Shot rolls only the slot dice and takes the weapon damage by hand", () => {
+    const data = build(SpellEnrichers.PerforatingShot).activity.data;
+    expect(data.damage.onSave).toBe("half");
+    expect(data.damage.parts[0]).toMatchObject({ custom: { enabled: true, formula: "0" }, scaling: { mode: "whole", formula: "1d8" }, types: ["force"] });
+  });
+});
