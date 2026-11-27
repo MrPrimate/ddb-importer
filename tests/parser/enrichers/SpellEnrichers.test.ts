@@ -3560,3 +3560,118 @@ describe("The Gunslinger Class spell pass (2026-11-26)", () => {
     expect(data.damage.parts[0]).toMatchObject({ custom: { enabled: true, formula: "0" }, scaling: { mode: "whole", formula: "1d8" }, types: ["force"] });
   });
 });
+
+describe("The Cthulhu by Torchlight spell pass (2026-11-27)", () => {
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+  const extra = (enricher: any, name: string) => enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === name);
+
+  it("Cat's Spring rolls one claw part of a picked type and marks the target for the caster's next attack", () => {
+    const enricher = build(SpellEnrichers.CatsSpring);
+    const parts = enricher.activity.data.damage.parts;
+    expect(parts).toHaveLength(1);
+    expect(parts[0].types).toEqual(["slashing", "force"]);
+    expect(enricher.activity.data.target.affects.type).toBe("creatureOrObject");
+    const pounced = effect(enricher, "Cat's Spring: Pounced");
+    expect(pounced.options.expiry).toBe("sourceEnd");
+    expect(pounced.ac5eChanges[0].value).toBe("once; effectOriginTokenId === tokenId");
+  });
+
+  it("Clutch of Darkness rolls the running total and applies each threshold from its own activity", () => {
+    const enricher = build(SpellEnrichers.ClutchOfDarkness);
+    expect(enricher.activity.data.roll.formula).toBe("2d6");
+    const turnStart = extra(enricher, "Turn Start Roll");
+    expect(turnStart.build).toMatchObject({ noSpellslot: true, noeffect: true });
+    expect(turnStart.overrides.data.roll.formula).toBe("2d6");
+    for (const name of ["Total Above Strength", "Total Above Dexterity"]) {
+      const threshold = extra(enricher, name);
+      expect(threshold.build.noSpellslot).toBe(true);
+      expect(threshold.overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+      expect(effect(enricher, `Clutch of Darkness: ${name}`).activityMatch).toBe(name);
+    }
+    expect(effect(enricher, "Clutch of Darkness").activityMatch).toBe("Cast");
+    const dexterity = effect(enricher, "Clutch of Darkness: Total Above Dexterity");
+    expect(dexterity.changes[0]).toMatchObject({ key: "system.attributes.movement.multiplier", value: "0.5" });
+    expect(effect(enricher, "Clutch of Darkness: Total Above Strength").changes[0].key).toBe("system.abilities.str.attack.roll.mode");
+  });
+
+  it("Curse of the Putrid Husk lets midi pick one illusion", () => {
+    expect(build(SpellEnrichers.CurseOfThePutridHusk).activity.data.midiProperties.chooseEffects).toBe(true);
+  });
+
+  it("Chant of Thoth's benefit is a slot-free use that a Short Rest restores", () => {
+    const benefit = extra(build(SpellEnrichers.ChantOfThoth), "Use Benefit");
+    expect(benefit.build.usesOverride).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
+    expect(benefit.overrides.addActivityConsume).toBe(true);
+  });
+
+  it("Feline Chaos deals no damage on the cast and saves with Constitution when moving", () => {
+    const enricher = build(SpellEnrichers.FelineChaos);
+    expect(enricher.activity.removeDamageParts).toBe(true);
+    expect(enricher.addAutoAdditionalActivities).toBe(false);
+    expect(extra(enricher, "Movement Save").build.saveOverride.ability).toEqual(["con"]);
+    expect(extra(enricher, "Repeat Save").build.saveOverride.ability).toEqual(["dex"]);
+    const chaos = effect(enricher, "Feline Chaos");
+    expect(chaos.changes.map((change: IActiveEffectChangeData) => change.key)).toEqual([
+      ...["str", "dex", "con", "int", "wis", "cha"].map((ability) => `system.abilities.${ability}.check.roll.mode`),
+      "system.rolls.attack.mode",
+    ]);
+    expect(effect(enricher, "Feline Chaos: Prone").options.durationSeconds).toBeNull();
+    expect(chaos.midiChanges[0].value).toMatch(/saveAbility=dex/);
+  });
+
+  it("Feline Grace's Prone immunity holds only while not Incapacitated", () => {
+    const enricher = build(SpellEnrichers.FelineGrace);
+    const [immunity] = effect(enricher, "Feline Grace").changes;
+    expect(immunity).toMatchObject({ key: "system.traits.ci.value", value: "prone" });
+    expect(JSON.stringify(immunity.conditions)).toMatch(/incapacitated/);
+    expect(extra(enricher, "Fall Reaction").overrides.data.roll.formula).toBe("5 * @details.level");
+  });
+
+  it("Fist of Yog-Sothoth deals full damage on a success", () => {
+    expect(build(SpellEnrichers.FistOfYogSothoth).activity.data.damage.onSave).toBe("full");
+  });
+
+  it("Phantom Panther scales the pounce by 1d6 and frees the target with an Athletics check", () => {
+    const enricher = build(SpellEnrichers.PhantomPanther);
+    expect(enricher.activity.data.damage.parts[0]).toMatchObject({ number: 8, denomination: 6, scaling: { number: 1, formula: "" } });
+    expect(extra(enricher, "Escape Check").build.checkOverride).toMatchObject({ ability: "str", associated: ["ath"] });
+  });
+
+  it("Red Sign fires its damage at the end of the caster's turns", () => {
+    const enricher = build(SpellEnrichers.RedSign);
+    expect(enricher.activity.data.target.template).toMatchObject({ type: "radius", size: "30" });
+    expect(enricher.activity.data.behaviors[0].config).toMatchObject({ events: ["tokenTurnEnd"], ownerTurn: true });
+    expect(extra(enricher, "Sign Damage").init.type).toBe("damage");
+  });
+
+  it("Shadowy Eruption casts each option as its own save", () => {
+    const enricher = build(SpellEnrichers.ShadowyEruption);
+    expect(enricher.activity.data.save.ability).toEqual(["dex"]);
+    expect(enricher.activity.data.damage.parts[0].types).toEqual(["psychic"]);
+    const tomb = extra(enricher, "Tomb of Shadows");
+    expect(tomb.build.saveOverride.ability).toEqual(["con"]);
+    expect(tomb.build.damageParts[0].types).toEqual(["necrotic"]);
+    expect(effect(enricher, "Shadowy Eruption: Tomb of Shadows").changes[0]).toMatchObject({ key: "system.attributes.movement.bonus", value: "-20" });
+  });
+
+  it("Tide of Darkness grows its cube from the slot", () => {
+    expect(build(SpellEnrichers.TideOfDarkness).activity.data.target.template.size).toBe("10 + 5 * @scaling.increase");
+  });
+
+  it("Umbral Tendril's Temporary Hit Points roll 0 for the damage to be entered", () => {
+    const enricher = build(SpellEnrichers.UmbralTendril);
+    expect(enricher.addAutoAdditionalActivities).toBe(false);
+    const temp = extra(enricher, "Temporary Hit Points");
+    expect(temp.build.healingPart).toMatchObject({ custom: { enabled: true, formula: "0" }, types: ["temphp"] });
+  });
+
+  it("Evil Eye grants the lower critical threshold under AC5e and midi", () => {
+    const eye = effect(build(SpellEnrichers.EvilEye), "Evil Eye: Increased Critical Range");
+    expect(eye.ac5eOnly).toBeUndefined();
+    expect(eye.midiChanges[0]).toMatchObject({ key: "flags.midi-qol.grants.criticalThreshold", value: "19" });
+  });
+
+  it("Breath of the Deep silences the target", () => {
+    expect(effect(build(SpellEnrichers.BreathOfTheDeep), "Breath of the Deep: Silenced").statuses).toEqual(["Silenced"]);
+  });
+});

@@ -1,12 +1,15 @@
+import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
- * Feline Chaos (per errata discussion on the DDB forums the RAW wording is
- * broken): a 20-ft radius sphere within range for 1 minute. On cast,
- * creatures in the area make a Dexterity save (half damage) and on a failure
- * suffer the Feline Chaos effect (disadvantage on checks and attacks).
- * Creatures starting their turn in the area take the main damage; creatures
- * moving in the area save or take 2d6 slashing and fall prone.
+ * The printed spell names no area for "each target" (the DDB forums treat the wording as broken),
+ * so the cast keeps a 20-foot radius within range. The cast deals no damage: a failed Dexterity save
+ * applies Feline Chaos, Disadvantage on every ability check and attack roll. While it lasts, the
+ * slot-free Start of Turn Damage deals 4d6 slashing (2d6 more per slot level above 5th), a creature
+ * that tries to move makes the Movement Save (Constitution, 2d6 slashing and Prone on a failure),
+ * and it repeats the Dexterity save at the end of each of its turns (Repeat Save, and a midi
+ * OverTime), ending the spell on itself on a success.
  */
 export default class FelineChaos extends DDBEnricherData {
 
@@ -17,7 +20,9 @@ export default class FelineChaos extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Save",
+      removeDamageParts: true,
       data: {
+        sort: 1,
         save: {
           ability: ["dex"],
           dc: {
@@ -26,11 +31,8 @@ export default class FelineChaos extends DDBEnricherData {
           },
         },
         damage: {
-          onSave: "half",
-        },
-        duration: {
-          units: "minute",
-          value: "1",
+          onSave: "none",
+          parts: [],
         },
         range: {
           units: "ft",
@@ -54,66 +56,46 @@ export default class FelineChaos extends DDBEnricherData {
     };
   }
 
+  override get addAutoAdditionalActivities(): boolean {
+    return false;
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Start of Turn Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      slotFreeActivity({
+        name: "Start of Turn Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", value: 1, condition: "An affected creature starts its turn" },
+        build: {
+          noeffect: true,
+          generateDamage: true,
+          damageParts: [
+            DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "slashing", scalingMode: "whole", scalingNumber: 2 }),
+          ],
         },
-        overrides: {
-          noSpellslot: true,
-          targetType: "creature",
-          activationType: "special",
-          activationCondition: "A creature starts its turn in the area",
-          noTemplate: true,
-          allowCritical: false,
-          data: {
-            duration: { override: true, units: "inst", concentration: false },
-            damage: {
-              parts: [DDBEnricherData.basicDamagePart({
-                number: 4,
-                denomination: 6,
-                types: ["slashing"],
-                scalingMode: "whole",
-                scalingNumber: 2,
-              })],
-            },
-          },
+        overrides: { allowCritical: false, data: { sort: 2 } },
+      }),
+      slotFreeActivity({
+        name: "Movement Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", value: 1, condition: "An affected creature attempts to move" },
+        build: {
+          generateSave: true,
+          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          generateDamage: true,
+          onSave: "none",
+          damageParts: [
+            DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "slashing", scalingMode: "none", scalingNumber: null }),
+          ],
         },
-      },
-      {
-        init: {
-          name: "Movement Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        },
-        overrides: {
-          noSpellslot: true,
-          targetType: "creature",
-          activationType: "special",
-          activationCondition: "A creature moves within the area",
-          noTemplate: true,
-          data: {
-            duration: { override: true, units: "inst", concentration: false },
-            save: {
-              ability: ["dex"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
-            damage: {
-              onSave: "none",
-              parts: [DDBEnricherData.basicDamagePart({
-                number: 2,
-                denomination: 6,
-                types: ["slashing"],
-              })],
-            },
-          },
-        },
-      },
+        overrides: { data: { sort: 3, damage: { onSave: "none" } } },
+      }),
+      repeatSave("dex", "The end of each of an affected creature's turns; a success ends the spell on it"),
     ];
+  }
+
+  override get clearAutoEffects(): boolean {
+    return true;
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -122,21 +104,28 @@ export default class FelineChaos extends DDBEnricherData {
         name: "Feline Chaos",
         activityMatch: "Save",
         options: {
-          durationSeconds: 60,
+          description: "Spectral cats claw at you. You take 4d6 Slashing damage at the start of each of your turns (more from a higher slot) and have Disadvantage on ability checks and attack rolls. When you try to move, make a Constitution save or take 2d6 Slashing damage and fall Prone. At the end of each of your turns, repeat the Dexterity save, ending the spell on yourself on a success.",
         },
+        // per-ability keys: dnd5e drops a mode on system.rolls.ability.check for actors (most
+        // NPCs) that store no rolls.ability data
         changes: [
-          DDBEnricherData.ChangeHelper.disadvantageAbilityCheckChange("str"),
-          DDBEnricherData.ChangeHelper.disadvantageAbilityCheckChange("dex"),
-          DDBEnricherData.ChangeHelper.disadvantageAbilityCheckChange("con"),
-          DDBEnricherData.ChangeHelper.disadvantageAbilityCheckChange("int"),
-          DDBEnricherData.ChangeHelper.disadvantageAbilityCheckChange("wis"),
+          ...DICTIONARY.actor.abilities.map((ability) => DDBEnricherData.ChangeHelper.disadvantageAbilityCheckChange(ability.value)),
           DDBEnricherData.ChangeHelper.disadvantageAttackChange(),
+        ],
+        midiChanges: [
+          DDBEnricherData.ChangeHelper.overrideChange(
+            `label=${this.data.name} (End of Turn),turn=end,saveDC=@attributes.spell.dc,saveAbility=dex,saveRemove=true,saveMagic=true,killAnim=true`,
+            20,
+            "flags.midi-qol.OverTime",
+          ),
         ],
       },
       {
         name: "Feline Chaos: Prone",
         statuses: ["Prone"],
         activityMatch: "Movement Save",
+        // Prone lasts until the creature stands, not for the spell's minute
+        options: { durationSeconds: null },
       },
     ];
   }
