@@ -3728,3 +3728,145 @@ describe("Abomination Vaults spell pass (2026-11-27)", () => {
     expect(optin.value).toMatch(/^optin; .*; ability\.int && !\(skill\.arc \|\| skill\.his \|\| skill\.nat \|\| skill\.rel\)$/);
   });
 });
+
+describe("Grim Hollow: Player's Guide spell pass (2026-11-27)", () => {
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => activity.init?.name);
+  const extra = (enricher: any, name: string) => enricher.additionalActivities.find((activity: IDDBAdditionalActivity) => activity.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((hint: IDDBEffectHint) => hint.name === name);
+  const DIE_NAMES = (name: string) => [6, 8, 10, 12].map((die) => `${name} (d${die})`);
+
+  it("a blood magic save spends the Hit Point Dice of its size with the slot and rolls them", () => {
+    const enricher = build(SpellEnrichers.BloodTide);
+    expect(enricher.type).toBe("none");
+    expect(names(enricher)).toEqual(DIE_NAMES("Cast Spell"));
+    const d8 = extra(enricher, "Cast Spell (d8)");
+    expect(d8.init.type).toBe("save");
+    expect(d8.build).toMatchObject({ generateSave: true, onSave: "half", saveOverride: { ability: ["dex"] }, generateConsumption: true });
+    expect(d8.build.damageParts[0]).toMatchObject({ number: 6, denomination: 8, bonus: "@mod", types: ["bludgeoning"], scaling: { mode: "whole", number: 1 } });
+    expect(d8.build.consumptionOverride).toMatchObject({ spellSlot: true, targets: [{ type: "hitDice", target: "d8", value: "6", scaling: { mode: "amount", formula: "1" } }] });
+    expect(effect(enricher, "Blood Tide: Prone").activitiesMatch).toEqual(DIE_NAMES("Cast Spell"));
+  });
+
+  it.each([
+    ["BloodbaneRune", "Radiant Damage"],
+    ["Consumption", "End of Turn Save"],
+    ["SanguineFusillade", "Dart"],
+    ["SanguinePoppet", "Detonate"],
+    ["SenseLifeblood", "Extra Necrotic Damage"],
+    ["SplatteringSmite", "Regain Hit Points"],
+    ["ViscousSheath", "Retaliation"],
+  ])("%s rolls the dice spent at the cast without spending or concentrating again", (key, name) => {
+    const enricher = build((SpellEnrichers as any)[key]);
+    for (const activityName of DIE_NAMES(name)) {
+      const activity = extra(enricher, activityName);
+      expect(activity.build).toMatchObject({ noSpellslot: true, generateConsumption: false, durationOverride: { units: "inst", concentration: false } });
+      expect(activity.build.activationOverride.type).not.toBe("");
+      expect(activity.overrides).toMatchObject({ noConsumeTargets: true, noSpellslot: true });
+    }
+  });
+
+  it("Blood Rush rolls each spent die twice", () => {
+    const d10 = extra(build(SpellEnrichers.BloodRush), "Cast Spell (d10)");
+    expect(d10.build.healingPart).toMatchObject({ number: 2, denomination: 10, bonus: "@mod", scaling: { mode: "whole", number: 2 } });
+    expect(d10.build.consumptionOverride.targets[0]).toMatchObject({ value: "1", scaling: { mode: "amount", formula: "1" } });
+  });
+
+  it("utility rolls of spent dice read the slot from roll data", () => {
+    const wisp = extra(build(SpellEnrichers.BloodWisp), "Cast Spell (d6)");
+    expect(wisp.build.rollOverride).toMatchObject({ name: "Wisp Hit Points", formula: "(2 + @scaling.increase)d6 + @mod" });
+    const somnolence = extra(build(SpellEnrichers.Somnolence), "Cast Spell (d12)");
+    expect(somnolence.build.rollOverride.formula).toBe("(1 + 2 * @scaling.increase)d12 + (2 + @scaling.increase)d12");
+    expect(somnolence.build.consumptionOverride.targets[0]).toMatchObject({ value: "1", scaling: { mode: "amount", formula: "2" } });
+    expect(extra(build(SpellEnrichers.CreepingDeath), "Cast Spell (d8)").build.rollOverride.formula).toBe("8d8");
+  });
+
+  it("Crimson Lash attacks with the best of Strength, Dexterity and the spell's casting modifier", () => {
+    const lash = extra(build(SpellEnrichers.CrimsonLash), "Lash Attack (d12)");
+    expect(lash.build.attackData).toMatchObject({ ability: "spellcasting", classification: "weapon" });
+    expect(lash.build.attackData.bonus).toBe("max(0, @abilities.str.mod - @mod, @abilities.dex.mod - @mod)");
+    expect(lash.build.damageParts[0]).toMatchObject({ number: 1, denomination: 12, bonus: "max(@mod, @abilities.str.mod, @abilities.dex.mod)", types: ["necrotic"] });
+  });
+
+  it.each([
+    ["CurseOfConceitedObsession", "cha", [8, 10], [4, 6]],
+    ["CurseOfCrushingSensation", "con", [8, 10], [4, 6]],
+    ["CurseOfDamnedAging", "str", [6, 10], [2, 10]],
+    ["CurseOfFastidiousPride", "int", [4, 10], [2, 10]],
+    ["CurseOfFoulBlight", "cha", [7, 10], [3, 10]],
+    ["CurseOfIllFatedFortune", "dex", [7, 10], [3, 10]],
+    ["CurseOfInsatiableGreed", "wis", [6, 10], [4, 10]],
+    ["CurseOfLostSentiment", "int", [6, 10], [3, 10]],
+    ["CurseOfRavenousHunger", "con", [4, 10], [2, 10]],
+    ["CurseOfUncontrollableWrath", "wis", [8, 10], [4, 10]],
+  ])("%s splits the failed and successful save damage and stages the curse", (key, ability, fail, success) => {
+    const enricher = build((SpellEnrichers as any)[key]);
+    expect(enricher.type).toBe("save");
+    expect(enricher.addAutoAdditionalActivities).toBe(false);
+    expect(enricher.activity.data.save.ability).toEqual([ability]);
+    expect(enricher.activity.data.damage).toMatchObject({ onSave: "none", parts: [{ number: fail[0], denomination: fail[1] }] });
+    expect(extra(enricher, "Successful Save Damage").build.damageParts[0]).toMatchObject({ number: success[0], denomination: success[1] });
+    const [curse] = enricher.effects;
+    expect(curse.name).toBe(`${enricher.data.name}: Cursed`);
+    expect(curse.activityMatch).toBe("Cast");
+    expect(curse.options).toMatchObject({ durationSeconds: null, expiry: null });
+    const stages = enricher.effects.filter((hint: IDDBEffectHint) => hint.activityMatch === "Curse Advances");
+    expect(stages.map((hint: IDDBEffectHint) => hint.name)).toEqual([1, 2, 3].map((stage) => `Curse of ${key.replace(/^CurseOf/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace("Ill Fated", "Ill-Fated")}: Stage ${stage}`));
+  });
+
+  it("a curse's success effects ride on Successful Save Damage, and alternatives ask midi for one", () => {
+    const aging = build(SpellEnrichers.CurseOfDamnedAging);
+    const success = aging.effects.filter((hint: IDDBEffectHint) => hint.activityMatch === "Successful Save Damage");
+    expect(success.map((hint: IDDBEffectHint) => hint.changes?.[0].value)).toEqual(["bludgeoning", "piercing", "slashing"]);
+    expect(aging.effects.some((hint: IDDBEffectHint) => hint.onSave)).toBe(false);
+    const damage = extra(aging, "Successful Save Damage");
+    expect(damage.build.noeffect).toBe(false);
+    expect(damage.overrides.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(extra(aging, "Curse Advances").overrides.data.midiProperties).toEqual({ chooseEffects: true });
+    const sentiment = build(SpellEnrichers.CurseOfLostSentiment);
+    expect(effect(sentiment, "Curse of Lost Sentiment: Stunned")).toMatchObject({ activityMatch: "Cast", options: { expiry: "targetEnd" } });
+    expect(effect(sentiment, "Curse of Lost Sentiment: Incapacitated").activityMatch).toBe("Successful Save Damage");
+    expect(extra(sentiment, "Successful Save Damage").overrides.data.midiProperties).toBeUndefined();
+    expect(extra(build(SpellEnrichers.CurseOfFastidiousPride), "Successful Save Damage").build.noeffect).toBe(true);
+    expect(effect(build(SpellEnrichers.CurseOfIllFatedFortune), "Curse of Ill-Fated Fortune: Bad Luck").daeSpecialDurations).toContain("isSave");
+  });
+
+  it("alternative effects ask midi for one", () => {
+    expect(build(SpellEnrichers.PrimordialPower).activity.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(extra(build(SpellEnrichers.Somnolence), "Cast Spell (d8)").overrides.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(extra(build(SpellEnrichers.DarkSacrament), "Dark Blessing").overrides.data.midiProperties).toEqual({ chooseEffects: true });
+    const perfection = build(SpellEnrichers.Perfection);
+    expect(perfection.activity.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(perfection.effects).toHaveLength(6);
+    for (const blessing of perfection.effects) {
+      expect(blessing.changes.filter((change: IActiveEffectChangeData) => (/^system\.abilities\.\w+\.value$/).test(change.key))).toHaveLength(6);
+    }
+  });
+
+  it("fixes DDB's save results", () => {
+    expect(build(SpellEnrichers.DazingBlast).activity.data.damage.onSave).toBe("full");
+    expect(build(SpellEnrichers.MeltingCurse).activity.data.damage).toMatchObject({ onSave: "none", parts: [{ number: 5, denomination: 8, scaling: { mode: "whole", number: 1 } }] });
+    const maim = build(SpellEnrichers.PowerWordMaim);
+    expect(maim.type).toBe("damage");
+    expect(maim.activity.name).toBe("Cast (125 HP or Fewer)");
+    expect(names(maim)).toEqual(["Cast (More Than 125 HP)", "Repeat Save"]);
+    expect(effect(maim, "Power Word Maim: Speed 0").activityMatch).toBe("Cast (More Than 125 HP)");
+    expect(build(SpellEnrichers.FlashFever).activity.data.damage).toEqual({ onSave: "none", parts: [] });
+  });
+
+  it("Thorn Armor and Arcane Aegis add their dice per slot level and leave retaliation to a situational bonus", () => {
+    expect(build(SpellEnrichers.ThornArmor).activity.data.healing).toMatchObject({ number: 3, denomination: 6, types: ["temphp"], scaling: { mode: "whole", number: 2, formula: "" } });
+    const aegis = build(SpellEnrichers.ArcaneAegis);
+    expect(aegis.type).toBe("heal");
+    expect(aegis.activity.data.healing).toMatchObject({ number: 2, denomination: 10, scaling: { number: 2 } });
+    expect(extra(aegis, "Retaliation").build.damageParts[0]).toMatchObject({ types: ["force"], custom: { enabled: true, formula: "0" } });
+  });
+
+  it("Enspelled Armament enchants with one effect per slot level", () => {
+    const effects = build(SpellEnrichers.EnspelledArmament).effects;
+    expect(effects).toHaveLength(8);
+    expect(effects[0].data.flags.ddbimporter.effectIdLevel).toEqual({ min: null, max: 2 });
+    expect(effects[7].data.flags.ddbimporter.effectIdLevel).toEqual({ min: 9, max: null });
+    expect(effects[3].changes.map((change: IActiveEffectChangeData) => change.value)).toContain("[[\"3d4[force]\", \"force\"]]");
+    expect(effects[0].changes.map((change: IActiveEffectChangeData) => change.key)).not.toContain("system.damage.parts");
+  });
+});
