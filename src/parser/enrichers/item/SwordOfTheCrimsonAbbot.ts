@@ -10,8 +10,8 @@ import { itemProperty } from "./_ItemActivities";
  */
 export default class SwordOfTheCrimsonAbbot extends WeaponProperties {
 
-  // DDB carries Blood Drain only on the +2 and +3 records, and there as a "Restriction:" attack of an
-  // untyped ("additional") 1d6, which this base does not build
+  // DDB carries Blood Drain only on the +2 and +3 records, and there as a "Restriction:" attack of a
+  // 1d6 ("additional", typed Necrotic from the restriction text), which this base does not build
   override get activity(): IDDBActivityData {
     return {
       noeffect: true,

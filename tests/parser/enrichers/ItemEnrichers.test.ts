@@ -2816,3 +2816,164 @@ describe("official item enchants", () => {
     expect(enchantment.data.flags.ddbimporter.activityRiders).toEqual(Enricher.AREAS.map((area: any) => area.id));
   });
 });
+
+describe("Basic Rules item pass (2026-11-28)", () => {
+  it("DwarvenThrower makes the hammer thrown and returning, with a ranged throw per target kind", () => {
+    for (const [is2014, type] of [[false, "force"], [true, "bludgeoning"]] as const) {
+      const enricher = build(ItemEnrichers.DwarvenThrower, { is2014 });
+      expect(enricher.addAutoAdditionalActivities).toBe(false);
+      expect(enricher.activity).toMatchObject({ name: "Attack", primaryOnly: true });
+      const throws = enricher.additionalActivities;
+      expect(throws.map((a: any) => a.init.name)).toEqual(["Throw", "Throw vs Giant"]);
+      for (const [index, number] of [[0, 1], [1, 2]]) {
+        const data = throws[index].overrides.data;
+        expect(data.attack.type.value).toBe("ranged");
+        expect(data.damage.includeBase).toBe(true);
+        expect(data.damage.parts[0]).toMatchObject({ number, denomination: 8, types: [type] });
+        expect(data.range.override).toBe(false);
+      }
+      const doc: any = { system: { properties: ["mgc", "ver"], range: { value: 5, units: "ft" } } };
+      enricher.override.func({ enricher: { data: doc } });
+      expect(doc.system.properties).toEqual(expect.arrayContaining(["thr", "ret", "mgc", "ver"]));
+      expect(doc.system.range).toMatchObject({ value: 20, long: 60, units: "ft" });
+    }
+  });
+
+  it("StaffOfWithering replaces the parsed save with a charged Damage & Save applying Withered", () => {
+    const enricher = build(ItemEnrichers.StaffOfWithering);
+    expect(enricher.addAutoAdditionalActivities).toBe(false);
+    const [save] = enricher.additionalActivities;
+    expect(save.init).toMatchObject({ name: "Damage & Save", type: "save" });
+    expect(save.build.saveOverride).toMatchObject({ ability: ["con"], dc: { formula: "15" } });
+    expect(save.build.damageParts[0]).toMatchObject({ number: 2, denomination: 10, types: ["necrotic"] });
+    expect(save.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", noeffect: false });
+    expect(save.overrides.data.damage.onSave).toBe("full");
+    const [withered] = enricher.effects;
+    expect(withered).toMatchObject({ name: "Withered", activityMatch: "Damage & Save" });
+    expect(withered.options).toMatchObject({ transfer: false, durationSeconds: 3600 });
+    expect(withered.changes.map((c: any) => c.key)).toEqual([
+      "system.abilities.str.check.roll.mode",
+      "system.abilities.str.save.roll.mode",
+      "system.abilities.con.check.roll.mode",
+      "system.abilities.con.save.roll.mode",
+    ]);
+  });
+
+  it("ScimitarOfSpeed makes its one attack an Action or Bonus Action", () => {
+    const activity = build(ItemEnrichers.ScimitarOfSpeed).activity;
+    expect(activity).toMatchObject({ primaryOnly: true, activationType: "special" });
+    expect(activity.activationCondition).toContain("Bonus Action");
+  });
+
+  it("AnimatedShield animates for a minute with a marker effect", () => {
+    const enricher = build(ItemEnrichers.AnimatedShield);
+    expect(enricher.activity).toMatchObject({ name: "Animate", type: "utility", activationType: "bonus", targetType: "self" });
+    expect(enricher.effects[0]).toMatchObject({ name: "Animated Shield", activityMatch: "Animate" });
+    expect(enricher.effects[0].options).toMatchObject({ transfer: false, durationSeconds: 60 });
+  });
+
+  it("SpellguardShield merges the spell attack Disadvantage into the item's effect for midi and AC5e", () => {
+    const [hint] = build(ItemEnrichers.SpellguardShield).effects;
+    expect(hint.noCreate).toBe(true);
+    expect(hint.ac5eChanges).toEqual([
+      expect.objectContaining({ key: "flags.automated-conditions-5e.grants.attack.disadvantage", value: "isSpell" }),
+    ]);
+    expect(hint.midiChanges.map((c: any) => c.key)).toEqual([
+      "flags.midi-qol.grants.disadvantage.attack.msak",
+      "flags.midi-qol.grants.disadvantage.attack.rsak",
+    ]);
+  });
+});
+
+describe("Basic Rules item pass, wondrous items and potions (2026-11-28)", () => {
+  it("BootsOfSpeed doubles every speed (the movement multiplier) on 2024 and walking on 2014", () => {
+    const keys = (is2014: boolean) => build(ItemEnrichers.BootsOfSpeed, { is2014 }).effects[0].data.system.changes.map((c: any) => c.key);
+    expect(keys(true)).toEqual(["system.attributes.movement.speeds.walk"]);
+    expect(keys(false)).toEqual(["system.attributes.movement.multiplier"]);
+  });
+
+  it("BootsOfTheWinterlands ignores ice and snow difficult terrain", () => {
+    const [hint] = build(ItemEnrichers.BootsOfTheWinterlands).effects;
+    expect(hint.options.transfer).toBe(true);
+    expect(hint.changes.map((c: any) => [c.key, c.value])).toEqual([
+      ["system.attributes.movement.ignoredDifficultTerrain", "ice"],
+      ["system.attributes.movement.ignoredDifficultTerrain", "snow"],
+    ]);
+  });
+
+  it("CloakOfTheBat moves the fly speed from the worn effect to Grip Edges", () => {
+    const enricher = build(ItemEnrichers.CloakOfTheBat);
+    expect(enricher.additionalActivities[0].init.name).toBe("Grip Edges");
+    const [fly] = enricher.effects;
+    expect(fly).toMatchObject({ name: "Fly Speed", activityMatch: "Grip Edges", statuses: ["Flying"] });
+    expect(fly.options.transfer).toBe(false);
+    expect(fly.changes[0]).toMatchObject({ key: "system.attributes.movement.speeds.fly", value: "40" });
+    const data: any = { effects: [{ transfer: true, system: { changes: [
+      { key: "system.attributes.movement.speeds.fly", value: "40" },
+      { key: "system.skills.ste.roll.mode", value: "1" },
+    ] } }] };
+    enricher.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((c: any) => c.key)).toEqual(["system.skills.ste.roll.mode"]);
+  });
+
+  it("CloakOfTheBat puts DDB's Polymorph cast on the wearer in dim light", async () => {
+    const data: any = { system: { activities: {
+      cast1: { type: "cast", name: "Polymorph (Cloak of the Bat)", activation: { type: "action" }, target: {} },
+    } } };
+    await build(ItemEnrichers.CloakOfTheBat, { data }).cleanup();
+    expect(data.system.activities.cast1.activation).toMatchObject({ condition: "In an area of Dim Light or Darkness", override: true });
+    expect(data.system.activities.cast1.target).toMatchObject({ override: true, affects: { type: "self" } });
+  });
+
+  it("CrystalBallOfTrueSeeing drops the permanent Truesight", () => {
+    expect(build(ItemEnrichers.CrystalBallOfTrueSeeing).clearAutoEffects).toBe(true);
+  });
+
+  it("PotionOfFlying adds hover to the drink effect", () => {
+    const [hint] = build(ItemEnrichers.PotionOfFlying).effects;
+    expect(hint.noCreate).toBe(true);
+    expect(hint.changes[0]).toMatchObject({ key: "system.attributes.movement.hover", value: "true" });
+  });
+
+  it("RingOfFreeAction ignores difficult terrain and leaves the magic-only protection as text", () => {
+    const [hint] = build(ItemEnrichers.RingOfFreeAction).effects;
+    expect(hint.changes.map((c: any) => [c.key, c.value])).toEqual([
+      ["system.attributes.movement.ignoredDifficultTerrain", "all"],
+    ]);
+  });
+
+  it("WindFan casts Gust of Wind for a use out of 5 and builds the cast only when DDB ships none", () => {
+    const data: any = { system: { uses: { spent: 0 } } };
+    const fresh = build(ItemEnrichers.WindFan, { data, ddbParser: { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } } });
+    expect(fresh.override.uses).toMatchObject({ max: "5", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(fresh.activity).toMatchObject({ name: "Tear Check", noConsumeTargets: true, data: { roll: { formula: "1d5cs>@item.uses.spent" } } });
+    const [cast] = fresh.additionalActivities;
+    expect(cast.overrides).toMatchObject({ addSpellUuid: "Gust of Wind", addItemConsume: true, itemConsumeValue: "1" });
+    expect(cast.build.spellOverride.challenge).toMatchObject({ save: "13", override: true });
+
+    const shipped = build(ItemEnrichers.WindFan, {
+      data,
+      ddbParser: {
+        ddbItem: { chargesUsed: 0 },
+        ddbDefinition: { id: 77 },
+        raw: { itemSpells: [{ name: "Gust of Wind", flags: { ddbimporter: { originalName: "Gust of Wind", dndbeyond: { lookup: "item", lookupId: 77 } } } }] },
+      },
+    });
+    expect(shipped.additionalActivities).toEqual([]);
+  });
+
+  it("WindFan gives DDB's own Gust of Wind cast the charge and the DC in cleanup", async () => {
+    const data: any = { system: { activities: {
+      cast1: { type: "cast", name: "Gust of Wind (Wind Fan)", consumption: { targets: [] }, spell: { challenge: {} } },
+      other: { type: "utility", name: "Tear Check", consumption: { targets: [] } },
+    } } };
+    const enricher = build(ItemEnrichers.WindFan, { data });
+    await enricher.cleanup();
+    expect(data.system.activities.cast1.consumption.targets).toEqual([
+      { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+    ]);
+    expect(data.system.activities.cast1.spell.challenge).toMatchObject({ save: "13", override: true });
+    expect(data.system.activities.other.consumption.targets).toEqual([]);
+  });
+
+});
