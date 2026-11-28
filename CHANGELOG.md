@@ -1,14 +1,37 @@
 # Next Up
 
+# 7.6.4
+
 ## New
 
-- **Coven's Automation Toolkit:** the character and muncher automation options gain "Use Automations from Coven's Automation Toolkit?", which switches CAT's own `cat.ddbiIntegration` world setting. CAT then applies automations from its enabled sources (such as Cauldron of Plentiful Resources, Gambit's Premades and Midi-QOL) after DDB Importer has finished. This feature still requires a supported CAT release (Coming soon).
-- **`ddb-importer.munchComplete` hook:** called at the end of every munch (spells, items, monsters, vehicles, feats, backgrounds, classes, species, frames, adventures, encounters, world monster updates, and the compendium writes of a character import), once per compendium written, with `{ type, compendium, created, updated, success, runId }`. `created` and `updated` are Actor and Item uuids; `compendium` is the pack collection id, or `null` for world documents; `success` is false when the munch failed part way; `runId` ties together the calls of one munch. A munch that wrote nothing still calls it once.
-- The `ddb-importer.<type>CompendiumUpdateComplete` hooks now include `compendium`, the pack collection id written to.
+- **Coven's Automation Toolkit:** new setting "Use Automations from Coven's Automation Toolkit?", which switches CAT's own `cat.ddbiIntegration` world setting. CAT then applies automations from its enabled sources (such as Cauldron of Plentiful Resources, Gambit's Premades and Midi-QOL) after DDB Importer has finished.
+- **Hooks:** a new `ddb-importer.munchComplete` hook is called at the end of every munch, and the `ddb-importer.<type>CompendiumUpdateComplete` hooks now include `compendium`. See the documentation for details.
+- **Rules version selectors:** separate rules version dropdowns for spells, items and monsters, and for character content.
+- **Feats:** a large pass over third-party feats.
+- **Spells:** a large pass over third-party spells.
+- **Summons:** more spells and features build their companions, e.g. Summon Shadow, Find Greater Steed and the Strixhaven mascots.
+- **Metamagic:** each pick is its own document, offered through the Metamagic choice advancement.
+- **Long rest forwards:** features that recover on a Short or Long Rest also get a long rest activity.
+- **Character import lock:** a character can't be imported twice at once.
+
+## Improvements
+
+- Maneuvers, fighting styles and metamagic use the PHB identifiers.
+- Greater and Superior feats carry their benefits to the lesser feat as an enchantment.
+- Better parsing of feat choices and ability increases, spell attacks and areas, companion stat blocks and 2024 monster reactions.
+- The subclass picker keeps classes whose subclasses are all imported, marked as imported.
+
+## Bug Fixes
+
+- Foundry 14.371: adventure re-imports, spell list and rule journals, and compendium item ids no longer clash with existing documents.
+- The DDB cookie window could break when opened twice.
+- A failed transform profile monster munch no longer fails the import.
+- Movement speed effects use the dnd5e 6 path.
+- Fixes to a number of feature and spell enrichers.
 
 ## Removed
 
-- The built-in Cauldron of Plentiful Resources integration, which had no Foundry 14 release, its two "Cauldron of Plentiful Resources" options, and the per-item "Ignore this item when replacing Active Effects with those from the Cauldron of Plentiful Resources module" option. Coven's Automation Toolkit replaces it. `DDBImporter.lib.CPRHelper` and `ChrisPremadesHelper` remain only as stubs that log a warning.
+- The built-in Cauldron of Plentiful Resources integration.
 
 # 7.6.3
 
