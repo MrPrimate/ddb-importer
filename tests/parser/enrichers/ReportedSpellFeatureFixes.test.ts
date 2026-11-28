@@ -67,16 +67,17 @@ describe("4th level and cantrip additions", () => {
     expect(heal.build.targetOverride.affects.type).toBe("self");
   });
 
-  it("Ride the Lightning teleports the caster 60 feet", () => {
+  it("Ride the Lightning teleports the caster 60 feet, 10 more per slot level above 4th", () => {
     const [teleport] = build(RideTheLightning, { name: "Ride the Lightning" }).additionalActivities;
     expect(teleport.init).toMatchObject({ name: "Teleport", type: "teleport" });
-    expect(teleport.build.rangeOverride).toMatchObject({ value: "60", units: "ft" });
+    expect(teleport.build.rangeOverride).toMatchObject({ value: "60 + (10 * (@item.level - 4))", units: "ft" });
     expect(teleport.build.targetOverride.affects.type).toBe("self");
   });
 
-  it("Sanctum of the Shepherd grants +1 AC for a day", () => {
+  it("Sanctum of the Shepherd grants +1 AC for the rest of the day after the Long Rest", () => {
     const [hint] = build(SanctumOfTheShepherd, { name: "Sanctum of the Shepherd" }).effects;
-    expect(hint.options.durationSeconds).toBe(86400);
-    expect(hint.changes[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "1" });
+    // 24 hours less an 8-hour Long Rest begun as the spell was cast
+    expect(hint.options.durationSeconds).toBe(57600);
+    expect(hint.changes[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "+1" });
   });
 });
