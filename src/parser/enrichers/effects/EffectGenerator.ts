@@ -82,6 +82,13 @@ interface IEffectGenerator {
   replacedChangeKeys?: string[];
 }
 
+// DDB's restriction on the Holy Avenger's save advantage, which is the aura its enricher places
+const HOLY_AVENGER_SAVE_RESTRICTION
+  = "Against spells and magical effects within 10 ft. (or 30 ft. at level 17+) while holding the Holy Avenger";
+
+// the 2024 Staff of the Magi's save advantage, against spells only
+const ITEM_SPELLS_ONLY_SAVE_RESTRICTION = "Against spells while holding the staff";
+
 export default class EffectGenerator {
   // assigned by _generateDataStub() at the end of the constructor
   effect!: TAutoEffect;
@@ -324,14 +331,22 @@ export default class EffectGenerator {
     }
   }
 
+  /**
+   * "Any critical hit against you becomes a normal hit" (Adamantine and Mizzium armour). dnd5e has no
+   * native rule for it, so it is only emitted for midi-qol and, on items, AC5e.
+   */
   _addCriticalHitImmunities() {
-    if (!game.modules.get("midi-qol")?.active) return;
     const result = DDBModifiers.filterModifiersOld(this.grantedModifiers, "immunity", "critical-hits");
-
-    if (result.length > 0) {
-      logger.debug(`Generating critical hit immunity for ${this.document.name}`);
-      const change = ChangeHelper.customChange(1, 1, "flags.midi-qol.grants.noCritical.all");
-      this.effect.system.changes.push(change);
+    if (result.length === 0) return;
+    logger.debug(`Generating critical hit immunity for ${this.document.name}`);
+    if (game.modules.get("midi-qol")?.active) {
+      this.effect.system.changes.push(ChangeHelper.customChange(1, 1, "flags.midi-qol.grants.noCritical.all"));
+    }
+    // items only: feature enrichers that need it carry their own AC5e change (Juggernaut Plating)
+    if (this.type === "item" && AutoEffects.effectModules().ac5eInstalled) {
+      this.effect.system.changes.push(
+        ChangeHelper.ac5eChange("1", 20, "flags.automated-conditions-5e.grants.attack.noCritical"),
+      );
     }
   }
 
@@ -878,21 +893,49 @@ export default class EffectGenerator {
     }
   }
 
+  /**
+   * Advantage on saves against spells (and magical effects). dnd5e cannot see what forced a save,
+   * so this is midi's magic resistance or AC5e's `isSpell` (`isMagical` too when the restriction
+   * names magical effects; AC5e on items only). The Holy Avenger's restriction is its aura, which its
+   * enricher places, so it gets no AC5e twin.
+   */
   _addMagicalAdvantage() {
-    if (!game.modules.get("midi-qol")?.active) return;
+    // the restrictions every document type has always matched, exactly
     const restrictions = [
       "against spells and magical effects",
       "Against Spells and Magical Effects",
       "Against Spells",
       "against spells",
       "Against spells",
-      "Against spells and magical effects within 10 ft. (or 30 ft. at level 17+) while holding the Holy Avenger",
+      HOLY_AVENGER_SAVE_RESTRICTION,
     ];
-    const advantage = DDBModifiers.filterModifiersOld(this.grantedModifiers, "advantage", "saving-throws", restrictions);
-    if (advantage.length > 0) {
-      logger.debug(`Generating magical advantage on saving throws for ${this.document.name}`);
+    // items also match these spellings, without case and a closing full stop ("Against spells.");
+    // features keep the exact list, as their enrichers were written against it
+    const itemAliases = [
+      "against spells and other magical effects",
+      ITEM_SPELLS_ONLY_SAVE_RESTRICTION,
+    ];
+    const isItem = this.type === "item";
+    const normalise = (value: string) => value.trim().replace(/\.$/, "").toLowerCase();
+    const restriction = (mod: IModifiersMod) => (isItem ? normalise(mod.restriction ?? "") : mod.restriction ?? "");
+    const wanted = isItem ? [...restrictions, ...itemAliases].map(normalise) : restrictions;
+    const holyAvenger = isItem ? normalise(HOLY_AVENGER_SAVE_RESTRICTION) : HOLY_AVENGER_SAVE_RESTRICTION;
+    const advantage = DDBModifiers.filterModifiersOld(this.grantedModifiers, "advantage", "saving-throws", null)
+      .filter((mod) => wanted.includes(restriction(mod)));
+    if (advantage.length === 0) return;
+    logger.debug(`Generating magical advantage on saving throws for ${this.document.name}`);
+    // midi's magic resistance also covers non-spell magical effects, too broad for a spells-only staff
+    const midiAdvantage = advantage.filter((mod) => restriction(mod) !== normalise(ITEM_SPELLS_ONLY_SAVE_RESTRICTION));
+    if (midiAdvantage.length > 0 && game.modules.get("midi-qol")?.active) {
       this.effect.system.changes.push(ChangeHelper.customChange("1", 5, "flags.midi-qol.magicResistance.all"));
-      // changes.push(generateCustomChange("magic-resistant", 5, "system.traits.dr.custom"));
+    }
+    const ownAdvantage = advantage.filter((mod) => restriction(mod) !== holyAvenger);
+    // items only: the class and species features that need it carry their own (Sorcerous Shielding)
+    if (this.type === "item" && ownAdvantage.length > 0 && AutoEffects.effectModules().ac5eInstalled) {
+      const magical = ownAdvantage.some((mod) => (/magical effects/i).test(mod.restriction ?? ""));
+      this.effect.system.changes.push(
+        ChangeHelper.ac5eChange(magical ? "isSpell || isMagical" : "isSpell", 20, "flags.automated-conditions-5e.save.advantage"),
+      );
     }
   }
 
