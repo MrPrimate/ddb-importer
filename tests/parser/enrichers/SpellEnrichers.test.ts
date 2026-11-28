@@ -4259,3 +4259,102 @@ describe("Companion stat block pass (2026-11-27)", () => {
     expect(cast.build.noSpellslot).toBeUndefined();
   });
 });
+
+describe("Slot-free follow-up helpers (2026-11-28)", () => {
+  /** The spell activity build ignores these overrides unless their generate flag is on. */
+  const OVERRIDE_FLAGS: Record<string, string> = {
+    targetOverride: "generateTarget",
+    rangeOverride: "generateRange",
+    durationOverride: "generateDuration",
+  };
+  // Hail of Thorns passes a duration override that only its 2014 branch generates
+  const RULESET_GATED = new Set(["HailOfThorns 2024 durationOverride"]);
+  // enrichers whose additional activities read real spell or character data the stub lacks
+  const NEEDS_REAL_DATA: string[] = [];
+
+  it("never passes a target, range or duration override that the build would ignore", () => {
+    const ignored: string[] = [];
+    const failed: string[] = [];
+    let checked = 0;
+    for (const [name, Enricher] of Object.entries(SpellEnrichers)) {
+      if (typeof Enricher !== "function") continue;
+      for (const is2014 of [true, false]) {
+        const label = `${name} ${is2014 ? "2014" : "2024"}`;
+        let activities: any[];
+        try {
+          activities = build(Enricher as TEnricher, { is2014 }).additionalActivities ?? [];
+        } catch {
+          failed.push(label);
+          continue;
+        }
+        checked += 1;
+        for (const activity of activities) {
+          for (const [override, flag] of Object.entries(OVERRIDE_FLAGS)) {
+            if (RULESET_GATED.has(`${label} ${override}`)) continue;
+            if (activity?.build?.[override] && activity.build[flag] !== true) {
+              ignored.push(`${label} ${activity.init?.name}: ${override}`);
+            }
+          }
+        }
+      }
+    }
+    // an enricher that starts throwing on the stub would otherwise drop out of the sweep unseen
+    expect(failed).toEqual(NEEDS_REAL_DATA);
+    expect(checked).toBeGreaterThan(1000);
+    expect(ignored).toEqual([]);
+  });
+
+  it.each([
+    ["MortalTerror", ["Terror Damage", "Hasty Movement"]],
+    ["Provoke", ["Reaction Strike Damage"]],
+  ])("%s's follow-ups do not begin a second concentration", (name, activityNames) => {
+    const activities = build((SpellEnrichers as Record<string, TEnricher>)[name]).additionalActivities;
+    for (const activityName of activityNames) {
+      const activity = activities.find((entry: any) => entry.init.name === activityName);
+      expect(activity.build).toMatchObject({
+        generateDuration: true,
+        durationOverride: { units: "inst", concentration: false },
+        noSpellslot: true,
+      });
+    }
+  });
+
+  it("Disguise Self's Study Check takes its own self target, any range and instant duration", () => {
+    const [study] = build(SpellEnrichers.DisguiseSelf).additionalActivities;
+    expect(study.build).toMatchObject({
+      generateTarget: true,
+      targetOverride: { affects: { type: "self" } },
+      generateRange: true,
+      rangeOverride: { units: "any" },
+      generateDuration: true,
+      durationOverride: { units: "inst" },
+    });
+    expect(study.overrides).toMatchObject({ noConsumeTargets: true });
+  });
+
+  it("repeat saves apply nothing and spend no slot", () => {
+    for (const Enricher of [SpellEnrichers.FesteringBlast, SpellEnrichers.PowerWordPain]) {
+      const save = build(Enricher).additionalActivities.find((entry: any) => entry.init.type === "save");
+      expect(save.build).toMatchObject({ noeffect: true, generateSave: true, noSpellslot: true, saveOverride: { ability: ["con"] } });
+      expect(save.overrides).toMatchObject({ noSpellslot: true, noConsumeTargets: true });
+    }
+  });
+});
+
+describe("WallOfLight", () => {
+  it("blinds from the placing save only, for a minute, and repeats the save to end it", () => {
+    const wall = build(SpellEnrichers.WallOfLight, { is2014: true });
+    expect(wall.clearAutoEffects).toBe(true);
+    expect(wall.effects).toEqual([expect.objectContaining({
+      name: "Wall of Light: Blinded",
+      statuses: ["blinded"],
+      activityMatch: "Place Wall",
+      options: { durationSeconds: 60 },
+    })]);
+    const [turnEnd, beam, save] = wall.additionalActivities;
+    expect(turnEnd.build.noeffect).toBe(true);
+    expect(beam.build).toMatchObject({ noeffect: true, activationOverride: { type: "action", value: 1 }, rangeOverride: { units: "spec" } });
+    expect(save.init).toMatchObject({ name: "Repeat Save", type: "save" });
+    expect(save.build.saveOverride.ability).toEqual(["con"]);
+  });
+});
