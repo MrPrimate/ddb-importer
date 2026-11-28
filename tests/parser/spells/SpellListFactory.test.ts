@@ -166,3 +166,37 @@ describe("SpellListFactory.generateSpellUuidsForSourceAndSpellList", () => {
       .toEqual(["hand2024", "spirit2014"]);
   });
 });
+
+/** A pack index stand-in: Foundry's Collection is a Map with an array-style find. */
+class TestIndex extends Map<string, any> {
+  find(fn: (entry: any) => boolean) {
+    return [...this.values()].find(fn);
+  }
+}
+
+describe("SpellListFactory._getSpellListJournal", () => {
+  const source: ISpellListSource = { id: 1, acronym: "PHB", label: "Player's Handbook" };
+
+  it("reuses the journal under its fixed id when the index lost its flags", async () => {
+    const { factory } = makeFactory();
+    const id = factory._spellListJournalId(source);
+    const journal = { _id: id, name: source.label };
+    // indexed by a narrower getIndex call: no flags.ddbimporter to match on
+    const index = new TestIndex([[id, { _id: id, name: source.label }]]);
+    factory.journalCompendium = { index, getDocument: vi.fn(async () => journal) } as any;
+    const create = vi.spyOn(factory, "_createSpellListJournal").mockResolvedValue(undefined);
+
+    expect(await factory._getSpellListJournal(source)).toBe(journal);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("creates the journal when neither the flags nor the fixed id match", async () => {
+    const { factory } = makeFactory();
+    factory.journalCompendium = { index: new TestIndex(), getDocument: vi.fn() } as any;
+    const created = { _id: "created", name: source.label };
+    const create = vi.spyOn(factory, "_createSpellListJournal").mockResolvedValue(created as any);
+
+    expect(await factory._getSpellListJournal(source)).toBe(created);
+    expect(create).toHaveBeenCalledWith(source);
+  });
+});

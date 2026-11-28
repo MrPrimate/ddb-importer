@@ -249,13 +249,22 @@ export default class DDBRuleJournalFactory {
     });
   }
 
+  /**
+   * The fixed id a source's rule journal is created under.
+   * @param {IRuleFactorySource} source the source book
+   * @returns {string} the journal id
+   */
+  _ruleJournalId(source: IRuleFactorySource): string {
+    return utils.namedIDStub(this.flagTag, { prefix: source.acronym.replaceAll(" ", "").replaceAll(".", "") });
+  }
+
   async _createRuleJournal(source: IRuleFactorySource): Promise<JournalEntry | undefined> {
     if (!this.journalCompendium || !this.journalFolder) {
       logger.error(`Unable to create rule journal for ${source.label}: compendium or folder missing.`);
       return undefined;
     }
     const journalData = {
-      _id: utils.namedIDStub(this.flagTag, { prefix: source.acronym.replaceAll(" ", "").replaceAll(".", "") }),
+      _id: this._ruleJournalId(source),
       name: source.label,
       sort: source.id,
       ownership: {
@@ -288,7 +297,10 @@ export default class DDBRuleJournalFactory {
     const journalHit = this.journalCompendium.index.find((j) =>
       foundry.utils.getProperty(j, "flags.ddbimporter.type") === this.flagName
       && foundry.utils.getProperty(j, "flags.ddbimporter.sourceCode") === source.acronym,
-    );
+    )
+      // the index can lose the flags when another module re-indexes the pack, and Foundry 14.371+
+      // rejects creating the journal again under its fixed id
+      ?? this.journalCompendium.index.get(this._ruleJournalId(source));
     if (journalHit) {
       logger.debug(`Found existing Rule Journal for ${source.acronym} (${this.flagName})`);
       return this.journalCompendium.getDocument(journalHit._id) as unknown as JournalEntry;

@@ -203,13 +203,22 @@ export default class SpellListFactory {
     this.uuidsBySourceAndSpellListName[sourceAcronym][spellListName] = [];
   }
 
+  /**
+   * The fixed id a source's spell list journal is created under.
+   * @param {ISpellListSource} source the source book
+   * @returns {string} the journal id
+   */
+  _spellListJournalId(source: ISpellListSource): string {
+    return utils.namedIDStub(source.label, { prefix: source.acronym.replaceAll(" ", "").replaceAll(".", "") });
+  }
+
   async _createSpellListJournal(source: ISpellListSource) {
     if (!this.journalCompendium) {
       logger.error("Journal compendium not found, unable to create spell list journal");
       return undefined;
     }
     const journalData = {
-      _id: utils.namedIDStub(source.label, { prefix: source.acronym.replaceAll(" ", "").replaceAll(".", "") }),
+      _id: this._spellListJournalId(source),
       name: source.label,
       sort: source.id,
       ownership: {
@@ -245,7 +254,10 @@ export default class SpellListFactory {
     const journalHit = this.journalCompendium.index.find((j) =>
       foundry.utils.getProperty(j, "flags.ddbimporter.type") === this.spellListJournalFlagName
       && foundry.utils.getProperty(j, "flags.ddbimporter.sourceCode") === source.acronym,
-    );
+    )
+      // the index can lose the flags when another module re-indexes the pack, and Foundry 14.371+
+      // rejects creating the journal again under its fixed id
+      ?? this.journalCompendium.index.get(this._spellListJournalId(source));
     if (journalHit) {
       return await this.journalCompendium.getDocument(journalHit._id) as JournalEntry.Implementation;
     }

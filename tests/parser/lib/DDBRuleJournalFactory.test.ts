@@ -179,3 +179,47 @@ describe("DDBRuleJournalFactory.registerWeaponLabels", () => {
     });
   });
 });
+
+/** A pack index stand-in: Foundry's Collection is a Map with an array-style find. */
+class TestIndex extends Map<string, any> {
+  find(fn: (entry: any) => boolean) {
+    return [...this.values()].find(fn);
+  }
+}
+
+describe("DDBRuleJournalFactory._getRuleJournal", () => {
+  const source = { id: 1, acronym: "PHB", label: "Player's Handbook" };
+
+  beforeEach(() => {
+    vi.spyOn(CompendiumHelper, "getCompendiumType").mockReturnValue(undefined as any);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function makeFactory(index: TestIndex, journal: unknown = null) {
+    const factory = new DDBRuleJournalFactory({ flagName: "DDB Weapon Masteries", flagTag: "weapon-masteries" });
+    factory.journalCompendium = { index, getDocument: vi.fn(async () => journal) } as any;
+    return factory;
+  }
+
+  it("reuses the journal under its fixed id when the index lost its flags", async () => {
+    const probe = makeFactory(new TestIndex());
+    const id = probe._ruleJournalId(source);
+    const journal = { _id: id, name: source.label };
+    // indexed by a narrower getIndex call: no flags.ddbimporter to match on
+    const factory = makeFactory(new TestIndex([[id, { _id: id, name: source.label }]]), journal);
+    const create = vi.spyOn(factory, "_createRuleJournal").mockResolvedValue(undefined);
+
+    expect(await factory._getRuleJournal(source)).toBe(journal);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("keys the fixed id on the flag tag, so each rule journal type has its own", () => {
+    const masteries = makeFactory(new TestIndex());
+    const properties = new DDBRuleJournalFactory({ flagName: "DDB Weapon Properties", flagTag: "weapon-properties" });
+
+    expect(masteries._ruleJournalId(source)).not.toBe(properties._ruleJournalId(source));
+  });
+});
