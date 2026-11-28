@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompendiumHelper } from "../../../src/lib/_module";
 import DDBItem from "../../../src/parser/item/DDBItem";
-import { ensureItemSpellsInCompendium } from "../../../src/parser/character/itemSpells";
+import { ensureItemSpellsInCompendium, rawEntriesFor } from "../../../src/parser/character/itemSpells";
 
 // An item spell the spells compendium lacks must not fail a character import: the item parse keeps
 // the spell on the character's spell list, so the player is warned what to munch instead.
@@ -48,5 +48,23 @@ describe("ensureItemSpellsInCompendium", () => {
     const warn = vi.spyOn(ui.notifications, "warn");
     await ensureItemSpellsInCompendium(ddb, [itemSpell]);
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("rawEntriesFor", () => {
+  it("strips the granting item's charges, cast level and DC from the entry the compendium gets", () => {
+    const entry = {
+      definition: { id: 2001, name: "Fireball" },
+      limitedUse: { maxUses: 7, minNumberConsumed: 1, maxNumberConsumed: 3 },
+      castAtLevel: 5,
+      overrideSaveDc: 15,
+      usesSpellSlot: false,
+      componentId: 99,
+    };
+    const withItem = { character: { spells: { item: [entry, { ...entry }] } }, unequippedItemSpells: [] } as unknown as IDDBData;
+    const [raw] = rawEntriesFor(withItem, [itemSpell]);
+    expect(rawEntriesFor(withItem, [itemSpell])).toHaveLength(1);
+    expect(raw).toMatchObject({ limitedUse: null, castAtLevel: null, overrideSaveDc: null, usesSpellSlot: true, componentId: 99 });
+    expect(entry.limitedUse).not.toBeNull();
   });
 });

@@ -47,15 +47,18 @@ export function describeMissingItemSpells(missing: I5eSpellItem[]): string {
 
 /**
  * The raw DDB entries behind the missing item spells, so the compendium receives the same
- * generic spell documents the spell muncher would write rather than item-flavoured copies.
+ * generic spell documents the spell muncher would write rather than item-flavoured copies. An
+ * item's entry carries the item's charges, cast level and save DC; a spell parsed with those
+ * spends uses it does not have (its activities consume "itemUses" with no spell slot), so every
+ * item cast linking it fails, and they are cleared here.
  */
-function rawEntriesFor(ddb: IDDBData, missing: I5eSpellItem[]): IDDBSpellEntry[] {
+export function rawEntriesFor(ddb: IDDBData, missing: I5eSpellItem[]): IDDBSpellEntry[] {
   const wanted = new Set(missing.map(definitionIdOf));
   const entries = new Map<number, IDDBSpellEntry>();
   for (const entry of [...(ddb.character.spells.item ?? []), ...(ddb.unequippedItemSpells ?? [])]) {
     const id = entry.definition?.id;
     if (id === undefined || !wanted.has(id) || entries.has(id)) continue;
-    entries.set(id, entry);
+    entries.set(id, { ...entry, limitedUse: null, castAtLevel: null, overrideSaveDc: null, usesSpellSlot: true });
   }
   return [...entries.values()];
 }
