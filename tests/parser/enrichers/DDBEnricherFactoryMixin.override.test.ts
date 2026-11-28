@@ -1093,25 +1093,13 @@ describe("DDBEnricherFactoryMixin._applyActivityDataOverride", () => {
       expect(activity.restrictions.allowMagical).toBe(true);
     });
 
-    it("noeffect flags the activity and records the document id under noEffectIds", async () => {
+    it("noeffect flags the activity and leaves the document flags alone", async () => {
       const e = makeEnricher();
       const activity = makeActivity();
       await e._applyActivityDataOverride(activity, { noeffect: true });
       expect(foundry.utils.getProperty(activity, "flags.ddbimporter.noeffect")).toBe(true);
-      expect(foundry.utils.getProperty(e.document, "flags.ddbimporter.noEffectIds")).toEqual(["docid1234567890"]);
-    });
-
-    it("noeffect seeds ids from the (never-written) noeffect flag, not noEffectIds", async () => {
-      // Oddity pinned: ids are READ from flags.ddbimporter.noeffect but WRITTEN
-      // to flags.ddbimporter.noEffectIds, so repeated applications do not
-      // accumulate ids. Same pattern exists in DDBBasicActivity. REPORTED.
-      const e = makeEnricher();
-      foundry.utils.setProperty(e.document, "flags.ddbimporter.noeffect", ["previousId"]);
-      foundry.utils.setProperty(e.document, "flags.ddbimporter.noEffectIds", ["ignoredId"]);
-      const activity = makeActivity();
-      await e._applyActivityDataOverride(activity, { noeffect: true });
-      expect(foundry.utils.getProperty(e.document, "flags.ddbimporter.noEffectIds"))
-        .toEqual(["previousId", "docid1234567890"]);
+      expect(foundry.utils.hasProperty(e.document, "flags.ddbimporter.noeffect")).toBe(false);
+      expect(foundry.utils.hasProperty(e.document, "flags.ddbimporter.noEffectIds")).toBe(false);
     });
 
     it("invokes the override func hook with the activity after all other overrides", async () => {

@@ -866,8 +866,7 @@ global {
     activityRiders?: string[];
     effectRiders?: string[];
     itemRiders?: string[];
-    noeffect?: boolean | number[];
-    noEffectIds?: number[];
+    noeffect?: boolean;
 
     // AC effects
     disabled?: boolean;

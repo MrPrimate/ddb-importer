@@ -646,13 +646,7 @@ export default class DDBBasicActivity {
     if (generateCheck) this._generateCheck({ checkOverride });
     if (generateSpell) this._generateSpell({ spellOverride });
 
-    if (noeffect) {
-      const ids = (foundry.utils.getProperty(this.foundryFeature, "flags.ddbimporter.noeffect") ?? []) as string[];
-      // _generateDataStub always assigns data._id in the constructor
-      if (this.data._id) ids.push(this.data._id);
-      foundry.utils.setProperty(this.foundryFeature, "flags.ddbimporter.noEffectIds", ids);
-      foundry.utils.setProperty(this.data, "flags.ddbimporter.noeffect", true);
-    }
+    if (noeffect) foundry.utils.setProperty(this.data, "flags.ddbimporter.noeffect", true);
     if (img) foundry.utils.setProperty(this.data, "img", img);
     this._generateSnippetDescription();
     if (data) foundry.utils.mergeObject(this.data, data);

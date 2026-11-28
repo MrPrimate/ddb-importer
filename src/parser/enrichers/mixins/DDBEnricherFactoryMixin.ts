@@ -786,9 +786,6 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     }
 
     if (overrideData.noeffect) {
-      const ids = foundry.utils.getProperty(this.data, "flags.ddbimporter.noeffect") as string[] ?? [];
-      if (this.data._id) ids.push(this.data._id);
-      foundry.utils.setProperty(this.data, "flags.ddbimporter.noEffectIds", ids);
       foundry.utils.setProperty(activity, "flags.ddbimporter.noeffect", true);
     }
 
