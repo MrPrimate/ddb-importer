@@ -1423,9 +1423,16 @@ export default class AdventureMunch {
       logger.warn(`Scene data for ${data.name} is missing an _id, skipping import`, { data });
       return;
     }
-    // TODO: these async entries need expanding to add interfaces, there is some data referenced here, e.g. on token.img that
-    // won't import any more. we don't actually set this in out implementation however
-    if (!AdventureMunchHelpers.findEntityByImportId("scenes", sceneId) || overwriteEntity || this.addToAdventureCompendium) {
+    const existingWorldScene = AdventureMunchHelpers.findEntityByImportId("scenes", sceneId);
+    // A world scene not picked for overwrite is kept as is, and is the copy the adventure
+    // compendium receives. Recreating it under its id replaced it silently before Foundry 14.371,
+    // which now rejects the create.
+    if (existingWorldScene && !overwriteEntity) {
+      const worldScene = game.scenes.get(sceneId);
+      if (this.addToAdventureCompendium && worldScene) this.temporary.scene.push(worldScene);
+    } else {
+      // TODO: these async entries need expanding to add interfaces, there is some data referenced here, e.g. on token.img that
+      // won't import any more. we don't actually set this in out implementation however
       await utils.asyncForEach(data.tokens ?? [], async (token) => {
         foundry.utils.setProperty(token, "flags.ddbActorFlags.tokenLinkId", token._id);
         if (token.img) token.img = await this.importImage(token.img);
