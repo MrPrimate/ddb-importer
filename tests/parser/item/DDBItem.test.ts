@@ -1456,3 +1456,28 @@ describe("DDBItem.foodProperty", () => {
     expect(DDBItem.foodProperty("Rations")).toBeNull();
   });
 });
+
+describe("DDBItem.restrictionDamageTypes", () => {
+  const BREATH = ["acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "psychic", "radiant", "thunder"];
+  const sorted = (types: string[]) => [...types].sort();
+
+  it("reads the types a restriction names, with DDB's synonyms", () => {
+    expect(sorted(DDBItem.restrictionDamageTypes("Acid, frost, ice, or electrical damage (your pick)."))).toEqual(["acid", "cold", "lightning"]);
+    expect(DDBItem.restrictionDamageTypes("the blade deals an extra 2d4 Psychic damage")).toEqual(["psychic"]);
+    expect(sorted(DDBItem.restrictionDamageTypes("an extra 1d4 fire and cold damage"))).toEqual(["cold", "fire"]);
+  });
+
+  it("prefers the typed amount and skips trigger wording", () => {
+    expect(DDBItem.restrictionDamageTypes("When you take thunder damage, your next hit deals an extra 1d4 radiant damage")).toEqual(["radiant"]);
+    expect(DDBItem.restrictionDamageTypes("on a hit with a weapon that does Bludgeoning damage")).toEqual([]);
+    expect(DDBItem.restrictionDamageTypes("against creatures resistant to fire damage")).toEqual([]);
+    expect(DDBItem.restrictionDamageTypes("when you force a creature to move")).toEqual([]);
+  });
+
+  it("offers the breath weapon types only for a breath weapon", () => {
+    expect(sorted(DDBItem.restrictionDamageTypes("matches your breath type"))).toEqual(BREATH);
+    expect(sorted(DDBItem.restrictionDamageTypes("type varies", "<p>Damage of your breath weapon's type.</p>"))).toEqual(BREATH);
+    expect(DDBItem.restrictionDamageTypes("while holding your breath")).toEqual([]);
+    expect(DDBItem.restrictionDamageTypes("type varies", "<p>No dragons here.</p>")).toEqual([]);
+  });
+});

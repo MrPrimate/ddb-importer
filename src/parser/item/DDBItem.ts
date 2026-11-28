@@ -1180,6 +1180,50 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   }
 
+  /**
+   * The damage types a restriction gives an untyped ("additional") extra, or [] when it names none.
+   * Types come from a "<list> damage" phrase, preferring one attached to an amount ("an extra 1d6
+   * necrotic damage") and skipping trigger wording ("that does fire damage", "resistant to fire
+   * damage", "when you take fire damage"); else the dragon breath types where the restriction, or a
+   * "type varies" restriction's item text, ties the damage to a breath weapon.
+   */
+  static restrictionDamageTypes(restrictionText: string | null | undefined, description = ""): string[] {
+    const restriction = (restrictionText ?? "").toLowerCase();
+    const synonyms: Record<string, string> = { ice: "cold", electrical: "lightning", electric: "lightning" };
+    const list = "((?:[a-z]+(?:,\\s*(?:or|and)\\s+|,\\s*|\\s+(?:or|and)\\s+))*[a-z]+)\\s+damage\\b";
+    const trigger = /(?:that (?:does|deals)|resistant to|immune to|\btakes?|\bdeals? with)\s+$/;
+    const phrases = [...restriction.matchAll(new RegExp(list, "g"))]
+      .filter((match) => !trigger.test(restriction.slice(0, match.index)))
+      .map((match) => ({ words: match[1], amount: (/\d+(?:d\d+)?(?:\s*\+\s*\d+)?\s+(?:extra\s+)?$/).test(restriction.slice(0, match.index)) }));
+    const phrase = (phrases.find((p) => p.amount) ?? phrases[0])?.words ?? "";
+    const named = new Set<string>();
+    for (const word of phrase.match(/[a-z]+/g) ?? []) {
+      const type = synonyms[word] ?? word;
+      if (CONFIG.DND5E.damageTypes[type as keyof typeof CONFIG.DND5E.damageTypes]) named.add(type);
+    }
+    if (named.size > 0) return Array.from(named);
+    const breath = (/\bbreath (?:weapon|type)\b/).test(restriction)
+      || ((/type varies/).test(restriction) && (/\bbreath weapon\b/i).test(description));
+    if (breath) return Array.from(new Set(Object.values(DICTIONARY.parsing.dragonAncestryDamageTypes)));
+    return [];
+  }
+
+  /**
+   * The damage types of a weapon's damage modifier. DDB's "additional" subtype is not a type: it is
+   * extra damage of the weapon's own type (Dragon Slayer), left untyped so dnd5e rolls it as the
+   * weapon's; or a type the item leaves open, which becomes a choice in the damage dialog
+   * (`restrictionDamageTypes`).
+   */
+  #modifierDamageTypes(mod: { subType?: string | null; restriction?: string | null }): string[] {
+    if (mod.subType !== "additional") return mod.subType ? [mod.subType] : [];
+    const types = DDBItem.restrictionDamageTypes(mod.restriction, this.ddbDefinition.description ?? "");
+    if (types.length > 0) return types;
+    // a firearm has no base damage for dnd5e's untyped fallback (its damage is an activity part), so
+    // the extra takes the gun's own type
+    const own = this.isFirearm ? this.getDamageType() : undefined;
+    return own ? [own] : [];
+  }
+
   getDamageType(): I5eDamageType | undefined {
     if (this.ddbDefinition.damageType) {
       const damageTypeReplace = this.ddbDefinition.grantedModifiers.find((mod) =>
@@ -1302,7 +1346,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
           const damage = SystemHelpers.buildDamagePart({
             damageString: utils.parseDiceString(String(damagePart)).diceString,
             stripMod: true,
-            type: mod.subType ? mod.subType : "",
+            types: this.#modifierDamageTypes(mod),
           });
           DDBItem.addDamageDieModifiers(damage, fightingStyleDiceMod);
           unfilteredParts.push(damage);
@@ -1343,7 +1387,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
           const damage = SystemHelpers.buildDamagePart({
             damageString: damagePart,
             stripMod: true,
-            type: mod.subType ? mod.subType : "",
+            types: this.#modifierDamageTypes(mod),
           });
 
           const viciousWeapon = this.ddbName.startsWith("Vicious ");
@@ -2235,7 +2279,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       baseItem = weaponMaterialVariant(this.ddbDefinition.type)?.key
         ?? this.ddbDefinition.type?.toLowerCase().split(",").reverse().join("").replace(/\s/g, "");
     } else if (this.ddbDefinition.filterType === "Armor" && this.ddbDefinition.baseArmorName) {
-      baseItem = this.ddbDefinition.baseArmorName.toLowerCase().split(",").reverse().join("").replace(/\s/g, "");
+      // dnd5e's armorIds key for DDB's "Studded Leather" is "studded", not the squashed name
+      const armorProficiency = DICTIONARY.actor.proficiencies.find((prof) =>
+        prof.type === "Armor" && prof.foundryValue && prof.name === this.ddbDefinition.baseArmorName,
+      );
+      baseItem = armorProficiency?.foundryValue
+        ?? this.ddbDefinition.baseArmorName.toLowerCase().split(",").reverse().join("").replace(/\s/g, "");
     } else if (this.ddbDefinition.filterType === "Other Gear"
       && ((this.ddbDefinition.gearTypeId === 1 && this.ddbDefinition.subType === "Tool")
         || (this.ddbDefinition.gearTypeId === 11))) {
@@ -3121,6 +3170,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     ).map((p) => p.value).forEach((prop) => {
       this.data.system.properties = utils.addToProperties(this.data.system.properties, prop);
     });
+
+    // a 2024 staff's quarterstaff mastery (Topple) is one of the same weapon behaviour properties
+    const masteryKeys = Object.keys(CONFIG.DND5E.weaponMasteries ?? {});
+    const behaviourNames = weaponBehavior.properties.map((p) => p.name.toLowerCase().replaceAll(" ", "").replaceAll("-", ""));
+    const mastery = masteryKeys.find((key) => behaviourNames.includes(key.toLowerCase()));
+    if (mastery) foundry.utils.setProperty(this.data, "system.mastery", mastery);
   }
 
   #generateWeaponProperties() {
@@ -3533,12 +3588,20 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     } else {
       this.actionData.meleeAttack = false;
     }
+    // DDB gives the Nets a fixed 0. Alone it is no damage at all, as the dnd5e SRD Net has; beside
+    // extra damage (Ruidium Net's 2d6 psychic) it stays the base, so the extra part is not promoted
+    // to a base that dnd5e would add the ability modifier to.
+    const onlyPart = this.damageParts.length === 1 ? this.damageParts[0] : null;
+    if (this.ddbDefinition.fixedDamage === 0 && !this.versatileDamage
+      && onlyPart && String(onlyPart.bonus) === "0" && !onlyPart.denomination
+    ) {
+      this.damageParts = [];
+    }
     if (this.damageParts.length > 0 && "damage" in this.data.system) {
       if (this.isFirearm) {
         // leaving system.damage.base empty is the point: with no base part dnd5e has nothing to append @mod to.
-        // Note that a "Restriction:" rider attack (see
-        // #generateWeaponDamageParts) would roll only its rider dice on such a
-        // weapon; no DDB firearm has a restricted damage modifier today.
+        // A "Restriction:" rider attack (see #generateWeaponDamageParts) rolls only
+        // its rider dice on such a weapon, which is what the Slayer copies' extras want.
         if (this.flags.classFeatures.includes("overkill")) {
           // Overkill (Gunslinger 11) puts the modifier back. It rides along as
           // its own part rather than restoring the base damage, so a firearm

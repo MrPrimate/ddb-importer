@@ -35,6 +35,15 @@ const WANTED = [
   "Potion of Healing (Normal)",
   "Horn of Valhalla",
   "Rejuvenating Draft",
+  "Studded Leather",
+  "Studded Leather, +1",
+  "Plate",
+  "Net, +1",
+  "Ruidium Net",
+  "Dragon Slayer Longsword",
+  "Staff of Power",
+  "Dragonkin Longsword +1",
+  "Weapon of Unrealized Ambition (Longsword)",
 ];
 
 /** Concrete variants that sit beside the Varies roots in a real munch batch. */
@@ -54,7 +63,7 @@ function findDefinitions(): Map<string, any> {
   return found;
 }
 
-describe.skipIf(!fixturesPresent())("DDBItem rarity on real payloads", () => {
+describe.skipIf(!fixturesPresent())("DDBItem rarity, base items and Net damage on real payloads", () => {
   const docs = new Map<string, any>();
 
   beforeAll(async () => {
@@ -153,6 +162,59 @@ describe.skipIf(!fixturesPresent())("DDBItem rarity on real payloads", () => {
     const wooden = docs.get("Dart, Wooden");
     expect(wooden?.system.type.baseItem).toBe("dart");
     expect(wooden?.system.properties).not.toContain("sil");
+  });
+
+  it("takes armour base items from dnd5e's armorIds keys", () => {
+    // DDB's base armour name squashes to "studdedleather"; dnd5e's key is "studded"
+    expect(docs.get("Studded Leather")?.system.type.baseItem).toBe("studded");
+    expect(docs.get("Studded Leather, +1")?.system.type.baseItem).toBe("studded");
+    expect(docs.get("Plate")?.system.type.baseItem).toBe("plate");
+  });
+
+  it("gives a Net no damage part for DDB's fixed 0", () => {
+    const net = docs.get("Net, +1");
+    expect(net?.type).toBe("weapon");
+    // no base part at all: dnd5e fills its empty default on create
+    expect(net?.system.damage?.base?.denomination ?? null).toBeNull();
+    expect(net?.system.damage?.base?.bonus ?? "").toBe("");
+    const attacks = Object.values(net?.system.activities ?? {}).filter((a: any) => a.type === "attack") as any[];
+    expect(attacks.length).toBeGreaterThan(0);
+    for (const attack of attacks) expect(attack.damage?.parts ?? []).toEqual([]);
+  });
+
+  it("keeps the fixed 0 as the base when a Net has extra damage, so the extra part gets no modifier", () => {
+    const ruidium = docs.get("Ruidium Net");
+    expect(ruidium?.system.damage.base.bonus).toBe("0");
+    const extra = (Object.values(ruidium?.system.activities ?? {}) as any[])
+      .flatMap((a) => a.damage?.parts ?? [])
+      .find((part: any) => part.denomination === 6);
+    expect(extra?.number).toBe(2);
+    expect(extra?.types).toEqual(["psychic"]);
+  });
+
+  it("leaves DDB's 'additional' extra damage untyped, which dnd5e rolls as the weapon's type", () => {
+    const sword = docs.get("Dragon Slayer Longsword");
+    const extras = (Object.values(sword?.system.activities ?? {}) as any[])
+      .flatMap((a) => a.damage?.parts ?? [])
+      .filter((part: any) => part.number === 3 && part.denomination === 6);
+    expect(extras.length).toBeGreaterThan(0);
+    for (const part of extras) expect(part.types).toEqual([]);
+  });
+
+  it("offers the types an 'additional' modifier names or ties to a breath weapon", () => {
+    const partTypes = (name: string) => (Object.values(docs.get(name)?.system.activities ?? {}) as any[])
+      .flatMap((a) => a.damage?.parts ?? [])
+      .map((part: any) => [...(part.types ?? [])].sort());
+    // "same as breath type": every dragon ancestry's breath damage type
+    expect(partTypes("Dragonkin Longsword +1")).toContainEqual(
+      ["acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "psychic", "radiant", "thunder"],
+    );
+    // "Fire, ice, radiant, or electrical damage (DM's choice)"
+    expect(partTypes("Weapon of Unrealized Ambition (Longsword)")).toContainEqual(["cold", "fire", "lightning", "radiant"]);
+  });
+
+  it("reads a staff's weapon mastery from its weapon behaviour", () => {
+    expect(docs.get("Staff of Power")?.system.mastery).toBe("topple");
   });
 
   it("gives an Unknown Rarity item an empty set with the label on the flag", () => {
