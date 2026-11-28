@@ -36,6 +36,17 @@ export function shippedItemSpellNames(enricher: DDBEnricherData): string[] {
 }
 
 /**
+ * Remove the cast activities the parser built from DDB's item spells, for an item whose official
+ * copy has none (its own activity already applies the spell's benefit).
+ */
+export function removeItemSpellCasts(enricher: DDBEnricherData): void {
+  const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
+  for (const [id, activity] of Object.entries(activities)) {
+    if (activity.type === "cast") delete activities[id];
+  }
+}
+
+/**
  * How far an on-hit property reaches: the weapon's long range, or its reach for a melee weapon
  * (10 feet for a glaive or whip), so the rider can target what the weapon hit.
  */

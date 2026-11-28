@@ -2976,4 +2976,15 @@ describe("Basic Rules item pass, wondrous items and potions (2026-11-28)", () =>
     expect(data.system.activities.other.consumption.targets).toEqual([]);
   });
 
+  it("PotionOfHeroism and OilOfEtherealness drop DDB's item-spell casts, as their official copies have none", async () => {
+    for (const Enricher of [ItemEnrichers.PotionOfHeroism, ItemEnrichers.OilOfEtherealness]) {
+      const data: any = { system: { activities: {
+        drink: { type: "heal", name: "Drink" },
+        cast1: { type: "cast", name: "Blessing (Draught)" },
+      } } };
+      await build(Enricher, { data }).cleanup();
+      expect(Object.keys(data.system.activities)).toEqual(["drink"]);
+    }
+    expect(build(ItemEnrichers.OilOfEtherealness).activity).toMatchObject({ name: "Apply Oil" });
+  });
 });

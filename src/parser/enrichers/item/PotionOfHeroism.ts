@@ -1,7 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { removeItemSpellCasts } from "./_ItemActivities";
 
 /**
- * Potion of Heroism: 10 temporary hit points and the Bless bonus for 1 hour.
+ * Potion of Heroism: 10 temporary hit points and the Bless bonus for 1 hour. The official item's
+ * shape: one Drink applying Blessed, so the Bless cast DDB attaches as an item spell goes.
  */
 export default class PotionOfHeroism extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -35,6 +37,10 @@ export default class PotionOfHeroism extends DDBEnricherData {
         },
       },
     ];
+  }
+
+  override async cleanup(): Promise<void> {
+    removeItemSpellCasts(this);
   }
 
 }

@@ -1481,3 +1481,70 @@ describe("DDBItem.restrictionDamageTypes", () => {
     expect(DDBItem.restrictionDamageTypes("type varies", "<p>No dragons here.</p>")).toEqual([]);
   });
 });
+
+describe("DDBItem.foldSpellPotionDrink", () => {
+  const potion = ({ drinkName = "", drinkEffects = ["eff1"], extra = {} as Record<string, any>, castTargets = [] as any[] } = {}): any => ({
+    type: "consumable",
+    system: {
+      type: { value: "potion" },
+      uses: { max: "1", spent: 0, autoDestroy: true },
+      activities: {
+        drink: {
+          _id: "drink",
+          type: "utility",
+          name: drinkName,
+          activation: { type: "bonus", value: 1, condition: "", override: true },
+          duration: { value: "10", units: "minute", override: true },
+          consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] },
+          effects: drinkEffects.map((_id) => ({ _id })),
+        },
+        cast: {
+          _id: "cast",
+          type: "cast",
+          name: "Quickening (Draught of Quickening)",
+          consumption: { targets: castTargets },
+          effects: drinkEffects.map((_id) => ({ _id })),
+        },
+        ...extra,
+      },
+    },
+    effects: [{ _id: "eff1", transfer: false }, { _id: "aura", transfer: true }],
+  });
+  const TEXT = "<p>When you drink this potion, you gain the effect of the Quickening spell for 10 minutes (no Concentration required).</p>";
+
+  it("reads a drink that is a spell", () => {
+    expect(DDBItem.isSpellPotionText(TEXT)).toBe(true);
+    expect(DDBItem.isSpellPotionText("<p>When you drink this potion, you gain the “small” effect of the Shrinking spell.</p>")).toBe(true);
+    expect(DDBItem.isSpellPotionText("<p>When you drink this potion, you can cast the level 2 version of the Lull spell (save DC 13).</p>")).toBe(true);
+    expect(DDBItem.isSpellPotionText("<p>When you drink this potion, you regain 2d4 Hit Points. It tastes like a spell.</p>")).toBe(false);
+    expect(DDBItem.isSpellPotionText("<p>Applying the oil takes 10 minutes. The creature then gains the effect of the Mist spell.</p>")).toBe(false);
+  });
+
+  it("folds the drink into the cast: its activation, duration and the potion", () => {
+    const data = potion();
+    expect(DDBItem.foldSpellPotionDrink(data, "cast", TEXT)).toBe("drink");
+    const cast = data.system.activities.cast;
+    expect(Object.keys(data.system.activities)).toEqual(["cast"]);
+    expect(cast.activation).toEqual({ type: "bonus", value: 1, condition: "", override: true });
+    expect(cast.duration).toMatchObject({ value: "10", units: "minute", override: true });
+    expect(cast.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+    expect(cast.effects).toEqual([]);
+    expect(data.effects.map((effect: any) => effect._id)).toEqual(["aura"]);
+  });
+
+  it("keeps a cast's own consumption and leaves a rolled duration to the spell", () => {
+    const data = potion({ castTargets: [{ type: "itemUses", target: "", value: "1" }] });
+    DDBItem.foldSpellPotionDrink(data, "cast", "<p>When you drink this potion, you gain the effect of the Quickening spell for 1d4 hours.</p>");
+    expect(data.system.activities.cast.consumption.targets).toHaveLength(1);
+    expect(data.system.activities.cast.duration).toBeUndefined();
+  });
+
+  it("leaves a named drink, another activity or other text alone", () => {
+    expect(DDBItem.foldSpellPotionDrink(potion({ drinkName: "Drink" }), "cast", TEXT)).toBeNull();
+    expect(DDBItem.foldSpellPotionDrink(potion({ extra: { other: { _id: "other", type: "save" } } }), "cast", TEXT)).toBeNull();
+    expect(DDBItem.foldSpellPotionDrink(potion(), "cast", "<p>Pour it out to gain the effect of the Quickening spell.</p>")).toBeNull();
+    const oil = potion();
+    oil.system.type.value = "trinket";
+    expect(DDBItem.foldSpellPotionDrink(oil, "cast", TEXT)).toBeNull();
+  });
+});

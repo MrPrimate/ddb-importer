@@ -158,6 +158,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   actionData: IActionData;
   // memoised by the multiSaveSections getter; [] means "single save, do not reshape"
   #multiSaveSections?: { slice: ISectionSlice; save: IParsedSave }[];
+  // the cast activities built from DDB's item spells, as opposed to an enricher's own casts
+  #itemSpellCastIds: string[] = [];
   perSpell: IPerSpell;
   damageParts: I5eDamagePart[];
   healingParts: I5eDamagePart[];
@@ -4070,6 +4072,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
     this.activities.push(activity);
     foundry.utils.setProperty(this.data, `system.activities.${activity.data._id}`, activity.data);
+    if (activity.data._id) this.#itemSpellCastIds.push(activity.data._id);
 
     foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", true);
     return true;
@@ -4208,6 +4211,83 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
           : target,
       ));
     }
+  }
+
+  /**
+   * Whether a potion's text makes drinking it the spell itself: "When you drink this potion, you
+   * gain the effect of the Haste spell", "...you gain the "enlarge" effect of the Enlarge/Reduce
+   * spell", "...you can cast the level 3 version of the Animal Friendship spell".
+   */
+  static isSpellPotionText(description: string): boolean {
+    const text = (description ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+    return (/when you drink this potion, you (?:gain the\b[^.]*?\beffects? of|can cast)\b[^.]*?\bspell\b/i).test(text);
+  }
+
+  /**
+   * A potion whose drink is a spell is one cast that spends the potion, as the official potions
+   * are (Potion of Speed, Potion of Clairvoyance): the parser's bare drink utility goes, and the
+   * cast takes its activation (a Bonus Action under the 2024 rules), its consumption of the
+   * potion and, unless the text rolls it ("for 1d4 hours"), its duration. An effect only the drink
+   * applied goes with it, since the spell's own effect replaces it; a cast carries no effects.
+   * Only a potion whose sole other activity is that drink is reshaped. Returns the removed drink's
+   * id, or null when the item is left alone.
+   */
+  static foldSpellPotionDrink(data: I5eInventoryItem, castId: string, description: string): string | null {
+    if (foundry.utils.getProperty(data, "system.type.value") !== "potion") return null;
+    if (!DDBItem.isSpellPotionText(description)) return null;
+    const activities = foundry.utils.getProperty(data, "system.activities") as Record<string, I5eActivity> | undefined;
+    const cast = activities?.[castId] as I5eCastActivity | undefined;
+    if (!activities || cast?.type !== "cast") return null;
+    const others = Object.entries(activities).filter(([id]) => id !== castId);
+    if (others.length !== 1) return null;
+    const [drinkId, drink] = others[0];
+    const spendsPotion = (drink.consumption?.targets ?? []).some((target) => target.type === "itemUses" && !target.target);
+    if (drink.type !== "utility" || drink.name || !spendsPotion) return null;
+
+    const activation = drink.activation;
+    if (activation?.type) {
+      foundry.utils.setProperty(cast, "activation", {
+        type: activation.type,
+        value: activation.value ?? null,
+        condition: activation.condition ?? "",
+        override: true,
+      });
+    }
+    const duration = drink.duration;
+    const rolledDuration = (/\bfor \d*d\d+ (?:minutes?|hours?|days?)\b/i).test(description);
+    if (duration?.units && ["minute", "hour", "day"].includes(duration.units) && duration.value && !rolledDuration) {
+      foundry.utils.setProperty(cast, "duration", {
+        value: duration.value,
+        units: duration.units,
+        special: "",
+        concentration: false,
+        override: true,
+      });
+    }
+    const castTargets = cast.consumption?.targets ?? [];
+    if (!castTargets.some((target) => target.type === "itemUses") && foundry.utils.getProperty(data, "system.uses.max")) {
+      foundry.utils.setProperty(cast, "consumption.targets", [
+        ...castTargets,
+        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+      ]);
+    }
+
+    const drinkEffectIds = new Set((drink.effects ?? []).map((effect) => effect._id));
+    delete activities[drinkId];
+    const stillLinked = new Set(Object.values(activities)
+      .filter((activity) => activity.type !== "cast")
+      .flatMap((activity) => (activity.effects ?? []).map((effect) => effect._id)));
+    data.effects = (data.effects ?? []).filter((effect) => effect.transfer
+      || !drinkEffectIds.has(effect._id) || stillLinked.has(effect._id));
+    // a cast's schema has no effects, so the links the linker gave it lead nowhere
+    foundry.utils.setProperty(cast, "effects", []);
+    return drinkId;
+  }
+
+  #foldSpellPotionDrink() {
+    if (this.#itemSpellCastIds.length !== 1 || this.perSpell.isPerSpell) return;
+    const drinkId = DDBItem.foldSpellPotionDrink(this.data, this.#itemSpellCastIds[0], this.ddbDefinition.description ?? "");
+    if (drinkId) this.activities = this.activities.filter((parsed) => parsed.data?._id !== drinkId);
   }
 
   async #basicMagicItem() {
@@ -4395,6 +4475,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       await this.#basicMagicItem();
 
       await this._addEffects();
+      this.#foldSpellPotionDrink();
 
       this.cleanup();
       await this.enricher.addDocumentAdvancements();
