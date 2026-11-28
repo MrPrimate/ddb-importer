@@ -48,10 +48,12 @@ export default class BoomingBlade extends DDBEnricherData {
             scalingFormula: "1d8",
           })],
           // noeffect: true,
+          generateRange: true,
           rangeOverride: {
             value: "5",
             units: "ft",
           },
+          generateTarget: true,
           targetOverride: {
             affects: { type: "creature", count: "1" },
             template: {},
@@ -91,10 +93,12 @@ export default class BoomingBlade extends DDBEnricherData {
           onsave: false,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "thunder" })],
           noeffect: true,
+          // the target takes it after moving away, wherever it ends up
+          generateRange: true,
           rangeOverride: {
-            value: "5",
-            units: "ft",
+            units: "any",
           },
+          generateTarget: true,
           targetOverride: {
             affects: { type: "creature", count: "1" },
             template: {},

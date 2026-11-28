@@ -31,8 +31,9 @@ export default class DisguiseSelf extends DDBEnricherData {
         },
         build: {
           generateCheck: true,
-          generateTarget: false,
-          generateRange: false,
+          generateTarget: true,
+          generateRange: true,
+          generateDuration: true,
           generateConsumption: false,
           noSpellslot: true,
           noeffect: true,
@@ -63,6 +64,9 @@ export default class DisguiseSelf extends DDBEnricherData {
             units: "inst",
             override: true,
           },
+        },
+        overrides: {
+          noConsumeTargets: true,
         },
       },
     ];

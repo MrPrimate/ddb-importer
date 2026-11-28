@@ -36,11 +36,13 @@ export default class FountOfMoonlight extends DDBEnricherData {
           generateDamage: false,
           generateSave: true,
           noSpellslot: true,
+          generateRange: true,
           rangeOverride: {
             value: "60",
             units: "ft",
             special: "",
           },
+          generateTarget: true,
           targetOverride: {
             affects: {
               type: "creature",
@@ -63,6 +65,7 @@ export default class FountOfMoonlight extends DDBEnricherData {
           },
         },
         overrides: {
+          noConsumeTargets: true,
           id: FountOfMoonlight.SAVE_ID,
           activationType: "reaction",
           overrideActivation: true,

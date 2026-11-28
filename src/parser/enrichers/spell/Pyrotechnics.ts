@@ -37,6 +37,7 @@ export default class Pyrotechnics extends DDBEnricherData {
           generateDamage: false,
           generateConsumption: false,
           noeffect: true,
+          generateTarget: true,
           targetOverride: {
             affects: {
               type: "creature",

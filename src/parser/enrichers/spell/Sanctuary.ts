@@ -25,12 +25,14 @@ export default class Sanctuary extends DDBEnricherData {
           noSpellslot: true,
           generateDamage: false,
           generateSave: true,
+          generateDuration: true,
           durationOverride: {
             units: "inst",
             concentration: false,
           },
         },
         overrides: {
+          noConsumeTargets: true,
           targetType: "creature",
         },
       },
