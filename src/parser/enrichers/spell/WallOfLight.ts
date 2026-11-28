@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class WallOfLight extends DDBEnricherData {
 
@@ -33,55 +34,46 @@ export default class WallOfLight extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Turn End Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        },
-        build: {
-          generateDuration: true,
-          generateDamage: true,
-          generateConsumption: false,
-          generateTarget: true,
-          partialDamageParts: [0],
-          noSpellslot: true,
-          activationOverride: { type: "special", condition: "Ends turn in Light" },
-          durationOverride: { units: "inst", concentration: false },
-          targetOverride: {
-            override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {},
+      slotFreeActivity({
+        name: "Turn End Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", condition: "Ends turn in Light" },
+        target: {
+          override: true,
+          affects: {
+            type: "creature",
           },
-        },
-      },
-      {
-        init: {
-          name: "Beam of Radiance Attack",
-          type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
+          template: {},
         },
         build: {
-          generateDuration: true,
+          generateDamage: true,
+          partialDamageParts: [0],
+          noeffect: true,
+        },
+      }),
+      slotFreeActivity({
+        name: "Beam of Radiance Attack",
+        type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
+        activation: { type: "action", value: 1, condition: "Hit or miss, the wall's length drops by 10 feet; at 0 feet the spell ends" },
+        target: {
+          override: true,
+          affects: {
+            type: "creature",
+          },
+
+          template: {},
+        },
+        build: {
           generateAttack: true,
           generateDamage: true,
-          generateConsumption: false,
-          generateTarget: true,
           partialDamageParts: [0],
-          noSpellslot: true,
-          rangeOverride: { value: 60, units: "ft" },
-          activationOverride: { type: "special", condition: "" },
-          durationOverride: { units: "inst", concentration: false },
-          targetOverride: {
-            override: true,
-            affects: {
-              type: "creature",
-            },
-
-            template: {},
-          },
+          noeffect: true,
+          // the beam starts at the wall, so its 60 feet are not measured from the caster
+          generateRange: true,
+          rangeOverride: { units: "spec", special: "A creature within 60 feet of the wall" },
         },
-      },
+      }),
+      repeatSave("con", "At the end of each of a Blinded creature's turns; a success ends the blindness on it"),
     ];
   }
 
@@ -96,12 +88,17 @@ export default class WallOfLight extends DDBEnricherData {
     };
   }
 
+  // the parser's own Blinded effect is linked to every activity and lasts the spell's 10 minutes
+  override get clearAutoEffects(): boolean {
+    return true;
+  }
+
   override get effects(): IDDBEffectHint[] {
     return [{
-      name: "Blinded",
-      statuses: ["Blinded"],
+      name: "Wall of Light: Blinded",
+      statuses: ["blinded"],
       options: {
-        durationSeconds: 600,
+        durationSeconds: 60,
       },
       activityMatch: "Place Wall",
     }];
