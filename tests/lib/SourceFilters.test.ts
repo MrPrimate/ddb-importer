@@ -314,4 +314,14 @@ describe("reportFilterResult", () => {
     reportFilterResult("items", { raw: 0, category: 0, book: 0, homebrew: 0, search: 0 });
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it("names the rules version the run filtered with", () => {
+    // the setting changed after the download started: the report names the version that ran
+    settings({ "munching-policy-content-rules-version": "BOTH" });
+    reportFilterResult("spells", { raw: 10, category: 4, rules: 0, book: 0, homebrew: 0, search: 0 }, null, "2024");
+    expect(warn).toHaveBeenLastCalledWith(expect.stringContaining("> rules 0 >"));
+    expect(warn).toHaveBeenLastCalledWith(expect.stringMatching(/; rules filter 2024\.$/));
+    reportFilterResult("spells", { raw: 10, category: 0, book: 0, homebrew: 0, search: 0 });
+    expect(warn).toHaveBeenLastCalledWith(expect.not.stringContaining("rules filter"));
+  });
 });

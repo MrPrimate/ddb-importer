@@ -253,7 +253,12 @@ export function preflightSourceSettings(kind: TSourceFilterKind, notifier?: TFil
  * Log the per-stage counts, and warn the user when a non-empty payload was filtered down to
  * nothing, naming the settings responsible so the report is diagnosable after the fact.
  */
-export function reportFilterResult(kind: TSourceFilterKind, counts: ISourceFilterCounts, notifier?: TFilterNotifier | null): void {
+export function reportFilterResult(
+  kind: TSourceFilterKind,
+  counts: ISourceFilterCounts,
+  notifier?: TFilterNotifier | null,
+  rules: T5eRulesVersion | null = null,
+): void {
   logger.info(`[${kind}] filter stages`, counts);
   if (counts.raw === 0 || finalCount(counts) > 0) return;
   const stages = `raw ${counts.raw} > category ${counts.category}`
@@ -261,7 +266,9 @@ export function reportFilterResult(kind: TSourceFilterKind, counts: ISourceFilte
     + ` > book ${counts.book} > homebrew ${counts.homebrew}`
     + (counts.ids !== undefined ? ` > ids ${counts.ids}` : "")
     + ` > search ${counts.search}`;
-  const message = `No ${kind} matched the muncher source settings (${stages}); ${describeActiveFilters()}.`;
+  // the rules version the run filtered with, not a fresh read: the setting can change mid-download
+  const rulesText = rules !== null ? `; rules filter ${rules}` : "";
+  const message = `No ${kind} matched the muncher source settings (${stages}); ${describeActiveFilters()}${rulesText}.`;
   logger.warn(message);
   ui.notifications?.warn(message);
   notifier?.(message, { nameField: true });

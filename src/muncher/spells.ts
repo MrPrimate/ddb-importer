@@ -332,7 +332,7 @@ async function parseSpellsRun({
   }
 
   await downloadCollectedRawSpells();
-  SourceFilters.reportFilterResult("spells", SourceFilters.sumCounts(stageCounts), resolvedNotifier);
+  SourceFilters.reportFilterResult("spells", SourceFilters.sumCounts(stageCounts), resolvedNotifier, rules);
 
   resolvedNotifier("Parsing spell data...");
 

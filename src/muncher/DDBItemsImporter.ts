@@ -499,7 +499,7 @@ export default class DDBItemsImporter implements IDDBItemsImporter {
       rules,
     });
     this.source = data;
-    SourceFilters.reportFilterResult("items", counts, this.notifier);
+    SourceFilters.reportFilterResult("items", counts, this.notifier, rules);
   }
 
   async _importSyntheticItems() {
