@@ -23,15 +23,19 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
   }
 
   get supported(): boolean {
+    // a magic copy loaded through its base firearm (DDBItemEnricher.FIREARM_FALLBACK_ENRICHERS)
+    // is that DMG firearm whichever book prints the copy
+    const fallback = (this.ddbEnricher as { firearmFallback?: boolean } | undefined)?.firearmFallback === true;
     return (
-      hasItemSource(this, 3, 146, 197) &&
+      (fallback || hasItemSource(this, 3, 146, 197)) &&
       (/reload/i).test(itemText(this)) &&
       ((this.ddbParser as DDBItem).ddbDefinition.properties ?? []).some((p) => p.name === "Reload")
     );
   }
 
   override get activity(): IDDBActivityData | null {
-    return this.supported ? { addItemConsume: true } : null;
+    // only the shot itself: a magic copy's bonus-only "Restriction:" attack fires nothing more
+    return this.supported ? { addItemConsume: true, primaryOnly: true } : null;
   }
 
   override get override(): IDDBOverrideData | null {

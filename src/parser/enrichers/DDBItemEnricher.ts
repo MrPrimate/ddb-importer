@@ -482,4 +482,39 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};
+
+  /**
+   * The DMG firearms by DDB's base weapon name (a weapon record's `type`). A magic copy with no
+   * enricher of its own ("Laser Pistol, +1", "Vicious Revolver", "Shotgun of Warning") takes its
+   * base firearm's enricher, so it keeps the magazine and the Reload activities.
+   */
+  FIREARM_FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {
+    "Antimatter Rifle": ItemEnrichers.AntimatterRifle,
+    "Laser Pistol": ItemEnrichers.LaserPistol,
+    "Laser Rifle": ItemEnrichers.LaserRifle,
+    "Pistol, Automatic": ItemEnrichers.SemiautomaticPistol,
+    "Semiautomatic Pistol": ItemEnrichers.SemiautomaticPistol,
+    "Revolver": ItemEnrichers.Revolver,
+    "Rifle, Automatic": ItemEnrichers.AutomaticRifle,
+    "Rifle, Hunting": ItemEnrichers.HuntingRifle,
+    "Shotgun": ItemEnrichers.Shotgun,
+  };
+
+  /** Set when the loaded enricher is the base firearm's, read by `_ReloadFirearm.supported`. */
+  firearmFallback = false;
+
+  override _loadFallbackEnricherData(): void {
+    this.firearmFallback = false;
+    const definition = foundry.utils.getProperty(this.ddbParser, "ddbDefinition") as
+      { filterType?: string; type?: string; isHomebrew?: boolean } | undefined;
+    const Firearm = definition?.filterType === "Weapon" && !definition.isHomebrew && definition.type
+      ? this.FIREARM_FALLBACK_ENRICHERS[definition.type]
+      : undefined;
+    if (Firearm) {
+      this.firearmFallback = true;
+      this.loadedEnricher = new Firearm({ ddbEnricher: this });
+      return;
+    }
+    super._loadFallbackEnricherData();
+  }
 }

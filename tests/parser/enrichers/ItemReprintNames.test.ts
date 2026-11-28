@@ -96,3 +96,65 @@ describe("Potion of Dragon's Breath printings", () => {
     expect(enricher.additionalActivities).toEqual([]);
   });
 });
+
+describe("magic firearm copies take their base firearm's enricher", () => {
+  function load(name: string, definition: Record<string, any>): { name: string | null; fallback: boolean } {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    enricher.name = name;
+    enricher.is2014 = false;
+    enricher.isCustomAction = false;
+    enricher.ddbParser = { ddbDefinition: { isHomebrew: false, ...definition } };
+    enricher._getNameHint();
+    enricher._getEnricherMatches();
+    return { name: enricher.loadedEnricher?.constructor?.name ?? null, fallback: enricher.firearmFallback };
+  }
+
+  it.each([
+    ["Laser Pistol, +1", "Laser Pistol", "LaserPistol"],
+    ["Vicious Revolver", "Revolver", "Revolver"],
+    ["Shotgun of Warning", "Shotgun", "Shotgun"],
+    ["Pistol, Automatic, +2", "Pistol, Automatic", "SemiautomaticPistol"],
+    ["Rifle, Hunting, +3", "Rifle, Hunting", "HuntingRifle"],
+  ])("%s (%s) -> %s", (name, type, expected) => {
+    expect(load(name, { filterType: "Weapon", type })).toEqual({ name: expected, fallback: true });
+  });
+
+  it("keeps a copy's own enricher, and skips homebrew and non-weapons", () => {
+    expect(load("Nine Lives Stealer Laser Pistol", { filterType: "Weapon", type: "Laser Pistol" }))
+      .toEqual({ name: "NineLivesStealer", fallback: false });
+    expect(load("Homebrew Blaster", { filterType: "Weapon", type: "Laser Pistol", isHomebrew: true }).name).toBeNull();
+    expect(load("Laser Pistol Holster", { filterType: "Wondrous item", type: "Laser Pistol" }).name).toBeNull();
+  });
+
+  it("gives a fallback copy the magazine whichever book prints it", () => {
+    const definition = {
+      filterType: "Weapon",
+      type: "Laser Pistol",
+      sources: [{ sourceId: 123, sourceType: 1 }],
+      description: "",
+      properties: [{ name: "Reload", description: "Reload" }],
+    };
+    const factory = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    factory.name = "Oceanic Laser Pistol";
+    factory.is2014 = false;
+    factory.isCustomAction = false;
+    factory.ddbParser = {
+      ddbDefinition: { isHomebrew: false, ...definition },
+      ddbItem: { chargesUsed: 0 },
+      data: { system: { uses: { spent: 0 } } },
+    };
+    factory._getNameHint();
+    factory._getEnricherMatches();
+    const enricher = factory.loadedEnricher;
+    expect(enricher.supported).toBe(true);
+    expect(enricher.override).toMatchObject({ uses: { max: "50" } });
+
+    // the same record through its own name (no fallback) keeps the DMG-only source gate
+    const direct = Object.assign(Object.create(ItemEnrichers.LaserPistol.prototype), {
+      capacity: 50,
+      ddbEnricher: {},
+      ddbParser: factory.ddbParser,
+    });
+    expect(direct.supported).toBe(false);
+  });
+});
