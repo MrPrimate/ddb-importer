@@ -592,21 +592,49 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
         const existingItem = existingItems[0];
         item._id = existingItem._id ?? undefined;
         this.#updatedItems.add(item);
-
-        if (item.type !== existingItem.type || this.deleteBeforeUpdate) {
-          if (item.type !== existingItem.type) {
-            logger.warn(`Item type mismatch ${item.name} from ${existingItem.type} to ${item.type}. DDB Importer will delete and recreate this item from scratch. You can most likely ignore this message.`);
-          }
-          const newItem: TImportedDocumentResult = await this.deleteCreateCompendiumItem(item, existingItem);
-          results.push(newItem);
-        } else {
-          const update: TImportedDocumentResult = await this.updateCompendiumItem(item, existingItem);
-          results.push(update);
-        }
+        results.push(await this.#writeOverExisting(item, existingItem));
       }
     }
 
     return results;
+  }
+
+  /**
+   * Write an input item over the compendium document it matched: an update in place, or a delete
+   * and recreate when the type changed or deleteBeforeUpdate is set.
+   * @param {TType} item the input item, already carrying the existing document's _id
+   * @param {Item.Implementation} existingItem the compendium document it replaces
+   * @returns {Promise<TImportedDocumentResult>} the written document
+   */
+  async #writeOverExisting(item: TType, existingItem: Item.Implementation): Promise<TImportedDocumentResult> {
+    if (item.type !== existingItem.type || this.deleteBeforeUpdate) {
+      if (item.type !== existingItem.type) {
+        logger.warn(`Item type mismatch ${item.name} from ${existingItem.type} to ${item.type}. DDB Importer will delete and recreate this item from scratch. You can most likely ignore this message.`);
+      }
+      return this.deleteCreateCompendiumItem(item, existingItem);
+    }
+    return this.updateCompendiumItem(item, existingItem);
+  }
+
+  /**
+   * Find the compendium document already holding an input item's _id, when the index match
+   * missed it. Items such as spells carry deterministic ids, and the index match can miss the
+   * same item (the index lost its match flags, see createCompendiumItems) or a different item
+   * sharing the id. Foundry 14.371+ rejects a keepId create over an existing id, where earlier
+   * builds silently replaced the document.
+   * @param {TType} item the input item about to be created
+   * @returns {Promise<{ document: Item.Implementation; sameItem: boolean } | null>} the holder,
+   * and whether it is this item by name, match flags and match fields; null when the id is free
+   */
+  async #documentHoldingId(item: TType): Promise<{ document: Item.Implementation; sameItem: boolean } | null> {
+    const id = item._id;
+    if (!id || !this.compendium.index.has(id)) return null;
+    const document = await this.compendium.getDocument(id) as Item.Implementation | null | undefined;
+    if (!document) return null;
+    const sameItem = document.name === item.name
+      && this.#flagMatch(document as unknown as TFlagType, item)
+      && this.#fieldMatch(document as unknown as TFlagType, item);
+    return { document, sameItem };
   }
 
   /**
@@ -617,18 +645,30 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
    * field set (dnd5e's compendium browser, search and indexing modules re-index packs as their
    * documents change) narrows the fields indexDocument records, so an entry rewritten by the update
    * pass loses its flags.ddbimporter match flags, stops matching, and would be written a second time.
+   *
+   * An item whose _id is already taken is not created over the holder: the same item is updated
+   * when updateExisting is set and otherwise left alone, and a different item gets a new id.
+   * @param {TType[]} inputItems the items to create
+   * @param {boolean} [updateExisting=false] whether existing compendium documents may be updated
+   * @returns {Promise<TImportedDocumentResult[]>} the written documents
    */
-  async createCompendiumItems(inputItems: TType[]): Promise<TImportedDocumentResult[]> {
+  async createCompendiumItems(inputItems: TType[], updateExisting = false): Promise<TImportedDocumentResult[]> {
     const results: TImportedDocumentResult[] = [];
     for (const item of inputItems) {
       if (this.#updatedItems.has(item)) continue;
       try {
         const existingItems = await this.getFilteredItemIndexes(item);
-        // we have no matching items, create new
-        if (existingItems.length === 0) {
-          const newItem = await this.createCompendiumItem(item);
-          results.push(newItem);
+        if (existingItems.length !== 0) continue;
+        const holder = await this.#documentHoldingId(item);
+        if (holder?.sameItem) {
+          if (updateExisting) results.push(await this.#writeOverExisting(item, holder.document));
+          continue;
         }
+        if (holder) {
+          logger.warn(`${item.name} shares the id ${item._id} with ${holder.document.name} in ${this.compendium.metadata.id}, creating it under a new id`);
+          delete item._id;
+        }
+        results.push(await this.createCompendiumItem(item));
       } catch (err) {
         logger.error(`Error creating ${item.name}`, { item, err });
         throw err;
@@ -690,7 +730,7 @@ ${item.system.description.chat}
     }
 
     // create new items
-    const createResults = await this.createCompendiumItems(inputItems);
+    const createResults = await this.createCompendiumItems(inputItems, updateExisting);
     logger.debug(`Created ${createResults.length} new ${this.type} documents in compendium`);
     this.notifier("", { nameField: true });
     this.notifierV2?.({ message: "",  clear: true, section: "level4" });
