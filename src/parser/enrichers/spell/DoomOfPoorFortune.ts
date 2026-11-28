@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The curse lands without a save; the Charisma save comes each time the target makes an ability
@@ -28,51 +29,38 @@ export default class DoomOfPoorFortune extends DDBEnricherData {
   }
 
   static selfDamage(name: string, condition: string, part: I5eDamagePart): IDDBAdditionalActivity {
-    return {
-      init: { name, type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE },
+    return slotFreeActivity({
+      name,
+      type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      activation: { type: "special", value: 1, condition },
+      target: SELF_TARGET,
       build: {
         generateDamage: true,
-        generateConsumption: false,
-        noSpellslot: true,
         noeffect: true,
-        generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
-        generateActivation: true,
-        activationOverride: { type: "special", value: 1, condition },
-        generateTarget: true,
-        targetOverride: { override: true, affects: { type: "self" }, template: {} },
         generateRange: true,
-        rangeOverride: { override: true, units: "self" },
+        rangeOverride: SELF_RANGE,
         damageParts: [part],
       },
-      overrides: { noConsumeTargets: true, noSpellslot: true },
-    };
+    });
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Charisma Save", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
+      slotFreeActivity({
+        name: "Charisma Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "Before the target's ability check (saving throw from a 2nd-level slot, attack roll from 4th); it fails on a failed save",
+        },
         build: {
           generateSave: true,
           generateDamage: false,
-          generateConsumption: false,
-          noSpellslot: true,
           noeffect: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "Before the target's ability check (saving throw from a 2nd-level slot, attack roll from 4th); it fails on a failed save",
-          },
           saveOverride: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
-          generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
         },
-        overrides: { noConsumeTargets: true, noSpellslot: true },
-      },
+      }),
       DoomOfPoorFortune.selfDamage(
         "Target Succeeds",
         "The target ultimately succeeds on its roll",

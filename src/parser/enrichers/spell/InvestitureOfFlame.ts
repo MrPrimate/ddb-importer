@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * "Cast" applies the fire immunity and cold resistance and places a 5-foot "radius" emanation that
@@ -49,31 +50,23 @@ export default class InvestitureOfFlame extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Aura Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      slotFreeActivity({
+        name: "Aura Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: {
+          type: "special",
+          condition: "Moves within 5 feet for the first time on a turn or ends its turn there",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateDamage: true,
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
-          activationOverride: {
-            type: "special",
-            condition: "Moves within 5 feet for the first time on a turn or ends its turn there",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -82,38 +75,30 @@ export default class InvestitureOfFlame extends DDBEnricherData {
             }),
           ],
         },
-      },
-      {
-        init: {
-          name: "Flame Line",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      }),
+      slotFreeActivity({
+        name: "Flame Line",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "action",
+        },
+        target: {
+          override: true,
+          affects: {
+            type: "creature",
+          },
+          template: {
+            contiguous: false,
+            type: "line",
+            size: "15",
+            width: "5",
+            units: "ft",
+          },
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateSave: true,
           generateDamage: true,
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           onSave: "half",
-          activationOverride: {
-            type: "action",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {
-              contiguous: false,
-              type: "line",
-              size: "15",
-              width: "5",
-              units: "ft",
-            },
-          },
           saveOverride: {
             ability: ["dex"],
             dc: {
@@ -129,7 +114,7 @@ export default class InvestitureOfFlame extends DDBEnricherData {
             }),
           ],
         },
-      },
+      }),
     ];
   }
 

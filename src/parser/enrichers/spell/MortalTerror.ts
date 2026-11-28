@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The Magus Class. The save only frightens; the Psychic die is extra damage whenever the caster
@@ -21,41 +22,31 @@ export default class MortalTerror extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Terror Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        },
+      slotFreeActivity({
+        name: "Terror Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", value: null, condition: "You deal damage to the frightened target with an attack or spell" },
+        target: null,
         build: {
-          generateDamage: true,
-          generateConsumption: false,
           generateTarget: true,
-          generateActivation: true,
-          noSpellslot: true,
+          generateDamage: true,
           partialDamageParts: [0],
-          activationOverride: { type: "special", value: null, condition: "You deal damage to the frightened target with an attack or spell" },
-          durationOverride: { units: "inst", concentration: false },
         },
         overrides: {
           noeffect: true,
         },
-      },
-      {
-        init: {
-          name: "Hasty Movement",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        },
+      }),
+      slotFreeActivity({
+        name: "Hasty Movement",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", value: null, condition: "The frightened target willingly moves more than half its Speed in a turn" },
+        target: null,
         build: {
-          generateSave: true,
-          generateConsumption: false,
           generateTarget: true,
-          generateActivation: true,
-          noSpellslot: true,
+          generateSave: true,
           saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
-          activationOverride: { type: "special", value: null, condition: "The frightened target willingly moves more than half its Speed in a turn" },
-          durationOverride: { units: "inst", concentration: false },
         },
-      },
+      }),
     ];
   }
 

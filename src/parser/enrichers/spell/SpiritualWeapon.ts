@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The floating weapon is a summoned token under both rulesets (the dnd5e SRD pack ships the 2014
@@ -37,19 +38,15 @@ export default class SpiritualWeapon extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Attack",
-          type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        },
+      slotFreeActivity({
+        name: "Attack",
+        type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
+        activation: { type: "bonus", condition: "" },
+        target: null,
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateDamage: true,
-          generateConsumption: false,
           generateAttack: true,
           onsave: false,
-          noSpellslot: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -60,9 +57,8 @@ export default class SpiritualWeapon extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-          activationOverride: { type: "bonus", condition: "" },
         },
-      },
+      }),
     ];
   }
 }

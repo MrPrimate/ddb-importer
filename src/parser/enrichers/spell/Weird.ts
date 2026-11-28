@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Weird: the initial save deals the big psychic hit and frightens; the end-of-turn save deals the smaller hit on a failure or ends the spell for that creature. DDB folds both rolls into one activity.
@@ -21,27 +22,22 @@ export default class Weird extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "End of Turn Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "End of Turn Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          value: null,
+          condition: "At the end of each of the frightened creature's turns",
+        },
+        target: {
+          affects: { count: "1", type: "creature", choice: false, special: "" },
         },
         build: {
           generateSave: true,
           generateDamage: true,
-          generateActivation: true,
-          generateTarget: true,
           generateRange: true,
-          generateConsumption: false,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          noSpellslot: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "At the end of each of the frightened creature's turns",
-          },
           saveOverride: {
             ability: ["wis"],
             dc: { calculation: "spellcasting", formula: "" },
@@ -54,16 +50,13 @@ export default class Weird extends DDBEnricherData {
             }),
           ],
           rangeOverride: { units: "any" },
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
         },
         overrides: {
           data: {
             damage: { onSave: "none" },
           },
         },
-      },
+      }),
     ];
   }
 

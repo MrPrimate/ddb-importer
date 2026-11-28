@@ -50,9 +50,10 @@ export const SELF_RANGE: I5eActivityRange = { override: true, units: "self" };
 /**
  * The slot-free save a creature repeats to end a spell's effect on itself, at the end of each of its
  * turns or when the spell says. It applies nothing: a success ends the effect by hand, or through
- * the midi OverTime the effect carries.
+ * the midi OverTime the effect carries. It sorts last (10) unless `sort` is null, which keeps the
+ * order the activities are listed in.
  */
-export function repeatSave(ability: string, condition: string, name = "Repeat Save"): IDDBAdditionalActivity {
+export function repeatSave(ability: string, condition: string, name = "Repeat Save", sort: number | null = 10): IDDBAdditionalActivity {
   return slotFreeActivity({
     name,
     type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
@@ -63,6 +64,6 @@ export function repeatSave(ability: string, condition: string, name = "Repeat Sa
       saveOverride: { ability: [ability], dc: { calculation: "spellcasting", formula: "" } },
       generateDamage: false,
     },
-    overrides: { data: { sort: 10 } },
+    overrides: sort === null ? {} : { data: { sort } },
   });
 }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The cast places the Sphere and spends the slot. Each creature in it can then be given one of the
@@ -21,15 +22,12 @@ export default class DistortedDistance extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const condition = "On the cast, or when a creature enters the Sphere or ends its turn there";
     return [
-      {
-        init: { name: "Dizzying Elongation", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
+      slotFreeActivity({
+        name: "Dizzying Elongation",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", value: null, condition },
+        target: null,
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "special", value: null, condition },
-          generateConsumption: false,
-          noSpellslot: true,
           generateSave: true,
           saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
           generateDamage: true,
@@ -43,24 +41,21 @@ export default class DistortedDistance extends DDBEnricherData {
           noTemplate: true,
           data: { range: { units: "spec" } },
         },
-      },
-      {
-        init: { name: "Shortened Space", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
+      }),
+      slotFreeActivity({
+        name: "Shortened Space",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: { type: "special", value: null, condition },
+        target: null,
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "special", value: null, condition },
-          generateConsumption: false,
           generateRange: true,
-          noSpellslot: true,
         },
         overrides: {
           targetType: "creature",
           noTemplate: true,
           data: { range: { units: "spec" } },
         },
-      },
+      }),
     ];
   }
 

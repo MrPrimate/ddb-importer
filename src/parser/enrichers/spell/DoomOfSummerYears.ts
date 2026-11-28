@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The target saves on the cast and at the start of each of the caster's turns, losing 1d4 + 1 years
@@ -17,49 +18,24 @@ export default class DoomOfSummerYears extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Turn Save", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
-        build: {
-          generateSave: true,
-          generateDamage: false,
-          generateConsumption: false,
-          noSpellslot: true,
-          noeffect: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "At the start of each of your turns" },
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
-          generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
+      repeatSave("con", "At the start of each of your turns", "Turn Save", null),
+      slotFreeActivity({
+        name: "Years Lost",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "The target succeeds on its save (1 year on a failure); 1 level of exhaustion per 5 years lost",
         },
-        overrides: { noConsumeTargets: true, noSpellslot: true },
-      },
-      {
-        init: { name: "Years Lost", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
         build: {
-          generateConsumption: false,
-          noSpellslot: true,
           noeffect: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "The target succeeds on its save (1 year on a failure); 1 level of exhaustion per 5 years lost",
-          },
-          generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
         },
         overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
           data: {
             roll: { prompt: false, visible: true, formula: "1d4 + 1", name: "Years Lost" },
           },
         },
-      },
+      }),
     ];
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The save curses the target for 10 minutes; the psychic damage only lands whenever it lies, so
@@ -19,27 +20,22 @@ export default class TruthsBlade extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Lie Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      slotFreeActivity({
+        name: "Lie Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: {
+          type: "special",
+          value: null,
+          condition: "Whenever the cursed creature lies",
+        },
+        target: {
+          affects: { count: "1", type: "creature", choice: false, special: "" },
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateDamage: true,
-          generateActivation: true,
-          generateTarget: true,
           generateRange: true,
-          generateConsumption: false,
-          noSpellslot: true,
           noeffect: true,
           allowCritical: false,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Whenever the cursed creature lies",
-          },
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 4,
@@ -49,11 +45,8 @@ export default class TruthsBlade extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
         },
-      },
+      }),
     ];
   }
 

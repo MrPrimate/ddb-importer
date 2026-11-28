@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class HealingSpirit extends DDBEnricherData {
 
@@ -29,32 +30,24 @@ export default class HealingSpirit extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Ongoing Heal",
-          type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+      slotFreeActivity({
+        name: "Ongoing Heal",
+        type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+        activation: {
+          type: "special",
+          condition: "Moves into the spirit's space for the first time on a turn or starts its turn there (1 + spellcasting modifier uses)",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "healing", scalingMode: "whole", scalingNumber: 1 }),
-          activationOverride: {
-            type: "special",
-            condition: "Moves into the spirit's space for the first time on a turn or starts its turn there (1 + spellcasting modifier uses)",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
         },
         overrides: {
           data: {
@@ -64,7 +57,7 @@ export default class HealingSpirit extends DDBEnricherData {
             },
           },
         },
-      },
+      }),
     ];
   }
 

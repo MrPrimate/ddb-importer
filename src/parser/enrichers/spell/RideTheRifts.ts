@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * After the line's save the caster teleports to an unoccupied space within it, so the teleport
@@ -14,49 +15,37 @@ export default class RideTheRifts extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Teleport",
-          type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
+      slotFreeActivity({
+        name: "Teleport",
+        type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "As part of casting the spell, after the line's saving throws",
+        },
+        target: {
+          prompt: false,
+          affects: {
+            count: "1",
+            type: "self",
+          },
+          template: {},
         },
         build: {
-          noSpellslot: true,
           generateAttack: false,
-          generateConsumption: false,
           generateDamage: false,
-          generateDuration: true,
           generateRange: true,
           generateSave: false,
-          generateTarget: true,
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "As part of casting the spell, after the line's saving throws",
-          },
           rangeOverride: {
             value: "60",
             units: "ft",
             special: "An unoccupied space you can see within the line's area",
           },
-          targetOverride: {
-            prompt: false,
-            affects: {
-              count: "1",
-              type: "self",
-            },
-            template: {},
-          },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
         },
         overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
           noeffect: true,
         },
-      },
+      }),
     ];
   }
 

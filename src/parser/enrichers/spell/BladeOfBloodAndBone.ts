@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotLevels } from "./_SelfEnchantSpell";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The cast lowers the caster's hit point maximum for the day: by 3, plus the slot level for a 2nd
@@ -23,29 +24,16 @@ export default class BladeOfBloodAndBone extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Blade Attack",
-          type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        },
+      slotFreeActivity({
+        name: "Blade Attack",
+        type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
+        activation: { type: "action", value: 1, condition: "While the blade is drawn" },
         build: {
           generateAttack: true,
           generateDamage: true,
-          generateConsumption: false,
-          noSpellslot: true,
           noeffect: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "action", value: 1, condition: "While the blade is drawn" },
           generateRange: true,
           rangeOverride: { value: "5", units: "ft", special: "" },
-          generateTarget: true,
-          targetOverride: {
-            override: true,
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-            template: {},
-          },
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "(1 + floor(max(@item.level - 2, 0) / 2))d6",
@@ -55,11 +43,7 @@ export default class BladeOfBloodAndBone extends DDBEnricherData {
             }),
           ],
         },
-        overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
-        },
-      },
+      }),
     ];
   }
 

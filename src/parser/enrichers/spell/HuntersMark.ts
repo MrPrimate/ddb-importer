@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class HuntersMark extends DDBEnricherData {
 
@@ -25,26 +26,21 @@ export default class HuntersMark extends DDBEnricherData {
       : 6;
 
     return [
-      {
-        init: {
-          name: "Bonus Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        },
+      slotFreeActivity({
+        name: "Bonus Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", condition: "When you hit creature with attack" },
+        target: null,
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           allowCritical: true,
           generateDamage: true,
           generateSave: false,
-          generateConsumption: false,
-          noSpellslot: true,
           onsave: false,
           noeffect: true,
-          activationOverride: { type: "special", condition: "When you hit creature with attack" },
           // a higher slot lengthens the concentration, not the damage
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, types: damageTypes, scalingMode: "none" })],
         },
-      },
+      }),
       {
         duplicate: true,
         overrides: {

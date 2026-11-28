@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class WallOfFire extends DDBEnricherData {
 
@@ -74,30 +75,23 @@ export default class WallOfFire extends DDBEnricherData {
           },
         },
       },
-      {
-        init: {
-          name: "Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      slotFreeActivity({
+        name: "Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", condition: "" },
+        target: {
+          override: true,
+          affects: {
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
           img: "icons/magic/fire/flame-burning-skeleton-explosion.webp",
           generateDamage: true,
-          generateConsumption: false,
-          generateTarget: true,
           partialDamageParts: [0],
-          noSpellslot: true,
-          activationOverride: { type: "special", condition: "" },
-          durationOverride: { units: "inst", concentration: false },
-          targetOverride: {
-            override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {},
-          },
         },
-      },
+      }),
     ];
   }
 

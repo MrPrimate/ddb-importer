@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * A 30-foot-radius, 5-foot-deep swirl of water centred on a point within range: a fixed cylinder,
@@ -33,18 +34,22 @@ export default class Maelstrom extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Ongoing Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Ongoing Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          condition: "Starts its turn in the area",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           generateSave: true,
           saveOverride: {
             ability: ["str"],
@@ -57,18 +62,6 @@ export default class Maelstrom extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "bludgeoning", scalingMode: "none" }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Starts its turn in the area",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
         },
         overrides: {
           data: {
@@ -79,7 +72,7 @@ export default class Maelstrom extends DDBEnricherData {
             damage: { onSave: "none" },
           },
         },
-      },
+      }),
     ];
   }
 

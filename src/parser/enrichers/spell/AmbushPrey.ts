@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The cast turns the caster invisible for the hour rather than rolling the first attack's damage.
@@ -24,31 +25,18 @@ export default class AmbushPrey extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Extra Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      slotFreeActivity({
+        name: "Extra Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "Your first attack while invisible against a target unaware of you; the attack ends the spell",
         },
         build: {
           generateDamage: true,
           allowCritical: true,
-          generateConsumption: false,
-          noSpellslot: true,
           noeffect: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "Your first attack while invisible against a target unaware of you; the attack ends the spell",
-          },
-          generateTarget: true,
-          targetOverride: {
-            override: true,
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-            template: {},
-          },
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -59,11 +47,7 @@ export default class AmbushPrey extends DDBEnricherData {
             }),
           ],
         },
-        overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
-        },
-      },
+      }),
     ];
   }
 

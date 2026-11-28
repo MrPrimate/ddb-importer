@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class WitchBolt extends DDBEnricherData {
 
@@ -11,34 +12,26 @@ export default class WitchBolt extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Ongoing Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      slotFreeActivity({
+        name: "Ongoing Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: {
+          value: 1,
+          type: this.is2014 ? "action" : "bonus",
+        },
+        target: {
+          override: true,
+          template: {
+            count: "1",
+            contiguous: false,
+            type: "",
+            size: this.is2014 ? "30" : "60",
+            units: "ft",
+          },
+          affects: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateDamage: true,
-          generateConsumption: false,
-          noSpellslot: true,
-          generateTarget: true,
-          generateActivation: true,
-          activationOverride: {
-            value: 1,
-            type: this.is2014 ? "action" : "bonus",
-          },
-          targetOverride: {
-            override: true,
-            template: {
-              count: "1",
-              contiguous: false,
-              type: "",
-              size: this.is2014 ? "30" : "60",
-              units: "ft",
-            },
-            affects: {},
-          },
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -49,7 +42,7 @@ export default class WitchBolt extends DDBEnricherData {
             }),
           ],
         },
-      },
+      }),
     ];
   }
 

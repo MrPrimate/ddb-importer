@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * DDB's area data gives the cylinder a 10 ft radius; the text's is 15 ft (10 ft tall), set on the
@@ -32,50 +33,38 @@ export default class FreedomOfTheWaves extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Vanish into the Deluge",
-          type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
+      slotFreeActivity({
+        name: "Vanish into the Deluge",
+        type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "As part of casting the spell, if you are within its area",
+        },
+        target: {
+          prompt: false,
+          affects: {
+            count: "1",
+            type: "self",
+          },
+          template: {},
         },
         build: {
-          noSpellslot: true,
           generateAttack: false,
-          generateConsumption: false,
           generateDamage: false,
-          generateDuration: true,
           generateRange: true,
           generateSave: false,
-          generateTarget: true,
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "As part of casting the spell, if you are within its area",
-          },
           // the far edge of the 15-foot-radius area is at most 30 feet away
           rangeOverride: {
             value: "30",
             units: "ft",
             special: "An unoccupied space you can see within the spell's area",
           },
-          targetOverride: {
-            prompt: false,
-            affects: {
-              count: "1",
-              type: "self",
-            },
-            template: {},
-          },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
         },
         overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
           noeffect: true,
         },
-      },
+      }),
     ];
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The Magus Class. The provoked creature has Disadvantage on attacks against anyone but the
@@ -21,27 +22,22 @@ export default class Provoke extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Reaction Strike Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        },
+      slotFreeActivity({
+        name: "Reaction Strike Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "reaction", value: 1, condition: "The provoked creature attacks a creature other than you; add to your Unarmed Strike or weapon attack's damage on a hit" },
+        target: null,
         build: {
-          generateDamage: true,
-          generateConsumption: false,
           generateTarget: true,
-          generateActivation: true,
-          noSpellslot: true,
+          generateDamage: true,
           partialDamageParts: [0],
-          activationOverride: { type: "reaction", value: 1, condition: "The provoked creature attacks a creature other than you; add to your Unarmed Strike or weapon attack's damage on a hit" },
-          durationOverride: { units: "inst", concentration: false },
         },
         overrides: {
           noeffect: true,
           targetType: "creature",
           targetCount: 1,
         },
-      },
+      }),
     ];
   }
 

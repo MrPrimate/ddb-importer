@@ -36,33 +36,26 @@ export default class DoomOfStackedStones extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Turn Save", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
+      slotFreeActivity({
+        name: "Turn Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "Start of each of your turns: a failure adds the next condition, a success removes the latest (and ends the spell for a restrained target other than you)",
+        },
+        target: { override: true, affects: { count: "", type: "creature", choice: false, special: "" }, template: {} },
         build: {
           generateSave: true,
           generateDamage: false,
-          generateConsumption: false,
-          noSpellslot: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "Start of each of your turns: a failure adds the next condition, a success removes the latest (and ends the spell for a restrained target other than you)",
-          },
           saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
-          generateTarget: true,
-          targetOverride: { override: true, affects: { count: "", type: "creature", choice: false, special: "" }, template: {} },
         },
         overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
           data: {
             flags: { ddbimporter: { joinConcentration: true } },
           },
         },
-      },
+      }),
       slotFreeActivity({
         name: "Turned to Stone",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Prismatic Spray's shape, as the official dnd5e copy builds it: one Constitution save whose 20d6
@@ -30,41 +31,29 @@ export default class OctarineSpray extends DDBEnricherData {
 
   /** A slot-free save at the end of each of an affected target's turns. */
   static raySave(name: string, ability: string, condition: string): IDDBAdditionalActivity {
-    return {
-      init: {
-        name,
-        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+    return slotFreeActivity({
+      name,
+      type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      activation: {
+        type: "special",
+        value: null,
+        condition,
+      },
+      target: {
+        affects: { count: "1", type: "creature", choice: false, special: "" },
       },
       build: {
         generateSave: true,
         generateDamage: false,
-        generateActivation: true,
-        generateTarget: true,
         generateRange: true,
-        generateConsumption: false,
-        noSpellslot: true,
         noeffect: true,
-        generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition,
-        },
         saveOverride: {
           ability: [ability],
           dc: { calculation: "spellcasting", formula: "" },
         },
         rangeOverride: { units: "any" },
-        targetOverride: {
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-        },
       },
-      overrides: {
-        noConsumeTargets: true,
-        noSpellslot: true,
-      },
-    };
+    });
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

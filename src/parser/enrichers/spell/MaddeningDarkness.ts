@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class MaddeningDarkness extends DDBEnricherData {
 
@@ -22,18 +23,22 @@ export default class MaddeningDarkness extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Ongoing Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Ongoing Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          condition: "Starts its turn in the sphere",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           generateSave: true,
           saveOverride: {
             ability: ["wis"],
@@ -47,18 +52,6 @@ export default class MaddeningDarkness extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 8, denomination: 8, type: "psychic" }),
           ],
           onSave: "half",
-          activationOverride: {
-            type: "special",
-            condition: "Starts its turn in the sphere",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
         },
         overrides: {
           data: {
@@ -68,7 +61,7 @@ export default class MaddeningDarkness extends DDBEnricherData {
             },
           },
         },
-      },
+      }),
     ];
   }
 

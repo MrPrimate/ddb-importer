@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, emanation } from "./_SpellRegions";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 const RADIUS = "20 + 5 * @scaling.increase";
 
@@ -22,27 +23,22 @@ export default class ArcanomagneticRepulsion extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Magnetic Pulse", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
+      slotFreeActivity({
+        name: "Magnetic Pulse",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "bonus", value: 1, condition: "Also as the spell is cast; one Huge or smaller creature slowed by the terrain" },
+        target: { override: true, affects: { count: "1", type: "enemy" }, template: {} },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
           generateRange: true,
           generateSave: true,
           generateDamage: true,
-          noSpellslot: true,
-          activationOverride: { type: "bonus", value: 1, condition: "Also as the spell is cast; one Huge or smaller creature slowed by the terrain" },
-          targetOverride: { override: true, affects: { count: "1", type: "enemy" }, template: {} },
           rangeOverride: { override: true, value: RADIUS, units: "ft" },
         },
         overrides: {
           noTemplate: true,
           data: { damage: { onSave: "none" } },
         },
-      },
+      }),
     ];
   }
 

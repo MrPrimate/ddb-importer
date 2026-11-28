@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieHealActivities } from "./_HitDiceSpell";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Grim Hollow blood magic: three Hit Point Dice are spent with the slot and rolled as the touched
@@ -21,27 +22,20 @@ export default class BloodBond extends DDBEnricherData {
         temp: true,
         target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
       }).map((activity) => ({ ...activity, build: { ...activity.build, noeffect: false } })),
-      {
-        init: { name: "Bond Broken", type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE },
+      slotFreeActivity({
+        name: "Bond Broken",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", value: 1, condition: "The bonded creature ends the spell early" },
+        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The bonded creature" }, template: {} },
         build: {
-          generateConsumption: false,
-          noSpellslot: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "The bonded creature ends the spell early" },
-          generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The bonded creature" }, template: {} },
           generateDamage: true,
           noeffect: true,
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "0", type: "necrotic", scalingMode: "none", scalingNumber: null })],
         },
         overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
           data: { description: { chatFlavor: "Enter the Temporary Hit Points the creature has left from the spell as a situational bonus; it also loses them." } },
         },
-      },
+      }),
     ];
   }
 

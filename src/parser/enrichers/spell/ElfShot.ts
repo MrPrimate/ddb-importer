@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * DDB sends a utility; the spell is a ranged spell attack whose hit pushes the target 5 feet in a
@@ -29,24 +30,17 @@ export default class ElfShot extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Repeat Attack", type: DDBEnricherData.ACTIVITY_TYPES.ATTACK },
+      slotFreeActivity({
+        name: "Repeat Attack",
+        type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
+        activation: { type: "action", value: 1, condition: "On each of your later turns while the spell lasts" },
         build: {
           generateAttack: true,
           attackOverride: ElfShot.ATTACK,
           generateDamage: false,
-          generateConsumption: false,
-          noSpellslot: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "action", value: 1, condition: "On each of your later turns while the spell lasts" },
           generateRange: true,
-          generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
         },
-        overrides: { noConsumeTargets: true, noSpellslot: true },
-      },
+      }),
     ];
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class Heroism extends DDBEnricherData {
 
@@ -15,27 +16,19 @@ export default class Heroism extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Start of Turn Temp HP",
-          type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        },
+      slotFreeActivity({
+        name: "Start of Turn Temp HP",
+        type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+        activation: { type: "special", condition: "Start of each creatures turn" },
+        target: null,
         build: {
-          generateDuration: true,
           generateHealing: true,
-          generateConsumption: false,
-          noSpellslot: true,
           generateAttack: false,
           onsave: false,
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@mod", type: "temphp" }),
           noeffect: true,
-          activationOverride: { type: "special", condition: "Start of each creatures turn" },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
         },
-      },
+      }),
     ];
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Phantasmal Force: the save creates the phantasm; its damage lands on the believer each turn and a creature can Study it to see through it. DDB folds the damage into the save roll.
@@ -14,26 +15,21 @@ export default class PhantasmalForce extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Phantasm Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      slotFreeActivity({
+        name: "Phantasm Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: {
+          type: "special",
+          value: null,
+          condition: "Once per turn while the target believes the phantasm is real",
+        },
+        target: {
+          affects: { count: "1", type: "creature", choice: false, special: "" },
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateDamage: true,
-          generateActivation: true,
-          generateTarget: true,
           generateRange: true,
-          generateConsumption: false,
-          noSpellslot: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Once per turn while the target believes the phantasm is real",
-          },
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: this.is2014 ? 1 : 2,
@@ -41,42 +37,31 @@ export default class PhantasmalForce extends DDBEnricherData {
               types: ["psychic"],
             }),
           ],
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
         },
-      },
-      {
-        init: {
-          name: "Study",
-          type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
+      }),
+      slotFreeActivity({
+        name: "Study",
+        type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
+        activation: {
+          type: "special",
+          value: null,
+          condition: "A creature takes the Study action to examine the illusion",
+        },
+        target: {
+          affects: { count: "1", type: "creature", choice: false, special: "" },
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateCheck: true,
-          generateActivation: true,
-          generateTarget: true,
           generateRange: true,
-          generateConsumption: false,
-          noSpellslot: true,
           noeffect: true,
           checkOverride: {
             ability: "",
             associated: ["inv"],
             dc: { calculation: "spellcasting", formula: "" },
           },
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "A creature takes the Study action to examine the illusion",
-          },
           rangeOverride: { units: "any" },
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
         },
-      },
+      }),
     ];
   }
 

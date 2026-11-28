@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class PrismaticWall extends DDBEnricherData {
 
@@ -48,49 +49,37 @@ export default class PrismaticWall extends DDBEnricherData {
           },
         },
       },
-      {
-        init: {
-          name: "Blinding Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Blinding Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", condition: "Within 20ft" },
+        target: {
+          override: true,
+          affects: { type: "creature" },
+          template: {},
         },
         build: {
           generateDamage: false,
-          generateConsumption: false,
           generateSave: true,
-          generateTarget: true,
-          noSpellslot: true,
-          activationOverride: { type: "special", condition: "Within 20ft" },
-          durationOverride: { units: "inst", concentration: false },
-          targetOverride: {
-            override: true,
-            affects: { type: "creature" },
-            template: {},
-          },
         },
-      },
-      {
-        init: {
-          name: "Damage Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      }),
+      slotFreeActivity({
+        name: "Damage Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", condition: "Moving through" },
+        target: {
+          override: true,
+          affects: { type: "creature" },
+          template: {},
         },
         build: {
           generateDamage: true,
-          generateConsumption: false,
           generateSave: true,
           // DDB's save on the spell is the Constitution blinding save; each layer is a Dexterity save
           saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
-          generateTarget: true,
-          noSpellslot: true,
-          activationOverride: { type: "special", condition: "Moving through" },
-          durationOverride: { units: "inst", concentration: false },
-          targetOverride: {
-            override: true,
-            affects: { type: "creature" },
-            template: {},
-          },
           damageParts: [DDBEnricherData.basicDamagePart({ number: this.is2024 ? 12 : 10, denomination: 6, types: ["fire", "acid", "lightning", "poison", "cold"] })],
         },
-      },
+      }),
     ];
   }
 

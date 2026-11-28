@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The cast lays out the feast; each creature of the caster's choice that eats heals with the slot-free
@@ -21,69 +22,42 @@ export default class CharnelBanquet extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Feast",
-          type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+      slotFreeActivity({
+        name: "Feast",
+        type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "A creature of your choice eats of the carrion; it also recovers Hit Dice, removes exhaustion and gains a short rest's benefits",
         },
         build: {
           generateHealing: true,
-          generateConsumption: false,
-          noSpellslot: true,
           noeffect: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "A creature of your choice eats of the carrion; it also recovers Hit Dice, removes exhaustion and gains a short rest's benefits",
-          },
-          generateTarget: true,
-          targetOverride: {
-            override: true,
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-            template: {},
-          },
           healingPart: DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["healing"], scalingMode: "none", scalingNumber: null }),
         },
-        overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
+      }),
+      slotFreeActivity({
+        name: "End of the Feast",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "At the end of the duration, each creature that ate",
         },
-      },
-      {
-        init: {
-          name: "End of the Feast",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        target: {
+          override: true,
+          affects: { count: "", type: "creature", choice: false, special: "" },
+          template: {},
         },
         build: {
           generateSave: true,
           generateDamage: false,
-          generateConsumption: false,
-          noSpellslot: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "At the end of the duration, each creature that ate",
-          },
           saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
-          generateTarget: true,
-          targetOverride: {
-            override: true,
-            affects: { count: "", type: "creature", choice: false, special: "" },
-            template: {},
-          },
         },
         overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
           noTemplate: true,
         },
-      },
+      }),
     ];
   }
 

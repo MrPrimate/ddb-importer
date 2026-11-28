@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { repeatSave } from "./_SlotFreeActivity";
 
 /**
  * A failed save stops the target adding its proficiency bonus to checks, attacks and saves. dnd5e
@@ -16,24 +17,7 @@ export default class DrayfnsCurseOfIncompetence extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Repeat Save", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
-        build: {
-          generateSave: true,
-          generateDamage: false,
-          generateConsumption: false,
-          noSpellslot: true,
-          noeffect: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "At the end of each of the target's turns; a success ends the effect" },
-          saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
-          generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
-        },
-        overrides: { noConsumeTargets: true, noSpellslot: true },
-      },
+      repeatSave("int", "At the end of each of the target's turns; a success ends the effect"),
     ];
   }
 

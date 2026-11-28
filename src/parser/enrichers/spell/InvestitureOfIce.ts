@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * "Cast" applies the cold immunity and fire resistance and places a 10-foot "radius" emanation
@@ -52,20 +53,26 @@ export default class InvestitureOfIce extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Freezing Cone",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Freezing Cone",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "action",
+        },
+        target: {
+          override: true,
+          template: {
+            type: "cone",
+            size: "15",
+            units: "ft",
+          },
+          affects: {
+            type: "creature",
+          },
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateSave: true,
           generateDamage: true,
-          generateConsumption: false,
-          generateTarget: true,
-          generateActivation: true,
-          noSpellslot: true,
           onSave: "half",
           damageParts: [
             DDBEnricherData.basicDamagePart({
@@ -74,20 +81,6 @@ export default class InvestitureOfIce extends DDBEnricherData {
               type: "cold",
             }),
           ],
-          targetOverride: {
-            override: true,
-            template: {
-              type: "cone",
-              size: "15",
-              units: "ft",
-            },
-            affects: {
-              type: "creature",
-            },
-          },
-          activationOverride: {
-            type: "action",
-          },
           saveOverride: {
             ability: ["con"],
             dc: {
@@ -99,7 +92,7 @@ export default class InvestitureOfIce extends DDBEnricherData {
         overrides: {
           id: InvestitureOfIce.CONE_ID,
         },
-      },
+      }),
     ];
   }
 

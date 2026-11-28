@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { SELF_RANGE, SELF_TARGET } from "./_SlotFreeActivity";
 
 /**
  * The cast and the slot-free roll at the end of each turn roll the d20 that picks the form (1-10
@@ -53,8 +54,8 @@ export default class ChildOfLightAndDarkness extends DDBEnricherData {
     return [
       ChildOfLightAndDarkness.slotFree("Form Roll", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationOverride: { type: "special", value: 1, condition: "At the end of each of your turns" },
-        targetOverride: { override: true, affects: { type: "self" }, template: {} },
-        rangeOverride: { override: true, units: "self" },
+        targetOverride: SELF_TARGET,
+        rangeOverride: SELF_RANGE,
       }, { roll: ChildOfLightAndDarkness.FORM_ROLL, midiProperties: { chooseEffects: true } }),
       ChildOfLightAndDarkness.slotFree("Light Form: Teleport", DDBEnricherData.ACTIVITY_TYPES.TELEPORT, {
         noeffect: true,

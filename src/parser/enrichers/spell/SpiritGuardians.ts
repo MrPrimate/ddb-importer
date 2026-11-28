@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Nothing is rolled by the cast itself. The area is forced to a "radius" template, an emanation
@@ -57,18 +58,26 @@ export default class SpiritGuardians extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Save vs Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Save vs Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          condition: this.is2014
+            ? "Enters the area for the first time on a turn or starts its turn there"
+            : "Enters the Emanation for the first time on a turn or ends its turn there",
+        },
+        // the region takes its dispositions from this save rather than from Cast, so this is
+        // what keeps the caster's designated allies out of it
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "enemy",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           generateSave: true,
           saveOverride: {
             ability: ["wis"],
@@ -88,22 +97,6 @@ export default class SpiritGuardians extends DDBEnricherData {
             }),
           ],
           onSave: "half",
-          activationOverride: {
-            type: "special",
-            condition: this.is2014
-              ? "Enters the area for the first time on a turn or starts its turn there"
-              : "Enters the Emanation for the first time on a turn or ends its turn there",
-          },
-          // the region takes its dispositions from this save rather than from Cast, so this is
-          // what keeps the caster's designated allies out of it
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-            template: {},
-          },
         },
         overrides: {
           data: {
@@ -113,7 +106,7 @@ export default class SpiritGuardians extends DDBEnricherData {
             },
           },
         },
-      },
+      }),
     ];
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The wings give no standing fly speed: the caster flies as a bonus action and must land at the end
@@ -22,33 +23,21 @@ export default class FeatheredReach extends DDBEnricherData {
   }
 
   static movement(name: string, type: "bonus" | "reaction", condition: string): IDDBAdditionalActivity {
-    return {
-      init: {
-        name,
-        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+    return slotFreeActivity({
+      name,
+      type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+      activation: { type, value: 1, condition },
+      target: {
+        override: true,
+        affects: { type: "self" },
+        template: {},
       },
       build: {
-        generateConsumption: false,
-        noSpellslot: true,
         noeffect: true,
-        generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
-        generateActivation: true,
-        activationOverride: { type, value: 1, condition },
-        generateTarget: true,
-        targetOverride: {
-          override: true,
-          affects: { type: "self" },
-          template: {},
-        },
         generateRange: true,
-        rangeOverride: { override: true, units: "self" },
+        rangeOverride: SELF_RANGE,
       },
-      overrides: {
-        noConsumeTargets: true,
-        noSpellslot: true,
-      },
-    };
+    });
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

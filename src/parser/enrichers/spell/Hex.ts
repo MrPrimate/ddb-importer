@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class Hex extends DDBEnricherData {
 
@@ -20,25 +21,20 @@ export default class Hex extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Hex Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        },
+      slotFreeActivity({
+        name: "Hex Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", condition: "When you hit creature with attack" },
+        target: null,
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           allowCritical: true,
           generateDamage: true,
-          generateConsumption: false,
-          noSpellslot: true,
           generateAttack: false,
           onsave: false,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "necrotic" })],
           noeffect: true,
-          activationOverride: { type: "special", condition: "When you hit creature with attack" },
         },
-      },
+      }),
       {
         init: {
           name: "Move Hex",

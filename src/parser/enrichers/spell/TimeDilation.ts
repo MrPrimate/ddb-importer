@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * World of Warcraft (Evoker): the target reduces the damage it takes by 4d8, then loses 1d8 Hit
@@ -23,32 +24,26 @@ export default class TimeDilation extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Delayed Hit Points", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
+      slotFreeActivity({
+        name: "Delayed Hit Points",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: { type: "special", value: null, condition: "Once, to set the total Hit Points the target will lose" },
+        target: null,
         build: {
-          generateActivation: true,
-          generateConsumption: false,
-          generateDuration: true,
           generateRoll: true,
-          noSpellslot: true,
-          activationOverride: { type: "special", value: null, condition: "Once, to set the total Hit Points the target will lose" },
-          durationOverride: { units: "inst", concentration: false },
           rollOverride: { prompt: false, visible: true, formula: "4d8", name: "Total Hit Points to Lose" },
         },
-      },
-      {
-        init: { name: "End of Turn Loss", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
+      }),
+      slotFreeActivity({
+        name: "End of Turn Loss",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: { type: "special", value: null, condition: "At the end of each of the target's turns, until the total is lost" },
+        target: null,
         build: {
-          generateActivation: true,
-          generateConsumption: false,
-          generateDuration: true,
           generateRoll: true,
-          noSpellslot: true,
-          activationOverride: { type: "special", value: null, condition: "At the end of each of the target's turns, until the total is lost" },
-          durationOverride: { units: "inst", concentration: false },
           rollOverride: { prompt: false, visible: true, formula: "1d8", name: "Hit Points Lost" },
         },
-      },
+      }),
     ];
   }
 

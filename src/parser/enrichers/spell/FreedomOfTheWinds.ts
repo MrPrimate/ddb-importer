@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The cast grants a 60 ft flying speed and, under AC5e, Advantage on the initial save against an
@@ -22,48 +23,34 @@ export default class FreedomOfTheWinds extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Teleport",
-          type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
+      slotFreeActivity({
+        name: "Teleport",
+        type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
+        activation: {
+          type: "reaction",
+          value: 1,
+          condition: "You are targeted by a spell or attack; the spell then ends",
+        },
+        target: {
+          prompt: false,
+          affects: {
+            count: "1",
+            type: "self",
+          },
+          template: {},
         },
         build: {
-          noSpellslot: true,
           generateAttack: false,
-          generateConsumption: false,
           generateDamage: false,
-          generateDuration: true,
           generateRange: true,
           generateSave: false,
-          generateTarget: true,
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "You are targeted by a spell or attack; the spell then ends",
-          },
           rangeOverride: {
             value: "60",
             units: "ft",
             special: "",
           },
-          targetOverride: {
-            prompt: false,
-            affects: {
-              count: "1",
-              type: "self",
-            },
-            template: {},
-          },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
         },
-        overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
-        },
-      },
+      }),
     ];
   }
 

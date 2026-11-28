@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { slotFreeActivity } from "./_SlotFreeActivity";
+import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * DDB rolled the 1d10 extra healing as the cast. The cast summons the train (a utility); the extra
@@ -27,7 +27,7 @@ export default class CreateSpiritTrainStop extends DDBEnricherData {
         name: "Short Rest Healing",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
         activation: { type: "special", value: 1, condition: "You or a friendly creature spends Hit Dice on a short rest while travelling" },
-        target: { override: true, affects: { type: "self" }, template: {} },
+        target: SELF_TARGET,
         build: {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, type: "healing", scalingMode: "none", scalingNumber: null }),

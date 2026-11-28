@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /** One option of the spell: a self-enchantment profile and what it rides in while applied. */
 interface IAlterSelfOption {
@@ -92,31 +93,22 @@ export default class AlterSelf extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: AlterSelf.NATURAL_WEAPONS_NAME,
-          type: DDBEnricherData.ACTIVITY_TYPES.ENCHANT,
+      // dnd5e does not treat the copy it makes of a rider activity as a rider, so on the spell's
+      // duration the copy would inherit its concentration and using it would end the spell; the
+      // slot-free activity's instantaneous duration avoids that
+      slotFreeActivity({
+        name: AlterSelf.NATURAL_WEAPONS_NAME,
+        type: DDBEnricherData.ACTIVITY_TYPES.ENCHANT,
+        activation: {
+          type: "special",
+          condition: "While Natural Weapons is the active option",
         },
+        target: null,
         build: {
           img: "icons/creatures/abilities/fang-tooth-blood-red.webp",
-          generateActivation: true,
-          generateConsumption: false,
           generateDamage: false,
           generateHealing: false,
           generateRange: false,
-          noSpellslot: true,
-          activationOverride: {
-            type: "special",
-            condition: "While Natural Weapons is the active option",
-          },
-          // dnd5e does not treat the copy it makes of a rider activity as a rider, so the copy
-          // would inherit the spell's concentration and using it would end the spell; spell
-          // activities only take a duration override when duration generation is on
-          generateDuration: true,
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
           data: {
             restrictions: {
               type: "weapon",
@@ -126,10 +118,9 @@ export default class AlterSelf extends DDBEnricherData {
           },
         },
         overrides: {
-          noConsumeTargets: true,
           id: AlterSelf.NATURAL_WEAPONS_ID,
         },
-      },
+      }),
     ];
   }
 

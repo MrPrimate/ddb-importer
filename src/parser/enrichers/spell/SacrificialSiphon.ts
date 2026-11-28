@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Sacrificial Siphon: a Charisma save. The cursed target subtracts 1d4 from attack rolls and ability
@@ -32,32 +33,27 @@ export default class SacrificialSiphon extends DDBEnricherData {
   }
 
   static tempHPActivity(name: string, amount: string, activationType: TActivationCost): IDDBAdditionalActivity {
-    return {
-      init: {
-        name,
-        type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+    return slotFreeActivity({
+      name,
+      type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+      activation: {
+        type: activationType,
+        value: 1,
+        condition: "",
       },
+      target: null,
       build: {
         generateDamage: false,
         generateHealing: true,
-        generateConsumption: false,
-        noSpellslot: true,
         noeffect: true,
-        activationOverride: {
-          type: activationType,
-          value: 1,
-          condition: "",
-        },
-        generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
         generateRange: true,
-        rangeOverride: { override: true, units: "self" },
+        rangeOverride: SELF_RANGE,
         healingPart: DDBEnricherData.basicDamagePart({ bonus: amount, type: "temphp", scalingMode: "none" }),
       },
       overrides: {
         targetType: "self",
       },
-    };
+    });
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieDamageActivities } from "./_HitDiceSpell";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Grim Hollow blood magic: six Hit Point Dice are spent with the slot, and a hit with the ranged
@@ -22,66 +23,50 @@ export default class Heartseeker extends DDBEnricherData {
   }
 
   get saveActivity(): IDDBAdditionalActivity {
-    return {
-      init: {
-        name: "Heart Save",
-        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+    return slotFreeActivity({
+      name: "Heart Save",
+      type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      activation: {
+        type: "special",
+        value: 1,
+        condition: this.is2014
+          ? "At the start of each of the target's turns while the arrow is lodged"
+          : "At the end of each of the target's turns while the arrow is lodged",
       },
+      target: null,
       build: {
         generateSave: true,
         generateDamage: false,
-        noSpellslot: true,
-        generateConsumption: false,
-        generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
-        activationOverride: {
-          type: "special",
-          value: 1,
-          condition: this.is2014
-            ? "At the start of each of the target's turns while the arrow is lodged"
-            : "At the end of each of the target's turns while the arrow is lodged",
-        },
       },
       overrides: {
         // the id the parser's own save had, which imported copies already carry
         id: this.is2014 ? "saveHeartsLegacy" : "saveHeartseekerI",
-        noConsumeTargets: true,
-        noSpellslot: true,
         data: {
           // the card names the running concentration, so Exposed ends with the spell (ConcentrationFollowUp)
           flags: { ddbimporter: { joinConcentration: true } },
         },
       },
-    };
+    });
   }
 
   get spellEndsDamage(): IDDBAdditionalActivity {
-    return {
-      init: {
-        name: "Spell Ends Damage",
-        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+    return slotFreeActivity({
+      name: "Spell Ends Damage",
+      type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      activation: {
+        type: "special",
+        value: 1,
+        condition: "The target succeeds on its end-of-turn save; the spell then ends",
       },
+      target: null,
       build: {
         generateDamage: true,
-        generateConsumption: false,
-        noSpellslot: true,
         noeffect: true,
-        generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
-        activationOverride: {
-          type: "special",
-          value: 1,
-          condition: "The target succeeds on its end-of-turn save; the spell then ends",
-        },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, type: "necrotic", scalingMode: "none" }),
         ],
       },
-      overrides: {
-        noConsumeTargets: true,
-        noSpellslot: true,
-      },
-    };
+    });
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

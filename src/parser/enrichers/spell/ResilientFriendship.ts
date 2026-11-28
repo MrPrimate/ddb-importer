@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The cast gives the target the Help action's benefit until the start of the caster's next turn;
@@ -28,7 +28,7 @@ export default class ResilientFriendship extends DDBEnricherData {
         target: SELF_TARGET,
         build: {
           generateRange: true,
-          rangeOverride: { override: true, units: "self" },
+          rangeOverride: SELF_RANGE,
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({
             type: "temphp",

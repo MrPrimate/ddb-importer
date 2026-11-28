@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, ongoingTrigger } from "./_SpellRegions";
+import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Nothing is rolled as the spell is cast. The 15-foot emanation follows the caster and rolls its
@@ -31,21 +32,16 @@ export default class Lifesink extends DDBEnricherData {
         condition: "Any other creature enters the emanation or starts its turn there",
         noSave: true,
       }),
-      {
-        init: { name: "Regain Hit Points", type: DDBEnricherData.ACTIVITY_TYPES.HEAL },
+      slotFreeActivity({
+        name: "Regain Hit Points",
+        type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
+        activation: { type: "special", value: null, condition: "Start of your turn: add 1 for each creature in the emanation" },
+        target: SELF_TARGET,
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateHealing: true,
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["healing"], scalingMode: "none" }),
-          activationOverride: { type: "special", value: null, condition: "Start of your turn: add 1 for each creature in the emanation" },
-          targetOverride: { override: true, affects: { type: "self" }, template: {} },
         },
-      },
+      }),
     ];
   }
 

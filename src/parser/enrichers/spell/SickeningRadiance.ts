@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places DDB's 30-foot sphere, a fixed area, and
@@ -33,18 +34,22 @@ export default class SickeningRadiance extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Ongoing Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Ongoing Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          condition: "Moves into the area for the first time on a turn or starts its turn there",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           generateSave: true,
           saveOverride: {
             ability: ["con"],
@@ -57,18 +62,6 @@ export default class SickeningRadiance extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, type: "radiant" }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Moves into the area for the first time on a turn or starts its turn there",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
         },
         overrides: {
           data: {
@@ -78,7 +71,7 @@ export default class SickeningRadiance extends DDBEnricherData {
             },
           },
         },
-      },
+      }),
     ];
   }
 

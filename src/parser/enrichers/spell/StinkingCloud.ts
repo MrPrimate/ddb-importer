@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places DDB's 20-foot sphere, a fixed area, and
@@ -32,18 +33,22 @@ export default class StinkingCloud extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Ongoing Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Ongoing Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          condition: "Starts its turn in the cloud",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           generateSave: true,
           saveOverride: {
             ability: ["con"],
@@ -51,18 +56,6 @@ export default class StinkingCloud extends DDBEnricherData {
               formula: "",
               calculation: "spellcasting",
             },
-          },
-          activationOverride: {
-            type: "special",
-            condition: "Starts its turn in the cloud",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
           },
         },
         overrides: {
@@ -73,7 +66,7 @@ export default class StinkingCloud extends DDBEnricherData {
             },
           },
         },
-      },
+      }),
     ];
   }
 

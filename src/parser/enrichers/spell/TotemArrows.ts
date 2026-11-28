@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { repeatSave, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
 
 /** The spirits a quiver can hold, with the slot-free activity a hit (or for Hawk, a target) gets. */
 const SPIRITS: { name: string; text: string }[] = [
@@ -82,7 +82,7 @@ export default class TotemArrows extends DDBEnricherData {
         name: "Change Spirit",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
         activation: { type: "bonus", value: 1, condition: "" },
-        target: { override: true, affects: { type: "self" }, template: {} },
+        target: SELF_TARGET,
         build: { generateDamage: false },
         overrides: { data: { sort: 2, midiProperties: { chooseEffects: true }, flags: { ddbimporter: { joinConcentration: true } } } },
       }),

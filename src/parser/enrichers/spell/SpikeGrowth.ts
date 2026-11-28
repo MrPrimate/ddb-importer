@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class SpikeGrowth extends DDBEnricherData {
 
@@ -25,36 +26,28 @@ export default class SpikeGrowth extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Movement Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      slotFreeActivity({
+        name: "Movement Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: {
+          type: "special",
+          condition: "Moves 5 feet in the area (2d4 per 5 feet moved)",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           generateDamage: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 2, denomination: 4, type: "piercing", scalingMode: "none", scalingNumber: null,
             }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Moves 5 feet in the area (2d4 per 5 feet moved)",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
         },
         overrides: {
           data: {
@@ -64,7 +57,7 @@ export default class SpikeGrowth extends DDBEnricherData {
             },
           },
         },
-      },
+      }),
     ];
   }
 

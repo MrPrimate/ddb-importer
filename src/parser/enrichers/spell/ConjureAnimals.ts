@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class ConjureAnimals extends DDBEnricherData {
 
@@ -44,19 +45,24 @@ export default class ConjureAnimals extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.is2014) return [];
     return [
-      {
-        init: {
-          name: "Pack Damage",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Pack Damage",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          value: null,
+          condition: "A creature within 10 feet of the pack",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
           generateRange: true,
-          noSpellslot: true,
           generateDamage: true,
           generateSave: true,
           noeffect: true,
@@ -69,21 +75,8 @@ export default class ConjureAnimals extends DDBEnricherData {
           },
           onSave: "none",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, type: "slashing", scalingMode: "whole", scalingNumber: 1 })],
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "A creature within 10 feet of the pack",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
         },
-      },
+      }),
     ];
   }
 

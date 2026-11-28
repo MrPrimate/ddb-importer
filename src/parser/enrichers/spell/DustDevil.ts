@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * A 5-foot cube of air that damages a creature ending its turn within 5 feet of it, so the area is
@@ -32,18 +33,22 @@ export default class DustDevil extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Ongoing Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Ongoing Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          condition: "Ends its turn within 5 feet of the dust devil",
+        },
+        target: {
+          override: true,
+          affects: {
+            count: "1",
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateConsumption: false,
-          generateTarget: true,
-          noSpellslot: true,
           generateSave: true,
           saveOverride: {
             ability: ["str"],
@@ -57,18 +62,6 @@ export default class DustDevil extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "bludgeoning", scalingMode: "whole", scalingNumber: 1 }),
           ],
           onSave: "half",
-          activationOverride: {
-            type: "special",
-            condition: "Ends its turn within 5 feet of the dust devil",
-          },
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
         },
         overrides: {
           data: {
@@ -78,7 +71,7 @@ export default class DustDevil extends DDBEnricherData {
             },
           },
         },
-      },
+      }),
     ];
   }
 

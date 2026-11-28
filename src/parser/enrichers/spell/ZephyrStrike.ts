@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The bonus-action cast puts the caster in the wind for the minute (no opportunity attacks from
@@ -23,38 +24,34 @@ export default class ZephyrStrike extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Wind Strike", type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE },
+      slotFreeActivity({
+        name: "Wind Strike",
+        type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+        activation: { type: "special", condition: "Once: the weapon attack you gave advantage hits" },
+        target: null,
         build: {
           generateDamage: true,
-          generateConsumption: false,
-          noSpellslot: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force", scalingMode: "none" })],
-          activationOverride: { type: "special", condition: "Once: the weapon attack you gave advantage hits" },
         },
         overrides: {
           noTemplate: true,
           noeffect: true,
           data: { damage: { critical: { allow: true } } },
         },
-      },
-      {
-        init: { name: "Zephyr Speed", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
+      }),
+      slotFreeActivity({
+        name: "Zephyr Speed",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: { type: "special", condition: "Once: after the weapon attack you gave advantage, hit or miss" },
+        target: null,
         build: {
-          generateConsumption: false,
-          noSpellslot: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
           generateTarget: true,
-          activationOverride: { type: "special", condition: "Once: after the weapon attack you gave advantage, hit or miss" },
         },
         overrides: {
           targetType: "self",
           noTemplate: true,
         },
-      },
+      }),
     ];
   }
 

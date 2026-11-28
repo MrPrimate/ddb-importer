@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Swift Quiver: the enchant marks the ranged weapon as needing no ammunition for the minute, matching the SRD; the cast itself stays a utility.
@@ -7,25 +8,18 @@ export default class SwiftQuiver extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Enchant Weapon",
-          type: DDBEnricherData.ACTIVITY_TYPES.ENCHANT,
+      slotFreeActivity({
+        name: "Enchant Weapon",
+        type: DDBEnricherData.ACTIVITY_TYPES.ENCHANT,
+        activation: {
+          type: "bonus",
+          value: null,
+          condition: "Apply to the ranged weapon that uses the quiver's ammunition",
         },
+        target: null,
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          generateTarget: false,
           generateRange: false,
-          generateConsumption: false,
           generateEnchant: true,
-          noSpellslot: true,
-          activationOverride: {
-            type: "bonus",
-            value: null,
-            condition: "Apply to the ranged weapon that uses the quiver's ammunition",
-          },
         },
         overrides: {
           targetType: "self",
@@ -39,7 +33,7 @@ export default class SwiftQuiver extends DDBEnricherData {
             },
           },
         },
-      },
+      }),
     ];
   }
 

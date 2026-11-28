@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { repeatSave, SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Two targets, four with a 9th-level slot. A failed save compels a target to attack the other, a
@@ -24,40 +25,17 @@ export default class DoomOfFalseFriends extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: { name: "Repeat Save", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
+      repeatSave("cha", "At the end of each turn that a target cannot see the other target; success ends the compulsion", "Repeat Save", null),
+      slotFreeActivity({
+        name: "Backlash",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: { type: "special", value: 1, condition: "Once all the spell's targets succeed on their saves" },
+        target: SELF_TARGET,
         build: {
-          generateSave: true,
-          generateDamage: false,
-          generateConsumption: false,
-          noSpellslot: true,
-          noeffect: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "At the end of each turn that a target cannot see the other target; success ends the compulsion" },
-          saveOverride: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
-          generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
-        },
-        overrides: { noConsumeTargets: true, noSpellslot: true },
-      },
-      {
-        init: { name: "Backlash", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
-        build: {
-          generateConsumption: false,
-          noSpellslot: true,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "Once all the spell's targets succeed on their saves" },
-          generateTarget: true,
-          targetOverride: { override: true, affects: { type: "self" }, template: {} },
           generateRange: true,
-          rangeOverride: { override: true, units: "self" },
+          rangeOverride: SELF_RANGE,
         },
-        overrides: { noConsumeTargets: true, noSpellslot: true },
-      },
+      }),
     ];
   }
 

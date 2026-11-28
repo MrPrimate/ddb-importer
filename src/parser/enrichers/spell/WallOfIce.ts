@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class WallOfIce extends DDBEnricherData {
 
@@ -63,32 +64,25 @@ export default class WallOfIce extends DDBEnricherData {
           },
         },
       },
-      {
-        init: {
-          name: "Frigid Air Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Frigid Air Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", condition: "Moving through/starting in Frigid Air" },
+        target: {
+          override: true,
+          affects: {
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
           generateDamage: true,
-          generateConsumption: false,
           generateSave: true,
           saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
           img: "icons/magic/water/snowflake-ice-blue-white.webp",
-          generateTarget: true,
           partialDamageParts: [1],
-          noSpellslot: true,
-          activationOverride: { type: "special", condition: "Moving through/starting in Frigid Air" },
-          durationOverride: { units: "inst", concentration: false },
-          targetOverride: {
-            override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {},
-          },
         },
-      },
+      }),
     ];
   }
 

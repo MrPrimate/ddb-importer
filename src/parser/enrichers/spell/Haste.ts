@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class Haste extends DDBEnricherData {
 
@@ -12,33 +13,23 @@ export default class Haste extends DDBEnricherData {
     // when the spell ends the target suffers a wave of lethargy; a separate
     // non-consuming utility applies it (dnd5e spells24 "Apply Lethargy" shape)
     return [
-      {
-        init: {
-          name: "Apply Lethargy",
-          type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+      slotFreeActivity({
+        name: "Apply Lethargy",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activation: {
+          type: "special",
+          condition: "When the spell ends",
         },
-        build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateConsumption: false,
-          generateTarget: true,
-          generateActivation: true,
-          noSpellslot: true,
-          activationOverride: {
-            type: "special",
-            condition: "When the spell ends",
-          },
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-            },
+        target: {
+          affects: {
+            count: "1",
+            type: "creature",
           },
         },
         overrides: {
           noTemplate: true,
         },
-      },
+      }),
     ];
   }
 

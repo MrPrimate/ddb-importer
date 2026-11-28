@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * The smite's damage is part of the hit, so it is never halved and can crit. In 2014 a failed
@@ -22,27 +23,22 @@ export default class BlindingSmite extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.is2014) return [];
     return [
-      {
-        init: {
-          name: "End of Turn Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "End of Turn Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          value: null,
+          condition: "End of each of the Blinded target's turns; a success ends the spell on it",
         },
+        target: null,
         build: {
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          generateConsumption: false,
-          noSpellslot: true,
           generateSave: true,
           saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
           generateDamage: false,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "End of each of the Blinded target's turns; a success ends the spell on it",
-          },
         },
-      },
+      }),
     ];
   }
 

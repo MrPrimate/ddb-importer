@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 export default class WallOfThorns extends DDBEnricherData {
 
@@ -76,18 +77,21 @@ export default class WallOfThorns extends DDBEnricherData {
           },
         },
       },
-      {
-        init: {
-          name: "Save to Travel Through Wall",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Save to Travel Through Wall",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: { type: "special", condition: "Enters the wall's area or ends its turn there" },
+        target: {
+          override: true,
+          affects: {
+            type: "creature",
+          },
+          template: {},
         },
         build: {
-          generateDuration: true,
           generateDamage: true,
-          generateConsumption: false,
           generateSave: true,
           img: "icons/magic/nature/root-vine-entangled-humanoid.webp",
-          generateTarget: true,
           // both damages increase by 1d8 per slot level above 6, but DDB's 2024 slashing part has
           // no scaling of its own
           damageParts: [
@@ -95,18 +99,8 @@ export default class WallOfThorns extends DDBEnricherData {
               number: 7, denomination: 8, type: "slashing", scalingMode: "whole", scalingNumber: 1,
             }),
           ],
-          noSpellslot: true,
-          activationOverride: { type: "special", condition: "Enters the wall's area or ends its turn there" },
-          durationOverride: { units: "inst", concentration: false },
-          targetOverride: {
-            override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {},
-          },
         },
-      },
+      }),
     ];
   }
 

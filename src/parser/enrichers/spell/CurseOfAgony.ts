@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 const DICE = ["1d4", "1d6", "1d8", "1d10", "1d12"];
 
@@ -23,27 +24,19 @@ export default class CurseOfAgony extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return DICE.map((die) => ({
-      init: {
-        name: `End of Turn Save (${die})`,
-        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-      },
+    return DICE.map((die) => (slotFreeActivity({
+      name: `End of Turn Save (${die})`,
+      type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      activation: { type: "special", value: null, condition: "At the end of each of the cursed target's turns, at the current die" },
+      target: { override: true, affects: { count: "1", type: "creature" } },
       build: {
-        generateActivation: true,
         generateDamage: true,
         generateSave: true,
-        generateConsumption: false,
-        generateTarget: true,
-        generateDuration: true,
-        noSpellslot: true,
         onSave: "full",
-        activationOverride: { type: "special", value: null, condition: "At the end of each of the cursed target's turns, at the current die" },
-        durationOverride: { units: "inst", concentration: false },
-        targetOverride: { override: true, affects: { count: "1", type: "creature" } },
         saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: die, types: ["psychic"], scalingMode: "none" })],
       },
-    }));
+    })));
   }
 
 }

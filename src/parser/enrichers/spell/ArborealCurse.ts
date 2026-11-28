@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
  * Flesh to Stone's shape, as the official dnd5e 2014 copy builds it: the cast's save Restrains,
@@ -21,32 +22,25 @@ export default class ArborealCurse extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Petrification Save",
-          type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+      slotFreeActivity({
+        name: "Petrification Save",
+        type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
+        activation: {
+          type: "special",
+          value: 1,
+          condition: "At the end of each of the target's turns while it is Restrained by this spell",
         },
+        target: null,
         build: {
           generateSave: true,
           generateDamage: false,
-          noSpellslot: true,
-          generateConsumption: false,
-          generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
-          activationOverride: {
-            type: "special",
-            value: 1,
-            condition: "At the end of each of the target's turns while it is Restrained by this spell",
-          },
         },
         overrides: {
-          noConsumeTargets: true,
-          noSpellslot: true,
           data: {
             midiProperties: { chooseEffects: true },
           },
         },
-      },
+      }),
     ];
   }
 
