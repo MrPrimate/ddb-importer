@@ -32,9 +32,10 @@ vi.mock("../../../src/parser/companions/DDBCompanionFactory", () => ({
 vi.mock("../../../src/parser/companions/DDBSummonsManager", () => ({
   default: class {},
 }));
-vi.mock("../../../src/parser/enrichers/effects/_module", () => ({
+// the real ChangeHelper: spell enrichers' static tables call it when the enricher barrel loads
+vi.mock("../../../src/parser/enrichers/effects/_module", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../src/parser/enrichers/effects/_module")>()),
   AutoEffects: {},
-  ChangeHelper: {},
 }));
 
 import DDBSpell from "../../../src/parser/spells/DDBSpell";

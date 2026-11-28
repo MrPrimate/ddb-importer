@@ -126,7 +126,9 @@ describe("reported species fixes", () => {
     const enchant = data.effects.find((e: any) => e.type === "enchant");
     expect(enchant.name).toBe("Type: Beasthide");
     expect(enchant.activityMatch).toBe("Shift");
-    expect(enchant.options.durationSeconds).toBe(60);
+    // the 1 minute is the Shift activity's, which Superior Shifting's enchantment can lengthen
+    expect(enchant.options.durationSeconds).toBeNull();
+    expect(data.activity.data.duration).toEqual({ value: "1", units: "minute" });
     expect(data.override.uses.recovery).toEqual([expect.objectContaining({ period: "lr", type: "recoverAll" })]);
     expect(data.override.data.flags).toBeUndefined();
   });

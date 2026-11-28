@@ -46,9 +46,9 @@ export default class DDBSelectiveMonsterUpdate extends DDBAppV2 {
     },
     tag: "form",
     actions: {
-      updateSelected: DDBSelectiveMonsterUpdate.updateSelected,
-      updateAllVisible: DDBSelectiveMonsterUpdate.updateAllVisible,
-      cancel: DDBSelectiveMonsterUpdate.cancel,
+      updateSelected: this.updateSelected,
+      updateAllVisible: this.updateAllVisible,
+      cancel: this.cancel,
     },
     position: { width: 700, height: 700 },
   };

@@ -170,14 +170,17 @@ describe("DDBFeatureMixin suppressed choice modifier ownership", () => {
     expect(ownedModifiers(parent).map((m: any) => m.subType)).toEqual(["speed"]);
   });
 
-  it("ignores option modifiers outside SUPPRESSED_CHOICE_EFFECT_MODIFIERS", () => {
-    // Metamagic is NO_CHOICE_BUILD as well; only the listed subtypes may cross the boundary,
-    // because many suppressed parents have enrichers that already automate their options
+  it("ignores option modifiers outside SUPPRESSED_CHOICE_EFFECT_MODIFIERS", async () => {
+    // the Sorcerer's Metamagic enricher suppresses its choice build as well; only the listed
+    // subtypes may cross the boundary, because many suppressed parents have enrichers that
+    // already automate their options
     expect(DDBFeatureMixin.SUPPRESSED_CHOICE_EFFECT_MODIFIERS).toEqual([{ type: "bonus", subType: "unarmed-attacks" }]);
     const parent = makeParentFeature({
       featureName: "Metamagic",
+      className: "Sorcerer",
       options: [{ id: 5001, modifier: unarmedBonus(5001, { type: "bonus", subType: "melee-attacks" }) }],
     });
+    await parent.loadEnricher();
     expect(parent.suppressesChoiceBuild).toBe(true);
     expect(ownedModifiers(parent)).toEqual([]);
   });

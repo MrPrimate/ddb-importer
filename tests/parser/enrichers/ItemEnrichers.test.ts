@@ -2138,7 +2138,7 @@ describe("weapon property enrichers", () => {
       expect(scythe.effects.find((e: any) => e.activityMatch === "Crit vs Living Creatures")).toMatchObject({ statuses: ["Stunned"] });
       const sword = record(ItemEnrichers.KinestheticProjection, "Kinesthetic Projection");
       expect(parts(sword)[0]).toMatchObject({ number: 1, denomination: 6, types: ["psychic"] });
-      expect(names(sword)).toEqual(["Curse: Violent Nightmares", "Visceral Reach", "Visceral Pull"]);
+      expect(names(sword)).toEqual(["Curse: Violent Nightmares", "Visceral Reach", "Visceral Pull", "Curse: Violent Nightmares (Long Rest)"]);
       expect(extra(sword, "Curse: Violent Nightmares").build.targetOverride.affects.type).toBe("self");
       expect(extra(sword, "Visceral Reach").overrides.additionalConsumptionTargets[0]).toMatchObject({ type: "hitDice", value: "2" });
       expect(sword.effects[0].changes.map((c: any) => [c.key, c.value])).toEqual([
