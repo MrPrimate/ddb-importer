@@ -302,6 +302,32 @@ describe("effectModules", () => {
     }
   });
 
+  it("only offers the Coven's Automation Toolkit integration once CAT has registered its setting", async () => {
+    const settings = globals.game.settings;
+    const originalRegistry = settings.settings;
+    const originalSet = settings.set;
+    const set = vi.fn(async () => true);
+    settings.set = set;
+    try {
+      setMockModules({ cat: { active: true } });
+      settings.settings = new Map();
+      expect(SystemHelpers.catIntegrationAvailable()).toBe(false);
+      await SystemHelpers.setCatIntegration(true);
+      expect(set).not.toHaveBeenCalled();
+
+      settings.settings = new Map([["cat.ddbiIntegration", {}]]);
+      expect(SystemHelpers.catIntegrationAvailable()).toBe(true);
+      await SystemHelpers.setCatIntegration(true);
+      expect(set).toHaveBeenCalledWith("cat", "ddbiIntegration", true);
+
+      setMockModules({ cat: { active: false } });
+      expect(SystemHelpers.catIntegrationAvailable()).toBe(false);
+    } finally {
+      settings.settings = originalRegistry;
+      settings.set = originalSet;
+    }
+  });
+
   it("caches the first result until the cache is cleared", () => {
     const first = SystemHelpers.effectModules();
     expect(first.midiQolInstalled).toBe(false);

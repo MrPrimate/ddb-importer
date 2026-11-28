@@ -49,21 +49,26 @@ const MuncherSettings = {
    */
   catIntegrationConfig: (subject: string): ISettingsPolicyExpandedItem => {
     const catInstalled = SystemHelpers.effectModules().catInstalled;
+    const integrationAvailable = SystemHelpers.catIntegrationAvailable();
     const icon = MuncherSettings.getInstalledIcon("catInstalled");
-    const gmNote = catInstalled && !game.user?.isGM ? "<br><i>This is a world setting, only a GM can change it.</i>" : "";
+    const gmNote = integrationAvailable && !game.user?.isGM ? "<br><i>This is a world setting, only a GM can change it.</i>" : "";
+    const versionNote = catInstalled && !integrationAvailable
+      ? "<br><i>This Coven's Automation Toolkit release does not offer the DDB Importer integration yet, update it to use this option.</i>"
+      : "";
     return {
       name: MuncherSettings.CAT_INTEGRATION_SECTION,
       isChecked: SystemHelpers.catIntegrationEnabled(),
       label: "Use Automations from Coven's Automation Toolkit?",
-      hint: `Coven's Automation Toolkit ${icon} applies automations from your enabled automation sources to ${subject}, such as Cauldron of Plentiful Resources, Gambit's Premades and Midi-QOL. Set up Coven's Automation Toolkit and its automation sources before importing with this option selected. Requires Coven's Automation Toolkit ${icon}.<br>These will replace any effects created by DDB Importer.${gmNote}`,
-      enabled: catInstalled && (game.user?.isGM ?? false),
+      hint: `Coven's Automation Toolkit ${icon} applies automations from your enabled automation sources to ${subject}, such as Cauldron of Plentiful Resources, Gambit's Premades and Midi-QOL. Set up Coven's Automation Toolkit and its automation sources before importing with this option selected. Requires Coven's Automation Toolkit ${icon}.<br>These will replace any effects created by DDB Importer.${gmNote}${versionNote}`,
+      enabled: integrationAvailable && (game.user?.isGM ?? false),
     };
   },
 
   /** Set Coven's Automation Toolkit's integration switch and keep every open copy of the checkbox in step. */
   setCatIntegration: async (checked: boolean): Promise<void> => {
     await SystemHelpers.setCatIntegration(checked);
-    $(`#${MuncherSettings.CAT_INTEGRATION_SECTION}`).prop("checked", SystemHelpers.catIntegrationEnabled());
+    // the character and muncher tabs render the box under different ids, but share the data-section
+    $(`[data-section="${MuncherSettings.CAT_INTEGRATION_SECTION}"]`).prop("checked", SystemHelpers.catIntegrationEnabled());
   },
 
   getInstalledIcon: (name: string) => {

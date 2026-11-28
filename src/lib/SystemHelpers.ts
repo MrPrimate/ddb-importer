@@ -59,6 +59,17 @@ export default class SystemHelpers {
   }
 
   /**
+   * Whether the active Coven's Automation Toolkit release offers the DDB Importer integration, i.e.
+   * has registered its cat.ddbiIntegration world setting. Older releases do not, and setting an
+   * unregistered key throws.
+   */
+  static catIntegrationAvailable(): boolean {
+    if (!SystemHelpers.catAvailable()) return false;
+    const registeredSettings: ReadonlyMap<string, unknown> | undefined = game.settings?.settings;
+    return registeredSettings?.has(`${SystemHelpers.CAT_MODULE_ID}.ddbiIntegration`) ?? false;
+  }
+
+  /**
    * Whether Coven's Automation Toolkit will apply its automations to what DDB Importer imports.
    * The switch is CAT's own world setting: CAT does the work, from DDB Importer's
    * munchComplete and characterProcessDataComplete hooks, so DDB Importer only shows and sets it.
@@ -75,7 +86,7 @@ export default class SystemHelpers {
 
   /** Turn Coven's Automation Toolkit's DDB Importer integration on or off (GM only: it is a world setting). */
   static async setCatIntegration(value: boolean): Promise<void> {
-    if (!SystemHelpers.catAvailable() || !game.user?.isGM) return;
+    if (!SystemHelpers.catIntegrationAvailable() || !game.user?.isGM) return;
     await utils.setSetting<boolean>("ddbiIntegration", value, SystemHelpers.CAT_MODULE_ID);
   }
 
