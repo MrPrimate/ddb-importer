@@ -40,6 +40,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
   override NAME_HINTS_2014: Record<string, string> = {};
 
   override NAME_HINTS: Record<string, string> = {
+    // Metamagic Adept's picks are the Sorcerer's own metamagic documents
+    "Metamagic - Twinned Spell": "MetamagicTwinnedSpell",
     // a barrel export named Actor would shadow the Foundry global
     "Actor": "ActorFeat",
     // the enricher is filed under a misspelt name
@@ -55,6 +57,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
+    "Metamagic:": "MetamagicGeneric",
+    "Metamagic - ": "MetamagicGeneric",
     "Ritual Caster (": "Ritual Caster",
     "Strike of the Giants (": "Strike of the Giants",
     "Strike of the Giants:": "Strike of the Giants",
@@ -109,6 +113,8 @@ export default class DDBFeatEnricher extends DDBEnricherFactoryMixin {
     "ActorFeat": FeatEnrichers.ActorFeat,
     "AbberantDragonmark": FeatEnrichers.AbberantDragonmark,
     "BarukKhazad": FeatEnrichers.BarukKhazad,
+    "MetamagicGeneric": ClassEnrichers.Sorcerer.MetamagicGeneric,
+    "MetamagicTwinnedSpell": ClassEnrichers.Sorcerer.MetamagicTwinnedSpell,
     None: GenericEnrichers.None,
     Generic: FeatEnrichers.Generic,
     "Unarmed Strike": GenericEnrichers.UnarmedStrike,
