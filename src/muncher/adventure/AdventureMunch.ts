@@ -782,10 +782,14 @@ export default class AdventureMunch {
   }
 
   async importAdventure() {
-    return DDBMunchRun.wrap("adventures", () => this.#importAdventure());
+    return DDBMunchRun.wrap("adventures", () => this.#importAdventure(), { isSuccess: (imported) => imported });
   }
 
-  async #importAdventure() {
+  /**
+   * Import the adventure zip. Errors are reported to the user here rather than rethrown.
+   * @returns {Promise<boolean>} whether the import completed
+   */
+  async #importAdventure(): Promise<boolean> {
     try {
 
       if (this.addToCompendiums) {
@@ -854,11 +858,13 @@ export default class AdventureMunch {
       }
       await promptGridDetectionForScenes((this.temporary?.scene ?? []) as Scene[]);
       this._renderCompleteDialog();
+      return true;
     } catch (err) {
       ui.notifications.error(`There was an error importing ${this.importFilename}`);
       logger.error(`Error importing file ${this.importFilename}`, err);
       logger.error(err);
       if (err instanceof Error) logger.error(err.stack);
+      return false;
     } finally {
       this.lookups = {};
       this.notifierV2?.({ progress: { current: 1, total: 1 }, message: "", progressBar: "primary", clear: true });
