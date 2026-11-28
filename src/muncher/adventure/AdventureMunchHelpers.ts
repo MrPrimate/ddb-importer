@@ -1,4 +1,4 @@
-import { logger, CompendiumHelper, PatreonHelper, FileHelper, utils } from "../../lib/_module";
+import { logger, CompendiumHelper, PatreonHelper, FileHelper, utils, DDBMunchRun } from "../../lib/_module";
 import { parseSpells } from "../spells";
 import DDBItemsImporter from "../DDBItemsImporter";
 import { SETTINGS } from "../../config/_module";
@@ -199,7 +199,7 @@ export default class AdventureMunchHelpers {
     notifierV2: INotifierV2 | null = null,
   ): Promise<boolean> {
     try {
-      await AdventureMunchHelpers.checkForMissingDocuments(type, ids, notifierV2);
+      await DDBMunchRun.optional(() => AdventureMunchHelpers.checkForMissingDocuments(type, ids, notifierV2));
       return true;
     } catch (err) {
       const family = AdventureMunchHelpers.documentFamily(type) ?? type;

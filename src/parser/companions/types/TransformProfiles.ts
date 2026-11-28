@@ -1,5 +1,6 @@
 import { CompendiumHelper } from "../../../lib/_module";
 
+import DDBMunchRun from "../../../lib/DDBMunchRun";
 import logger from "../../../lib/Logger";
 import utils from "../../../lib/Utils";
 import DDBMonsterFactory from "../../DDBMonsterFactory";
@@ -92,7 +93,7 @@ export async function resolveTransformProfileUuids(
     const monsterFactory = new DDBMonsterFactory({ forceUpdate: false, bookLore: false });
     const tryImport = async (label: string, run: () => Promise<unknown>) => {
       try {
-        await run();
+        await DDBMunchRun.optional(run);
       } catch (err) {
         logger.warn(`Could not import transform profile monsters (${label}): ${err instanceof Error ? err.message : String(err)}`);
       }

@@ -1,4 +1,4 @@
-import { logger, CompendiumHelper, FolderHelper, FileHelper, utils } from "../../lib/_module";
+import { logger, CompendiumHelper, FolderHelper, FileHelper, utils, DDBMunchRun } from "../../lib/_module";
 import DDBMaps from "../DDBMaps";
 import AdventureMunchHelpers from "./AdventureMunchHelpers";
 
@@ -233,7 +233,7 @@ export default class DDBQuickplayTokens {
     if (missingIds.length && !options.noAutoImport) {
       notify(`Importing ${missingIds.length} missing monster${missingIds.length === 1 ? "" : "s"} from DDB...`, 0.2);
       try {
-        await AdventureMunchHelpers.loadMissingDocuments("monster", missingIds);
+        await DDBMunchRun.optional(() => AdventureMunchHelpers.loadMissingDocuments("monster", missingIds));
         // Refresh the index after import.
         monsterIndex = await AdventureMunchHelpers.getCompendiumIndex("monster");
         presentIds = new Set<number>(

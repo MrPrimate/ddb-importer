@@ -1,4 +1,4 @@
-import { logger, utils, DDBSources, CompendiumHelper } from "../../../lib/_module";
+import { logger, utils, DDBSources, CompendiumHelper, DDBMunchRun } from "../../../lib/_module";
 import { SETTINGS } from "../../../config/_module";
 import { parseSpells } from "../../spells";
 import DDBItemsImporter from "../../DDBItemsImporter";
@@ -96,7 +96,7 @@ export async function importSpellsAndItems(rows: ContentRow[], bookCode: string,
         session.rulebookSources.add(spellSourceKey);
       } else {
         try {
-          await parseSpells({ sources: rulebookSources });
+          await DDBMunchRun.optional(() => parseSpells({ sources: rulebookSources }));
           session.rulebookSources.add(spellSourceKey);
         } catch (error) {
           logger.warn(`NativeSpellItemImporter: bulk spell import failed (${(error as Error).message})`);
@@ -111,7 +111,7 @@ export async function importSpellsAndItems(rows: ContentRow[], bookCode: string,
         session.rulebookSources.add(itemSourceKey);
       } else {
         try {
-          await DDBItemsImporter.fetchAndImportItems({ useSourceFilter: true, sources: rulebookSources });
+          await DDBMunchRun.optional(() => DDBItemsImporter.fetchAndImportItems({ useSourceFilter: true, sources: rulebookSources }));
           session.rulebookSources.add(itemSourceKey);
         } catch (error) {
           logger.warn(`NativeSpellItemImporter: bulk item import failed (${(error as Error).message})`);
@@ -133,7 +133,7 @@ export async function importSpellsAndItems(rows: ContentRow[], bookCode: string,
         candidates.filter((id) => !missingSet.has(String(id))).forEach((id) => session.importedSpellIds.add(String(id)));
         if (missing.length > 0) {
           try {
-            await parseSpells({ ids: missing });
+            await DDBMunchRun.optional(() => parseSpells({ ids: missing }));
             missing.forEach((m) => session.importedSpellIds.add(String(m)));
           } catch (error) {
             logger.warn(`NativeSpellItemImporter: referenced spell import failed (${(error as Error).message})`);
@@ -154,7 +154,7 @@ export async function importSpellsAndItems(rows: ContentRow[], bookCode: string,
         candidates.filter((id) => !missingSet.has(String(id))).forEach((id) => session.importedItemIds.add(String(id)));
         if (missing.length > 0) {
           try {
-            await DDBItemsImporter.fetchAndImportItems({ ids: missing.map((s) => Number(s)), useSourceFilter: false });
+            await DDBMunchRun.optional(() => DDBItemsImporter.fetchAndImportItems({ ids: missing.map((s) => Number(s)), useSourceFilter: false }));
             missing.forEach((m) => session.importedItemIds.add(String(m)));
           } catch (error) {
             logger.warn(`NativeSpellItemImporter: referenced item import failed (${(error as Error).message})`);

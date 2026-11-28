@@ -1,4 +1,4 @@
-import { logger, FolderHelper } from "../../../lib/_module";
+import { logger, FolderHelper, DDBMunchRun } from "../../../lib/_module";
 import MonsterReplacer from "../../../apps/MonsterReplacer";
 import AdventureMunchHelpers from "../AdventureMunchHelpers";
 import { scanIds, warnImportFailure } from "./NativeShared";
@@ -100,7 +100,7 @@ export async function importRequiredMonsters(rows: ContentRow[], swap?: Map<numb
 
   logger.info(`NativeMonsterImporter: ${candidates.length} referenced monsters; importing any missing into the compendium`);
   try {
-    await AdventureMunchHelpers.checkForMissingDocuments("monster", candidates);
+    await DDBMunchRun.optional(() => AdventureMunchHelpers.checkForMissingDocuments("monster", candidates));
     candidates.forEach((id) => session.importedMonsterIds.add(String(id)));
   } catch (error) {
     logger.warn(`NativeMonsterImporter: monster import failed (${(error as Error).message}); links will fall back to DDB urls`);

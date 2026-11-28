@@ -1,4 +1,4 @@
-import { logger, CompendiumHelper, FolderHelper, Iconizer } from "../../lib/_module";
+import { logger, CompendiumHelper, FolderHelper, Iconizer, DDBMunchRun } from "../../lib/_module";
 import DDBMaps from "../DDBMaps";
 import AdventureMunch, { DEFAULT_LEVEL_ID } from "./AdventureMunch";
 import AdventureMunchHelpers from "./AdventureMunchHelpers";
@@ -1568,7 +1568,7 @@ export default class DDBMapMetaData {
     if (missingIds.length && !options.noAutoImport) {
       try {
         notify(`Importing ${missingIds.length} missing monster${missingIds.length === 1 ? "" : "s"} for meta-data tokens...`);
-        await AdventureMunchHelpers.loadMissingDocuments("monster", missingIds);
+        await DDBMunchRun.optional(() => AdventureMunchHelpers.loadMissingDocuments("monster", missingIds));
         monsterIndex = await AdventureMunchHelpers.getCompendiumIndex("monster");
         present = presentIds();
         out.imported = missingIds.filter((id) => present.has(id)).length;

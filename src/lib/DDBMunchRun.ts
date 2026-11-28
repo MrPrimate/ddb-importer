@@ -16,6 +16,8 @@ interface IDDBMunchRunState {
   primaryCompendium: string | null;
   includeWorld: boolean;
   depth: number;
+  // open DDBMunchRun.optional scopes: a nested run failing inside one does not fail this run
+  optionalDepth: number;
   success: boolean;
   // keyed by pack collection id, or null for world documents
   writes: Map<string | null, { created: Set<string>; updated: Set<string> }>;
@@ -95,6 +97,7 @@ export default class DDBMunchRun {
       primaryCompendium: DDBMunchRun.#primaryCompendium(type),
       includeWorld,
       depth: 1,
+      optionalDepth: 0,
       success: true,
       writes: new Map(),
       deleted: new Set(),
@@ -126,10 +129,32 @@ export default class DDBMunchRun {
     DDBMunchRun.#active = state;
   }
 
+  /**
+   * Run a best-effort sub-import whose failure the caller catches and carries on from, such as the
+   * transform profile monsters of a spell or the missing documents of an adventure. A nested run
+   * that fails inside it does not mark the enclosing run failed, but its writes are still reported.
+   * With no run active it simply runs fn, so a sub-import run on its own still reports its failure.
+   * A concurrent run merged into the enclosing one while the scope is open is not counted as failed
+   * either.
+   * @param fn the sub-import
+   * @returns whatever fn returns; errors are rethrown for the caller to handle
+   */
+  static async optional<T>(fn: () => Promise<T>): Promise<T> {
+    const state = DDBMunchRun.#active;
+    if (!state) return fn();
+    state.optionalDepth++;
+    try {
+      return await fn();
+    } finally {
+      state.optionalDepth--;
+    }
+  }
+
   static end(success = true): void {
     const state = DDBMunchRun.#active;
     if (!state) return;
-    if (!success) state.success = false;
+    // the outermost frame's own failure always counts, even with an optional scope left open
+    if (!success && (state.optionalDepth === 0 || state.depth === 1)) state.success = false;
     state.depth--;
     if (state.depth > 0) return;
 

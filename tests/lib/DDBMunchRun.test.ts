@@ -158,6 +158,42 @@ describe("DDBMunchRun", () => {
     expect(emitted).toEqual([expect.objectContaining({ success: false })]);
   });
 
+  it("keeps the outer run successful when a failed nested run sits in an optional scope", async () => {
+    const spell = doc("Item", "spell0000000000");
+    const monster = doc("Actor", "monster00000000");
+    await DDBMunchRun.wrap("spells", async () => {
+      create(spell);
+      await DDBMunchRun.optional(() => DDBMunchRun.wrap("monsters", async () => {
+        create(monster);
+        throw new Error("no proxy access");
+      })).catch(() => undefined);
+    });
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]).toEqual(expect.objectContaining({ success: true }));
+    expect(emitted[0].created).toEqual(expect.arrayContaining([spell.uuid, monster.uuid]));
+  });
+
+  it("still fails the outermost run when it ends with an optional scope left open", async () => {
+    let release: () => void = () => undefined;
+    let pending: Promise<unknown> = Promise.resolve();
+    await DDBMunchRun.wrap("spells", async () => {
+      pending = DDBMunchRun.optional(() => new Promise<void>((resolve) => {
+        release = resolve;
+      }));
+      return false;
+    }, { isSuccess: (ok) => ok });
+    release();
+    await pending;
+    expect(emitted).toEqual([expect.objectContaining({ success: false })]);
+  });
+
+  it("still fails a run started inside an optional scope with no run active", async () => {
+    await DDBMunchRun.optional(() => DDBMunchRun.wrap("monsters", async () => {
+      throw new Error("no proxy access");
+    })).catch(() => undefined);
+    expect(emitted).toEqual([expect.objectContaining({ type: "monsters", success: false })]);
+  });
+
   it("uses isSuccess for munches that report failure through their result", async () => {
     const result = await DDBMunchRun.wrap("character", async () => false, { includeWorld: false, isSuccess: (r) => r });
     expect(result).toBe(false);
