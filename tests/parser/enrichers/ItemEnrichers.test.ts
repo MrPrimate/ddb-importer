@@ -1332,6 +1332,20 @@ describe("SRDSummonItem", () => {
     expect(izzet.generateSummons).toBe(false);
     expect(izzet.activity.profileKeys).toBeUndefined();
     expect(izzet.activity.data).toMatchObject({ profiles: [{ name: "", count: "1" }], duration: { value: "3" } });
+    // the creature dropped into the blank profile still takes the user's disposition
+    expect(izzet.activity.data.match.disposition).toBe(true);
+  });
+
+  it("spends three of Galder's Bubble Pipe's charges on a steam mephit for a minute", () => {
+    const pipe = item("Galder's Bubble Pipe", { is2014: true });
+    expect(pipe.activity).toMatchObject({
+      name: "Summon Steam Mephit",
+      profileKeys: [{ name: "SRDCreatureSteamMephit2014" }],
+      addItemConsume: true,
+      itemConsumeValue: "3",
+      data: { duration: { value: "1", units: "minute" } },
+    });
+    expect(pipe.override).toBeNull();
   });
 
   it("leaves the Iron Flask one blank profile and builds no actors", () => {
@@ -3847,12 +3861,14 @@ describe("Guildmasters' Guide to Ravnica item pass (2026-11-29)", () => {
 
   it("the Rakdos Riteknife holds souls as its uses: a d4 each on the attack, a d10 each to heal, all five to annihilate", () => {
     const knife = build(ItemEnrichers.RakdosRiteknife);
-    expect(knife.override.uses).toMatchObject({ max: "5", spent: 5, recovery: [] });
+    expect(knife.override).toMatchObject({ retainActivityUseSpent: ["Annihilation"], uses: { max: "5", spent: 5, recovery: [] } });
     expect(knife.activity.data.damage.parts[0]).toMatchObject({ custom: { enabled: true, formula: "(@item.uses.value)d4" }, types: ["necrotic"] });
     const [imprison, siphon, annihilation] = knife.additionalActivities;
     expect(imprison.overrides.itemConsumeValue).toBe("-1");
     expect(siphon.overrides).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value", data: { healing: { custom: { formula: "(@scaling)d10" } } } });
-    expect(annihilation.overrides).toMatchObject({ itemConsumeValue: "5", addActivityConsume: true, noeffect: false, data: { uses: { max: "1", recovery: [{ period: "lr" }] } } });
+    expect(annihilation.overrides).toMatchObject({ itemConsumeValue: "5 + 5 * @activity.uses.spent", noeffect: false, data: { uses: { max: "1", recovery: [{ period: "lr" }] } } });
+    // the long-rest lock only follows a kill, so the use is marked by hand
+    expect(annihilation.overrides.addActivityConsume).toBeUndefined();
     expect(knife.effects[0]).toMatchObject({ name: "Annihilated", statuses: ["Dead"], activityMatch: "Annihilation" });
   });
 
@@ -3861,14 +3877,20 @@ describe("Guildmasters' Guide to Ravnica item pass (2026-11-29)", () => {
     expect(staff.clearAutoStatusEffect).toBe(true);
     const [flare] = staff.additionalActivities;
     expect(flare.build).toMatchObject({ activationOverride: { type: "reaction" }, rangeOverride: { value: "30" }, saveOverride: { ability: ["con"], dc: { formula: "15" } } });
-    expect(staff.effects[0]).toMatchObject({ statuses: ["Blinded"], activityMatch: "Flare", options: { expiry: "targetStart" } });
+    const [disadvantage, blinded] = staff.effects;
+    expect(disadvantage.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.disadvantage", value: expect.stringContaining("optin; distance <= 30") });
+    expect(blinded).toMatchObject({ statuses: ["Blinded"], activityMatch: "Flare", options: { expiry: "targetStart" } });
   });
 
-  it("the Voyager Staff casts its five spells for their charges, and the Sword of the Paruns rallies once a turn", () => {
+  it("the Voyager Staff casts its five spells for their charges, and the Sword of the Paruns rallies once a turn", async () => {
     const staff = build(ItemEnrichers.VoyagerStaff);
     expect(staff.additionalActivities.map((a: any) => [a.init.name, a.overrides.itemConsumeValue])).toEqual([
       ["Banishment", "4"], ["Blink", "3"], ["Misty Step", "2"], ["Passwall", "5"], ["Teleport", "7"], ["Last Charge Check", undefined],
     ]);
+    const activities: Record<string, any> = { misty: { type: "cast", name: "Misty Step (Voyager Staff) (Legacy)", consumption: { targets: [] } } };
+    await build(ItemEnrichers.VoyagerStaff, { data: { system: { activities } } }).cleanup();
+    // cast through the staff with an action, though Misty Step is a bonus action as a spell
+    expect(activities.misty).toMatchObject({ activation: { type: "action", value: 1, override: true }, consumption: { targets: [{ value: "2" }] } });
     const [rally] = build(ItemEnrichers.SwordOfTheParuns).additionalActivities;
     expect(rally.overrides.data).toMatchObject({ range: { value: "60" }, uses: { max: "1", recovery: [{ period: "turnStart" }] } });
   });
@@ -3876,8 +3898,10 @@ describe("Guildmasters' Guide to Ravnica item pass (2026-11-29)", () => {
   it("Pariah's Shield counts allies with AC5e, with disabled toggles otherwise; mizzium armor saves with midi-qol", () => {
     const [allies, ...toggles] = build(ItemEnrichers.PariahsShield).effects;
     expect(allies).toMatchObject({ ac5eOnly: true });
-    expect(allies.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.modifyAC", value: expect.stringContaining("checkNearby(opponentId, 'ally', 5, {count: true})") });
+    // unconscious allies count, dead ones do not
+    expect(allies.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.modifyAC", value: expect.stringContaining("includeIncapacitated: true, includeHidden: true}) - checkNearby(opponentId, 'ally', 5, {count: true, includeIncapacitated: 'only', includeHidden: true, hasStatuses: ['dead']})") });
     expect(toggles.map((t: any) => [t.changes[0].value, t.options.disabled])).toEqual([["1", true], ["2", true], ["3", true]]);
+    expect(toggles[1].options.description).toContain("4 or 5 allies");
     expect(build(ItemEnrichers.MizziumArmor).effects[0].midiChanges.map((c: any) => c.key)).toEqual([
       "flags.midi-qol.semiSuperSaver.str", "flags.midi-qol.semiSuperSaver.con",
     ]);
@@ -3890,5 +3914,100 @@ describe("Guildmasters' Guide to Ravnica item pass (2026-11-29)", () => {
     const paint = build(ItemEnrichers.MoodmarkPaint);
     expect(paint.activity).toMatchObject({ activationType: "minute", data: { target: { affects: { type: "self" } }, duration: { value: "8", units: "hour" } } });
     expect(paint.effects[0].options).toMatchObject({ durationSeconds: 28800, expiry: null });
+  });
+});
+
+describe("Lost Laboratory of Kwalish item pass (2026-11-29)", () => {
+  const named = (Enricher: any, name: string) => build(Enricher, { name, ddbParser: { originalName: name } });
+
+  it("the Blade of the Medusa restrains on a 20, turns the curse on you on a 1, and petrifies after three failures", () => {
+    const blade = build(ItemEnrichers.BladeOfTheMedusa);
+    expect(blade.activity).toMatchObject({ primaryOnly: true, data: { duration: { units: "inst" } } });
+    const [gaze, curse, stone] = blade.additionalActivities;
+    expect(gaze.build).toMatchObject({ saveOverride: { ability: ["con"], dc: { formula: "15" } }, activationOverride: { type: "special" } });
+    expect(curse.build.targetOverride.affects.type).toBe("self");
+    expect(stone.overrides).toMatchObject({ noeffect: false, data: { duration: { value: "1", units: "hour" } } });
+    const [restrained, petrified] = blade.effects;
+    expect(restrained).toMatchObject({ statuses: ["Restrained"], activitiesMatch: ["Medusa's Gaze", "Curse: Medusa's Gaze"] });
+    expect(petrified).toMatchObject({ statuses: ["Petrified"], activityMatch: "Turned to Stone", options: { durationSeconds: 3600 } });
+  });
+
+  it("the Gambler's Blade wagers +1 to +3 as enchantment profiles whose riders take as much from death saves", () => {
+    const blade = build(ItemEnrichers.GamblersBlade);
+    expect(blade.additionalActivities[0].init).toMatchObject({ name: "Choose the Wager", type: "enchant" });
+    const profiles = blade.effects.filter((e: any) => e.type === "enchant");
+    expect(profiles.map((e: any) => e.changes[0].value)).toEqual(["1", "2", "3"]);
+    expect(profiles[2].data.flags.ddbimporter.effectRiders).toEqual([ItemEnrichers.GamblersBlade.penaltyId(3)]);
+    const penalty = blade.effects.find((e: any) => e.data?._id === ItemEnrichers.GamblersBlade.penaltyId(3));
+    expect(penalty).toMatchObject({ options: { transfer: true } });
+    expect(penalty.changes[0]).toMatchObject({ key: "system.attributes.death.roll.bonus", value: "-3" });
+  });
+
+  it("the Polymorph Blade saves on a 20, curses you on a 1 and rolls the new form", () => {
+    const [strike, curse, form] = build(ItemEnrichers.PolymorphBlade).additionalActivities;
+    expect(strike.build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "15" } });
+    expect(curse.overrides.data.duration).toMatchObject({ value: "1", units: "hour" });
+    expect(form.overrides.data).toMatchObject({ roll: { formula: "1d20" }, duration: { units: "inst" } });
+  });
+
+  it("a knowledge Ioun stone adds +1 to its skill only when the character is already proficient", () => {
+    const [effect] = named(ItemEnrichers.IounKnowledge, "Ioun Stone of Natural Knowledge").effects;
+    expect(effect.changes[0]).toMatchObject({ key: "system.skills.nat.bonuses.check", value: "1" });
+    expect(JSON.parse(effect.changes[0].conditions)).toEqual({ k: "skills.nat.value", o: "gte", v: 1 });
+    expect(named(ItemEnrichers.IounKnowledge, "Ioun Stone of Supreme Intellect").effects).toEqual([]);
+    // a character import stores the stone's own proficiency, so the character's is worked out
+    // from DDB's non-item modifiers and the +1 is all or nothing
+    const nature = { type: "proficiency", subType: "nature", friendlySubtypeName: "Nature", restriction: "" };
+    const imported = (modifiers: Record<string, any[]>) => build(ItemEnrichers.IounKnowledge, {
+      name: "Ioun Stone of Natural Knowledge",
+      ddbParser: {
+        originalName: "Ioun Stone of Natural Knowledge",
+        isMuncher: false,
+        ddbData: {
+          character: { classes: [], options: { class: [] }, modifiers: { class: [], race: [], background: [], feat: [], item: [], ...modifiers } },
+          unfilteredModifiers: {},
+        },
+        // the skills parse's test: a proficiency modifier among those passed in
+        ddbCharacter: {
+          getCustomSkillProficiency: () => undefined,
+          getSkillProficiency: (skill: any, mods: any[]) => (mods.some((mod) => mod.type === "proficiency" && mod.friendlySubtypeName === skill.label) ? 1 : 0),
+        },
+      },
+    });
+    // the stone's own modifier (an item one) earns nothing; a species proficiency earns the +1
+    expect(imported({ item: [nature] }).effects).toEqual([]);
+    expect(imported({ race: [nature] }).effects[0].changes[0].conditions).toBeUndefined();
+  });
+
+  it("Leather Golem Armor absorbs lightning, saves against spells with AC5e and carries its fire aversion", () => {
+    const armor = build(ItemEnrichers.LeatherGolemArmor);
+    const [absorb, aversion, berserk] = armor.additionalActivities;
+    expect(absorb.overrides.data.healing).toMatchObject({ bonus: "5", types: ["temphp"] });
+    expect(aversion.overrides.noeffect).toBe(false);
+    expect(berserk.overrides.data.roll.formula).toBe("1d6");
+    const [saves, fire] = armor.effects;
+    expect(saves.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.bonus", value: "bonus=1; isSpell || isMagical" });
+    expect(fire.changes.map((c: any) => [c.key, c.value])).toEqual([["attack", "-1"], ["check", "-1"]]);
+  });
+
+  it("Powered Armor spends a cell charge for each of its six bonus-action powers", () => {
+    const printing = (sourceId: number) => build(ItemEnrichers.PoweredArmor, {
+      ddbParser: { ddbDefinition: { sources: [{ sourceType: 1, sourceId }] } },
+    });
+    // Quests from the Infinite Staircase prints another Powered Armor, which keeps its parse
+    const staircase = printing(137);
+    expect([staircase.stopDefaultActivity, staircase.additionalActivities, staircase.effects, staircase.override]).toEqual([false, [], [], null]);
+    const armor = printing(40);
+    expect(armor.override.uses).toMatchObject({ max: "20", recovery: [] });
+    const activities = armor.additionalActivities;
+    expect(activities.map((a: any) => a.init.name)).toEqual([
+      "Force Field", "Boosters", "Arm Laser", "Translate Writing", "Air Supply", "Darkvision", "Energy Cell Charges",
+    ]);
+    expect(activities.slice(0, 6).every((a: any) => a.overrides.itemConsumeValue === "1" && a.build.activationOverride.type === "bonus")).toBe(true);
+    expect(activities[2].overrides.data).toMatchObject({ attack: { bonus: "8", flat: true }, visibility: { requireMagic: true } });
+    expect(activities[6].overrides.data.roll.formula).toBe("2d10");
+    expect(armor.effects.map((e: any) => e.changes[0].key)).toEqual([
+      "system.attributes.movement.speeds.fly", "system.attributes.senses.ranges.darkvision",
+    ]);
   });
 });

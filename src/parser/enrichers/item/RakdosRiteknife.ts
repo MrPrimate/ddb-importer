@@ -9,9 +9,11 @@ import { itemActivity } from "./_ItemActivities";
  * Constitution save or dies, and if it dies the property is spent until a long rest.
  *
  * The item's uses are the souls held (a new dagger holds none, so all five are spent): Imprison
- * Soul restores one, the releases spend them, and the attack rolls a d4 per use left. DDB's own
- * once per long rest use belongs to Annihilation, which keeps it as its own use; it is spent on
- * every use, so a target that survives leaves it to be restored by hand.
+ * Soul restores one (a sixth is lost: the spent count cannot go below 0), the releases spend
+ * them, and the attack rolls a d4 per use left. DDB's own once per long rest use belongs to
+ * Annihilation as its own use, which it does not spend: the lock applies only if the target dies,
+ * so it is marked by hand then, and while marked the soul cost (5 + 5 per marked use) is more than
+ * the dagger holds, so dnd5e refuses the use until the long rest clears it.
  */
 export default class RakdosRiteknife extends DDBEnricherData {
 
@@ -53,11 +55,11 @@ export default class RakdosRiteknife extends DDBEnricherData {
         activationOverride: { type: "bonus", value: 1, condition: "" },
       }),
       itemActivity("Annihilation", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        activationCondition: "Immediately after you hit a creature with the dagger and deal damage, with five souls held; only a target with fewer than 75 hit points makes the save",
+        activationCondition: "Immediately after you hit a creature with the dagger and deal damage, with five souls held; only a target with fewer than 75 hit points makes the save. If it dies, mark this property's use spent (it then can't be used until a long rest)",
         noConsumeTargets: false,
         addItemConsume: true,
-        itemConsumeValue: "5",
-        addActivityConsume: true,
+        // five souls while unlocked; a marked lock doubles the cost past what the dagger can hold
+        itemConsumeValue: "5 + 5 * @activity.uses.spent",
         noeffect: false,
         data: {
           save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
@@ -85,6 +87,8 @@ export default class RakdosRiteknife extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
+      // a lock marked after a kill survives a re-import
+      retainActivityUseSpent: ["Annihilation"],
       uses: { max: "5", spent: 5, recovery: [], autoDestroy: false },
     };
   }

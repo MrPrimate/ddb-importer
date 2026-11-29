@@ -6,7 +6,8 @@ import { itemProperty } from "./_ItemActivities";
  * (DDB's modifiers). When a flying creature you can see within 30 feet makes an attack roll against
  * you, your reaction makes the staff flare: the attack has Disadvantage, and the attacker makes a
  * DC 15 Constitution save or is blinded until the start of its next turn. The parse found the save
- * and the status but no trigger, range or target.
+ * and the status but no trigger, range or target. With AC5e the attack's Disadvantage is an opt-in
+ * on the wielder that the attacker's roll offers within 30 feet, when the wielder can see it.
  */
 export default class SkyblinderStaff extends DDBEnricherData {
 
@@ -34,6 +35,22 @@ export default class SkyblinderStaff extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     return [{
+      name: "Skyblinder Staff: Flare",
+      ac5eOnly: true,
+      ac5eChanges: [
+        DDBEnricherData.ChangeHelper.ac5eChange(
+          "optin; distance <= 30 && isSeen; name=Skyblinder Staff; description=A flying attacker within 30 feet, when the wielder uses Flare",
+          20,
+          "flags.automated-conditions-5e.grants.attack.disadvantage",
+        ),
+      ],
+      options: {
+        transfer: true,
+        durationSeconds: null,
+        expiry: null,
+        description: "When you use Flare, the flying creature's attack against you has Disadvantage.",
+      },
+    }, {
       name: "Blinded",
       activityMatch: SkyblinderStaff.FLARE,
       statuses: ["Blinded"],
