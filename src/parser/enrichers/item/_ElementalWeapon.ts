@@ -1,14 +1,17 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemCast, itemUses, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import {
+  itemActivity,
+  itemCast,
+  itemUses,
+  setItemCastCharges,
+  setItemCastDetails,
+  setItemCastUses,
+  shippedItemSpellNames,
+} from "./_ItemActivities";
 
 interface IElementalCharges {
   max: string;
   recovery: I5eSystemLimitedUses["recovery"];
-}
-
-/** A cast activity's spell name without the "(Drown) (Legacy)" DDB adds to an item spell. */
-function castSpellName(activity: I5eActivity): string {
-  return (activity.name ?? "").replace(/\s*\(.*\)\s*$/, "");
 }
 
 /**
@@ -44,19 +47,6 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
     return `${(/^[aeiou]/).test(element) ? "an" : "a"} ${element}`;
   }
 
-  #dominate(): IDDBAdditionalActivity {
-    const cast = itemCast(ElementalWeapon.DOMINATE, { dc: 17 });
-    return {
-      ...cast,
-      overrides: {
-        ...cast.overrides,
-        noConsumeTargets: false,
-        addActivityConsume: true,
-        data: { uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] } },
-      },
-    } as IDDBAdditionalActivity;
-  }
-
   #ritual(): IDDBAdditionalActivity {
     const element = this.element.toLowerCase();
     return itemActivity(this.ritual, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -80,7 +70,7 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const shipped = shippedItemSpellNames(this);
-    const casts = shipped.includes(ElementalWeapon.DOMINATE) ? [] : [this.#dominate()];
+    const casts = shipped.includes(ElementalWeapon.DOMINATE) ? [] : [itemCast(ElementalWeapon.DOMINATE, { dc: 17, perPeriod: "dawn" })];
     for (const { spell, ...options } of this.chargedCasts) {
       if (!shipped.includes(spell)) casts.push(itemCast(spell, options));
     }
@@ -105,25 +95,13 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastUses(data, { limited: [ElementalWeapon.DOMINATE] });
-    for (const activity of Object.values(data.system?.activities ?? {})) {
-      if (activity.type !== "cast") continue;
-      const spell = castSpellName(activity);
-      if (spell === ElementalWeapon.DOMINATE) {
-        foundry.utils.setProperty(activity, "activation", {
-          type: "action",
-          value: 1,
-          condition: `The target is ${this.elementWithArticle} elemental`,
-          override: true,
-        });
-      }
-      const charged = this.chargedCasts.find((cast) => cast.spell === spell);
-      if (charged) {
-        activity.uses = { spent: 0, max: "", recovery: [] };
-        foundry.utils.setProperty(activity, "consumption.targets", [
-          { type: "itemUses", target: "", value: `${charged.charges}`, scaling: { mode: "", formula: "" } },
-        ]);
-      }
-    }
+    setItemCastDetails(data, {
+      [ElementalWeapon.DOMINATE]: {
+        activation: { type: "action", value: 1, condition: `The target is ${this.elementWithArticle} elemental` },
+        dc: 17,
+      },
+    });
+    setItemCastCharges(data, this.chargedCasts);
   }
 
 }

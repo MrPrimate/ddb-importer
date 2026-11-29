@@ -109,11 +109,13 @@ export function itemCastId(spell: string): string {
 /**
  * A spell the item casts, linked to the spells compendium by name, as the item-spell path builds
  * one for spells DDB attaches: no components, no spell slot, and the item's printed save DC and
- * attack bonus when it has them. `charges` is the item charge cost; 0 casts for free.
+ * attack bonus when it has them. `charges` is the item charge cost; 0 casts for free. `perPeriod`
+ * casts it once per that period from the activity's own use instead ("can't be used again until
+ * the next dawn").
  */
 export function itemCast(
   spell: string,
-  { charges = 0, dc, attack }: { charges?: number; dc?: number; attack?: number } = {},
+  { charges = 0, dc, attack, perPeriod }: { charges?: number; dc?: number; attack?: number; perPeriod?: TLimitedUsePeriod } = {},
 ): IDDBAdditionalActivity {
   const challenge = dc !== undefined || attack !== undefined
     ? { save: dc !== undefined ? `${dc}` : undefined, attack: attack !== undefined ? `${attack}` : undefined, override: true }
@@ -137,9 +139,15 @@ export function itemCast(
     overrides: {
       addSpellUuid: spell,
       noSpellslot: true,
-      noConsumeTargets: charges === 0,
+      noConsumeTargets: charges === 0 && !perPeriod,
       addItemConsume: charges > 0,
       ...(charges > 0 ? { itemConsumeValue: `${charges}` } : {}),
+      ...(perPeriod
+        ? {
+          addActivityConsume: true,
+          data: { uses: { spent: 0, max: "1", recovery: [{ period: perPeriod, type: "recoverAll" }] } },
+        }
+        : {}),
     },
   };
 }
@@ -306,6 +314,77 @@ export function retributiveStrike(text: string): IDDBAdditionalActivity {
   });
 }
 
+/** A cast activity's spell name without the "(Drown) (Legacy)" DDB adds to an item spell. */
+export function itemCastSpellName(activity: I5eActivity): string {
+  return (activity.name ?? "").replace(/\s*\(.*\)\s*$/, "");
+}
+
+interface IItemCastCharge {
+  spell: string;
+  /** item charges the cast spends */
+  charges: number;
+  /** the item's printed save DC */
+  dc?: number;
+}
+
+/**
+ * Makes the cast activities of the listed spells, the item parse's ("Spell (Item)") or an
+ * enricher's own, spend the item's charges, and gives them the item's save DC: a cast DDB ships
+ * can spend nothing, or its own use when the item reads as per-spell. Run from `cleanup`.
+ */
+export function setItemCastCharges(
+  data: { system?: { activities?: Record<string, I5eActivity> } },
+  casts: IItemCastCharge[],
+): void {
+  for (const activity of Object.values(data.system?.activities ?? {})) {
+    if (activity.type !== "cast") continue;
+    const cast = casts.find((entry) => entry.spell === itemCastSpellName(activity));
+    if (!cast) continue;
+    activity.uses = { spent: 0, max: "", recovery: [] };
+    foundry.utils.setProperty(activity, "consumption.targets", [
+      { type: "itemUses", target: "", value: `${cast.charges}`, scaling: { mode: "", formula: "" } },
+    ]);
+    if (cast.dc !== undefined) setItemCastDC(activity, cast.dc);
+  }
+}
+
+/** Overrides a cast's save DC, keeping any attack bonus override it already has. */
+function setItemCastDC(activity: I5eActivity, dc: number): void {
+  const attack = foundry.utils.getProperty(activity, "spell.challenge.attack") as string | null | undefined;
+  foundry.utils.setProperty(activity, "spell.challenge", { save: `${dc}`, attack: attack ?? null, override: true });
+}
+
+interface IItemCastDetails {
+  activation?: Omit<I5eActivityActivation, "override">;
+  range?: { value: string; units: TDistanceUnit };
+  /** the item's printed save DC */
+  dc?: number;
+}
+
+/**
+ * Sets how the listed spells' cast activities cast, for an item that changes how a spell is cast
+ * ("use a bonus action to cast") or limits it ("targets only spiders"): dnd5e copies an overridden
+ * activation and range onto the cast spell. A cast DDB ships can carry no save DC. Run from
+ * `cleanup`.
+ */
+export function setItemCastDetails(
+  data: { system?: { activities?: Record<string, I5eActivity> } },
+  spells: Record<string, IItemCastDetails>,
+): void {
+  for (const activity of Object.values(data.system?.activities ?? {})) {
+    if (activity.type !== "cast") continue;
+    const details = spells[itemCastSpellName(activity)];
+    if (!details) continue;
+    if (details.activation) {
+      foundry.utils.setProperty(activity, "activation", { ...details.activation, override: true });
+    }
+    if (details.range) {
+      foundry.utils.setProperty(activity, "range", { ...details.range, special: "", override: true });
+    }
+    if (details.dc !== undefined) setItemCastDC(activity, details.dc);
+  }
+}
+
 /**
  * Sets the uses of the cast activities the item parse built for its spells (named "Spell (Item)"):
  * a listed spell is cast once per `period` from the activity's own use, and `unlimited` spells
@@ -315,10 +394,9 @@ export function setItemCastUses(
   data: { system?: { activities?: Record<string, I5eActivity> } },
   { limited = [], unlimited = [], period = "dawn" }: { limited?: string[]; unlimited?: string[]; period?: TLimitedUsePeriod },
 ): void {
-  const spellName = (activity: I5eActivity) => (activity.name ?? "").replace(/\s*\(.*\)\s*$/, "");
   for (const activity of Object.values(data.system?.activities ?? {})) {
     if (activity.type !== "cast") continue;
-    const name = spellName(activity);
+    const name = itemCastSpellName(activity);
     if (unlimited.includes(name)) {
       activity.uses = { spent: 0, max: "", recovery: [] };
       foundry.utils.setProperty(activity, "consumption.targets", []);
@@ -332,10 +410,11 @@ export function setItemCastUses(
 }
 
 /**
- * A self enchantment that lights a weapon ("flames erupt from the head"): the enchantment carries
- * the weapon's changes, renames its activity to the way to end it, and has the light as an effect
- * rider, a transferring effect that dnd5e suppresses on the item and applies to the wielder only
- * while the enchantment is active (token light needs an actor effect).
+ * A self enchantment that lights a weapon ("flames erupt from the head") or a held item (a lantern
+ * spirit): the enchantment carries the item's changes, renames its activity to the way to end it,
+ * and has the light as an effect rider, a transferring effect that dnd5e suppresses on the item
+ * and applies to the wielder only while the enchantment is active (token light needs an actor
+ * effect).
  */
 export function litWeaponEnchantment({ name, activity, endName, changes, light, description }: {
   name: string;
