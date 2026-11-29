@@ -1,0 +1,64 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/**
+ * Pariah's Shield (Guildmasters' Guide to Ravnica): +1 AC for every two allies within 5 feet of
+ * you, up to +3, on top of the shield's own bonus. When a creature you can see within 5 feet takes
+ * damage, your reaction takes that damage instead, as force damage.
+ *
+ * AC5e counts the allies around the bearer when an attack is rolled against them (its modifyAC,
+ * with the bearer as the attack's opponent). Without AC5e the three steps ship as disabled
+ * toggles. The reaction is a utility: the damage is moved by hand.
+ */
+export default class PariahsShield extends DDBEnricherData {
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Take the Damage",
+      activationType: "reaction",
+      overrideActivation: true,
+      activationCondition: "A creature you can see within 5 feet of you takes damage: you take it instead, and its type becomes force",
+      data: {
+        range: { value: "5", units: "ft", special: "", override: true },
+        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: {} },
+        duration: { value: "", units: "inst", special: "", override: true },
+      },
+    };
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    const helper = DDBEnricherData.ChangeHelper;
+    const toggles: IDDBEffectHint[] = [1, 2, 3].map((bonus) => ({
+      name: `Pariah's Shield: +${bonus} AC`,
+      ac5eNever: true,
+      changes: [helper.unsignedAddChange(`${bonus}`, 20, "system.attributes.ac.bonus")],
+      options: {
+        transfer: true,
+        disabled: true,
+        durationSeconds: null,
+        expiry: null,
+        description: `Enable while at least ${bonus * 2} allies are within 5 feet of you.`,
+      },
+    }));
+    return [
+      {
+        name: "Pariah's Shield: Allies",
+        ac5eOnly: true,
+        ac5eChanges: [
+          helper.ac5eChange(
+            "bonus=Math.min(3, Math.floor(checkNearby(opponentId, 'ally', 5, {count: true}) / 2))",
+            20,
+            "flags.automated-conditions-5e.modifyAC",
+          ),
+        ],
+        options: {
+          transfer: true,
+          durationSeconds: null,
+          expiry: null,
+          description: "+1 AC for every two allies within 5 feet of you, up to +3.",
+        },
+      },
+      ...toggles,
+    ];
+  }
+
+}

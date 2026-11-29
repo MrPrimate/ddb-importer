@@ -176,6 +176,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Goading ": "Goading Ammunition",
     // the Eberron orbs, one record per damage type
     "Orb of Shielding (": "Orb of Shielding",
+    // the Ravnica guild signets and mizzium armors, one record per guild or armor
+    " Guild Signet": "Guild Signet",
+    "Mizzium Armor": "Mizzium Armor",
     // the Walloping arrows, bolts, needles and bullets
     ", Walloping": "Walloping Ammunition",
     "Haemscale": "Haemscale",
@@ -331,6 +334,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Evolved Item": ItemEnrichers.EvolvedItem,
     "Exandria Firearm": ItemEnrichers.ExandriaFirearm,
     "Imbued Wood Focus": ItemEnrichers.ImbuedWoodFocus,
+    "Guild Signet": ItemEnrichers.GuildSignet,
+    "Mizzium Armor": ItemEnrichers.MizziumArmor,
     "Many Hands": ItemEnrichers.FollowUpConsumable,
     "SRD Summon Item": ItemEnrichers.SRDSummonItem,
     "Flame Tongue": ItemEnrichers.FlameTongue,

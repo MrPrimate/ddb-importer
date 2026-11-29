@@ -1316,6 +1316,24 @@ describe("SRDSummonItem", () => {
     expect(item("Dancing Sword, Longsword").additionalActivities[0].overrides.profileKeys).toEqual([{ count: "1", name: "SRDObjectDancingSword" }]);
   });
 
+  it("sets a keyrune down within 5 feet as its SRD creature, or a blank profile, once until restored by hand", () => {
+    const azorius = item("Azorius Keyrune", { is2014: true });
+    expect(azorius.activity).toMatchObject({
+      name: "Transform Keyrune",
+      activationType: "action",
+      profileKeys: [{ name: "SRDCreatureGiantEagle2014" }],
+      itemConsumeValue: "1",
+      data: { duration: { value: "1", units: "hour" }, range: { value: "5", units: "ft" } },
+    });
+    // 36 hours after the creature reverts: no recovery dnd5e can time
+    expect(azorius.override.uses).toMatchObject({ max: "1", recovery: [] });
+    expect(item("Gruul Keyrune", { is2014: true }).activity.profileKeys).toEqual([{ count: "1", name: "SRDCreatureRhinoceros2014" }]);
+    const izzet = item("Izzet Keyrune", { is2014: true });
+    expect(izzet.generateSummons).toBe(false);
+    expect(izzet.activity.profileKeys).toBeUndefined();
+    expect(izzet.activity.data).toMatchObject({ profiles: [{ name: "", count: "1" }], duration: { value: "3" } });
+  });
+
   it("leaves the Iron Flask one blank profile and builds no actors", () => {
     const e = item("Iron Flask");
     expect(e.generateSummons).toBe(false);
@@ -3787,5 +3805,90 @@ describe("Wayfinder's Guide to Eberron item pass (2026-11-29)", () => {
     expect(goggles.additionalActivities[0].overrides.data.duration).toMatchObject({ units: "inst" });
     expect(build(ItemEnrichers.ScribesPen).activity).toMatchObject({ name: "Write", data: { range: { units: "touch" }, duration: { units: "" } } });
     expect(build(ItemEnrichers.FeatherTokenFeatherFall).activity).toMatchObject({ name: "Feather Fall", activationType: "special" });
+  });
+});
+
+describe("Guildmasters' Guide to Ravnica item pass (2026-11-29)", () => {
+  const named = (Enricher: any, name: string) => build(Enricher, { name, ddbParser: { originalName: name } });
+
+  it("a guild signet casts its guild's spell for a charge at DC 13, and the root keeps its parse", async () => {
+    const signet = named(ItemEnrichers.GuildSignet, "Izzet Guild Signet");
+    expect(signet.stopDefaultActivity).toBe(true);
+    expect(signet.additionalActivities[0]).toMatchObject({
+      init: { name: "Chaos Bolt", type: "cast" },
+      build: { spellOverride: { challenge: { save: "13", override: true } } },
+      overrides: { addSpellUuid: "Chaos Bolt", addItemConsume: true, itemConsumeValue: "1" },
+    });
+    const root = named(ItemEnrichers.GuildSignet, "Guild Signet");
+    expect(root.stopDefaultActivity).toBe(false);
+    expect(root.additionalActivities).toEqual([]);
+  });
+
+  it("the Mizzium Mortar sprays a half-damage cone and bombards a 60-foot cylinder for 3 charges", () => {
+    const mortar = build(ItemEnrichers.MizziumMortar);
+    expect(mortar.addAutoAdditionalActivities).toBe(false);
+    expect(mortar.activity.data).toMatchObject({ damage: { onSave: "half" }, target: { template: { type: "cone", size: "30" } } });
+    const [bombard] = mortar.additionalActivities;
+    expect(bombard.overrides).toMatchObject({
+      itemConsumeValue: "3",
+      data: { range: { value: "60" }, target: { template: { type: "cylinder", size: "20", height: "40" } }, damage: { onSave: "half" } },
+    });
+  });
+
+  it("the Pyroconverger counts its shots, checks d10 + shots and malfunctions for the rest of the day", () => {
+    const pyro = build(ItemEnrichers.Pyroconverger);
+    expect(pyro.override.uses).toMatchObject({ max: "10", recovery: [{ period: "lr", type: "recoverAll" }] });
+    // one 4d6 part: DDB adds the malfunction's to the cone
+    expect(pyro.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 4, denomination: 6 }] });
+    const [check, malfunction] = pyro.additionalActivities;
+    expect(check.overrides.data.roll.formula).toBe("1d10 + @item.uses.spent");
+    expect(malfunction.overrides).toMatchObject({ itemConsumeValue: "@item.uses.value" });
+  });
+
+  it("the Rakdos Riteknife holds souls as its uses: a d4 each on the attack, a d10 each to heal, all five to annihilate", () => {
+    const knife = build(ItemEnrichers.RakdosRiteknife);
+    expect(knife.override.uses).toMatchObject({ max: "5", spent: 5, recovery: [] });
+    expect(knife.activity.data.damage.parts[0]).toMatchObject({ custom: { enabled: true, formula: "(@item.uses.value)d4" }, types: ["necrotic"] });
+    const [imprison, siphon, annihilation] = knife.additionalActivities;
+    expect(imprison.overrides.itemConsumeValue).toBe("-1");
+    expect(siphon.overrides).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value", data: { healing: { custom: { formula: "(@scaling)d10" } } } });
+    expect(annihilation.overrides).toMatchObject({ itemConsumeValue: "5", addActivityConsume: true, noeffect: false, data: { uses: { max: "1", recovery: [{ period: "lr" }] } } });
+    expect(knife.effects[0]).toMatchObject({ name: "Annihilated", statuses: ["Dead"], activityMatch: "Annihilation" });
+  });
+
+  it("the Skyblinder Staff flares as a reaction at a flier within 30 feet, blinding it until its next turn", () => {
+    const staff = build(ItemEnrichers.SkyblinderStaff);
+    expect(staff.clearAutoStatusEffect).toBe(true);
+    const [flare] = staff.additionalActivities;
+    expect(flare.build).toMatchObject({ activationOverride: { type: "reaction" }, rangeOverride: { value: "30" }, saveOverride: { ability: ["con"], dc: { formula: "15" } } });
+    expect(staff.effects[0]).toMatchObject({ statuses: ["Blinded"], activityMatch: "Flare", options: { expiry: "targetStart" } });
+  });
+
+  it("the Voyager Staff casts its five spells for their charges, and the Sword of the Paruns rallies once a turn", () => {
+    const staff = build(ItemEnrichers.VoyagerStaff);
+    expect(staff.additionalActivities.map((a: any) => [a.init.name, a.overrides.itemConsumeValue])).toEqual([
+      ["Banishment", "4"], ["Blink", "3"], ["Misty Step", "2"], ["Passwall", "5"], ["Teleport", "7"], ["Last Charge Check", undefined],
+    ]);
+    const [rally] = build(ItemEnrichers.SwordOfTheParuns).additionalActivities;
+    expect(rally.overrides.data).toMatchObject({ range: { value: "60" }, uses: { max: "1", recovery: [{ period: "turnStart" }] } });
+  });
+
+  it("Pariah's Shield counts allies with AC5e, with disabled toggles otherwise; mizzium armor saves with midi-qol", () => {
+    const [allies, ...toggles] = build(ItemEnrichers.PariahsShield).effects;
+    expect(allies).toMatchObject({ ac5eOnly: true });
+    expect(allies.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.modifyAC", value: expect.stringContaining("checkNearby(opponentId, 'ally', 5, {count: true})") });
+    expect(toggles.map((t: any) => [t.changes[0].value, t.options.disabled])).toEqual([["1", true], ["2", true], ["3", true]]);
+    expect(build(ItemEnrichers.MizziumArmor).effects[0].midiChanges.map((c: any) => c.key)).toEqual([
+      "flags.midi-qol.semiSuperSaver.str", "flags.midi-qol.semiSuperSaver.con",
+    ]);
+  });
+
+  it("the apparatus checks Arcana for an unknown spell, the bracers recast a cantrip and the paint marks its user for 8 hours", () => {
+    const [check] = build(ItemEnrichers.MizziumApparatus).additionalActivities;
+    expect(check.build.checkOverride).toMatchObject({ ability: "int", associated: ["arc"], dc: { formula: "" } });
+    expect(build(ItemEnrichers.IllusionistsBracers).activity).toMatchObject({ activationType: "bonus", data: { duration: { units: "inst" } } });
+    const paint = build(ItemEnrichers.MoodmarkPaint);
+    expect(paint.activity).toMatchObject({ activationType: "minute", data: { target: { affects: { type: "self" } }, duration: { value: "8", units: "hour" } } });
+    expect(paint.effects[0].options).toMatchObject({ durationSeconds: 28800, expiry: null });
   });
 });
