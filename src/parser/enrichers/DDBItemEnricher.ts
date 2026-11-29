@@ -121,6 +121,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Potion of Supreme Healing": "Potion of Healing (Supreme)",
     // an exact name: the TGC printing only; "Revolver of Warning" and "Revolver, +1" are other items
     "Revolver (TGC)": "Revolver",
+    // the Kwalish knowledge stones; the other Ioun stones keep DDB's modifiers
+    "Ioun Stone of Historical Knowledge": "Ioun Knowledge",
+    "Ioun Stone of Natural Knowledge": "Ioun Knowledge",
+    "Ioun Stone of Religious Knowledge": "Ioun Knowledge",
     // the Eberron imbued wood foci, one record per wood
     "Fernian Ash Focus": "Imbued Wood Focus",
     "Irian Rosewood Focus": "Imbued Wood Focus",
@@ -179,6 +183,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // the Ravnica guild signets and mizzium armors, one record per guild or armor
     " Guild Signet": "Guild Signet",
     "Mizzium Armor": "Mizzium Armor",
+    // the Kwalish swords, one record per sword
+    "Blade of the Medusa": "Blade of the Medusa",
+    "Gambler's Blade": "Gambler's Blade",
+    "Polymorph Blade": "Polymorph Blade",
     // the Walloping arrows, bolts, needles and bullets
     ", Walloping": "Walloping Ammunition",
     "Haemscale": "Haemscale",
@@ -336,6 +344,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Imbued Wood Focus": ItemEnrichers.ImbuedWoodFocus,
     "Guild Signet": ItemEnrichers.GuildSignet,
     "Mizzium Armor": ItemEnrichers.MizziumArmor,
+    "Ioun Knowledge": ItemEnrichers.IounKnowledge,
+    "Blade of the Medusa": ItemEnrichers.BladeOfTheMedusa,
+    "Gambler's Blade": ItemEnrichers.GamblersBlade,
+    "Polymorph Blade": ItemEnrichers.PolymorphBlade,
     "Many Hands": ItemEnrichers.FollowUpConsumable,
     "SRD Summon Item": ItemEnrichers.SRDSummonItem,
     "Flame Tongue": ItemEnrichers.FlameTongue,
