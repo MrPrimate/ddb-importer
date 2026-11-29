@@ -3214,6 +3214,7 @@ describe("Princes of the Apocalypse weapons of Elemental Evil (2026-11-29)", () 
     expect(activities.castDominate.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
     expect(activities.castDominate.consumption.targets).toMatchObject([{ type: "activityUses", value: "1" }]);
     expect(activities.castDominate.activation).toMatchObject({ type: "action", value: 1, condition: "The target is a water elemental", override: true });
+    expect(activities.castDominate.spell.challenge).toEqual({ save: "17", attack: null, override: true });
     expect(activities.attack.uses).toBeUndefined();
     expect(activities.swarm.activation).toBeUndefined();
   });
@@ -3239,5 +3240,154 @@ describe("Rise of Tiamat item pass (2026-11-29)", () => {
     const horn = build(ItemEnrichers.Draakhorn);
     expect(horn.type).toBe("utility");
     expect(horn.activity).toMatchObject({ activationType: "special", activationCondition: expect.stringContaining("third creature sounds it") });
+  });
+});
+
+describe("Tomb of Annihilation item pass (2026-11-29)", () => {
+  it("the Amulet of the Black Skull teleports for a charge, then a save and the transformation roll", () => {
+    const amulet = build(ItemEnrichers.AmuletOfTheBlackSkull);
+    expect(amulet.type).toBe("teleport");
+    expect(amulet.activity).toMatchObject({ name: "Teleport", activationType: "action", addItemConsume: true, rangeValue: 100, targetType: "self" });
+    const [save, table] = amulet.additionalActivities;
+    expect(save.init).toMatchObject({ type: "save", name: "Transformation Save" });
+    expect(save.overrides.data.save).toEqual({ ability: ["con"], dc: { calculation: "", formula: "16" } });
+    expect(save.overrides.activationCondition).toContain("unless you are undead");
+    expect(save.overrides.data.damage).toMatchObject({ onSave: "none", parts: [] });
+    expect(table.overrides).toMatchObject({ noeffect: false, data: { roll: { formula: "1d100" }, midiProperties: { chooseEffects: true } } });
+    const effects = amulet.effects;
+    expect(effects.every((effect: any) => effect.activityMatch === "Black Skull Transformation")).toBe(true);
+    expect(effects.map((effect: any) => [effect.name, effect.options.durationSeconds])).toEqual([
+      ["Symbol of Acererak", null],
+      ["Black Skull: Enlarged", 3600],
+      ["Black Skull: Reduced", 3600],
+      ["Black Skull: Paralyzed", 60],
+      ["Black Skull: Petrified", null],
+    ]);
+    expect(effects[3].statuses).toEqual(["Paralyzed"]);
+  });
+
+  it("Bookmark's properties are bonus actions, its casts once per dawn each", () => {
+    const dagger = build(ItemEnrichers.Bookmark);
+    const [light, compass, door, compulsion] = dagger.additionalActivities;
+    expect(light.init.type).toBe("enchant");
+    expect(light.overrides.data.enchant).toEqual({ self: true });
+    expect(light.build.activationOverride).toMatchObject({ type: "bonus" });
+    expect(compass.build.activationOverride).toMatchObject({ type: "bonus" });
+    // each activity has its own activation override, which the builder writes the condition into
+    expect(light.build.activationOverride).not.toBe(compass.build.activationOverride);
+    expect(door.init).toMatchObject({ type: "cast", name: "Dimension Door" });
+    expect(door.overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: false, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(compulsion.build.spellOverride.challenge).toMatchObject({ save: "15", override: true });
+    expect(dagger.override).toMatchObject({ retainActivityUseSpent: true, uses: { max: "" } });
+    // the enchantment toggles off on the next use; its light rides along as a wielder effect
+    const [enchantment, rider] = dagger.effects;
+    expect(enchantment).toMatchObject({ type: "enchant", activityMatch: "Gem Light" });
+    expect(enchantment.changes).toEqual([expect.objectContaining({ value: "Darken the Gem", key: "activities[enchant].name" })]);
+    expect(rider.tokenChanges.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([
+      ["token.light.bright", "20"],
+      ["token.light.dim", "40"],
+    ]));
+  });
+
+  it("Bookmark's shipped casts get their use, the bonus action and compulsion's range and DC", async () => {
+    const activities: Record<string, any> = {
+      door: { type: "cast", name: "Dimension Door (Bookmark)", consumption: { targets: [] } },
+      compulsion: { type: "cast", name: "Compulsion (Bookmark)", consumption: { targets: [] } },
+      attack: { type: "attack", name: "", consumption: { targets: [] } },
+    };
+    await build(ItemEnrichers.Bookmark, { data: { system: { activities } } }).cleanup();
+    expect(activities.door.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(activities.door.activation).toMatchObject({ type: "bonus", value: 1, override: true });
+    expect(activities.door.range).toBeUndefined();
+    expect(activities.compulsion.range).toEqual({ value: "90", units: "ft", special: "", override: true });
+    expect(activities.compulsion.spell.challenge).toEqual({ save: "15", attack: null, override: true });
+    expect(activities.compulsion.activation.condition).toContain("spiders that are beasts");
+    expect(activities.attack).toEqual({ type: "attack", name: "", consumption: { targets: [] } });
+  });
+
+  it("the Ghost Lantern lights up as a bonus action toggle and casts mage hand", () => {
+    const lantern = build(ItemEnrichers.GhostLantern);
+    expect(lantern.type).toBe("enchant");
+    expect(lantern.activity).toMatchObject({ name: "Light", activationType: "bonus", noTemplate: true });
+    expect(lantern.activity.data).toMatchObject({ enchant: { self: true }, restrictions: { type: "equipment" } });
+    expect(lantern.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Mage Hand", "Spirit Stabilizes You"]);
+    expect(lantern.additionalActivities[1].overrides.noeffect).toBe(false);
+    const [lit, rider, stable] = lantern.effects;
+    expect(lit).toMatchObject({ type: "enchant", activityMatch: "Light" });
+    expect(lit.changes).toEqual([expect.objectContaining({ value: "Dim the Lantern", key: "activities[enchant].name" })]);
+    expect(rider.tokenChanges.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([
+      ["token.light.bright", "30"],
+      ["token.light.dim", "60"],
+      ["token.light.animation.type", "ghost"],
+    ]));
+    expect(stable).toMatchObject({ name: "Stabilized", activityMatch: "Spirit Stabilizes You", statuses: ["Stable"] });
+  });
+
+  it("the Ghost Lantern's mage hand, shipped or built, says the lantern must be held", async () => {
+    const activities: Record<string, any> = {
+      cast: { type: "cast", name: "Mage Hand (Ghost Lantern) (Legacy)", consumption: { targets: [] } },
+    };
+    await build(ItemEnrichers.GhostLantern, { data: { system: { activities } } }).cleanup();
+    expect(activities.cast.activation).toMatchObject({ type: "action", value: 1, override: true, condition: expect.stringContaining("holding the lantern") });
+  });
+
+  it("the Mask of the Beast casts animal friendship for one of its 3 charges", async () => {
+    const mask = build(ItemEnrichers.MaskOfTheBeast);
+    expect(mask.stopDefaultActivity).toBe(true);
+    expect(mask.additionalActivities[0].overrides).toMatchObject({ addSpellUuid: "Animal Friendship", addItemConsume: true, itemConsumeValue: "1" });
+    expect(mask.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    const activities: Record<string, any> = {
+      cast: { type: "cast", name: "Animal Friendship (Mask of the Beast)", consumption: { targets: [] } },
+    };
+    await build(ItemEnrichers.MaskOfTheBeast, { data: { system: { activities } } }).cleanup();
+    expect(activities.cast.consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+    expect(activities.cast.activation).toMatchObject({ type: "action", condition: "While wearing the mask", override: true });
+  });
+
+  it("the Ring of Winter spends its charges on the cold, its spells at DC 17 and its ice", async () => {
+    const ring = build(ItemEnrichers.RingOfWinter);
+    expect(ring.activity).toMatchObject({ name: "Lower the Temperature", addItemConsume: true });
+    expect(ring.activity.data.target.template).toMatchObject({ type: "sphere", size: "120" });
+    expect(ring.activity.data.range).toMatchObject({ value: "300", units: "ft" });
+    const byName = Object.fromEntries(ring.additionalActivities.map((activity: any) => [activity.init.name, activity]));
+    expect(Object.keys(byName)).toEqual([
+      "End the Cold", "Bigby's Hand", "Cone of Cold", "Flesh to Stone", "Ice Storm", "Otiluke's Freezing Sphere",
+      "Sleet Storm", "Spike Growth", "Wall of Ice", "Create Ice Object", "Create Ice Creature",
+    ]);
+    expect(byName["Otiluke's Freezing Sphere"].overrides).toMatchObject({ itemConsumeValue: "3" });
+    expect(byName["Otiluke's Freezing Sphere"].build.spellOverride.challenge).toMatchObject({ save: "17" });
+    expect(byName["Create Ice Creature"].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "4", data: { duration: { value: "24", units: "hour" } } });
+    expect(byName["Create Ice Object"].overrides.data.target).toMatchObject({ override: true, affects: { type: "space", count: "1" } });
+    expect(byName["End the Cold"].overrides.data.duration).toMatchObject({ units: "inst", override: true });
+    // DDB's restricted immunity modifier is dropped by the generic parse; the enricher carries it
+    expect(ring.effects).toEqual([expect.objectContaining({
+      name: "Ring of Winter: Cold Immunity",
+      options: expect.objectContaining({ transfer: true }),
+      changes: [expect.objectContaining({ key: "system.traits.di.value", value: "cold" })],
+    })]);
+    expect(ring.override.uses).toMatchObject({ max: "12", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    const activities: Record<string, any> = {
+      cone: { type: "cast", name: "Cone of Cold (Ring of Winter)", uses: { spent: 0, max: "1", recovery: [] }, consumption: { targets: [] } },
+    };
+    await build(ItemEnrichers.RingOfWinter, { data: { system: { activities } } }).cleanup();
+    expect(activities.cone.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(activities.cone.consumption.targets).toMatchObject([{ type: "itemUses", value: "2" }]);
+    expect(activities.cone.spell.challenge).toEqual({ save: "17", attack: null, override: true });
+    // a cast with an attack override keeps it when the DC is set
+    const withAttack: Record<string, any> = {
+      hand: { type: "cast", name: "Bigby's Hand (Ring of Winter) (Legacy)", spell: { challenge: { attack: "9", save: null, override: true } }, consumption: { targets: [] } },
+    };
+    await build(ItemEnrichers.RingOfWinter, { data: { system: { activities: withAttack } } }).cleanup();
+    expect(withAttack.hand.spell.challenge).toEqual({ save: "17", attack: "9", override: true });
+  });
+
+  it("Scorpion Armor's curse is a self save against poison on donning or doffing", () => {
+    const armor = build(ItemEnrichers.ScorpionArmor);
+    expect(armor.type).toBe("save");
+    expect(armor.activity).toMatchObject({ name: "Curse", activationType: "special", targetType: "self", removeDamageParts: true });
+    expect(armor.activity.damageParts[0]).toMatchObject({ number: 10, denomination: 10, bonus: "45", types: ["poison"] });
+    expect(armor.activity.data).toMatchObject({ save: { ability: ["con"], dc: { formula: "15" } }, damage: { onSave: "half" } });
+    // usable on the first donning, before attunement
+    expect(armor.activity.data.visibility).toEqual({ requireMagic: false });
   });
 });
