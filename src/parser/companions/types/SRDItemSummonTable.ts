@@ -136,6 +136,17 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     range: { value: 5, units: "ft" },
     profiles: [{ creature: "Axe Beak" }],
   },
+  {
+    // 3d4 + 3 minotaur-like warrior spirits with berserker statistics for an hour, within 60 feet;
+    // they attack a user without proficiency with all simple weapons (by hand)
+    match: "Horn of the Endless Maze",
+    activityName: "Blow the Horn",
+    placement: "primary",
+    reuseDays: 7,
+    duration: { value: "1", units: "hour" },
+    range: { value: 60, units: "ft" },
+    profiles: [{ creature: "Berserker", count: "3d4 + 3" }],
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   { match: "Staff of the Python", activityName: "Transform into Snake", placement: "additional", profiles: [{ creature: "Giant Constrictor Snake" }] },
   {

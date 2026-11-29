@@ -361,6 +361,12 @@ interface IItemCastDetails {
   range?: { value: string; units: TDistanceUnit };
   /** the item's printed save DC */
   dc?: number;
+  /** the spell level the item casts it at ("as a 4th-level spell") */
+  level?: number;
+  /** spell properties the item's casting ignores ("does not require concentration") */
+  ignoreProperties?: string[];
+  /** the cast spell's duration ("lasts for 1 minute") */
+  duration?: Omit<I5eActivityDuration, "override">;
 }
 
 /**
@@ -384,6 +390,13 @@ export function setItemCastDetails(
       foundry.utils.setProperty(activity, "range", { ...details.range, special: "", override: true });
     }
     if (details.dc !== undefined) setItemCastDC(activity, details.dc);
+    if (details.level !== undefined) foundry.utils.setProperty(activity, "spell.level", details.level);
+    if (details.ignoreProperties?.length) {
+      // a cast with no list yet ignores the components, as itemCast and the item-spell path set
+      const current = (foundry.utils.getProperty(activity, "spell.properties") ?? ["vocal", "somatic", "material"]) as string[];
+      foundry.utils.setProperty(activity, "spell.properties", [...new Set([...current, ...details.ignoreProperties])]);
+    }
+    if (details.duration) foundry.utils.setProperty(activity, "duration", { ...details.duration, override: true });
   }
 }
 
