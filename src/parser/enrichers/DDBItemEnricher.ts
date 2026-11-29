@@ -51,7 +51,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Greatsword of Sharpness": "Sword of Sharpness",
     "Longsword of Sharpness": "Sword of Sharpness",
     "Scimitar of Sharpness": "Sword of Sharpness",
-    "Tearulai": "Sword of Sharpness",
+    // Tearulai has its own enricher (extending Sword of Sharpness)
     // the vorpal weapons share one rule: ignore slashing resistance (item/VorpalSword.ts)
     "Vorpal Glaive": "Vorpal Sword",
     "Vorpal Greatsword": "Vorpal Sword",

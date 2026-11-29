@@ -1253,6 +1253,16 @@ describe("SRDSummonItem", () => {
     expect(feather.override.uses).toMatchObject({ max: "7", recovery: [{ period: "day", type: "formula", formula: "1" }] });
   });
 
+  it("blows the Horn of the Endless Maze for 3d4 + 3 berserkers, reusable after 7 days", () => {
+    const horn = item("Horn of the Endless Maze", { is2014: true });
+    expect(horn.activity).toMatchObject({
+      name: "Blow the Horn",
+      profileKeys: [{ count: "3d4 + 3", name: "SRDCreatureBerserker2014" }],
+      data: { duration: { value: "1", units: "hour" }, range: { value: "60" } },
+    });
+    expect(horn.override.uses).toMatchObject({ max: "7" });
+  });
+
   it("lets the Hat of Vermin's creature keep its own disposition", () => {
     const e = item("Hat of Vermin");
     expect(e.activity.profileKeys.map((k: any) => k.name)).toEqual(["SRDCreatureBat2024", "SRDCreatureFrog2024", "SRDCreatureRat2024"]);
@@ -3620,5 +3630,82 @@ describe("Critical Role, MToF and WDH item pass (2026-11-29)", () => {
     expect(powder.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 9, denomination: 6 });
     expect(powder.override.data.system.uses.autoDestroy).toBe(true);
     expect(build(ItemEnrichers.PaperBird).override.data.system.uses.autoDestroy).toBe(true);
+  });
+});
+
+describe("Waterdeep: Dungeon of the Mad Mage item pass (2026-11-29)", () => {
+  it("the Black Crystal Tablet's madness save spends nothing and its spells share the daily use", async () => {
+    const tablet = build(ItemEnrichers.BlackCrystalTablet);
+    expect(tablet.activity).toMatchObject({ name: "Far Realm Madness", noConsumeTargets: true, data: { save: { ability: ["wis"], dc: { formula: "20" } } } });
+    expect(tablet.additionalActivities.map((a: any) => [a.init.name, a.overrides.itemConsumeValue])).toEqual([["Eyebite", "1"], ["Gate", "1"]]);
+    expect(tablet.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(build(ItemEnrichers.CircletOfHumanPerfection).effects[0].changes[0]).toMatchObject({ key: "system.traits.size", value: "med" });
+  });
+
+  it("the Blast Scepter casts thunderwave at 4th level and DC 16 at will", async () => {
+    const scepter = build(ItemEnrichers.BlastScepter);
+    expect(scepter.stopDefaultActivity).toBe(true);
+    const [cast] = scepter.additionalActivities;
+    expect(cast.build.spellOverride).toMatchObject({ level: 4, challenge: { save: "16", override: true } });
+    expect(cast.overrides).toMatchObject({ noConsumeTargets: true });
+    const activities: Record<string, any> = { wave: { type: "cast", name: "Thunderwave (Blast Scepter)", spell: { level: null }, consumption: { targets: [] } } };
+    await build(ItemEnrichers.BlastScepter, { data: { system: { activities } } }).cleanup();
+    expect(activities.wave.spell).toMatchObject({ level: 4, challenge: { save: "16" } });
+  });
+
+  it("the Dodecahedron of Doom rolls its d12 and has an activity per result", () => {
+    const die = build(ItemEnrichers.DodecahedronOfDoom);
+    expect(die.activity).toMatchObject({ name: "Hurl", data: { roll: { formula: "1d12" }, range: { value: "60" } } });
+    const byName = Object.fromEntries(die.additionalActivities.map((a: any) => [a.init.name, a]));
+    expect(byName["1-2: Explosion"].overrides.data).toMatchObject({ save: { dc: { formula: "13" } }, damage: { onSave: "half" }, target: { template: { size: "20" } } });
+    expect(byName["5-6: Ray of Frost"].overrides.data.attack).toMatchObject({ bonus: "5", flat: true, type: { value: "ranged", classification: "spell" } });
+    expect(byName["7-8: Shocking Grasp"].overrides.data.attack.type.value).toBe("melee");
+    // the die's attacks range from the die, not the thrower
+    expect(byName["5-6: Ray of Frost"].build.rangeOverride).toMatchObject({ units: "spec" });
+    expect(byName["9-10: Darkness"].overrides.data).toMatchObject({ duration: { value: "10", units: "minute" }, target: { template: { type: "sphere", size: "15" } } });
+    expect(byName["3-4: Light"]).toBeDefined();
+    expect(die.effects.map((e: any) => [e.name, e.activityMatch])).toEqual([["Ray of Frost", "5-6: Ray of Frost"], ["Shocked: No Reactions", "7-8: Shocking Grasp"]]);
+    expect(byName["11-12: Temporary Hit Points"].build.healingPart).toMatchObject({ number: 1, denomination: 10, types: ["temphp"] });
+  });
+
+  it("the Shield of the Uven Rune rebukes for 3d6 necrotic and casts bane without concentration once per rest", async () => {
+    const shield = build(ItemEnrichers.ShieldOfTheUvenRune);
+    expect(shield.activity).toMatchObject({ name: "Deadly Rebuke", activationType: "reaction" });
+    expect(shield.activity.damageParts[0]).toMatchObject({ number: 3, denomination: 6, types: ["necrotic"] });
+    expect(shield.override).toMatchObject({ uses: { max: "" } });
+    const activities: Record<string, any> = { bane: { type: "cast", name: "Bane (Shield of the Uven Rune)", spell: { properties: ["vocal", "somatic"] }, consumption: { targets: [] } } };
+    await build(ItemEnrichers.ShieldOfTheUvenRune, { data: { system: { activities } } }).cleanup();
+    expect(activities.bane.uses).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
+    expect(activities.bane.duration).toMatchObject({ value: "1", units: "minute", concentration: false, override: true });
+    expect(activities.bane.spell.challenge).toMatchObject({ save: "17" });
+    // dnd5e 6.0 keeps a cast's concentration under a duration override, so it is ignored as a property
+    expect(activities.bane.spell.properties).toEqual(["vocal", "somatic", "concentration"]);
+    // a cast with no list yet keeps the default ignored components
+    const bare: Record<string, any> = { bane: { type: "cast", name: "Bane", consumption: { targets: [] } } };
+    await build(ItemEnrichers.ShieldOfTheUvenRune, { data: { system: { activities: bare } } }).cleanup();
+    expect(bare.bane.spell.properties).toEqual(["vocal", "somatic", "material", "concentration"]);
+  });
+
+  it("Tearulai is a sword of sharpness with its charges, spells, natural 20 and light", () => {
+    const sword = build(ItemEnrichers.Tearulai);
+    expect(sword.override.uses).toMatchObject({ max: "6", recovery: [{ formula: "1d4 + 2" }] });
+    const names = sword.additionalActivities.map((a: any) => a.init.name);
+    // the 14 slashing on a 20 is the parser's natural-twenty handling, so auto activities stay on
+    expect(names).toEqual(expect.arrayContaining(["Lop Off a Limb", "Fly", "Polymorph", "Transport via Plants", "Command Word Light"]));
+    expect(names).not.toContain("Natural 20");
+    const evil = sword.additionalActivities.find((a: any) => a.init.name === "Evil Attunement");
+    expect(evil.overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(evil.build.damageParts[0]).toMatchObject({ custom: expect.objectContaining({ formula: "20" }), types: ["psychic"] });
+    expect(sword.addAutoAdditionalActivities).not.toBe(false);
+    expect(sword.additionalActivities.find((a: any) => a.init.name === "Lop Off a Limb").init.type).toBe("utility");
+    expect(sword.additionalActivities.find((a: any) => a.init.name === "Polymorph").overrides.itemConsumeValue).toBe("3");
+    expect(sword.effects.some((e: any) => e.name === "Tearulai: Glow: Light")).toBe(true);
+  });
+
+  it("the Tangler Grenade bursts in 10 feet at up to 60, and the Propeller Helm rolls for magic loss", () => {
+    expect(build(ItemEnrichers.TanglerGrenade).activity.data).toMatchObject({ range: { value: "60" }, target: { template: { type: "radius", size: "10" } } });
+    const helm = build(ItemEnrichers.PropellerHelm);
+    expect(helm.additionalActivities.map((a: any) => a.init.name)).toEqual(["Levitate", "Magic Loss"]);
+    expect(build(ItemEnrichers.PotionOfWatchfulRest).activity).toMatchObject({ name: "Drink", targetType: "self", data: { duration: { value: "8", units: "hour" } } });
   });
 });
