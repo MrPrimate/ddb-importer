@@ -54,7 +54,10 @@ describe("ensureItemSpellsInCompendium", () => {
 describe("rawEntriesFor", () => {
   it("strips the granting item's charges, cast level and DC from the entry the compendium gets", () => {
     const entry = {
-      definition: { id: 2001, name: "Fireball" },
+      definition: { id: 2001, name: "Fireball", activation: { activationTime: 1, activationType: 1 } },
+      activation: { activationTime: 1, activationType: 3 },
+      alwaysPrepared: true,
+      castOnlyAsRitual: true,
       limitedUse: { maxUses: 7, minNumberConsumed: 1, maxNumberConsumed: 3 },
       castAtLevel: 5,
       overrideSaveDc: 15,
@@ -64,7 +67,10 @@ describe("rawEntriesFor", () => {
     const withItem = { character: { spells: { item: [entry, { ...entry }] } }, unequippedItemSpells: [] } as unknown as IDDBData;
     const [raw] = rawEntriesFor(withItem, [itemSpell]);
     expect(rawEntriesFor(withItem, [itemSpell])).toHaveLength(1);
-    expect(raw).toMatchObject({ limitedUse: null, castAtLevel: null, overrideSaveDc: null, usesSpellSlot: true, componentId: 99 });
+    expect(raw).toMatchObject({
+      limitedUse: null, castAtLevel: null, overrideSaveDc: null, usesSpellSlot: true, componentId: 99,
+      activation: { activationTime: 1, activationType: 1 }, alwaysPrepared: false, castOnlyAsRitual: false,
+    });
     expect(entry.limitedUse).not.toBeNull();
   });
 });

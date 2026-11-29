@@ -48,9 +48,9 @@ export function describeMissingItemSpells(missing: I5eSpellItem[]): string {
 /**
  * The raw DDB entries behind the missing item spells, so the compendium receives the same
  * generic spell documents the spell muncher would write rather than item-flavoured copies. An
- * item's entry carries the item's charges, cast level and save DC; a spell parsed with those
- * spends uses it does not have (its activities consume "itemUses" with no spell slot), so every
- * item cast linking it fails, and they are cleared here.
+ * item's entry carries the item's charges, cast level, save DC, casting time and prepared or ritual
+ * state. A spell parsed with the charges spends uses it does not have (its activities consume
+ * "itemUses" with no spell slot), so every item cast linking it fails; all of these are cleared.
  */
 export function rawEntriesFor(ddb: IDDBData, missing: I5eSpellItem[]): IDDBSpellEntry[] {
   const wanted = new Set(missing.map(definitionIdOf));
@@ -58,7 +58,20 @@ export function rawEntriesFor(ddb: IDDBData, missing: I5eSpellItem[]): IDDBSpell
   for (const entry of [...(ddb.character.spells.item ?? []), ...(ddb.unequippedItemSpells ?? [])]) {
     const id = entry.definition?.id;
     if (id === undefined || !wanted.has(id) || entries.has(id)) continue;
-    entries.set(id, { ...entry, limitedUse: null, castAtLevel: null, overrideSaveDc: null, usesSpellSlot: true });
+    entries.set(id, {
+      ...entry,
+      limitedUse: null,
+      castAtLevel: null,
+      overrideSaveDc: null,
+      usesSpellSlot: true,
+      // the definition's own casting time, and none of the item's prepared or ritual state
+      activation: entry.definition.activation,
+      alwaysPrepared: false,
+      prepared: false,
+      castOnlyAsRitual: false,
+      ritualCastingType: null,
+      restriction: null,
+    });
   }
   return [...entries.values()];
 }
