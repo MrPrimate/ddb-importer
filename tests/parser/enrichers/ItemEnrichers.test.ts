@@ -2876,7 +2876,7 @@ describe("Basic Rules item pass (2026-11-28)", () => {
     const [hint] = build(ItemEnrichers.SpellguardShield).effects;
     expect(hint.noCreate).toBe(true);
     expect(hint.ac5eChanges).toEqual([
-      expect.objectContaining({ key: "flags.automated-conditions-5e.grants.attack.disadvantage", value: "isSpell" }),
+      expect.objectContaining({ key: "flags.automated-conditions-5e.grants.attack.disadvantage", value: "actionType.msak || actionType.rsak" }),
     ]);
     expect(hint.midiChanges.map((c: any) => c.key)).toEqual([
       "flags.midi-qol.grants.disadvantage.attack.msak",
@@ -2986,5 +2986,18 @@ describe("Basic Rules item pass, wondrous items and potions (2026-11-28)", () =>
       expect(Object.keys(data.system.activities)).toEqual(["drink"]);
     }
     expect(build(ItemEnrichers.OilOfEtherealness).activity).toMatchObject({ name: "Apply Oil" });
+  });
+});
+
+describe("Gemini sweep of the Basic Rules item pass (2026-11-29)", () => {
+  it("CrystalBall casts Scrying at will: no per-dawn use on the cast", async () => {
+    const data: any = { system: { activities: {
+      cast1: { type: "cast", name: "Scrying (Crystal Ball)", uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", target: "", value: "1" }] } },
+      other: { type: "utility", name: "Gaze", uses: { spent: 0, max: "1", recovery: [] }, consumption: { targets: [{ type: "activityUses", target: "", value: "1" }] } },
+    } } };
+    await build(ItemEnrichers.CrystalBall, { data }).cleanup();
+    expect(data.system.activities.cast1.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(data.system.activities.cast1.consumption.targets).toEqual([]);
+    expect(data.system.activities.other.uses.max).toBe("1");
   });
 });

@@ -16,7 +16,8 @@ export default class SpellguardShield extends DDBEnricherData {
           description: "Advantage on saving throws against spells and other magical effects; spell attacks against you have Disadvantage.",
         },
         ac5eChanges: [
-          DDBEnricherData.ChangeHelper.ac5eChange("isSpell", 20, "flags.automated-conditions-5e.grants.attack.disadvantage"),
+          // the attack's type, as the midi lines: a monster's spell attack counts, a spell's weapon attack does not
+          DDBEnricherData.ChangeHelper.ac5eChange("actionType.msak || actionType.rsak", 20, "flags.automated-conditions-5e.grants.attack.disadvantage"),
         ],
         midiChanges: [
           DDBEnricherData.ChangeHelper.customChange(1, 20, "flags.midi-qol.grants.disadvantage.attack.msak"),

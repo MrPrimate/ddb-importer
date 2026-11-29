@@ -86,6 +86,7 @@ export { default as CrimsonFulcrumLens } from "./CrimsonFulcrumLens";
 export { default as CrosierOfDivinePower } from "./CrosierOfDivinePower";
 export { default as CrownOfInfiniteMidnight } from "./CrownOfInfiniteMidnight";
 export { default as CryptKeeperGlaive } from "./CryptKeeperGlaive";
+export { default as CrystalBall } from "./CrystalBall";
 export { default as CrystalBallOfTelepathy } from "./CrystalBallOfTelepathy";
 export { default as CrystalBallOfTrueSeeing } from "./CrystalBallOfTrueSeeing";
 export { default as DaernsInstantFortress } from "./DaernsInstantFortress";
