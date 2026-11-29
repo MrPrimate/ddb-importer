@@ -3709,3 +3709,83 @@ describe("Waterdeep: Dungeon of the Mad Mage item pass (2026-11-29)", () => {
     expect(build(ItemEnrichers.PotionOfWatchfulRest).activity).toMatchObject({ name: "Drink", targetType: "self", data: { duration: { value: "8", units: "hour" } } });
   });
 });
+
+describe("Wayfinder's Guide to Eberron item pass (2026-11-29)", () => {
+  const named = (Enricher: any, name: string) => build(Enricher, { name, ddbParser: { originalName: name } });
+
+  it("an imbued wood focus's +1 is an opt-in for a spell cast through it, or a disabled rule bonus", () => {
+    const [ac5e, fallback] = named(ItemEnrichers.ImbuedWoodFocus, "Kythrian Manchineel Focus").effects;
+    expect(ac5e.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.damage.bonus", value: expect.stringContaining("bonus=1[acid, poison]; optin; isSpell && (damageTypes.acid || damageTypes.poison)") });
+    // one type is a typed bonus of that type
+    expect(named(ItemEnrichers.ImbuedWoodFocus, "Irian Rosewood Focus").effects[0].ac5eChanges[0].value).toContain("bonus=1[radiant];");
+    expect(fallback).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(fallback.changes[0]).toMatchObject({ key: "damage", value: "1" });
+    expect(JSON.parse(fallback.changes[0].conditions)).toEqual(expect.arrayContaining([{ k: "roll.damage.type", o: "in", v: ["acid", "poison"] }]));
+    expect(named(ItemEnrichers.ImbuedWoodFocus, "Imbued Wood Focus").effects).toEqual([]);
+  });
+
+  it("an orb of shielding reduces its types by 1d4 as a reaction, and the Wayfinder's thunder orb is an AC5e save bonus", () => {
+    const orb = named(ItemEnrichers.OrbOfShielding, "Orb of Shielding (Lightning and Thunder)");
+    expect(orb.damageTypes).toEqual(["lightning", "thunder"]);
+    expect(orb.activity).toMatchObject({ name: "Reduce Damage", activationType: "reaction", data: { roll: { formula: "1d4" } } });
+    expect(orb.effects).toEqual([]);
+    // the unsuffixed root keeps DDB's activity
+    expect(named(ItemEnrichers.OrbOfShielding, "Orb of Shielding").activity).toBeNull();
+    const thunder = build(ItemEnrichers.OrbOfShielding, {
+      name: "Orb of Shielding (Thunder)",
+      ddbParser: { originalName: "Orb of Shielding (Thunder)", ddbDefinition: { description: "<p>you receive a +1 bonus to any saving throws you make against a spell</p>" } },
+    });
+    expect(thunder.effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.bonus", value: expect.stringContaining("bonus=1; isSpell") });
+  });
+
+  it("glamerweave's pattern is at will, and the uncommon d4 is a dawn roll instead of DDB's permanent bonus", () => {
+    expect(build(ItemEnrichers.Glamerweave).override).toEqual({ uses: { spent: 0, max: "", recovery: [] } });
+    const uncommon = build(ItemEnrichers.UncommonGlamerweave);
+    expect(uncommon.clearAutoEffects).toBe(true);
+    expect(uncommon.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(uncommon.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, data: { roll: { formula: "1d4" } } });
+    expect(uncommon.effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.skill.bonus", value: expect.stringContaining("bonus=1d4; usesCount=Item.") });
+  });
+
+  it("the double-bladed scimitars have a 1d4 bonus attack, and the revenant one +1 AC", () => {
+    const [bonus] = build(ItemEnrichers.DoubleBladedScimitar).additionalActivities;
+    expect(bonus.build.activationOverride.type).toBe("bonus");
+    expect(bonus.build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, types: ["slashing"] });
+    expect(build(ItemEnrichers.RevenantDoubleBladedScimitar).effects[0].changes[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "1" });
+  });
+
+  it("the Bag of Bounty casts create food and water three times a day and the Speaking Stone casts sending", async () => {
+    const bag = build(ItemEnrichers.BagOfBounty);
+    expect(bag.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn" }] });
+    expect(bag.additionalActivities.map((a: any) => a.init.name)).toEqual(["Create Food and Water", "Finer Food"]);
+    expect(bag.additionalActivities[1].build.checkOverride).toMatchObject({ ability: "cha", associated: ["cook"] });
+    expect(build(ItemEnrichers.SpeakingStone).additionalActivities[0].overrides).toMatchObject({ addSpellUuid: "Sending", noConsumeTargets: true });
+    const activities: Record<string, any> = { sending: { type: "cast", name: "Sending (Speaking Stone)", consumption: { targets: [] } } };
+    await build(ItemEnrichers.SpeakingStone, { data: { system: { activities } } }).cleanup();
+    expect(activities.sending.target).toMatchObject({ override: true, affects: { type: "object", count: "1" } });
+  });
+
+  it("the Docent rolls its +6 Medicine, the rings mark the link, and the lantern lights a 60/120 cone", () => {
+    const docent = build(ItemEnrichers.Docent);
+    expect(docent.activity).toMatchObject({ name: "Life Support", noeffect: false, data: { roll: { formula: "1d20 + 6" } } });
+    expect(docent.effects[0]).toMatchObject({ name: "Stabilized", statuses: ["Stable"] });
+    const rings = build(ItemEnrichers.RingsOfSharedSuffering);
+    expect(rings.activity).toMatchObject({ name: "Link", activationType: "bonus", targetType: "creature" });
+    // the split is by hand: a resistance would neither pass the rest on nor stack
+    expect(rings.effects[0].changes).toBeUndefined();
+    const lantern = build(ItemEnrichers.EverbrightLantern);
+    expect(lantern.type).toBe("enchant");
+    expect(lantern.effects[1].tokenChanges.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([
+      ["token.light.bright", "60"],
+      ["token.light.dim", "120"],
+      ["token.light.angle", "53.13"],
+    ]));
+    const goggles = build(ItemEnrichers.InquisitivesGoggles);
+    expect(goggles.additionalActivities[0].build.checkOverride).toMatchObject({ ability: "wis", associated: ["prc"], dc: { formula: "" } });
+    // the wearer rolls it, so it targets yourself and is instantaneous
+    expect(goggles.additionalActivities[0].build.targetOverride.affects.type).toBe("self");
+    expect(goggles.additionalActivities[0].overrides.data.duration).toMatchObject({ units: "inst" });
+    expect(build(ItemEnrichers.ScribesPen).activity).toMatchObject({ name: "Write", data: { range: { units: "touch" }, duration: { units: "" } } });
+    expect(build(ItemEnrichers.FeatherTokenFeatherFall).activity).toMatchObject({ name: "Feather Fall", activationType: "special" });
+  });
+});

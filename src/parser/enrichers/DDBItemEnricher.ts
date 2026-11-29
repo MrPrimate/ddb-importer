@@ -121,6 +121,15 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Potion of Supreme Healing": "Potion of Healing (Supreme)",
     // an exact name: the TGC printing only; "Revolver of Warning" and "Revolver, +1" are other items
     "Revolver (TGC)": "Revolver",
+    // the Eberron imbued wood foci, one record per wood
+    "Fernian Ash Focus": "Imbued Wood Focus",
+    "Irian Rosewood Focus": "Imbued Wood Focus",
+    "Kythrian Manchineel Focus": "Imbued Wood Focus",
+    "Lamannian Oak Focus": "Imbued Wood Focus",
+    "Mabaran Ebony Focus": "Imbued Wood Focus",
+    "Risian Pine Focus": "Imbued Wood Focus",
+    "Shavarran Birch Focus": "Imbued Wood Focus",
+    "Xorian Wenge Focus": "Imbued Wood Focus",
     // the Critical Role firearms; their bullets ("Pistol (Exandria) Bullets") are other items
     "Bad News (Exandria)": "Exandria Firearm",
     "Blunderbuss (Exandria)": "Exandria Firearm",
@@ -165,6 +174,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Frost Brand": "Frost Brand",
     "Ghaal'Shaarat": "Ghaal'Shaarat",
     "Goading ": "Goading Ammunition",
+    // the Eberron orbs, one record per damage type
+    "Orb of Shielding (": "Orb of Shielding",
     // the Walloping arrows, bolts, needles and bullets
     ", Walloping": "Walloping Ammunition",
     "Haemscale": "Haemscale",
@@ -319,6 +330,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Everlasting Sugarbomb": ItemEnrichers.EverlastingSugarbomb,
     "Evolved Item": ItemEnrichers.EvolvedItem,
     "Exandria Firearm": ItemEnrichers.ExandriaFirearm,
+    "Imbued Wood Focus": ItemEnrichers.ImbuedWoodFocus,
     "Many Hands": ItemEnrichers.FollowUpConsumable,
     "SRD Summon Item": ItemEnrichers.SRDSummonItem,
     "Flame Tongue": ItemEnrichers.FlameTongue,
@@ -346,6 +358,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Mac-Fuirmidh Cittern": ItemEnrichers.InstrumentOfTheBards,
     "Moon Sickle": ItemEnrichers.MoonSickle,
     "Moon-Touched Sword": ItemEnrichers.MoonTouchedSword,
+    "Orb of Shielding": ItemEnrichers.OrbOfShielding,
     "Muscle Graft": ItemEnrichers.MuscleGraft,
     "Oil": ItemEnrichers.Oil,
     "Ollamh Harp": ItemEnrichers.InstrumentOfTheBards,
