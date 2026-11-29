@@ -157,6 +157,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Frost Brand": "Frost Brand",
     "Ghaal'Shaarat": "Ghaal'Shaarat",
     "Goading ": "Goading Ammunition",
+    // the Walloping arrows, bolts, needles and bullets
+    ", Walloping": "Walloping Ammunition",
     "Haemscale": "Haemscale",
     "Hammer of Thunderbolts": "Hammer of Thunderbolts",
     "Holy Avenger": "Holy Avenger",
@@ -164,6 +166,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Keyholes Dagger": "Keyholes Dagger",
     "Meat Hookshot": "Meat Hookshot",
     "Moon Sickle": "Moon Sickle",
+    // every Moon-Touched Sword record, one per sword
+    "Moon-Touched Sword": "Moon-Touched Sword",
     // the gem variants name their Beast form in parentheses
     "Necklace of the Beastly Familiar": "Necklace of the Beastly Familiar",
     "Pneuma Greatsword": "Pneuma Blade",
@@ -332,6 +336,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Lyre": ItemEnrichers.MusicalInstrumentChecks,
     "Mac-Fuirmidh Cittern": ItemEnrichers.InstrumentOfTheBards,
     "Moon Sickle": ItemEnrichers.MoonSickle,
+    "Moon-Touched Sword": ItemEnrichers.MoonTouchedSword,
     "Muscle Graft": ItemEnrichers.MuscleGraft,
     "Oil": ItemEnrichers.Oil,
     "Ollamh Harp": ItemEnrichers.InstrumentOfTheBards,
@@ -377,6 +382,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Vampire Lily Dragon Armor": ItemEnrichers.VampireLilyDragonArmor,
     "Viol": ItemEnrichers.MusicalInstrumentChecks,
     "Visage of the Old Ways": ItemEnrichers.VisageOfTheOldWays,
+    "Walloping Ammunition": ItemEnrichers.WallopingAmmunition,
     "Warrior's Passkey": ItemEnrichers.WarriorsPasskey,
     "Wave-Swept Weapon": ItemEnrichers.WaveSweptWeapon,
     "Weapon of Grass": ItemEnrichers.WeaponOfGrass,

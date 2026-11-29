@@ -1,0 +1,17 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/** Cloak of Many Fashions: the official Use, a Bonus Action that changes the cloak's style until changed again. */
+export default class CloakOfManyFashions extends DDBEnricherData {
+
+  override get activity(): IDDBActivityData {
+    return {
+      rangeSelf: true,
+      name: "Use",
+      data: {
+        duration: { value: "", units: "perm", special: "", override: true },
+        target: { override: true, affects: { type: "object", count: "1", choice: false, special: "The Cloak of Many Fashions" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+      },
+    };
+  }
+
+}

@@ -1,0 +1,25 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/** Mystery Key: the official Roll for Chance, an Action whose d100 succeeds on 5 or less (5 percent). */
+export default class MysteryKey extends DDBEnricherData {
+
+  override get type(): IDDBActivityType {
+    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Roll for Chance",
+      activationType: "action",
+      overrideActivation: true,
+      rangeSelf: true,
+      noTemplate: true,
+      noConsumeTargets: true,
+      data: {
+        duration: { value: "", units: "inst", special: "", override: true },
+        roll: { prompt: false, visible: false, name: "Roll for Chance", formula: "1d100cs<6" },
+      },
+    };
+  }
+
+}

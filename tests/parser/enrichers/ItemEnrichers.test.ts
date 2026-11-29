@@ -1223,6 +1223,22 @@ describe("SRDSummonItem", () => {
     });
   });
 
+  it("grows the Pot of Awakening's shrub over 30 days", () => {
+    const e = item("Pot of Awakening");
+    expect(e.type).toBe("summon");
+    expect(e.activity).toMatchObject({
+      name: "Summon",
+      activationType: "day",
+      activationValue: 30,
+      overrideActivation: true,
+      profileKeys: [{ count: "1", name: "SRDCreatureAwakenedShrub2024" }],
+      // the official summon spends nothing, so a stack of pots is not exhausted by one shrub
+      noConsumeTargets: true,
+      rangeSelf: true,
+      data: { duration: { units: "inst" } },
+    });
+  });
+
   it("lets the Hat of Vermin's creature keep its own disposition", () => {
     const e = item("Hat of Vermin");
     expect(e.activity.profileKeys.map((k: any) => k.name)).toEqual(["SRDCreatureBat2024", "SRDCreatureFrog2024", "SRDCreatureRat2024"]);
@@ -3389,5 +3405,89 @@ describe("Tomb of Annihilation item pass (2026-11-29)", () => {
     expect(armor.activity.data).toMatchObject({ save: { ability: ["con"], dc: { formula: "15" } }, damage: { onSave: "half" } });
     // usable on the first donning, before attunement
     expect(armor.activity.data.visibility).toEqual({ requireMagic: false });
+  });
+});
+
+describe("Xanathar's Guide to Everything item pass (2026-11-29)", () => {
+  it("the beads are one Consume, used up", () => {
+    for (const Enricher of [ItemEnrichers.BeadOfNourishment, ItemEnrichers.BeadOfRefreshment]) {
+      const bead = build(Enricher);
+      expect(bead.type).toBe("utility");
+      expect(bead.activity).toMatchObject({ name: "Consume", activationType: "special", targetType: "self", data: { duration: { units: "inst" } } });
+      expect(bead.override.data.system.uses.autoDestroy).toBe(true);
+    }
+  });
+
+  it("the Candle of the Deep burns for the minutes spent from its 60", () => {
+    const candle = build(ItemEnrichers.CandleOfTheDeep);
+    expect(candle.activity).toMatchObject({
+      name: "Light Candle (Minutes)",
+      activationType: "action",
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      addScalingMode: "amount",
+      addConsumptionScalingMax: "@item.uses.max",
+      // the card offers the light only to an activity that targets the user
+      targetType: "self",
+      data: { duration: { value: "@scaling", units: "minute" } },
+    });
+    expect(candle.override.uses).toMatchObject({ max: "60", autoDestroy: true });
+    expect(candle.effects[0]).toMatchObject({ activityMatch: "Light Candle (Minutes)" });
+    expect(candle.effects[0].tokenChanges.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([
+      ["token.light.bright", "5"],
+      ["token.light.dim", "10"],
+    ]));
+  });
+
+  it("a normal candle sheds bright light 5 feet and dim light to 10 feet", () => {
+    const changes = build(ItemEnrichers.Candle).effects[0].changes.map((change: any) => [change.key, change.value]);
+    expect(changes).toEqual(expect.arrayContaining([["token.light.bright", "5"], ["token.light.dim", "10"]]));
+  });
+
+  it("a Moon-Touched Sword's moonlight is a toggled self enchantment with a 15/30 light rider", () => {
+    const sword = build(ItemEnrichers.MoonTouchedSword);
+    const [moonlight] = sword.additionalActivities;
+    expect(moonlight.init).toMatchObject({ type: "enchant", name: "Moonlight" });
+    expect(moonlight.overrides.data).toMatchObject({ enchant: { self: true }, restrictions: { type: "weapon" } });
+    const [enchantment, rider] = sword.effects;
+    expect(enchantment.changes).toEqual([expect.objectContaining({ value: "Sheathe", key: "activities[enchant].name" })]);
+    expect(rider.tokenChanges.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([
+      ["token.light.bright", "15"],
+      ["token.light.dim", "30"],
+    ]));
+  });
+
+  it("names the cloaks' official activities", () => {
+    expect(build(ItemEnrichers.CloakOfBillowing).activity).toMatchObject({ name: "Billow", rangeSelf: true, data: { description: { chatFlavor: "The cloak billows dramatically." } } });
+    expect(build(ItemEnrichers.CloakOfBillowing).activity).toMatchObject({ data: { target: { affects: { type: "object", count: "1" } } } });
+    expect(build(ItemEnrichers.CloakOfManyFashions).activity).toMatchObject({ name: "Use", data: { duration: { units: "perm" } } });
+  });
+
+  it("the Clockwork Amulet forgoes the d20 for a 10, and the Mystery Key rolls its 5 percent", () => {
+    expect(build(ItemEnrichers.ClockworkAmulet).activity).toMatchObject({
+      name: "Forgo Roll",
+      activationType: "special",
+      data: { roll: { name: "d20 Result", formula: "10" } },
+    });
+    expect(build(ItemEnrichers.MysteryKey).activity).toMatchObject({
+      name: "Roll for Chance",
+      activationType: "action",
+      noConsumeTargets: true,
+      data: { roll: { formula: "1d100cs<6" } },
+    });
+  });
+
+  it("the walloping ammunition's save is made by the creature it hits, and the staff's attack is instantaneous", () => {
+    expect(build(ItemEnrichers.WallopingAmmunition).activity).toMatchObject({
+      name: "Walloping Save",
+      activationType: "special",
+      activationCondition: "On a hit with this ammunition",
+      targetType: "creature",
+      rangeType: "any",
+      data: { duration: { units: "inst" } },
+    });
+    expect(build(ItemEnrichers.StaffOfAdornment).activity.data.duration).toEqual({ value: "", units: "inst" });
+    // the doll's 5 feet is a trigger distance, not an area to place
+    expect(build(ItemEnrichers.TalkingDoll).activity).toEqual({ noTemplate: true });
   });
 });
