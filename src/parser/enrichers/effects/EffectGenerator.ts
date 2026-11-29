@@ -525,6 +525,11 @@ export default class EffectGenerator {
     });
   }
 
+  /** A restriction that limits a modifier to so many uses: "1/day", "2/Long Rest", "once per day". */
+  static isLimitedUseRestriction(restriction: string | null | undefined): boolean {
+    return (/\b\d+\s*\/\s*(?:day|long rest|short rest|dawn)\b|\bonce per (?:day|long rest|short rest)\b/i).test(restriction ?? "");
+  }
+
   _addSenseBonus() {
     const senses = ["darkvision", "blindsight", "tremorsense", "truesight"];
 
@@ -533,9 +538,12 @@ export default class EffectGenerator {
     senses.forEach((sense) => {
       // 2024 Devil's Sight arrives as its own subType; it is darkvision that also sees through
       // magical darkness, which dnd5e has no sense for
+      // a sense the restriction limits to so many uses ("1/day": a dragon mask's blindsight for 5
+      // minutes) is the item's activity, not a constant sense
       const base = this.grantedModifiers
         .filter((modifier) => modifier.type === "set-base"
-          && (modifier.subType === sense || (sense === "darkvision" && modifier.subType === "devils-sight")))
+          && (modifier.subType === sense || (sense === "darkvision" && modifier.subType === "devils-sight"))
+          && !EffectGenerator.isLimitedUseRestriction(modifier.restriction))
         .map((mod) => parseInt(String(mod.value)))
         .filter((value) => Number.isFinite(value));
       if (base.length > 0) {
@@ -1485,6 +1493,12 @@ export default class EffectGenerator {
     return { k: "attributes.ac.equippedArmor.system.type.value", o: "in", v: ["light", "medium", "heavy"] };
   }
 
+  /** The no-armor gate of an "unarmored" AC bonus ("while you are wearing no armor"), on 6.1.0+. */
+  static get UNARMORED_AC_CONDITION(): IEffectChangeFilter | null {
+    const armored = EffectGenerator.ARMORED_AC_CONDITION;
+    return armored ? { o: "NOT", v: armored } : null;
+  }
+
   _addACBonusChanges(subType: string, restrictions: (string | null)[] = AC_RESTRICTIONS) {
     const bonusModifiers = DDBModifiers.filterModifiersOld(this.grantedModifiers, "bonus", subType, restrictions);
     // I added subtype here, but this might need to be null
@@ -1492,8 +1506,10 @@ export default class EffectGenerator {
     if (bonus) {
       logger.debug(`Generating ${subType} bonus for ${this.document.name}: ${bonus}`);
       const change = ChangeHelper.unsignedAddChange(`+ ${bonus}`, 18, "system.attributes.ac.bonus");
-      const armored = subType === "armored-armor-class" ? EffectGenerator.ARMORED_AC_CONDITION : null;
-      if (armored) change.conditions = ChangeHelper.conditions(armored);
+      const armorGate = subType === "armored-armor-class"
+        ? EffectGenerator.ARMORED_AC_CONDITION
+        : subType === "unarmored-armor-class" ? EffectGenerator.UNARMORED_AC_CONDITION : null;
+      if (armorGate) change.conditions = ChangeHelper.conditions(armorGate);
       this.effect.system.changes.push(change);
     }
   }
