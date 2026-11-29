@@ -154,7 +154,9 @@ export function itemUses(
   const spent = foundry.utils.getProperty(parser.data, "system.uses.spent") as number | null | undefined;
   return {
     retainUseSpent: true,
-    uses: { max, spent: spent ?? parser.ddbItem?.chargesUsed ?? 0, recovery, autoDestroy: false },
+    // the uses parse (or a per-spell item, which clears them) can leave no spent count; DDB has it on
+    // a character's item as limitedUse.numberUsed and on a party inventory item as chargesUsed
+    uses: { max, spent: spent ?? parser.ddbItem?.limitedUse?.numberUsed ?? parser.ddbItem?.chargesUsed ?? 0, recovery, autoDestroy: false },
   };
 }
 

@@ -3161,3 +3161,83 @@ describe("Hoard of the Dragon Queen item pass (2026-11-29)", () => {
     }
   });
 });
+
+describe("Princes of the Apocalypse weapons of Elemental Evil (2026-11-29)", () => {
+  it("each casts dominate monster on its elementals and performs its node ritual once per dawn", () => {
+    for (const [Enricher, element, ritual] of [
+      [ItemEnrichers.Drown, "Water", "Tears of Endless Anguish"],
+      [ItemEnrichers.Tinderstrike, "Fire", "Dance of the All-Consuming Fire"],
+      [ItemEnrichers.Windvane, "Air", "Song of the Four Winds"],
+    ] as const) {
+      const weapon = build(Enricher);
+      const [dominate, rite] = weapon.additionalActivities;
+      expect(dominate.init).toMatchObject({ type: "cast", name: "Dominate Monster" });
+      expect(dominate.overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+      expect(dominate.build.spellOverride.challenge).toMatchObject({ save: "17", override: true });
+      expect(rite.init.name).toBe(ritual);
+      expect(rite.overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+      expect(rite.overrides.activationCondition).toContain(`${element.toLowerCase()} node, consuming 2,000 gp`);
+      expect(rite.build.activationOverride).toMatchObject({ type: "hour", value: 1 });
+      expect(rite.overrides.data.duration).toMatchObject({ units: "inst", override: true });
+      expect(weapon.activity.data.duration).toMatchObject({ units: "inst" });
+      // the text-parsed item use goes: each power has its own
+      expect(weapon.override).toMatchObject({ retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } });
+    }
+  });
+
+  it("Ironfang also casts shatter for a charge and keeps DDB's charges", () => {
+    const pick = build(ItemEnrichers.Ironfang);
+    expect(pick.additionalActivities.map((a: any) => a.init.name)).toEqual(["Dominate Monster", "Shatter", "The Rumbling"]);
+    expect(pick.additionalActivities[1].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(pick.additionalActivities[2].overrides.activationCondition).toContain("an earth node");
+    // its charges are set even when the per-spell path cleared them
+    expect(pick.override).toMatchObject({
+      retainActivityUseSpent: true,
+      uses: { max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] },
+    });
+    // after the per-spell path nulled the spent count, DDB's own count is kept
+    const spentPick = build(ItemEnrichers.Ironfang, {
+      data: { system: { uses: { spent: null } } },
+      ddbParser: { ddbItem: { limitedUse: { maxUses: 3, numberUsed: 2 } } },
+    });
+    expect(spentPick.override.uses.spent).toBe(2);
+  });
+
+  it("gives dominate monster, built or shipped, its own use per dawn", async () => {
+    const activities: Record<string, any> = {
+      castDominate: { type: "cast", name: "Dominate Monster (Drown) (Legacy)", consumption: { targets: [] } },
+      swarm: { type: "cast", name: "Dominate Monster Swarm", consumption: { targets: [] } },
+      attack: { type: "attack", name: "", consumption: { targets: [] } },
+    };
+    const drown = build(ItemEnrichers.Drown, { data: { system: { activities } } });
+    await drown.cleanup();
+    expect(activities.castDominate.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(activities.castDominate.consumption.targets).toMatchObject([{ type: "activityUses", value: "1" }]);
+    expect(activities.castDominate.activation).toMatchObject({ type: "action", value: 1, condition: "The target is a water elemental", override: true });
+    expect(activities.attack.uses).toBeUndefined();
+    expect(activities.swarm.activation).toBeUndefined();
+  });
+
+  it("on Ironfang, a built Dominate Monster gets its condition and a shipped Shatter spends a charge", async () => {
+    const activities: Record<string, any> = {
+      dominate: { type: "cast", name: "Dominate Monster", consumption: { targets: [] } },
+      shatter: { type: "cast", name: "Shatter (Ironfang) (Legacy)", uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", target: "", value: "1" }] } },
+      attack: { type: "attack", name: "", consumption: { targets: [] } },
+    };
+    await build(ItemEnrichers.Ironfang, { data: { system: { activities } } }).cleanup();
+    expect(activities.dominate.activation).toMatchObject({ condition: "The target is an earth elemental", override: true });
+    expect(activities.dominate.consumption.targets).toMatchObject([{ type: "activityUses", value: "1" }]);
+    expect(activities.shatter.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(activities.shatter.consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+    expect(activities.shatter.activation).toBeUndefined();
+    expect(activities.attack).toEqual({ type: "attack", name: "", consumption: { targets: [] } });
+  });
+});
+
+describe("Rise of Tiamat item pass (2026-11-29)", () => {
+  it("Draakhorn is a special sounding carrying the crew it needs", () => {
+    const horn = build(ItemEnrichers.Draakhorn);
+    expect(horn.type).toBe("utility");
+    expect(horn.activity).toMatchObject({ activationType: "special", activationCondition: expect.stringContaining("third creature sounds it") });
+  });
+});
