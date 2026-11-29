@@ -367,6 +367,8 @@ interface IItemCastDetails {
   ignoreProperties?: string[];
   /** the cast spell's duration ("lasts for 1 minute") */
   duration?: Omit<I5eActivityDuration, "override">;
+  /** the cast spell's target ("the target is any other speaking stone") */
+  target?: Omit<I5eActivityTarget, "override">;
 }
 
 /**
@@ -397,6 +399,7 @@ export function setItemCastDetails(
       foundry.utils.setProperty(activity, "spell.properties", [...new Set([...current, ...details.ignoreProperties])]);
     }
     if (details.duration) foundry.utils.setProperty(activity, "duration", { ...details.duration, override: true });
+    if (details.target) foundry.utils.setProperty(activity, "target", { ...details.target, override: true });
   }
 }
 
@@ -436,7 +439,7 @@ export function litWeaponEnchantment({ name, activity, endName, changes, light, 
   activity: string;
   endName: string;
   changes: IActiveEffectChangeData[];
-  light: { bright: number; dim: number; color?: string; animation?: string };
+  light: { bright: number; dim: number; color?: string; animation?: string; angle?: number };
   description: string;
 }): IDDBEffectHint[] {
   const helper = DDBEnricherData.ChangeHelper;
@@ -470,6 +473,8 @@ export function litWeaponEnchantment({ name, activity, endName, changes, light, 
         ...(light.color ? [helper.overrideChange(light.color, 20, "token.light.color")] : []),
         ...(light.color ? [helper.overrideChange("0.4", 20, "token.light.alpha")] : []),
         ...(light.animation ? [helper.overrideChange(light.animation, 20, "token.light.animation.type")] : []),
+        // a cone of light (a bullseye lantern), in degrees
+        ...(light.angle ? [helper.overrideChange(`${light.angle}`, 20, "token.light.angle")] : []),
       ],
     },
   ];
