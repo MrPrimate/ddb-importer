@@ -3038,3 +3038,126 @@ describe("Gemini sweep of the Basic Rules item pass (2026-11-29)", () => {
     expect(data.system.activities.other.uses.max).toBe("1");
   });
 });
+
+describe("Hoard of the Dragon Queen item pass (2026-11-29)", () => {
+  it("the dragon masks give Legendary Resistance, Dragon Sight and the color's property", () => {
+    const red = build(ItemEnrichers.RedDragonMask);
+    expect(red.stopDefaultActivity).toBe(true);
+    const names = red.additionalActivities.map((a: any) => a.init.name);
+    expect(names).toEqual(["Legendary Resistance", "Dragon Sight", "Dragon Fire"]);
+    const [resistance, sight, fire] = red.additionalActivities;
+    expect(resistance.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "day", type: "recoverAll" }] });
+    // only Dragon Sight lasts its 5 minutes; the description's first duration must not reach the rest
+    expect(resistance.overrides.data.duration).toMatchObject({ units: "inst", override: true });
+    expect(fire.overrides.data.duration).toMatchObject({ units: "inst", override: true });
+    expect(sight.overrides.data.uses.max).toBe("1");
+    // applying Burning rolls nothing; the 1d6 is the effect's turn-start roll
+    expect(fire.init.type).toBe("utility");
+    expect(fire.build.damageParts ?? []).toEqual([]);
+    const [sightEffect] = red.effects;
+    expect(sightEffect).toMatchObject({ name: "Dragon Sight", activityMatch: "Dragon Sight", options: { durationSeconds: 300 } });
+    expect(sightEffect.changes[0]).toMatchObject({ key: "system.attributes.senses.ranges.blindsight", value: "30" });
+    const burning = red.effects.find((e: any) => e.name === "Dragon Fire: Burning");
+    expect(burning).toMatchObject({ activityMatch: "Dragon Fire", options: { durationSeconds: null, expiry: null } });
+    expect(burning.statuses).toBeUndefined();
+    expect(burning.midiChanges[0]).toMatchObject({ key: "flags.midi-qol.OverTime" });
+    expect(burning.midiChanges[0].value).not.toContain("undefined");
+    expect(fire.overrides.noeffect).toBe(false);
+    expect(build(ItemEnrichers.BlackDragonMask).additionalActivities).toHaveLength(2);
+    const white = build(ItemEnrichers.WhiteDragonMask);
+    expect(white.additionalActivities.map((a: any) => a.init.name)).toEqual(["Legendary Resistance", "Dragon Sight"]);
+    const fury = white.effects.find((e: any) => e.name === "Winter's Fury");
+    expect(fury.options).toMatchObject({ transfer: true, disabled: false, durationSeconds: null });
+    expect(JSON.stringify(fury.changes[0].conditions)).toContain("attributes.hp.pct");
+    expect(fury.changes[0]).toMatchObject({ key: "damage", value: "1d8[cold]" });
+    expect(JSON.stringify(fury.changes[0].conditions)).not.toContain("statuses.bloodied");
+    const blue = build(ItemEnrichers.BlueDragonMask);
+    expect(blue.effects.map((e: any) => e.name)).toEqual(["Dragon Sight", "Lingering Shock"]);
+  });
+
+  it("the Mask of the Dragon Queen has five Legendary Resistances and every color's property", () => {
+    const queen = build(ItemEnrichers.MaskOfTheDragonQueen);
+    const [resistance] = queen.additionalActivities;
+    expect(resistance.overrides.data.uses.max).toBe("5");
+    expect(queen.additionalActivities.map((a: any) => a.init.name)).toEqual([
+      "Legendary Resistance", "Dragon Sight", "Lingering Shock", "Dragon Fire",
+    ]);
+    expect(queen.effects.map((e: any) => e.name)).toEqual(["Dragon Sight", "Winter's Fury", "Dragon Fire: Burning", "Lingering Shock"]);
+    // one choice among the masks' properties on the Queen, so it starts disabled there
+    expect(queen.effects.find((e: any) => e.name === "Winter's Fury").options.disabled).toBe(true);
+  });
+
+  it("Dragongleam holds 10 charges of Daylight, and builds the cast only when DDB ships none", () => {
+    const data: any = { system: { uses: { spent: 0 } } };
+    const fresh = build(ItemEnrichers.Dragongleam, { data, ddbParser: { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } } });
+    expect(fresh.override.uses).toMatchObject({ max: "10", recovery: [] });
+    const [cast] = fresh.additionalActivities;
+    expect(cast.overrides).toMatchObject({ addSpellUuid: "Daylight", addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("Wand of Winter fires Ray of Frost as fixed +5 attacks, casts Sleet Storm and Ice Storm at DC 15, and checks its last charge", () => {
+    const enricher = build(ItemEnrichers.WandOfWinter, { ddbParser: { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } } });
+    const activities = enricher.additionalActivities;
+    expect(activities.map((a: any) => a.init.name)).toEqual(["Ray of Frost", "Ray of Frost (5th Level)", "Sleet Storm", "Ice Storm", "Last Charge Check"]);
+    const [ray, ray5, sleet, ice, check] = activities;
+    expect(ray.overrides).toMatchObject({ noConsumeTargets: true, data: { attack: { bonus: "5", flat: true, type: { classification: "spell" } } } });
+    expect(ray.build.damageParts[0]).toMatchObject({ number: 1, denomination: 8, types: ["cold"] });
+    expect(ray5.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(ray.overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(ray5.build.damageParts[0]).toMatchObject({ number: 2, denomination: 8 });
+    expect(sleet.overrides).toMatchObject({ itemConsumeValue: "3" });
+    expect(ice.build.spellOverride.challenge).toMatchObject({ save: "15", override: true });
+    expect(check.overrides.activationCondition).toContain("on a 20");
+    expect(enricher.effects.map((e: any) => e.activitiesMatch)).toEqual([["Ray of Frost", "Ray of Frost (5th Level)"]]);
+  });
+
+  it("Wand of Winter drops DDB's own Ray of Frost cast for the fixed attacks", async () => {
+    const data: any = { system: { activities: {
+      cast1: { type: "cast", name: "Ray of Frost (Wand of Winter)" },
+      cast2: { type: "cast", name: "Sleet Storm (Wand of Winter)" },
+    } } };
+    await build(ItemEnrichers.WandOfWinter, { data }).cleanup();
+    expect(Object.keys(data.system.activities)).toEqual(["cast2"]);
+  });
+
+  it("Dragontooth Dagger adds a stronger attack against Cult of the Dragon enemies", () => {
+    const [attack] = build(ItemEnrichers.DragontoothDagger).additionalActivities;
+    expect(attack.init.name).toBe("Attack vs Cult Enemy");
+    expect(attack.overrides.data.attack.bonus).toBe("1");
+    expect(attack.build.damageParts.map((p: any) => p.types?.[0])).toEqual(["piercing", "acid"]);
+  });
+
+  it("Insignia of Claws gives worn +1 attack and damage rules on unarmed attacks and natural weapons", () => {
+    const [hint] = build(ItemEnrichers.InsigniaOfClaws).effects;
+    expect(hint.options.transfer).toBe(true);
+    expect(hint.changes.map((c: any) => c.key)).toEqual(["attack", "damage"]);
+    const conditions = JSON.stringify(hint.changes[0].conditions);
+    expect(conditions).toContain("roll.attack.classification");
+    expect(conditions).toContain("item.type.value");
+  });
+
+  it("the dragon masks keep their spent daily uses on a re-import, and Lingering Shock blocks reactions under midi and AC5e", () => {
+    expect(build(ItemEnrichers.RedDragonMask).override).toMatchObject({ retainActivityUseSpent: true });
+    const shock = build(ItemEnrichers.BlueDragonMask).effects.find((e: any) => e.name === "Lingering Shock");
+    expect(shock.midiChanges).toHaveLength(1);
+    expect(shock.ac5eChanges).toHaveLength(1);
+  });
+
+  it("Bracers of Defense give +2 AC with no armor and no shield from dnd5e 6.1", () => {
+    const original = (globalThis as any).game.system;
+    const spy = vi.spyOn(foundry.utils, "isNewerVersion").mockImplementation((next, current) =>
+      String(next).localeCompare(String(current), undefined, { numeric: true }) > 0);
+    try {
+      (globalThis as any).game.system = { ...(original ?? {}), version: "6.1.0" };
+      const enricher = build(ItemEnrichers.BracersOfDefense);
+      expect(enricher.clearAutoEffects).toBe(true);
+      const [change] = enricher.effects[0].changes;
+      expect(change).toMatchObject({ key: "system.attributes.ac.bonus", value: "2" });
+      expect(change.conditions).toContain("equippedArmor");
+      expect(change.conditions).toContain("equippedShield");
+    } finally {
+      (globalThis as any).game.system = original;
+      spy.mockRestore();
+    }
+  });
+});
