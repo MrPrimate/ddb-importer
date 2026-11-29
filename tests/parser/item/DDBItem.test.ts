@@ -1624,6 +1624,12 @@ describe("DDBItem.firstDurationMatch", () => {
     expect(first("It glows for an hour.")).toEqual({ value: "", unit: "hour" });
     expect(first("It costs a charge for each hour, once each turn, every 10 minutes; it lasts 8 hours.")).toEqual({ value: "8", unit: "hours" });
     expect(first("It hums per 10 minutes.")).toBeNull();
+    expect(first("You can use it 3 times a day, once a day at dusk, or twice an hour; the song lasts 1 minute.")).toEqual({ value: "1", unit: "minute" });
+    expect(first("If it is used twice in 24 hours, the warrior is free; he stays for 1 hour.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("Summon it once a day for 7 consecutive days, or stay attuned for 24 consecutive hours.")).toBeNull();
+    expect(first("It can be used several times a day.")).toBeNull();
+    expect(first("A creature is affected only once during a turn; the ward lasts for 3 consecutive rounds.")).toEqual({ value: "3", unit: "rounds" });
+    expect(first("The ward lasts for 3 consecutive years.")).toEqual({ value: "3", unit: "years" });
     expect(first("The ward lasts for 1d12 hours.")).toEqual({ value: "", unit: "hours" });
     expect(first("The limb regrows over 1d6 + 1 days.")).toEqual({ value: "", unit: "days" });
     expect(first("It flares every 1d4 hours and fades after 2 days.")).toEqual({ value: "2", unit: "days" });

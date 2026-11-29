@@ -479,20 +479,31 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   /**
    * The first duration a description gives: a whole unit word ("daylight", "turned" and
-   * "instantly" are none), not a rate or a recurrence ("once per day", "60 feet per round", "for
-   * each hour", "every 10 minutes"), and a month or year only with its count ("After one year" in a
-   * weapon's lore is none), so those are skipped for the next match. "For a minute" or "an hour"
+   * "instantly" are none), not a rate or a recurrence ("once per day", "3 times a day", "60 feet
+   * per round", "for each hour", "every 10 minutes", "twice in 24 hours") or a requirement ("for 24
+   * consecutive hours"), and a month or year only with its count ("After one year" in a weapon's
+   * lore is none), so those are skipped for the next match. "For a minute" or "an hour"
    * still reads as the unit with no value.
    */
   static firstDurationMatch(text: string, units: string): { value: string; unit: string } | null {
     const expression = new RegExp(`(\\d*)(?:\\s)(${units})\\b`, "g");
     const counted = /^(?:months?|years?)$/;
     for (const match of text.matchAll(expression)) {
-      if (!match[1] && counted.test(match[2])) continue;
       const before = text.slice(0, match.index);
+      // "24 consecutive hours" or "7 consecutive days" is a requirement to meet, unless something
+      // lasts for them ("the ward lasts for 3 consecutive rounds")
+      if ((/\bconsecutive\s*$/i).test(before)) {
+        const lasting = before.match(/\blasts?\s+(?:for\s+)?(\d+)\s+consecutive\s*$/i);
+        if (lasting) return { value: lasting[1], unit: match[2] };
+        continue;
+      }
+      if (!match[1] && counted.test(match[2])) continue;
       // a recurrence, with any rolled count ("every 1d4 hours") taken off first
       const lead = match[1] ? before.replace(/(?:\d*d\d+\s*[+-]\s*|\d*d|\d+\s*[+-]\s*)$/i, "") : before;
       if ((/\b(?:per|each|every)\s*$/i).test(lead)) continue;
+      // a frequency ("once a day", "3 times a day", "twice an hour") is a rate too, and so is the
+      // window one is counted over ("activated twice in 24 hours")
+      if ((/\b(?:once|twice|thrice|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|several|many|multiple) times)\s+(?:(?:during\s+)?an?|in|within)\s*$/i).test(lead)) continue;
       // a rolled duration ("for 1d12 hours", "1d6 + 1 days") keeps its unit but no count: the
       // digits are the die or the modifier
       if (match[1] && (/(?:\dd|[+-]\s*)$/i).test(before)) return { value: "", unit: match[2] };
