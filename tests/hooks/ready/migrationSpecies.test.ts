@@ -1,10 +1,14 @@
 import { migration } from "../../../src/hooks/ready/migraton";
 import { migrateJournalsToDDBSheet } from "../../../src/hooks/ready/migration/migration_5_6_0_journals";
+import { migrateItemFlavouredSpells } from "../../../src/hooks/ready/migration/migration_7_6_5_itemSpells";
 import utils from "../../../src/lib/Utils";
 import { resetMockSettings, setMockSettings } from "../../_setup/foundryMocks";
 
 vi.mock("../../../src/hooks/ready/migration/migration_5_6_0_journals", () => ({
   migrateJournalsToDDBSheet: vi.fn(async () => undefined),
+}));
+vi.mock("../../../src/hooks/ready/migration/migration_7_6_5_itemSpells", () => ({
+  migrateItemFlavouredSpells: vi.fn(async () => undefined),
 }));
 
 describe("species selection ready migration", () => {
@@ -29,7 +33,7 @@ describe("species selection ready migration", () => {
     setMockSettings({ "data-version": "6.5.0", "munching-policy-character-species": selection });
     await migration();
     expect(utils.getSetting("munching-policy-character-species")).toEqual([]);
-    expect(utils.getSetting("data-version")).toBe("7.5.5");
+    expect(utils.getSetting("data-version")).toBe("7.6.5");
     expect(migrateJournalsToDDBSheet).not.toHaveBeenCalled();
     expect(ui.notifications.info).toHaveBeenCalledTimes(1);
     setMockSettings({ "munching-policy-character-species": ["1228963568:4"] });
@@ -51,5 +55,14 @@ describe("species selection ready migration", () => {
     await migration();
     expect(game.settings.set).not.toHaveBeenCalled();
     expect(utils.getSetting("munching-policy-character-species")).toEqual([4]);
+  });
+
+  it("repairs item-flavoured spells once, from a world older than 7.6.5", async () => {
+    setMockSettings({ "data-version": "7.5.5", "munching-policy-character-species": [] });
+    await migration();
+    expect(migrateItemFlavouredSpells).toHaveBeenCalledTimes(1);
+    expect(utils.getSetting("data-version")).toBe("7.6.5");
+    await migration();
+    expect(migrateItemFlavouredSpells).toHaveBeenCalledTimes(1);
   });
 });

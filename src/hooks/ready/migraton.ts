@@ -1,8 +1,9 @@
 import logger from "../../lib/Logger";
 import { utils } from "../../lib/_module";
 import { migrateJournalsToDDBSheet } from "./migration/migration_5_6_0_journals";
+import { migrateItemFlavouredSpells } from "./migration/migration_7_6_5_itemSpells";
 
-const SCHEMA_VERSION = "7.5.5";
+const SCHEMA_VERSION = "7.6.5";
 
 
 export function registerSettings () {
@@ -41,6 +42,13 @@ export async function migration() {
     if (selectedSpecies.length > 0) {
       ui.notifications.info("DDB Importer: saved species selections have been reset. Select species again before munching; an empty selection imports all enabled sources.");
     }
+  }
+
+  if (foundry.utils.isNewerVersion("7.6.5", dataVersion)) {
+    // spells an earlier character import munched with an item's charges, and their actor copies
+    logger.info("Repairing item-flavoured spells");
+    await migrateItemFlavouredSpells();
+    logger.info("Item spell repair complete");
   }
 
   if (dataVersion !== SCHEMA_VERSION) {
