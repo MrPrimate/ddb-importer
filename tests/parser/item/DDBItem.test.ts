@@ -1654,3 +1654,25 @@ describe("DDBItem.coveredByOtherProficiency", () => {
     expect(DDBItem.coveredByOtherProficiency(javelin, [{ name: "Javelin" }])).toBe(false);
   });
 });
+
+describe("DDBItem consumable trinket uses", () => {
+  const uses = (name: string, tags: string[] = []) => {
+    const fake: any = {
+      data: { system: { uses: {} } },
+      ddbItem: {},
+      actionData: {},
+      systemType: { value: "trinket" },
+      ddbDefinition: { name, tags, magic: false },
+      isSpellwrought: false,
+    };
+    (DDBItem.prototype as any)._generateConsumableUses.call(fake);
+    return fake.data.system.uses;
+  };
+
+  it("spends a stacked trinket the dictionary lists as used up, and keeps other trinkets reusable", () => {
+    expect(uses("Insect Repellent-Salve", ["Utility"]).autoDestroy).toBe(true);
+    expect(uses("Tej").autoDestroy).toBe(true);
+    expect(uses("Candle", ["Consumable"]).autoDestroy).toBe(true);
+    expect(uses("Rope, Hempen (50 feet)", ["Utility"]).autoDestroy).toBe(false);
+  });
+});

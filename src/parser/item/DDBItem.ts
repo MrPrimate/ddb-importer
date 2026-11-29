@@ -81,6 +81,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   static NON_CONTAINERS = DICTIONARY.equipment.NON_CONTAINERS;
   static CONSUMABLE_WONDROUS_ITEMS = DICTIONARY.equipment.CONSUMABLE_WONDROUS_ITEMS;
   static CONSUMABLE_TRINKETS = DICTIONARY.equipment.CONSUMABLE_TRINKETS;
+  static SPENT_TRINKETS = DICTIONARY.equipment.SPENT_TRINKETS;
   static POTIONS = DICTIONARY.equipment.POTIONS;
   static VIAL_GEAR = DICTIONARY.equipment.VIAL_GEAR;
   static AMMUNITION = DICTIONARY.equipment.AMMUNITION;
@@ -2812,9 +2813,10 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         autoDestroy: true,
       };
     }
-    // trinkets are reusable gear unless DDB tags them "Consumable" (Candle, Chalk, Ink)
+    // trinkets are reusable gear unless DDB tags them "Consumable" (Candle, Chalk, Ink) or the
+    // dictionary lists them as used up (Insect Repellent, Tej)
     const spentTrinket = this.systemType.value === "trinket" && !this.ddbDefinition.magic
-      && this.ddbDefinition.tags.includes("Consumable");
+      && (this.ddbDefinition.tags.includes("Consumable") || DDBItem.SPENT_TRINKETS.includes(this.ddbDefinition.name));
     const autoDestroyValue = !["wand", "trinket", "ring", "wondrous"].includes(this.systemType.value ?? "")
       || this.isSpellwrought || spentTrinket;
     foundry.utils.setProperty(this.data, "system.uses.autoDestroy", autoDestroyValue);

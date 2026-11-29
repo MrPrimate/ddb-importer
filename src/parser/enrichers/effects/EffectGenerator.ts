@@ -796,11 +796,27 @@ export default class EffectGenerator {
       this.effect.system.changes.push(ChangeHelper.unsignedAddChange(1, 20, "flags.dnd5e.initiativeAdv"));
     }
 
-    const advantageBonus = DDBModifiers.getValueFromModifiers(this.grantedModifiers, "initiative", "initiative", "bonus");
     // alert feet gets special bonus
-    if (advantageBonus && this.document.name !== "Alert") {
+    if (this.document.name === "Alert") return;
+    // an item's "while not incapacitated" (Scorpion Armor), "if the bearer isn't incapacitated"
+    // (Shield of the Silver Dragon): the bonus is gated on the roller's status
+    // the subject is the bearer, not an ally ("if an ally isn't incapacitated")
+    const unlessIncapacitated = (mod: IModifiersMod) => this.type === "item"
+      && (/\b(?:while|if|as long as)\s+(?:(?:you|the (?:bearer|wearer|wielder))\s+)?(?:(?:are|is)\s+)?(?:not|isn[’']t|aren[’']t)\s+incapacitated\b/i)
+        .test(mod.restriction ?? "");
+    const gated = this.grantedModifiers.filter(unlessIncapacitated);
+    const ungated = this.grantedModifiers.filter((mod) => !unlessIncapacitated(mod));
+    const bonus = DDBModifiers.getValueFromModifiers(ungated, "initiative", "initiative", "bonus");
+    if (bonus) {
       logger.debug(`Generating Initiative bonus for ${this.document.name}`);
-      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(advantageBonus, 20, "system.attributes.init.roll.bonus"));
+      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(bonus, 20, "system.attributes.init.roll.bonus"));
+    }
+    const gatedBonus = DDBModifiers.getValueFromModifiers(gated, "initiative", "initiative", "bonus");
+    if (gatedBonus) {
+      logger.debug(`Generating Initiative bonus while not Incapacitated for ${this.document.name}`);
+      const change = ChangeHelper.unsignedAddChange(gatedBonus, 20, "system.attributes.init.roll.bonus");
+      change.conditions = ChangeHelper.conditions(ChangeHelper.notStatusFilter("incapacitated"));
+      this.effect.system.changes.push(change);
     }
   }
 

@@ -15,6 +15,7 @@ export interface Equipment {
   NON_CONTAINERS: string[];
   CONSUMABLE_WONDROUS_ITEMS: string[];
   CONSUMABLE_TRINKETS: string[];
+  SPENT_TRINKETS: string[];
   POTIONS: string[];
   VIAL_GEAR: string[];
   AMMUNITION: string[];
@@ -93,6 +94,8 @@ export const EQUIPMENT: Equipment = {
     "Block and Tackle",
     "Book",
     "Magnifying Glass",
+    // reusable: it catches rainwater rather than being used up (Tomb of Annihilation)
+    "Rain Catcher",
     "Scale, Merchant's",
     "Signet Ring",
     "String",
@@ -165,6 +168,13 @@ export const EQUIPMENT: Equipment = {
     "Deck of Miscellany",
     "Smokepowder",
     // "Propeller Helm",
+  ],
+  // mundane trinket consumables DDB does not tag "Consumable" that a use still spends, so each use
+  // takes one from the stack
+  SPENT_TRINKETS: [
+    "Insect Repellent-Incense",
+    "Insect Repellent-Salve",
+    "Tej",
   ],
   POTIONS: [
     "Melon Soda",

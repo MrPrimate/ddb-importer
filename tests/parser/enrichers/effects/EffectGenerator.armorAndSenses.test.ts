@@ -1,7 +1,8 @@
 import EffectGenerator from "../../../../src/parser/enrichers/effects/EffectGenerator";
 
-// An "unarmored" AC bonus needs no armor worn (dnd5e 6.1 gathers the armor before effects), and a
-// sense DDB limits to so many uses is an activity, not a constant. Invented modifiers.
+// An "unarmored" AC bonus needs no armor worn (dnd5e 6.1 gathers the armor before effects), a
+// sense DDB limits to so many uses is an activity, not a constant, and an initiative bonus "while
+// not incapacitated" is gated on that status. Invented modifiers.
 
 const ddb: any = {
   character: {
@@ -13,12 +14,12 @@ const ddb: any = {
   },
 };
 
-const buildGenerator = (grantedModifiers: any[]): any => new (EffectGenerator as any)({
+const buildGenerator = (grantedModifiers: any[], type = "item"): any => new (EffectGenerator as any)({
   ddb,
   character: { flags: {}, system: {} },
   ddbItem: { definition: { name: "Test Mask", grantedModifiers, isConsumable: false, canEquip: true, canAttune: true } },
   document: { name: "Test Mask", effects: [], flags: {} },
-  type: "item",
+  type,
   isCompendiumItem: true,
 });
 
@@ -64,6 +65,37 @@ describe("EffectGenerator armor and limited senses", () => {
     ]);
     generator._addSenseBonus();
     expect(generator.effect.system.changes.map((c: any) => c.key)).toEqual(["system.attributes.senses.ranges.truesight"]);
+  });
+
+  it("gates an initiative bonus restricted to not being incapacitated, and keeps the others ungated", () => {
+    const generator = buildGenerator([
+      modifier("bonus", "initiative", { value: 5, fixedValue: 5, restriction: "while not incapacitated" }),
+      modifier("bonus", "initiative", { value: 2, fixedValue: 2, restriction: "if the bearer isn\u2019t incapacitated" }),
+      modifier("bonus", "initiative", { value: 1, fixedValue: 1 }),
+    ]);
+    generator._addInitiativeBonuses();
+    const changes = generator.effect.system.changes.map((c: any) => [c.key, c.value, c.conditions ? JSON.parse(c.conditions) : undefined]);
+    expect(changes).toEqual([
+      ["system.attributes.init.roll.bonus", "1", undefined],
+      ["system.attributes.init.roll.bonus", "5 + 2", { o: "NOT", v: { k: "statuses.incapacitated", o: "gte", v: 1 } }],
+    ]);
+  });
+
+  it("gates only on the bearer's own status, not an ally's", () => {
+    const generator = buildGenerator([
+      modifier("bonus", "initiative", { value: 3, fixedValue: 3, restriction: "if an ally isn't incapacitated" }),
+      modifier("bonus", "initiative", { value: 1, fixedValue: 1, restriction: "as long as you aren't incapacitated" }),
+    ]);
+    generator._addInitiativeBonuses();
+    expect(generator.effect.system.changes.map((c: any) => [c.value, Boolean(c.conditions)])).toEqual([["3", false], ["1", true]]);
+  });
+
+  it("leaves a feature's restricted initiative bonus to its enricher", () => {
+    const generator = buildGenerator([
+      modifier("bonus", "initiative", { value: 5, fixedValue: 5, restriction: "while not incapacitated" }),
+    ], "feat");
+    generator._addInitiativeBonuses();
+    expect(generator.effect.system.changes.map((c: any) => [c.value, c.conditions])).toEqual([["5", undefined]]);
   });
 
   it("reads a limited-use restriction", () => {
