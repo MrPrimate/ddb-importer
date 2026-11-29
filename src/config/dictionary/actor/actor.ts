@@ -255,7 +255,7 @@ export const ACTOR = {
     { name: "Simple", type: "Weapon", subType: "Simple Weapons", foundryValue: "sim", advancement: "" },
     { name: "Martial", type: "Weapon", subType: "Martial Weapons", foundryValue: "mar", advancement: "" },
     // Simple Weapons
-    { name: "Boomerang", type: "Weapon", subType: "Simple Weapon", foundryValue: "", advancement: "sim", melee: false, ranged: true, properties: { ret: true } },
+    { name: "Boomerang", type: "Weapon", subType: "Simple Weapon", foundryValue: "", advancement: "sim", melee: false, ranged: true, properties: { ret: true }, proficientAs: "Javelin" },
     { name: "Club", type: "Weapon", subType: "Simple Weapon", mastery: "slow", foundryValue: "club", advancement: "sim", melee: true, ranged: false, properties: { lgt: true } },
     { name: "Crossbow, Light", type: "Weapon", subType: "Simple Weapon", mastery: "slow", ammunitionType: "crossbowBolt", foundryValue: "lightcrossbow", advancement: "sim", melee: false, ranged: true, properties: { amm: true, lod: true, two: true } },
     { name: "Dagger", type: "Weapon", subType: "Simple Weapon", mastery: "nick", foundryValue: "dagger", advancement: "sim", melee: true, ranged: true, properties: { lgt: true, fin: true, thr: true } },

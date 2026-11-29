@@ -34,6 +34,7 @@ vi.mock("../../../src/effects/restrictions", () => ({
 
 import DDBItem from "../../../src/parser/item/DDBItem";
 import SystemHelpers from "../../../src/lib/SystemHelpers";
+import { DICTIONARY } from "../../../src/config/_module";
 import { JEWEL_OF_THREE_PRAYERS, NO_CHARGE_VESTIGE } from "../../_fixtures/ddb/vestiges";
 import { setMockModules, setMockSettings } from "../../_setup/foundryMocks";
 
@@ -1634,5 +1635,22 @@ describe("DDBItem.firstDurationMatch", () => {
     expect(first("The limb regrows over 1d6 + 1 days.")).toEqual({ value: "", unit: "days" });
     expect(first("It flares every 1d4 hours and fades after 2 days.")).toEqual({ value: "2", unit: "days" });
     expect(first("It wakes every 1d6 + 1 days and sleeps for 8 hours.")).toEqual({ value: "8", unit: "hours" });
+  });
+});
+
+describe("DDBItem.coveredByOtherProficiency", () => {
+  const boomerang = DICTIONARY.actor.proficiencies.find((prof) => prof.type === "Weapon" && prof.name === "Boomerang");
+
+  it("covers the Boomerang type for a character proficient with the javelin", () => {
+    expect(boomerang?.properties).toMatchObject({ ret: true });
+    expect(DDBItem.coveredByOtherProficiency(boomerang, [{ name: "Javelin" }])).toBe(true);
+    expect(DDBItem.coveredByOtherProficiency(boomerang, [{ name: "javelin" }])).toBe(true);
+  });
+
+  it("covers nothing without that proficiency or for a type with no alias", () => {
+    expect(DDBItem.coveredByOtherProficiency(boomerang, [{ name: "Dagger" }])).toBe(false);
+    expect(DDBItem.coveredByOtherProficiency(boomerang, undefined)).toBe(false);
+    const javelin = DICTIONARY.actor.proficiencies.find((prof) => prof.type === "Weapon" && prof.name === "Javelin");
+    expect(DDBItem.coveredByOtherProficiency(javelin, [{ name: "Javelin" }])).toBe(false);
   });
 });

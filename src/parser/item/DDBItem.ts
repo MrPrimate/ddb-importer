@@ -478,6 +478,20 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   /**
+   * Whether a weapon type is one another weapon's proficiency covers ("any creature proficient with
+   * the javelin is also proficient with this weapon", the Boomerang) and the character has that
+   * proficiency; dnd5e cannot see it, as it keys proficiency by category and base item.
+   */
+  static coveredByOtherProficiency(
+    dictionaryWeapon: { proficientAs?: string } | undefined,
+    proficiencies: { name: string }[] | undefined,
+  ): boolean {
+    const proficientAs = dictionaryWeapon?.proficientAs?.toLowerCase();
+    if (!proficientAs) return false;
+    return (proficiencies ?? []).some((proficiency) => proficiency.name.toLowerCase() === proficientAs);
+  }
+
+  /**
    * The first duration a description gives: a whole unit word ("daylight", "turned" and
    * "instantly" are none), not a rate or a recurrence ("once per day", "3 times a day", "60 feet
    * per round", "for each hour", "every 10 minutes", "twice in 24 hours") or a requirement ("for 24
@@ -3742,6 +3756,14 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       && this.characterProficiencies.some((proficiency) => proficiency.name === "Firearms")
       && "proficient" in this.data.system
     ) {
+      this.data.system.proficient = 1;
+    }
+    // DDB ships the Boomerang type with no properties; the dictionary's Returning only marks its
+    // return on a miss, as dnd5e spends quantity only on thrown and ammunition attacks
+    if (dictionaryWeapon?.properties?.ret) {
+      this.data.system.properties = utils.addToProperties(this.data.system.properties, "ret");
+    }
+    if ("proficient" in this.data.system && DDBItem.coveredByOtherProficiency(dictionaryWeapon, this.characterProficiencies)) {
       this.data.system.proficient = 1;
     }
 
