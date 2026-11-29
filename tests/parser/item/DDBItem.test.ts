@@ -1502,6 +1502,7 @@ describe("DDBItem.foldSpellPotionDrink", () => {
           _id: "cast",
           type: "cast",
           name: "Quickening (Draught of Quickening)",
+          spell: { properties: ["vocal", "somatic", "material", "concentration"] },
           consumption: { targets: castTargets },
           effects: drinkEffects.map((_id) => ({ _id })),
         },
@@ -1518,6 +1519,7 @@ describe("DDBItem.foldSpellPotionDrink", () => {
     expect(DDBItem.isSpellPotionText("<p>When you drink this potion, you can cast the level 2 version of the Lull spell (save DC 13).</p>")).toBe(true);
     expect(DDBItem.isSpellPotionText("<p>When you drink this potion, you regain 2d4 Hit Points. It tastes like a spell.</p>")).toBe(false);
     expect(DDBItem.isSpellPotionText("<p>Applying the oil takes 10 minutes. The creature then gains the effect of the Mist spell.</p>")).toBe(false);
+    expect(DDBItem.isSpellPotionText("<p>When you drink this potion, you can cast the Lull spell (save DC 13) at will for 1 hour.</p>")).toBe(false);
   });
 
   it("folds the drink into the cast: its activation, duration and the potion", () => {
@@ -1532,11 +1534,34 @@ describe("DDBItem.foldSpellPotionDrink", () => {
     expect(data.effects.map((effect: any) => effect._id)).toEqual(["aura"]);
   });
 
-  it("keeps a cast's own consumption and leaves a rolled duration to the spell", () => {
+  it("keeps a cast's own consumption and shows a rolled duration as special", () => {
     const data = potion({ castTargets: [{ type: "itemUses", target: "", value: "1" }] });
     DDBItem.foldSpellPotionDrink(data, "cast", "<p>When you drink this potion, you gain the effect of the Quickening spell for 1d4 hours.</p>");
     expect(data.system.activities.cast.consumption.targets).toHaveLength(1);
+    expect(data.system.activities.cast.duration).toMatchObject({ units: "spec", special: "1d4 hours", concentration: false, override: true });
+  });
+
+  it("takes the duration from the spell sentence, not from other text", () => {
+    const data = potion();
+    // the drink's own parse reads the first duration in the text
+    data.system.activities.drink.duration = { value: "1", units: "hour", override: true };
+    DDBItem.foldSpellPotionDrink(data, "cast", "<p>It fizzes for 1 hour after it is opened. When you drink this potion, you gain the effect of the Quickening spell for 10 minutes (no Concentration required).</p>");
+    expect(data.system.activities.cast.duration).toMatchObject({ value: "10", units: "minute", override: true });
+    const rolled = potion();
+    DDBItem.foldSpellPotionDrink(rolled, "cast", "<p>Its fumes linger for 1d4 hours. When you drink this potion, you gain the effect of the Quickening spell for 1 minute (no Concentration required).</p>");
+    expect(rolled.system.activities.cast.duration).toMatchObject({ value: "1", units: "minute" });
+    const none = potion();
+    none.system.activities.drink.duration = { value: "1", units: "hour", override: true };
+    DDBItem.foldSpellPotionDrink(none, "cast", "<p>It fizzes for 1 hour after it is opened. When you drink this potion, you gain the effect of the Quickening spell (no Concentration required).</p>");
+    expect(none.system.activities.cast.duration).toBeUndefined();
+  });
+
+  it("leaves the spell's duration alone when the potion keeps its concentration", () => {
+    const data = potion();
+    data.system.activities.cast.spell.properties = ["vocal", "somatic", "material"];
+    DDBItem.foldSpellPotionDrink(data, "cast", TEXT);
     expect(data.system.activities.cast.duration).toBeUndefined();
+    expect(data.system.activities.cast.activation).toMatchObject({ type: "bonus", override: true });
   });
 
   it("leaves a named drink, another activity or other text alone", () => {

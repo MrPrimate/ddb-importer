@@ -4250,22 +4250,35 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * spell", "...you can cast the level 3 version of the Animal Friendship spell".
    */
   static isSpellPotionText(description: string): boolean {
+    return DDBItem.spellPotionSentence(description) !== null;
+  }
+
+  /**
+   * The sentence that makes a potion's drink the spell, up to its full stop (so with any "(no
+   * Concentration required)" and the duration it gives), or null; a grant "at will" is a casting
+   * window, not one cast, and gives none.
+   */
+  static spellPotionSentence(description: string): string | null {
     const text = (description ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
-    return (/when you drink this potion, you (?:gain the\b[^.]*?\beffects? of|can cast)\b[^.]*?\bspell\b/i).test(text);
+    const sentence = text.match(/when you drink this potion, you (?:gain the\b[^.]*?\beffects? of|can cast)\b[^.]*?\bspell\b[^.]*/i)?.[0];
+    if (!sentence || (/\bat will\b/i).test(sentence)) return null;
+    return sentence;
   }
 
   /**
    * A potion whose drink is a spell is one cast that spends the potion, as the official potions
    * are (Potion of Speed, Potion of Clairvoyance): the parser's bare drink utility goes, and the
    * cast takes its activation (a Bonus Action under the 2024 rules), its consumption of the
-   * potion and, unless the text rolls it ("for 1d4 hours"), its duration. An effect only the drink
+   * potion and, when the potion waives the spell's concentration, its duration (a rolled one, "for
+   * 1d4 hours", as a special duration). An effect only the drink
    * applied goes with it, since the spell's own effect replaces it; a cast carries no effects.
    * Only a potion whose sole other activity is that drink is reshaped. Returns the removed drink's
    * id, or null when the item is left alone.
    */
   static foldSpellPotionDrink(data: I5eInventoryItem, castId: string, description: string): string | null {
     if (foundry.utils.getProperty(data, "system.type.value") !== "potion") return null;
-    if (!DDBItem.isSpellPotionText(description)) return null;
+    const sentence = DDBItem.spellPotionSentence(description);
+    if (!sentence) return null;
     const activities = foundry.utils.getProperty(data, "system.activities") as Record<string, I5eActivity> | undefined;
     const cast = activities?.[castId] as I5eCastActivity | undefined;
     if (!activities || cast?.type !== "cast") return null;
@@ -4284,9 +4297,28 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         override: true,
       });
     }
-    const duration = drink.duration;
-    const rolledDuration = (/\bfor \d*d\d+ (?:minutes?|hours?|days?)\b/i).test(description);
-    if (duration?.units && ["minute", "hour", "day"].includes(duration.units) && duration.value && !rolledDuration) {
+    // only the spell sentence's own duration ("gaseous form spell for 10 minutes"): other sentences
+    // give other times ("tussles your hair for 1 hour"), and with none the spell's duration stands
+    const fixedMatch = sentence.match(/\bfor (\d+) (minute|hour|day)s?\b/i);
+    const duration = fixedMatch
+      ? { value: fixedMatch[1], units: fixedMatch[2].toLowerCase() as TDurationUnit }
+      : null;
+    // dnd5e turns a duration override into a concentration change on the cached spell, so the
+    // duration is only taken when the potion already waives the spell's concentration
+    const concentrationWaived = (cast.spell?.properties ?? []).includes("concentration");
+    // a rolled duration ("for 1d4 hours") cannot be a duration value, so the cast shows it as special
+    const rolledDuration = sentence.match(/\bfor (\d*d\d+ (?:minutes?|hours?|days?))\b/i)?.[1];
+    if (!concentrationWaived) {
+      // the spell's own duration and concentration stand
+    } else if (rolledDuration) {
+      foundry.utils.setProperty(cast, "duration", {
+        value: "",
+        units: "spec",
+        special: rolledDuration,
+        concentration: false,
+        override: true,
+      });
+    } else if (duration?.units && ["minute", "hour", "day"].includes(duration.units) && duration.value) {
       foundry.utils.setProperty(cast, "duration", {
         value: duration.value,
         units: duration.units,
