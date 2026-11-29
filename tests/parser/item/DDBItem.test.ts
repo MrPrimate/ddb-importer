@@ -1548,3 +1548,36 @@ describe("DDBItem.foldSpellPotionDrink", () => {
     expect(DDBItem.foldSpellPotionDrink(oil, "cast", TEXT)).toBeNull();
   });
 });
+
+describe("DDBItem.durationText", () => {
+  const WEAPON = "<p>Proficiency with a Blunt Stick lets you add your bonus.</p><p>This weapon has the following mastery property. Daze. If you hit, the target is slowed until the start of your next turn.</p>";
+
+  it("leaves a weapon's mastery property out of the duration text", () => {
+    expect(DDBItem.durationText(WEAPON, "weapon")).not.toContain("next turn");
+    expect(DDBItem.durationText(WEAPON, "weapon")).toContain("Blunt Stick");
+  });
+
+  it("keeps a weapon's text after its mastery paragraph, in either layout", () => {
+    const own = "<p>This weapon has the following mastery property. To use this property, you must have a feature that lets you use it.</p><p><strong>Daze.</strong> The target is slowed until the start of your next turn.</p>";
+    const container = `<div class="mastery-container"><hr>${own}</div>`;
+    const headingOnly = "<p>This weapon has the following mastery property.</p><p><strong>Daze.</strong> Slowed until the start of your next turn.</p>";
+    const plural = "<p>This weapon has the following mastery properties. To use these properties, you must have a feature that lets you use them.</p><p><strong>Daze.</strong> A shove.</p><p><strong>Drag.</strong> Slowed until the start of your next turn.</p>";
+    // both properties in one paragraph: the paragraph after it is no property and stays
+    const pluralShared = "<p>This weapon has the following mastery properties. To use these properties, you must have a feature that lets you use them.</p><p><strong>Daze.</strong> A shove. <strong>Drag.</strong> Slowed until the start of your next turn.</p>";
+    // the full stop after the label's tags, and a titled magic feature after the properties
+    const pluralOutside = "<p>This weapon has the following mastery properties.</p><p><em>Daze</em>. A shove.</p><p><em>Drag</em>. Slowed until the start of your next turn.</p>";
+    const titled = DDBItem.durationText(`${pluralOutside}<p><strong>Radiant Burst.</strong> The blade glows for 1 hour.</p>`, "weapon");
+    expect(titled).toContain("1 hour");
+    expect(titled).not.toContain("next turn");
+    for (const mastery of [WEAPON, own, container, headingOnly, plural, pluralShared, pluralOutside]) {
+      const text = DDBItem.durationText(`${mastery}<p>Once per dawn the blade glows for 1 hour.</p>`, "weapon");
+      expect(text).toContain("1 hour");
+      expect(text).not.toContain("next turn");
+    }
+  });
+
+  it("keeps a weapon's own durations and every other item's text", () => {
+    expect(DDBItem.durationText("<p>The blade glows for 1 hour.</p>", "weapon")).toContain("1 hour");
+    expect(DDBItem.durationText(WEAPON, "equipment")).toContain("next turn");
+  });
+});

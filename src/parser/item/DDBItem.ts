@@ -413,6 +413,37 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     this.#enrichFlags();
   }
 
+  /**
+   * The text an item's activity duration is read from. A weapon's description ends with its
+   * mastery property ("Vex ... before the end of your next turn"), which is no duration of the
+   * attack, so that part is left out.
+   */
+  static durationText(description: string, documentType: string | null | undefined): string {
+    if (documentType !== "weapon") return description;
+    // most DDB weapons wrap the mastery text in a container of its own
+    const container = /<div\b[^>]*\bmastery-container\b[^>]*>[\s\S]*?<\/div>/i;
+    if (container.test(description)) return description.replace(container, "");
+    // otherwise the heading ends its paragraph ("... a feature that lets you use it.") and the
+    // property follows in the next one, or the heading shares its paragraph with the property
+    const ownParagraph = /This weapon has the following mastery property\.(?:[^<]*?use it\.)?\s*<\/p>\s*<p[^>]*>[\s\S]*?<\/p>/i;
+    if (ownParagraph.test(description)) return description.replace(ownParagraph, "");
+    // several properties: the heading's paragraph, then each following paragraph that opens with a
+    // property label ("<strong>Vex.</strong> ...")
+    const pluralHeading = /This weapon has the following mastery properties\.(?:[^<]*?use (?:it|them)\.)?\s*<\/p>/i;
+    const headingMatch = description.match(pluralHeading);
+    if (headingMatch?.index !== undefined) {
+      let rest = description.slice(headingMatch.index + headingMatch[0].length);
+      // a mastery name is one word ("Vex", "Strong-Draw"), its full stop inside or after the tags;
+      // a titled magic feature ("Radiant Burst.") is kept
+      const label = /^\s*<p[^>]*>\s*(?:<(?:strong|em)>\s*)+[A-Z][\w-]*\s*(?:<\/(?:strong|em)>\s*)*\.[\s\S]*?<\/p>/;
+      for (let i = 0; i < 3 && label.test(rest); i++) rest = rest.replace(label, "");
+      return description.slice(0, headingMatch.index) + rest;
+    }
+    const sharedParagraph = /This weapon has the following mastery propert(?:y|ies)[\s\S]*?<\/p>/i;
+    if (sharedParagraph.test(description)) return description.replace(sharedParagraph, "");
+    return description.split(/This weapon has the following mastery propert(?:y|ies)/i)[0];
+  }
+
   #getActivityDuration(): I5eActivityDuration {
     const duration: I5eActivityDuration = {
       value: null,
@@ -435,7 +466,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     // attempt to parse duration
     const descriptionUnits = durationArray.map((unit) => unit.descriptionMatches).flat().join("|");
     const durationExpression = new RegExp(`(\\d*)(?:\\s)(${descriptionUnits})`);
-    const durationMatch = (this.ddbDefinition.description ?? "").match(durationExpression);
+    const durationMatch = DDBItem.durationText(this.ddbDefinition.description ?? "", this.documentType).match(durationExpression);
 
     if (durationMatch) {
       const durationUnit = durationArray.find((duration) => duration.descriptionMatches.includes(durationMatch[2]));
