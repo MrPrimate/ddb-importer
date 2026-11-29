@@ -115,6 +115,27 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { value: "", units: "inst" },
     profiles: [{ creature: "Awakened Shrub" }],
   },
+  {
+    // the bound nightmare appears at the start of your next turn within 20 feet and stays a day
+    match: "Infernal Tack",
+    activityName: "Call Nightmare",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Clash the spurs together or scrape them through blood; it appears at the start of your next turn",
+    duration: { value: "1", units: "day" },
+    range: { value: 20, units: "ft" },
+    profiles: [{ creature: "Nightmare" }],
+  },
+  {
+    // the feather becomes a diatryma (an axe beak) for up to 6 hours, then can't be used for 7 days
+    match: "Feather of Diatryma Summoning",
+    activityName: "Summon Diatryma",
+    placement: "primary",
+    reuseDays: 7,
+    duration: { value: "6", units: "hour" },
+    range: { value: 5, units: "ft" },
+    profiles: [{ creature: "Axe Beak" }],
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   { match: "Staff of the Python", activityName: "Transform into Snake", placement: "additional", profiles: [{ creature: "Giant Constrictor Snake" }] },
   {

@@ -72,14 +72,18 @@ export default class SRDSummonItem extends DDBEnricherData {
       summons: this.summons,
       ...this.chargeScaling,
       ...(entry.reuseDays ? { addItemConsume: true, itemConsumeValue: "@item.uses.max" } : {}),
-      ...(entry.activationCondition ? { activationType: "special" as const, activationCondition: entry.activationCondition } : {}),
+      ...(entry.activationCondition ? { activationType: entry.activationType ?? "special", activationCondition: entry.activationCondition } : {}),
       ...(!entry.activationCondition && entry.activationType
         ? { activationType: entry.activationType, activationValue: entry.activationValue ?? 1, overrideActivation: true }
         : {}),
       // an item the official copy summons from at no cost (the Pot of Awakening spends nothing)
       ...(entry.free ? { noConsumeTargets: true } : {}),
       ...(entry.selfRange ? { rangeSelf: true } : {}),
-      ...(entry.duration ? { data: { duration: entry.duration } } : {}),
+      data: {
+        ...(entry.duration ? { duration: entry.duration } : {}),
+        // how far away the creature appears ("within 20 feet of you")
+        ...(entry.range ? { range: { override: true, value: String(entry.range.value), units: entry.range.units, special: "" } } : {}),
+      },
     };
   }
 
