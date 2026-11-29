@@ -111,11 +111,13 @@ export function itemCastId(spell: string): string {
  * one for spells DDB attaches: no components, no spell slot, and the item's printed save DC and
  * attack bonus when it has them. `charges` is the item charge cost; 0 casts for free. `perPeriod`
  * casts it once per that period from the activity's own use instead ("can't be used again until
- * the next dawn").
+ * the next dawn"). `level` casts it at that spell level ("the 5th-level version").
  */
 export function itemCast(
   spell: string,
-  { charges = 0, dc, attack, perPeriod }: { charges?: number; dc?: number; attack?: number; perPeriod?: TLimitedUsePeriod } = {},
+  { charges = 0, dc, attack, perPeriod, level }: {
+    charges?: number; dc?: number; attack?: number; perPeriod?: TLimitedUsePeriod; level?: number;
+  } = {},
 ): IDDBAdditionalActivity {
   const challenge = dc !== undefined || attack !== undefined
     ? { save: dc !== undefined ? `${dc}` : undefined, attack: attack !== undefined ? `${attack}` : undefined, override: true }
@@ -126,7 +128,7 @@ export function itemCast(
       generateSpell: true,
       spellOverride: {
         properties: ["vocal", "somatic", "material"],
-        level: null,
+        level: level ?? null,
         challenge,
         spellbook: true,
       },
@@ -532,4 +534,29 @@ export function unrestrictedDamageParts(enricher: DDBEnricherData): I5eDamagePar
  */
 export function noExtraAttackDamage(): IDDBActivityData {
   return { primaryOnly: true, data: { damage: { includeBase: true, parts: [] } } };
+}
+
+/**
+ * A worn item's Advantage on one skill that applies only in some checks ("Perception checks that
+ * rely on sight"): an AC5e opt-in in the roll dialog, and without AC5e a disabled transfer effect to
+ * enable for a qualifying check.
+ */
+export function optinSkillAdvantage(name: string, skill: string, when: string, description: string): IDDBEffectHint[] {
+  const helper = DDBEnricherData.ChangeHelper;
+  return [
+    {
+      name,
+      ac5eOnly: true,
+      ac5eChanges: [
+        helper.ac5eChange(`optin; skill.${skill}; name=${name}; description=${when}`, 20, "flags.automated-conditions-5e.skill.advantage"),
+      ],
+      options: { transfer: true, durationSeconds: null, expiry: null, description },
+    },
+    {
+      name,
+      ac5eNever: true,
+      changes: [helper.rollModeChange(`system.skills.${skill}.roll.mode`, helper.ADVANTAGE)],
+      options: { transfer: true, disabled: true, durationSeconds: null, expiry: null, description: `${description} Enable this effect for a qualifying check.` },
+    },
+  ];
 }
