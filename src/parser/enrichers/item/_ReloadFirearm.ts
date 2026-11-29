@@ -26,6 +26,9 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
     // a magic copy loaded through its base firearm (DDBItemEnricher.FIREARM_FALLBACK_ENRICHERS)
     // is that DMG firearm whichever book prints the copy
     const fallback = (this.ddbEnricher as { firearmFallback?: boolean } | undefined)?.firearmFallback === true;
+    // a copy with charges or a once-per-dawn property of its own (Enspelled, of Throne's Command,
+    // Oceanic) keeps those item uses; the magazine would take them over
+    if (fallback && (/\b\d+ charges\b|until the next dawn|can[’']t be used again/i).test(itemText(this))) return false;
     return (
       (fallback || hasItemSource(this, 3, 146, 197)) &&
       (/reload/i).test(itemText(this)) &&

@@ -158,3 +158,11 @@ describe("magic firearm copies take their base firearm's enricher", () => {
     expect(direct.supported).toBe(false);
   });
 });
+
+    // a copy with charges or a daily property of its own keeps those uses and takes no magazine
+    for (const text of ["<p>It holds 3 charges and regains them at dawn.</p>", "<p>Once it sings, it can't be used again until the next dawn.</p>"]) {
+      factory.ddbParser.ddbDefinition = { ...factory.ddbParser.ddbDefinition, description: text };
+      expect(factory.loadedEnricher.supported).toBe(false);
+      expect(factory.loadedEnricher.override).toBeNull();
+      expect(factory.loadedEnricher.additionalActivities).toEqual([]);
+    }
