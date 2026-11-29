@@ -1239,6 +1239,20 @@ describe("SRDSummonItem", () => {
     });
   });
 
+  it("calls the Infernal Tack's nightmare for a day and the diatryma for 6 hours, reusable after 7 days", () => {
+    const tack = item("Infernal Tack", { is2014: true });
+    expect(tack.activity).toMatchObject({
+      name: "Call Nightmare",
+      // "use an action to call a nightmare"; the condition keeps the delayed arrival
+      activationType: "action",
+      profileKeys: [{ count: "1", name: "SRDCreatureNightmare2014" }],
+      data: { duration: { value: "1", units: "day" }, range: { value: "20", units: "ft", override: true } },
+    });
+    const feather = item("Feather of Diatryma Summoning", { is2014: true });
+    expect(feather.activity).toMatchObject({ name: "Summon Diatryma", profileKeys: [{ name: "SRDCreatureAxeBeak2014" }], data: { duration: { value: "6", units: "hour" } } });
+    expect(feather.override.uses).toMatchObject({ max: "7", recovery: [{ period: "day", type: "formula", formula: "1" }] });
+  });
+
   it("lets the Hat of Vermin's creature keep its own disposition", () => {
     const e = item("Hat of Vermin");
     expect(e.activity.profileKeys.map((k: any) => k.name)).toEqual(["SRDCreatureBat2024", "SRDCreatureFrog2024", "SRDCreatureRat2024"]);
@@ -3489,5 +3503,122 @@ describe("Xanathar's Guide to Everything item pass (2026-11-29)", () => {
     expect(build(ItemEnrichers.StaffOfAdornment).activity.data.duration).toEqual({ value: "", units: "inst" });
     // the doll's 5 feet is a trigger distance, not an area to place
     expect(build(ItemEnrichers.TalkingDoll).activity).toEqual({ noTemplate: true });
+  });
+});
+
+describe("Critical Role, MToF and WDH item pass (2026-11-29)", () => {
+  const gun = (name: string, properties: { name: string; notes?: string | null }[]) => build(ItemEnrichers.ExandriaFirearm, {
+    name,
+    ddbParser: { ddbDefinition: { name, properties } },
+  });
+
+  it("an Exandria firearm's Reload score is its magazine and its Misfire score sets the repair DC", () => {
+    const pistol = gun("Pistol (Exandria)", [{ name: "Reload", notes: "4" }, { name: "Misfire", notes: "1" }]);
+    expect(pistol.override.uses).toMatchObject({ max: "4" });
+    expect(pistol.activity).toMatchObject({ addItemConsume: true, primaryOnly: true, activationCondition: expect.stringContaining("d20 of 1 or lower") });
+    const [reload, repair, ...rest] = pistol.additionalActivities;
+    expect(reload.init.name).toBe("Reload");
+    expect(reload.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-@item.uses.spent" });
+    expect(repair.init).toMatchObject({ type: "check", name: "Repair Misfire" });
+    expect(repair.build.checkOverride).toMatchObject({ ability: "dex", associated: ["tinker"], dc: { formula: "9" } });
+    expect(rest).toEqual([]);
+    // with AC5e the gun's own attacks fumble at the Misfire score
+    expect(pistol.effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.fumbleThreshold", value: expect.stringContaining("set=(item.hasProficiency ? 1 : 2);") });
+  });
+
+  it("the Knave's Eye Patch and Ring of Truth Telling are opt-in skill Advantage", () => {
+    const [patch, patchFallback] = build(ItemEnrichers.KnavesEyePatch).effects;
+    expect(patch.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.skill.advantage", value: expect.stringContaining("optin; skill.prc;") });
+    expect(patchFallback).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(build(ItemEnrichers.RingOfTruthTelling).effects[0].ac5eChanges[0].value).toContain("skill.ins");
+    const [robe] = build(ItemEnrichers.LordsEnsemble).effects;
+    expect(robe).toMatchObject({ options: { transfer: true, disabled: true }, changes: [expect.objectContaining({ key: "system.attributes.movement.ignoredDifficultTerrain", value: "all" })] });
+    const [dragon] = build(ItemEnrichers.DragonstaffOfAhghairon).effects;
+    expect(dragon.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.advantage", value: expect.stringContaining("opponentActor.creatureType.includes('dragon')") });
+  });
+
+  it("the Hand Mortar's Explosive save hits everything within 5 feet of the target", () => {
+    const mortar = gun("Hand Mortar (Exandria)", [{ name: "Reload", notes: "1" }, { name: "Misfire", notes: "3" }, { name: "Explosive" }]);
+    const explosive = mortar.additionalActivities.find((a: any) => a.init.name === "Explosive");
+    expect(explosive.overrides.data).toMatchObject({
+      save: { ability: ["dex"], dc: { formula: "8 + @prof + @abilities.dex.mod" } },
+      damage: { onSave: "none" },
+      target: { template: { type: "radius", size: "5" } },
+    });
+    expect(mortar.additionalActivities.find((a: any) => a.init.name === "Repair Misfire").build.checkOverride.dc.formula).toBe("11");
+  });
+
+  it("Azuredge hurls for a charge at 60/180 and toggles its glow", () => {
+    const axe = build(ItemEnrichers.Azuredge);
+    const hurl = axe.additionalActivities.find((a: any) => a.init.name === "Hurl");
+    const glow = axe.additionalActivities.find((a: any) => a.init.name === "Illumination");
+    // dnd5e's activity range has no long range, so it is in the special text
+    expect(hurl.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", data: { range: { value: "60", special: "Long range 180 feet" }, visibility: { requireMagic: true } } });
+    expect(hurl.overrides.data.range.long).toBeUndefined();
+    expect(glow.init).toMatchObject({ type: "enchant", name: "Illumination" });
+    expect(axe.addAutoAdditionalActivities).toBe(false);
+    const flames = axe.additionalActivities.find((a: any) => a.init.name === "Blue Flames");
+    expect(flames.init.type).toBe("damage");
+    expect(flames.build.damageParts[0]).toMatchObject({ number: 2, denomination: 6, types: ["radiant"] });
+    expect(flames.overrides).toMatchObject({ targetType: "creature", allowCritical: true });
+    expect(axe.effects[1].tokenChanges.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([
+      ["token.light.bright", "30"],
+      ["token.light.dim", "60"],
+    ]));
+  });
+
+  it("the Badge of the Watch gives +2 AC without a shield", () => {
+    const [effect] = build(ItemEnrichers.BadgeOfTheWatch).effects;
+    expect(effect.changes[0]).toMatchObject({ key: "system.attributes.ac.bonus" });
+    expect(JSON.parse(effect.changes[0].conditions)).toEqual({ k: "attributes.ac.equippedShield", o: "empty", v: true });
+  });
+
+  it("the Blackstaff is a staff of power with 20 charges, its spells and its own properties, and no force on every hit", async () => {
+    const ddbParser = { ddbDefinition: { description: "<p>The Blackstaff has the magical properties of a staff of power.</p>", properties: [] } };
+    const staff = build(ItemEnrichers.Blackstaff, { ddbParser });
+    // the staff of power's distance bands, which the Blackstaff's text only refers to
+    const strike = staff.additionalActivities.find((a: any) => a.init.name === "Retributive Strike");
+    expect(strike.build.activationOverride.condition).toContain("8x charges within 10 ft, 6x at 11-20 ft, 4x at 21-30 ft");
+    expect(strike.build.activationOverride.condition).toContain("You take 16x charges");
+    expect(staff.additionalActivities.find((a: any) => a.init.name === "Master of Enchantment").build.checkOverride.dc.formula).toBe("");
+    expect(staff.override.uses).toMatchObject({ max: "20", recovery: [{ period: "dawn", formula: "2d8 + 4" }] });
+    expect(staff.activity.data.damage).toEqual({ includeBase: true, parts: [] });
+    const names = staff.additionalActivities.map((a: any) => a.init.name);
+    expect(names).toEqual(expect.arrayContaining(["Power Strike", "Fireball", "Dispel Magic", "Animate Walking Statues", "Drain Magic", "Master of Enchantment"]));
+    const fireball = staff.additionalActivities.find((a: any) => a.init.name === "Fireball");
+    expect(fireball.build.spellOverride.level).toBe(5);
+    expect(fireball.overrides).toMatchObject({ itemConsumeValue: "5" });
+    const activities: Record<string, any> = {
+      dispel: { type: "cast", name: "Dispel Magic (Blackstaff)", consumption: { targets: [] } },
+    };
+    await build(ItemEnrichers.Blackstaff, { ddbParser, data: { system: { activities } } }).cleanup();
+    expect(activities.dispel.activation).toMatchObject({ type: "bonus", override: true });
+    expect(activities.dispel.range).toMatchObject({ units: "touch", override: true });
+    expect(activities.dispel.consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+  });
+
+  it("the Bracer hurls daggers, the Dragonstaff casts command for a charge and the Stone's memory save spends nothing", () => {
+    const bracer = build(ItemEnrichers.BracerOfFlyingDaggers);
+    expect(bracer.activity).toMatchObject({
+      name: "Hurl Dagger",
+      data: { attack: { ability: "dex", type: { value: "ranged" } }, range: { value: "20", special: "Long range 60 feet" }, visibility: { requireMagic: true } },
+    });
+    // dnd5e reads a trinket's proficiency from its own field; a formula bonus would double an NPC's
+    expect(bracer.activity.data.attack.bonus).toBeUndefined();
+    expect(bracer.override.data.system.proficient).toBe(1);
+    const dragonstaff = build(ItemEnrichers.DragonstaffOfAhghairon);
+    expect(dragonstaff.override.uses).toMatchObject({ max: "10", recovery: [{ formula: "1d10" }] });
+    expect(dragonstaff.additionalActivities[0].overrides).toMatchObject({ addSpellUuid: "Command", itemConsumeValue: "1" });
+    const stone = build(ItemEnrichers.StoneOfGolorr);
+    expect(stone.activity).toMatchObject({ name: "Failed Memory", noConsumeTargets: true, data: { save: { ability: ["wis"], dc: { formula: "16" } } } });
+    expect(stone.additionalActivities[0].overrides).toMatchObject({ addSpellUuid: "Legend Lore", itemConsumeValue: "1" });
+  });
+
+  it("smokepowder explodes for 1d6 or 9d6 fire, and paper birds are used up", () => {
+    const powder = build(ItemEnrichers.Smokepowder);
+    expect(powder.activity).toMatchObject({ name: "Explode (Packet)", data: { damage: { onSave: "half" }, target: { template: { size: "20" } } } });
+    expect(powder.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 9, denomination: 6 });
+    expect(powder.override.data.system.uses.autoDestroy).toBe(true);
+    expect(build(ItemEnrichers.PaperBird).override.data.system.uses.autoDestroy).toBe(true);
   });
 });

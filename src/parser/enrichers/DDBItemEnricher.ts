@@ -121,6 +121,14 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Potion of Supreme Healing": "Potion of Healing (Supreme)",
     // an exact name: the TGC printing only; "Revolver of Warning" and "Revolver, +1" are other items
     "Revolver (TGC)": "Revolver",
+    // the Critical Role firearms; their bullets ("Pistol (Exandria) Bullets") are other items
+    "Bad News (Exandria)": "Exandria Firearm",
+    "Blunderbuss (Exandria)": "Exandria Firearm",
+    "Hand Mortar (Exandria)": "Exandria Firearm",
+    "Musket (Exandria)": "Exandria Firearm",
+    "Palm Pistol (Exandria)": "Exandria Firearm",
+    "Pepperbox (Exandria)": "Exandria Firearm",
+    "Pistol (Exandria)": "Exandria Firearm",
     // 2014 printings name the delivery method; the 2024 reprints do not
     "Assassin's Blood (Ingested)": "Assassin's Blood",
     "Assassin’s Blood (Ingested)": "Assassin's Blood",
@@ -310,6 +318,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Dulcimer": ItemEnrichers.MusicalInstrumentChecks,
     "Everlasting Sugarbomb": ItemEnrichers.EverlastingSugarbomb,
     "Evolved Item": ItemEnrichers.EvolvedItem,
+    "Exandria Firearm": ItemEnrichers.ExandriaFirearm,
     "Many Hands": ItemEnrichers.FollowUpConsumable,
     "SRD Summon Item": ItemEnrichers.SRDSummonItem,
     "Flame Tongue": ItemEnrichers.FlameTongue,
