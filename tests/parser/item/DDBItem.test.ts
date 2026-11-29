@@ -1606,3 +1606,27 @@ describe("DDBItem.durationText", () => {
     expect(DDBItem.durationText(WEAPON, "equipment")).toContain("next turn");
   });
 });
+
+describe("DDBItem.firstDurationMatch", () => {
+  const UNITS = "day|days|hour|hours|instant|instantaneous|minute|minutes|round|rounds|turn|turns|year|years";
+  const first = (text: string) => DDBItem.firstDurationMatch(text, UNITS);
+
+  it("reads a counted duration", () => {
+    expect(first("The glow lasts for 1 hour.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("It lasts 10 minutes.")).toEqual({ value: "10", unit: "minutes" });
+    expect(first("until the end of your next turn")).toEqual({ value: "", unit: "turn" });
+  });
+
+  it("skips word fragments, rates and an uncounted year", () => {
+    expect(first("It holds a daylight spell and is turned into ash instantly.")).toBeNull();
+    expect(first("Once per day, you fall 60 feet per round.")).toBeNull();
+    expect(first("After one year it wakes. The light lasts for 1 hour.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("It glows for an hour.")).toEqual({ value: "", unit: "hour" });
+    expect(first("It costs a charge for each hour, once each turn, every 10 minutes; it lasts 8 hours.")).toEqual({ value: "8", unit: "hours" });
+    expect(first("It hums per 10 minutes.")).toBeNull();
+    expect(first("The ward lasts for 1d12 hours.")).toEqual({ value: "", unit: "hours" });
+    expect(first("The limb regrows over 1d6 + 1 days.")).toEqual({ value: "", unit: "days" });
+    expect(first("It flares every 1d4 hours and fades after 2 days.")).toEqual({ value: "2", unit: "days" });
+    expect(first("It wakes every 1d6 + 1 days and sleeps for 8 hours.")).toEqual({ value: "8", unit: "hours" });
+  });
+});

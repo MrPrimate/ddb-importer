@@ -14,7 +14,11 @@ export default class RingOfRegeneration extends DDBEnricherData {
       activationCondition: "Every 10 minutes while you have at least 1 Hit Point",
       targetType: "self",
       rangeSelf: true,
-      data: { healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["healing"] }) },
+      data: {
+        healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["healing"] }),
+        // the text's "1d6 + 1 days" is the limb regrowth, not this heal
+        duration: { value: "", units: "inst", special: "", override: true },
+      },
     };
   }
 

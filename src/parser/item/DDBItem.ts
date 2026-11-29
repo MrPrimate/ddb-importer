@@ -465,17 +465,40 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     ];
     // attempt to parse duration
     const descriptionUnits = durationArray.map((unit) => unit.descriptionMatches).flat().join("|");
-    const durationExpression = new RegExp(`(\\d*)(?:\\s)(${descriptionUnits})`);
-    const durationMatch = DDBItem.durationText(this.ddbDefinition.description ?? "", this.documentType).match(durationExpression);
-
-    if (durationMatch) {
-      const durationUnit = durationArray.find((duration) => duration.descriptionMatches.includes(durationMatch[2]));
-      if (durationUnit) {
-        duration.units = durationUnit.foundryUnit;
-        duration.value = durationMatch[1];
-      }
+    const match = DDBItem.firstDurationMatch(
+      DDBItem.durationText(this.ddbDefinition.description ?? "", this.documentType),
+      descriptionUnits,
+    );
+    const durationUnit = match ? durationArray.find((entry) => entry.descriptionMatches.includes(match.unit)) : undefined;
+    if (match && durationUnit) {
+      duration.units = durationUnit.foundryUnit;
+      duration.value = match.value;
     }
     return duration;
+  }
+
+  /**
+   * The first duration a description gives: a whole unit word ("daylight", "turned" and
+   * "instantly" are none), not a rate or a recurrence ("once per day", "60 feet per round", "for
+   * each hour", "every 10 minutes"), and a month or year only with its count ("After one year" in a
+   * weapon's lore is none), so those are skipped for the next match. "For a minute" or "an hour"
+   * still reads as the unit with no value.
+   */
+  static firstDurationMatch(text: string, units: string): { value: string; unit: string } | null {
+    const expression = new RegExp(`(\\d*)(?:\\s)(${units})\\b`, "g");
+    const counted = /^(?:months?|years?)$/;
+    for (const match of text.matchAll(expression)) {
+      if (!match[1] && counted.test(match[2])) continue;
+      const before = text.slice(0, match.index);
+      // a recurrence, with any rolled count ("every 1d4 hours") taken off first
+      const lead = match[1] ? before.replace(/(?:\d*d\d+\s*[+-]\s*|\d*d|\d+\s*[+-]\s*)$/i, "") : before;
+      if ((/\b(?:per|each|every)\s*$/i).test(lead)) continue;
+      // a rolled duration ("for 1d12 hours", "1d6 + 1 days") keeps its unit but no count: the
+      // digits are the die or the modifier
+      if (match[1] && (/(?:\dd|[+-]\s*)$/i).test(before)) return { value: "", unit: match[2] };
+      return { value: match[1], unit: match[2] };
+    }
+    return null;
   }
 
   /**
