@@ -151,6 +151,8 @@ export const EQUIPMENT: Equipment = {
     "Paper Bird",
     "Deck of Illusions",
     "Baffled Candle",
+    // a candle of 60 minutes burnt down by use (the official item is a consumable)
+    "Candle of the Deep",
     "Egg of Primal Water",
     "Gnashing Key",
     "Balloon Pack",

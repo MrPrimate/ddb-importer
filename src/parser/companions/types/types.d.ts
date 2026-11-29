@@ -38,6 +38,12 @@ global {
     placement: "primary" | "additional";
     profiles: ISRDItemSummonProfile[];
     activationType?: TActivationCost;
+    /** with `activationType` on a primary summon: how many of that unit the activation takes */
+    activationValue?: number;
+    /** a primary summon that spends nothing, as the official item */
+    free?: boolean;
+    /** a primary summon whose range is the user, as the official item */
+    selfRange?: boolean;
     /** no actor of ours: one empty profile for the table to point at the creature involved */
     blankProfile?: boolean;
     aura?: ISRDItemSummonAura;

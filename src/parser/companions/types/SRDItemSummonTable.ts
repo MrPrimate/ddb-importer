@@ -100,6 +100,21 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { value: "1", units: "hour" },
     profiles: [{ creature: "Bat" }, { creature: "Frog" }, { creature: "Rat" }],
   },
+  {
+    // the shrub awakens after 30 days in the pot, whose roots then break it; the official summon
+    // spends nothing, so the broken pot is removed by hand (a cost would let one pot's use exhaust
+    // a stack of them)
+    match: "Pot of Awakening",
+    // the official activity is unnamed, which dnd5e shows as "Summon"
+    activityName: "Summon",
+    placement: "primary",
+    activationType: "day",
+    activationValue: 30,
+    free: true,
+    selfRange: true,
+    duration: { value: "", units: "inst" },
+    profiles: [{ creature: "Awakened Shrub" }],
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   { match: "Staff of the Python", activityName: "Transform into Snake", placement: "additional", profiles: [{ creature: "Giant Constrictor Snake" }] },
   {
