@@ -6,6 +6,9 @@ export const SOURCE_CATEGORIES = {
   hidden: [
     16, 9999999, 35,
   ],
+  // Books DDB lists as sources that are not munchable as adventures, e.g. enhanced web pages with
+  // no book content: Tarokka (304).
+  excludedAdventureBooks: [304],
   basicRules: [1, 148], // Basic rules and free-rules
   // Mage Hand Press: VSSPP (164), TGC (197), VSSPP2 (281)
   mageHandPress: 32,

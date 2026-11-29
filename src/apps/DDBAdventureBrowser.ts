@@ -1,6 +1,6 @@
 import DDBAppV2 from "./DDBAppV2";
 import { logger, utils, DDBSources, Secrets } from "../lib/_module";
-import { SETTINGS } from "../config/_module";
+import { DICTIONARY, SETTINGS } from "../config/_module";
 import DDBAdventures from "../muncher/DDBAdventures";
 import NativeAdventureMunch from "../muncher/adventure/native/NativeAdventureMunch";
 
@@ -361,7 +361,7 @@ export default class DDBAdventureBrowser extends DDBAppV2 {
     return DDBSources.getDisplaySourceCategories()
       .map((cat) => {
         const books = DDBSources.getBooksInCategories([cat.id])
-          .filter((b) => b.isReleased)
+          .filter((b) => b.isReleased && !DICTIONARY.sourceCategories.excludedAdventureBooks.includes(b.id))
           // hide unowned only when we have a confirmed owned set and the toggle is on
           .filter((b) => !(owned && this.hideUnowned) || owned.has(b.id))
           .filter(matchesSearch);
