@@ -4358,3 +4358,30 @@ describe("WallOfLight", () => {
     expect(save.build.saveOverride.ability).toEqual(["con"]);
   });
 });
+
+describe("DetectThoughts", () => {
+  it("casts as Probe Deeper or Sense Thoughts, each spending the slot as the official spell", () => {
+    const [sense] = build(SpellEnrichers.DetectThoughts).additionalActivities;
+    expect(sense.init).toMatchObject({ name: "Sense Thoughts", type: "utility" });
+    expect(sense.build.generateConsumption).toBe(true);
+    expect(sense.build.noSpellslot).toBeUndefined();
+    expect(sense.overrides?.noConsumeTargets).toBeUndefined();
+    expect(sense.build.durationOverride).toBeUndefined();
+    // it casts at the spell's activation, so a potion's Bonus Action reaches it
+    expect(sense.build.activationOverride).toBeUndefined();
+    expect(build(SpellEnrichers.DetectThoughts).activity.noSpellslot).toBeUndefined();
+  });
+
+  it("casts the 2014 printing to read thoughts or detect presence, with Probe Deeper free while it lasts", () => {
+    const legacy = build(SpellEnrichers.DetectThoughts, { is2014: true });
+    expect(legacy.activity).toMatchObject({ name: "Probe Deeper", noSpellslot: true, noConsumeTargets: true, data: { duration: { units: "inst" } } });
+    const casts = legacy.additionalActivities;
+    expect(casts.map((a: any) => a.init.name)).toEqual(["Cast", "Detect Presence"]);
+    expect(casts.every((a: any) => a.build.generateConsumption === true && a.build.noSpellslot === undefined)).toBe(true);
+    // the casts carry the spell's effects (vision-5e's detection), the free follow-up none
+    expect(casts.every((a: any) => !a.build.noeffect)).toBe(true);
+    expect(legacy.activity.noeffect).toBe(true);
+    // the official 2014 order: Cast, Probe Deeper, Detect Presence
+    expect([casts[0].overrides.data.sort, legacy.activity.data.sort, casts[1].overrides.data.sort]).toEqual([100000, 200000, 300000]);
+  });
+});
