@@ -72,6 +72,7 @@ export default class SRDSummonItem extends DDBEnricherData {
       ...this.chargeScaling,
       ...(entry.reuseDays ? { addItemConsume: true, itemConsumeValue: "@item.uses.max" } : {}),
       ...(entry.reuseByHand ? { addItemConsume: true, itemConsumeValue: "1" } : {}),
+      ...(entry.charges ? { noConsumeTargets: false, addItemConsume: true, itemConsumeValue: `${entry.charges}` } : {}),
       ...(entry.activationCondition ? { activationType: entry.activationType ?? "special", activationCondition: entry.activationCondition } : {}),
       ...(!entry.activationCondition && entry.activationType
         ? { activationType: entry.activationType, activationValue: entry.activationValue ?? 1, overrideActivation: true }
@@ -80,7 +81,9 @@ export default class SRDSummonItem extends DDBEnricherData {
       ...(entry.free ? { noConsumeTargets: true } : {}),
       ...(entry.selfRange ? { rangeSelf: true } : {}),
       data: {
-        ...(entry.blankProfile ? { summon: { mode: "", prompt: true }, profiles: [{ name: "", count: "1" }] } : {}),
+        // the summons settings reach the activity only with profile keys, so a blank profile takes
+        // them here: the creature dropped in still takes the user's disposition
+        ...(entry.blankProfile ? { summon: { mode: "", prompt: true }, profiles: [{ name: "", count: "1" }], ...this.summons } : {}),
         ...(entry.duration ? { duration: entry.duration } : {}),
         // how far away the creature appears ("within 20 feet of you")
         ...(entry.range ? { range: { override: true, value: String(entry.range.value), units: entry.range.units, special: "" } } : {}),

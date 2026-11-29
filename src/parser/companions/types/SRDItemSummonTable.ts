@@ -184,6 +184,17 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   KEYRUNE("Rakdos", null, 1),
   KEYRUNE("Selesnya", "Dire Wolf", 8),
   KEYRUNE("Simic", null, 5),
+  {
+    // Galder's Bubble Pipe: 3 of its charges for a steam mephit that lasts 1 minute (it also
+    // vanishes if it ends a turn more than 60 feet from the pipe); the casts are DDB's item spells
+    match: "Galder's Bubble Pipe",
+    activityName: "Summon Steam Mephit",
+    placement: "primary",
+    activationType: "action",
+    charges: 3,
+    duration: { value: "1", units: "minute" },
+    profiles: [{ creature: "Steam Mephit" }],
+  },
   { match: "Folding Boat", activityName: "Unfold Boat", placement: "primary", profiles: [{ object: "SRDObjectRowboat" }, { object: "SRDObjectKeelboat" }] },
   { match: "Deck of Illusions", activityName: "Draw Card", placement: "primary", profiles: [{ object: "SRDObjectIllusoryCreature" }] },
   { match: "Iron Flask", activityName: "Release Creature", placement: "additional", profiles: [], blankProfile: true },

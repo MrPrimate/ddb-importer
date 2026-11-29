@@ -68,6 +68,8 @@ global {
      * again until 36 hours after it reverts"): one use with no recovery, restored by hand.
      */
     reuseByHand?: boolean;
+    /** item charges a primary summon spends ("summon a steam mephit (3 charges)") */
+    charges?: number;
   }
 
   interface ICompanionData {
