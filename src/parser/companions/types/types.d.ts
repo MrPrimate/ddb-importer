@@ -63,6 +63,11 @@ global {
      * use (the official data's model of a long reuse).
      */
     reuseDays?: number;
+    /**
+     * A reuse wait dnd5e cannot recover, timed from something other than the use ("can't transform
+     * again until 36 hours after it reverts"): one use with no recovery, restored by hand.
+     */
+    reuseByHand?: boolean;
   }
 
   interface ICompanionData {

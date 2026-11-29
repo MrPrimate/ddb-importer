@@ -28,6 +28,24 @@ const HORN = (metal: string, count2014: string, count2024: string): ISRDItemSumm
 });
 
 /**
+ * The Ravnica guild keyrunes: an action to set one down within 5 feet, where it becomes a creature
+ * for a set time; it can't transform again until 36 hours after it reverts. The creatures from
+ * outside the SRD (Ravnica's own stat blocks and the intellect devourer) get an empty profile to
+ * point at the creature.
+ */
+const KEYRUNE = (guild: string, creature: string | null, hours: number): ISRDItemSummon => ({
+  match: `${guild} Keyrune`,
+  activityName: "Transform Keyrune",
+  placement: "primary",
+  activationType: "action",
+  range: { value: 5, units: "ft" },
+  duration: { value: `${hours}`, units: "hour" },
+  reuseByHand: true,
+  profiles: creature ? [{ creature }] : [],
+  ...(creature ? {} : { blankProfile: true }),
+});
+
+/**
  * Items whose use places an SRD creature or object. `match` is a substring of the item's DDB
  * name and the first entry that matches wins (findSRDItemSummon), so an entry for a specific
  * variant must come before any entry whose match is a shorter part of the same name.
@@ -155,6 +173,17 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     placement: "primary",
     profiles: [{ object: "SRDObjectCarpetOfFlying3x5" }, { object: "SRDObjectCarpetOfFlying4x6" }, { object: "SRDObjectCarpetOfFlying5x7" }, { object: "SRDObjectCarpetOfFlying6x9" }],
   },
+  KEYRUNE("Azorius", "Giant Eagle", 1),
+  KEYRUNE("Boros", "Veteran", 8),
+  KEYRUNE("Dimir", null, 24),
+  KEYRUNE("Golgari", "Giant Scorpion", 6),
+  // a ceratok, with rhinoceros statistics
+  KEYRUNE("Gruul", "Rhinoceros", 1),
+  KEYRUNE("Izzet", null, 3),
+  KEYRUNE("Orzhov", null, 2),
+  KEYRUNE("Rakdos", null, 1),
+  KEYRUNE("Selesnya", "Dire Wolf", 8),
+  KEYRUNE("Simic", null, 5),
   { match: "Folding Boat", activityName: "Unfold Boat", placement: "primary", profiles: [{ object: "SRDObjectRowboat" }, { object: "SRDObjectKeelboat" }] },
   { match: "Deck of Illusions", activityName: "Draw Card", placement: "primary", profiles: [{ object: "SRDObjectIllusoryCreature" }] },
   { match: "Iron Flask", activityName: "Release Creature", placement: "additional", profiles: [], blankProfile: true },

@@ -68,10 +68,10 @@ export default class SRDSummonItem extends DDBEnricherData {
       name: entry.activityName,
       type: DDBEnricherData.ACTIVITY_TYPES.SUMMON,
       noTemplate: true,
-      profileKeys: this.profileKeys,
-      summons: this.summons,
+      ...(entry.blankProfile ? {} : { profileKeys: this.profileKeys, summons: this.summons }),
       ...this.chargeScaling,
       ...(entry.reuseDays ? { addItemConsume: true, itemConsumeValue: "@item.uses.max" } : {}),
+      ...(entry.reuseByHand ? { addItemConsume: true, itemConsumeValue: "1" } : {}),
       ...(entry.activationCondition ? { activationType: entry.activationType ?? "special", activationCondition: entry.activationCondition } : {}),
       ...(!entry.activationCondition && entry.activationType
         ? { activationType: entry.activationType, activationValue: entry.activationValue ?? 1, overrideActivation: true }
@@ -80,6 +80,7 @@ export default class SRDSummonItem extends DDBEnricherData {
       ...(entry.free ? { noConsumeTargets: true } : {}),
       ...(entry.selfRange ? { rangeSelf: true } : {}),
       data: {
+        ...(entry.blankProfile ? { summon: { mode: "", prompt: true }, profiles: [{ name: "", count: "1" }] } : {}),
         ...(entry.duration ? { duration: entry.duration } : {}),
         // how far away the creature appears ("within 20 feet of you")
         ...(entry.range ? { range: { override: true, value: String(entry.range.value), units: entry.range.units, special: "" } } : {}),
@@ -88,6 +89,7 @@ export default class SRDSummonItem extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData | null {
+    if (this.entry?.reuseByHand) return itemUses(this, "1");
     const days = this.entry?.reuseDays;
     if (!days) return null;
     return itemUses(this, String(days), [{ period: "day", type: "formula", formula: "1" }]);
