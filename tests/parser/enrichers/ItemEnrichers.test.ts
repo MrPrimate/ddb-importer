@@ -2989,6 +2989,43 @@ describe("Basic Rules item pass, wondrous items and potions (2026-11-28)", () =>
   });
 });
 
+describe("DMG 2014 item pass (2026-11-28)", () => {
+  it("PotionOfLongevity is a self Drink that rolls the years and lasts no time", () => {
+    expect(build(ItemEnrichers.PotionOfLongevity).activity).toMatchObject({
+      name: "Drink",
+      targetType: "self",
+      rangeSelf: true,
+      data: { duration: { units: "inst", override: true }, roll: { formula: "1d6 + 6", name: "Determine Years" } },
+    });
+  });
+
+  it("TomeOfTheStilledTongue is an instantaneous Cast Spell", () => {
+    expect(build(ItemEnrichers.TomeOfTheStilledTongue).activity).toMatchObject({
+      name: "Cast Spell",
+      rangeSelf: true,
+      data: { duration: { units: "inst", override: true } },
+    });
+  });
+
+  it("SwordOfVengeance gives each weapon the DC 15 Wisdom Call to Vengeance, and the root nothing", () => {
+    const [save] = build(ItemEnrichers.SwordOfVengeance, { data: { type: "weapon", system: {} } }).additionalActivities;
+    expect(save.init).toMatchObject({ name: "Call to Vengeance", type: "save" });
+    expect(save.build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "15" } });
+    expect(save.build.targetOverride.affects.type).toBe("self");
+    expect(save.build.activationOverride.type).toBe("special");
+    expect(build(ItemEnrichers.SwordOfVengeance, { data: { type: "consumable", system: {} } }).additionalActivities).toEqual([]);
+  });
+
+  it("SaddleOfTheCavalier gives the mount Disadvantage on attacks against it through AC5e and midi-qol", () => {
+    const enricher = build(ItemEnrichers.SaddleOfTheCavalier);
+    expect(enricher.activity).toMatchObject({ name: "Saddle the Mount", targetType: "creature", activationType: "special" });
+    const [hint] = enricher.effects;
+    expect(hint.options.transfer).toBe(false);
+    expect(hint.ac5eChanges.map((c: any) => c.key)).toEqual(["flags.automated-conditions-5e.grants.attack.disadvantage"]);
+    expect(hint.midiChanges.map((c: any) => c.key)).toEqual(["flags.midi-qol.grants.disadvantage.attack.all"]);
+  });
+});
+
 describe("Gemini sweep of the Basic Rules item pass (2026-11-29)", () => {
   it("CrystalBall casts Scrying at will: no per-dawn use on the cast", async () => {
     const data: any = { system: { activities: {

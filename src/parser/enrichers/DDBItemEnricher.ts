@@ -37,6 +37,14 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   }
 
   override NAME_HINTS: Record<string, string> = {
+    // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint
+    // would also catch the Ashen Bands of Vengeance and Light's Vengeance
+    "Glaive of Vengeance": "Sword of Vengeance",
+    "Greatsword of Vengeance": "Sword of Vengeance",
+    "Longsword of Vengeance": "Sword of Vengeance",
+    "Rapier of Vengeance": "Sword of Vengeance",
+    "Scimitar of Vengeance": "Sword of Vengeance",
+    "Shortsword of Vengeance": "Sword of Vengeance",
     // the weapons of sharpness maximise their dice against objects (item/SwordOfSharpness.ts)
     "Sword of Sharpness": "Sword of Sharpness",
     "Glaive of Sharpness": "Sword of Sharpness",
@@ -252,6 +260,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   ENRICHERS: Record<string, EnricherConstructor> = {
     "Foresight Weapon": ItemEnrichers.ForesightWeapon,
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,
+    "Sword of Vengeance": ItemEnrichers.SwordOfVengeance,
     "Absorbing Tattoo": ItemEnrichers.AbsorbingTattoo,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,

@@ -31,6 +31,14 @@ describe("book-suffixed item reprints reach the base enricher", () => {
     expect(resolve(name)).toBe(expected);
   });
 
+  it("routes each Sword of Vengeance weapon to its enricher and leaves other vengeful items alone", () => {
+    for (const name of ["Glaive of Vengeance", "Greatsword of Vengeance", "Longsword of Vengeance", "Rapier of Vengeance", "Scimitar of Vengeance", "Shortsword of Vengeance", "Sword of Vengeance"]) {
+      expect(resolve(name)).toBe("SwordOfVengeance");
+    }
+    expect(resolve("Ashen Band of Vengeance")).not.toBe("SwordOfVengeance");
+    expect(resolve("Light's Vengeance")).not.toBe("SwordOfVengeance");
+  });
+
   it("leaves other revolvers alone", () => {
     expect(resolve("Revolver of Warning")).not.toBe("Revolver");
     expect(resolve("Revolver, +1")).not.toBe("Revolver");
@@ -156,8 +164,6 @@ describe("magic firearm copies take their base firearm's enricher", () => {
       ddbParser: factory.ddbParser,
     });
     expect(direct.supported).toBe(false);
-  });
-});
 
     // a copy with charges or a daily property of its own keeps those uses and takes no magazine
     for (const text of ["<p>It holds 3 charges and regains them at dawn.</p>", "<p>Once it sings, it can't be used again until the next dawn.</p>"]) {
@@ -166,3 +172,5 @@ describe("magic firearm copies take their base firearm's enricher", () => {
       expect(factory.loadedEnricher.override).toBeNull();
       expect(factory.loadedEnricher.additionalActivities).toEqual([]);
     }
+  });
+});
