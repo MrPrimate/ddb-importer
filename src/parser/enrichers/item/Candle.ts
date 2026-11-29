@@ -12,8 +12,9 @@ export default class Candle extends _HandheldFlame {
           transfer: false,
         },
         changes: [
-          DDBEnricherData.ChangeHelper.upgradeChange("5", 20, "token.light.dim"),
-          DDBEnricherData.ChangeHelper.upgradeChange("10", 20, "token.light.bright"),
+          // bright light in a 5-foot radius and dim light for 5 feet more
+          DDBEnricherData.ChangeHelper.upgradeChange("10", 20, "token.light.dim"),
+          DDBEnricherData.ChangeHelper.upgradeChange("5", 20, "token.light.bright"),
           DDBEnricherData.ChangeHelper.overrideChange("#f8c377", 20, "token.light.color"),
           DDBEnricherData.ChangeHelper.overrideChange("0.4", 20, "token.light.alpha"),
         ],
