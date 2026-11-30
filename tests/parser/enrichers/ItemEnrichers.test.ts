@@ -4050,3 +4050,151 @@ describe("Ghosts of Saltmarsh item pass (2026-11-29)", () => {
     expect(build(ItemEnrichers.PipeOfRemembrance).activity.data.duration).toMatchObject({ value: "15", units: "minute" });
   });
 });
+
+describe("Acquisitions Incorporated item pass (2026-11-30)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } };
+  const named = (activities: any[], name: string) => activities.find((activity) => activity.init.name === name);
+
+  it("imports the map case, voting kit and portfolio keeper as wondrous items so they can hold activities", async () => {
+    const { EQUIPMENT } = await import("../../../src/config/dictionary/items/equipment");
+    expect(EQUIPMENT.NON_CONTAINERS).toEqual(expect.arrayContaining(["Cartographer's Map Case", "Voting Kit", "Portfolio Keeper"]));
+  });
+
+  it("the Elder Cartographer's Glossography opts in to Advantage on Intelligence or Wisdom checks", () => {
+    const [optin, toggle] = build(ItemEnrichers.ElderCartographersGlossography).effects;
+    expect(optin.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.check.advantage", value: expect.stringContaining("optin; ability.int || ability.wis;") });
+    expect(toggle).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(toggle.changes.map((change: any) => change.key)).toEqual(["system.abilities.int.check.roll.mode", "system.abilities.wis.check.roll.mode"]);
+  });
+
+  it("the Cartographer's Map Case's Map of the Moment waits seven days by spending all 7 daily uses", () => {
+    const mapCase = build(ItemEnrichers.CartographersMapCase, { ddbParser: parser });
+    expect(mapCase.override).toMatchObject({ retainActivityUseSpent: true });
+    expect(mapCase.override.uses).toMatchObject({ max: "7", recovery: [{ period: "dawn", type: "formula", formula: "1" }] });
+    const [shortcuts, moment] = mapCase.additionalActivities;
+    expect(shortcuts.overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "lr" }] } } });
+    expect(shortcuts.build.checkOverride).toMatchObject({ ability: "wis", associated: ["prc"], dc: { formula: "15" } });
+    expect(moment.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "@item.uses.max" });
+  });
+
+  it("item checks and features are instantaneous unless given a duration", () => {
+    const [check] = build(ItemEnrichers.SpyglassOfClairvoyance).additionalActivities;
+    expect(check.overrides.data.duration).toMatchObject({ units: "inst", override: true });
+    expect(check.build.checkOverride.associated).toEqual(["cartographer"]);
+    const rotor = build(ItemEnrichers.RotorOfReturn, { ddbParser: parser }).additionalActivities;
+    expect(named(rotor, "Recall").overrides.data.duration).toMatchObject({ units: "inst" });
+    expect(named(rotor, "Borrow Object").overrides.data.duration).toMatchObject({ value: "10", units: "minute" });
+    expect(named(rotor, "Recall").init.type).toBe("teleport");
+    // a self check carries the user's own range as well as target
+    expect(check.overrides.data.range).toMatchObject({ units: "self", override: true });
+  });
+
+  it("the Orrery components give each daily property its own use and the item none", () => {
+    for (const Enricher of [ItemEnrichers.Chronolometer, ItemEnrichers.DimensionalLoop, ItemEnrichers.FarGear, ItemEnrichers.RotorOfReturn, ItemEnrichers.TimepieceOfTravel]) {
+      const component = build(Enricher, { ddbParser: parser });
+      expect(component.override).toMatchObject({ retainActivityUseSpent: true, uses: { max: "" } });
+      const daily = component.additionalActivities.filter((activity: any) => activity.overrides.addActivityConsume || activity.overrides.data?.uses?.max === "1");
+      expect(daily.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("the Dimensional Cloak imposes Disadvantage on attacks against you through AC5e and midi-qol", () => {
+    const [cloak, noAc5e] = build(ItemEnrichers.DimensionalLoop).effects;
+    expect(cloak).toMatchObject({ ac5eOnly: true });
+    expect(cloak.midiChanges[0].key).toBe("flags.midi-qol.grants.disadvantage.attack.all");
+    expect(cloak.ac5eChanges.map((change: any) => change.key)).toEqual([
+      "flags.automated-conditions-5e.grants.attack.disadvantage",
+      "flags.automated-conditions-5e.skill.advantage",
+    ]);
+    // without AC5e the Stealth Advantage applies outright
+    expect(noAc5e).toMatchObject({ ac5eNever: true, activityMatch: "Dimensional Cloak" });
+    expect(noAc5e.midiChanges[0].key).toBe("flags.midi-qol.grants.disadvantage.attack.all");
+    expect(noAc5e.changes[0]).toMatchObject({ key: "system.skills.ste.roll.mode", value: "1" });
+  });
+
+  it("the Occultant Abacus's d10s are AC5e opt-in bonuses that end after one roll", () => {
+    const abacus = build(ItemEnrichers.OccultantAbacus, { ddbParser: parser });
+    expect(named(abacus.additionalActivities, "Read the Kill").overrides.data.uses.recovery[0].period).toBe("sr");
+    const [read, diverted] = abacus.effects;
+    expect(read).toMatchObject({ activityMatch: "Read the Kill" });
+    expect(diverted).toMatchObject({ activityMatch: "Bead of Diverted Karma" });
+    expect(read.ac5eChanges.map((change: any) => change.key)).toEqual([
+      "flags.automated-conditions-5e.attack.bonus",
+      "flags.automated-conditions-5e.check.bonus",
+      "flags.automated-conditions-5e.save.bonus",
+    ]);
+    expect(read.ac5eChanges[0].value).toContain("optin; once; bonus=1d10;");
+    const karma = abacus.effects.filter((effect: any) => effect.activityMatch === "Bead of Instant Karma");
+    expect(karma.map((effect: any) => effect.ac5eChanges[0].key)).toEqual([
+      "flags.automated-conditions-5e.d20.advantage",
+      "flags.automated-conditions-5e.d20.disadvantage",
+    ]);
+    expect(karma.map((effect: any) => effect.changes[0])).toMatchObject([{ key: "d20", value: "1" }, { key: "d20", value: "-1" }]);
+  });
+
+  it("the Occultant Abacus's Augury keeps its minute and carries the corpse prerequisite", async () => {
+    const activities: Record<string, any> = { augury: { type: "cast", name: "Augury (Occultant Abacus)", consumption: { targets: [] } } };
+    await build(ItemEnrichers.OccultantAbacus, { data: { system: { activities } } }).cleanup();
+    expect(activities.augury.activation).toMatchObject({ type: "minute", value: 1, condition: expect.stringContaining("within 5 feet"), override: true });
+    expect(activities.augury.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+  });
+
+  it("the Obviator's Lenses offer either lens on Choose the Lenses and spend the dawn use on Focused Strike", () => {
+    const lenses = build(ItemEnrichers.ObviatorsLenses);
+    expect(lenses.activity).toMatchObject({ name: "Choose the Lenses", noConsumeTargets: true, noeffect: false });
+    expect(lenses.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    const strike = lenses.effects.find((effect: any) => effect.name === "Focused Strike");
+    expect(strike.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.advantage", value: "once; mwak || rwak" });
+    expect(lenses.effects.filter((effect: any) => effect.activityMatch === "Choose the Lenses")).toHaveLength(4);
+  });
+
+  it("the Whisper Jar's arcana share the item's dawn use and its other properties have their own", async () => {
+    const jar = build(ItemEnrichers.WhisperJar, { ddbParser: parser });
+    const casts = jar.additionalActivities.filter((activity: any) => activity.init.type === "cast");
+    expect(casts).toHaveLength(6);
+    expect(casts.every((cast: any) => cast.overrides.itemConsumeValue === "1")).toBe(true);
+    expect(named(jar.additionalActivities, "Whispered Encyclopedia").overrides.data.uses.recovery[0].period).toBe("dawn");
+    expect(named(jar.additionalActivities, "Whispered Warnings").overrides.data.uses.recovery[0].period).toBe("dawn");
+  });
+
+  it("the Orrery of the Wanderer's casts spend their charges at save DC 17", async () => {
+    const activities: Record<string, any> = { gate: { type: "cast", name: "Gate (Orrery of the Wanderer)", consumption: { targets: [] }, spell: {} } };
+    await build(ItemEnrichers.OrreryOfTheWanderer, { data: { system: { activities } } }).cleanup();
+    expect(activities.gate.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "7" })]);
+    expect(activities.gate.spell.challenge).toMatchObject({ save: "17", override: true });
+    // "use an action ... to cast": a 1-minute spell such as contact other plane too
+    expect(activities.gate.activation).toMatchObject({ type: "action", value: 1, override: true });
+  });
+
+  it("the Far Gear's Bane keeps concentration that the item parse took from Aberrant Ally", async () => {
+    const activities: Record<string, any> = {
+      bane: { type: "cast", name: "Bane (Far Gear)", consumption: { targets: [] }, spell: { properties: ["vocal", "somatic", "material", "concentration"] } },
+    };
+    await build(ItemEnrichers.FarGear, { data: { system: { activities } } }).cleanup();
+    expect(activities.bane.spell.properties).toEqual(["vocal", "somatic", "material"]);
+    expect(activities.bane.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+  });
+
+  it("the Failed Experiment Wand's casts scale by charges and its 2 charges return at dawn", async () => {
+    const wand = build(ItemEnrichers.FailedExperimentWand, { ddbParser: parser });
+    expect(wand.override.uses).toMatchObject({ max: "2", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    const activities: Record<string, any> = { fireball: { type: "cast", name: "Fireball", consumption: { targets: [] }, spell: {} } };
+    await build(ItemEnrichers.FailedExperimentWand, { data: { system: { activities } } }).cleanup();
+    expect(activities.fireball.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(activities.fireball.consumption).toMatchObject({
+      targets: [{ type: "itemUses", value: "1", scaling: { mode: "amount" } }],
+      scaling: { allowed: true, max: "@item.uses.value" },
+    });
+  });
+
+  it("the Portfolio Keeper's sending waits seven days and its charm person is free", async () => {
+    const activities: Record<string, any> = {
+      sending: { type: "cast", name: "Sending (Portfolio Keeper)", consumption: { targets: [] }, spell: {} },
+      charm: { type: "cast", name: "Charm Person (Portfolio Keeper)", consumption: { targets: [{ type: "activityUses", value: "1" }] }, uses: { max: "1" }, spell: {} },
+    };
+    await build(ItemEnrichers.PortfolioKeeper, { data: { system: { activities } } }).cleanup();
+    expect(activities.sending.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "@item.uses.max" })]);
+    expect(activities.charm.consumption.targets).toEqual([]);
+    expect(activities.charm.spell.challenge).toMatchObject({ save: "15" });
+  });
+});
