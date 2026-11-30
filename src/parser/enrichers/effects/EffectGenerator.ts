@@ -676,9 +676,15 @@ export default class EffectGenerator {
 
     for (const [key, value] of Object.entries(toolProf)) {
       logger.debug(`Generating tool proficiencies for ${this.document.name}`);
-      this.effect.system.changes.push(ChangeHelper.customChange(String(value.value), 8, `system.tools.${key}.value`));
-      this.effect.system.changes.push(ChangeHelper.customChange(`${value.ability}`, 8, `system.tools.${key}.ability`));
-      this.effect.system.changes.push(ChangeHelper.customChange("0", 8, `system.tools.${key}.roll.bonus`));
+      // dnd5e builds a complete tool entry (roll included) when a non-custom change targets a tool the
+      // actor lacks, and turns an upgrade of a missing value into an override. Custom changes skip
+      // that and fall to module hooks: DAE's builds an entry with no roll, which makes prepareTools
+      // throw and aborts the rest of the actor's preparation.
+      // The modifier grants the tool, so it is at least proficiency; a munch has no character
+      // modifiers to read and the finder reports 0.
+      const level = Math.max(Number(value.value) || 0, 1);
+      this.effect.system.changes.push(ChangeHelper.upgradeChange(level, 8, `system.tools.${key}.value`));
+      this.effect.system.changes.push(ChangeHelper.overrideChange(`${value.ability}`, 8, `system.tools.${key}.ability`));
     }
     weaponProf.value?.forEach((prof) => {
       logger.debug(`Generating weapon proficiencies for ${this.document.name}`);
