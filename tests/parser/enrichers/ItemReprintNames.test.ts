@@ -174,3 +174,33 @@ describe("magic firearm copies take their base firearm's enricher", () => {
     }
   });
 });
+
+describe("Hellfire Weapon family routing", () => {
+  function load(name: string, definition: Record<string, unknown>): any {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    enricher.name = name;
+    enricher.is2014 = true;
+    enricher.isCustomAction = false;
+    enricher.ddbParser = { ddbDefinition: { isHomebrew: false, ...definition } };
+    enricher._getNameHint();
+    return { loaded: enricher._loadEnricherData(), enricher };
+  }
+
+  it("routes Hellfire weapons to the family, keeping the Pitchfork on its own enricher", () => {
+    expect(load("Hellfire Longsword", { filterType: "Weapon", type: "Longsword" }).loaded.constructor.name).toBe("HellfireWeapon");
+    expect(load("Hellfire Pitchfork", { filterType: "Weapon", type: "Trident" }).loaded.constructor.name).toBe("HellfirePitchfork");
+  });
+
+  it("composes a Hellfire firearm with its base firearm's enricher", () => {
+    const { loaded, enricher } = load("Hellfire Revolver", { filterType: "Weapon", type: "Revolver" });
+    expect(loaded.constructor.name).toBe("HellfireFirearm");
+    expect(loaded).toBeInstanceOf(ItemEnrichers.Revolver);
+    expect(enricher.firearmFallback).toBe(true);
+  });
+
+  it("leaves a homebrew Hellfire firearm unenriched", () => {
+    const { loaded, enricher } = load("Hellfire Revolver", { filterType: "Weapon", type: "Revolver", isHomebrew: true });
+    expect(loaded).toBeNull();
+    expect(enricher.firearmFallback).toBe(false);
+  });
+});

@@ -4198,3 +4198,169 @@ describe("Acquisitions Incorporated item pass (2026-11-30)", () => {
     expect(activities.charm.spell.challenge).toMatchObject({ save: "15" });
   });
 });
+
+describe("Descent into Avernus and small 2014 books item pass (2026-11-30)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } };
+  const named = (activities: any[], name: string) => activities.find((activity) => activity.init.name === name);
+
+  it("Hellfire weapons light their wielder while equipped", () => {
+    const [light] = build(ItemEnrichers.HellfireWeapon).effects;
+    expect(light.options).toMatchObject({ transfer: true });
+    expect(light.tokenChanges[0]).toMatchObject({ key: "token.light.dim", value: "5" });
+  });
+
+  it("the generic Hellfire Weapon record's light starts disabled, as an ammunition consumable is never unequipped", () => {
+    const [light] = build(ItemEnrichers.HellfireWeapon, { ddbParser: { parsingType: "consumable" } }).effects;
+    expect(light.options).toMatchObject({ transfer: true, disabled: true });
+    const [weapon] = build(ItemEnrichers.HellfireWeapon, { ddbParser: { parsingType: "weapon" } }).effects;
+    expect(weapon.options.disabled).toBe(false);
+  });
+
+  it("Winter's Dark Bite offers +3 and +4 enchantment profiles", () => {
+    const bite = build(ItemEnrichers.WintersDarkBite);
+    expect(bite.additionalActivities[0].overrides.data.enchant).toEqual({ self: true });
+    expect(bite.effects.map((effect: any) => effect.magicalBonus.bonus)).toEqual(["3", "4"]);
+  });
+
+  it("a Hellfire firearm keeps its base firearm's enricher and adds the light", () => {
+    const Composed = (ItemEnrichers.HellfireWeapon as any).withFirearm(ItemEnrichers.Revolver);
+    const revolver = build(Composed);
+    expect(revolver).toBeInstanceOf(ItemEnrichers.Revolver);
+    expect(revolver.effects.map((effect: any) => effect.name)).toContain("Hellfire Weapon: Light");
+  });
+
+  it("the Sword of Zariel's radiant dice follow the attack mode and its light carries a fiend aura", () => {
+    const sword = build(ItemEnrichers.SwordOfZariel, { ddbParser: { ddbDefinition: { canAttune: true } } });
+    const searing = sword.effects.find((effect: any) => effect.type === "enchant");
+    const [oneHanded, twoHanded] = searing.changes;
+    expect(oneHanded).toMatchObject({ key: "damage", value: "2d8[radiant]" });
+    expect(JSON.parse(oneHanded.conditions)).toContainEqual({ o: "NOT", v: { k: "roll.attack.mode", o: "exact", v: "twoHanded" } });
+    expect(twoHanded).toMatchObject({ key: "damage", value: "3d10[radiant]" });
+    expect(JSON.parse(twoHanded.conditions)).toContainEqual({ k: "roll.attack.mode", o: "exact", v: "twoHanded" });
+    const lights = sword.effects.filter((effect: any) => effect.tokenChanges);
+    // the intensified light rides a transfer rider of the self enchantment, so it follows the sword
+    expect(lights.map((effect: any) => effect.options.transfer)).toEqual([true, true]);
+    const intensify = sword.effects.find((effect: any) => effect.activityMatch === "Intensify Holy Light");
+    expect(intensify.type).toBe("enchant");
+    expect(intensify.data.flags.ddbimporter.effectRiders).toEqual([lights[1].data._id]);
+    expect(named(sword.additionalActivities, "Intensify Holy Light").overrides.data.enchant).toEqual({ self: true });
+    expect(lights.map((effect: any) => effect.ac5eChanges[0].value)).toEqual([
+      expect.stringMatching(/^radius=5; includeSelf; wallsBlock; .*'fiend'/),
+      expect.stringMatching(/^radius=15; includeSelf; wallsBlock; .*'fiend'/),
+    ]);
+  });
+
+  it("the Gauntlets of Flaming Fury enchant the chosen melee weapons for the item's dawn use", () => {
+    const gauntlets = build(ItemEnrichers.GauntletsOfFlamingFury);
+    const [flames] = gauntlets.additionalActivities;
+    expect(flames.init.type).toBe("enchant");
+    expect(flames.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", noeffect: false });
+    expect(flames.overrides.data).toMatchObject({ enchant: { self: false }, restrictions: { type: "weapon", categories: ["simpleM", "martialM"] } });
+    const [effect] = gauntlets.effects;
+    expect(effect).toMatchObject({ type: "enchant", magicalBonus: { makeMagical: true } });
+    expect(effect.changes[0]).toMatchObject({ key: "damage", value: "1d6[fire]" });
+  });
+
+  it("the Soul Coin spends one of its 3 charges per use", () => {
+    const coin = build(ItemEnrichers.SoulCoin, { ddbParser: parser });
+    expect(coin.override.uses).toMatchObject({ max: "3" });
+    const drain = named(coin.additionalActivities, "Drain Life");
+    expect(drain.build.healingPart).toMatchObject({ number: 1, denomination: 10, types: ["temphp"] });
+    expect(drain.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("the Shield of the Hidden Lord's aura is a region that saves each enemy starting its turn inside", () => {
+    const shield = build(ItemEnrichers.ShieldOfTheHiddenLord);
+    const [aura, save] = shield.additionalActivities;
+    expect(aura.overrides.data).toMatchObject({ uses: { max: "1", recovery: [{ period: "dawn" }] }, consumption: { targets: [{ type: "activityUses" }] } });
+    expect(aura.overrides.data.behaviors[0].config).toMatchObject({ events: ["tokenTurnStart"] });
+    expect(aura.build.targetOverride.template).toMatchObject({ size: "20" });
+    expect(save.build.targetOverride.affects.type).toBe("enemy");
+    expect(save.overrides.noConsumeTargets).toBe(true);
+    expect(shield.effects[0]).toMatchObject({ activityMatch: "Aura of Dread Save", options: { durationSeconds: null, expiry: "targetStart" } });
+  });
+
+  it("the Gnomengarde Grenade's saves are one explosion thrown up to 120 feet", () => {
+    const grenade = build(ItemEnrichers.GnomengardeGrenade);
+    expect(grenade.activity.data).toMatchObject({ activation: { type: "action" }, range: { value: "120" }, target: { template: { size: "60" } } });
+    const thunder = named(grenade.additionalActivities, "Thunder Damage");
+    // the same explosion, not a second throw
+    expect(thunder.overrides).toMatchObject({ noTemplate: true, data: { damage: { includeBase: false } } });
+    expect(thunder.build.activationOverride).toMatchObject({ type: "special" });
+    expect(grenade.effects[0].options).toMatchObject({ durationSeconds: null, expiry: "targetEnd" });
+    expect(named(grenade.additionalActivities, "Wand of Wonder Effects").overrides.data.roll).toMatchObject({ formula: "1d100" });
+  });
+
+  it("the Helm of Devil Command casts at DC 21 for a charge, its cast limited to devils", async () => {
+    const helm = build(ItemEnrichers.HelmOfDevilCommand, { ddbParser: parser });
+    expect(helm.additionalActivities[0].overrides).toMatchObject({ addSpellUuid: "Dominate Monster", itemConsumeValue: "1" });
+    const activities: Record<string, any> = { cast: { type: "cast", name: "Dominate Monster (Helm of Devil Command)", spell: { challenge: {} } } };
+    await build(ItemEnrichers.HelmOfDevilCommand, { data: { system: { activities } } }).cleanup();
+    expect(activities.cast.activation).toMatchObject({ type: "action", condition: expect.stringContaining("Devils only") });
+    expect(activities.cast.spell.challenge).toMatchObject({ save: "21", override: true });
+  });
+
+  it("the Obsidian Flint Dragon Plate opts in to grapple Advantage, or toggles it without AC5e", () => {
+    const [optin, toggle] = build(ItemEnrichers.ObsidianFlintDragonPlate).effects;
+    expect(optin.ac5eChanges.map((change: any) => change.key)).toEqual([
+      "flags.automated-conditions-5e.check.advantage",
+      "flags.automated-conditions-5e.save.advantage",
+    ]);
+    expect(toggle).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+  });
+
+  it("the Blade of Avernus commands a devil within 60 feet for an hour and casts word of recall", () => {
+    const blade = build(ItemEnrichers.BladeOfAvernus, { ddbParser: parser });
+    const command = named(blade.additionalActivities, "Command Devil");
+    expect(command.build.saveOverride).toMatchObject({ ability: ["cha"], dc: { formula: "22" } });
+    expect(command.build.rangeOverride).toMatchObject({ value: "60", units: "ft" });
+    expect(command.overrides.data.duration).toMatchObject({ value: "1", units: "hour" });
+    expect(named(blade.additionalActivities, "Word of Recall").overrides.addSpellUuid).toBe("Word of Recall");
+    const charmed = blade.effects.find((effect: any) => effect.activityMatch === "Command Devil");
+    expect(charmed).toMatchObject({ statuses: ["Charmed"], options: { durationSeconds: 3600 } });
+  });
+
+  it("Fane-Eater heals by the situational bonus after a 20", () => {
+    const [devour] = build(ItemEnrichers.FaneEater).additionalActivities;
+    expect(devour.init).toMatchObject({ name: "Devour Life", type: "heal" });
+    expect(devour.build.healingPart).toMatchObject({ custom: { enabled: true, formula: "0" } });
+  });
+
+  it("Matalotok bursts cold on a 30-foot radius around the wielder", () => {
+    const [burst] = build(ItemEnrichers.Matalotok).additionalActivities;
+    expect(burst.build.damageParts[0]).toMatchObject({ number: 3, denomination: 6, types: ["cold"] });
+    expect(burst.build.targetOverride.template).toMatchObject({ type: "radius", size: "30" });
+    expect(burst.build.rangeOverride).toMatchObject({ units: "self" });
+  });
+
+  it("the Concertina freezes a 30-foot-wide cylinder for the item's dawn use", () => {
+    const concertina = build(ItemEnrichers.Concertina);
+    const freeze = named(concertina.additionalActivities, "Flash Freeze");
+    expect(freeze.build.targetOverride.template).toMatchObject({ type: "cylinder", size: "15" });
+    expect(freeze.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(named(concertina.additionalActivities, "Break Free").build.checkOverride).toMatchObject({ ability: "str", associated: ["ath"], dc: { formula: "20" } });
+  });
+
+  it("the Infernal Puzzle Box's backlash halves on a save and its check takes an hour", () => {
+    const box = build(ItemEnrichers.InfernalPuzzleBox).additionalActivities;
+    expect(named(box, "Solve the Puzzle").build).toMatchObject({ activationOverride: { type: "hour" }, checkOverride: { ability: "int", associated: ["inv"], dc: { formula: "30" } } });
+    const backlash = named(box, "Puzzle Backlash");
+    expect(backlash.overrides.data.damage).toMatchObject({ onSave: "half" });
+    expect(backlash.build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "18" } });
+  });
+
+  it("the Blade of Avernus's passive vorpal rule and the Sword of Zariel's blinding carry no stray duration", async () => {
+    const { default: DDBEnricherData } = await import("../../../src/parser/enrichers/data/DDBEnricherData");
+    // a passive rule must not take "charmed for 1 hour" from the item text
+    const [vorpal] = DDBEnricherData.damageRuleEffect("Rule", [{ key: "damage", type: "dnd5e.bonus", value: "1", priority: 20 } as any]);
+    expect(vorpal.options).toMatchObject({ transfer: true, durationSeconds: null, expiry: null });
+    const sword = build(ItemEnrichers.SwordOfZariel, { ddbParser: { ddbDefinition: { canAttune: true } } });
+    const blinded = sword.effects.find((effect: any) => effect.activityMatch === "Searing Radiance");
+    expect(blinded.options).toMatchObject({ durationSeconds: null, expiry: "targetEnd" });
+  });
+
+  it("the Ruinstone's daily undo rolls its side effect", () => {
+    const [undo] = build(ItemEnrichers.Ruinstone).additionalActivities;
+    expect(undo.overrides.data).toMatchObject({ uses: { recovery: [{ period: "day" }] }, roll: { formula: "1d20" } });
+  });
+});

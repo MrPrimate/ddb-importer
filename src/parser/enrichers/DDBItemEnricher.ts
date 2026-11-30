@@ -37,6 +37,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   }
 
   override NAME_HINTS: Record<string, string> = {
+    // the "Hellfire " include hint would otherwise send it to the Hellfire Weapon family
+    "Hellfire Pitchfork": "Hellfire Pitchfork",
     // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint
     // would also catch the Ashen Bands of Vengeance and Light's Vengeance
     "Glaive of Vengeance": "Sword of Vengeance",
@@ -189,6 +191,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Polymorph Blade": "Polymorph Blade",
     // the Walloping arrows, bolts, needles and bullets
     ", Walloping": "Walloping Ammunition",
+    // every Hellfire Weapon record, one per weapon, and the family root
+    "Hellfire ": "Hellfire Weapon",
     "Haemscale": "Haemscale",
     "Hammer of Thunderbolts": "Hammer of Thunderbolts",
     "Holy Avenger": "Holy Avenger",
@@ -362,6 +366,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Haemscale": ItemEnrichers.Haemscale,
     "Hammer of Thunderbolts": ItemEnrichers.HammerOfThunderbolts,
     "Healer's Kit": ItemEnrichers.HealersKit,
+    "Hellfire Weapon": ItemEnrichers.HellfireWeapon,
     "Holy Avenger": ItemEnrichers.HolyAvenger,
     "Horn": ItemEnrichers.MusicalInstrumentChecks,
     "Hypnovulfen Figure": ItemEnrichers.HypnovulfenFigure,
