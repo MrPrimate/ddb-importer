@@ -198,6 +198,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Holy Avenger": "Holy Avenger",
     "Jewel of Three Prayers": "Jewel of Three Prayers",
     "Keyholes Dagger": "Keyholes Dagger",
+    // the Eberron, Khyber and Siberys dragonshards
+    " Dragonshard": "Dragonshard",
+    // the Eberron symbiotic armor, one record per armor and the family root
+    "Living Armor": "Living Armor",
     "Meat Hookshot": "Meat Hookshot",
     "Moon Sickle": "Moon Sickle",
     // every Moon-Touched Sword record, one per sword
@@ -375,6 +379,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Lantern, Bullseye": ItemEnrichers.BullseyeLantern,
     "Lantern, Hooded": ItemEnrichers.HoodedLantern,
     "Last Rites Rum": ItemEnrichers.UnarmedElementalPotion,
+    "Dragonshard": ItemEnrichers.Dragonshard,
+    "Living Armor": ItemEnrichers.LivingArmor,
     "Lute": ItemEnrichers.MusicalInstrumentChecks,
     "Lyre": ItemEnrichers.MusicalInstrumentChecks,
     "Mac-Fuirmidh Cittern": ItemEnrichers.InstrumentOfTheBards,

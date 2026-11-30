@@ -4364,3 +4364,84 @@ describe("Descent into Avernus and small 2014 books item pass (2026-11-30)", () 
     expect(undo.overrides.data).toMatchObject({ uses: { recovery: [{ period: "day" }] }, roll: { formula: "1d20" } });
   });
 });
+
+describe("Eberron: Rising from the Last War item pass (2026-11-30)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } };
+  const named = (activities: any[], name: string) => activities.find((activity) => activity.init.name === name);
+
+  it("the Arcane Propulsion Arm is stubbed as a proficient, thrown and returning simple weapon", () => {
+    const arm = build(ItemEnrichers.ArcanePropulsionArm);
+    expect(arm.documentStub).toMatchObject({ documentType: "weapon", parsingType: "weapon", systemType: { value: "simpleM" } });
+    expect(arm.activity.data.damage).toMatchObject({ includeBase: true, parts: [] });
+    const system: any = { properties: ["mgc"], damage: { parts: [] } };
+    arm.override.func({ enricher: { data: { type: "weapon", system } } });
+    expect(system).toMatchObject({ proficient: 1, range: { value: 20, long: 60, units: "ft" }, damage: { base: { number: 1, denomination: 8, types: ["force"] } } });
+    expect(system.properties).toEqual(expect.arrayContaining(["thr", "ret", "mgc"]));
+    expect(system.damage.parts).toBeUndefined();
+  });
+
+  it("Kyrzin's Ooze gives its breath and its shape change their own dawn uses", () => {
+    const ooze = build(ItemEnrichers.KyrzinsOoze);
+    expect(ooze.override).toMatchObject({ retainActivityUseSpent: true, uses: { max: "" } });
+    const breath = named(ooze.additionalActivities, "Acid Breath");
+    expect(breath.build.targetOverride.template).toMatchObject({ type: "line", size: "30", width: "5" });
+    expect(breath.overrides).toMatchObject({ addActivityConsume: true, data: { damage: { onSave: "half" } } });
+    expect(named(ooze.additionalActivities, "Amorphous").overrides.data.uses.recovery[0].period).toBe("dawn");
+  });
+
+  it("Living Armor feeds on half the remaining Hit Dice after a long rest", () => {
+    const [feed] = build(ItemEnrichers.LivingArmor).additionalActivities;
+    expect(feed.build.activationOverride.type).toBe("longRest");
+    expect(feed.overrides.additionalConsumptionTargets[0]).toMatchObject({ type: "hitDice", target: "smallest", value: "ceil(@attributes.hd.value / 2)" });
+  });
+
+  it("Dyrrn's Tentacle Whip stuns on a 20 and has AC5e Disadvantage against aberrations", () => {
+    const whip = build(ItemEnrichers.DyrrnsTentacleWhip);
+    const [stunned, aversion] = whip.effects;
+    expect(stunned).toMatchObject({ statuses: ["Stunned"], options: { expiry: "targetEnd" } });
+    expect(aversion.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.disadvantage", value: expect.stringContaining("opponentActor.creatureType.includes('aberration')") });
+  });
+
+  it("the Earworm and Ventilating Lungs cast for their charges at DC 15", () => {
+    const earworm = build(ItemEnrichers.Earworm, { ddbParser: parser });
+    expect(earworm.additionalActivities.map((cast: any) => [cast.overrides.addSpellUuid, cast.overrides.itemConsumeValue])).toEqual([["Detect Thoughts", "2"], ["Dissonant Whispers", "1"]]);
+    const lungs = build(ItemEnrichers.VentilatingLungs, { ddbParser: parser });
+    expect(lungs.additionalActivities[0].build.spellOverride.challenge).toMatchObject({ save: "15" });
+    expect(lungs.effects.map((effect: any) => effect.ac5eOnly ?? false)).toEqual([true, false]);
+    // per-ability save keys, as a mode on system.rolls.ability.save is lost on most actors
+    expect(lungs.effects[1].changes.map((change: any) => change.key)).toContain("system.abilities.con.save.roll.mode");
+  });
+
+  it("Finder's Goggles give the check its own dawn use and cast Locate Creature free", async () => {
+    const goggles = build(ItemEnrichers.FindersGoggles, { ddbParser: parser }).additionalActivities;
+    expect(named(goggles, "Read the Aura").overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(named(goggles, "Locate Creature").overrides).toMatchObject({ noConsumeTargets: true });
+    // DDB's shipped cast arrives with a dawn use of its own
+    const activities: Record<string, any> = { locate: { type: "cast", name: "Locate Creature (Finder's Goggles) (Legacy)", uses: { max: "1" }, consumption: { targets: [{ type: "activityUses" }] } } };
+    await build(ItemEnrichers.FindersGoggles, { data: { system: { activities } } }).cleanup();
+    expect(activities.locate.uses.max).toBe("");
+    expect(activities.locate.consumption.targets).toEqual([]);
+  });
+
+  it("the dragonshards keep a description that spends nothing, and the Living Gloves root drops its effects", () => {
+    expect(build(ItemEnrichers.Dragonshard).activity).toEqual({ noConsumeTargets: true });
+    expect(build(ItemEnrichers.LivingGloves).clearAutoEffects).toBe(true);
+  });
+
+  it("the Prosthetic Limb takes the Tasha's shape on the 2014 record only", () => {
+    expect(build(ItemEnrichers.ProstheticLimb, { is2014: true }).activity.data.duration).toMatchObject({ units: "perm" });
+    expect(build(ItemEnrichers.ProstheticLimb, { is2014: false }).activity).toBeNull();
+  });
+
+  it("Ventilating Lungs set their dawn use outright", () => {
+    expect(build(ItemEnrichers.VentilatingLungs, { ddbParser: parser }).override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+  });
+
+  it("Dreamlily poisons for an hour and blocks fear", () => {
+    const [effect] = build(ItemEnrichers.Dreamlily).effects;
+    expect(effect).toMatchObject({ statuses: ["Poisoned"], options: { durationSeconds: 3600 } });
+    expect(effect.changes[0]).toMatchObject({ key: "system.traits.ci.value", value: "frightened" });
+    // not for a creature the poison cannot affect
+    expect(JSON.parse(effect.data.system.conditions)).toEqual({ o: "NOT", v: { k: "traits.ci.value", o: "has", v: "poisoned" } });
+  });
+});
