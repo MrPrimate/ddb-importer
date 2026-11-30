@@ -141,7 +141,9 @@ global {
     | "monk-weapon"
     | "weapon-property"
     | "half-proficiency"
-    | "expertise";
+    | "expertise"
+    // expertise in a tool or skill, as items, some species traits and class features send it
+    | "twice-proficiency";
 
   export interface IDDBBaseModifier {
     id: string;

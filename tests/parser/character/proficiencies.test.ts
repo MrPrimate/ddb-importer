@@ -324,3 +324,18 @@ describe("DDBCharacter._generateProficiencies custom tools (synthetic)", () => {
     expect(mock.raw.character.system.tools).toHaveProperty("thief");
   });
 });
+
+describe("ProficiencyFinder.getSkillProficiency twice-proficiency", () => {
+  const sleight = { name: "slt", label: "Sleight of Hand", ability: "dex", subType: "sleight-of-hand" } as any;
+
+  it("reads an item's unrestricted twice-proficiency as expertise", () => {
+    const finder = new ProficiencyFinder();
+    expect(finder.getSkillProficiency(sleight, [mod({ type: "twice-proficiency", subType: "sleight-of-hand", friendlySubtypeName: "Sleight of Hand" })])).toBe(2);
+  });
+
+  it("ignores a situational twice-proficiency", () => {
+    const finder = new ProficiencyFinder();
+    expect(finder.getSkillProficiency(sleight, [mod({ type: "twice-proficiency", subType: "sleight-of-hand", friendlySubtypeName: "Sleight of Hand", restriction: "When examining magic" })])).toBe(0);
+  });
+});
+

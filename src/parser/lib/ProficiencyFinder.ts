@@ -446,6 +446,9 @@ export default class ProficiencyFinder {
 
     const skillMatches = modifiers
       .filter((modifier) => modifier.friendlySubtypeName === skill.label)
+      // a situational expertise ("checks made regarding an object's magical properties") is not a
+      // standing one
+      .filter((modifier) => !(modifier.type === "twice-proficiency" && modifier.restriction))
       .map((mod) => mod.type);
 
     const halfProficiency = modifiers.find(
@@ -458,7 +461,11 @@ export default class ProficiencyFinder {
       ? 0.5
       : 0;
 
-    const proficient = skillMatches.includes("expertise")
+    // DDB sends expertise ("you add double your proficiency bonus") as twice-proficiency on items,
+    // some species traits, and beside an expertise modifier on class features and feats. Only the
+    // effects read it here: a character's base skills (character/skills.ts) do not, so an item's
+    // expertise lives on its effect and leaves with the item.
+    const proficient = skillMatches.includes("expertise") || skillMatches.includes("twice-proficiency")
       ? 2
       : skillMatches.includes("proficiency")
         ? 1
