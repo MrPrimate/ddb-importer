@@ -4011,3 +4011,42 @@ describe("Lost Laboratory of Kwalish item pass (2026-11-29)", () => {
     ]);
   });
 });
+
+describe("Ghosts of Saltmarsh item pass (2026-11-29)", () => {
+  it("the Charm of Plant Command casts speak with plants for a charge, with the Charisma Advantage as an opt-in or toggle", async () => {
+    const charm = build(ItemEnrichers.CharmOfPlantCommand);
+    expect(charm.stopDefaultActivity).toBe(true);
+    expect(charm.additionalActivities[0].overrides).toMatchObject({ addSpellUuid: "Speak with Plants", addItemConsume: true, itemConsumeValue: "1" });
+    const [optin, toggle] = charm.effects;
+    expect(optin.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.check.advantage", value: expect.stringContaining("optin; ability.cha;") });
+    expect(toggle).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(toggle.changes[0]).toMatchObject({ key: "system.abilities.cha.check.roll.mode", value: "1" });
+    const activities: Record<string, any> = { cast: { type: "cast", name: "Speak with Plants (Charm of Plant Command)", consumption: { targets: [] } } };
+    await build(ItemEnrichers.CharmOfPlantCommand, { data: { system: { activities } } }).cleanup();
+    expect(activities.cast.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+  });
+
+  it("the Cursed Luckstone grants Advantage once per dawn and its curse two checks at Disadvantage", () => {
+    const stone = build(ItemEnrichers.CursedLuckstone);
+    expect(stone.activity).toMatchObject({ name: "Call on Luck", noeffect: false, targetType: "self" });
+    expect(stone.additionalActivities[0].init.name).toBe("Curse: Bad Luck");
+    const [optin, luck, curse] = stone.effects;
+    expect(optin.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.check.advantage", value: expect.stringContaining("optin; usesCount=Item.") });
+    expect(luck).toMatchObject({ activityMatch: "Call on Luck" });
+    expect(luck.changes[0]).toMatchObject({ key: "check", value: "1" });
+    expect(curse).toMatchObject({ activityMatch: "Curse: Bad Luck" });
+    expect(curse.changes[0]).toMatchObject({ key: "check", value: "-1" });
+    // AC5e removes the Advantage after one check and counts the Disadvantage down over two
+    expect(luck.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.check.advantage", value: "once; 1" });
+    expect(luck.daeSpecialDurations).toEqual(["isCheck", "isSkill"]);
+    expect(curse.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.check.disadvantage", value: "usesCount=2; 1" });
+  });
+
+  it("a Pressure Capsule stack spends one capsule per use", () => {
+    expect(build(ItemEnrichers.PressureCapsule).override).toEqual({ data: { system: { uses: { autoDestroy: true } } } });
+  });
+
+  it("the Pipe of Remembrance lasts the 10 minutes of smoke and the 5 of performance", () => {
+    expect(build(ItemEnrichers.PipeOfRemembrance).activity.data.duration).toMatchObject({ value: "15", units: "minute" });
+  });
+});
