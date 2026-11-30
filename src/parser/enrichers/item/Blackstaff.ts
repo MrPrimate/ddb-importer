@@ -89,10 +89,9 @@ export default class Blackstaff extends StaffOfPower {
       // DC 10 + the spell's level, which only the cast knows
       dc: "",
       activationType: "special",
+      self: true,
       condition: "When you cast an enchantment spell of 1st level or higher while holding the staff: DC 10 + the spell's level; on a success no slot is spent",
     });
-    foundry.utils.setProperty(check, "build.targetOverride", { override: true, affects: { count: "", type: "self" }, template: {} });
-    foundry.utils.setProperty(check, "overrides.data", { range: { value: null, units: "self", special: "", override: true } });
     return check;
   }
 

@@ -66,11 +66,10 @@ export default class ExandriaFirearm extends DDBEnricherData {
         ability: "dex",
         skill: "tinker",
         dc: `${8 + this.misfire}`,
+        // a check on the gun in your hands, not the weapon's range
+        self: true,
         condition: "After a misfire; on a failure the firearm is broken until mended out of combat for a quarter of its cost",
       });
-      // a check on the gun in your hands, not the weapon's range
-      foundry.utils.setProperty(check, "build.targetOverride", { override: true, affects: { count: "", type: "self" }, template: {} });
-      foundry.utils.setProperty(check, "overrides.data", { range: { value: null, units: "self", special: "", override: true } });
       activities.push(check);
     }
     if (this.explosive) {

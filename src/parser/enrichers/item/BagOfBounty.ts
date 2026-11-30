@@ -26,12 +26,8 @@ export default class BagOfBounty extends DDBEnricherData {
       skill: "cook",
       dc: "",
       activationType: "special",
+      self: true,
       condition: "When you shape a finer meal than the bland fare: DC 10 modest, 13 comfortable, 15 wealthy, 18 aristocratic",
-    });
-    foundry.utils.setProperty(check, "build.targetOverride", { override: true, affects: { count: "", type: "self" }, template: {} });
-    foundry.utils.setProperty(check, "overrides.data", {
-      range: { value: null, units: "self", special: "", override: true },
-      duration: { value: "", units: "inst", special: "", override: true },
     });
     return [
       ...(shippedItemSpellNames(this).includes(BagOfBounty.SPELL) ? [] : [itemCast(BagOfBounty.SPELL, { charges: 1 })]),

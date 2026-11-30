@@ -96,6 +96,68 @@ export function itemActivity(
   };
 }
 
+interface IItemFeatureOptions {
+  /** a utility by default; a teleport for a feature that moves the user ("teleport to the point") */
+  type?: IDDBActivityType;
+  activationType?: TActivationCost;
+  /** how many of the activation type ("1 minute"), 1 by default */
+  activationValue?: number;
+  condition?: string;
+  /** usable once per this period from the activity's own use ("can't be used again until the next dawn") */
+  period?: TLimitedUsePeriod;
+  /** item uses spent per use */
+  charges?: string;
+  /** a range in feet or miles; the user's own space when absent */
+  range?: { value: string; units: TDistanceUnit };
+  /** one creature (or `targetCount`) rather than the user */
+  targetCreature?: boolean;
+  targetCount?: string;
+  duration?: { value: string; units: string; special?: string };
+  roll?: { formula: string; name: string };
+  /** offers the item's effects matched to it on its card */
+  effects?: boolean;
+}
+
+/**
+ * One of an item's named features ("Fate Swap", "Borrow Object") as a utility: its activation, an
+ * optional once-per-period use of its own or item charge cost, range, target, duration and roll.
+ * For items whose features each have their own daily use, which the single parsed utility (spending
+ * the item's one use) cannot express.
+ */
+export function itemFeature(name: string, options: IItemFeatureOptions = {}): IDDBAdditionalActivity {
+  const activationType = options.activationType ?? "special";
+  const data: Partial<I5eActivity> = {};
+  if (options.period) {
+    data.uses = { spent: 0, max: "1", recovery: [{ period: options.period, type: "recoverAll", formula: "" }] };
+  }
+  // without one the activity would take the item's parsed duration
+  foundry.utils.setProperty(data, "duration", { special: "", ...(options.duration ?? { value: "", units: "inst" }), override: true });
+  if (options.roll) {
+    foundry.utils.setProperty(data, "roll", { prompt: false, visible: true, ...options.roll });
+  }
+  return itemActivity(name, options.type ?? DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
+    noConsumeTargets: !options.charges && !options.period,
+    addItemConsume: Boolean(options.charges),
+    ...(options.charges ? { itemConsumeValue: options.charges } : {}),
+    addActivityConsume: Boolean(options.period),
+    noeffect: !options.effects,
+    data,
+  }, {
+    activationOverride: {
+      type: activationType,
+      value: activationType === "special" ? null : (options.activationValue ?? 1),
+      condition: options.condition ?? "",
+    },
+    // a creature "you can see" with no stated distance is a special range, not the user's own space
+    rangeOverride: options.range
+      ? { override: true, value: options.range.value, units: options.range.units, special: "" }
+      : options.targetCreature ? { override: true, value: null, units: "spec", special: "" } : { units: "self" },
+    targetOverride: options.targetCreature
+      ? { override: true, affects: { count: options.targetCount ?? "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"]
+      : { affects: { type: "self", count: "", choice: false }, template: { type: "" } } as IDDBActivityBuild["targetOverride"],
+  });
+}
+
 /** The id `itemActivity` and `itemProperty` give the activity they build. */
 export function itemActivityId(name: string): string {
   return utils.namedIDStub(name, { prefix: "ddbItem" });
@@ -259,10 +321,20 @@ export function itemProperty(
 /** An ability check a property calls for: "a DC 15 Strength (Athletics) check to free it". */
 export function itemCheck(
   name: string,
-  { ability, skill, dc, activationType = "action", condition = "" }: {
+  { ability, skill, dc, activationType = "action", condition = "", charges, period, self = false }: {
     ability: string; skill?: string; dc: string; activationType?: TActivationCost; condition?: string;
+    /** the user makes the check ("you must succeed on a DC 15 Wisdom check") */
+    self?: boolean;
+    /** item uses spent per check */
+    charges?: string;
+    /** once per this period from the activity's own use */
+    period?: TLimitedUsePeriod;
   },
 ): IDDBAdditionalActivity {
+  // a check is instantaneous; without this it would take the item's parsed duration
+  const data: Partial<I5eActivity> = { duration: { value: "", units: "inst", special: "", override: true } };
+  if (self) data.range = { value: null, units: "self", special: "", override: true };
+  if (period) data.uses = { spent: 0, max: "1", recovery: [{ period, type: "recoverAll", formula: "" }] };
   return {
     init: { name, type: DDBEnricherData.ACTIVITY_TYPES.CHECK, id: utils.namedIDStub(name, { prefix: "ddbItem" }) },
     build: {
@@ -272,12 +344,18 @@ export function itemCheck(
       generateTarget: true,
       checkOverride: { ability, associated: skill ? [skill] : [], dc: { calculation: "", formula: dc } },
       activationOverride: { type: activationType, value: activationType === "special" ? null : 1, condition },
-      targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
+      targetOverride: self
+        ? { override: true, affects: { count: "", type: "self" }, template: {} }
+        : { override: true, affects: { count: "1", type: "creature" }, template: {} },
     },
     overrides: {
-      noConsumeTargets: true,
+      noConsumeTargets: !charges && !period,
+      addItemConsume: Boolean(charges),
+      ...(charges ? { itemConsumeValue: charges } : {}),
+      addActivityConsume: Boolean(period),
       noTemplate: true,
       noeffect: true,
+      data,
     },
   };
 }
@@ -323,8 +401,8 @@ export function itemCastSpellName(activity: I5eActivity): string {
 
 interface IItemCastCharge {
   spell: string;
-  /** item charges the cast spends */
-  charges: number;
+  /** item charges the cast spends, or a formula ("@item.uses.max" for a reuse after days) */
+  charges: number | string;
   /** the item's printed save DC */
   dc?: number;
 }
@@ -552,6 +630,32 @@ export function unrestrictedDamageParts(enricher: DDBEnricherData): I5eDamagePar
  */
 export function noExtraAttackDamage(): IDDBActivityData {
   return { primaryOnly: true, data: { damage: { includeBase: true, parts: [] } } };
+}
+
+/**
+ * A worn item's Advantage on some abilities' checks that applies only in some of them ("Intelligence
+ * or Wisdom checks related to geographical features"): an AC5e opt-in on those abilities' checks,
+ * and without AC5e a disabled transfer effect to enable for a qualifying check.
+ */
+export function optinCheckAdvantage(name: string, abilities: string[], when: string, description: string): IDDBEffectHint[] {
+  const helper = DDBEnricherData.ChangeHelper;
+  const condition = abilities.map((ability) => `ability.${ability}`).join(" || ");
+  return [
+    {
+      name,
+      ac5eOnly: true,
+      ac5eChanges: [
+        helper.ac5eChange(`optin; ${condition}; name=${name}; description=${when}`, 20, "flags.automated-conditions-5e.check.advantage"),
+      ],
+      options: { transfer: true, durationSeconds: null, expiry: null, description },
+    },
+    {
+      name,
+      ac5eNever: true,
+      changes: abilities.map((ability) => helper.abilityCheckRollModeChange(ability, helper.ADVANTAGE)),
+      options: { transfer: true, disabled: true, durationSeconds: null, expiry: null, description: `${description} Enable this effect for a qualifying check.` },
+    },
+  ];
 }
 
 /**

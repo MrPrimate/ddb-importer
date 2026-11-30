@@ -17,13 +17,8 @@ export default class MizziumApparatus extends DDBEnricherData {
       skill: "arc",
       dc: "",
       activationType: "special",
+      self: true,
       condition: "Before resolving a spell you don't know or have prepared: DC 10 + twice the slot's level (10 for a cantrip); on a failure roll on the item's table",
-    });
-    // the caster makes the check (dnd5e rolls a check for the card's selected actors)
-    foundry.utils.setProperty(check, "build.targetOverride", { override: true, affects: { count: "", type: "self" }, template: {} });
-    foundry.utils.setProperty(check, "overrides.data", {
-      range: { value: null, units: "self", special: "", override: true },
-      duration: { value: "", units: "inst", special: "", override: true },
     });
     return [check];
   }

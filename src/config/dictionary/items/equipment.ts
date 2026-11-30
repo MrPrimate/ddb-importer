@@ -126,6 +126,10 @@ export const EQUIPMENT: Equipment = {
     "Flying Broomstick",
     // its grown arrows and command word need uses and activities, which a container cannot hold
     "Brambleheart Quiver",
+    // Acquisitions Incorporated franchise items whose storage is incidental to their activities
+    "Cartographer's Map Case",
+    "Voting Kit",
+    "Portfolio Keeper",
   ],
   CONSUMABLE_WONDROUS_ITEMS: [
     // also matches the "Healing Patches" catalog entry

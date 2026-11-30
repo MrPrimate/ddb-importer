@@ -25,13 +25,8 @@ export default class InquisitivesGoggles extends DDBEnricherData {
       skill: "prc",
       dc: "",
       activationType: "special",
+      self: true,
       condition: "When you examine an object (touching it): DC 13 + the days since the last living creature touched it",
-    });
-    // the wearer makes the check (dnd5e rolls a check for the card's selected actors)
-    foundry.utils.setProperty(check, "build.targetOverride", { override: true, affects: { count: "", type: "self" }, template: {} });
-    foundry.utils.setProperty(check, "overrides.data", {
-      range: { value: null, units: "self", special: "", override: true },
-      duration: { value: "", units: "inst", special: "", override: true },
     });
     return [check];
   }
