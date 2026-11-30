@@ -4445,3 +4445,144 @@ describe("Eberron: Rising from the Last War item pass (2026-11-30)", () => {
     expect(JSON.parse(effect.data.system.conditions)).toEqual({ o: "NOT", v: { k: "traits.ci.value", o: "has", v: "poisoned" } });
   });
 });
+
+describe("Infernal Machine Rebuild, One Grung Above and Mythic Odysseys of Theros item pass (2026-11-30)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } };
+  const named = (activities: any[], name: string) => activities.find((activity) => activity.init.name === name);
+  const casts = (activities: any[]) => activities.filter((activity) => activity.init.type === "cast");
+
+  it("Ruinblade keeps the weapon damage against undead and casts blight daily and disintegrate weekly", async () => {
+    const ruinblade = build(ItemEnrichers.Ruinblade, { ddbParser: parser });
+    expect(ruinblade.activity.additionalDamageIncludeBase).toBe(true);
+    expect(named(ruinblade.additionalActivities, "Blight").overrides).toMatchObject({ data: { uses: { recovery: [{ period: "dawn" }] } } });
+    const activities: Record<string, any> = {
+      attack: { type: "attack", duration: { units: "day" } },
+      disintegrate: { type: "cast", name: "Disintegrate", consumption: { targets: [] } },
+    };
+    ruinblade.override.func({ enricher: { data: { system: { activities } } } });
+    expect(activities.attack.duration.units).toBe("inst");
+    await build(ItemEnrichers.Ruinblade, { ddbParser: parser, data: { system: { activities } } }).cleanup();
+    expect(activities.disintegrate.uses).toMatchObject({ max: "7", recovery: [{ period: "dawn", type: "formula", formula: "1" }] });
+    expect(activities.disintegrate.consumption.targets[0]).toMatchObject({ type: "activityUses", value: "7" });
+  });
+
+  it("the Bridle of Capturing charms one beast within 20 feet", () => {
+    const bridle = build(ItemEnrichers.BridleOfCapturing);
+    const capture = named(bridle.additionalActivities, "Capture Beast");
+    expect(capture.build.rangeOverride).toMatchObject({ value: "20", units: "ft" });
+    expect(capture.overrides.data.target.affects).toMatchObject({ count: "1", type: "creature" });
+    expect(bridle.effects[0]).toMatchObject({ statuses: ["Charmed"], activityMatch: "Capture Beast" });
+    expect(named(bridle.additionalActivities, "Release").build.activationOverride.type).toBe("bonus");
+  });
+
+  it("the poisons take the durations their curse and polymorph last", () => {
+    const dust = build(ItemEnrichers.DustOfTheMummy);
+    expect(dust.activity.data.duration).toMatchObject({ units: "spec" });
+    expect(dust.effects[0]).toMatchObject({ statuses: ["Cursed"], changes: [{ key: "system.traits.di.value", value: "healing" }] });
+    const thessaltoxin = build(ItemEnrichers.Thessaltoxin);
+    expect(thessaltoxin.activity.data.duration.special).toContain("long rest");
+    expect(thessaltoxin.effects[0].options.expiry).toBe("longRest");
+    expect(build(ItemEnrichers.IounStoneOfVitality).effects[0].changes[0]).toMatchObject({ key: "system.attributes.death.roll.bonus", value: "1" });
+  });
+
+  it("the Theros god weapons cast their spells at DC 18 once per dusk", () => {
+    const akmonEnricher = build(ItemEnrichers.AkmonHammerOfPurphoros, { ddbParser: parser });
+    expect(akmonEnricher.effects[0]).toMatchObject({ options: { transfer: true }, changes: [{ key: "system.tools.smith.roll.mode", type: "add" }] });
+    const akmon = akmonEnricher.additionalActivities;
+    expect(akmon.map((cast: any) => cast.overrides.addSpellUuid)).toEqual(["Animate Objects", "Heat Metal", "Fabricate", "Magic Weapon", "Mending", "Shatter"]);
+    expect(akmon[0].build.spellOverride.challenge).toMatchObject({ save: "18" });
+    expect(akmon[0].overrides.data.uses.recovery[0].period).toBe("dusk");
+    const dekella = build(ItemEnrichers.DekellaBidentOfThassa, { ddbParser: parser });
+    expect(dekella.override.uses.max).toBe("");
+    expect(named(dekella.additionalActivities, "Command the Deep").overrides.data.uses.recovery[0].period).toBe("dusk");
+    expect(casts(dekella.additionalActivities).map((cast: any) => cast.overrides.addSpellUuid)).toEqual(["Dominate Monster", "True Polymorph"]);
+  });
+
+  it("Ephixis crits on a 19, ignores long range Disadvantage and fires four seasonal arrows", async () => {
+    const ephixis = build(ItemEnrichers.EphixisBowOfNylea, { ddbParser: parser });
+    expect(ephixis.override.uses.max).toBe("");
+    // the threshold lives on each attack; DDB's shipped casts take the arrows' dusk uses
+    const activities: Record<string, any> = {
+      attack: { type: "attack", attack: {} },
+      storm: { type: "cast", name: "Ice Storm (Ephixis, Bow of Nylea) (Legacy)", consumption: { targets: [{ type: "itemUses" }] } },
+      awaken: { type: "cast", name: "Awaken (Ephixis, Bow of Nylea) (Legacy)", consumption: { targets: [{ type: "itemUses" }] } },
+    };
+    await build(ItemEnrichers.EphixisBowOfNylea, { ddbParser: parser, data: { system: { activities } } }).cleanup();
+    expect(activities.attack.attack.critical.threshold).toBe(19);
+    expect(activities.storm.uses).toMatchObject({ max: "1", recovery: [{ period: "dusk" }] });
+    expect(activities.storm.spell.challenge.save).toBe("18");
+    // DDB's stock awaken cast goes; the Spring Arrow's hit applies the 8 hours of benefits
+    expect(activities.awaken).toBeUndefined();
+    expect(ephixis.effects[0]).toMatchObject({ activityMatch: "Spring Arrow", options: { durationSeconds: 28800 } });
+    expect(ephixis.effects[1].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.range", value: expect.stringContaining("noLongDisadvantage") });
+    expect(ephixis.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Spring Arrow", "Summer Arrow", "Wall of Thorns", "Ice Storm"]);
+  });
+
+  it("Khrusor retaliates once per dawn, blinding until the target's next turn, and spends charges on its spells", () => {
+    const khrusor = build(ItemEnrichers.KhrusorSpearOfHeliod, { ddbParser: parser });
+    const retaliation = named(khrusor.additionalActivities, "Sun's Retaliation");
+    expect(retaliation.build.activationOverride.type).toBe("reaction");
+    expect(retaliation.overrides.data.uses.recovery[0].period).toBe("dawn");
+    expect(khrusor.effects[0]).toMatchObject({ statuses: ["Blinded"], options: { expiry: "targetStart" } });
+    expect(khrusor.effects[1].tokenChanges.map((change: any) => change.key)).toEqual(expect.arrayContaining(["token.light.bright", "token.light.dim"]));
+    expect(casts(khrusor.additionalActivities).map((cast: any) => [cast.overrides.addSpellUuid, cast.overrides.itemConsumeValue])).toEqual([["Guiding Bolt", "1"], ["Daylight", "3"], ["Sunbeam", "6"]]);
+    // a character import has no text-read charges
+    expect(khrusor.override).toMatchObject({ retainActivityUseSpent: true, uses: { max: "10", recovery: [{ formula: "1d6+4" }] } });
+    expect(build(ItemEnrichers.HelmOfTheGods, { ddbParser: parser }).override.uses).toMatchObject({ max: "3", recovery: [{ formula: "1d3" }] });
+  });
+
+  it("Mastix moves its necrotic die onto the attack and drops the restricted attack", () => {
+    const mastix = build(ItemEnrichers.MastixWhipOfErebos, { ddbParser: parser });
+    const activities: Record<string, any> = {
+      attack: { type: "attack", name: "", damage: { includeBase: true, parts: [] } },
+      restricted: { type: "attack", name: "Restriction: regain hit points", damage: { parts: [] } },
+    };
+    mastix.override.func({ enricher: { data: { system: { activities } } } });
+    expect(Object.keys(activities)).toEqual(["attack"]);
+    expect(activities.attack.damage.parts[0]).toMatchObject({ number: 2, denomination: 8, types: ["necrotic"] });
+    // a die the parser already put on the attack is not added twice
+    mastix.override.func({ enricher: { data: { system: { activities } } } });
+    expect(activities.attack.damage.parts).toHaveLength(1);
+    expect(named(mastix.additionalActivities, "Long Lash").build.rangeOverride.value).toBe("300");
+  });
+
+  it("the Helm of the Gods, Siren Song Lyre and Pyxis of Pandemonium cast their listed spells", () => {
+    const helm = build(ItemEnrichers.HelmOfTheGods, { ddbParser: parser }).additionalActivities;
+    expect(casts(helm)).toHaveLength(15);
+    expect(casts(helm)[0].overrides).toMatchObject({ itemConsumeValue: "1" });
+    expect(named(helm, "Pray").build.activationOverride.type).toBe("longRest");
+    const lyre = build(ItemEnrichers.SirenSongLyre, { ddbParser: parser }).additionalActivities;
+    expect(lyre.map((cast: any) => cast.build.spellOverride.challenge.save)).toEqual(["13", "13", "13", "13"]);
+    const pyxis = build(ItemEnrichers.PyxisOfPandemonium, { ddbParser: parser });
+    expect(casts(pyxis.additionalActivities)).toHaveLength(6);
+    expect(pyxis.effects[0]).toMatchObject({ activityMatch: "Rest with the Vessel", options: { expiry: "shortRest" } });
+  });
+
+  it("Aqueous Form resists nonmagical weapons and has Advantage on physical saves; the Two-Birds Sling ricochets", async () => {
+    const [form] = build(ItemEnrichers.PotionOfAqueousForm).effects;
+    const keys = form.changes.map((change: any) => change.key);
+    expect(keys).toEqual(expect.arrayContaining(["system.traits.dr.value", "system.abilities.str.save.roll.mode", "system.abilities.con.save.roll.mode"]));
+    // an actor-wide magical bypass would strip the drinker's other physical resistances
+    expect(keys).not.toContain("system.traits.dr.bypasses");
+    const sling = build(ItemEnrichers.TwoBirdsSling, { data: { flags: {} } });
+    const [ricochet] = sling.additionalActivities;
+    expect(ricochet.overrides.data.attack.type.value).toBe("ranged");
+    // the ricochet defaults to no ammunition: the first shot's piece bounces on
+    await sling.cleanup();
+    expect(sling.data.flags.dnd5e.last[ricochet.init.id].ammunition).toBe("");
+  });
+
+  it("the Pyxis casts its calamities around itself at DC 17 and the Flying Chariot's bonus is opt-in", async () => {
+    const activities: Record<string, any> = {
+      plague: { type: "cast", name: "Insect Plague" },
+      tsunami: { type: "cast", name: "Tsunami" },
+    };
+    await build(ItemEnrichers.PyxisOfPandemonium, { ddbParser: parser, data: { system: { activities } } }).cleanup();
+    expect(activities.plague).toMatchObject({ range: { units: "spec" }, target: { template: { type: "sphere", size: "30" } }, spell: { challenge: { save: "17" } } });
+    expect(activities.plague.spell.properties).toContain("concentration");
+    expect(activities.tsunami.range).toMatchObject({ value: "120", units: "ft" });
+    const chariot = build(ItemEnrichers.FlyingChariot);
+    expect(chariot.clearAutoEffects).toBe(true);
+    expect(chariot.effects[0].options).toMatchObject({ transfer: true, disabled: true });
+  });
+});
