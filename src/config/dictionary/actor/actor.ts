@@ -366,7 +366,6 @@ export const ACTOR = {
     { name: "Quoits", type: "Tool", subType: "Gaming Set", ability: "int", ability2024: "wis", baseTool: null, toolType: "game" },
     { name: "Bowls", type: "Tool", subType: "Gaming Set", ability: "dex", ability2024: "wis", baseTool: null, toolType: "game" },
     { name: "Darts", type: "Tool", subType: "Gaming Set", ability: "dex", ability2024: "wis", baseTool: null, toolType: "game" },
-    { name: "Whistle-Stick", type: "Tool", subType: "Gaming Set", ability: "dex", ability2024: "wis", baseTool: null, toolType: "game" },
     { name: "Dragonchess Set", type: "Tool", subType: "Gaming Set", ability: "int", ability2024: "wis", baseTool: "chess", toolType: "game" },
     { name: "Dragonchess", type: "Tool", subType: "Gaming Set", ability: "wis", baseTool: "chess", toolType: "game" },
     { name: "Playing Card Set", type: "Tool", subType: "Gaming Set", ability: "int", ability2024: "wis", baseTool: "card", toolType: "game" },
@@ -416,6 +415,8 @@ export const ACTOR = {
     { name: "Wargong", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
     { name: "Yarting", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
     { name: "Zulkoon", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
+    // One Grung Above calls it a musical instrument played like a flute; DDB tags it Instrument
+    { name: "Whistle-Stick", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
     { name: "Vehicles (Land)", type: "Tool", subType: "Vehicles", ability: "dex", baseTool: "land", toolType: "vehicle" },
     { name: "Vehicles (Air)", type: "Tool", subType: "Vehicles", ability: "dex", baseTool: "air", toolType: "vehicle" },
     { name: "Vehicles (Space)", type: "Tool", subType: "Vehicles", ability: "dex", baseTool: "space", toolType: "vehicle" },
