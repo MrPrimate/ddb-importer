@@ -492,6 +492,9 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
       options: {
         transfer: !summon,
         disabled,
+        // a passive rule lasts as long as its source; a duration in the item or feature text
+        // ("charmed for 1 hour") belongs to another of its properties
+        ...(summon ? {} : { durationSeconds: null, expiry: null }),
         ...(description ? { description } : {}),
       },
       changes,

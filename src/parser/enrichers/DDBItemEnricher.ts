@@ -557,13 +557,36 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   /** Set when the loaded enricher is the base firearm's, read by `_ReloadFirearm.supported`. */
   firearmFallback = false;
 
-  override _loadFallbackEnricherData(): void {
-    this.firearmFallback = false;
+  /** The base firearm enricher for a DMG firearm record, by DDB's base weapon name. */
+  get firearmEnricher(): EnricherConstructor | undefined {
     const definition = foundry.utils.getProperty(this.ddbParser, "ddbDefinition") as
       { filterType?: string; type?: string; isHomebrew?: boolean } | undefined;
-    const Firearm = definition?.filterType === "Weapon" && !definition.isHomebrew && definition.type
+    return definition?.filterType === "Weapon" && !definition.isHomebrew && definition.type
       ? this.FIREARM_FALLBACK_ENRICHERS[definition.type]
       : undefined;
+  }
+
+  /**
+   * A weapon family enricher with a `withFirearm` composer (Hellfire Weapon) wraps the base
+   * firearm's enricher on a firearm record, so the family's own effects come with the magazine.
+   */
+  override _loadEnricherData(): DDBEnricherData | null {
+    this.firearmFallback = false;
+    const Family = this.ENRICHERS[this.hintName!] as
+      (EnricherConstructor & { withFirearm?: (firearm: EnricherConstructor) => EnricherConstructor }) | undefined;
+    const Firearm = Family?.withFirearm ? this.firearmEnricher : undefined;
+    // firearmEnricher already excludes homebrew records
+    if (Family?.withFirearm && Firearm) {
+      this.firearmFallback = true;
+      const Composed = Family.withFirearm(Firearm);
+      return new Composed({ ddbEnricher: this });
+    }
+    return super._loadEnricherData();
+  }
+
+  override _loadFallbackEnricherData(): void {
+    this.firearmFallback = false;
+    const Firearm = this.firearmEnricher;
     if (Firearm) {
       this.firearmFallback = true;
       this.loadedEnricher = new Firearm({ ddbEnricher: this });
