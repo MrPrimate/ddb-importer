@@ -42,7 +42,7 @@ vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
-import { retributiveStrike, weaponDamageBonus } from "../../../src/parser/enrichers/item/_ItemActivities";
+import { artifactStage, dropAutoChanges, retributiveStrike, weaponDamageBonus } from "../../../src/parser/enrichers/item/_ItemActivities";
 
 type TEnricher = new (options: any) => any;
 
@@ -1794,15 +1794,29 @@ describe("weapon property enrichers", () => {
     });
 
     it("gives exalted Ruin's Wake a once-a-dawn battle cry granting chosen allies advantage", () => {
-      expect(record(ItemEnrichers.RuinsWake, "Ruin's Wake (Awakened)").additionalActivities).toEqual([]);
+      const awakened = record(ItemEnrichers.RuinsWake, "Ruin's Wake (Awakened)");
+      expect(awakened.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Retaliate"]);
+      // the reaction attack recovers on a rest, apart from the dawn properties
+      expect(awakened.additionalActivities[0].overrides.data.uses.recovery[0].period).toBe("sr");
       const exalted = record(ItemEnrichers.RuinsWake, "Ruin's Wake");
       expect(exalted.keepParsedActivities).toBe(true);
-      const [cry] = exalted.additionalActivities;
+      expect(exalted.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Retaliate", "Battle Cry", "Bloodthirst"]);
+      expect(exalted.override.uses.max).toBe("");
+      const activities: Record<string, any> = { save: { type: "save", consumption: { targets: [{ type: "itemUses", value: "1" }] } } };
+      exalted.override.func({ enricher: { data: { system: { activities } } } });
+      expect(activities.save.consumption.targets[0].type).toBe("activityUses");
+      expect(activities.save.uses.recovery[0].period).toBe("dawn");
+      const cry = exalted.additionalActivities[1];
       expect(cry.init.name).toBe("Battle Cry");
       expect(cry.build.activationOverride.type).toBe("bonus");
       expect(cry.build.targetOverride.template).toMatchObject({ type: "radius", size: "30" });
+      // Jack's 2026-10-06 ruling: chosen allies
       expect(cry.overrides.data.target.affects).toMatchObject({ type: "ally", choice: true });
-      expect(exalted.effects[0].changes[0]).toMatchObject({ key: "attack", type: "dnd5e.advantage", value: "1" });
+      // the ordinary attack owns DDB's extra dice, which Retaliate also rolls
+      expect(exalted.activity).toMatchObject({ primaryOnly: true, data: { damage: { includeBase: true } } });
+      // Retaliate's AC5e Advantage first, then the battle cry's native rule
+      expect(exalted.effects[0]).toMatchObject({ ac5eOnly: true, name: "Ruin's Wake: Retaliate" });
+      expect(exalted.effects[1].changes[0]).toMatchObject({ key: "attack", type: "dnd5e.advantage", value: "1" });
     });
 
     it("builds both Nightbringer records as one weapon with an alignment-gated evil effect", () => {
@@ -4584,5 +4598,191 @@ describe("Infernal Machine Rebuild, One Grung Above and Mythic Odysseys of Thero
     const chariot = build(ItemEnrichers.FlyingChariot);
     expect(chariot.clearAutoEffects).toBe(true);
     expect(chariot.effects[0].options).toMatchObject({ transfer: true, disabled: true });
+  });
+});
+
+describe("Explorer's Guide to Wildemount item pass (2026-11-30)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } };
+  const staged = (Enricher: TEnricher, stage: string) => build(Enricher, {
+    name: `Test Item${stage}`,
+    ddbParser: { ...parser, originalName: `Test Item${stage}` },
+  });
+  const named = (activities: any[], name: string) => activities.find((activity) => activity.init.name === name);
+  const casts = (activities: any[]) => activities.filter((activity) => activity.init.type === "cast");
+
+  it("drops a change only from DDB's own effect, keeping an opt-in's fallback with the same key", () => {
+    const key = "system.skills.ste.roll.mode";
+    const data = {
+      name: "Test Key",
+      effects: [
+        { name: "Test Key", system: { changes: [{ key }, { key: "system.tools.thief.value" }] } },
+        { name: "Test Key: Muffled Steps", disabled: true, system: { changes: [{ key }] } },
+      ],
+    } as any;
+    dropAutoChanges(data, [key]);
+    expect(data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.tools.thief.value"]);
+    expect(data.effects[1].system.changes.map((change: any) => change.key)).toEqual([key]);
+  });
+
+  it("the Pride Silk Outfit is clothing with an unarmored AC formula, and the Grimoire's root gets its save advantage", () => {
+    const outfit = build(ItemEnrichers.PrideSilkOutfit);
+    expect(outfit.effects[0].changes[0]).toMatchObject({ key: "system.attributes.ac.formulas", value: { formula: "11 + @abilities.dex.mod", armored: false } });
+    const data: any = { system: { type: { value: "light", baseItem: "pridesilkoutfit" }, armor: { value: 11 } } };
+    outfit.override.func({ enricher: { data } });
+    expect(data.system.type.value).toBe("clothing");
+    expect(data.system.armor.value).toBeNull();
+    expect(staged(ItemEnrichers.GrimoireInfinitus, "").effects).toHaveLength(1);
+    expect(staged(ItemEnrichers.GrimoireInfinitus, " (Exalted)").effects).toHaveLength(0);
+  });
+
+  it("reads an artifact's stage from its record name, the unsuffixed record as exalted", () => {
+    expect(artifactStage("Silken Spite (Dormant)")).toBe(0);
+    expect(artifactStage("Silken Spite (Awakened)")).toBe(1);
+    expect(artifactStage("Silken Spite (Exalted)")).toBe(2);
+    expect(artifactStage("Silken Spite")).toBe(2);
+  });
+
+  it("bound blasting powder spends a pouch per step and grows its damage and sphere", () => {
+    const powder = build(ItemEnrichers.BlastingPowder);
+    // the dialog reads the maximum as the scaling value: 8 pouches for 10d6
+    expect(powder.activity).toMatchObject({ addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "8" });
+    expect(powder.activity.data.target.template).toMatchObject({ type: "sphere", size: "min(5 * @scaling, 20)" });
+    expect(powder.activity.data.damage.parts[0]).toMatchObject({ number: 3, denomination: 6, scaling: { mode: "whole", number: 1 } });
+    expect(powder.activity.data.damage.onSave).toBe("half");
+    expect(powder.override).toEqual({ spendOwnQuantity: true, trackingEffect: false });
+    expect(build(ItemEnrichers.ExplosiveSeed).activity.data.target.template.type).toBe("sphere");
+  });
+
+  it("the drugs apply their benefit on a save and their harm on a failure", () => {
+    const sap = build(ItemEnrichers.BlackSap);
+    expect(sap.effects[0]).toMatchObject({ onSave: true, changes: [{ value: "charmed" }, { value: "frightened" }] });
+    expect(sap.effects[1].onSave).toBeUndefined();
+    const ichor = build(ItemEnrichers.BlightIchor);
+    expect(ichor.effects.map((effect: any) => effect.activityMatch)).toEqual(["Dose", "Dose", "Dose", "Undead Dose"]);
+    expect(named(ichor.additionalActivities, "Undead Dose").overrides.itemConsumeValue).toBe("1");
+  });
+
+  it("the Arcane Cannon gives each shot its area and half damage on a save", () => {
+    const cannon = build(ItemEnrichers.ArcaneCannon);
+    const activities: Record<string, any> = {
+      acid: { type: "save", name: "Acid Jet", damage: { onSave: "" } },
+      frost: { type: "save", name: "Frost Shot", damage: { onSave: "none" } },
+      spray: { type: "save", name: "Poison Spray", damage: { onSave: "none" } },
+    };
+    cannon.override.func({ enricher: { data: { system: { activities } } } });
+    expect(activities.acid.target.template).toMatchObject({ type: "line", size: "300", width: "5" });
+    expect(activities.frost.target.template).toMatchObject({ type: "sphere", size: "30" });
+    expect(activities.frost.range).toMatchObject({ value: "1200", units: "ft" });
+    expect(activities.spray.target.template).toMatchObject({ type: "cone", size: "60" });
+    expect(Object.values(activities).map((activity: any) => activity.damage.onSave)).toEqual(["half", "half", "half"]);
+  });
+
+  it("the Staff of Dunamancy casts its three spells for 2, 3 and 4 charges", () => {
+    const staff = build(ItemEnrichers.StaffOfDunamancy, { ddbParser: parser });
+    expect(casts(staff.additionalActivities).map((cast: any) => [cast.overrides.addSpellUuid, cast.overrides.itemConsumeValue]))
+      .toEqual([["Fortune's Favor", "2"], ["Pulse Wave", "3"], ["Gravity Sinkhole", "4"]]);
+    expect(named(staff.additionalActivities, "New Possibility").overrides.data.uses.recovery[0].period).toBe("dawn");
+  });
+
+  it("the Ring of Obscuring's fog cloud is a sphere on the wearer for 1 minute without concentration", async () => {
+    const activities: Record<string, any> = { fog: { type: "cast", name: "Fog Cloud", consumption: { targets: [] } } };
+    await build(ItemEnrichers.RingOfObscuring, { ddbParser: parser, data: { system: { activities } } }).cleanup();
+    expect(activities.fog.target.template).toMatchObject({ type: "sphere", size: "20" });
+    expect(activities.fog.duration).toMatchObject({ value: "1", units: "minute" });
+    expect(activities.fog.spell.properties).toContain("concentration");
+    expect(activities.fog.consumption.targets[0]).toMatchObject({ type: "itemUses", value: "1" });
+  });
+
+  it("the Corpse Slayer's undead attack keeps the weapon damage and takes its damage type", () => {
+    const slayer = build(ItemEnrichers.CorpseSlayer, { ddbParser: { parsingType: "weapon" } });
+    expect(slayer.activity.additionalDamageIncludeBase).toBe(true);
+    expect(slayer.effects[0].activityMatch).toBe(ItemEnrichers.CorpseSlayer.RESTRICTION);
+    const activities: Record<string, any> = {
+      attack: { type: "attack", duration: { units: "turn" }, damage: { parts: [] } },
+      undead: { type: "attack", name: ItemEnrichers.CorpseSlayer.RESTRICTION, duration: { units: "turn" }, damage: { parts: [{ number: 1, denomination: 8, types: [] }] } },
+    };
+    slayer.override.func({ enricher: { data: { system: { damage: { base: { types: ["slashing"] } }, activities } } } });
+    expect(activities.undead.name).toBe("Against Undead");
+    expect(activities.undead.damage.parts[0].types).toEqual(["slashing"]);
+    expect(activities.attack.duration.units).toBe("inst");
+  });
+
+  it("the per-weapon families keep a firearm's magazine and spend a shot on the undead attack", () => {
+    class Firearm extends ItemEnrichers.CorpseSlayer {}
+    const Composed = ItemEnrichers.CorpseSlayer.withFirearm(Firearm as any);
+    const slayer = build(Composed as any, { ddbParser: { parsingType: "weapon" } });
+    expect(slayer.activity.additionalDamageIncludeBase).toBe(true);
+    expect(slayer.effects.filter((effect: any) => effect.name === "Corpse Slayer: Turning")).toHaveLength(2);
+    const activities: Record<string, any> = {
+      undead: { type: "attack", name: ItemEnrichers.CorpseSlayer.RESTRICTION, damage: { parts: [] }, consumption: { targets: [] } },
+    };
+    slayer.override.func({ enricher: { data: { system: { uses: { max: "50" }, damage: { base: { types: ["radiant"] } }, activities } } } });
+    expect(activities.undead.consumption.targets[0]).toMatchObject({ type: "itemUses", value: "1" });
+    const death = build(ItemEnrichers.WeaponOfCertainDeath.withFirearm(ItemEnrichers.WeaponOfCertainDeath as any) as any);
+    expect(death.effects.map((effect: any) => effect.name)).toContain("Certain Death");
+  });
+
+  it("the Weapon of Certain Death blocks healing until the start of the wielder's next turn", () => {
+    const effect = build(ItemEnrichers.WeaponOfCertainDeath).effects[0];
+    expect(effect.changes[0]).toMatchObject({ key: "system.traits.di.value", value: "healing" });
+    expect(effect.options.expiry).toBe("sourceStart");
+  });
+
+  it("the staged artifacts raise their save DCs and add properties by stage", () => {
+    const dc = (Enricher: TEnricher, stage: string) => casts(staged(Enricher, stage).additionalActivities)
+      .map((cast: any) => cast.build.spellOverride.challenge.save);
+    expect(casts(staged(ItemEnrichers.BladeOfBrokenMirrors, " (Dormant)").additionalActivities)).toHaveLength(0);
+    expect(dc(ItemEnrichers.BladeOfBrokenMirrors, " (Awakened)")).toEqual(["15", "15", "15", "15"]);
+    expect(dc(ItemEnrichers.BladeOfBrokenMirrors, " (Exalted)")).toEqual(["17", "17", "17", "17"]);
+    expect(dc(ItemEnrichers.WreathOfThePrism, " (Dormant)")).toEqual(["13"]);
+    expect(dc(ItemEnrichers.WreathOfThePrism, "")).toEqual(["17"]);
+    const venom = (stage: string) => named(staged(ItemEnrichers.SilkenSpite, stage).additionalActivities, "Spite Venom").build.saveOverride.dc.formula;
+    expect([venom(" (Dormant)"), venom(" (Awakened)"), venom(" (Exalted)")]).toEqual(["13", "15", "17"]);
+    expect(named(staged(ItemEnrichers.SilkenSpite, " (Exalted)").additionalActivities, "Shadow Step").init.type).toBe("teleport");
+    expect(staged(ItemEnrichers.HideOfTheFeralGuardian, " (Awakened)").effects[0].changes[0]).toMatchObject({ key: "system.bonuses.mwak.attack", value: "2" });
+    expect(named(staged(ItemEnrichers.Grovelthrash, " (Dormant)").additionalActivities, "Retaliation")).toBeUndefined();
+    // its own once-per-dawn use: a munch that ships the spells clears the item's uses
+    expect(named(staged(ItemEnrichers.Grovelthrash, " (Awakened)").additionalActivities, "Retaliation").overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(staged(ItemEnrichers.Grovelthrash, " (Awakened)").override.uses.max).toBe("");
+  });
+
+  it("Danoth's Visor builds x-ray vision and see invisibility only once awakened", () => {
+    const dormant = staged(ItemEnrichers.DanothsVisor, " (Dormant)");
+    expect(dormant.activity).toEqual({});
+    expect(dormant.effects[0].tokenChanges).toEqual([]);
+    const awakened = staged(ItemEnrichers.DanothsVisor, " (Awakened)");
+    expect(awakened.activity).toMatchObject({ name: "X-Ray Vision", noConsumeTargets: true, addActivityConsume: true });
+    expect(awakened.override.uses.max).toBe("");
+    expect(awakened.effects[0].tokenChanges.map((change: any) => change.key)).toContain("token.detectionModes.seeInvisibility.range");
+  });
+
+  it("the Verminshroud bites and poisons only once exalted", () => {
+    const dormant = staged(ItemEnrichers.Verminshroud, " (Dormant)");
+    expect(named(dormant.additionalActivities, "Bite")).toBeUndefined();
+    const exalted = staged(ItemEnrichers.Verminshroud, " (Exalted)");
+    expect(named(exalted.additionalActivities, "Bite").overrides.data.attack).toMatchObject({ ability: "str", bonus: "", type: { classification: "unarmed" } });
+    // dnd5e reads the attack's proficiency from the item, so the exalted record is marked proficient
+    expect(exalted.override.data.system.proficient).toBe(1);
+    expect(dormant.override.data).toBeUndefined();
+    expect(named(exalted.additionalActivities, "Bite Venom").build.saveOverride.dc.formula).toBe("17");
+    expect(exalted.effects.find((effect: any) => effect.activityMatch === "Bite Venom").statuses).toEqual(["Poisoned"]);
+  });
+
+  it("the awakened Infiltrator's Key is a weapon whose Transform enchants it into a +1 dagger", () => {
+    const dormant = staged(ItemEnrichers.InfiltratorsKey, " (Dormant)");
+    expect(dormant.documentStub).toBeNull();
+    expect(dormant.effects.find((effect: any) => effect.name === "Dagger Form")).toBeUndefined();
+    const awakened = staged(ItemEnrichers.InfiltratorsKey, " (Awakened)");
+    expect(awakened.documentStub).toEqual({ documentType: "weapon", parsingType: "weapon", systemType: { value: "improv", baseItem: "" } });
+    expect(awakened.type).toBe("attack");
+    expect(named(awakened.additionalActivities, "Transform").overrides).toMatchObject({ activationType: "bonus", allowMagical: true, data: { enchant: { self: true } } });
+    const form = awakened.effects.find((effect: any) => effect.name === "Dagger Form");
+    expect(form).toMatchObject({ type: "enchant", activityMatch: "Transform" });
+    const value = (key: string) => form.changes.filter((change: any) => change.key === key).map((change: any) => change.value);
+    expect(value("activities[enchant].name")).toEqual(["Revert to Key"]);
+    expect(value("system.type.baseItem")).toEqual(["dagger"]);
+    expect(value("system.magicalBonus")).toEqual(["1"]);
+    expect(value("system.properties")).toEqual(["mgc", "fin", "lgt", "thr", "ret"]);
+    expect([value("system.range.value"), value("system.range.long")]).toEqual([["20"], ["60"]]);
   });
 });
