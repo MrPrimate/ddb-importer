@@ -780,53 +780,178 @@ export default class DDBRace {
     }
   }
 
+  /**
+   * Reads a 2014 race's "Ability Score Increase" text into an ASI advancement configuration.
+   * DDB carries no structured data for these on a munched race, so the wording is parsed. Each
+   * matched clause is blanked out of the text before the next pattern runs, so a choice clause
+   * ("Either your Intelligence or Charisma score increases by 1") is never read again as a fixed
+   * increase. Choices limited to named scores lock every other score, and "other ability score of
+   * your choice" locks the fixed scores, which the dnd5e flow then enforces.
+   */
+  static parseAbilityScoreText(description: string): IDDBRaceAbilityScoreConfig {
+    const abilities = DICTIONARY.actor.abilities;
+    const abilityAlt = abilities.map((a) => a.long).join("|");
+    const toAbility = (name: string) => abilities.find((a) => a.long === name.toLowerCase())?.value;
+    const toNumber = (word: string) => DICTIONARY.numbers.find((n) => n.natural === word.toLowerCase())?.num;
+
+    const result: IDDBRaceAbilityScoreConfig = { fixed: {}, points: 0, cap: 0, locked: [] };
+    const addFixed = (ability: T5eAbility | undefined, value: number) => {
+      if (!ability || !Number.isInteger(value)) return;
+      result.fixed[ability] = (result.fixed[ability] ?? 0) + value;
+    };
+    const addPoints = (points: number, cap: number) => {
+      result.points += points;
+      result.cap = Math.max(result.cap, cap);
+    };
+    let lockFixed = false;
+    const choiceSets: T5eAbility[][] = [];
+
+    let text = utils.replaceHtmlSpaces(
+      description
+        // DDB splits words with inline tags ("incre<span class="No-Break">ases by 1.</span>")
+        .replace(/<\/?(?:span|strong|em|b|i|a)\b[^>]*>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&mdash;|&ndash;/g, " - ")
+        .replace(/&[lr]dquo;/g, "\"")
+        .replace(/[‘’]/g, "'"),
+    );
+    // run a pattern over the text, blanking each match so later patterns cannot reuse it
+    const consume = (regex: RegExp, fn: (match: RegExpExecArray) => void) => {
+      text = text.replace(regex, (...args) => {
+        fn(args.slice(0, -2) as unknown as RegExpExecArray);
+        return " ";
+      });
+    };
+
+    // the flexible Tasha's / Monsters of the Multiverse rule: +2/+1 or three +1s
+    const flexible = /increase one (?:of those )?scores? by 2 and (?:increase )?a different (?:one|score) by 1,? or (?:you )?increase three (?:different )?scores by 1/i;
+    const twoAndOne = [
+      flexible,
+      /choose one score to increase by 2 and a different score to increase by 1/i,
+      /one ability score of your choice increases by 2,? and another ability score of your choice increases by 1/i,
+    ];
+    if (twoAndOne.some((regex) => regex.test(text))) {
+      return { fixed: {}, points: 3, cap: 2, locked: [] };
+    }
+
+    const eachMatch = text.match(/your ability scores each increase by (\d)/i);
+    if (eachMatch) {
+      const value = parseInt(eachMatch[1]);
+      abilities.forEach((a) => addFixed(a.value, value));
+      return { ...result, cap: 2 };
+    }
+
+    // "If you are a Valenar High Elf, your Intelligence score increases by 1. If you are a Valenar
+    // Wood Elf, your Wisdom score increases by 1." is a choice between the named scores
+    if (text.match(/^if you are an? /i)) {
+      const conditional = new RegExp(`(${abilityAlt}) score increases by (\\d)`, "gi");
+      const matches = [...text.matchAll(conditional)];
+      if (matches.length > 0) {
+        const value = parseInt(matches[0][2]);
+        addPoints(value, value);
+        choiceSets.push(matches.map((m) => toAbility(m[1])).filter((a): a is T5eAbility => !!a));
+        text = text.replace(conditional, " ");
+      }
+    }
+
+    // a choice between named scores
+    const choicePatterns = [
+      new RegExp(`(?:either )?your (${abilityAlt})(?: score)? or (?:your )?(${abilityAlt})(?: score)? (?:increases|increase) by (\\d)`, "gi"),
+      new RegExp(`increase either your (${abilityAlt})(?: score)? or (?:your )?(${abilityAlt})(?: score)? by (\\d)`, "gi"),
+    ];
+    for (const regex of choicePatterns) {
+      consume(regex, (m) => {
+        const value = parseInt(m[3]);
+        addPoints(value, value);
+        choiceSets.push([toAbility(m[1]), toAbility(m[2])].filter((a): a is T5eAbility => !!a));
+      });
+    }
+
+    // "one other ability score based on your former species increases by 1"
+    consume(/(\w+) other ability scores? based on [^.]*? increases? by (\d)/gi, (m) => {
+      const count = toNumber(m[1]) ?? 1;
+      const value = parseInt(m[2]);
+      addPoints(count * value, value);
+      lockFixed = true;
+    });
+
+    // "two other ability scores of your choice increase by 1", "One Ability Score of your choice
+    // increases by 2", "Two different ability scores of your choice increase by 1"
+    consume(/(\w+) (other |different )?ability scores? of your choice increases? by (\d)/gi, (m) => {
+      const count = toNumber(m[1]);
+      const value = parseInt(m[3]);
+      if (!count || !Number.isInteger(value)) return;
+      addPoints(count * value, value);
+      if (m[2]?.trim() === "other") lockFixed = true;
+    });
+    // "Then, increase one ability score of your choice by 1."
+    consume(/increase (\w+) (other )?ability scores? of your choice by (\d)/gi, (m) => {
+      const count = toNumber(m[1]);
+      const value = parseInt(m[3]);
+      if (!count || !Number.isInteger(value)) return;
+      addPoints(count * value, value);
+      if (m[2]) lockFixed = true;
+    });
+
+    // "Your Strength, Constitution, and Charisma scores each increase by 1"
+    const listRegex = new RegExp(`((?:${abilityAlt})(?:,? (?:and )?(?:${abilityAlt}))+) scores (?:each|both) increase by (\\d)`, "gi");
+    consume(listRegex, (m) => {
+      const value = parseInt(m[2]);
+      const names = m[1].match(new RegExp(abilityAlt, "gi")) ?? [];
+      names.forEach((name) => addFixed(toAbility(name), value));
+    });
+
+    // "Your Dexterity score increases by 2", "your Dexterity increases by 1", and reductions
+    consume(new RegExp(`(${abilityAlt})(?: score)? (?:increases|is increased) by (\\d)`, "gi"), (m) => {
+      addFixed(toAbility(m[1]), parseInt(m[2]));
+    });
+    consume(new RegExp(`(${abilityAlt})(?: score)? (?:decreases|is reduced|is decreased) by (\\d)`, "gi"), (m) => {
+      addFixed(toAbility(m[1]), -parseInt(m[2]));
+    });
+
+    const locked = new Set<T5eAbility>();
+    if (lockFixed) {
+      (Object.entries(result.fixed) as [T5eAbility, number][]).filter(([, v]) => v > 0).forEach(([k]) => locked.add(k));
+    }
+    // a choice between named scores only makes sense as the sole free pick
+    if (choiceSets.length > 0 && !lockFixed) {
+      const allowed = new Set(choiceSets.flat());
+      abilities.filter((a) => !allowed.has(a.value)).forEach((a) => locked.add(a.value));
+    }
+    result.locked = [...locked];
+    if (result.cap === 0) result.cap = 2;
+    return result;
+  }
+
   #addAbilityScoreAdvancement(trait: IDDBRacialTraitDefinition) {
     if (!["Ability Score Increase", "Ability Score Increases"].includes(trait.name.trim())) return;
-    const pointMatchRegex = /Your ability scores each increase by 1|or increase three different scores by 1/i;
-    if (pointMatchRegex.test(trait.description)) {
-      this.abilityAdvancement.configuration.points = 3;
-      this.abilityAdvancement.updateSource({ configuration: { points: 3 } });
-    } else {
-      // Your Intelligence score increases by 2, and your Wisdom score increases by 1.
-      // Your Wisdom score increases by 2, and your Constitution score increases by 1.
-      // Your Strength score increases by 1.
-      // Your Constitution score increases by 2.
-      // Your Charisma score increases by 2, and          two other ability scores of your choice increase by 1.
-      // Your Charisma score increases by 2. In addition, one other ability score of your choice increases by 1.
-      // Your Constitution score increases by 2, and      one other ability score of your choice increases by 1.
-
-      const update = foundry.utils.duplicate(this.abilityAdvancement.configuration) as unknown as dnd5e.types.Advancement.OfType<"AbilityScoreImprovement">["configuration"];
-      const fixedRegex = /Your (\w+) score increases by (\d)/i;
-      const fixedMatch = trait.description.match(fixedRegex);
-      if (fixedMatch) {
-        const ability = DICTIONARY.actor.abilities.find((a) => a.long === fixedMatch[1].toLowerCase());
-        if (ability) {
-          update.fixed[ability.value] = parseInt(fixedMatch[2]);
-        }
-      }
-
-      const extraFixedRegex = /and your (\w+) score increases by (\d)/i;
-      const extraFixedMatch = trait.description.match(extraFixedRegex);
-      if (extraFixedMatch) {
-        const ability = DICTIONARY.actor.abilities.find((a) => a.long === extraFixedMatch[1].toLowerCase());
-        if (ability) {
-          update.fixed[ability.value] = parseInt(extraFixedMatch[2]);
-        }
-      }
-      const wildCardRegex = /(\w+) other ability score of your choice increases by (\d)/i;
-      const wildCardMatch = trait.description.match(wildCardRegex);
-      if (wildCardMatch) {
-        const numb = DICTIONARY.numbers.find((n) => n.natural === wildCardMatch[1].toLowerCase());
-        const value = parseInt(wildCardMatch[2]);
-        if (numb && Number.isInteger(value)) {
-          update.points = (update.points ?? 0) + (value * numb.num);
-          update.cap = Math.max(value, (update.cap ?? 0));
-        }
-      }
-
-      this.abilityAdvancement.updateSource({ configuration: update });
+    const parsed = DDBRace.parseAbilityScoreText(trait.description ?? "");
+    const current = this.abilityAdvancement.configuration;
+    const fixed = Object.fromEntries(
+      DICTIONARY.actor.abilities.map((a) => [a.value, (current.fixed as Partial<Record<T5eAbility, number>>)[a.value] ?? 0]),
+    ) as Record<T5eAbility, number>;
+    for (const [ability, value] of Object.entries(parsed.fixed) as [T5eAbility, number][]) {
+      fixed[ability] = (fixed[ability] ?? 0) + value;
     }
+    const points = (current.points ?? 0) + parsed.points;
+    const locked = new Set([...(current.locked ?? []), ...parsed.locked]);
+    // a trait that only grants fixed increases says nothing about the cap on free points
+    if (parsed.points > 0) this.#abilityPointCap = Math.max(this.#abilityPointCap ?? 0, parsed.cap);
+    const cap = this.#abilityPointCap ?? 2;
+    if (parsed.points === 0 && Object.values(parsed.fixed).every((v) => v === 0)) {
+      logger.warn(`Unable to parse ability score increases for ${this.name}`, { description: trait.description });
+    }
+    this.abilityAdvancement.updateSource({
+      configuration: {
+        fixed,
+        points,
+        cap,
+        locked: [...locked],
+      },
+    });
   }
+
+  #abilityPointCap: number | null = null;
 
   #generateAbilityAdvancement() {
     // console.warn("Ability advancement", {

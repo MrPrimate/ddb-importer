@@ -49,7 +49,8 @@ DDBCharacter.prototype._generateRace = async function _generateRace(this: DDBCha
             .filterModifiersOld(ddb.character.modifiers.race, "bonus", `${ability.long}-score`, [null, ""])
             .filter((mod) => mod.entityId === ability.id)
             .reduce((prev, cur) => prev + (cur.value as number), 0);
-          assignments[ability.value] = bonus;
+          // dnd5e renders every key as a summary tag, so unchanged scores would show as "+0"
+          if (bonus !== 0) assignments[ability.value] = bonus;
         });
         break;
       }

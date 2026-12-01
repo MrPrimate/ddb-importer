@@ -100,6 +100,14 @@ global {
     hint: string;
   }
 
+  /** An Ability Score Improvement advancement configuration read from a 2014 race's text. */
+  interface IDDBRaceAbilityScoreConfig {
+    fixed: Partial<Record<T5eAbility, number>>;
+    points: number;
+    cap: number;
+    locked: T5eAbility[];
+  }
+
   interface IAdvancementGetterOptions  {
     mods: IModifiersMod[];
     feature: TAdvancementFeatureDefinitions;
