@@ -5008,3 +5008,76 @@ describe("Tasha's Cauldron of Everything item pass (2026-12-01)", () => {
     expect(amulet.system.properties).toEqual(["mgc", "foc"]);
   });
 });
+
+describe("Candlekeep Mysteries item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init.name === name);
+  const shipped = (spell: string, targets: any[]) => ({
+    cast: { type: "cast", name: `${spell} (Test)`, consumption: { targets: [...targets] }, uses: { spent: 0, max: "", recovery: [] } },
+  });
+  const run = async (Enricher: TEnricher, activities: any) => {
+    const data: any = { name: "Test", system: { activities } };
+    await build(Enricher, { name: "Test", data, ddbParser: { ...parser, data, originalName: "Test" } }).cleanup();
+    return data.system.activities.cast;
+  };
+
+  it("re-times the casts: free at-will casts, and daily ones on the item's use as a bonus action", async () => {
+    const globe = await run(ItemEnrichers.CrackedDriftglobe, shipped("Light", [{ type: "itemUses", target: "", value: "1" }]));
+    expect(globe.consumption.targets).toEqual([]);
+    expect(globe.range).toMatchObject({ value: "60", units: "ft", override: true });
+    expect(globe.target.affects).toMatchObject({ type: "object", count: "1" });
+    const ring = await run(ItemEnrichers.StonkysRing, shipped("Telekinesis", [{ type: "activityUses", target: "", value: "1" }]));
+    expect(ring.consumption.targets).toEqual([]);
+    expect(ring.target).toMatchObject({ affects: { type: "object", count: "1" }, override: true });
+    expect(named(ItemEnrichers.CrackedDriftglobe, "Test Globe").effects[0]).toMatchObject({ options: { transfer: true, disabled: true } });
+    const mirror = await run(ItemEnrichers.Radiance, shipped("Enhance Ability", []));
+    expect(mirror.consumption.targets[0]).toMatchObject({ type: "itemUses", value: "1" });
+    expect(mirror.activation).toMatchObject({ type: "bonus", override: true });
+    expect(mirror.target.affects.type).toBe("self");
+    const helm = await run(ItemEnrichers.WatchfulHelm, shipped("See Invisibility", []));
+    expect(helm.consumption.targets[0]).toMatchObject({ type: "itemUses", value: "1" });
+    expect(helm.activation).toMatchObject({ type: "bonus", override: true });
+    expect(named(ItemEnrichers.WatchfulHelm, "Test Helm").effects).toMatchObject([{ name: "Watchful Helm: Sight", ac5eOnly: true }]);
+    expect(named(ItemEnrichers.Radiance, "Test Mirror").override.uses).toMatchObject({ max: "1" });
+    expect(named(ItemEnrichers.Radiance, "Test Mirror").effects[0].options).toMatchObject({ transfer: true, disabled: true });
+  });
+
+  it("splits the gloves' choice after the force damage into a heal and an Advantage effect", () => {
+    const gloves = named(ItemEnrichers.GlovesOfSoulCatching, "Test Gloves");
+    expect(gloves.activity.data.damage.parts).toMatchObject([{ number: 2, denomination: 10, types: ["force"] }]);
+    expect(activity(gloves.additionalActivities, "Soul Catching: Regain Hit Points").build.healingPart.custom.formula).toBe("0");
+    expect(gloves.activity.allowCritical).toBe(true);
+    expect(gloves.effects[0]).toMatchObject({ ac5eOnly: true, activityMatch: "Soul Catching: Advantage" });
+    expect(gloves.effects[0].ac5eChanges.map((change: any) => change.value)).toEqual(Array(3).fill("optin; once; name=Soul Catching"));
+    const advantage = gloves.effects[1];
+    expect(advantage).toMatchObject({ ac5eNever: true, activityMatch: "Soul Catching: Advantage", options: { transfer: false, expiry: "sourceEnd" } });
+    expect(advantage.changes.map((change: any) => change.key)).toEqual(expect.arrayContaining([
+      "system.rolls.attack.mode", "system.abilities.int.check.roll.mode", "system.abilities.dex.save.roll.mode",
+    ]));
+  });
+
+  it("studies the nether scroll without using it up and applies its benefits once", () => {
+    const scroll = named(ItemEnrichers.NetherScrollOfAzumar, "Test Scroll");
+    expect(scroll.clearAutoEffects).toBe(true);
+    expect(scroll.override.uses).toMatchObject({ max: "", autoDestroy: false });
+    const check = activity(scroll.additionalActivities, "Understand the Scroll");
+    expect(check.build.checkOverride).toMatchObject({ ability: "int", associated: ["arc"], dc: { formula: "25" } });
+    expect(check.build.activationOverride).toMatchObject({ type: "day", value: 30 });
+    expect(scroll.effects[0]).toMatchObject({ activityMatch: "Gain Benefits", options: { transfer: false } });
+    expect(scroll.effects[0].changes[0]).toMatchObject({ key: "system.abilities.int.max", type: "upgrade", value: "22" });
+    expect(scroll.effects[0].changes[1]).toMatchObject({ key: "system.abilities.int.value", value: "2<=22", priority: 2 });
+  });
+
+  it("spends the staff's charges on Altered Outcome and gives 1d6 back after the last charge", () => {
+    const staff = named(ItemEnrichers.StaffOfFate, "Test Staff");
+    expect(activity(staff.additionalActivities, "Altered Outcome").overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", noeffect: false });
+    expect(activity(staff.additionalActivities, "Altered Outcome").overrides.data.roll).toBeUndefined();
+    expect(activity(staff.additionalActivities, "Regain Charges").overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-min(1d6, @item.uses.spent)" });
+    expect(staff.activity.data.duration).toMatchObject({ units: "inst" });
+    expect(staff.effects[0].ac5eChanges[1].value).toBe("bonus=1d4; once; optin; name=Altered Outcome");
+    expect(staff.effects[0].options).toMatchObject({ expiry: "sourceStart" });
+    expect(staff.effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.bonus", value: "bonus=1d4; once; optin; name=Altered Outcome" });
+    expect(named(ItemEnrichers.OrcusFigurine, "Test Figurine").activity).toMatchObject({ activationType: "hour", activationValue: 1 });
+  });
+});
