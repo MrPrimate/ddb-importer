@@ -5165,3 +5165,62 @@ describe("Van Richten's Guide and The Wild Beyond the Witchlight item pass (2026
     expect(watch.map((entry) => [entry.consumption.targets.length, entry.spell.ability])).toEqual([[0, "int"], [0, "int"]]);
   });
 });
+
+describe("Strixhaven: A Curriculum of Chaos item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name);
+
+  it("spends a primer charge on its two skills, with an AC5e opt-in scoped to them", () => {
+    const primer = named(ItemEnrichers.PrismariPrimer, "Test Primer");
+    expect(primer.clearAutoEffects).toBe(true);
+    expect(primer.activity).toMatchObject({ addItemConsume: true, data: { roll: { formula: "1d4" } } });
+    expect(primer.effects[0].ac5eChanges[0].value).toContain("(skill.acr && ability.dex) || (skill.prf && ability.cha)");
+    expect(named(ItemEnrichers.LoreholdPrimer, "Test Primer").activity.activationCondition).toMatch(/^When you make an Intelligence/);
+    expect(activity(primer.additionalActivities, "Study the Primer").build.activationOverride.type).toBe("longRest");
+    expect(activity(primer.additionalActivities, "Cast the Studied Spell").overrides.data.uses.recovery[0].period).toBe("lr");
+    expect(named(ItemEnrichers.QuandrixPrimer, "Test Primer").override).toEqual({ retainActivityUseSpent: ["Cast the Studied Spell"] });
+  });
+
+  it("fixes the thrown consumables' damage and areas", () => {
+    const munition = named(ItemEnrichers.CatapultMunition, "Test Munition");
+    expect(munition.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 10, denomination: 6, types: ["fire"] }] });
+    expect(munition.activity.data.target.template).toMatchObject({ type: "sphere", size: "15" });
+    expect(munition.override).toMatchObject({ spendOwnQuantity: true, trackingEffect: false });
+    const doom = named(ItemEnrichers.AlchemistsDoom, "Test Flask");
+    expect(doom.type).toBe("attack");
+    const data: any = { system: { activities: { a: { type: "damage", damage: { parts: [{ number: 2 }, { number: 2 }] } } } } };
+    doom.override.func({ enricher: { data } });
+    expect(data.system.activities.a.damage.parts).toHaveLength(1);
+    expect(data.system.activities.a.range).toMatchObject({ units: "spec" });
+    expect(doom.activity.targetType).toBe("creatureOrObject");
+    expect(doom.effects[0].midiChanges[0]).toMatchObject({
+      key: "flags.midi-qol.OverTime",
+      value: "turn=start,damageRoll=2d6,damageType=fire,label=Alchemist's Doom: Burning,actionSave=roll,rollType=check,saveAbility=dex,saveDC=10,allowIncapacitated=true,killAnim=true",
+    });
+  });
+
+  it("re-times the charm's disguise to sunset and curses on the orb's touch", async () => {
+    const data: any = { name: "Test", system: { activities: { cast: { type: "cast", name: "Disguise Self (Test)", consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } } } } };
+    await build(ItemEnrichers.MasqueCharm, { name: "Test", data, ddbParser: { ...parser, data, originalName: "Test" } }).cleanup();
+    expect(data.system.activities.cast.consumption.targets[0]).toMatchObject({ type: "itemUses", value: "1" });
+    expect(named(ItemEnrichers.MasqueCharm, "Test Charm").override.uses.recovery).toEqual([{ period: "dusk", type: "recoverAll", formula: "" }]);
+    expect(named(ItemEnrichers.CuddlyStrixhavenMascot, "Test Toy").override.uses).toMatchObject({ max: "1", recovery: [{ period: "lr" }] });
+    expect(activity(named(ItemEnrichers.CuddlyStrixhavenMascot, "Test Toy").additionalActivities, "Fight Off Fear").overrides).toMatchObject({ addItemConsume: true });
+    expect(named(ItemEnrichers.CuddlyStrixhavenMascot, "Test Toy").effects[0].ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.save.advantage",
+      value: "optin; riderStatuses.frightened || rollingActor.statuses.frightened; name=Fight Off Fear; description=A save to avoid or end the frightened condition",
+    });
+    expect(data.system.activities.cast.activation).toMatchObject({ type: "action", override: true });
+    const sixHours: any = Object.values(data.system.activities).find((entry: any) => entry.name === "Disguise Self (6 Hours)");
+    expect(sixHours).toMatchObject({ type: "cast", duration: { value: "6", units: "hour", override: true }, consumption: { targets: [{ type: "itemUses", value: "1" }] } });
+    expect(sixHours.spell.spellbook).toBe(false);
+    expect(sixHours.activation.condition).toMatch(/^Extend the Disguised effect to 6 hours by hand/);
+    const elixir = named(ItemEnrichers.MurgaxorsElixirOfLife, "Test Elixir");
+    expect(elixir.activity).toMatchObject({ name: "Drink", targetType: "self" });
+    expect(elixir.additionalActivities[0]).toMatchObject({ duplicate: true, overrides: { name: "Administer", targetType: "creature" } });
+    expect(named(ItemEnrichers.MurgaxorsOrb, "Test Orb").effects[0]).toMatchObject({ statuses: ["Cursed"], activityMatch: "Cursing Touch" });
+    expect(named(ItemEnrichers.MurgaxorsElixirOfLife, "Test Elixir").effects[0].options.durationSeconds).toBe(86400);
+    expect(named(ItemEnrichers.StrixhavenPennant, "Test Pennant").effects[0].tokenChanges.map((change: any) => change.value)).toEqual(["10", "20"]);
+  });
+});
