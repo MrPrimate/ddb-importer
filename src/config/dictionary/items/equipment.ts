@@ -53,6 +53,7 @@ export const EQUIPMENT: Equipment = {
     "Helm",
     "Boots",
     "Snowshoes",
+    "Crampons",
     "Vestments",
     "Saddle, Exotic",
     "Saddle, Military",
