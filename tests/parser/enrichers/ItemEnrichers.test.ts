@@ -5409,3 +5409,79 @@ describe("Journeys through the Radiant Citadel and Spelljammer item pass (2026-1
     expect(keg.effects[0].activityMatch).toBe("Throw Keg");
   });
 });
+
+describe("Keys from the Golden Vault and Shadow of the Dragon Queen item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name);
+  const castCharges = (enricher: any) => Object.fromEntries(enricher.additionalActivities
+    .filter((entry: any) => entry.init?.type === "cast")
+    .map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue]));
+
+  it("names the book's saves and builds its casts, Dark Speech and Mark of Darkness", async () => {
+    const book = named(ItemEnrichers.BookOfVileDarknessVariant, "Test Book");
+    expect(book.addAutoAdditionalActivities).toBe(false);
+    expect(book.activity).toMatchObject({ name: "Attunement Save", noConsumeTargets: true });
+    expect(activity(book.additionalActivities, "Evil Presence Save").build.saveOverride).toMatchObject({ ability: ["cha"], dc: { formula: "20" } });
+    expect(activity(book.additionalActivities, "Circle of Death").overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(activity(book.additionalActivities, "Dominate Monster").overrides.data.uses.recovery).toMatchObject([{ period: "dawn" }]);
+    expect(activity(book.additionalActivities, "Dark Speech").build.targetOverride.template).toMatchObject({ type: "radius", size: "15" });
+    expect(book.effects.map((effect: any) => effect.name)).toEqual(expect.arrayContaining(["Mark of Darkness: Persuasion", "Mark of Darkness: Intimidation"]));
+    const data: any = { name: "Test", system: { activities: { cast: { type: "cast", name: "Dominate Monster", consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } } } } };
+    await build(ItemEnrichers.BookOfVileDarknessVariant, { name: "Test", data, ddbParser: { ...parser, data, originalName: "Test" } }).cleanup();
+    expect(data.system.activities.cast.spell.challenge).toMatchObject({ save: "18", override: true });
+    // DDB ships it spending the book's use; it gets its own once per dawn
+    expect(data.system.activities.cast.consumption.targets).toMatchObject([{ type: "activityUses" }]);
+    expect(data.system.activities.cast.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+  });
+
+  it("gives each shard solitaire the common casts and its stone's, and Rift Step no cost", () => {
+    const root = named(ItemEnrichers.ShardSolitaire, "Shard Solitaire");
+    expect(root.activity).toMatchObject({ name: "Rift Step", activationType: "bonus", noConsumeTargets: true, data: { range: { value: "60" } } });
+    expect(castCharges(root)).toEqual({ "Banishment": "3", "Mirror Image": "1" });
+    expect(castCharges(named(ItemEnrichers.ShardSolitaire, "Shard Solitaire (Diamond)"))).toEqual({ "Banishment": "3", "Mirror Image": "1", "Ice Storm": "3", "Simulacrum": "6" });
+    expect(activity(root.additionalActivities, "Unstable Rift").build.saveOverride).toMatchObject({ ability: ["con"], dc: { formula: "16" } });
+    // a character's renamed stone keeps DDB's name in ddbName
+    const renamed = build(ItemEnrichers.ShardSolitaire, { name: "Ember Stone", ddbParser: { ...parser, originalName: "Shard Solitaire Ember", ddbName: "Shard Solitaire (Ruby)" } });
+    expect(castCharges(renamed)).toEqual({ "Banishment": "3", "Mirror Image": "1", "Fly": "2", "Teleport": "6" });
+  });
+
+  it("splits the shard of Xeluan's misfortunes and clears the prone expiry", () => {
+    const shard = named(ItemEnrichers.ShardOfXeluan, "Test Shard");
+    expect(shard.activity).toMatchObject({ name: "Ground Shakes", removeDamageParts: true });
+    expect(activity(shard.additionalActivities, "Shard Misfortune").overrides.data.roll.formula).toBe("1d6");
+    // the curse outlives attunement
+    expect([shard.activity.data.visibility, ...shard.additionalActivities.map((entry: any) => entry.overrides.data.visibility)]).toEqual(Array(3).fill({ requireMagic: false }));
+    expect(shard.effects.find((effect: any) => effect.name.endsWith("Vision")).options.expiry).toBe("sourceEnd");
+    const data: any = { effects: [
+      { statuses: ["prone"], duration: { expiry: "sourceEnd" } },
+      { statuses: [], system: { changes: [{ key: "system.abilities.str.max", type: "add", value: "2" }, { key: "system.abilities.str.value", type: "add", value: "4<=22" }] } },
+    ] };
+    shard.override.func({ enricher: { data } });
+    expect(data.effects[0].duration.expiry).toBeNull();
+    expect(data.effects[1].system.changes).toMatchObject([{ type: "upgrade", value: "22" }, { type: "add", value: "4<=22" }]);
+    const portrait = named(ItemEnrichers.ConstantorisPortrait, "Test Portrait");
+    expect(portrait.activity.data.duration).toMatchObject({ concentration: true });
+    expect(castCharges(portrait)).toEqual({ "Magic Missile": "1" });
+  });
+
+  it("builds the Dragonlance helm, shroud, mirror and packs", () => {
+    const helm = named(ItemEnrichers.FlyingCitadelHelm, "Test Helm");
+    expect(helm.activity).toMatchObject({ name: "Crash", data: { damage: { onSave: "half" } } });
+    expect(activity(helm.additionalActivities, "Transfer Attunement")).toBeDefined();
+    const shroud = named(ItemEnrichers.KagonestiForestShroud, "Test Cloak");
+    expect(shroud.activity).toMatchObject({ name: "Forest Step", addItemConsume: true });
+    expect(shroud.effects[0]).toMatchObject({ activityMatch: "Forest Step", daeSpecialDurations: ["1Attack"], options: { expiry: "turnEnd" } });
+    const mirror = named(ItemEnrichers.MirrorOfReflectedPasts, "Test Mirror");
+    expect(mirror.clearAutoEffects).toBe(true);
+    expect(mirror.effects[0].midiChanges[0].value).toContain("saveDC=15,saveAbility=wis");
+    // the lockout starts on deactivation
+    expect(activity(mirror.additionalActivities, "Activate Mirror").overrides).toMatchObject({ addItemConsume: false });
+    expect(activity(mirror.additionalActivities, "Deactivate Mirror").overrides).toMatchObject({ addItemConsume: true });
+    expect(helm.activity.data.visibility).toEqual({ requireMagic: false });
+    expect(named(ItemEnrichers.Fargab, "Test Radio").override.uses).toMatchObject({ max: "" });
+    const pack = named(ItemEnrichers.Narycrash, "Test Pack");
+    expect(pack.activity).toMatchObject({ activationType: "reaction", data: { roll: { formula: "1d20" } } });
+    expect(pack.override).toEqual({ retainUseSpent: true });
+  });
+});

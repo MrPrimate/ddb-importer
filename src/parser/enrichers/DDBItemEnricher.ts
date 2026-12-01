@@ -181,6 +181,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Dragonhide Belt": "Dragonhide Belt",
     // Call of the Netherdeep: every ruidium weapon, armor and shield record, and the seven medals
     "Ruidium ": "Ruidium",
+    // Keys from the Golden Vault: the Shard Solitaire root and its five gemstones
+    "Shard Solitaire": "Shard Solitaire",
     "Medal of ": "Netherdeep Medal",
     // the Ashen Verdict rings (Icecrown Citadel), every tier and ability variant
     "Ashen Band of ": "Ashen Band",
@@ -357,6 +359,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Ruidium": ItemEnrichers.Ruidium,
     "Netherdeep Medal": ItemEnrichers.NetherdeepMedal,
     "Hammock of Worlds": ItemEnrichers.HammockOfWorlds,
+    "Shard Solitaire": ItemEnrichers.ShardSolitaire,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,
