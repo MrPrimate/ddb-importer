@@ -6,9 +6,9 @@ async function arcaneRecovery(actor, feature, classIdentifier = "wizard") {
   const spellConfig = foundry.utils.duplicate(actor.system.spells);
   const spellLevels = [];
 
-  // the Arcane Grimoire bonus is for the wizard's Arcane Recovery only
+  // the Arcane Grimoire bonus is for the wizard's Arcane Recovery only, from an attuned grimoire
   const arcaneGrimoire = classIdentifier === "wizard"
-    && actor.items.some((i) => i.name.toLowerCase().includes("arcane grimoire"));
+    && actor.items.some((i) => (i.system.identifier ?? "").startsWith("arcane-grimoire") && i.system.attuned);
 
   for (let i = 1; i <= 5; i++) {
     if (spellConfig[`spell${i}`].max > 0) spellLevels.push(spellConfig[`spell${i}`]);
