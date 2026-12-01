@@ -273,6 +273,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Nightbringer": "Nightbringer",
     // one record per rarity and weapon ("(Rare Glaive)") or weapon (", Longsword")
     "Terrorasque": "Terrorasque",
+    // Icewind Dale: Rime of the Frostmaiden: one record per creature type or Intelligence band
+    "Lantern of Tracking": "Lantern of Tracking",
+    "Psi Crystal": "Psi Crystal",
     "Edge of Dissolution": "Edge of Dissolution",
     // "(Greatsword)" and "(Longsword)" records
     "Godsteel Worldcarver": "Godsteel Worldcarver",
@@ -489,6 +492,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Thornpiercer": ItemEnrichers.Thornpiercer,
     "Nightbringer": ItemEnrichers.Nightbringer,
     "Terrorasque": ItemEnrichers.Terrorasque,
+    "Lantern of Tracking": ItemEnrichers.LanternOfTracking,
+    "Psi Crystal": ItemEnrichers.PsiCrystal,
     "Edge of Dissolution": ItemEnrichers.EdgeOfDissolution,
     "Godsteel Worldcarver": ItemEnrichers.GodsteelWorldcarver,
     "Diamond Staff": ItemEnrichers.DiamondStaff,

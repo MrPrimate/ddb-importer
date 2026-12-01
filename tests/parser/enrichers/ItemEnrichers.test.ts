@@ -4786,3 +4786,79 @@ describe("Explorer's Guide to Wildemount item pass (2026-11-30)", () => {
     expect([value("system.range.value"), value("system.range.long")]).toEqual([["20"], ["60"]]);
   });
 });
+
+describe("Icewind Dale: Rime of the Frostmaiden item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } };
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init.name === name);
+  const keys = (hint: any) => hint.tokenChanges.map((change: any) => [change.key, change.value]);
+
+  it("spends item uses for the conjuring items, keeping a chest's last-charge roll instantaneous", () => {
+    const chest = named(ItemEnrichers.Abracadabrus, "Test Chest");
+    expect(chest.override.uses).toMatchObject({ max: "20", recovery: [{ period: "dawn", type: "formula", formula: "1d20" }] });
+    expect(chest.additionalActivities[0].overrides.data).toMatchObject({ roll: { formula: "1d20" }, duration: { units: "inst" } });
+    const cauldron = named(ItemEnrichers.CauldronOfPlenty, "Test Cauldron");
+    expect(cauldron.activity).toMatchObject({ activationType: "minute", activationValue: 1, addItemConsume: true });
+    expect(cauldron.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    const stone = named(ItemEnrichers.OrcStone, "Test Stone");
+    expect(stone.type).toBe("summon");
+    expect(stone.activity.data.profiles).toEqual([{ name: "", count: "1" }]);
+    expect(stone.override.uses).toMatchObject({ max: "3", recovery: [], autoDestroy: false });
+  });
+
+  it("the fishing hook spends its daily use on the conjuring, not on the thrown fish's save", () => {
+    const hook = named(ItemEnrichers.HookOfFishersDelight, "Test Hook");
+    expect(hook.type).toBe("utility");
+    expect(hook.activity).toMatchObject({ addItemConsume: true, data: { roll: { formula: "1d20" } } });
+    const extras = hook.additionalActivities;
+    expect(activity(extras, "Hourly Roll").overrides).toMatchObject({ noConsumeTargets: true, data: { roll: { formula: "1d6" } } });
+    expect(activity(extras, "Throw Yellow Fish").build.saveOverride).toMatchObject({ ability: ["str"], dc: { formula: "15" } });
+    expect(activity(extras, "Throw Yellow Fish").overrides.noConsumeTargets).toBe(true);
+    expect(activity(extras, "Eat Gold Fish").overrides.targetCount).toBe(1);
+    expect(activity(extras, "Eat Gold Fish").overrides.data.healing).toMatchObject({ number: 2, denomination: 10, types: ["temphp"] });
+    expect(hook.effects[0]).toMatchObject({ statuses: ["Prone"], activityMatch: "Throw Yellow Fish" });
+  });
+
+  it("lights the tracking lantern on use and the psi crystal by its Intelligence band", () => {
+    const lantern = named(ItemEnrichers.LanternOfTracking, "Test Lantern (Fey)");
+    expect(lantern.activity).toMatchObject({ name: "Light", targetType: "self", rangeSelf: true });
+    expect(lantern.effects[0].activityMatch).toBe("Light");
+    expect(keys(lantern.effects[0]).slice(0, 2)).toEqual([["token.light.bright", "30"], ["token.light.dim", "60"]]);
+    expect(named(ItemEnrichers.PsiCrystal, "Test Crystal").effects).toEqual([]);
+    expect(keys(named(ItemEnrichers.PsiCrystal, "Test Crystal (Int 3-7)").effects[0])[0]).toEqual(["token.light.dim", "5"]);
+    expect(keys(named(ItemEnrichers.PsiCrystal, "Test Crystal (Int 16+)").effects[0]).slice(0, 2)).toEqual([["token.light.bright", "15"], ["token.light.dim", "30"]]);
+  });
+
+  it("the comet scroll is a half-damage force save over a placed area, the tarrasque scroll a utility", () => {
+    const comet = named(ItemEnrichers.ScrollOfTheComet, "Test Scroll");
+    expect(comet.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 30, denomination: 10, types: ["force"] }] });
+    expect(comet.activity.data.target.template).toMatchObject({ type: "sphere", size: "500" });
+    const tarrasque = named(ItemEnrichers.ScrollOfTarrasqueSummoning, "Test Scroll");
+    expect(tarrasque.type).toBe("utility");
+    expect(tarrasque.activity).toMatchObject({ addItemConsume: true, data: { range: { value: "1", units: "mi" } } });
+  });
+
+  it("the amulet's reactivation is an Arcana check and the mythallar touch save keeps no area", () => {
+    const amulet = named(ItemEnrichers.ShieldGuardianAmulet, "Test Amulet");
+    expect(amulet.activity.data.check).toMatchObject({ ability: "int", associated: ["arc"], dc: { formula: "20" } });
+    const globe = named(ItemEnrichers.YthrynMythallar, "Test Globe");
+    expect(globe.activity).toMatchObject({ noTemplate: true, targetType: "creature" });
+    expect(globe.additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Move the Mythallar", "Recharge Item", "Control Weather"]);
+    expect(globe.activity.data).toMatchObject({ visibility: { requireMagic: false }, damage: { onSave: "half" } });
+    expect(globe.effects.find((effect: any) => effect.name === "Ythryn Mythallar: Light").options).toMatchObject({ transfer: true, disabled: true });
+    const undead = globe.effects.find((effect: any) => effect.name === "Ythryn Mythallar: Undead");
+    expect(undead.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.save.disadvantage" });
+    expect(undead.ac5eChanges[0].value).toContain("rollingActor.creatureType.includes('undead')");
+  });
+
+  it("the mythallar's Control Weather cast takes the 10-minute casting and a 50-mile range", async () => {
+    const data: any = { name: "Test Globe", system: { activities: { cast: { type: "cast", name: "Control Weather" }, other: { type: "utility", name: "Recharge Item" } } } };
+    const globe = build(ItemEnrichers.YthrynMythallar, { name: "Test Globe", data, ddbParser: { ...parser, originalName: "Test Globe" } });
+    await globe.cleanup();
+    expect(data.system.activities.cast.activation).toMatchObject({ type: "minute", value: 10, override: true });
+    expect(data.system.activities.cast.activation.condition).toContain("need not be outdoors");
+    expect(data.system.activities.cast.range).toMatchObject({ value: "50", units: "mi", override: true });
+    expect(data.system.activities.cast.target).toMatchObject({ template: { type: "radius", size: "50", units: "mi" }, override: true });
+    expect(data.system.activities.other.range).toBeUndefined();
+  });
+});
