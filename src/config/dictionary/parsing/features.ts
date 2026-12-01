@@ -503,6 +503,14 @@ export const FEATURE_SPELLS_FORCE_PREPARED = [
   "Nature's Mask",
 ];
 
+// features whose slot-less LEVELED spells are cast activities on the feature, while the cantrips
+// they grant stay in the spellbook (FEATURE_SPELLS_IGNORE drops both)
+export const FEATURE_LEVELED_SPELLS_IGNORE = [
+  // Warlord (KibblesTasty) Packleader: Fog Cloud, Snare and the chosen 1st-level spell spend a
+  // Leadership Die; Manipulate Earth and the chosen Druid cantrip are cast normally
+  "Nature's Gift",
+];
+
 export const FEATURE_SPELLS_IGNORE = [
   // Magus (Mage Hand Press): free castings and Spell Surge options are cast activities on the feature
   "Mystic Insights",

@@ -215,12 +215,16 @@ export default class CharacterSpellFactory {
   /**
    * A spell DDB attaches to a class feature listed in FEATURE_SPELLS_IGNORE is the feature's own
    * casting (no spell slot, or a limited use) and is provided by the feature's enricher as a cast
-   * activity instead. Features such as Wondrous Alteration or Faithful Steed also ship a plain
+   * activity instead. FEATURE_LEVELED_SPELLS_IGNORE does the same for leveled spells only. Features such as Wondrous Alteration or Faithful Steed also ship a plain
    * always-prepared copy that spends a slot; that copy is the spellbook entry and is kept.
    */
   static isIgnoredFeatureSpell(featureName: string | undefined, spell: IDDBSpellEntry): boolean {
     if (!featureName) return false;
-    if (!DICTIONARY.parsing.featureSpellsIgnore.includes(utils.nameString(featureName))) return false;
+    const name = utils.nameString(featureName);
+    const leveledOnly = DICTIONARY.parsing.featureLeveledSpellsIgnore.includes(name);
+    if (!leveledOnly && !DICTIONARY.parsing.featureSpellsIgnore.includes(name)) return false;
+    // a FEATURE_LEVELED_SPELLS_IGNORE feature keeps the cantrips it grants in the spellbook
+    if (leveledOnly && (spell.definition?.level ?? 0) === 0) return false;
     return !spell.usesSpellSlot || Boolean(spell.limitedUse);
   }
 

@@ -167,6 +167,13 @@ describe("CharacterSpellFactory.isIgnoredFeatureSpell", () => {
     expect(CharacterSpellFactory.isIgnoredFeatureSpell("Paladin\u2019s Smite", freeCast)).toBe(true);
   });
 
+  it("drops only the leveled slot-less spells of a FEATURE_LEVELED_SPELLS_IGNORE feature", () => {
+    const fogCloud: any = { usesSpellSlot: false, limitedUse: null, definition: { name: "Fog Cloud", level: 1 } };
+    const cantrip: any = { usesSpellSlot: false, limitedUse: null, definition: { name: "Manipulate Earth", level: 0 } };
+    expect(CharacterSpellFactory.isIgnoredFeatureSpell("Nature\u2019s Gift", fogCloud)).toBe(true);
+    expect(CharacterSpellFactory.isIgnoredFeatureSpell("Nature's Gift", cantrip)).toBe(false);
+  });
+
   it("ignores nothing for features outside the list", () => {
     expect(CharacterSpellFactory.isIgnoredFeatureSpell("Spirit Seeker", freeCast)).toBe(false);
     expect(CharacterSpellFactory.isIgnoredFeatureSpell(undefined, freeCast)).toBe(false);
