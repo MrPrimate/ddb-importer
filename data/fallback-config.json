@@ -10892,6 +10892,15 @@
       "sourceURL": "sources/dnd/logdog"
     },
     {
+      "id": 316,
+      "name": "TWCKT",
+      "description": "The Warlord Class: KibblesTasty",
+      "sourceCategoryId": 50,
+      "isReleased": true,
+      "avatarURL": "https://www.dndbeyond.com/avatars/60032/145/639304667258604942.jpeg",
+      "sourceURL": "sources/dnd/twckt"
+    },
+    {
       "id": 317,
       "name": "FrEnc",
       "description": "Free Encounters",
@@ -10991,6 +11000,15 @@
       "sourceURL": "sources/dnd/tarolp"
     },
     {
+      "id": 335,
+      "name": "LoGRCG",
+      "description": "Legends of Greyhawk: The Ruins of Castle Greyhawk",
+      "sourceCategoryId": 44,
+      "isReleased": true,
+      "avatarURL": "https://www.dndbeyond.com/avatars/59461/611/639276010988617507.jpeg",
+      "sourceURL": "sources/dnd/logrcg"
+    },
+    {
       "id": 336,
       "name": "DDBD-1126",
       "description": "D&amp;D Beyond Drops: Ysgard Sticker Pack",
@@ -10998,6 +11016,42 @@
       "isReleased": true,
       "avatarURL": "https://www.dndbeyond.com/avatars/",
       "sourceURL": "sources/dnd/ddbd"
+    },
+    {
+      "id": 337,
+      "name": "dlc1",
+      "description": "Dragons of Autumn Twilight – Dragonlance Chronicles: Volume One",
+      "sourceCategoryId": 6,
+      "isReleased": true,
+      "avatarURL": "https://www.dndbeyond.com/avatars/60155/212/639311232522934946.png",
+      "sourceURL": "sources/fiction/dlc1"
+    },
+    {
+      "id": 338,
+      "name": "det1",
+      "description": "Homeland – The Legend of Drizzt: Book I",
+      "sourceCategoryId": 6,
+      "isReleased": true,
+      "avatarURL": "https://www.dndbeyond.com/avatars/60155/216/639311232998499603.png",
+      "sourceURL": "sources/fiction/det1"
+    },
+    {
+      "id": 340,
+      "name": "dlc-p",
+      "description": "Dragonlance Chronicles: Premade Characters",
+      "sourceCategoryId": 6,
+      "isReleased": true,
+      "avatarURL": "https://www.dndbeyond.com/avatars/",
+      "sourceURL": "sources/fiction/dlc1"
+    },
+    {
+      "id": 341,
+      "name": "det-p",
+      "description": "The Dark Elf Trilogy: Premade Characters",
+      "sourceCategoryId": 6,
+      "isReleased": true,
+      "avatarURL": "https://www.dndbeyond.com/avatars/",
+      "sourceURL": "sources/fiction/det1"
     }
   ],
   "levelProficiencyBonuses": [
@@ -11433,6 +11487,17 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Wizard (Legacy)"
+            },
+            {
+              "id": 1224717,
+              "entityId": 2921844,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "shaman",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Shaman"
             }
           ]
         }
@@ -15557,6 +15622,17 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Wizard (Legacy)"
+            },
+            {
+              "id": 1224718,
+              "entityId": 2921845,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "priest",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Priest"
             }
           ]
         }
@@ -15742,6 +15818,17 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Wizard (Legacy)"
+            },
+            {
+              "id": 1224719,
+              "entityId": 2921846,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "druid",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Druid"
             }
           ]
         }
@@ -15927,6 +16014,17 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Wizard (Legacy)"
+            },
+            {
+              "id": 1224721,
+              "entityId": 2921847,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "warrior",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Warrior"
             }
           ]
         },
@@ -16075,6 +16173,17 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Wizard (Legacy)"
+            },
+            {
+              "id": 1224720,
+              "entityId": 2921847,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "warrior",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Warrior"
             }
           ]
         }
@@ -16271,6 +16380,17 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Barbarian (Legacy)"
+            },
+            {
+              "id": 1224722,
+              "entityId": 2921848,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "monk",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Monk"
             }
           ]
         }
@@ -16663,6 +16783,28 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Sorcerer (Legacy)"
+            },
+            {
+              "id": 1224724,
+              "entityId": 2921850,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "hunter",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Hunter"
+            },
+            {
+              "id": 1224725,
+              "entityId": 2921842,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "demon-hunter",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Demon Hunter"
             }
           ]
         }
@@ -17033,6 +17175,17 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Ranger (Legacy)"
+            },
+            {
+              "id": 1224727,
+              "entityId": 2921852,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "evoker",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Evoker"
             }
           ]
         }
@@ -17403,6 +17556,17 @@
               "shouldExclude": true,
               "friendlyTypeName": "Class",
               "friendlySubTypeName": "Rogue (Legacy)"
+            },
+            {
+              "id": 1224729,
+              "entityId": 2921854,
+              "entityTypeId": 789467139,
+              "type": "class",
+              "subType": "mage",
+              "value": null,
+              "shouldExclude": true,
+              "friendlyTypeName": "Class",
+              "friendlySubTypeName": "Mage"
             }
           ]
         }
@@ -23031,6 +23195,42 @@
           ]
         }
       ]
+    },
+    {
+      "id": 2937594,
+      "name": "Warlord",
+      "primaryAbilities": [6],
+      "spellRules": {
+        "multiClassSpellSlotDivisor": 3,
+        "multiClassSpellSlotRounding": 1,
+        "isRitualSpellCaster": false,
+        "levelCantripsKnownMaxes": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "levelSpellKnownMaxes": [0],
+        "levelSpellSlots": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ]
+      },
+      "prerequisites": []
     }
   ],
   "abilitySkills": [
@@ -23515,7 +23715,7 @@
     {
       "id": 32,
       "name": "Mage Hand Press",
-      "description": "<p><span style=\"color: rgba(58, 70, 72, 1); font-family: &quot;Helvetica Neue&quot;, Arial, Helvetica, sans-serif; font-size: 12.012px; font-style: normal; font-weight: 400; text-align: left; text-indent: 0; text-transform: none; background-color: rgba(255, 255, 255, 1); display: inline !important; float: none\">This contains content from Mage Hand Press.</span></p>",
+      "description": "<p>This contains content from Mage Hand Press.</p>",
       "isHideable": true,
       "isEnabledByDefault": true,
       "isToggleable": true,
@@ -23678,9 +23878,9 @@
       "id": 50,
       "name": "KibblesTasty",
       "description": "<p>This contains content from KibblesTasty.</p>",
-      "isHideable": false,
-      "isEnabledByDefault": false,
-      "isToggleable": false,
+      "isHideable": true,
+      "isEnabledByDefault": true,
+      "isToggleable": true,
       "avatarUrl": ""
     },
     {
@@ -23699,6 +23899,15 @@
       "isHideable": true,
       "isEnabledByDefault": true,
       "isToggleable": true,
+      "avatarUrl": ""
+    },
+    {
+      "id": 53,
+      "name": "Wagadu",
+      "description": "<p>This contains content from the Wagadu setting by 12 Sided Studios.</p>",
+      "isHideable": false,
+      "isEnabledByDefault": false,
+      "isToggleable": false,
       "avatarUrl": ""
     }
   ],
