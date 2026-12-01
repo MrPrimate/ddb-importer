@@ -16,9 +16,24 @@ const AURA = "Holy Avenger Aura";
  */
 export default class HolyAvenger extends DDBEnricherData {
 
+  /** The aura's placer and effect name; Nepenthe has the same aura under its own name. */
+  get auraName(): string {
+    return AURA;
+  }
+
+  /** AC5e's save condition for the aura. */
+  get ac5eSaveCondition(): string {
+    return "isSpell";
+  }
+
+  /** The weapon as the aura's description names it. */
+  get auraOwner(): string {
+    return "the Holy Avenger";
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      regionPlacer(AURA, {
+      regionPlacer(this.auraName, {
         // attunement is paladin-only, so the class is there; without it the reference reads as 0
         template: { type: "radius", size: `10 + 20 * min(1, floor(@classes.${this.classIdentifier("Paladin")}.levels / 17))` },
         // the holder counts as its own ally, so the emanation covers "you and friendly creatures"
@@ -27,7 +42,7 @@ export default class HolyAvenger extends DDBEnricherData {
         activationCondition: "While holding the drawn weapon",
         duration: { units: "perm" },
         behaviors: [
-          DDBEnricherData.BehaviorHelper.applyEffect({ effects: AURA }),
+          DDBEnricherData.BehaviorHelper.applyEffect({ effects: this.auraName }),
         ],
       }),
     ];
@@ -36,16 +51,16 @@ export default class HolyAvenger extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     return [
       {
-        name: AURA,
+        name: this.auraName,
         standalone: true,
         midiChanges: [
           DDBEnricherData.ChangeHelper.customChange("1", 20, "flags.midi-qol.magicResistance.all"),
         ],
         ac5eChanges: [
-          DDBEnricherData.ChangeHelper.ac5eChange("isSpell", 20, "flags.automated-conditions-5e.save.advantage"),
+          DDBEnricherData.ChangeHelper.ac5eChange(this.ac5eSaveCondition, 20, "flags.automated-conditions-5e.save.advantage"),
         ],
         options: {
-          description: "Advantage on saving throws against spells and other magical effects while within the Holy Avenger's aura.",
+          description: `Advantage on saving throws against spells and other magical effects while within ${this.auraOwner}'s aura.`,
         },
       },
     ];

@@ -54,12 +54,12 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Longsword of Sharpness": "Sword of Sharpness",
     "Scimitar of Sharpness": "Sword of Sharpness",
     // Tearulai has its own enricher (extending Sword of Sharpness)
-    // the vorpal weapons share one rule: ignore slashing resistance (item/VorpalSword.ts)
+    // the vorpal weapons share one rule: ignore slashing resistance (item/VorpalSword.ts); Snicker-Snack
+    // has its own enricher (extending Vorpal Sword)
     "Vorpal Glaive": "Vorpal Sword",
     "Vorpal Greatsword": "Vorpal Sword",
     "Vorpal Longsword": "Vorpal Sword",
     "Vorpal Scimitar": "Vorpal Sword",
-    "Snicker-Snack": "Vorpal Sword",
     // falling damage resistance, and a reaction for immunity (item/RaptorFeatherArmor.ts)
     "Raptor Feather Hide (Rare)": "Raptor Feather Armor",
     "Raptor Feather Hide (Very Rare)": "Raptor Feather Armor",
@@ -167,6 +167,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Outer Essence Shard": "Outer Essence Shard",
     "Amulet of the Devout": "Amulet of the Devout",
     "Bloodwell Vial": "Bloodwell Vial",
+    // The Wild Beyond the Witchlight: one record per color or form, and the root
+    "Chromatic Rose": "Chromatic Rose",
+    "Iggwilv's Cauldron": "Iggwilv's Cauldron",
     // the Ashen Verdict rings (Icecrown Citadel), every tier and ability variant
     "Ashen Band of ": "Ashen Band",
     // every size of the World of Warcraft elixir
@@ -335,6 +338,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Outer Essence Shard": ItemEnrichers.OuterEssenceShard,
     "Amulet of the Devout": ItemEnrichers.AmuletOfTheDevout,
     "Bloodwell Vial": ItemEnrichers.BloodwellVial,
+    "Chromatic Rose": ItemEnrichers.ChromaticRose,
+    "Iggwilv's Cauldron": ItemEnrichers.IggwilvsCauldron,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,

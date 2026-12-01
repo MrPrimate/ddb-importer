@@ -5081,3 +5081,87 @@ describe("Candlekeep Mysteries item pass (2026-12-01)", () => {
     expect(named(ItemEnrichers.OrcusFigurine, "Test Figurine").activity).toMatchObject({ activationType: "hour", activationValue: 1 });
   });
 });
+
+describe("Van Richten's Guide and The Wild Beyond the Witchlight item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name || entry.overrides?.name === name);
+  const names = (activities: any[]) => activities.map((entry) => entry.init?.name ?? entry.overrides?.name);
+
+  it("types each chromatic rose by color and offers every type on the root", () => {
+    const red = named(ItemEnrichers.ChromaticRose, "Red Test Rose");
+    expect(red.type).toBe("save");
+    expect(red.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 3, denomination: 10, types: ["fire"] }] });
+    expect(red.activity.data.target.template).toMatchObject({ type: "cone", size: "20" });
+    expect(red.override.uses).toMatchObject({ max: "1", autoDestroy: false });
+    expect(named(ItemEnrichers.ChromaticRose, "Test Rose").activity.data.damage.parts[0].types).toEqual(["acid", "lightning", "poison", "fire", "cold"]);
+    expect(red.clearAutoEffects).toBe(true);
+    expect(red.effects[0].changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "fire", conditions: JSON.stringify({ k: "item.uses.spent", o: "exact", v: 0 }) });
+    expect(named(ItemEnrichers.ChromaticRose, "Test Rose").effects).toEqual([]);
+  });
+
+  it("builds each cauldron form's properties on their own uses", () => {
+    const gold = named(ItemEnrichers.IggwilvsCauldron, "Test Cauldron (Gold)");
+    expect(names(gold.additionalActivities)).toEqual(["Hearty Stew", "Fortifying Elixir", "Scrying Focus", "Broom of Flying"]);
+    expect(activity(gold.additionalActivities, "Fortifying Elixir").build.healingPart).toMatchObject({ bonus: "10", types: ["temphp"] });
+    const iron = named(ItemEnrichers.IggwilvsCauldron, "Test Cauldron (Iron)");
+    expect(names(iron.additionalActivities)).toEqual(["Scream for Bats", "Blood Sleep", "Wand of Polymorph", "Freeze Time"]);
+    expect(activity(iron.additionalActivities, "Wand of Polymorph").overrides).toMatchObject({ activityConsumeValue: "8", data: { uses: { max: "8" } } });
+    expect(named(ItemEnrichers.IggwilvsCauldron, "Test Cauldron").additionalActivities).toHaveLength(8);
+    expect(iron.override.uses.max).toBe("");
+    expect(iron.effects.map((effect: any) => effect.name)).toEqual(["Decrepit", "Blood Sleep: Unconscious", "Frozen in Time"]);
+    expect(iron.effects[0].changes.filter((change: any) => change.key.includes("senses")).map((change: any) => [change.key.split(".").pop(), change.priority]))
+      .toEqual([["blindsight", 50], ["darkvision", 50], ["truesight", 50]]);
+    expect(iron.effects[2].changes).toEqual(expect.arrayContaining([expect.objectContaining({ key: "system.traits.di.value", value: "ALL" })]));
+    expect(iron.effects[1].daeSpecialDurations).toEqual(["isDamaged"]);
+    expect(iron.effects[0].tokenChanges.map((change: any) => change.key)).toEqual(["token.sight.range", "token.detectionModes.lightPerception.range", "token.detectionModes.basicSight.range",
+      "token.detectionModes.seeInvisibility.range", "token.detectionModes.seeAll.range", "token.detectionModes.blindsight.range"]);
+  });
+
+  it("makes the necklace's curse a transform, Nepenthe a Holy Avenger aura, and the vorpal greatsword a Charisma attack", () => {
+    expect(named(ItemEnrichers.HarkonsBite, "Test Necklace").type).toBe("transform");
+    expect(named(ItemEnrichers.Nepenthe, "Test Sword").effects[0].name).toBe("Nepenthe Aura");
+    expect(named(ItemEnrichers.HolyAvenger, "Test Sword").effects[0].name).toBe("Holy Avenger Aura");
+    expect(named(ItemEnrichers.SnickerSnack, "Test Sword").additionalActivities[0]).toMatchObject({ duplicate: true, overrides: { data: { attack: { ability: "cha" }, visibility: { requireMagic: true } } } });
+    expect(named(ItemEnrichers.HarkonsBite, "Test Necklace").activity.data.visibility).toEqual({ requireMagic: false });
+    const necklace = named(ItemEnrichers.HarkonsBite, "Test Necklace");
+    expect(necklace.clearAutoEffects).toBe(true);
+    expect(necklace.effects[0]).toMatchObject({ activityMatch: "Wear the Necklace", options: { transfer: false } });
+    expect(necklace.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(Object.values(ItemEnrichers.HarkonsBite.FALLBACK_FORMS)).toEqual(["Compendium.dnd5e.monsters.Actor.7tRhrxuknTpHpYcA", "Compendium.dnd5e.actors24.Actor.mmWerewolf000000"]);
+    const watch = named(ItemEnrichers.WitchlightWatch, "Test Watch");
+    expect(watch.effects[0]).toMatchObject({ activityMatch: "Open the Watch", options: { transfer: false } });
+    expect(activity(watch.additionalActivities, "Open the Watch").overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(necklace.effects[0].data).toEqual({ _id: "ddbHarkonsBiteFx" });
+    expect(named(ItemEnrichers.Nepenthe, "Test Sword").effects[0].options.description).toContain("within Nepenthe's aura");
+    expect(named(ItemEnrichers.Nepenthe, "Test Sword").ac5eSaveCondition).toBe("isSpell || isMagical");
+    expect(named(ItemEnrichers.HolyAvenger, "Test Sword").ac5eSaveCondition).toBe("isSpell");
+    const pad = named(ItemEnrichers.BobbingLilyPad, "Test Pad").effects[0];
+    expect(pad.options.disabled).toBe(true);
+    expect(pad.changes.filter((change: any) => change.type === "override").map((change: any) => change.key.split(".").pop()))
+      .toEqual(["walk", "fly", "swim", "bonus", "multiplier", "hover"]);
+    expect(named(ItemEnrichers.HolyAvenger, "Test Sword").effects[0].options.description).toContain("within the Holy Avenger's aura");
+    expect(named(ItemEnrichers.WoodcuttersAxe, "Test Axe").activity.additionalDamageIncludeBase).toBe(true);
+  });
+
+  it("spends the potion's Advantage on one roll and keeps the roll modes as the fallback", () => {
+    const potion = named(ItemEnrichers.PotionOfAdvantage, "Test Potion");
+    expect(potion.clearAutoEffects).toBe(true);
+    expect(potion.effects[0]).toMatchObject({ ac5eOnly: true, options: { durationSeconds: 3600 } });
+    expect(potion.effects[1]).toMatchObject({ ac5eNever: true });
+  });
+
+  it("re-times the sword's and the watch's casts", async () => {
+    const run = async (Enricher: TEnricher, activities: any) => {
+      const data: any = { name: "Test", system: { activities } };
+      await build(Enricher, { name: "Test", data, ddbParser: { ...parser, data, originalName: "Test" } }).cleanup();
+      return Object.values(data.system.activities) as any[];
+    };
+    const cast = (spell: string) => ({ type: "cast", name: `${spell} (Test)`, consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] }, uses: { spent: 0, max: "", recovery: [] } });
+    const [revivify] = await run(ItemEnrichers.Steel, { a: cast("Revivify") });
+    expect(revivify.consumption.targets[0]).toMatchObject({ type: "itemUses", value: "1" });
+    expect(revivify.activation).toMatchObject({ type: "action", override: true });
+    const watch = await run(ItemEnrichers.WitchlightWatch, { a: cast("Fire Bolt"), b: cast("Invisibility") });
+    expect(watch.map((entry) => [entry.consumption.targets.length, entry.spell.ability])).toEqual([[0, "int"], [0, "int"]]);
+  });
+});
