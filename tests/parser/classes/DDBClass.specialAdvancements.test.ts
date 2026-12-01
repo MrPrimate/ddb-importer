@@ -74,3 +74,49 @@ describe("DDBClass.SPECIAL_ADVANCEMENTS", () => {
     });
   });
 });
+
+// Pins the Warlord (KibblesTasty) Leadership Dice scales: DDB's scale is the pool (2d6 at level 2
+// up to 20d12); the per-turn spending limit has no DDB scale and is built beside it.
+describe("DDBClass.SPECIAL_ADVANCEMENTS Warlord", () => {
+  const leadershipScales = Array.from({ length: 19 }, (_, i) => {
+    const level = i + 2;
+    const faces = level >= 17 ? 12 : level >= 13 ? 10 : level >= 9 ? 8 : 6;
+    return { level, description: "", fixedValue: null, dice: { diceCount: level, diceValue: faces, fixedValue: null, diceString: `${level}d${faces}` } };
+  });
+
+  function generate(levelScales: any[]): any[] {
+    const added: any[] = [];
+    const fakeClass = {
+      classFeatures: [{ id: 13824292, name: "Leadership Dice", levelScales }],
+      SPECIAL_ADVANCEMENTS: DDBClass.SPECIAL_ADVANCEMENTS,
+      NOT_ADVANCEMENT_FOR_FEATURE: [],
+      NO_ADVANCEMENT_2014: [],
+      NO_ADVANCEMENT_2024: [],
+      is2014: false,
+      ddbData: makeDDB(2937594, "Warlord"),
+      ddbClass: { level: 20 },
+      _addAdvancements: (advancements: any[]) => added.push(...advancements),
+      _addFeatureAdvancement: () => undefined,
+    };
+    (DDBClass.prototype as any)._generateScaleValueAdvancementsFromFeatures.call(fakeClass);
+    return added;
+  }
+
+  it("adds the Leadership Dice Limit scale beside DDB's Leadership Dice scale", () => {
+    const added = generate(leadershipScales);
+    expect(added.map((a) => a.configuration.identifier)).toEqual(["leadership-dice", "leadership-limit"]);
+    expect(added[0].configuration.scale[20]).toMatchObject({ number: 20, faces: 12 });
+    expect(added[1].configuration.scale).toEqual({ 2: { value: 1 }, 6: { value: 2 }, 11: { value: 3 }, 17: { value: 4 } });
+  });
+
+  it("builds both scales, in DDB's shape, for a capture without the DDB scale", () => {
+    const added = generate([]);
+    expect(added.map((a) => [a.configuration.identifier, a.configuration.type])).toEqual([
+      ["leadership-dice", "dice"],
+      ["leadership-limit", "number"],
+    ]);
+    expect(added[0].configuration.scale[2]).toEqual({ number: 2, faces: 6 });
+    expect(added[0].configuration.scale[9]).toEqual({ number: 9, faces: 8 });
+    expect(added[0].configuration.scale[20]).toEqual({ number: 20, faces: 12 });
+  });
+});

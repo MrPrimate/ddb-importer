@@ -12,6 +12,15 @@ import { DDBDataUtils, DDBModifiers, SystemHelpers } from "../lib/_module";
 import DDBBaseClass from "./DDBBaseClass";
 
 
+/** Warlord (KibblesTasty): how many Leadership Dice can be spent in one turn. */
+function warlordLeadershipLimit(): I5eAdvancement {
+  return AdvancementHelper.buildNumberScale({
+    name: "Leadership Dice Limit",
+    identifier: "leadership-limit",
+    scale: { 2: 1, 6: 2, 11: 3, 17: 4 },
+  });
+}
+
 export default class DDBClass extends DDBBaseClass {
 
   constructor(ddb: IDDBData, classId: number, options = {}) {
@@ -135,6 +144,30 @@ export default class DDBClass extends DDBBaseClass {
       functionArgs: { newName: "Infernal Conduit Dice" },
       additionalAdvancements: false,
       additionalFunctions: [],
+    },
+    // Warlord (KibblesTasty): DDB's Leadership Dice scale is the pool, 2d6 at level 2 up to 20d12
+    // (number = dice held, faces = die size, read as `.faces`). The number of dice that can be
+    // spent in one turn has no DDB scale and is added beside it. A capture without the DDB scale
+    // gets both built.
+    "Leadership Dice": {
+      fix: false,
+      additionalAdvancements: true,
+      additionalFunctions: [
+        // wrapped in a closure so the helper is called when the advancement is built, not while this
+        // static table is evaluated at module load
+        (_advancement) => warlordLeadershipLimit(),
+      ],
+      withoutScaleFunctions: [
+        () => AdvancementHelper.buildDiceScale({
+          name: "Leadership Dice",
+          identifier: "leadership-dice",
+          scale: Object.fromEntries(utils.arrayRange(19, 1, 2).map((level) => [
+            level,
+            { number: level, faces: level >= 17 ? 12 : level >= 13 ? 10 : level >= 9 ? 8 : 6 },
+          ])),
+        }),
+        () => warlordLeadershipLimit(),
+      ],
     },
   };
 

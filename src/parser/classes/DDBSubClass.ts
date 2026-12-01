@@ -111,6 +111,19 @@ export default class DDBSubClass extends DDBBaseClass {
         }),
       ],
     },
+    // Noble's Presence (Warlord, KibblesTasty): one more Leadership Die at warlord levels 3, 9 and
+    // 15. DDB keeps them as a separate 3-use pool; the Leadership Dice enricher adds this scale to
+    // the main pool instead
+    "Destined Leader": {
+      fix: false,
+      withoutScaleFunctions: [
+        () => AdvancementHelper.buildNumberScale({
+          name: "Bonus Leadership Dice",
+          identifier: "bonus-leadership-dice",
+          scale: { 3: 1, 9: 2, 15: 3 },
+        }),
+      ],
+    },
     // "Arcane Shot Options": {
     //   fix: true,
     //   fixFunction: AdvancementHelper.rename,

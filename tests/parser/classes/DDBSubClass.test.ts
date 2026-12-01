@@ -191,6 +191,26 @@ describe("DDBSubClass.SPECIAL_ADVANCEMENTS Fortune Rogue", () => {
   });
 });
 
+// Pins the Noble's Presence (Warlord, KibblesTasty) Destined Leader dice: DDB keeps them as a
+// separate 3-use pool with no level scale; the Leadership Dice enricher adds this scale to the pool.
+describe("DDBSubClass.SPECIAL_ADVANCEMENTS Noble's Presence", () => {
+  it("builds the Bonus Leadership Dice scale for Destined Leader", () => {
+    const added: any[] = [];
+    const fakeClass = {
+      classFeatures: [{ name: "Destined Leader", levelScales: [] }],
+      SPECIAL_ADVANCEMENTS: DDBSubClass.SPECIAL_ADVANCEMENTS,
+      NOT_ADVANCEMENT_FOR_FEATURE: [],
+      NO_ADVANCEMENT_2014: [],
+      NO_ADVANCEMENT_2024: [],
+      is2014: false,
+      _addAdvancements: (advancements: any[]) => added.push(...advancements),
+    };
+    (DDBSubClass.prototype as any)._generateScaleValueAdvancementsFromFeatures.call(fakeClass);
+    expect(added.map((a) => a.configuration.identifier)).toEqual(["bonus-leadership-dice"]);
+    expect(added[0].configuration.scale).toEqual({ 3: { value: 1 }, 9: { value: 2 }, 15: { value: 3 } });
+  });
+});
+
 describe("DDBSubClass rules version", () => {
   const source = (sourceId: number) => ({ sourceId, sourceType: 1, pageNumber: null });
 
