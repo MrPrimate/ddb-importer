@@ -1063,7 +1063,25 @@ describe("DDBEnricherFactoryMixin._applyActivityDataOverride", () => {
       e._addCompendiumSpellToCastActivity = vi.fn(async (_spell: string, activity: any) => activity);
       const activity = makeActivity({ type: "cast" });
       await e._applyActivityDataOverride(activity, { addSpellUuid: "Fireball" });
-      expect(e._addCompendiumSpellToCastActivity).toHaveBeenCalledWith("Fireball", activity, { use2024Spells: true });
+      expect(e._addCompendiumSpellToCastActivity).toHaveBeenCalledWith("Fireball", activity, { use2024Spells: true, anyRules: false });
+    });
+
+    it("falls back to the other ruleset's printing only when addSpellUuidAnyRules opts in", async () => {
+      const original = DDBEnricherFactoryMixin.getCompendiumSpellUuidsFromNames;
+      const lookup = vi.fn(async (_names: string[], { use2024Spells }: { use2024Spells?: boolean } = {}) =>
+        (use2024Spells ? [] : [{ uuid: "Compendium.world.spells.Item.snare2014", name: "Snare" }]) as any);
+      DDBEnricherFactoryMixin.getCompendiumSpellUuidsFromNames = lookup;
+      try {
+        const e = makeEnricher({ is2024: true });
+        const strict = makeActivity({ type: "cast", spell: {} });
+        await e._addCompendiumSpellToCastActivity("Snare", strict, { use2024Spells: true });
+        expect(strict.spell.uuid).toBeUndefined();
+        const optIn = makeActivity({ type: "cast", spell: {} });
+        await e._addCompendiumSpellToCastActivity("Snare", optIn, { use2024Spells: true, anyRules: true });
+        expect(optIn.spell.uuid).toBe("Compendium.world.spells.Item.snare2014");
+      } finally {
+        DDBEnricherFactoryMixin.getCompendiumSpellUuidsFromNames = original;
+      }
     });
 
     it("waives the components of a spell cast from a magic item, not from a feature", async () => {

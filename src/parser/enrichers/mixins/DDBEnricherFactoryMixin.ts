@@ -313,8 +313,15 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
   }
 
 
-  async _addCompendiumSpellToCastActivity(spell: string, activity: I5eCastActivity, { use2024Spells = false }: { use2024Spells?: boolean } = {}): Promise<I5eCastActivity> {
-    const spellIndex = await DDBEnricherFactoryMixin.getCompendiumSpellUuidsFromNames([spell], { use2024Spells });
+  async _addCompendiumSpellToCastActivity(spell: string, activity: I5eCastActivity, { use2024Spells = false, anyRules = false }: { use2024Spells?: boolean; anyRules?: boolean } = {}): Promise<I5eCastActivity> {
+    let spellIndex = await DDBEnricherFactoryMixin.getCompendiumSpellUuidsFromNames([spell], { use2024Spells });
+    // opt-in (addSpellUuidAnyRules): a spell with no printing in the feature's ruleset (the 2014-only
+    // Snare on the 2024 Warlord's Nature's Gift) is cast from the other ruleset rather than leaving
+    // the cast without a spell
+    if (anyRules && (!spellIndex || spellIndex.length === 0)) {
+      spellIndex = await DDBEnricherFactoryMixin.getCompendiumSpellUuidsFromNames([spell], { use2024Spells: !use2024Spells });
+      if (spellIndex?.length) logger.debug(`Cast of ${spell} uses the ${use2024Spells ? "2014" : "2024"} printing: none in the feature's ruleset`);
+    }
     if (!spellIndex || spellIndex.length === 0) {
       logger.warn(`No compendium spell found for ${spell}`);
       return activity;
@@ -772,6 +779,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       await this._addCompendiumSpellToCastActivity(overrideData.addSpellUuid, activity as I5eCastActivity, {
         // is2024 is always a boolean after load()
         use2024Spells: this.is2024 ?? false,
+        anyRules: overrideData.addSpellUuidAnyRules ?? false,
       });
       // a spell cast from a magic item needs no components unless the item says otherwise (DMG)
       const castActivity = activity as I5eCastActivity;

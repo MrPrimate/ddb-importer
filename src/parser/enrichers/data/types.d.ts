@@ -174,6 +174,8 @@ global {
     stopHealSpellActivity?: boolean;
     splitDamage?: boolean;
     addSpellUuid?: string;
+    /** Fall back to the other ruleset's printing when the feature's ruleset has none (Snare is 2014 only). */
+    addSpellUuidAnyRules?: boolean;
   }
 
   // -- Magical Bonus ----------------------------------------------------------
