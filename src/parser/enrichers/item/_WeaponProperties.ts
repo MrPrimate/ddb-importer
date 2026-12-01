@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
-import { itemText, itemUses } from "./_ItemActivities";
+import { artifactStage, itemText, itemUses } from "./_ItemActivities";
 
 /**
  * Base for a weapon whose properties are built by hand. The parser's generic save rider, its
@@ -26,8 +26,7 @@ export default abstract class WeaponProperties extends DDBEnricherData {
    * carries the exalted text, so it reads as exalted.
    */
   get stage(): number {
-    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.recordName);
-    return match ? ["dormant", "awakened", "exalted"].indexOf(match[1].toLowerCase()) : 2;
+    return artifactStage(this.recordName);
   }
 
   /** Clears the item uses the parser reads from a property's own "until the next dawn" limit. */

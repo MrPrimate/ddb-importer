@@ -158,6 +158,31 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
   });
 }
 
+/**
+ * The stage of a staged artifact (a Vestige of Divergence or an Arm of the Betrayers) from its
+ * record name: 0 dormant, 1 awakened, 2 exalted. DDB's unsuffixed record carries the exalted text,
+ * so it reads as exalted.
+ */
+export function artifactStage(recordName: string): number {
+  const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(recordName);
+  return match ? ["dormant", "awakened", "exalted"].indexOf(match[1].toLowerCase()) : 2;
+}
+
+/**
+ * Removes changes with the given keys from the effect DDB's modifiers produced (named for the item),
+ * for an enricher that rebuilds one of them conditionally (an unconditional skill Advantage DDB
+ * grants where the text limits it). Run from an `override.func`, which sees the enricher's own
+ * effects too: those, such as an opt-in's disabled fallback with the same key, are left alone.
+ */
+export function dropAutoChanges(data: { name?: string; effects?: I5eEffectData[] }, keys: string[]): void {
+  for (const effect of data.effects ?? []) {
+    if (effect.name !== data.name) continue;
+    const changes = foundry.utils.getProperty(effect, "system.changes") as IActiveEffectChangeData[] | undefined;
+    if (!changes?.some((change) => keys.includes(change.key))) continue;
+    foundry.utils.setProperty(effect, "system.changes", changes.filter((change) => !keys.includes(change.key)));
+  }
+}
+
 /** The id `itemActivity` and `itemProperty` give the activity they build. */
 export function itemActivityId(name: string): string {
   return utils.namedIDStub(name, { prefix: "ddbItem" });
