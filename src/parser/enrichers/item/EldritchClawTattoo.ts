@@ -1,100 +1,72 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { itemFeature } from "./_ItemActivities";
+
+/**
+ * Eldritch Claw Tattoo (Tasha's Cauldron of Everything). Magical Strikes: unarmed strikes count as
+ * magical and gain +1 to attack and damage, an enchantment the wearer puts on their unarmed strike.
+ * Eldritch Maul: once per dawn, as a bonus action for 1 minute, melee attacks reach 15 feet and deal
+ * an extra 1d6 force damage; as the official copy, a self effect adding the damage to melee weapon
+ * attacks; the 15 foot reach is an AC5e range change (dnd5e has none) and in the condition.
+ */
 export default class EldritchClawTattoo extends DDBEnricherData {
 
   override get type(): IDDBActivityType | null {
     return DDBEnricherData.ACTIVITY_TYPES.ENCHANT;
   }
 
-  /**
-   * @returns {IDDBActivityData}
-   */
   override get activity(): IDDBActivityData {
     return {
       noConsumeTargets: true,
-      name: "Eldritch Claw Tattoo",
+      name: "Magical Strikes",
       activationType: "special",
+      activationCondition: "Enchant your unarmed strike while the tattoo is on your skin",
       allowMagical: true,
       data: {
-        flags: {
-          ddbimporter: {
-            activityRiders: ["DDBEldritchMaul1"],
-          },
+        duration: { value: "", units: "perm", special: "", override: true },
+        restrictions: {
+          type: "weapon",
+          allowMagical: true,
         },
       },
     };
   }
 
-  /**
-   * @returns {IDDBAdditionalActivity[]}
-   */
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      {
-        init: {
-          name: "Eldritch Maul",
-          type: DDBEnricherData.ACTIVITY_TYPES.ENCHANT,
-        },
-        build: {
-          generateActivation: true,
-          generateDamage: false,
-        },
-        overrides: {
-          id: "DDBEldritchMaul1",
-          activationType: "bonus",
-          addItemConsume: true,
-          itemConsumeTargetName: "Eldritch Claw Tattoo",
-          data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
-            },
-            enchant: {
-              self: true,
-            },
-            duration: { value: "1", units: "minute" },
-          },
-        },
-      },
+      itemFeature("Eldritch Maul", {
+        activationType: "bonus",
+        condition: "Your melee attacks with a weapon or an unarmed strike can reach a target up to 15 feet away",
+        charges: "1",
+        duration: { value: "1", units: "minute" },
+        effects: true,
+      }),
     ];
   }
 
-  /**
-   * @returns {DDBEffectHint[]}
-   */
   override get effects(): IDDBEffectHint[] {
     return [
       {
         type: "enchant",
-        activityMatch: "Eldritch Claw Tattoo",
+        activityMatch: "Magical Strikes",
+        // lasts while attuned; the description's 1 minute is Eldritch Maul's
+        options: { durationSeconds: null, expiry: null },
         magicalBonus: {
           makeMagical: true,
           bonus: "1",
-        },
-        data: {
-          flags: {
-            ddbimporter: {
-              activityRiders: ["DDBEldritchMaul1"],
-            },
-          },
         },
       },
       {
         name: "Eldritch Maul",
         activityMatch: "Eldritch Maul",
-        type: "enchant",
+        // DAE does not fill an item effect's duration from the activity
+        options: { transfer: false, durationSeconds: 60 },
         changes: [
-          DDBEnricherData.ChangeHelper.unsignedAddChange(`[["1d6", "force"]]`, 20, "system.damage.parts"),
-          DDBEnricherData.ChangeHelper.overrideChange(`{} [Eldritch Maul]`, 25, "name"),
-          DDBEnricherData.ChangeHelper.upgradeChange("15", 20, "system.range.value"),
-          DDBEnricherData.ChangeHelper.overrideChange("ft", 20, "system.range.units"),
+          DDBEnricherData.ChangeHelper.unsignedAddChange("1d6[force]", 20, "system.rolls.damage.mwak.bonus"),
         ],
-        // data: {
-        //   flags: {
-        //     ddbimporter: {
-        //       activityRiders: ["ddbMartialArtsSt"],
-        //     },
-        //   },
-        // },
+        // only AC5e's melee out-of-range check reads a reach (dnd5e has none); mwak keeps melee spells out
+        ac5eChanges: [
+          DDBEnricherData.ChangeHelper.ac5eChange("reach=15; actionType.mwak", 20, "flags.automated-conditions-5e.range"),
+        ],
       },
     ];
   }

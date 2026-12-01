@@ -4862,3 +4862,149 @@ describe("Icewind Dale: Rime of the Frostmaiden item pass (2026-12-01)", () => {
     expect(data.system.activities.other.range).toBeUndefined();
   });
 });
+
+describe("Tasha's Cauldron of Everything item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init.name === name);
+  const changeKeys = (hint: any) => hint.changes.map((change: any) => change.key);
+
+  it("names the root absorbing tattoo's type generically and makes barrier tattoos unarmored AC formulas", () => {
+    expect(named(ItemEnrichers.AbsorbingTattoo, "Test Tattoo, Fire").activity.activationCondition).toMatch(/^When you take fire damage/);
+    expect(named(ItemEnrichers.AbsorbingTattoo, "Test Tattoo").activity.activationCondition).toMatch(/^When you take damage of the tattoo's type/);
+    expect(named(ItemEnrichers.BarrierTattoo, "Test Tattoo").effects).toEqual([]);
+    const rare = named(ItemEnrichers.BarrierTattoo, "Test Tattoo (Rare)").effects[0].changes[0];
+    expect(rare).toMatchObject({ key: "system.attributes.ac.formulas", value: { formula: "15 + min(2, @abilities.dex.mod)", armored: false } });
+    expect(named(ItemEnrichers.BarrierTattoo, "Test Tattoo (Very Rare)").effects[0].changes[0].value.formula).toBe("18");
+  });
+
+  it("times the tattoos' triggers: on-hit damage, a grapple with nothing on a save, and a free reshaping", () => {
+    const fury = named(ItemEnrichers.BloodFuryTattoo, "Test Tattoo");
+    expect(fury.activity).toMatchObject({ activationType: "special", addItemConsume: true });
+    expect(fury.additionalActivities[0].build.activationOverride.type).toBe("reaction");
+    const grasp = named(ItemEnrichers.CoilingGraspTattoo, "Test Tattoo");
+    expect(grasp.addAutoAdditionalActivities).toBe(false);
+    expect(grasp.activity.data.damage.onSave).toBe("none");
+    expect(grasp.effects[0]).toMatchObject({ statuses: ["Grappled"], activityMatch: "Grasping Tendrils" });
+    expect(named(ItemEnrichers.MasqueradeTattoo, "Test Tattoo").activity).toMatchObject({ activationType: "bonus", noConsumeTargets: true });
+    expect(named(ItemEnrichers.ShadowfellBrandTattoo, "Test Tattoo").override.uses.recovery).toEqual([{ period: "dusk", type: "recoverAll", formula: "" }]);
+  });
+
+  it("gives the masquerade tattoo's disguise self cast its DC", async () => {
+    const data: any = { name: "Test Tattoo", system: { activities: { cast: { type: "cast", name: "Disguise Self (Test Tattoo)" } } } };
+    const tattoo = build(ItemEnrichers.MasqueradeTattoo, { name: "Test Tattoo", data, ddbParser: { ...parser, data, originalName: "Test Tattoo" } });
+    await tattoo.cleanup();
+    expect(data.system.activities.cast.spell.challenge).toMatchObject({ save: "13", override: true });
+    expect(data.system.activities.cast.activation).toMatchObject({ type: "action", condition: "DC 13 to discern the disguise" });
+  });
+
+  it("makes Eldritch Maul a self effect for melee weapon damage and Ghostly Form an incorporeal effect", () => {
+    const claw = named(ItemEnrichers.EldritchClawTattoo, "Test Tattoo");
+    expect(claw.activity.data.restrictions.type).toBe("weapon");
+    expect(claw.effects[0].options).toMatchObject({ durationSeconds: null, expiry: null });
+    const maul = claw.effects.find((effect: any) => effect.name === "Eldritch Maul");
+    expect(maul.changes[0]).toMatchObject({ key: "system.rolls.damage.mwak.bonus", value: "1d6[force]" });
+    expect(activity(claw.additionalActivities, "Eldritch Maul").overrides).toMatchObject({ addItemConsume: true, noeffect: false });
+    expect(maul.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.range", value: "reach=15; actionType.mwak" });
+    const step = named(ItemEnrichers.GhostStepTattoo, "Test Tattoo");
+    expect(changeKeys(step.effects[0])).toEqual([
+      "system.traits.dr.value", "system.traits.dr.value", "system.traits.dr.value",
+      "system.traits.dr.bypasses", "system.traits.ci.value", "system.traits.ci.value",
+    ]);
+    expect(step.effects[0].changes.slice(-2).map((change: any) => change.value)).toEqual(["grappled", "restrained"]);
+    expect(step.effects[0].options).toMatchObject({ expiry: "sourceEnd" });
+  });
+
+  it("builds each essence shard's property and rolls for the essence on the roots", () => {
+    expect(named(ItemEnrichers.ElementalEssenceShard, "Test Shard").activity.data.roll).toMatchObject({ formula: "1d4" });
+    expect(named(ItemEnrichers.OuterEssenceShard, "Test Shard").activity.data.roll).toMatchObject({ formula: "1d4" });
+    const water = named(ItemEnrichers.ElementalEssenceShard, "Test Shard, Water");
+    expect(water.type).toBe("save");
+    expect(water.activity.data.damage).toMatchObject({ onSave: "full", parts: [{ number: 2, denomination: 6, types: ["cold"] }] });
+    expect(water.activity.data.target).toMatchObject({ affects: { choice: true }, template: { type: "radius", size: "10" } });
+    expect(water.effects[0].statuses).toEqual(["Prone"]);
+    const earth = named(ItemEnrichers.ElementalEssenceShard, "Test Shard, Earth");
+    expect(earth.effects.length).toBeGreaterThan(10);
+    expect(earth.effects.every((effect: any) => effect.activityMatch === "Earth")).toBe(true);
+    expect(named(ItemEnrichers.OuterEssenceShard, "Test Shard, Good").activity.data.healing).toMatchObject({ number: 3, denomination: 6, types: ["temphp"] });
+    const chaotic = named(ItemEnrichers.OuterEssenceShard, "Test Shard, Chaotic").effects[0];
+    expect(changeKeys(chaotic)).toContain("system.rolls.attack.mode");
+    expect(changeKeys(chaotic)).toContain("system.abilities.wis.check.roll.mode");
+    expect(named(ItemEnrichers.ShadowfellShard, "Test Shard").effects).toHaveLength(6);
+    expect(named(ItemEnrichers.FarRealmShard, "Test Shard").effects[0].statuses).toEqual(["Frightened"]);
+    expect(named(ItemEnrichers.AstralShard, "Test Shard").type).toBe("teleport");
+    expect(named(ItemEnrichers.OuterEssenceShard, "Test Shard, Chaotic").effects[0].options).toMatchObject({ expiry: "sourceStart" });
+    expect(activity(named(ItemEnrichers.FeywildShard, "Test Shard").additionalActivities, "Wild Magic Surge (Wild Magic Sorcerer)").overrides.noConsumeTargets).toBe(true);
+  });
+
+  it("casts the artifacts' spells at their DCs and charges and keeps Containment on its own daily use", () => {
+    const crook = named(ItemEnrichers.CrookOfRao, "Test Crook");
+    expect(crook.activity).toMatchObject({ activationType: "minute", activationValue: 10, noConsumeTargets: true });
+    const aura = activity(crook.additionalActivities, "Aura of Life");
+    expect(aura.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "2" });
+    expect(aura.build.spellOverride.challenge).toMatchObject({ save: "18", override: true });
+    const lyre = named(ItemEnrichers.LyreOfBuilding, "Test Lyre");
+    expect(activity(lyre.additionalActivities, "Mending").overrides.noConsumeTargets).toBe(true);
+    expect(activity(lyre.additionalActivities, "Passwall").overrides.data.uses.recovery).toEqual([{ period: "dawn", type: "recoverAll" }]);
+    const deck = named(ItemEnrichers.LubasTarokkaOfSouls, "Test Deck");
+    expect(deck.override.uses).toMatchObject({ max: "2" });
+    expect(deck.effects.map((effect: any) => effect.name)).toEqual(["Weal", "Woe"]);
+    expect(deck.effects[1].options).toMatchObject({ durationSeconds: 3600 });
+    expect(changeKeys(deck.effects[1])).toEqual(expect.arrayContaining(["system.attributes.death.roll.mode", "system.attributes.concentration.roll.mode"]));
+    const book = named(ItemEnrichers.DemonomiconOfIggwilv, "Test Book");
+    expect(book.activity).toMatchObject({ noConsumeTargets: true, addActivityConsume: true, data: { uses: { max: "1" } } });
+    expect(activity(book.additionalActivities, "Possession").build.activationOverride.type).toBe("longRest");
+    expect(activity(book.additionalActivities, "Tasha's Hideous Laughter").overrides.noConsumeTargets).toBe(true);
+    const binding = activity(book.additionalActivities, "Ensnarement: Planar Binding");
+    expect(binding.build.spellOverride.level).toBe(9);
+    expect(binding.overrides.data.consumption).toMatchObject({ scaling: { allowed: true, max: "4" }, targets: [{ type: "spellSlots", target: "5", scaling: { mode: "" } }] });
+    expect(binding.build.generateActivation).toBe(false);
+    expect(binding.init.id).not.toBe(activity(book.additionalActivities, "Planar Binding").init.id);
+  });
+
+  it("re-times the casts DDB ships: the deck's and lyre's as daily uses, the crook's on its charges", async () => {
+    const shipped = (spells: string[], targets: any[]) => Object.fromEntries(spells.map((spell, i) => [`cast${i}`, {
+      type: "cast", name: `${spell} (Test)`, consumption: { targets: [...targets] }, uses: { spent: 0, max: "", recovery: [] },
+    }]));
+    const run = async (Enricher: TEnricher, activities: any) => {
+      const data: any = { name: "Test", system: { activities } };
+      await build(Enricher, { name: "Test", data, ddbParser: { ...parser, data, originalName: "Test" } }).cleanup();
+      return Object.values(data.system.activities) as any[];
+    };
+    const deck = await run(ItemEnrichers.LubasTarokkaOfSouls, shipped(["Detect Magic", "Scrying"], [{ type: "itemUses", target: "", value: "1" }]));
+    expect(deck.map((cast) => [cast.consumption.targets[0].type, cast.uses.max, cast.spell.challenge.save])).toEqual([["activityUses", "1", "18"], ["activityUses", "1", "18"]]);
+    const lyre = await run(ItemEnrichers.LyreOfBuilding, shipped(["Mending", "Passwall"], [{ type: "itemUses", target: "", value: "1" }]));
+    expect(lyre.map((cast) => cast.consumption.targets.map((target: any) => target.type))).toEqual([[], ["activityUses"]]);
+    expect(lyre.map((cast) => cast.activation)).toEqual([
+      { type: "action", value: 1, condition: "", override: true }, { type: "action", value: 1, condition: "", override: true },
+    ]);
+    const crook = await run(ItemEnrichers.CrookOfRao, shipped(["Mass Cure Wounds"], []));
+    expect(crook[0].consumption.targets[0]).toMatchObject({ type: "itemUses", value: "3" });
+    expect(crook[0].spell.challenge).toMatchObject({ save: "18", override: true });
+    const book = await run(ItemEnrichers.DemonomiconOfIggwilv, {
+      ens: { type: "cast", name: "Ensnarement: Planar Binding", consumption: { targets: [] }, spell: { properties: ["vocal", "somatic", "material"] } },
+    });
+    expect(book[0].spell.properties).toEqual([]);
+  });
+
+  it("halves the servant's self-destruct on a save and charms only from Ghost in the Machine", () => {
+    const servant = named(ItemEnrichers.MightyServantOfLeuko, "Test Servant");
+    const destruct = activity(servant.additionalActivities, "Self-Destruct");
+    expect(destruct.overrides.data.damage.onSave).toBe("half");
+    expect(destruct.build.damageParts.map((part: any) => part.types[0])).toEqual(["force", "lightning", "thunder"]);
+    expect(destruct.overrides.noeffect).toBe(true);
+    expect(servant.effects[0]).toMatchObject({ statuses: ["Charmed"], activityMatch: "Ghost in the Machine" });
+  });
+
+  it("spends the foci's daily uses and words the spellbook study by school", () => {
+    expect(named(ItemEnrichers.BloodwellVial, "Test Vial").activity.additionalConsumptionTargets)
+      .toEqual([{ type: "itemUses", target: "feat:sorcery-points", value: "-5" }]);
+    expect(named(ItemEnrichers.HeartWeaversPrimer, "Test Book").additionalActivities[0].overrides.activationCondition)
+      .toContain("with an enchantment spell");
+    expect(named(ItemEnrichers.CrystallineChronicle, "Test Crystal").additionalActivities[0].overrides.activationCondition)
+      .toContain("with another spell");
+    const amulet: any = { name: "Test Amulet", system: { properties: ["mgc"] } };
+    named(ItemEnrichers.AmuletOfTheDevout, "Test Amulet").override.func({ enricher: { data: amulet } });
+    expect(amulet.system.properties).toEqual(["mgc", "foc"]);
+  });
+});

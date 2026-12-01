@@ -161,6 +161,12 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // every summoning item in the table routes to the one table-driven enricher
     ...Object.fromEntries(SRD_ITEM_SUMMONS.map((entry) => [entry.match, "SRD Summon Item"])),
     "Absorbing Tattoo": "Absorbing Tattoo",
+    // Tasha's Cauldron of Everything: one record per rarity, bonus or essence
+    "Barrier Tattoo": "Barrier Tattoo",
+    "Elemental Essence Shard": "Elemental Essence Shard",
+    "Outer Essence Shard": "Outer Essence Shard",
+    "Amulet of the Devout": "Amulet of the Devout",
+    "Bloodwell Vial": "Bloodwell Vial",
     // the Ashen Verdict rings (Icecrown Citadel), every tier and ability variant
     "Ashen Band of ": "Ashen Band",
     // every size of the World of Warcraft elixir
@@ -324,6 +330,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,
     "Sword of Vengeance": ItemEnrichers.SwordOfVengeance,
     "Absorbing Tattoo": ItemEnrichers.AbsorbingTattoo,
+    "Barrier Tattoo": ItemEnrichers.BarrierTattoo,
+    "Elemental Essence Shard": ItemEnrichers.ElementalEssenceShard,
+    "Outer Essence Shard": ItemEnrichers.OuterEssenceShard,
+    "Amulet of the Devout": ItemEnrichers.AmuletOfTheDevout,
+    "Bloodwell Vial": ItemEnrichers.BloodwellVial,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,

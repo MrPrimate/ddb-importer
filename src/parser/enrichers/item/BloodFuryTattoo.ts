@@ -1,5 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
+/**
+ * Blood Fury Tattoo (Tasha's Cauldron of Everything): 10 charges regained at dawn. On a weapon hit a
+ * charge deals an extra 4d6 necrotic damage and heals you by the damage dealt; when a creature you
+ * can see damages you, a charge and your reaction make a melee attack against it with Advantage.
+ * As the official copy: the on-hit damage and the reaction, each spending a charge.
+ */
 export default class BloodFuryTattoo extends DDBEnricherData {
 
   override get type(): IDDBActivityType | null {
@@ -9,7 +15,15 @@ export default class BloodFuryTattoo extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
+      name: "Bloodthirsty Strike",
       addItemConsume: true,
+      allowCritical: true,
+      activationType: "special",
+      activationCondition: "When you hit a creature with a weapon attack: you regain hit points equal to the necrotic damage dealt",
+      targetType: "creature",
+      data: {
+        duration: { value: "", units: "inst", special: "", override: true },
+      },
     };
   }
 
@@ -21,17 +35,23 @@ export default class BloodFuryTattoo extends DDBEnricherData {
           type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
         },
         build: {
-          generateTarget: false,
-          generateRange: false,
+          generateTarget: true,
+          generateRange: true,
           generateActivation: true,
           activationOverride: {
             type: "reaction",
             value: 1,
-            condition: "",
+            condition: "When a creature you can see damages you: make a melee attack against it with Advantage",
           },
+          rangeOverride: { units: "self" },
+          targetOverride: { affects: { type: "self", count: "", choice: false }, template: { type: "" } },
         },
         overrides: {
           addItemConsume: true,
+          noTemplate: true,
+          data: {
+            duration: { value: "", units: "inst", special: "", override: true },
+          },
         },
       },
     ];
