@@ -402,6 +402,7 @@ export { default as FreezingTrap } from "./FreezingTrap";
 export { default as Frenzy } from "./Frenzy";
 export { default as FreyjasAllure } from "./FreyjasAllure";
 export { default as Friends } from "./Friends";
+export { default as Frighten } from "./Frighten";
 export { default as FrightfulStart } from "./FrightfulStart";
 export { default as FrigidBlade } from "./FrigidBlade";
 export { default as Frogskin } from "./Frogskin";

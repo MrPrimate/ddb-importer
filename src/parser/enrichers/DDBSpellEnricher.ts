@@ -68,6 +68,8 @@ export default class DDBSpellEnricher extends DDBEnricherFactoryMixin {
     "Mold Earth (Frontiers of Eberron)": SpellEnrichers.MoldEarth,
     "Earth Tremor (Frontiers of Eberron)": SpellEnrichers.EarthTremor,
     "Earthbind (Frontiers of Eberron)": SpellEnrichers.Earthbind,
+    // The Warlord Class (KibblesTasty): the same three options, its difficult terrain a 5-foot square for 1 hour
+    "Manipulate Earth": SpellEnrichers.MoldEarth,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};
