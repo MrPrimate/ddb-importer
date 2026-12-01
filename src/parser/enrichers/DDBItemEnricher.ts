@@ -159,6 +159,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // a poison with no enricher of its own; without this the "Whisper (" include hint gives it the
     // Whisper vestige's enricher and Shadow Merge
     "Ivana's Whisper (Inhaled)": "Ivana's Whisper (Inhaled)",
+    "Lesser Hammock of Worlds": "Hammock of Worlds",
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -355,6 +356,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Crystal Blade": ItemEnrichers.CrystalBlade,
     "Ruidium": ItemEnrichers.Ruidium,
     "Netherdeep Medal": ItemEnrichers.NetherdeepMedal,
+    "Hammock of Worlds": ItemEnrichers.HammockOfWorlds,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,

@@ -5351,3 +5351,61 @@ describe("Call of the Netherdeep item pass (2026-12-01)", () => {
     expect(named(ItemEnrichers.EarringOfMessage, "Test Earring").override.uses).toMatchObject({ max: "5", recovery: [{ period: "dawn", formula: "1d4 + 1" }] });
   });
 });
+
+describe("Journeys through the Radiant Citadel and Spelljammer item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name);
+
+  it("opens and closes the hammock's portal, with the lesser one's destination left to the DM", () => {
+    const hammock = named(ItemEnrichers.HammockOfWorlds, "Test Hammock");
+    expect(hammock.activity).toMatchObject({ name: "Open Portal", activationType: "action", data: { roll: { formula: "1d8" }, duration: { units: "spec" } } });
+    expect(hammock.activity.activationCondition).toContain("Green Doctor");
+    expect(activity(hammock.additionalActivities, "Close Portal")).toBeDefined();
+    expect(named(ItemEnrichers.HammockOfWorlds, "Lesser Test Hammock").activity.activationCondition).toContain("the DM chooses");
+  });
+
+  it("rebuilds the inhaled poison as a repeating save and casts from the orchid seeds", async () => {
+    const poison = named(ItemEnrichers.BizasBreathInhaled, "Test Poison");
+    expect(poison.clearAutoEffects).toBe(true);
+    expect(poison.effects[0]).toMatchObject({ statuses: ["Poisoned"], options: { durationSeconds: 60 } });
+    expect(poison.effects[0].midiChanges[0]).toMatchObject({ key: "flags.midi-qol.OverTime" });
+    expect(poison.effects[0].midiChanges[0].value).toContain("saveDC=16,saveAbility=con");
+    const black = named(ItemEnrichers.BlackGhostOrchidSeed, "Test Seed");
+    expect(black.activity).toMatchObject({ name: "Resist the Seed", activationType: "special" });
+    expect(activity(black.additionalActivities, "Feign Death")).toBeDefined();
+    const white = named(ItemEnrichers.WhiteGhostOrchidSeed, "Test Seed");
+    expect(white.stopDefaultActivity).toBe(true);
+    expect([black.override.uses, white.override.uses]).toMatchObject([{ autoDestroy: true }, { autoDestroy: true }]);
+    const seed: any = { name: "Test Seed", system: { activities: { cast: { type: "cast", name: "Resurrection", consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } } } } };
+    await build(ItemEnrichers.WhiteGhostOrchidSeed, { name: "Test Seed", data: seed, ddbParser: { ...parser, data: seed, originalName: "Test Seed" } }).cleanup();
+    expect(seed.system.activities.cast.consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+    expect(seed.system.activities.cast.activation).toMatchObject({ type: "special", override: true });
+  });
+
+  it("makes the suit's speeds toggles, the helm a concentration, and the talarith's force a weapon bonus", () => {
+    const suit = named(ItemEnrichers.FishSuit, "Test Suit");
+    expect(suit.clearAutoEffects).toBe(true);
+    expect(suit.effects.map((effect: any) => [effect.options.disabled, effect.changes[0].key])).toEqual([
+      [true, "system.attributes.movement.speeds.swim"],
+      [true, "system.attributes.movement.speeds.fly"],
+    ]);
+    const helm = named(ItemEnrichers.SpelljammingHelm, "Test Helm");
+    expect(helm.activity.data.duration).toMatchObject({ units: "spec", concentration: true });
+    expect(activity(helm.additionalActivities, "Transfer Attunement")).toBeDefined();
+    const talarith = named(ItemEnrichers.Talarith, "Test Jewel");
+    expect(talarith.activity).toMatchObject({ name: "Summon Duplicate", addItemConsume: true });
+    expect(talarith.override.uses).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
+    expect(talarith.effects[0].options.disabled).toBe(true);
+    expect(talarith.effects[0].changes).toMatchObject([{ key: "damage", type: "dnd5e.bonus", value: "1d6[force]", conditions: expect.stringContaining("roll.attack.classification") }]);
+  });
+
+  it("throws the keg as an attack and repeats the burn for free", () => {
+    const keg = named(ItemEnrichers.KegOfAlchemistsFire, "Test Keg");
+    expect(keg.override).toEqual({ spendOwnQuantity: true });
+    expect(keg.type).toBe("attack");
+    expect(keg.activity).toMatchObject({ name: "Throw Keg", addItemConsume: true, targetType: "creatureOrObject", data: { range: { units: "spec" }, attack: { ability: "dex" } } });
+    expect(activity(keg.additionalActivities, "Ablaze (Start of Turn)")).toMatchObject({ init: { type: "damage" }, overrides: { noConsumeTargets: true, data: { duration: { units: "inst" }, damage: { parts: [{ number: 6, denomination: 6 }] } } } });
+    expect(keg.effects[0].activityMatch).toBe("Throw Keg");
+  });
+});
