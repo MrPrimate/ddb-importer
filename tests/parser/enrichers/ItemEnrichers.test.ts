@@ -5224,3 +5224,79 @@ describe("Strixhaven: A Curriculum of Chaos item pass (2026-12-01)", () => {
     expect(named(ItemEnrichers.StrixhavenPennant, "Test Pennant").effects[0].tokenChanges.map((change: any) => change.value)).toEqual(["10", "20"]);
   });
 });
+
+describe("Fizban's Treasury of Dragons item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name);
+
+  it("makes the lodestone's flight an activity and drops DDB's carried flying speed", () => {
+    const stone = named(ItemEnrichers.AmethystLodestone, "Test Stone");
+    expect(stone.activity).toMatchObject({ name: "Gravitational Thrust", activationType: "action" });
+    expect(activity(stone.additionalActivities, "Reverse Gravity").overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "3" });
+    const data: any = { name: "Test Stone", effects: [{ name: "Test Stone", system: { changes: [{ key: "system.attributes.movement.speeds.fly" }, { key: "system.abilities.str.save.roll.mode" }] } }] };
+    stone.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.abilities.str.save.roll.mode"]);
+    expect(stone.effects[0]).toMatchObject({ activityMatch: "Flight", options: { durationSeconds: 600 } });
+  });
+
+  it("spends the belt's daily use and gives back ki by the Martial Arts die", () => {
+    // a 2014 Monk's Ki; with no Monk the world's rules decide (the mock reads modern)
+    const belt = build(ItemEnrichers.DragonhideBelt, {
+      name: "Test Belt, +2", is2014: true, character: { classes: [{ definition: { name: "Monk", sources: [{ sourceId: 1, sourceType: 1 }] } }] },
+      ddbParser: { ...parser, originalName: "Test Belt, +2" },
+    });
+    expect(belt.bonus).toBe("2");
+    expect(belt.activity.additionalConsumptionTargets).toEqual([{ type: "itemUses", target: "feat:ki", value: "-(@scale.monk.die)" }]);
+    expect(belt.override).toMatchObject({ replaceActivityUses: true, uses: { max: "1" } });
+    expect(belt.additionalActivities).toEqual([]);
+  });
+
+  it("builds the scarf's three scales, the buckler's free retort and the crystal blade's light", () => {
+    const scarf = named(ItemEnrichers.PlatinumScarf, "Test Scarf");
+    expect(scarf.activity.data.healing).toMatchObject({ number: 10, denomination: 4 });
+    expect(scarf.effects[0].changes.map((change: any) => change.key)).toEqual(["system.attributes.ac.bonus", "system.traits.di.value"]);
+    expect(scarf.override.uses.max).toBe("3");
+    const buckler = named(ItemEnrichers.SapphireBuckler, "Test Shield");
+    expect(buckler.activity).toMatchObject({ activationType: "reaction", noConsumeTargets: true });
+    const blade = build(ItemEnrichers.CrystalBlade, { name: "Test Sword", ddbParser: { ...parser, data: { type: "weapon", system: {} }, originalName: "Test Sword" } });
+    expect(blade.effects.map((effect: any) => effect.activityMatch)).toEqual(["Shine", "Shine"]);
+    expect(activity(blade.additionalActivities, "Crystal Vitality").build.healingPart.custom.formula).toBe("0");
+  });
+
+  it("strips the annihilator's ammunition and casts at DC 18, and the pen drops only the material", async () => {
+    const gun = named(ItemEnrichers.TopazAnnihilator, "Test Gun");
+    const data: any = { system: { properties: ["two", "amm", "mgc"], ammunition: { type: "firearmBullet" } } };
+    gun.override.func({ enricher: { data } });
+    expect(data.system).toMatchObject({ properties: ["two", "mgc"], ammunition: { type: "" } });
+    const pen: any = { name: "Test", system: { activities: { cast: { type: "cast", name: "Illusory Script (Test)", consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } } } } };
+    await build(ItemEnrichers.EmeraldPen, { name: "Test", data: pen, ddbParser: { ...parser, data: pen, originalName: "Test" } }).cleanup();
+    expect(pen.system.activities.cast.spell.properties).toEqual(["material"]);
+    expect(activity(gun.additionalActivities, "Disintegrate").build.spellOverride.challenge).toMatchObject({ save: "18", override: true });
+  });
+
+  it("offers the potion a dragon picker, the hammer proficiency, and the belt the 2024 focus", () => {
+    const potion = named(ItemEnrichers.PotionOfDragonsMajesty, "Test Potion");
+    expect(potion.activity.data.profiles).toMatchObject([{ cr: "17", types: ["dragon"], sizes: ["huge"] }]);
+    expect(potion.activity.data.settings.effects).toEqual(["origin", "otherOrigin", "spell"]);
+    const scarf = named(ItemEnrichers.PlatinumScarf, "Test Scarf");
+    expect(activity(scarf.additionalActivities, "Hammer Attack").overrides.data.attack.bonus).toBe("@attributes.prof");
+    expect(activity(scarf.additionalActivities, "Hammer Throw").overrides.data).toMatchObject({ attack: { type: { value: "ranged" } }, range: { value: "20", special: "Long range 60 feet" } });
+    expect(named(ItemEnrichers.GoldCanaryFigurineOfWondrousPower, "Test Figurine").override).toEqual({ retainActivityUseSpent: ["Gold Dragon Form"] });
+    expect(activity(scarf.additionalActivities, "Hammer vs Chromatic Dragon").overrides.data.damage.parts[0]).toMatchObject({ number: 2, denomination: 4, types: ["radiant"] });
+    const root: any = build(ItemEnrichers.CrystalBlade, { name: "Test Root", ddbParser: { ...parser, data: { type: "consumable", system: {} }, originalName: "Test Root" } });
+    expect([root.additionalActivities, root.effects]).toEqual([[], []]);
+    const belt2024 = build(ItemEnrichers.DragonhideBelt, { name: "Test Belt, +1", is2014: false, ddbParser: { ...parser, originalName: "Test Belt, +1" } });
+    // no Monk on the parse (a munch; the mock world reads modern): Focus Points first, Ki beside it
+    expect(belt2024.activity).toMatchObject({ name: "Regain Focus Points", additionalConsumptionTargets: [{ target: "feat:monks-focus" }] });
+    expect(belt2024.additionalActivities[0]).toMatchObject({ duplicate: true, overrides: { name: "Regain Ki", additionalConsumptionTargets: [{ target: "feat:ki" }] } });
+    const monk = (sourceId: number) => ({ classes: [{ definition: { name: "Monk", sources: [{ sourceId, sourceType: 1 }] } }] });
+    expect(build(ItemEnrichers.DragonhideBelt, { name: "Test Belt, +1", is2014: true, character: monk(145), ddbParser: { ...parser, originalName: "Test Belt, +1" } }).focusIdentifier).toBe("monks-focus");
+    expect(build(ItemEnrichers.DragonhideBelt, { name: "Test Belt, +1", is2014: false, character: monk(1), ddbParser: { ...parser, originalName: "Test Belt, +1" } }).focusIdentifier).toBe("ki");
+    const scarfData: any = { system: { proficient: null } };
+    named(ItemEnrichers.PlatinumScarf, "Test Scarf").override.func({ enricher: { data: scarfData } });
+    expect(scarfData.system.proficient).toBe(0);
+    expect(named(ItemEnrichers.RubyWeaveGem, "Test Gem").activity).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "3" });
+    expect(activity(named(ItemEnrichers.GoldCanaryFigurineOfWondrousPower, "Test Figurine").additionalActivities, "Gold Dragon Form").overrides).toMatchObject({ targetType: "space", data: { uses: { max: "1" } } });
+  });
+});

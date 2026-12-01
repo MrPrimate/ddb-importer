@@ -60,6 +60,12 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Vorpal Greatsword": "Vorpal Sword",
     "Vorpal Longsword": "Vorpal Sword",
     "Vorpal Scimitar": "Vorpal Sword",
+    // Fizban's Treasury of Dragons crystal swords share one enricher (item/CrystalBlade.ts)
+    "Crystal Greatsword": "Crystal Blade",
+    "Crystal Longsword": "Crystal Blade",
+    "Crystal Rapier": "Crystal Blade",
+    "Crystal Scimitar": "Crystal Blade",
+    "Crystal Shortsword": "Crystal Blade",
     // falling damage resistance, and a reaction for immunity (item/RaptorFeatherArmor.ts)
     "Raptor Feather Hide (Rare)": "Raptor Feather Armor",
     "Raptor Feather Hide (Very Rare)": "Raptor Feather Armor",
@@ -170,6 +176,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // The Wild Beyond the Witchlight: one record per color or form, and the root
     "Chromatic Rose": "Chromatic Rose",
     "Iggwilv's Cauldron": "Iggwilv's Cauldron",
+    // Fizban's Treasury of Dragons: one record per bonus, and the root
+    "Dragonhide Belt": "Dragonhide Belt",
     // the Ashen Verdict rings (Icecrown Citadel), every tier and ability variant
     "Ashen Band of ": "Ashen Band",
     // every size of the World of Warcraft elixir
@@ -340,6 +348,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Bloodwell Vial": ItemEnrichers.BloodwellVial,
     "Chromatic Rose": ItemEnrichers.ChromaticRose,
     "Iggwilv's Cauldron": ItemEnrichers.IggwilvsCauldron,
+    "Dragonhide Belt": ItemEnrichers.DragonhideBelt,
+    "Crystal Blade": ItemEnrichers.CrystalBlade,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,

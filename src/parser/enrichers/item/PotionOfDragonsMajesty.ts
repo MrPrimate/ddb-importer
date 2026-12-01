@@ -1,0 +1,53 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/**
+ * Potion of Dragon's Majesty (Fizban's Treasury of Dragons): drinking it transforms you for 1 hour
+ * into an adult dragon of the scale's kind (chromatic, gem or metallic), keeping your languages,
+ * personality and memories, without Change Shape, legendary or lair actions. A transform whose one
+ * profile picks any Huge dragon up to CR 17 (an adult), as the scale's dragon is not named on the
+ * record (as Wild Shape's picker). Languages and biography are kept.
+ */
+export default class PotionOfDragonsMajesty extends DDBEnricherData {
+
+  override get type(): IDDBActivityType | null {
+    return DDBEnricherData.ACTIVITY_TYPES.TRANSFORM;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      type: DDBEnricherData.ACTIVITY_TYPES.TRANSFORM,
+      name: "Drink",
+      activationType: "action",
+      activationCondition: "Pick the adult dragon of the scale's kind (dnd5e's transform permission, or the GM); no Change Shape, legendary or lair actions; revert by hand after 1 hour",
+      targetType: "self",
+      rangeSelf: true,
+      noTemplate: true,
+      data: {
+        duration: { value: "1", units: "hour", special: "", override: true },
+        // a CR-filtered profile with no form, so the Transform button opens dnd5e's picker on dragons
+        transform: { customize: true, mode: "cr", preset: "" },
+        settings: {
+          preset: "",
+          // the dragon's statistics replace yours: only the effects polymorph keeps
+          effects: ["origin", "otherOrigin", "spell"],
+          keep: ["languages", "bio"],
+          merge: [],
+          other: [],
+          spellLists: [],
+          transformTokens: true,
+          minimumAC: "",
+          tempFormula: "",
+        },
+        profiles: [{
+          name: "Adult Dragon",
+          cr: "17",
+          types: ["dragon"],
+          sizes: ["huge"],
+          movement: [],
+          level: { min: null, max: null },
+        }],
+      },
+    };
+  }
+
+}
