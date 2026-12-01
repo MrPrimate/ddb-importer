@@ -523,6 +523,13 @@ export const FEATURE_SPELLS_IGNORE = [
   "Enshadowed Sifu",
   "Starfinder",
   "Sylvan Savant",
+  // Warlord (KibblesTasty): Leadership Dice casts are cast activities on the feature
+  "Divine Right",
+  "Words of Conviction",
+  "Grand Decree",
+  "Supernatural Dread",
+  "Trackless Trails",
+  "Warlord of the Wilds",
   // the chosen arcanum spell is a cast activity on the feature (warlock/MysticArcanum)
   "Mystic Arcanum (6th level)",
   "Mystic Arcanum (7th level)",

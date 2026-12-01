@@ -25,6 +25,7 @@ export * as Sorcerer from "./sorcerer/_module";
 export * as TreasureHunter from "./treasure-hunter/_module";
 export * as Warden from "./warden/_module";
 export * as Warlock from "./warlock/_module";
+export * as Warlord from "./warlord/_module";
 export * as Wizard from "./wizard/_module";
 export { default as Generic } from "./Generic";
 

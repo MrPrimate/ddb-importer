@@ -124,6 +124,11 @@ export default class DDBClassFeatureEnricher extends DDBEnricherFactoryMixin {
   };
 
   override NAME_HINTS: Record<string, string> = {
+    // Warlord (KibblesTasty) DDB actions that differ only in their dice
+    "Punish the Weak (Frightened)": "Punish the Weak",
+    "Wolfpack Tactics (Battlefield Presence)": "Wolfpack Tactics",
+    "Dancer's Grace: Proficiency": "Dancer's Grace",
+    "Dancer's Grace: Expertise": "Dancer's Grace",
     // World of Warcraft features that reprint a core feature under a new name (the Shaman's
     // Restoration Specialization is the Path of the World Tree, the Guardian and Feral druids the
     // Circle of the Moon); the base class routing in classHintNames finds the core group
@@ -363,6 +368,14 @@ export default class DDBClassFeatureEnricher extends DDBEnricherFactoryMixin {
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
+    // Warlord (KibblesTasty): DDB copies the Leadership Dice options onto each Presence feature
+    // that changes them, as "Rallying Mark (Charismatic Leadership)" and so on
+    "Rallying Mark (": "Rallying Mark",
+    "Urgent Orders (": "Urgent Orders",
+    "Helpful Word (": "Helpful Word",
+    "Battlefield Presence (": "Battlefield Presence",
+    "Shift the Field (": "Shift the Field",
+    "Tactical Insight (": "Tactical Insight",
     "Metamagic:": "MetamagicGeneric",
     "Metamagic - ": "MetamagicGeneric",
     "Enchantments:": "EnchantmentsExtras",
