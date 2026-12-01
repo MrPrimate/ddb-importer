@@ -5300,3 +5300,54 @@ describe("Fizban's Treasury of Dragons item pass (2026-12-01)", () => {
     expect(activity(named(ItemEnrichers.GoldCanaryFigurineOfWondrousPower, "Test Figurine").additionalActivities, "Gold Dragon Form").overrides).toMatchObject({ targetType: "space", data: { uses: { max: "1" } } });
   });
 });
+
+describe("Call of the Netherdeep item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const withType = (Enricher: TEnricher, name: string, type: string, system: any = {}) => build(Enricher, { name, ddbParser: { ...parser, data: { type, system }, originalName: name } });
+  const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, ddbParser: { ...parser, originalName: name } });
+
+  it("gives every ruidium record its corruption save at the right DC and trigger", () => {
+    const sword = withType(ItemEnrichers.Ruidium, "Test Ruidium Longsword", "weapon");
+    expect(sword.type).toBeNull();
+    expect(sword.additionalActivities[0].build.saveOverride).toMatchObject({ ability: ["cha"], dc: { formula: "20" } });
+    const plate = withType(ItemEnrichers.Ruidium, "Test Ruidium Plate", "equipment", { type: { value: "heavy" } });
+    expect(plate.activity).toMatchObject({ name: "Ruidium Corruption", data: { save: { dc: { formula: "15" } } } });
+    expect(plate.additionalActivities).toEqual([]);
+    const shield = withType(ItemEnrichers.Ruidium, "Test Ruidium Bulwark", "equipment", { type: { value: "shield" } });
+    expect(shield.activity).toMatchObject({ name: "Psychic Reflection", activationType: "reaction" });
+    expect(shield.effects[0]).toMatchObject({ statuses: ["Exhaustion"], activityMatch: "Ruidium Corruption" });
+    // anything else the hints reach is left as parsed
+    const trinket = withType(ItemEnrichers.Ruidium, "Ruidium Amulet", "equipment", { type: { value: "trinket" } });
+    expect([trinket.type, trinket.activity, trinket.additionalActivities, trinket.effects]).toEqual([null, null, [], []]);
+    for (const homebrew of ["Medal of Valor", "Medal of the Witch"]) {
+      const medal = named(ItemEnrichers.NetherdeepMedal, homebrew);
+      expect([medal.type, medal.clearAutoEffects, medal.override, medal.effects]).toEqual([null, false, {}, []]);
+    }
+    const rack = withType(ItemEnrichers.Ruidium, "Ruidium Weapon Rack", "equipment", { type: { value: "trinket" } });
+    expect([rack.type, rack.activity]).toEqual([null, null]);
+    // the root by its DDB id; a plate nicknamed "Ruidium Weapon" stays armor
+    const root = build(ItemEnrichers.Ruidium, { name: "Test Root", ddbParser: { ...parser, data: { type: "consumable", system: { type: { value: "ammo" } } }, ddbDefinition: { id: 4698537 }, originalName: "Test Root" } });
+    expect(root.activity.data.save.dc.formula).toBe("20");
+    expect(withType(ItemEnrichers.Ruidium, "Ruidium Weapon", "equipment", { type: { value: "heavy" } }).activity.data.save.dc.formula).toBe("15");
+  });
+
+  it("spends each medal's one use on its hour-long or reaction effect", () => {
+    const muscle = named(ItemEnrichers.NetherdeepMedal, "Medal of Muscle");
+    expect(muscle.clearAutoEffects).toBe(true);
+    expect(muscle.override.uses).toMatchObject({ max: "1", autoDestroy: false });
+    expect(muscle.effects[0]).toMatchObject({ activityMatch: "Use Medal", options: { durationSeconds: 3600 } });
+    expect(named(ItemEnrichers.NetherdeepMedal, "Medal of the Horizonback").effects[0].options.expiry).toBe("sourceStart");
+    expect(named(ItemEnrichers.NetherdeepMedal, "Medal of the Meat Pie").activity.data.healing).toMatchObject({ number: 2, denomination: 4, bonus: "2", types: ["temphp"] });
+  });
+
+  it("makes the ring's rage a once-per-rest effect with its corruption save", () => {
+    const ring = named(ItemEnrichers.RingOfRedFury, "Test Ring");
+    expect(ring.activity).toMatchObject({ name: "Ruidium Rage", activationType: "bonus", addItemConsume: true });
+    expect(ring.effects[0].changes.map((change: any) => change.key)).toEqual(expect.arrayContaining(["system.rolls.damage.mwak.bonus", "system.traits.ci.value"]));
+    expect(ring.effects[1].options).toMatchObject({ durationSeconds: null, expiry: null });
+    expect(named(ItemEnrichers.TeleportationTablet, "Test Tablet").override.uses).toMatchObject({ max: "1", autoDestroy: false });
+    expect(named(ItemEnrichers.TeleportationTablet, "Test Tablet").activity.data.target.template).toMatchObject({ type: "circle", size: "5" });
+    expect(ring.override.uses).toMatchObject({ max: "1", recovery: [{ period: "lr" }] });
+    expect(named(ItemEnrichers.EarringOfMessage, "Test Earring").override.uses).toMatchObject({ max: "5", recovery: [{ period: "dawn", formula: "1d4 + 1" }] });
+  });
+});
