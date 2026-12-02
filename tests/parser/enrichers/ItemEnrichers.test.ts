@@ -5485,3 +5485,92 @@ describe("Keys from the Golden Vault and Shadow of the Dragon Queen item pass (2
     expect(pack.override).toEqual({ retainUseSpent: true });
   });
 });
+
+describe("The Book of Many Things item pass (2026-12-01)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string, type = "equipment") => build(Enricher, { name, data: { name, type, system: {} }, ddbParser: { ...parser, data: { name, type, system: {} }, originalName: name } });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name);
+  const castCharges = (enricher: any) => Object.fromEntries(enricher.additionalActivities
+    .filter((entry: any) => entry.init?.type === "cast")
+    .map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue ?? (entry.overrides.addActivityConsume ? "own" : "free")]));
+
+  it("builds the armor families' wards, spores, casts and condition saves", () => {
+    const antimagic = named(ItemEnrichers.AntimagicArmor, "Test Armor, Plate");
+    expect(antimagic.activity).toMatchObject({ name: "Spell Ward", activationType: "reaction" });
+    expect(antimagic.effects[0]).toMatchObject({ daeSpecialDurations: ["isSave"], changes: [{ key: "save", type: "dnd5e.advantage" }] });
+    expect(castCharges(antimagic)).toEqual({ "Antimagic Field": "own" });
+    expect(named(ItemEnrichers.ArmorOfFungalSpores, "Test Armor").activity.data.target.template).toMatchObject({ type: "radius", size: "10" });
+    const fallen = named(ItemEnrichers.ArmorOfTheFallen, "Test Armor");
+    expect(castCharges(fallen)).toEqual({ "Speak with Dead": "1", "Animate Dead": "1" });
+    expect(fallen.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(castCharges(named(ItemEnrichers.ArmorOfWeightlessness, "Test Armor"))).toEqual({ "Jump": "1", "Levitate": "2" });
+    const fey = named(ItemEnrichers.FeywroughtArmor, "Test Armor, Plate");
+    expect(fey.effects[0]).toMatchObject({ name: "Test Armor: Charmed Saves", ac5eOnly: true });
+    // automatic against a charming save; an opt-in to end the condition
+    expect(fey.effects[0].ac5eChanges[0].value).toBe("riderStatuses.charmed");
+    expect(fey.effects[0].ac5eChanges[1].value).toContain("optin; name=Test Armor: Charmed Saves");
+    expect(fey.effects[0].ac5eChanges[1].value).toContain("rollingActor.statuses.charmed && !riderStatuses.charmed");
+    expect(castCharges(named(ItemEnrichers.GloomwroughtArmor, "Test Armor"))).toEqual({ "Calm Emotions": "1" });
+    expect(named(ItemEnrichers.ClockworkArmor, "Test Armor").activity).toMatchObject({ name: "Orderly Roll", addItemConsume: true });
+  });
+
+  it("gives the weapon families their casts, feints, melodies and constellations", () => {
+    const throne = named(ItemEnrichers.ThronesCommand, "Test Weapon", "weapon");
+    expect(castCharges(throne)).toEqual({ "Command": "1", "Zone of Truth": "2", "Compulsion": "4", "Banishment": "4", "Dominate Person": "5" });
+    expect(throne.override.uses).toMatchObject({ max: "5", recovery: [{ formula: "1d4" }] });
+    const fool = named(ItemEnrichers.FoolsBlade, "Test Sword", "weapon");
+    expect([fool.addAutoAdditionalActivities, fool.stopDefaultActivity]).toEqual([false, false]);
+    expect(named(ItemEnrichers.FoolsBlade, "Test Root", "consumable").stopDefaultActivity).toBe(true);
+    expect(activity(fool.additionalActivities, "Misdirect").overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    const melodies = named(ItemEnrichers.BowOfMelodies, "Test Bow", "weapon");
+    expect(melodies.additionalActivities.map((entry: any) => entry.overrides.name)).toEqual(["Melody of Precision", "Melody of Reverberation"]);
+    expect(named(ItemEnrichers.BowOfMelodies, "Test Root", "consumable").additionalActivities).toEqual([]);
+    const starshot = named(ItemEnrichers.StarshotCrossbow, "Test Crossbow", "weapon");
+    expect(starshot.effects.map((effect: any) => effect.options.expiry)).toEqual(["sourceEnd", "sourceEnd", "sourceEnd"]);
+    const data: any = { system: { properties: ["amm", "lod", "mgc"], activities: { flames: { name: "Restriction: Constellation: Flames", damage: { includeBase: false } } } } };
+    starshot.override.func({ enricher: { data } });
+    expect(data.system.properties).toEqual(["amm", "mgc"]);
+    expect(data.system.activities.flames).toMatchObject({ name: "Flames Attack", damage: { includeBase: true } });
+    expect(named(ItemEnrichers.GlimmeringMoonbow, "Test Bow", "weapon").effects[0].options.expiry).toBe("sourceStart");
+  });
+
+  it("reads signets and deck bonuses from DDB's own name", () => {
+    const signet = build(ItemEnrichers.SagesSignet, { name: "My Ring", ddbParser: { ...parser, originalName: "My Ring", ddbName: "Sage's Signet (Lion)" } });
+    expect(castCharges(signet)).toEqual({ "Augury": "own", "Destructive Wave": "own", "Fireball": "own" });
+    const deck = build(ItemEnrichers.FateDealersDeck, { name: "Test Deck, +2", ddbParser: { ...parser, originalName: "Test Deck, +2" } });
+    expect(activity(deck.additionalActivities, "Deal Fate: Harm").overrides.data.damage.parts[0].custom.formula).toBe("@consumed.hd + 2");
+    expect(activity(deck.additionalActivities, "Deal Fate: Mend").overrides.additionalConsumptionTargets).toMatchObject([{ type: "hitDice", target: "largest" }]);
+  });
+
+  it("builds the singletons' rebuilt saves, curses and charges", async () => {
+    const tortoise = named(ItemEnrichers.ShieldOfTheTortoise, "Test Shield");
+    expect(tortoise.effects[0].changes.map((change: any) => [change.key, change.value])).toEqual([["system.attributes.movement.multiplier", "0.5"], ["system.attributes.init.roll.max", "1"]]);
+    const greaves = named(ItemEnrichers.ShriekingGreaves, "Test Greaves");
+    expect(greaves.override.uses).toMatchObject({ max: "3", recovery: [{ formula: "1d3" }] });
+    expect(activity(greaves.additionalActivities, "Scream").build.saveOverride.dc.formula).toBe("15");
+    const ring = named(ItemEnrichers.RingOfPuzzlersWit, "Test Ring");
+    expect(ring.override.uses.recovery).toMatchObject([{ formula: "1d4 - 1" }]);
+    expect(ring.effects[0].ac5eChanges[0].value).toContain("usesCount=Item.");
+    expect(named(ItemEnrichers.FoolsBlade, "Test Root", "consumable").additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Misdirect"]);
+    const sphere = named(ItemEnrichers.DonjonsSunderingSphere, "Test Sphere");
+    expect(sphere.activity).toMatchObject({ name: "Attach the Sphere", noConsumeTargets: true });
+    expect(activity(sphere.additionalActivities, "Isolating Smite").overrides).toMatchObject({ addItemConsume: true, addActivityConsume: false });
+    expect(activity(named(ItemEnrichers.StonemakerWarPick, "Test Pick", "weapon").additionalActivities, "Petrification").overrides.noConsumeTargets).toBe(true);
+    expect(activity(named(ItemEnrichers.VoidwalkerArmor, "Test Armor").additionalActivities, "Soul Drawn Away").build.activationOverride.type).toBe("longRest");
+    expect(named(ItemEnrichers.CrownOfWhirlingComets, "Test Crown").activity).toMatchObject({ addConsumptionScalingMax: "6" });
+    expect(named(ItemEnrichers.DeckOfMiscellany, "Test Deck").override.uses).toMatchObject({ max: "32" });
+    // the cast takes its own dawn use and the item's, now spent by nothing, is retired with its count
+    const oracles: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] }, activities: { cast: { type: "cast", name: "Divination (Test)", consumption: { targets: [{ type: "itemUses", value: "1" }] }, uses: { spent: 0, max: "", recovery: [] } } } } };
+    const oracle = build(ItemEnrichers.DeckOfOracles, { name: "Test", data: oracles, ddbParser: { ...parser, data: oracles, originalName: "Test" } });
+    expect(oracle.activity).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "lr" }] } } });
+    await oracle.cleanup();
+    expect(oracles.system.activities.cast.consumption.targets).toMatchObject([{ type: "activityUses" }]);
+    expect(oracles.system.activities.cast.uses).toMatchObject({ spent: 1, max: "1" });
+    expect(oracles.system.uses).toMatchObject({ max: "" });
+    // the item-spell path cleared the item's count on an import: DDB's numberUsed is read instead
+    const cleared: any = { name: "Test", system: { uses: { spent: null, max: "", recovery: [] }, activities: { cast: { type: "cast", name: "Meld into Stone (Test)", consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } } } } };
+    await build(ItemEnrichers.StonemakerWarPick, { name: "Test", data: cleared, ddbParser: { ...parser, ddbItem: { limitedUse: { numberUsed: 1 } }, data: cleared, originalName: "Test" } }).cleanup();
+    expect(cleared.system.activities.cast.uses).toMatchObject({ spent: 1, max: "1" });
+    expect(named(ItemEnrichers.StonemakerWarPick, "Test Pick", "weapon").override).toEqual({ retainActivityUseSpent: true });
+  });
+});

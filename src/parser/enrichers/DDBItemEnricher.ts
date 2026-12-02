@@ -160,6 +160,14 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // Whisper vestige's enricher and Shadow Merge
     "Ivana's Whisper (Inhaled)": "Ivana's Whisper (Inhaled)",
     "Lesser Hammock of Worlds": "Hammock of Worlds",
+    // the " of Throne's Command" include would otherwise take the Hoopak's two Throne's Command records
+    "Hoopak of Throne's Command": "Hoopak",
+    "Hoopak of Throne's Command (Ranged)": "Hoopak",
+    // The Book of Many Things: exact names where an include would reach other items (the Clockwork
+    // Amulet, the Fool's Lamp, the Amulet of the Planes)
+    ...Object.fromEntries(["Chain Mail", "Plate", "Ring Mail", "Splint"].map((armor) => [`Clockwork ${armor}`, "Clockwork Armor"])),
+    ...Object.fromEntries(["Double-Bladed Scimitar", "Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`Fool's ${sword}`, "Fool's Blade"])),
+    ...Object.fromEntries(["Double-Bladed Scimitar", "Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`${sword} of the Planes`, "Sword of the Planes"])),
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -183,6 +191,21 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Ruidium ": "Ruidium",
     // Keys from the Golden Vault: the Shard Solitaire root and its five gemstones
     "Shard Solitaire": "Shard Solitaire",
+    // The Book of Many Things: one record per armor, weapon or ammunition (", Plate", "Longsword of ..."); the
+    // two Hoopak of Throne's Command records keep the Hoopak by exact name
+    "Antimagic Armor": "Antimagic Armor",
+    "Armor of Fungal Spores": "Armor of Fungal Spores",
+    "Armor of the Fallen": "Armor of the Fallen",
+    "Armor of Weightlessness": "Armor of Weightlessness",
+    "Feywrought Armor": "Feywrought Armor",
+    "Gloomwrought Armor": "Gloomwrought Armor",
+    "Dried Leech": "Dried Leech",
+    " of Throne's Command": "Throne's Command",
+    "Glimmering Moonbow": "Glimmering Moonbow",
+    "Starshot ": "Starshot Crossbow",
+    "Sage's Signet": "Sage's Signet",
+    "Fate Dealer's Deck": "Fate Dealer's Deck",
+    " of Melodies": "Bow of Melodies",
     "Medal of ": "Netherdeep Medal",
     // the Ashen Verdict rings (Icecrown Citadel), every tier and ability variant
     "Ashen Band of ": "Ashen Band",
@@ -360,6 +383,22 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Netherdeep Medal": ItemEnrichers.NetherdeepMedal,
     "Hammock of Worlds": ItemEnrichers.HammockOfWorlds,
     "Shard Solitaire": ItemEnrichers.ShardSolitaire,
+    "Antimagic Armor": ItemEnrichers.AntimagicArmor,
+    "Armor of Fungal Spores": ItemEnrichers.ArmorOfFungalSpores,
+    "Armor of the Fallen": ItemEnrichers.ArmorOfTheFallen,
+    "Armor of Weightlessness": ItemEnrichers.ArmorOfWeightlessness,
+    "Feywrought Armor": ItemEnrichers.FeywroughtArmor,
+    "Gloomwrought Armor": ItemEnrichers.GloomwroughtArmor,
+    "Dried Leech": ItemEnrichers.DriedLeech,
+    "Throne's Command": ItemEnrichers.ThronesCommand,
+    "Glimmering Moonbow": ItemEnrichers.GlimmeringMoonbow,
+    "Starshot Crossbow": ItemEnrichers.StarshotCrossbow,
+    "Sage's Signet": ItemEnrichers.SagesSignet,
+    "Fate Dealer's Deck": ItemEnrichers.FateDealersDeck,
+    "Bow of Melodies": ItemEnrichers.BowOfMelodies,
+    "Clockwork Armor": ItemEnrichers.ClockworkArmor,
+    "Fool's Blade": ItemEnrichers.FoolsBlade,
+    "Sword of the Planes": ItemEnrichers.SwordOfThePlanes,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,

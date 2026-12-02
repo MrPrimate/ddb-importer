@@ -531,6 +531,23 @@ export function setItemCastUses(
 }
 
 /**
+ * After moving a once-per-dawn cast onto its own use, the item's parsed dawn use is spent by nothing:
+ * carry its spent count onto the cast and clear it. The item-spell path can already have cleared the
+ * item's count on a character import, so DDB's `limitedUse.numberUsed` is the fallback.
+ */
+export function moveItemUseToCast(enricher: DDBEnricherData, spell: string): void {
+  const data = enricher.data as { system?: { uses?: Partial<I5eSystemLimitedUses>; activities?: Record<string, I5eActivity> } };
+  const activities = Object.values(data.system?.activities ?? {});
+  if (activities.some((activity) => activity.consumption?.targets?.some((target) => target.type === "itemUses"))) return;
+  const parser = enricher.ddbParser as DDBItem | undefined;
+  const spent = Number(data.system?.uses?.spent || parser?.ddbItem?.limitedUse?.numberUsed || 0);
+  for (const activity of activities) {
+    if (activity.type === "cast" && itemCastSpellName(activity) === spell && activity.uses) activity.uses.spent = Math.min(spent, 1);
+  }
+  if (data.system) data.system.uses = { spent: 0, max: "", recovery: [] };
+}
+
+/**
  * A self enchantment that lights a weapon ("flames erupt from the head") or a held item (a lantern
  * spirit): the enchantment carries the item's changes, renames its activity to the way to end it,
  * and has the light as an effect rider, a transferring effect that dnd5e suppresses on the item
