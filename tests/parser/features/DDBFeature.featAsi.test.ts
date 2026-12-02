@@ -44,6 +44,25 @@ describe("DDBFeature.generateFeatAbilityScoreAdvancement", () => {
     expect([...advancement.configuration.locked].sort()).toEqual(["cha", "con", "int", "wis"]);
     const [fixed] = featAsi("<p>Increase your speed by 5 feet. Increase your Wisdom by 1, to a maximum of 20.</p>");
     expect(fixed.configuration.fixed).toEqual({ wis: 1 });
+    // the hint is the ASI sentence alone
+    expect(fixed.hint).toBe("Increase your Wisdom by 1, to a maximum of 20.");
+  });
+
+  it("reads abilities named without \"your\" (The Warlord Class's Helping Hand)", () => {
+    const [advancement] = featAsi("<p>Increase Wisdom, Intelligence, or Charisma by 1, to a maximum of 20.</p>");
+    expect(advancement.configuration.points).toBe(1);
+    expect([...advancement.configuration.locked].sort()).toEqual(["con", "dex", "str"]);
+    const [fixed] = featAsi("<p>Increase Charisma by 1, to a maximum of 20.</p>");
+    expect(fixed.configuration.fixed).toEqual({ cha: 1 });
+    expect(featAsi("<p>Increase the range by 1 foot.</p>")).toEqual([]);
+    expect(advancement.hint).toBe("Increase Wisdom, Intelligence, or Charisma by 1, to a maximum of 20.");
+    // conditional prose without "your" is not a permanent ASI
+    expect(featAsi("<p>While transformed, increase Strength by 2.</p>")).toEqual([]);
+    expect(featAsi("<p>While transformed, increase Strength by 2, to a maximum of 20.</p>")).toEqual([]);
+    expect(featAsi("<p>While transformed, increase Strength or Dexterity by 1, to a maximum of 20.</p>")).toEqual([]);
+    // a two-point choice between abilities is not the one-point locked form
+    expect(featAsi("<p>Increase Strength or Dexterity by 2, to a maximum of 20.</p>")).toEqual([]);
+    expect(featAsi("<p>Increase Strength, speed, or reach by 1, to a maximum of 20.</p>")).toEqual([]);
   });
 
   it("ignores an increase that names no ability", () => {

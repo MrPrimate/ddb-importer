@@ -489,7 +489,7 @@ export default class DDBFeature extends DDBFeatureMixin {
     let hasMatch = false;
 
     if (hint === "") {
-      const hint2Regex = /(?:Increase your) (.+?) to a maximum of (\d{2})\./i;
+      const hint2Regex = /(?:Increase (?:your )?)([^.]+?) to a maximum of (\d{2})\./i;
       const hint2Match = this.ddbDefinition.description.match(hint2Regex);
       if (hint2Match) {
         hint = hint2Match[0];
@@ -501,12 +501,17 @@ export default class DDBFeature extends DDBFeatureMixin {
 
     // Third-party and 2014 printings often drop "score" ("Increase your Intelligence by 1"); that
     // form only counts when it names an ability, so "increase your reach by 1" is not an ASI. Every
-    // match is scanned, so such an earlier sentence does not hide the ASI after it.
+    // match is scanned, so such an earlier sentence does not hide the ASI after it. Some also drop
+    // "your" ("Increase Wisdom, Intelligence, or Charisma by 1, to a maximum of 20"); that form only
+    // counts as a whole capped sentence of its own, so conditional prose ("While transformed,
+    // increase Strength by 2, to a maximum of 20") is not read as a permanent increase.
     const isAbility = (word: string) => DICTIONARY.actor.abilities.some((a) => a.long === word.trim().toLowerCase());
     const fixedRegex = /Increase your (\w+) score by (\d)/i;
     const fixedNoScoreRegex = /Increase your (\w+) by (\d)/gi;
+    const fixedBareRegex = /(?<=^|[>.!?:]\s*)Increase (\w+) by (\d), to a maximum of/g;
     const fixedMatch = this.ddbDefinition.description.match(fixedRegex)
       ?? [...this.ddbDefinition.description.matchAll(fixedNoScoreRegex)].find((match) => isAbility(match[1]))
+      ?? [...this.ddbDefinition.description.matchAll(fixedBareRegex)].find((match) => isAbility(match[1]))
       ?? null;
     if (fixedMatch) {
       // eslint-disable-next-line no-useless-assignment
@@ -529,11 +534,15 @@ export default class DDBFeature extends DDBFeatureMixin {
     // Increase your Strength, Constitution, or Charisma score by 1, to a maximum of 20.
 
     // Increase your Intelligence, Wisdom, or Charisma by 1, to a maximum of 20. (no "score")
+    // Increase Wisdom, Intelligence, or Charisma by 1, to a maximum of 20. (no "your", TWCKT Helping
+    // Hand: only as a sentence of its own, by 1, and every entry must be an ability)
     const abilityList = (text: string) => text.replaceAll(", or ", ", ").replaceAll(" or ", ", ").split(",");
     const lockedRegex = /increase your (.*?) score/i;
     const lockedNoScoreRegex = /increase your ([^.]*?) by \d/gi;
+    const lockedBareRegex = /(?<=^|[>.!?:]\s*)Increase ([^.]*?) by 1, to a maximum of/g;
     const lockedMatches = this.ddbDefinition.description.match(lockedRegex)
       ?? [...this.ddbDefinition.description.matchAll(lockedNoScoreRegex)].find((match) => abilityList(match[1]).some(isAbility))
+      ?? [...this.ddbDefinition.description.matchAll(lockedBareRegex)].find((match) => abilityList(match[1]).every(isAbility))
       ?? null;
     if (lockedMatches) {
       const splits = abilityList(lockedMatches[1]);
