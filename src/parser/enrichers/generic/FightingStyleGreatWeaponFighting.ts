@@ -12,10 +12,14 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class FightingStyleGreatWeaponFighting extends DDBEnricherData {
 
   /**
-   * 2014 rerolls a 1 or 2 once; 2024 treats a 1 or 2 as a 3.
-   * @returns {string} the Foundry dice modifier for this ruleset
+   * 2014 rerolls a 1 or 2 once; 2024 treats a 1 or 2 as a 3. A class's own Fighting Style option
+   * can carry the 2014 wording on a class DDB files as 2024 (The Warlord Class's Paragon), so the
+   * feature's own text decides when it says reroll.
+   * @returns {string} the Foundry dice modifier for this feature
    */
   get dieModifier(): string {
+    const description = this.ddbParser?.ddbDefinition?.description ?? "";
+    if ((/\breroll the die\b|\byou can reroll\b/i).test(description)) return "r<=2";
     return this.is2014 ? "r<=2" : "min3";
   }
 
