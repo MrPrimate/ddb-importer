@@ -188,6 +188,8 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   { match: "Staff of the Python", activityName: "Transform into Snake", placement: "additional", profiles: [{ creature: "Giant Constrictor Snake" }] },
+  // Quests from the Infinite Staircase: the rest of the staff is item/StaffOfRuling.ts, which extends the table's enricher
+  { match: "Staff of Ruling", activityName: "Staff to Snake", placement: "additional", range: { value: 10, units: "ft" }, profiles: [{ creature: "Giant Poisonous Snake" }] },
   {
     match: "Carpet of Flying",
     activityName: "Activate Carpet",
