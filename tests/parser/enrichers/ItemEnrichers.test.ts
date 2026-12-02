@@ -5874,3 +5874,164 @@ describe("Legendary Magic Items, Shattered Obelisk, Planescape and Minecraft ite
     expect(Object.keys(ItemEnrichers.MindCrystal.EFFECTS)).toHaveLength(7);
   });
 });
+
+describe("Tal'Dorei Campaign Setting Reborn item pass (2026-12-02)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string, type = "equipment", system: Record<string, any> = {}) => build(Enricher, {
+    name,
+    data: { name, type, system },
+    ddbParser: { ...parser, data: { name, type, system }, originalName: name },
+  });
+  const settle = async (Enricher: TEnricher, name: string, data: any) =>
+    build(Enricher, { name, data, ddbParser: { ...parser, data, originalName: name } }).cleanup();
+  const cast = (name: string, uuid?: string) => ({
+    type: "cast", name, spell: uuid ? { uuid } : {}, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] },
+  });
+
+  it("builds each vestige stage from its record name, the unsuffixed record as exalted", () => {
+    const keys = (effect: any) => effect.changes.map((change: any) => [change.key, change.value]);
+    expect(keys(named(ItemEnrichers.KissOfTheChangebringer, "Test Amulet (Dormant)").effects[0])).toEqual([
+      ["system.rolls.ability.save.bonus", "1"], ["system.traits.ci.value", "grappled"],
+    ]);
+    const kiss = named(ItemEnrichers.KissOfTheChangebringer, "Test Amulet");
+    expect(keys(kiss.effects[0])[0]).toEqual(["system.rolls.ability.save.bonus", "3"]);
+    expect(kiss.override.uses).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
+    expect(named(ItemEnrichers.KissOfTheChangebringer, "Test Amulet (Awakened)").override.uses).toMatchObject({ recovery: [{ period: "lr" }] });
+    expect(named(ItemEnrichers.CircletOfBarbedVision, "Test Circlet (Awakened)").override.uses).toMatchObject({ max: "2", recovery: [{ period: "sr" }] });
+    expect(keys(named(ItemEnrichers.TitanstoneKnuckles, "Test Gauntlets (Awakened)").effects[0])).toEqual([["system.abilities.str.value", "24"]]);
+    const dormant = named(ItemEnrichers.Agony, "Test Flail (Dormant)", "weapon");
+    expect(dormant.effects.map((effect: any) => effect.name)).toEqual(["Agony: Marked"]);
+    expect(dormant.effects[0].changes).toEqual([]);
+    const exalted = named(ItemEnrichers.Agony, "Test Flail (Exalted)", "weapon");
+    expect(exalted.additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Mark Creature", "Follow-Up Attack", "Dreadful Critical"]);
+    expect(keys(exalted.effects[0]).map(([key]: string[]) => key)).toEqual([
+      "system.abilities.con.check.roll.mode", "system.abilities.con.save.roll.mode", "system.attributes.concentration.roll.mode",
+    ]);
+    // the sword's bonus only while it glows: the enchantment sets it, the rider carries the resistance
+    const razor = named(ItemEnrichers.StarRazor, "Test Sword (Awakened)", "weapon");
+    expect(razor.effects[0].changes[0]).toMatchObject({ key: "system.magicalBonus", value: "2" });
+    expect(razor.effects[1].changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "radiant" });
+    const sword: any = { system: { magicalBonus: 2, activities: { burst: { type: "attack", name: "Restriction: as a reaction when hit" }, attack: { type: "attack", name: "" } } } };
+    razor.override.func({ enricher: { data: sword } });
+    expect(sword.system.magicalBonus).toBeNull();
+    expect(Object.keys(sword.system.activities)).toEqual(["attack"]);
+  });
+
+  it("gives the unsuffixed record the exalted bonuses DDB leaves off", () => {
+    const fill = (Enricher: TEnricher, name: string, type: string, system: any) => {
+      const data: any = { name, type, system };
+      build(Enricher, { name, data, ddbParser: { ...parser, data, originalName: name } }).override.func({ enricher: build(Enricher, { name, data, ddbParser: { ...parser, data, originalName: name } }) });
+      return data.system;
+    };
+    expect(fill(ItemEnrichers.Mythcarver, "Test Sword", "weapon", { magicalBonus: null }).magicalBonus).toBe(3);
+    expect(fill(ItemEnrichers.Mythcarver, "Test Sword (Awakened)", "weapon", { magicalBonus: 2 }).magicalBonus).toBe(2);
+    expect(fill(ItemEnrichers.HonorsLastStand, "Test Shield", "equipment", { armor: { magicalBonus: "" } }).armor.magicalBonus).toBe(3);
+    const condemner = fill(ItemEnrichers.Condemner, "Test Crossbow", "weapon", { magicalBonus: null, activities: { attack: { type: "attack", damage: { parts: [] } } } });
+    expect(condemner.magicalBonus).toBe(3);
+    expect(condemner.activities.attack.damage.parts).toMatchObject([{ number: 1, denomination: 8, types: ["poison"] }]);
+    expect(named(ItemEnrichers.Agony, "Test Flail", "weapon").additionalActivities.map((entry: any) => entry.init.name)[1]).toBe("Against a Marked Creature");
+    // DDB's own marked attack replaces the built one
+    const flail: any = { name: "Test Flail", type: "weapon", system: { magicalBonus: 3, activities: {
+      built: { type: "attack", name: "Against a Marked Creature" },
+      ddb: { type: "attack", name: "Restriction: When you hit a creature marked by this weapon" },
+    } } };
+    named(ItemEnrichers.Agony, "Test Flail", "weapon").override.func({ enricher: build(ItemEnrichers.Agony, { name: "Test Flail", data: flail, ddbParser: { ...parser, data: flail, originalName: "Test Flail" } }) });
+    expect(Object.keys(flail.system.activities)).toEqual(["ddb"]);
+    const pact = fill(ItemEnrichers.Condemner, "Test Crossbow", "weapon", { magicalBonus: 3, activities: { attack: { type: "attack", damage: { parts: [{ number: 1, denomination: 6, types: ["necrotic"] }] } } } });
+    expect(pact.activities.attack.damage.parts.map((part: any) => part.types[0])).toEqual(["necrotic", "poison"]);
+    expect(named(ItemEnrichers.Agony, "Test Flail (Exalted)", "weapon").additionalActivities.map((entry: any) => entry.init.name)).not.toContain("Against a Marked Creature");
+  });
+
+  it("hands a shared spent use to one cast, and keeps a fallback per spell until it links", async () => {
+    const shared: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "sr" }] }, activities: {
+      fog: cast("Fog Cloud", "Compendium.test.spells.Item.fog"),
+      silence: cast("Silence", "Compendium.test.spells.Item.silence"),
+      fogFallback: { type: "utility", name: "Cast Fog Cloud", consumption: { targets: [] } },
+      silenceFallback: { type: "utility", name: "Cast Silence", consumption: { targets: [] } },
+    } } };
+    await settle(ItemEnrichers.Condemner, "Test Crossbow (Dormant)", shared);
+    expect(Object.keys(shared.system.activities)).toEqual(["fog", "silence"]);
+    expect([shared.system.activities.fog.uses.spent, shared.system.activities.silence.uses.spent]).toEqual([1, 0]);
+    const condemner = named(ItemEnrichers.Condemner, "Test Crossbow (Dormant)", "weapon");
+    expect(condemner.additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Cast Fog Cloud", "Cast Silence", "Fog Cloud", "Silence"]);
+    expect(condemner.additionalActivities[0].overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
+    // no spell resolved: the item's spent count moves to the fallbacks, and the item's use goes
+    const missing: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "sr" }] }, activities: {
+      fog: cast("Fog Cloud"),
+      fogFallback: { type: "utility", name: "Cast Fog Cloud", consumption: { targets: [] }, uses: { spent: 0, max: "1", recovery: [{ period: "sr" }] } },
+      silenceFallback: { type: "utility", name: "Cast Silence", consumption: { targets: [] }, uses: { spent: 0, max: "1", recovery: [{ period: "sr" }] } },
+    } } };
+    await settle(ItemEnrichers.Condemner, "Test Crossbow (Dormant)", missing);
+    expect(Object.keys(missing.system.activities)).toEqual(["fogFallback", "silenceFallback"]);
+    expect([missing.system.activities.fogFallback.uses.spent, missing.system.activities.silenceFallback.uses.spent]).toEqual([1, 0]);
+    expect(missing.system.uses.max).toBe("");
+    expect(named(ItemEnrichers.KissOfTheChangebringer, "Test Amulet (Exalted)").additionalActivities[0]).toMatchObject({
+      init: { name: "Cast Blink" },
+      overrides: { data: { uses: { recovery: [{ period: "lr" }] } } },
+    });
+  });
+
+  it("gives own-use casts the recovery period they name", async () => {
+    const condemner = named(ItemEnrichers.Condemner, "Test Crossbow (Exalted)", "weapon");
+    expect(condemner.additionalActivities
+      .filter((entry: any) => entry.init.type === "cast")
+      .map((entry: any) => [entry.init.name, entry.overrides.data.uses.recovery[0].period])).toEqual([
+      ["Fog Cloud", "sr"], ["Silence", "sr"], ["Hold Person", "sr"], ["Blight", "sr"],
+    ]);
+    const data: any = { name: "Test", system: { uses: { spent: 0, max: "1", recovery: [{ period: "lr" }] }, activities: {
+      command: cast("Command", "Compendium.test.spells.Item.command"),
+    } } };
+    await settle(ItemEnrichers.ArmorOfTheValiantSoul, "Test Armor (Awakened)", data);
+    expect(data.system.activities.command).toMatchObject({
+      uses: { max: "1", recovery: [{ period: "lr" }] },
+      target: { affects: { count: "3" }, override: true },
+      spell: { challenge: { save: "16" } },
+    });
+    // the awakened amulet's fallback spends the item's use until blink links
+    const blink = (uuid?: string): any => ({ name: "Test", system: { uses: { spent: 0, max: "1", recovery: [{ period: "lr" }] }, activities: {
+      fallback: { type: "utility", name: "Cast Blink", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      cast: cast("Blink", uuid),
+    } } });
+    const linked = blink("Compendium.test.spells.Item.blink");
+    await settle(ItemEnrichers.KissOfTheChangebringer, "Test Amulet (Awakened)", linked);
+    expect(Object.keys(linked.system.activities)).toEqual(["cast"]);
+    expect(linked.system.uses.max).toBe("");
+    const unlinked = blink();
+    await settle(ItemEnrichers.KissOfTheChangebringer, "Test Amulet (Awakened)", unlinked);
+    expect(Object.keys(unlinked.system.activities)).toEqual(["fallback"]);
+    expect(unlinked.system.uses.max).toBe("1");
+  });
+
+  it("reshapes the parsed weapon and explosive activities", () => {
+    // the Hit Die is spent by a damage rider after the hit, not by an attack rolled before it
+    const corecut = named(ItemEnrichers.CorecutDagger, "Test Dagger", "weapon");
+    expect(corecut.additionalActivities[0]).toMatchObject({
+      init: { name: "Spend a Hit Die", type: "damage" },
+      overrides: { additionalConsumptionTargets: [{ type: "hitDice", target: "largest", value: "1" }] },
+    });
+    const dagger: any = { system: { activities: {
+      attack: { type: "attack", name: "" },
+      die: { type: "attack", name: "Restriction: When you hit with an attack using this weapon, if you spend 1 Hit Die", damage: { includeBase: false, parts: [] } },
+    } } };
+    corecut.override.func({ enricher: { data: dagger } });
+    expect(Object.keys(dagger.system.activities)).toEqual(["attack"]);
+    const greatsword: any = { system: { activities: {
+      attack: { type: "attack", name: "", duration: { value: "1", units: "hour" } },
+      save: { type: "save", name: "Corrosive Submission", damage: { parts: [{ number: 3, denomination: 6 }] } },
+    } } };
+    named(ItemEnrichers.GraztcharTheDecadentEnd, "Test Greatsword", "weapon").override.func({ enricher: { data: greatsword } });
+    expect(greatsword.system.activities.attack.duration.units).toBe("inst");
+    expect(greatsword.system.activities.attack.visibility).toBeUndefined();
+    expect(greatsword.system.activities.save).toMatchObject({ damage: { parts: [] }, duration: { value: "1", units: "hour" }, visibility: { requireMagic: true } });
+    // the escape check is a parsed activity of its own: only the throw takes the sphere and the spend
+    expect(named(ItemEnrichers.Gluebomb, "Test Bomb", "consumable").activity.primaryOnly).toBe(true);
+    expect(named(ItemEnrichers.StinkBomb, "Test Bomb", "consumable").override).toMatchObject({ spendOwnQuantity: true });
+    expect(named(ItemEnrichers.CoatOfTheCrest, "Test Coat").effects).toHaveLength(ItemEnrichers.CoatOfTheCrest.allDamageTypes().length);
+    expect(named(ItemEnrichers.StormriderBoots, "Test Boots").effects[0].options.expiry).toBe("turnEnd");
+    expect(named(ItemEnrichers.OceanicWeapon, "Test Weapon", "weapon").additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Cast Water Breathing", "Water Breathing"]);
+    const bolt = named(ItemEnrichers.TinkertopBoltblaster1000, "Test Crossbow", "weapon").additionalActivities[0];
+    expect(bolt.overrides.data.visibility.requireMagic).toBe(true);
+    expect(bolt.build.rangeOverride).toMatchObject({ override: true, units: "ft" });
+    expect(named(ItemEnrichers.DynamiteExandria, "Test Bomb", "consumable").activity.data.target.affects.type).toBe("creatureOrObject");
+  });
+});
