@@ -169,6 +169,22 @@ export function artifactStage(recordName: string): number {
 }
 
 /**
+ * DDB's unsuffixed staged artifact record carries the exalted text but none of the exalted
+ * record's magical bonus (a weapon's attack bonus, or armor's or a shield's AC bonus): give it the
+ * exalted bonus when DDB left it empty. Run from an `override.func`.
+ */
+export function fillUnstagedMagicalBonus(enricher: DDBEnricherData, bonus: number): void {
+  const name = enricher.ddbParser?.originalName ?? enricher.name;
+  if ((/\((Dormant|Awakened|Exalted)\)\s*$/i).test(name)) return;
+  const system = enricher.data.system as { magicalBonus?: number | string | null; armor?: { magicalBonus?: number | string | null } };
+  if (enricher.data.type === "weapon") {
+    if (!system.magicalBonus) system.magicalBonus = bonus;
+  } else if (system.armor && !system.armor.magicalBonus) {
+    system.armor.magicalBonus = bonus;
+  }
+}
+
+/**
  * Removes changes with the given keys from the effect DDB's modifiers produced (named for the item),
  * for an enricher that rebuilds one of them conditionally (an unconditional skill Advantage DDB
  * grants where the text limits it). Run from an `override.func`, which sees the enricher's own
@@ -537,34 +553,43 @@ export function setItemCastUses(
  * carry its spent count onto the cast and clear it. The item-spell path can already have cleared the
  * item's count on a character import, so DDB's `limitedUse.numberUsed` is the fallback.
  */
-export function moveItemUseToCast(enricher: DDBEnricherData, spell: string): void {
+export function moveItemUseToCast(enricher: DDBEnricherData, spell: string, spentOverride?: number): void {
   const data = enricher.data as { system?: { uses?: Partial<I5eSystemLimitedUses>; activities?: Record<string, I5eActivity> } };
   const activities = Object.values(data.system?.activities ?? {});
   if (activities.some((activity) => activity.consumption?.targets?.some((target) => target.type === "itemUses"))) return;
-  const parser = enricher.ddbParser as DDBItem | undefined;
-  const spent = Number(data.system?.uses?.spent || parser?.ddbItem?.limitedUse?.numberUsed || 0);
+  const spent = spentOverride ?? itemSpentCount(enricher);
   for (const activity of activities) {
     if (activity.type === "cast" && itemCastSpellName(activity) === spell && activity.uses) activity.uses.spent = Math.min(spent, 1);
   }
   if (data.system) data.system.uses = { spent: 0, max: "", recovery: [] };
 }
 
+/** The item's spent uses, or DDB's count when the item-spell path already cleared the item's own. */
+function itemSpentCount(enricher: DDBEnricherData): number {
+  const uses = (enricher.data.system as { uses?: Partial<I5eSystemLimitedUses> } | undefined)?.uses;
+  const parser = enricher.ddbParser as DDBItem | undefined;
+  return Number(uses?.spent || parser?.ddbItem?.limitedUse?.numberUsed || 0);
+}
+
 interface IOwnUseCast extends IItemCastDetails {
   spell: string;
   /** cast at will ("you can cast mage hand"), spending nothing */
   atWill?: boolean;
+  /** when its own use comes back, "dawn" by default ("until you finish a long rest": "lr") */
+  period?: TLimitedUsePeriod;
 }
 
 /**
  * The casts an item makes once per dawn each on their own use ("Once the rune has been invoked, it
- * can't be invoked again until the next dawn") or at will, for the spells DDB did not ship. Pair
+ * can't be invoked again until the next dawn"; a cast's `period` for another recovery) or at will,
+ * for the spells DDB did not ship. Pair
  * with `finishOwnUseCasts` in `cleanup`, which also settles shipped casts.
  */
 export function ownUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): IDDBAdditionalActivity[] {
   const shipped = shippedItemSpellNames(enricher);
   return casts
     .filter((cast) => !shipped.includes(cast.spell))
-    .map((cast) => itemCast(cast.spell, { dc: cast.dc, level: cast.level, ...(cast.atWill ? {} : { perPeriod: "dawn" as const }) }));
+    .map((cast) => itemCast(cast.spell, { dc: cast.dc, level: cast.level, ...(cast.atWill ? {} : { perPeriod: cast.period ?? "dawn" }) }));
 }
 
 /**
@@ -577,8 +602,14 @@ export function ownUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): ID
  */
 export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): void {
   const limited = casts.filter((cast) => !cast.atWill).map((cast) => cast.spell);
-  setItemCastUses(enricher.data, { limited, unlimited: casts.filter((cast) => cast.atWill).map((cast) => cast.spell) });
-  setItemCastDetails(enricher.data, Object.fromEntries(casts.map(({ spell, atWill: _atWill, ...details }) => [spell, details])));
+  setItemCastUses(enricher.data, { unlimited: casts.filter((cast) => cast.atWill).map((cast) => cast.spell) });
+  for (const period of new Set(casts.filter((cast) => !cast.atWill).map((cast) => cast.period ?? "dawn"))) {
+    setItemCastUses(enricher.data, {
+      limited: casts.filter((cast) => !cast.atWill && (cast.period ?? "dawn") === period).map((cast) => cast.spell),
+      period,
+    });
+  }
+  setItemCastDetails(enricher.data, Object.fromEntries(casts.map(({ spell, atWill: _atWill, period: _period, ...details }) => [spell, details])));
   const activities = Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
   // a spell missing from the compendium builds no shipped cast and leaves ours unlinked: the item
   // keeps its dawn use
@@ -590,7 +621,10 @@ export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[
     if (activity.type === "cast" || !activity.consumption?.targets?.length) continue;
     activity.consumption.targets = activity.consumption.targets.filter((target) => target.type !== "itemUses");
   }
-  for (const spell of present) moveItemUseToCast(enricher, spell);
+  // DDB's one use can stand for several casts: hand its spent count out one per cast, in order,
+  // rather than marking every cast spent
+  const spent = itemSpentCount(enricher);
+  present.forEach((spell, index) => moveItemUseToCast(enricher, spell, index < spent ? 1 : 0));
 }
 
 /**
@@ -609,6 +643,41 @@ export function dropCastFallback(enricher: DDBEnricherData, spell: string, fallb
     const spentFallback = resolved && activity.type !== "cast" && activity.name === fallback;
     if (unlinkedCast || spentFallback) delete activities[id];
   }
+}
+
+/**
+ * A "Cast <Spell>" utility per limited `ownUseCasts` cast, on its own use with the cast's period, to
+ * stand in for a spell missing from the compendium (DDB's shipped cast then builds no activity, and
+ * ours stays unlinked). Pair with `dropOwnUseCastFallbacks` in `cleanup`, after `finishOwnUseCasts`.
+ */
+export function ownUseCastFallbacks(casts: IOwnUseCast[]): IDDBAdditionalActivity[] {
+  return casts.filter((cast) => !cast.atWill).map((cast) => itemFeature(`Cast ${cast.spell}`, {
+    activationType: cast.activation?.type ?? "action",
+    condition: [`Cast ${cast.spell.toLowerCase()}`, cast.activation?.condition].filter(Boolean).join(": "),
+    period: cast.period ?? "dawn",
+  }));
+}
+
+/**
+ * Drops each `ownUseCastFallbacks` utility whose spell's cast links, and each unlinked cast. When no
+ * cast linked, `finishOwnUseCasts` left the item's use in place with nothing spending it: its spent
+ * count goes to the fallbacks instead, one each in order, and the item's use is cleared.
+ */
+export function dropOwnUseCastFallbacks(enricher: DDBEnricherData, casts: IOwnUseCast[]): void {
+  const limited = casts.filter((entry) => !entry.atWill);
+  for (const cast of limited) dropCastFallback(enricher, cast.spell, `Cast ${cast.spell}`);
+  const activities = Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
+  if (activities.some((activity) => activity.type === "cast" && limited.some((cast) => cast.spell === itemCastSpellName(activity)))) return;
+  const fallbacks = limited
+    .map((cast) => activities.find((activity) => activity.type !== "cast" && activity.name === `Cast ${cast.spell}`))
+    .filter((activity): activity is I5eActivity => Boolean(activity?.uses));
+  if (fallbacks.length === 0) return;
+  const spent = itemSpentCount(enricher);
+  fallbacks.forEach((activity, index) => {
+    activity.uses!.spent = index < spent ? 1 : 0;
+  });
+  const system = enricher.data.system as { uses?: Partial<I5eSystemLimitedUses> };
+  system.uses = { spent: 0, max: "", recovery: [] };
 }
 
 /**
