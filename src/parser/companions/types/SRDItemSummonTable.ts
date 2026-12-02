@@ -76,6 +76,27 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   ONE("(Onyx Dog)", "Become Mastiff", "Mastiff"),
   ONE("(Serpentine Owl)", "Become Giant Owl", "Giant Owl"),
   ONE("(Silver Raven)", "Become Raven", "Raven"),
+  // Glory of the Giants' prehistoric figurines: thrown to a point within 60 feet, then days before reuse
+  ...[
+    { gem: "Carnelian Triceratops", creature: "Triceratops", hours: 6, days: 10 },
+    { gem: "Jasper Tyrannosaurus Rex", creature: "Tyrannosaurus Rex", hours: 1, days: 14 },
+    { gem: "Kyanite Pteranodon", creature: "Pteranodon", hours: 8, days: 7 },
+    { gem: "Pyrite Plesiosaurus", creature: "Plesiosaurus", hours: 12, days: 4 },
+  ].map(({ gem, creature, hours, days }): ISRDItemSummon => ({
+    ...ONE(`(${gem})`, `Become ${creature}`, creature),
+    reuseDays: days,
+    duration: { value: `${hours}`, units: "hour" },
+    range: { value: 60, units: "ft" },
+    ...(creature === "Plesiosaurus"
+      ? { atWillCast: { spell: "Water Breathing", condition: "While you are riding the plesiosaurus" } }
+      : {}),
+    ...(creature === "Tyrannosaurus Rex"
+      ? {
+        activationType: "action" as const,
+        activationCondition: "Whenever you command it (even to revert), roll a d20: on a 1 it turns hostile to you and your companions until it drops to 0 hit points",
+      }
+      : {}),
+  })),
   BAG("Gray Bag of Tricks", ["Weasel", "Giant Rat", "Badger", "Boar", "Panther", "Giant Badger", "Dire Wolf", "Giant Elk"]),
   BAG("Rust Bag of Tricks", ["Rat", "Owl", "Mastiff", "Goat", "Giant Goat", "Giant Boar", "Lion", "Brown Bear"]),
   BAG("Tan Bag of Tricks", ["Jackal", "Ape", "Baboon", "Axe Beak", "Black Bear", "Giant Weasel", "Giant Hyena", "Tiger"]),

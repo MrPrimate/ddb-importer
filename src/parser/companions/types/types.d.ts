@@ -70,6 +70,8 @@ global {
     reuseByHand?: boolean;
     /** item charges a primary summon spends ("summon a steam mephit (3 charges)") */
     charges?: number;
+    /** a spell cast at will alongside the summon ("while riding it, cast water breathing at will") */
+    atWillCast?: { spell: string; condition: string };
   }
 
   interface ICompanionData {

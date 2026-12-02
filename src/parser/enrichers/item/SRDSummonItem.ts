@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemUses } from "./_ItemActivities";
+import { itemCast, itemUses, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
 import { findSRDItemSummon, srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 
@@ -14,7 +14,8 @@ import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
  *
  * An aura the creature gives off (the Goat of Terror) cannot live on the creature, which is a
  * stock SRD actor. It is placed from the item instead: an emanation is attached to whichever token
- * the user clicks, so the rider places it on the goat, and it fires a save kept on the item.
+ * the user clicks, so the rider places it on the goat, and it fires a save kept on the item. A spell
+ * the item casts at will beside the summon (the Pyrite Plesiosaurus's water breathing) is a free cast.
  */
 export default class SRDSummonItem extends DDBEnricherData {
 
@@ -160,9 +161,27 @@ export default class SRDSummonItem extends DDBEnricherData {
     ];
   }
 
+  /** The entry's at-will spell, when DDB did not ship it. */
+  get atWillCasts(): IDDBAdditionalActivity[] {
+    const cast = this.entry?.atWillCast;
+    if (!cast || shippedItemSpellNames(this).includes(cast.spell)) return [];
+    return [itemCast(cast.spell)];
+  }
+
+  /** The at-will spell, built or shipped, spends nothing and says when it can be cast. */
+  override async cleanup(): Promise<void> {
+    const cast = this.entry?.atWillCast;
+    if (!cast) return;
+    setItemCastUses(this.data, { unlimited: [cast.spell] });
+    setItemCastDetails(this.data, { [cast.spell]: { activation: { type: "action", value: 1, condition: cast.condition } } });
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] | null {
     const entry = this.entry;
-    if (entry?.placement !== "additional") return this.auraActivities.length > 0 ? this.auraActivities : null;
+    if (entry?.placement !== "additional") {
+      const extra = [...this.auraActivities, ...this.atWillCasts];
+      return extra.length > 0 ? extra : null;
+    }
     return [
       {
         init: {
