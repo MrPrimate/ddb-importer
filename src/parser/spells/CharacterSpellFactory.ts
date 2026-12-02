@@ -228,6 +228,80 @@ export default class CharacterSpellFactory {
     return !spell.usesSpellSlot || Boolean(spell.limitedUse);
   }
 
+  /**
+   * A DDB class spell entry as the spell parse sees it: the class feature that grants it (absent
+   * when the feature is not on the character) and the entry after the Spell Mastery / Signature
+   * Spells and FEATURE_SPELLS_FORCE_PREPARED rewrites.
+   */
+  static resolveSpecialClassSpell(ddb: IDDBData, rawSpell: IDDBSpellEntry, masteredIds: Set<number>): {
+    classInfo: IDDBSpellLookup | undefined;
+    spell: IDDBSpellEntry;
+  } {
+    const featureId = DDBDataUtils.determineActualFeatureId(ddb, rawSpell.componentId);
+    const classInfo = CharacterSpellFactory.getDDBSpellLookup(ddb, "classFeature", featureId);
+    const mastered = classInfo !== undefined
+      && CharacterSpellFactory.MASTERED_SPELL_FEATURES.includes(utils.nameString(classInfo.name))
+      && CharacterSpellFactory.isMasteredSpell(rawSpell, masteredIds);
+    const unforcedSpell = mastered ? CharacterSpellFactory.asMasteredSpellbookSpell(rawSpell) : rawSpell;
+    return { classInfo, spell: CharacterSpellFactory.asForcedPreparedFeatureSpell(classInfo?.name, unforcedSpell) };
+  }
+
+  /**
+   * Whether the spell parse leaves a resolved class spell out because the class feature granting it
+   * casts it through a cast activity (FEATURE_SPELLS_IGNORE, FEATURE_LEVELED_SPELLS_IGNORE,
+   * IGNORE_SPELLS_GRANTED_BY_CLASS_FEATURES).
+   */
+  static isFeatureCastClassSpell(classInfo: IDDBSpellLookup, spell: IDDBSpellEntry): boolean {
+    if (CharacterSpellFactory.isIgnoredFeatureSpell(classInfo.name, spell)) return true;
+    const featureName = classInfo.data?.definition?.name ?? classInfo.data?.name;
+    return Boolean(featureName && DICTIONARY.parsing.ignoreSpellsGrantedByClassFeatures.includes(featureName));
+  }
+
+  /** The feat granting a DDB feat spell entry, by name, when DDB's option id resolves to one. */
+  static featSpellFeatName(ddb: IDDBData, spell: IDDBSpellEntry): string | undefined {
+    const featInfo = CharacterSpellFactory.getDDBSpellLookup(ddb, "feat", spell.componentId);
+    return featInfo?.data?.definition?.name ?? featInfo?.data?.name;
+  }
+
+  /**
+   * The DDB spell entries the spell parse leaves out because a class feature or feat casts them
+   * through a cast activity, one per spell definition. The cast links the spells compendium's copy
+   * by name, so the import checks these are there before the features are parsed
+   * (parser/character/featureSpells.ts).
+   */
+  static featureCastSpellEntries(ddb: IDDBData): IDDBFeatureCastSpell[] {
+    const masteredIds = CharacterSpellFactory.masteredSpellChoiceIds(ddb);
+    const found = new Map<number, IDDBFeatureCastSpell>();
+    const add = (entry: IDDBSpellEntry, featureName: string) => {
+      const id = entry.definition?.id;
+      if (id !== undefined && !found.has(id)) found.set(id, { entry, featureName });
+    };
+    for (const rawSpell of ddb.character.spells.class ?? []) {
+      if (!rawSpell.definition) continue;
+      const { classInfo, spell } = CharacterSpellFactory.resolveSpecialClassSpell(ddb, rawSpell, masteredIds);
+      if (classInfo && CharacterSpellFactory.isFeatureCastClassSpell(classInfo, spell)) add(rawSpell, classInfo.name);
+    }
+    for (const spell of ddb.character.spells.feat ?? []) {
+      if (!spell.definition) continue;
+      const featName = CharacterSpellFactory.featSpellFeatName(ddb, spell);
+      if (featName && DICTIONARY.parsing.ignoreSpellsGrantedByFeats.includes(featName)) add(spell, featName);
+    }
+    return [...found.values()];
+  }
+
+  /**
+   * On a character import, a feature-cast spell whose cast activity found no compendium spell (none
+   * in the feature's ruleset, or none at all) keeps DDB's copy rather than leave the character
+   * without it, and is recorded for the import's warning. Returns whether the copy is kept. Casts
+   * built later, in the actions parse, are not known yet, so their spells are dropped as before.
+   */
+  keepFeatureCastSpell(spell: IDDBSpellEntry, featureName: string): boolean {
+    if (!this.ddbCharacter.ensureFeatureSpellsInCompendium) return false;
+    if (!this.ddbCharacter.featureCastFailed(spell.definition.name)) return false;
+    this.ddbCharacter.keptFeatureCastSpells.push({ entry: spell, featureName });
+    return true;
+  }
+
   _masteredSpellChoiceIds: Set<number> | null = null;
 
   get masteredSpellChoiceIds(): Set<number> {
@@ -498,14 +572,7 @@ export default class CharacterSpellFactory {
       if (!rawSpell.definition) continue;
       // If the spell has an ability attached, use that
       let spellCastingAbility: T5eAbility;
-      const featureId = DDBDataUtils.determineActualFeatureId(this.ddb, rawSpell.componentId);
-      const classInfo = this.getLookup("classFeature", featureId);
-
-      const mastered = classInfo !== undefined
-        && CharacterSpellFactory.MASTERED_SPELL_FEATURES.includes(utils.nameString(classInfo.name))
-        && CharacterSpellFactory.isMasteredSpell(rawSpell, this.masteredSpellChoiceIds);
-      const unforcedSpell = mastered ? CharacterSpellFactory.asMasteredSpellbookSpell(rawSpell) : rawSpell;
-      const spell = CharacterSpellFactory.asForcedPreparedFeatureSpell(classInfo?.name, unforcedSpell);
+      const { classInfo, spell } = CharacterSpellFactory.resolveSpecialClassSpell(this.ddb, rawSpell, this.masteredSpellChoiceIds);
 
       logger.debug("Class spell parsing, class info", classInfo);
       // DDB lists the spells of class features the character does not have: an optional feature
@@ -522,18 +589,12 @@ export default class CharacterSpellFactory {
 
       logger.debug("Class spell, class found?", klass);
 
-      if (CharacterSpellFactory.isIgnoredFeatureSpell(classInfo.name, spell)) {
-        logger.debug(`Skipping ${spell.definition.name} for ${classInfo.name} as included in feature`);
-        continue;
-      }
-
-      const featureName = classInfo.data?.definition?.name ?? classInfo.data?.name;
-      if (featureName && DICTIONARY.parsing.ignoreSpellsGrantedByClassFeatures.includes(featureName)) {
-        logger.debug(`Skipping ${spell.definition.name} for ${classInfo.name} as included in feature ignore list`, {
-          featureName,
-          classInfo,
-        });
-        continue;
+      if (CharacterSpellFactory.isFeatureCastClassSpell(classInfo, spell)) {
+        if (!this.keepFeatureCastSpell(spell, classInfo.name)) {
+          logger.debug(`Skipping ${spell.definition.name} for ${classInfo.name}: the feature casts it`, { classInfo });
+          continue;
+        }
+        logger.debug(`Keeping ${spell.definition.name} for ${classInfo.name}: the spells compendium lacks it`, { classInfo });
       }
 
       if (hasSpellCastingAbility(spell.spellCastingAbilityId)) {
@@ -851,7 +912,7 @@ export default class CharacterSpellFactory {
       }
 
       const featName = featInfo.data?.definition?.name ?? featInfo.data?.name;
-      if (featName && DICTIONARY.parsing.ignoreSpellsGrantedByFeats.includes(featName)) {
+      if (featName && DICTIONARY.parsing.ignoreSpellsGrantedByFeats.includes(featName) && !this.keepFeatureCastSpell(spell, featName)) {
         logger.debug(`Skipping ${spell.definition.name} for ${featInfo.name} as included in feature ignore list`, {
           featName,
           featInfo,

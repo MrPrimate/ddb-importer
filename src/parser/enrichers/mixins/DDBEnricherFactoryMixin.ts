@@ -324,6 +324,10 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     }
     if (!spellIndex || spellIndex.length === 0) {
       logger.warn(`No compendium spell found for ${spell}`);
+      // the spell parse keeps DDB's copy of a feature-cast spell whose cast found none; a partial
+      // stand-in character (the class audit passes one) does not track casts
+      const ddbCharacter = this.ddbParser?.ddbCharacter;
+      if (typeof ddbCharacter?.recordFeatureCastFailure === "function") ddbCharacter.recordFeatureCastFailure(spell);
       return activity;
     }
 

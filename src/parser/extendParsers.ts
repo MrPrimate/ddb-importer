@@ -42,6 +42,7 @@ import "./character/spellCasting";
 import "./character/race";
 import "./character/resources";
 import "./character/inventory";
+import "./character/featureSpells";
 import "./character/globalBonuses";
 import "./character/special/special";
 import "./character/consumptionLinking";

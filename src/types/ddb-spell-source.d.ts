@@ -157,6 +157,13 @@ global {
 
   type IDDBSpells = IDDBSourceCategorized<IDDBSpellEntry[] | null>;
 
+  // A character's spell entry that a class feature or feat casts through a cast activity, with the
+  // granting feature's name (parser/character/featureSpells.ts).
+  interface IDDBFeatureCastSpell {
+    entry: IDDBSpellEntry;
+    featureName: string;
+  }
+
   // ---- Proxy /class/spells response -----------------------------------------
 
   // Full proxy `/proxy/class/spells` HTTP response.

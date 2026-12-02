@@ -111,6 +111,7 @@ export interface DDBCharacterImportOptions {
   isMuncher?: boolean;
   /** munch missing item spells into the spells compendium before linking them; off only where no compendium can be written (test replays) */
   ensureItemSpellsInCompendium?: boolean;
+  ensureFeatureSpellsInCompendium?: boolean;
   enableSummons?: boolean;
   addToCompendiums?: boolean | null;
   collectCompendiumDocumentsOnly?: boolean;
@@ -204,6 +205,9 @@ interface DDBCharacter {
   // inventory.ts
   getInventory(notifier?: TItemsNotifier): Promise<I5eInventoryItem[]>;
   _generateInventory(): Promise<void>;
+  // featureSpells.ts
+  _ensureFeatureSpellsInCompendium(): Promise<void>;
+  _warnKeptFeatureSpells(): void;
   // globalBonuses.ts
   getGlobalBonusAttackModifiers(lookupTable: IGlobalBonusLookup[]): I5eAttackBonus;
   getBonusSpellAttacks(type: "melee" | "ranged"): I5eAttackBonus;
@@ -286,6 +290,11 @@ class DDBCharacter {
   companionFactories: any[];
   isMuncher: boolean;
   ensureItemSpellsInCompendium: boolean;
+  ensureFeatureSpellsInCompendium: boolean;
+  // the spell names cast activities failed to link to the spells compendium, and the DDB spell
+  // copies the spell parse kept for them (parser/character/featureSpells.ts)
+  featureCastFailures = new Set<string>();
+  keptFeatureCastSpells: IDDBFeatureCastSpell[] = [];
   _spellParser: CharacterSpellFactory;
   _infusionFactory: DDBInfusionFactory;
   _characterFeatureFactory: CharacterFeatureFactory;
@@ -309,7 +318,7 @@ class DDBCharacter {
   constructor({
     currentActor = null, characterId = null, selectResources = false, enableCompanions = false, isMuncher = false,
     enableSummons = false, addToCompendiums = null, compendiumImportTypes = null, forceCompendiumUpdate = null,
-    collectCompendiumDocumentsOnly = false, ensureItemSpellsInCompendium = true,
+    collectCompendiumDocumentsOnly = false, ensureItemSpellsInCompendium = true, ensureFeatureSpellsInCompendium = false,
   }: DDBCharacterImportOptions = {}) {
     // the actor the data will be imported into/currently exists
     this.currentActor = currentActor;
@@ -383,6 +392,7 @@ class DDBCharacter {
     this.proficiencyFinder = new ProficiencyFinder({ ddb: null });
     this.isMuncher = isMuncher;
     this.ensureItemSpellsInCompendium = ensureItemSpellsInCompendium;
+    this.ensureFeatureSpellsInCompendium = ensureFeatureSpellsInCompendium;
     this.addToCompendiums = addToCompendiums ?? utils.getSetting<boolean>("character-update-policy-add-features-to-compendiums-dev");
     this.collectCompendiumDocumentsOnly = collectCompendiumDocumentsOnly;
     if (compendiumImportTypes) this.compendiumImportTypes = compendiumImportTypes;
@@ -652,12 +662,14 @@ class DDBCharacter {
       }
 
       logger.debug("Character structure parse complete");
+      await this._ensureFeatureSpellsInCompendium();
       await this._generateRace();
       logger.debug("Race parse complete");
       await this._generateClass();
       await this._generateFeatures();
       await this._generateInfusions();
       await this._generateSpells();
+      this._warnKeptFeatureSpells();
       await this._generateActions();
       await this._generateInventory();
       logger.debug("Inventory generation complete");
@@ -701,6 +713,28 @@ class DDBCharacter {
       logger.error("Error during parse:", utils.errorMessage(error));
       throw (error);
     }
+  }
+
+  /**
+   * The key a cast spell name is recorded under: no "(restriction)" suffix, no possessive owner
+   * ("Tasha's Hideous Laughter" and "Hideous Laughter" match), normalised apostrophes.
+   */
+  static featureCastKey(spellName: string): string {
+    const name = utils.nameString(spellName.replace(/\s*\([^()]+\)\s*$/, "")).toLowerCase();
+    return name.replace(/^[^\s']+'s /, "");
+  }
+
+  /** Record a cast activity that found no compendium spell, called by the enrichers' cast lookup. */
+  recordFeatureCastFailure(spellName: string): void {
+    this.featureCastFailures.add(DDBCharacter.featureCastKey(spellName));
+  }
+
+  /**
+   * Whether a cast activity named this spell and found no compendium spell. Two grants of one
+   * spell share the answer, so a failure on either keeps DDB's copy.
+   */
+  featureCastFailed(spellName: string): boolean {
+    return this.featureCastFailures.has(DDBCharacter.featureCastKey(spellName));
   }
 
   /**

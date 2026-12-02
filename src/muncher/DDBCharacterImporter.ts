@@ -1812,6 +1812,7 @@ ${itemDescription.chat}
         characterId: derivedCharacterId,
         selectResources: true,
         enableCompanions: true,
+        ensureFeatureSpellsInCompendium: true,
       };
       const getOptions = {
         syncId: null as string | null,
@@ -1893,6 +1894,7 @@ ${itemDescription.chat}
         currentActor: actor,
         characterId,
         selectResources: true,
+        ensureFeatureSpellsInCompendium: true,
       };
       const getOptions = {
         syncId: null as string | null,
