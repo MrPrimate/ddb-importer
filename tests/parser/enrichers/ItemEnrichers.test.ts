@@ -5709,3 +5709,168 @@ describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
     expect(plesiosaurus.additionalActivities.map((entry: any) => [entry.init.name, entry.overrides.noConsumeTargets])).toEqual([["Water Breathing", true]]);
   });
 });
+
+describe("Legendary Magic Items, Shattered Obelisk, Planescape and Minecraft item pass (2026-12-02)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string, type = "equipment", system: Record<string, any> = {}) => build(Enricher, {
+    name,
+    data: { name, type, system },
+    ddbParser: { ...parser, data: { name, type, system }, originalName: name },
+  });
+  const settle = async (Enricher: TEnricher, data: any) =>
+    build(Enricher, { name: "Test", data, ddbParser: { ...parser, data, originalName: "Test" } }).cleanup();
+  const cast = (name: string, uuid?: string) => ({
+    type: "cast", name, spell: uuid ? { uuid } : {}, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] },
+  });
+
+  it("keeps a fallback utility until the item's cast resolves", async () => {
+    const tablet = named(ItemEnrichers.TabletOfReawakening, "Test Tablet");
+    expect(tablet.activity).toMatchObject({ name: "Use the Tablet", addItemConsume: true });
+    expect(tablet.override.uses).toMatchObject({ max: "1", recovery: [] });
+    const resolved: any = { name: "Test", system: { activities: {
+      use: { type: "utility", name: "Use the Tablet", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      cast: cast("True Resurrection", "Compendium.test.spells.Item.true"),
+    } } };
+    await settle(ItemEnrichers.TabletOfReawakening, resolved);
+    expect(Object.keys(resolved.system.activities)).toEqual(["cast"]);
+    expect(resolved.system.activities.cast).toMatchObject({
+      activation: { type: "action", value: 1, override: true },
+      consumption: { targets: [{ type: "itemUses", value: "1" }] },
+    });
+    const unresolved: any = { name: "Test", system: { activities: {
+      use: { type: "utility", name: "Ask a Question", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      cast: cast("Augury"),
+    } } };
+    await settle(ItemEnrichers.StatuetteOfAugury, unresolved);
+    // the unlinked cast would throw when used, so only the fallback stays
+    expect(Object.keys(unresolved.system.activities)).toEqual(["use"]);
+    // the mimir's legend lore takes the item's dawn use; its fallback spends that use until the spell resolves
+    const mimir = named(ItemEnrichers.Mimir, "Test Skull");
+    expect(mimir.activity.noConsumeTargets).toBe(true);
+    const lore = (uuid?: string): any => ({ name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] }, activities: {
+      toss: { type: "utility", name: "Toss the Mimir", consumption: { targets: [] } },
+      fallback: { type: "utility", name: "Esoteric Knowledge", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      cast: cast("Legend Lore", uuid),
+    } } });
+    const linked = lore("Compendium.test.spells.Item.lore");
+    await settle(ItemEnrichers.Mimir, linked);
+    expect(Object.keys(linked.system.activities)).toEqual(["toss", "cast"]);
+    expect(linked.system.activities.cast).toMatchObject({ uses: { spent: 1, max: "1" }, consumption: { targets: [{ type: "activityUses" }] } });
+    const unlinked = lore();
+    await settle(ItemEnrichers.Mimir, unlinked);
+    expect(unlinked.system.activities.fallback.consumption.targets).toMatchObject([{ type: "itemUses" }]);
+    expect(Object.keys(unlinked.system.activities)).toEqual(["toss", "fallback"]);
+    expect(unlinked.system.uses).toMatchObject({ spent: 1, max: "1" });
+    // the fallback's spend of the item's dawn use is kept across a re-import
+    expect(mimir.override).toMatchObject({ retainUseSpent: true, retainActivityUseSpent: true, uses: { max: "1" } });
+    const pick = named(ItemEnrichers.LuminousWarPick, "Test Pick", "weapon");
+    expect(pick.additionalActivities.map((entry: any) => [entry.init.name, entry.init.type])).toEqual([["Cast Daylight", "utility"], ["Daylight", "cast"]]);
+    const daylight: any = { name: "Test", system: { uses: { spent: 0, max: "1", recovery: [{ period: "dawn" }] }, activities: {
+      fallback: { type: "utility", name: "Cast Daylight", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      cast: cast("Daylight", "Compendium.test.spells.Item.daylight"),
+    } } };
+    await settle(ItemEnrichers.LuminousWarPick, daylight);
+    expect(Object.keys(daylight.system.activities)).toEqual(["cast"]);
+    // a linked and an unlinked cast of the same spell: the unlinked one goes with the fallback
+    const mixed: any = { name: "Test", system: { activities: {
+      use: { type: "utility", name: "Use the Tablet", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      shipped: cast("True Resurrection (Test) (Legacy)", "Compendium.test.spells.Item.true"),
+      built: cast("True Resurrection"),
+    } } };
+    await settle(ItemEnrichers.TabletOfReawakening, mixed);
+    expect(Object.keys(mixed.system.activities)).toEqual(["shipped"]);
+  });
+
+  it("reshapes the parsed weapon activities", () => {
+    // the attack modes are the item's, so the extra dice are a rule on this dagger's melee rolls
+    const dagger: any = { system: { activities: {
+      attack: { type: "attack", name: "", attack: { type: { value: "melee" } } },
+      melee: { type: "attack", name: "Restriction: When you hit a creature with a melee attack using this magic dagger", attack: { type: { value: "melee" } } },
+    } } };
+    const blade = named(ItemEnrichers.RedWizardBlade, "Test Dagger", "weapon");
+    blade.override.func({ enricher: { data: dagger } });
+    expect(Object.keys(dagger.system.activities)).toEqual(["attack"]);
+    // on an enchantment of the dagger itself, so a second dagger does not add its dice to both
+    expect(blade.effects[0]).toMatchObject({ type: "enchant", options: { transfer: true } });
+    expect(blade.effects[0].changes[0]).toMatchObject({ key: "damage", value: "3d12[necrotic]" });
+    expect(JSON.parse(blade.effects[0].changes[0].conditions)).toContainEqual({ k: "roll.attack.type", o: "exact", v: "melee" });
+    const axe: any = { system: { activities: {
+      bonus: { type: "attack", name: "Restriction: Against Aberrations" },
+      save: { type: "save", name: "Save", damage: { parts: [] } },
+    } } };
+    named(ItemEnrichers.FlayerSlayer, "Test Axe", "weapon").override.func({ enricher: { data: axe } });
+    expect(axe.system.activities.bonus.visibility.requireMagic).toBe(true);
+    expect(axe.system.activities.save).toMatchObject({
+      name: "Release Grapple",
+      range: { units: "spec" },
+      activation: { type: "special" },
+      target: { affects: { count: "1", type: "creature" } },
+      damage: { onSave: "none" },
+      visibility: { requireMagic: true },
+    });
+    const staff = named(ItemEnrichers.HitherThitherStaff, "Test Staff", "weapon");
+    expect(staff.activity).toMatchObject({ primaryOnly: true, data: { duration: { units: "inst" } } });
+    expect(staff.additionalActivities.map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue ?? null])).toEqual([
+      ["Create Portals", "1"], ["Relocate Portals", "1"], ["Close or Suppress Portals", null],
+    ]);
+    expect(named(ItemEnrichers.LuminousWarPick, "Test Pick", "weapon").additionalActivities[1]).toMatchObject({
+      init: { name: "Daylight", type: "cast" },
+      overrides: { addActivityConsume: true },
+    });
+    const cap = named(ItemEnrichers.MindblastingCap, "Test Cap");
+    expect(cap.activity.data).toEqual({ damage: { onSave: "half" }, visibility: { requireMagic: true } });
+    expect(cap.clearAutoStatusEffect).toBe(true);
+    expect(cap.effects[0]).toMatchObject({ statuses: ["Stunned"], options: { durationSeconds: 60 } });
+    expect(cap.override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [{ period: "dawn" }] } });
+  });
+
+  it("builds the worn items' effects and areas", () => {
+    const bracers = named(ItemEnrichers.BracersOfCelerity, "Test Bracers");
+    expect(bracers.clearAutoEffects).toBe(true);
+    expect(bracers.effects[0].changes).toEqual([expect.objectContaining({ key: "system.attributes.movement.bonus", value: "10" })]);
+    expect(bracers.effects[0].ac5eChanges.map((change: any) => change.value.split(";")[0])).toEqual(["riderStatuses.paralyzed || riderStatuses.restrained", "optin"]);
+    expect(named(ItemEnrichers.PotionOfPsionicFortitude, "Test Potion", "consumable").effects[0]).toMatchObject({ options: { durationSeconds: 3600, transfer: false } });
+    const cape = named(ItemEnrichers.CapeOfEnlargement, "Test Cape");
+    expect(cape.effects[0].changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.traits.size", "1"],
+      ["system.abilities.str.check.roll.mode", "1"],
+      ["system.abilities.str.save.roll.mode", "1"],
+      ["system.rolls.damage.mwak.bonus", "@prof"],
+      ["system.rolls.damage.rwak.bonus", "@prof"],
+    ]);
+    expect(cape.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn", formula: "1d3" }] });
+    // the save bonus joins DDB's AC effect once, so a second pass adds nothing
+    const ring: any = { name: "Test Ring", effects: [{ name: "Test Ring", system: { changes: [{ key: "system.attributes.ac.bonus", value: "1" }] } }] };
+    const ringEnricher = named(ItemEnrichers.NethereseRingOfProtection, "Test Ring");
+    ringEnricher.override.func({ enricher: { data: ring } });
+    ringEnricher.override.func({ enricher: { data: ring } });
+    expect(ring.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.attributes.ac.bonus", "system.rolls.ability.save.bonus"]);
+    const helm = named(ItemEnrichers.HelmOfDisjunction, "Test Helm");
+    expect(helm.clearAutoStatusEffect).toBe(true);
+    expect(helm.activity.data.target.template).toMatchObject({ type: "radius", size: "30" });
+    expect(helm.effects[0]).toMatchObject({ statuses: ["Prone"], options: { durationSeconds: null } });
+    expect(named(ItemEnrichers.HornOfBeckoningDeath, "Test Horn").activity.data.duration).toMatchObject({ units: "minute", concentration: true });
+    expect(named(ItemEnrichers.MudslickTower, "Test Sphere").activity.data).toMatchObject({ damage: { onSave: "half" }, target: { template: { type: "cube", size: "20" } } });
+    expect(named(ItemEnrichers.EndCrystal, "Test Crystal").activity.data).toMatchObject({ damage: { onSave: "half" }, target: { template: { type: "sphere", size: "20" } } });
+    expect(named(ItemEnrichers.EnderPearl, "Test Pearl").type).toBe("teleport");
+    const stone = named(ItemEnrichers.SensoryStone, "Test Stone");
+    expect(stone.additionalActivities.map((entry: any) => [entry.init.name, entry.build.activationOverride.type, entry.overrides.addItemConsume])).toEqual([
+      ["Record Sensation", "reaction", false], ["Siphon Sensation", "bonus", true],
+    ]);
+  });
+
+  it("gives each mind crystal its own casting change on a special activation", () => {
+    const quick = named(ItemEnrichers.MindCrystal, "Test Crystal (Quickened)");
+    expect(quick.activity).toMatchObject({ name: "Quickened Crystal", activationType: "special", addItemConsume: true });
+    expect(quick.activity.activationCondition).toContain("bonus action");
+    expect(named(ItemEnrichers.MindCrystal, "Test Crystal").activity.name).toBe("Use the Crystal");
+    // DDB's own name decides, not a postfixed or renamed document name
+    const postfixed = build(ItemEnrichers.MindCrystal, {
+      name: "Test Crystal (Subtle) (Legacy)",
+      data: { name: "Test Crystal (Subtle) (Legacy)", type: "equipment", system: {} },
+      ddbParser: { ...parser, ddbDefinition: { name: "Test Crystal (Subtle)" }, originalName: "Test Crystal (Subtle)" },
+    });
+    expect(postfixed.activity.name).toBe("Subtle Crystal");
+    expect(Object.keys(ItemEnrichers.MindCrystal.EFFECTS)).toHaveLength(7);
+  });
+});

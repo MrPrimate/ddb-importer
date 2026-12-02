@@ -210,6 +210,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Armor of Safeguarding": "Armor of Safeguarding",
     "Bloodshed ": "Bloodshed Blade",
     "Zephyr Armor": "Zephyr Armor",
+    // Phandelver and Below: The Shattered Obelisk: every Mind Crystal type
+    "Mind Crystal": "Mind Crystal",
     "Medal of ": "Netherdeep Medal",
     // the Ashen Verdict rings (Icecrown Citadel), every tier and ability variant
     "Ashen Band of ": "Ashen Band",
@@ -406,6 +408,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Armor of Safeguarding": ItemEnrichers.ArmorOfSafeguarding,
     "Bloodshed Blade": ItemEnrichers.BloodshedBlade,
     "Zephyr Armor": ItemEnrichers.ZephyrArmor,
+    "Mind Crystal": ItemEnrichers.MindCrystal,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,
