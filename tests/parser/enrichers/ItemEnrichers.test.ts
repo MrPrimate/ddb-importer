@@ -42,6 +42,7 @@ vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
+import { findSRDItemSummon } from "../../../src/parser/companions/types/SRDItemSummonTable";
 import { artifactStage, dropAutoChanges, retributiveStrike, weaponDamageBonus } from "../../../src/parser/enrichers/item/_ItemActivities";
 
 type TEnricher = new (options: any) => any;
@@ -5572,5 +5573,139 @@ describe("The Book of Many Things item pass (2026-12-01)", () => {
     await build(ItemEnrichers.StonemakerWarPick, { name: "Test", data: cleared, ddbParser: { ...parser, ddbItem: { limitedUse: { numberUsed: 1 } }, data: cleared, originalName: "Test" } }).cleanup();
     expect(cleared.system.activities.cast.uses).toMatchObject({ spent: 1, max: "1" });
     expect(named(ItemEnrichers.StonemakerWarPick, "Test Pick", "weapon").override).toEqual({ retainActivityUseSpent: true });
+  });
+});
+
+describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string, type = "equipment", system: Record<string, any> = {}) => build(Enricher, {
+    name,
+    data: { name, type, system },
+    ddbParser: { ...parser, data: { name, type, system }, originalName: name },
+  });
+  const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name);
+  const castCharges = (enricher: any) => Object.fromEntries(enricher.additionalActivities
+    .filter((entry: any) => entry.init?.type === "cast")
+    .map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue ?? (entry.overrides.addActivityConsume ? "own" : "free")]));
+
+  it("builds once-per-dawn and at-will casts, and settles shipped ones", async () => {
+    expect(castCharges(named(ItemEnrichers.LucentDestroyer, "Test Musket", "weapon"))).toEqual({ "Dancing Lights": "free", "Sunbeam": "own" });
+    expect(castCharges(named(ItemEnrichers.AdzeOfAnnam, "Test Adze", "weapon"))).toEqual({ "Move Earth": "1", "Fabricate": "1" });
+    expect(castCharges(named(ItemEnrichers.HelmOfPerfectPotential, "Test Helm"))).toEqual({
+      "Elemental Weapon": "1", "Call Lightning": "2", "Wall of Fire": "3", "Conjure Elemental": "4", "Tsunami": "5",
+    });
+    // a shipped cast spending the item's dawn use moves onto its own use, at the item's DC, with its count
+    const shipped: any = {
+      name: "Test",
+      system: {
+        uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] },
+        activities: {
+          sun: { type: "cast", name: "Sunbeam (Test)", spell: { uuid: "Compendium.test.spells.Item.sunbeam" }, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } },
+          lights: { type: "cast", name: "Dancing Lights (Test)", consumption: { targets: [{ type: "itemUses", value: "1" }] }, uses: { spent: 0, max: "", recovery: [] } },
+          // DDB's live record can spend the dawn use from the parsed activity describing the invocation
+          use: { type: "utility", name: "Use", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+        },
+      },
+    };
+    await build(ItemEnrichers.LucentDestroyer, { name: "Test", data: shipped, ddbParser: { ...parser, data: shipped, originalName: "Test" } }).cleanup();
+    expect(shipped.system.activities.sun).toMatchObject({ uses: { spent: 1, max: "1" }, consumption: { targets: [{ type: "activityUses" }] }, spell: { challenge: { save: "17" } } });
+    expect(shipped.system.activities.lights.consumption.targets).toEqual([]);
+    expect(shipped.system.activities.use.consumption.targets).toEqual([]);
+    expect(shipped.system.uses).toMatchObject({ spent: 0, max: "" });
+    // only a cast that exists takes the dawn use: an unresolved spell leaves the item's use and its spend
+    const unresolved: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] }, activities: {
+      use: { type: "utility", name: "Use", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      // our cast, built but unlinked
+      wall: { type: "cast", name: "Wind Wall", spell: {}, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } },
+    } } };
+    await build(ItemEnrichers.ZephyrArmor, { name: "Test", data: unresolved, ddbParser: { ...parser, data: unresolved, originalName: "Test" } }).cleanup();
+    expect(unresolved.system.uses).toMatchObject({ spent: 1, max: "1" });
+    expect(unresolved.system.activities.use.consumption.targets).toMatchObject([{ type: "itemUses" }]);
+    // a cast without concentration lasting a minute
+    const crown: any = { name: "Test", system: { activities: { fear: { type: "cast", name: "Fear (Test)", spell: { uuid: "Compendium.test.spells.Item.fear" }, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } } } } };
+    await build(ItemEnrichers.CrownOfTheWrathBringer, { name: "Test", data: crown, ddbParser: { ...parser, data: crown, originalName: "Test" } }).cleanup();
+    expect(crown.system.activities.fear.spell.properties).toContain("concentration");
+    expect(crown.system.activities.fear.duration).toMatchObject({ value: "1", units: "minute", override: true });
+  });
+
+  it("drops ammunition and loading, and reshapes the parsed weapon activities", () => {
+    const data: any = { system: { properties: ["amm", "lod", "two", "mgc"], ammunition: { type: "firearmBullet" }, activities: {
+      save: { type: "save", name: "Save", damage: { parts: [] } },
+    } } };
+    named(ItemEnrichers.Thunderbuss, "Test Pistol", "weapon").override.func({ enricher: { data } });
+    expect(data.system.properties).toEqual(["two", "mgc"]);
+    expect(data.system.activities.save).toMatchObject({
+      name: "Invoke the Rune",
+      target: { template: { type: "sphere", size: "10" } },
+      consumption: { targets: [{ type: "itemUses", value: "1" }] },
+      damage: { onSave: "half" },
+    });
+    const spear: any = { system: { properties: ["thr"], damage: { base: { types: ["piercing"] } }, activities: {
+      giant: { type: "attack", name: "Restriction: On hit with a ranged attack against Giants", damage: { includeBase: false, parts: [{ number: 2, denomination: 8, types: [] }] } },
+    } } };
+    named(ItemEnrichers.ElvenThrower, "Test Spear", "weapon").override.func({ enricher: { data: spear } });
+    expect(spear.system.properties).toEqual(["thr", "ret"]);
+    expect(spear.system.activities.giant).toMatchObject({
+      name: "Thrown at a Giant",
+      attack: { type: { value: "ranged" } },
+      damage: { includeBase: true, parts: [{ types: ["piercing"] }] },
+      visibility: { requireMagic: true },
+    });
+    const whip: any = { system: { activities: { invoke: { name: "Restriction: When you use your reaction to invoke the rune" }, attack: { name: "" } } } };
+    named(ItemEnrichers.LashOfImmolation, "Test Whip", "weapon").override.func({ enricher: { data: whip } });
+    expect(Object.keys(whip.system.activities)).toEqual(["attack"]);
+  });
+
+  it("spends Hit Dice for the blood rune, the claws and the crown", () => {
+    expect(named(ItemEnrichers.BloodshedBlade, "Test Root", "consumable").additionalActivities).toEqual([]);
+    const sword = named(ItemEnrichers.BloodshedBlade, "Test Sword", "weapon", { damage: { base: { types: ["slashing"] } } });
+    expect(sword.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(activity(sword.additionalActivities, "Invoke the Rune").overrides).toMatchObject({
+      addItemConsume: true,
+      additionalConsumptionTargets: [{ type: "hitDice", target: "largest", scaling: { mode: "" } }],
+      data: { roll: { formula: "@consumed.hd" } },
+    });
+    expect(activity(sword.additionalActivities, "Bloodthirsty Damage").overrides).toMatchObject({
+      addConsumptionScalingMax: "",
+      additionalConsumptionTargets: [{ scaling: { mode: "amount" } }],
+      data: { damage: { parts: [{ custom: { formula: "@consumed.hd" }, types: ["slashing"] }] } },
+    });
+    expect(sword.effects[0].changes[0]).toMatchObject({ key: "damage", value: "max(@abilities.con.mod, 1)" });
+    const claws = named(ItemEnrichers.DelversClaws, "Test Glove");
+    expect(claws.documentStub).toMatchObject({ documentType: "weapon", systemType: { value: "simpleM" } });
+    expect(activity(claws.additionalActivities, "Invoke the Rune").overrides.addConsumptionScalingMax).toBe("@prof");
+  });
+
+  it("builds the worn items' runes, songs, resistances and checks", () => {
+    const harp = named(ItemEnrichers.HarpOfGildedPlenty, "Test Harp");
+    const checks = harp.additionalActivities.filter((entry: any) => entry.init.type === "check");
+    // made before attuning, so visible on an unattuned harp
+    expect(checks.map((entry: any) => entry.overrides.data.visibility.requireMagic)).toEqual([false, false]);
+    // distinct names, so the two checks get distinct activity ids
+    expect(new Set(checks.map((entry: any) => entry.init.id)).size).toBe(2);
+    expect(harp.effects[0].changes[0]).toMatchObject({ key: "system.abilities.cha.check.roll.min", value: "10" });
+    const gauntlets = named(ItemEnrichers.WyrmreaverGauntlets, "Test Gauntlets");
+    expect(JSON.parse(gauntlets.effects[0].changes[0].conditions)).toEqual([{ o: "OR", v: [
+      { k: "item.identifier", o: "exact", v: "unarmed-strike" },
+      { k: "roll.attack.classification", o: "in", v: ["unarmed", "natural"] },
+    ] }]);
+    expect(gauntlets.effects.filter((effect: any) => effect.options.expiry === "longRest")).toHaveLength(5);
+    expect(activity(gauntlets.additionalActivities, "Choose Resistance").build.activationOverride.type).toBe("longRest");
+    const horn = named(ItemEnrichers.WarHornOfValor, "Test Horn");
+    expect(horn.effects.map((effect: any) => effect.options.expiry)).toEqual(["sourceStart", "sourceStart"]);
+    expect(activity(horn.additionalActivities, "Invoke the Rune").overrides.noTemplate).toBe(false);
+    const glowrune = named(ItemEnrichers.GlowrunePigment, "Test Paint");
+    expect(glowrune.effects.map((effect: any) => effect.activityMatch)).toEqual(["Paint a Rune", "Paint a Rune", "Paint a Rune", "Paint a Rune", "Paint a Rune: Life"]);
+    expect(named(ItemEnrichers.ArmorOfSafeguarding, "Test Armor").effects[0].changes[0]).toMatchObject({ key: "system.attributes.hp.bonuses.overall", value: "10 + @details.level" });
+    expect(named(ItemEnrichers.StaffOfTheRootedHills, "Test Staff", "weapon").effects[0]).toMatchObject({ activityMatch: "Spectral Vines", options: { expiry: "sourceStart" } });
+  });
+
+  it("summons the prehistoric figurines' SRD creatures with their reuse days", () => {
+    const rex = findSRDItemSummon("Test Figurine (Jasper Tyrannosaurus Rex)");
+    expect(rex).toMatchObject({ activityName: "Become Tyrannosaurus Rex", reuseDays: 14, duration: { value: "1", units: "hour" }, activationType: "action" });
+    expect(rex?.profiles).toEqual([{ creature: "Tyrannosaurus Rex", count: "1" }]);
+    expect(findSRDItemSummon("Test Figurine (Pyrite Plesiosaurus)")).toMatchObject({ reuseDays: 4, range: { value: 60 } });
+    const plesiosaurus = named(ItemEnrichers.SRDSummonItem, "Test Figurine (Pyrite Plesiosaurus)");
+    expect(plesiosaurus.additionalActivities.map((entry: any) => [entry.init.name, entry.overrides.noConsumeTargets])).toEqual([["Water Breathing", true]]);
   });
 });

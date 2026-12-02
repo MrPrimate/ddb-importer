@@ -206,6 +206,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Sage's Signet": "Sage's Signet",
     "Fate Dealer's Deck": "Fate Dealer's Deck",
     " of Melodies": "Bow of Melodies",
+    // Bigby Presents: Glory of the Giants: the roots and their armor and sword records
+    "Armor of Safeguarding": "Armor of Safeguarding",
+    "Bloodshed ": "Bloodshed Blade",
+    "Zephyr Armor": "Zephyr Armor",
     "Medal of ": "Netherdeep Medal",
     // the Ashen Verdict rings (Icecrown Citadel), every tier and ability variant
     "Ashen Band of ": "Ashen Band",
@@ -399,6 +403,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Clockwork Armor": ItemEnrichers.ClockworkArmor,
     "Fool's Blade": ItemEnrichers.FoolsBlade,
     "Sword of the Planes": ItemEnrichers.SwordOfThePlanes,
+    "Armor of Safeguarding": ItemEnrichers.ArmorOfSafeguarding,
+    "Bloodshed Blade": ItemEnrichers.BloodshedBlade,
+    "Zephyr Armor": ItemEnrichers.ZephyrArmor,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,

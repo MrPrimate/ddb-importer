@@ -346,8 +346,10 @@ export function itemProperty(
 /** An ability check a property calls for: "a DC 15 Strength (Athletics) check to free it". */
 export function itemCheck(
   name: string,
-  { ability, skill, dc, activationType = "action", condition = "", charges, period, self = false }: {
+  { ability, skill, dc, activationType = "action", activationValue = 1, condition = "", charges, period, self = false }: {
     ability: string; skill?: string; dc: string; activationType?: TActivationCost; condition?: string;
+    /** how many of the activation type ("30 minutes of work"), 1 by default */
+    activationValue?: number;
     /** the user makes the check ("you must succeed on a DC 15 Wisdom check") */
     self?: boolean;
     /** item uses spent per check */
@@ -368,7 +370,7 @@ export function itemCheck(
       generateConsumption: false,
       generateTarget: true,
       checkOverride: { ability, associated: skill ? [skill] : [], dc: { calculation: "", formula: dc } },
-      activationOverride: { type: activationType, value: activationType === "special" ? null : 1, condition },
+      activationOverride: { type: activationType, value: activationType === "special" ? null : activationValue, condition },
       targetOverride: self
         ? { override: true, affects: { count: "", type: "self" }, template: {} }
         : { override: true, affects: { count: "1", type: "creature" }, template: {} },
@@ -545,6 +547,50 @@ export function moveItemUseToCast(enricher: DDBEnricherData, spell: string): voi
     if (activity.type === "cast" && itemCastSpellName(activity) === spell && activity.uses) activity.uses.spent = Math.min(spent, 1);
   }
   if (data.system) data.system.uses = { spent: 0, max: "", recovery: [] };
+}
+
+interface IOwnUseCast extends IItemCastDetails {
+  spell: string;
+  /** cast at will ("you can cast mage hand"), spending nothing */
+  atWill?: boolean;
+}
+
+/**
+ * The casts an item makes once per dawn each on their own use ("Once the rune has been invoked, it
+ * can't be invoked again until the next dawn") or at will, for the spells DDB did not ship. Pair
+ * with `finishOwnUseCasts` in `cleanup`, which also settles shipped casts.
+ */
+export function ownUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): IDDBAdditionalActivity[] {
+  const shipped = shippedItemSpellNames(enricher);
+  return casts
+    .filter((cast) => !shipped.includes(cast.spell))
+    .map((cast) => itemCast(cast.spell, { dc: cast.dc, level: cast.level, ...(cast.atWill ? {} : { perPeriod: "dawn" as const }) }));
+}
+
+/**
+ * Settles `ownUseCasts` casts, built or shipped: their own dawn use or none, the item's DC and
+ * casting changes, and a shipped cast's spent item use moved onto it. DDB's live records can carry
+ * that dawn use as the item's, spent by the parsed activity describing the invocation: once a
+ * limited cast exists, EVERY non-cast activity stops spending item uses, the enricher's own
+ * included, so an item whose other features spend its uses or charges cannot use this. Run from
+ * `cleanup`.
+ */
+export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): void {
+  const limited = casts.filter((cast) => !cast.atWill).map((cast) => cast.spell);
+  setItemCastUses(enricher.data, { limited, unlimited: casts.filter((cast) => cast.atWill).map((cast) => cast.spell) });
+  setItemCastDetails(enricher.data, Object.fromEntries(casts.map(({ spell, atWill: _atWill, ...details }) => [spell, details])));
+  const activities = Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
+  // a spell missing from the compendium builds no shipped cast and leaves ours unlinked: the item
+  // keeps its dawn use
+  const present = limited.filter((spell) => activities.some((activity) => activity.type === "cast"
+    && itemCastSpellName(activity) === spell
+    && Boolean(foundry.utils.getProperty(activity, "spell.uuid"))));
+  if (present.length === 0) return;
+  for (const activity of activities) {
+    if (activity.type === "cast" || !activity.consumption?.targets?.length) continue;
+    activity.consumption.targets = activity.consumption.targets.filter((target) => target.type !== "itemUses");
+  }
+  for (const spell of present) moveItemUseToCast(enricher, spell);
 }
 
 /**
