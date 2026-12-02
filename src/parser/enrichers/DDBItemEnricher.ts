@@ -178,6 +178,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // every summoning item in the table routes to the one table-driven enricher
     ...Object.fromEntries(SRD_ITEM_SUMMONS.map((entry) => [entry.match, "SRD Summon Item"])),
     "Absorbing Tattoo": "Absorbing Tattoo",
+    // Dungeon Master's Guide: one record per armor ("Mariner's Hide Armor"), and the root
+    "Mariner's ": "Mariner's Armor",
+    // Dungeon Master's Guide: one record per ammunition ("Bolt of Slaying"), and the root
+    " of Slaying": "Ammunition of Slaying",
     // Tasha's Cauldron of Everything: one record per rarity, bonus or essence
     "Barrier Tattoo": "Barrier Tattoo",
     "Elemental Essence Shard": "Elemental Essence Shard",
@@ -394,6 +398,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,
     "Sword of Vengeance": ItemEnrichers.SwordOfVengeance,
     "Absorbing Tattoo": ItemEnrichers.AbsorbingTattoo,
+    "Mariner's Armor": ItemEnrichers.MarinersArmor,
+    "Ammunition of Slaying": ItemEnrichers.AmmunitionOfSlaying,
     "Barrier Tattoo": ItemEnrichers.BarrierTattoo,
     "Elemental Essence Shard": ItemEnrichers.ElementalEssenceShard,
     "Outer Essence Shard": ItemEnrichers.OuterEssenceShard,
@@ -474,6 +480,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Demon Scale Mail": ItemEnrichers.DemonArmor,
     "Delerium": ItemEnrichers.Delerium,
     "Demon Splint Armor": ItemEnrichers.DemonArmor,
+    "Demon Studded Leather": ItemEnrichers.DemonArmor,
     "Dice": ItemEnrichers.GamingSetChecks,
     "Dice Set": ItemEnrichers.GamingSetChecks,
     "Donjon's Sundering Sphere": ItemEnrichers.DonjonsSunderingSphere,

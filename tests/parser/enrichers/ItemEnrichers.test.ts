@@ -6169,3 +6169,117 @@ describe("Player's Handbook (2024) gear pass (2026-12-02)", () => {
     expect(build(ItemEnrichers.BallBearings, { is2014: true }).additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Ball Bearings Save"]);
   });
 });
+
+describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (
+    Enricher: TEnricher,
+    name: string,
+    data: Record<string, any> = { name, type: "equipment", system: {} },
+    ddbDefinition: Record<string, any> = {},
+  ) => build(Enricher, {
+    name,
+    data,
+    ddbParser: { ...parser, data, originalName: name, ddbName: ddbDefinition.ddbName ?? name, ddbDefinition },
+  });
+
+  it("rolls the slaying ammunition's extra damage, of DDB's type, on its save", () => {
+    const ammo = (subType: string) => ({ type: "Ammunition", grantedModifiers: [{ type: "damage", subType }] });
+    const slaying = named(ItemEnrichers.AmmunitionOfSlaying, "Bolt of Slaying", undefined, ammo("force"));
+    expect(slaying.activity).toMatchObject({ name: "Slaying Save", activationType: "special", removeDamageParts: true, data: { damage: { onSave: "half" } } });
+    expect(slaying.activity.damageParts[0]).toMatchObject({ number: 6, denomination: 10, types: ["force"] });
+    // the 2014 Arrow of Slaying's modifier is piercing
+    expect(named(ItemEnrichers.AmmunitionOfSlaying, "Arrow of Slaying", undefined, ammo("piercing")).activity.damageParts[0].types).toEqual(["piercing"]);
+    // a character's weapon renamed "... of Slaying" keeps its parsed attack
+    expect(named(ItemEnrichers.AmmunitionOfSlaying, "Blade of Slaying", undefined, { type: "Longsword" }).activity).toBeNull();
+  });
+
+  it("spends the cube's use on each summon cast at level 5, DC 17, +9, without Concentration", async () => {
+    const cast = { type: "cast", name: "Summon Fey (Cube of Summoning)", consumption: { targets: [] }, spell: { uuid: "Compendium.x.spells.Item.fey", properties: ["vocal", "somatic", "material"] } };
+    const unlinked = { type: "cast", name: "Summon Beast (Cube of Summoning)", spell: {} };
+    const fallback = { type: "utility", name: "Cast Summon Fey" };
+    const beastFallback = { type: "utility", name: "Cast Summon Beast" };
+    const data: any = { name: "Cube of Summoning", type: "equipment", system: { activities: { cast, unlinked, fallback, beastFallback } } };
+    const cube = named(ItemEnrichers.CubeOfSummoning, "Cube of Summoning", data);
+    expect(cube.stopDefaultActivity).toBe(true);
+    await cube.cleanup();
+    expect(cast.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+    expect(cast).toMatchObject({ spell: { level: 5, challenge: { save: "17", attack: "9", override: true } }, activation: { type: "action" } });
+    expect(cast.spell.properties).toContain("concentration");
+    // a linked cast drops its fallback; an unlinked cast goes and its fallback stays
+    expect(Object.keys(data.system.activities)).toEqual(["cast", "beastFallback"]);
+  });
+
+  it("checks Arcana against 10 plus the picked spell level for the hat's unknown spell", () => {
+    const hat = named(ItemEnrichers.HatOfManySpells, "Hat of Many Spells");
+    const check = hat.additionalActivities.find((entry: any) => entry.init.name === "Unknown Spell Check");
+    expect(check.build.checkOverride).toMatchObject({ ability: "int", associated: ["arc"], dc: { formula: "10 + @scaling" } });
+    expect(check.overrides.data.consumption.scaling).toEqual({ allowed: true, max: "9" });
+    expect(hat.additionalActivities.filter((entry: any) => entry.init.type === "cast").map((entry: any) => entry.init.name)).toHaveLength(9);
+  });
+
+  it("gives the 2024 Mariner's armor its once-per-dawn recovery and the 2014 armor none", () => {
+    const armor = { filterType: "Armor" };
+    const data = { name: "Mariner's Hide Armor", type: "equipment", system: { uses: { max: "1" } } };
+    const heal = named(ItemEnrichers.MarinersArmor, "Mariner's Hide Armor", data, armor).additionalActivities[0];
+    expect(heal.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", addActivityConsume: false });
+    // the root reads no item use from its text, so the heal has its own
+    const root = named(ItemEnrichers.MarinersArmor, "Mariner's Armor", undefined, armor).additionalActivities[0];
+    expect(root.overrides).toMatchObject({ addItemConsume: false, addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(build(ItemEnrichers.MarinersArmor, { is2014: true }).additionalActivities).toEqual([]);
+    // a renamed weapon is not armor, and a plain breastplate nicknamed "Mariner's" is not the magic armor
+    expect(named(ItemEnrichers.MarinersArmor, "Mariner's Cutlass", undefined, { filterType: "Weapon" }).additionalActivities).toEqual([]);
+    expect(named(ItemEnrichers.MarinersArmor, "Mariner's Breastplate", undefined, { filterType: "Armor", ddbName: "Breastplate" }).additionalActivities).toEqual([]);
+  });
+
+  it("keeps a Holy Avenger firearm's magazine and adds the aura", () => {
+    const Composed = ItemEnrichers.HolyAvenger.withFirearm(ItemEnrichers.Revolver as any);
+    const revolver = named(Composed as any, "Holy Avenger Revolver", { name: "Holy Avenger Revolver", type: "weapon", system: {} }, {
+      sources: [{ sourceId: 146, sourceType: 1 }],
+      properties: [{ name: "Reload", notes: "6" }],
+      description: "<p>Reload (6 shots)</p>",
+    });
+    const names = revolver.additionalActivities.map((activity: any) => activity.init?.name ?? activity.name);
+    expect(names).toEqual(expect.arrayContaining(["Holy Avenger Aura", expect.stringContaining("Reload")]));
+    expect(revolver.effects.map((effect: any) => effect.name)).toContain("Holy Avenger Aura");
+    // the Fiend or Undead attack keeps the weapon damage, so it is a shot as well
+    const fiend = { type: "attack", name: "Restriction: When you hit a Fiend or an Undead", damage: { includeBase: true, parts: [] }, consumption: { targets: [] } };
+    const data = { name: "Holy Avenger Revolver", type: "weapon", system: { uses: { max: "6" }, activities: { fiend } } };
+    revolver.override.func({ enricher: { data } });
+    expect(fiend.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+  });
+
+  it("names the Demon Armor unarmed effect for the armor", () => {
+    const armor = named(ItemEnrichers.DemonArmor, "Demon Studded Leather");
+    expect(armor.effects[0].name).toBe("Demon Studded Leather: Unarmed Strikes");
+  });
+
+  it("animates Baba Yaga's broom from the summon table and can render it inanimate", () => {
+    const entry = findSRDItemSummon("Baba Yaga's Dancing Broom");
+    expect(entry).toMatchObject({ activityName: "Animate", placement: "primary", profiles: [{ creature: "Animated Broom" }] });
+    const broom = named(ItemEnrichers.SRDSummonItem, "Baba Yaga's Dancing Broom");
+    expect(broom.additionalActivities.map((activity: any) => [activity.init.name, activity.build.activationOverride.type])).toEqual([["Render Broom Inanimate", "bonus"]]);
+  });
+
+  it("drops the Vorpal weapon's duplicated flat bonus damage", () => {
+    const attack = { type: "attack", damage: { parts: [{ custom: { enabled: true, formula: "+ 3" }, types: [] }, { custom: { enabled: false }, types: ["slashing"], bonus: "30" }] } };
+    const data = { name: "Vorpal Glaive", type: "weapon", system: { magicalBonus: 3, activities: { attack } } };
+    const vorpal = named(ItemEnrichers.VorpalSword, "Vorpal Glaive", data);
+    vorpal.override.func({ enricher: vorpal });
+    expect(attack.damage.parts).toHaveLength(1);
+    expect(attack.damage.parts[0]).toMatchObject({ bonus: "30" });
+  });
+
+  it("keeps the Hag Eye and Spirit Board description utilities free, with charged fallbacks for missing spells", () => {
+    expect(named(ItemEnrichers.HagEye, "Hag Eye").activity).toEqual({ noConsumeTargets: true });
+    const board = named(ItemEnrichers.SpiritBoard, "Spirit Board");
+    expect(board.activity).toEqual({ noConsumeTargets: true });
+    expect(board.additionalActivities.map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue])).toEqual([["Cast Augury", "1"], ["Cast Commune", "3"]]);
+  });
+
+  it("gives Niko's Mace's summon cast the printed +9 attack", async () => {
+    const cast = { type: "cast", name: "Summon Celestial (Niko's Mace)", spell: { uuid: "Compendium.x.spells.Item.celestial", challenge: { save: null } } };
+    await named(ItemEnrichers.NikosMace, "Niko's Mace", { name: "Niko's Mace", type: "weapon", system: { activities: { cast } } }).cleanup();
+    expect(cast.spell.challenge).toEqual({ attack: "9", save: null, override: true });
+  });
+});

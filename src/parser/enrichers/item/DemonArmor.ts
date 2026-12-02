@@ -25,7 +25,7 @@ export default class DemonArmor extends DDBEnricherData {
     return [
       {
         // the item's own AC effect is already named after the item
-        name: "Demon Padded Armor: Unarmed Strikes",
+        name: `${this.data.name}: Unarmed Strikes`,
         options: {
           transfer: true,
           description: "+1 bonus to the attack and damage rolls of your Unarmed Strikes.",
