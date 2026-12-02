@@ -182,6 +182,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Mariner's ": "Mariner's Armor",
     // Dungeon Master's Guide: one record per ammunition ("Bolt of Slaying"), and the root
     " of Slaying": "Ammunition of Slaying",
+    // Eberron: Forge of the Artificer: one record per weapon ("Dazzling Longsword"), and the roots;
+    // "Returning " also reaches Grim Hollow's returning clubs, which already carry the property
+    "Dazzling ": "Dazzling Weapon",
+    "Repeating Shot": "Repeating Shot",
+    "Returning ": "Returning Weapon",
     // Tasha's Cauldron of Everything: one record per rarity, bonus or essence
     "Barrier Tattoo": "Barrier Tattoo",
     "Elemental Essence Shard": "Elemental Essence Shard",
@@ -400,6 +405,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Absorbing Tattoo": ItemEnrichers.AbsorbingTattoo,
     "Mariner's Armor": ItemEnrichers.MarinersArmor,
     "Ammunition of Slaying": ItemEnrichers.AmmunitionOfSlaying,
+    "Dazzling Weapon": ItemEnrichers.DazzlingWeapon,
+    "Repeating Shot": ItemEnrichers.RepeatingShot,
+    "Returning Weapon": ItemEnrichers.ReturningWeapon,
     "Barrier Tattoo": ItemEnrichers.BarrierTattoo,
     "Elemental Essence Shard": ItemEnrichers.ElementalEssenceShard,
     "Outer Essence Shard": ItemEnrichers.OuterEssenceShard,

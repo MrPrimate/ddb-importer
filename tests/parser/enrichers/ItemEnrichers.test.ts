@@ -6283,3 +6283,64 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     expect(cast.spell.challenge).toEqual({ attack: "9", save: null, override: true });
   });
 });
+
+describe("Eberron: Forge of the Artificer item pass (2026-12-02)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, data: Record<string, any>) => build(Enricher, {
+    name,
+    data,
+    ddbParser: { ...parser, data, originalName: name, ddbName: name, ddbDefinition: {} },
+  });
+
+  it("drops Loading from the Repeating Shot weapons and gives the Returning weapons Returning", () => {
+    const crossbow = { name: "Repeating Shot Hand Crossbow", type: "weapon", system: { properties: ["amm", "lgt", "lod", "mgc"] } };
+    const repeating = named(ItemEnrichers.RepeatingShot, crossbow.name, crossbow);
+    repeating.override.func({ enricher: repeating });
+    expect(crossbow.system.properties).toEqual(["amm", "lgt", "mgc"]);
+    const dagger = { name: "Returning Dagger", type: "weapon", system: { properties: ["fin", "lgt", "thr", "mgc"] } };
+    const returning = named(ItemEnrichers.ReturningWeapon, dagger.name, dagger);
+    returning.override.func({ enricher: returning });
+    expect(dagger.system.properties).toContain("ret");
+    // a plain dagger a character nicknamed "Returning Dagger" is left alone
+    const plain = { name: "Returning Dagger", type: "weapon", system: { properties: ["fin", "lgt", "thr"] } };
+    const nicknamed = build(ItemEnrichers.ReturningWeapon, { name: plain.name, data: plain, ddbParser: { ...parser, data: plain, originalName: plain.name, ddbName: "Dagger" } });
+    nicknamed.override.func({ enricher: nicknamed });
+    expect(plain.system.properties).not.toContain("ret");
+  });
+
+  it("lights the Dazzling weapons but not the family root", () => {
+    const sword = named(ItemEnrichers.DazzlingWeapon, "Dazzling Longsword", { name: "Dazzling Longsword", type: "weapon", system: {} });
+    expect(sword.additionalActivities.map((entry: any) => [entry.init.name, entry.build.activationOverride.type])).toEqual([["Shed Light", "bonus"]]);
+    expect(sword.effects.length).toBeGreaterThan(0);
+    expect(sword.keepParsedActivities).toBe(true);
+    // the parsed reaction save: hidden until attuned, aimed at the attacker
+    const save = { type: "save", range: {}, target: {}, activation: { type: "reaction", value: 1 } };
+    const swordData = { name: "Dazzling Longsword", type: "weapon", system: { activities: { save } } };
+    sword.override.func({ enricher: { data: swordData } });
+    expect(save).toMatchObject({
+      visibility: { requireMagic: true },
+      range: { units: "self" },
+      target: { affects: { count: "1", type: "creature" } },
+      activation: { type: "reaction", condition: expect.stringContaining("hit by an attack roll") },
+    });
+    const root = named(ItemEnrichers.DazzlingWeapon, "Dazzling Weapon", { name: "Dazzling Weapon", type: "consumable", system: {} });
+    expect(root.additionalActivities).toEqual([]);
+  });
+
+  it("recovers a spell slot of level 1 to 3 with the Spell-Refueling Ring", () => {
+    const ring = named(ItemEnrichers.SpellRefuelingRing, "Spell-Refueling Ring", { name: "Spell-Refueling Ring", type: "equipment", system: {} });
+    // the dialog offers scaling values 1 to 3, the first being no increase: levels 1 to 3
+    expect(ring.activity.data.consumption).toMatchObject({
+      scaling: { allowed: true, max: "3" },
+      targets: [{ type: "itemUses", value: "1" }, { type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level" } }],
+    });
+    // a Mind Sharpener a character nicknamed "Spell-Refueling Ring" gains no slot recovery
+    const nicknamed = build(ItemEnrichers.SpellRefuelingRing, { name: "Spell-Refueling Ring", data: {}, ddbParser: { ...parser, originalName: "Spell-Refueling Ring", ddbName: "Mind Sharpener" } });
+    expect(nicknamed.activity).toBeNull();
+  });
+
+  it("aims the Repulsion Shield's reaction at the attacker", () => {
+    const shield = named(ItemEnrichers.RepulsionShield, "Repulsion Shield", { name: "Repulsion Shield", type: "equipment", system: {} });
+    expect(shield.activity).toMatchObject({ name: "Repulse", activationType: "reaction", data: { target: { affects: { count: "1", type: "creature" } } } });
+  });
+});
