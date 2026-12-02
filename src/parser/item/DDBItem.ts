@@ -2440,6 +2440,13 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     if (this.ddbName.includes("Adamantine")) {
       this.data.system.properties = utils.addToProperties(this.data.system.properties, "ada");
     }
+    // the 2024 Silvered Weapon family ("Silvered Longsword") is the catalogue weapon with DDB's magic
+    // flag but no Silvered property; ammunition takes it too
+    const silverable = this.data.type === "weapon"
+      || (this.data.type === "consumable" && this.systemType.value === "ammo");
+    if (silverable && this.ddbName.startsWith("Silvered ")) {
+      this.data.system.properties = utils.addToProperties(this.data.system.properties, "sil");
+    }
   }
 
   #generateMagicalBonus() {
@@ -2825,10 +2832,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         autoDestroy: true,
       };
     }
-    // trinkets are reusable gear unless DDB tags them "Consumable" (Candle, Chalk, Ink) or the
-    // dictionary lists them as used up (Insect Repellent, Tej)
+    // trinkets are reusable gear unless DDB tags them "Consumable" (Candle, Chalk, Ink) or
+    // "Explosives" (Bomb, grenades, gunpowder), or the dictionary lists them as used up (Insect
+    // Repellent, Tej)
     const spentTrinket = this.systemType.value === "trinket" && !this.ddbDefinition.magic
-      && (this.ddbDefinition.tags.includes("Consumable") || DDBItem.SPENT_TRINKETS.includes(this.ddbDefinition.name));
+      && (this.ddbDefinition.tags.includes("Consumable") || this.ddbDefinition.tags.includes("Explosives")
+        || DDBItem.SPENT_TRINKETS.includes(this.ddbDefinition.name));
     const autoDestroyValue = !["wand", "trinket", "ring", "wondrous"].includes(this.systemType.value ?? "")
       || this.isSpellwrought || spentTrinket;
     foundry.utils.setProperty(this.data, "system.uses.autoDestroy", autoDestroyValue);

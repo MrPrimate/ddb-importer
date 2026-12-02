@@ -1675,4 +1675,9 @@ describe("DDBItem consumable trinket uses", () => {
     expect(uses("Candle", ["Consumable"]).autoDestroy).toBe(true);
     expect(uses("Rope, Hempen (50 feet)", ["Utility"]).autoDestroy).toBe(false);
   });
+
+  it("spends DDB's explosives from the stack", () => {
+    expect(uses("Smoke Grenade", ["Explosives"]).autoDestroy).toBe(true);
+    expect(uses("Gunpowder (keg)", ["Explosives"]).autoDestroy).toBe(true);
+  });
 });
