@@ -1075,7 +1075,8 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
         type: area?.type ?? "",
         size: area?.size ?? "",
         width: area?.width ?? "",
-        height: "",
+        // the sentence's own target can carry a cylinder's height, which the area reader does not
+        height: area?.type === "cylinder" && base.template?.type === "cylinder" ? (base.template.height ?? "") : "",
         units: "ft",
       } as I5eActivityTarget["template"],
     });

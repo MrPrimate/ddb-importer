@@ -3070,13 +3070,24 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       affects.count = creatureTargetCount && ["one", "a", "the"].includes(creatureTargetCount[1]) ? "1" : "";
       affects.type = creatureTargetCount && creatureTargetCount[2] ? "creatureOrObject" : "creature";
     }
-    const aoeSizeRegex = /(?<!creature you can see |an object you can see |one creature )(?:within|in a|fills a) (\d+)(?: |-)(?:feet|foot|ft|ft\.)(?: |-)(cone|radius|emanation|sphere|line|cube|of it|of an|of the|of you|of yourself)(\w+[. ])?/ig;
+    // the shape can follow the size ("20-foot-radius Sphere", "10-foot-radius, 40-foot-high
+    // Cylinder", "30-foot-radius circle"), and the 2024 text capitalises it ("15-foot Cone"); a bare
+    // radius, or an emanation, is the area around its origin, which dnd5e calls `radius`, as is light
+    // an item sheds ("shed light in a 60-foot radius sphere"), which goes where the item goes
+    const aoeSizeRegex = /(?<!creature you can see |an object you can see |one creature )(?:within|in a|fills a) (\d+)(?: |-)(?:feet|foot|ft|ft\.)(?: |-)(cone|radius|emanation|sphere|cylinder|line|cube|of it|of an|of the|of you|of yourself)(?:,? (\d+)(?: |-)(?:feet|foot|ft)(?: |-)(?:high|tall))?(?:[ -](sphere|cylinder|circle|emanation)\b)?/ig;
     const aoeSizeMatch = aoeSizeRegex.exec(text);
 
     if (aoeSizeMatch) {
-      const type = aoeSizeMatch[3]?.trim() ?? aoeSizeMatch[2]?.trim() ?? "radius";
-      template.type = ["cone", "radius", "sphere", "line", "cube"].includes(type) ? type as TTemplate : "radius";
+      const size = aoeSizeMatch[2].trim().toLowerCase();
+      const shedsLight = (/\blight\s*$/i).test(text.slice(0, aoeSizeMatch.index));
+      // "a 30-foot-radius sphere that remains centered on it" goes with the item, as light does
+      const follows = (/^\s*(?:that )?(?:remains centered on|moves with)\b/i).test(text.slice(aoeSizeMatch.index + aoeSizeMatch[0].length));
+      // "within 10 feet of the sphere" names an object, not a shape
+      const shape = (!size.startsWith("of") && !shedsLight && !follows && aoeSizeMatch[4]) ? aoeSizeMatch[4].toLowerCase() : size;
+      const type = shape === "emanation" ? "radius" : shape;
+      template.type = ["cone", "radius", "sphere", "cylinder", "circle", "line", "cube"].includes(type) ? type as TTemplate : "radius";
       template.size = aoeSizeMatch[1] ?? "";
+      if (template.type === "cylinder" && aoeSizeMatch[3]) template.height = aoeSizeMatch[3];
       if (mutateRange && aoeSizeMatch[2] && aoeSizeMatch[2].trim() === "of you" && this.actionData.range) {
         this.actionData.range.units = "self";
       }
@@ -5038,7 +5049,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     if (this.parsingType === "armor" && this.actionData.activation?.type && this.actionData.activation.type !== "none") return "utility";
     if (this.parsingType === "consumable" && !["wand", "scroll"].includes(this.systemType.value ?? "")) return "utility";
     if ((this.data.effects?.length ?? 0) > 0) return "utility";
-    if (["cone", "radius", "sphere", "line", "cube"].includes(this.actionData.target?.template?.type ?? "")) return "utility";
+    if (["cone", "radius", "sphere", "cylinder", "line", "cube"].includes(this.actionData.target?.template?.type ?? "")) return "utility";
     return null;
   }
 
