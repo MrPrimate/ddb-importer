@@ -1998,6 +1998,32 @@ export default abstract class DDBBaseClass {
 
   abstract _fixes() : Promise<void>;
 
+  /**
+   * Whether DDB offers a feature's fighting styles as its own class options (the Warlord Paragon's
+   * four "Fighting Style: X" documents) rather than as a fighting style feat. A 2024 core class
+   * picks a feat (a type 6 choice); the Paladin, Ranger, Magus and some World of Warcraft classes
+   * first choose between the feat and their own warrior feature (a type 3 choice whose options
+   * include "Fighting Style feat"), and the type 6 row is missing when that warrior feature was
+   * picked. So only a type 3 choice whose options name no fighting style feat keeps the
+   * option-document ItemChoice the class choices built instead of the feat pool. The rows read are
+   * the ones that pool is built from (no fixed-grant `defaultSubtypes`), and options that do not
+   * resolve against DDB's choice definitions are no evidence either way.
+   */
+  static isClassOptionFightingStyle(choices: Partial<IDDBChoices> | undefined, featureId: number): boolean {
+    const own = (choices?.class ?? []).filter((choice) => choice.componentId === featureId);
+    if (own.some((choice) => choice.type === 6)) return false;
+    const offered = own
+      .filter((choice) => choice.type === 3
+        && (choice.optionIds?.length ?? 0) > 0
+        && (!choice.defaultSubtypes || choice.defaultSubtypes.length === 0))
+      .flatMap((choice) => {
+        const definition = (choices?.choiceDefinitions ?? []).find((def) => def.id === `${choice.componentTypeId}-${choice.type}`);
+        return (definition?.options ?? []).filter((option) => choice.optionIds.includes(option.id));
+      });
+    if (offered.length === 0) return false;
+    return !offered.some((option) => (/fighting style feat/i).test(option.label ?? ""));
+  }
+
   async _fightingStyleAdvancement2024() {
     const FIGHTING_STYLE_FEATURES = [
       "Fighting Style",
@@ -2012,6 +2038,9 @@ export default abstract class DDBBaseClass {
     for (const feature of features) {
       const owned = this.ownedFeatureAdvancements.get(this._advancementOwnerFeature(feature).id);
       let advancement = owned?.advancements.find((a) => a.type === "ItemChoice" && a.name === feature.name);
+      // a feature offering its own styles keeps the option pool the class choices built; when none
+      // was built (its option documents are not in the compendium) it still gets the feat pool
+      if (advancement && DDBBaseClass.isClassOptionFightingStyle(this.ddbData?.character?.choices, feature.id)) continue;
       if (!advancement) {
         const created = AdvancementHelper.createAdvancement(game.dnd5e.documents.advancement.ItemChoiceAdvancement);
         const update: I5eAdvancementItemChoice = {
@@ -2052,6 +2081,18 @@ export default abstract class DDBBaseClass {
       const advPool = feats.map((f) => {
         return { uuid: f };
       });
+      // the generic class-option pool built for this feature holds the class's own non-feat options
+      // (Blessed, Druidic, Mystic or Void Warrior); keep them beside the feats, dropping only DDB's
+      // "Fighting Style feat" wrapper. A class option can share a fighting style feat's name and still
+      // be its own pick (the Demon Hunter's Void Warrior casts from its own list), so names are not
+      // deduplicated.
+      const keptNames: string[] = [];
+      for (const entry of advConfig.pool ?? []) {
+        const match = featuresCompendium.index.find((i) => i.uuid === entry.uuid);
+        if (!match || (/fighting style feat/i).test(match.name ?? "")) continue;
+        if (!advPool.some((p) => p.uuid === entry.uuid)) advPool.push({ uuid: entry.uuid });
+        keptNames.push(match.name ?? "");
+      }
       advConfig.pool = advPool;
       (advConfig.restriction ??= {}).subtype = "fightingStyle";
 
@@ -2067,12 +2108,16 @@ export default abstract class DDBBaseClass {
       const special = baseName === "Paladin"
         ? "Blessed Warrior"
         : baseName === "Ranger" ? "Druidic Warrior" : null;
-      if (special) {
-        const specialMatch = featuresCompendium.find((c) =>
-          (c.name as string).includes(special)
-          && foundry.utils.getProperty(c, "flags.ddbimporter.is2024") === true,
+      // fallback when the class-option pool did not hold the warrior option: the class's own copy,
+      // never another class's (the WoW Death Knight, Demon Hunter and Hunter route to Paladin and
+      // Ranger here and carry their own Blessed / Druidic Warrior)
+      if (special && !keptNames.some((name) => name.includes(special))) {
+        const specialMatch = featuresCompendium.index.find((c) =>
+          (c.name ?? "").includes(special)
+          && foundry.utils.getProperty(c, "flags.ddbimporter.is2024") === true
+          && foundry.utils.getProperty(c, "flags.ddbimporter.classId") === this.ddbParentClassDefinition.id,
         );
-        if (specialMatch) {
+        if (specialMatch && !advPool.some((p) => p.uuid === specialMatch.uuid)) {
           advPool.push({ uuid: specialMatch.uuid });
         }
       }

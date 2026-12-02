@@ -118,3 +118,126 @@ describe("feature advancement owners", () => {
     expect(Object.keys(parser.data.system.advancement!)).toEqual([]);
   });
 });
+
+// Pins which Fighting Style features get the 2024 fighting style feat pool. The Warlord Paragon's
+// style is a DDB class option (its own "Fighting Style: X" documents), so its ItemChoice keeps the
+// option documents; replacing the pool with the 29 feats left the import's pick unrecorded. A
+// Paladin / Ranger / Magus choosing between the feat and its warrior feature must keep the feat
+// pool even when the warrior feature was picked and DDB sends no feat (type 6) row.
+describe("DDBBaseClass.isClassOptionFightingStyle", () => {
+  const choice = (componentId: number, type: number, optionIds: number[] = []): any =>
+    ({ componentId, componentTypeId: 12168134, type, optionIds });
+  const definition = (options: [number, string][]): any =>
+    ({ id: "12168134-3", options: options.map(([id, label]) => ({ id, label })) });
+
+  it("keeps the feat pool for a 2024 core Fighter", () => {
+    expect(DDBBaseClass.isClassOptionFightingStyle({ class: [choice(10292232, 6)], choiceDefinitions: [] } as any, 10292232)).toBe(false);
+  });
+
+  it("keeps the feat pool when the class option is feat or warrior feature, whichever was picked", () => {
+    const featOrWarrior = definition([[1, "Fighting Style feat"], [2, "Druidic Warrior"]]);
+    // the feat picked: DDB adds the feat row
+    expect(DDBBaseClass.isClassOptionFightingStyle({ class: [choice(10292307, 3, [1, 2]), choice(10292307, 6)], choiceDefinitions: [featOrWarrior] } as any, 10292307)).toBe(false);
+    // Druidic Warrior picked: no feat row
+    expect(DDBBaseClass.isClassOptionFightingStyle({ class: [choice(10292307, 3, [1, 2])], choiceDefinitions: [featOrWarrior] } as any, 10292307)).toBe(false);
+  });
+
+  it("keeps the option documents for a feature offering only its own styles (Warlord Paragon)", () => {
+    const styles = definition([[6295221, "Dueling"], [6295222, "Great Weapon Fighting"], [6295223, "Two-Weapon Fighting"], [6295220, "Defense"]]);
+    expect(DDBBaseClass.isClassOptionFightingStyle({ class: [choice(13824342, 3, [6295221, 6295222, 6295223, 6295220])], choiceDefinitions: [styles] } as any, 13824342)).toBe(true);
+  });
+
+  it("ignores other features' choices", () => {
+    expect(DDBBaseClass.isClassOptionFightingStyle({ class: [choice(1, 3, [2])], choiceDefinitions: [] } as any, 13824342)).toBe(false);
+  });
+
+  it("keeps the feat pool when the picked options do not resolve or are fixed grants", () => {
+    const warrior = { ...choice(10292307, 3, [1]) };
+    // no choice definition for the row
+    expect(DDBBaseClass.isClassOptionFightingStyle({ class: [warrior], choiceDefinitions: [] } as any, 10292307)).toBe(false);
+    // a fixed-grant row, which builds no option pool
+    const styles = definition([[1, "Dueling"]]);
+    expect(DDBBaseClass.isClassOptionFightingStyle({ class: [{ ...warrior, defaultSubtypes: ["x"] }], choiceDefinitions: [styles] } as any, 10292307)).toBe(false);
+  });
+});
+
+// The 2024 fighting style pool replaces the generic class-option pool with the fighting style
+// feats. The class's own warrior option (Magus Mystic Warrior, Demon Hunter Void Warrior) was in
+// the generic pool and must stay; DDB's "Fighting Style feat" wrapper option must not. The
+// compendium stubs carry only `index`: `CompendiumCollection.find` sees loaded documents only and
+// finds nothing on a character import.
+describe("2024 fighting style feat pool", () => {
+  function stubClass(className: string, pool: string[], classId = 1, choices: Record<string, unknown> = { class: [], choiceDefinitions: [] }) {
+    const feature = { id: 5, name: "Fighting Style", requiredLevel: 2, description: "Choose a style." } as IDDBClassDefinitionFeature;
+    const advancement = { _id: "fs", type: "ItemChoice", name: "Fighting Style", configuration: { pool: pool.map((uuid) => ({ uuid })), choices: {} } } as any;
+    const featureIndex = [
+      { uuid: "f.wrapper", name: "Fighting Style: Fighting Style feat" },
+      { uuid: "f.mystic", name: "Fighting Style: Mystic Warrior" },
+      { uuid: "f.blessed", name: "Fighting Style: Blessed Warrior", flags: { ddbimporter: { is2024: true, classId: 1 } } },
+      // another class's copy (the WoW Death Knight routes to Paladin)
+      { uuid: "f.blessed-dk", name: "Blessed Warrior", flags: { ddbimporter: { is2024: true, classId: 2 } } },
+      { uuid: "f.void", name: "Fighting Style: Void Warrior" },
+    ];
+    const parser = Object.assign(Object.create(DDBBaseClass.prototype) as DDBBaseClass, {
+      name: className, is2014: false, is2024: true,
+      data: { name: className },
+      ddbParentClassDefinition: { id: classId },
+      classFeatures: [feature],
+      configChoices: {},
+      ddbData: { character: { choices } },
+      ownedFeatureAdvancements: new Map([[5, { advancements: [advancement] }]]),
+      _advancementOwnerFeature: (f: IDDBClassDefinitionFeature) => f,
+      _compendiums: {
+        feats: { index: ["Archery", "Void Warrior"].map((name) => ({ uuid: `feat.${name}`, name, flags: { ddbimporter: { is2014: false, is2024: true } }, system: { type: { subtype: "fightingStyle" } } })) },
+        features: { index: featureIndex },
+      },
+    });
+    return { parser, advancement };
+  }
+
+  it("keeps the class's own warrior option and drops the feat wrapper", async () => {
+    const { parser, advancement } = stubClass("Magus", ["f.wrapper", "f.mystic"]);
+    await parser._fightingStyleAdvancement2024();
+    expect(advancement.configuration.pool.map((p: any) => p.uuid)).toEqual(["feat.Archery", "feat.Void Warrior", "f.mystic"]);
+  });
+
+  it("keeps a class option sharing a feat's name (Demon Hunter Void Warrior grants no feat)", async () => {
+    const { parser, advancement } = stubClass("Demon Hunter", ["f.wrapper", "f.void"]);
+    await parser._fightingStyleAdvancement2024();
+    expect(advancement.configuration.pool.map((p: any) => p.uuid)).toEqual(["feat.Archery", "feat.Void Warrior", "f.void"]);
+  });
+
+  it("leaves the option pool of a feature offering its own styles (Warlord Paragon)", async () => {
+    const choices = {
+      class: [{ componentId: 5, componentTypeId: 12168134, type: 3, optionIds: [1, 2] }],
+      choiceDefinitions: [{ id: "12168134-3", options: [{ id: 1, label: "Dueling" }, { id: 2, label: "Defense" }] }],
+    };
+    const { parser, advancement } = stubClass("Warlord", ["f.dueling", "f.defense"], 1, choices);
+    await parser._fightingStyleAdvancement2024();
+    expect(advancement.configuration.pool.map((p: any) => p.uuid)).toEqual(["f.dueling", "f.defense"]);
+  });
+
+  it("adds the class's own Blessed Warrior when the option pool lacks it, never another class's", async () => {
+    const paladin = stubClass("Paladin", ["f.wrapper"]);
+    await paladin.parser._fightingStyleAdvancement2024();
+    expect(paladin.advancement.configuration.pool.map((p: any) => p.uuid)).toEqual(["feat.Archery", "feat.Void Warrior", "f.blessed"]);
+    // a Death Knight (routed to Paladin) keeps its own option and gets no Paladin copy
+    const knight = stubClass("Death Knight", ["f.wrapper", "f.blessed-dk"], 2);
+    await knight.parser._fightingStyleAdvancement2024();
+    expect(knight.advancement.configuration.pool.map((p: any) => p.uuid)).toEqual(["feat.Archery", "feat.Void Warrior", "f.blessed-dk"]);
+    // the fallback finds a Death Knight's own copy by class id
+    const fallback = stubClass("Death Knight", ["f.wrapper"], 2);
+    await fallback.parser._fightingStyleAdvancement2024();
+    expect(fallback.advancement.configuration.pool.map((p: any) => p.uuid)).toEqual(["feat.Archery", "feat.Void Warrior", "f.blessed-dk"]);
+    // a class with no copy of its own gets none
+    const other = stubClass("Death Knight", ["f.wrapper"], 3);
+    await other.parser._fightingStyleAdvancement2024();
+    expect(other.advancement.configuration.pool.map((p: any) => p.uuid)).toEqual(["feat.Archery", "feat.Void Warrior"]);
+  });
+
+  it("adds the Paladin's Blessed Warrior once when the generic pool already holds it", async () => {
+    const { parser, advancement } = stubClass("Paladin", ["f.wrapper", "f.blessed"]);
+    await parser._fightingStyleAdvancement2024();
+    expect(advancement.configuration.pool.map((p: any) => p.uuid)).toEqual(["feat.Archery", "feat.Void Warrior", "f.blessed"]);
+  });
+});
