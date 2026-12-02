@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCast, itemFeature, itemUses, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
 import { findSRDItemSummon, srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 
@@ -88,6 +88,12 @@ export default class SRDSummonItem extends DDBEnricherData {
         ...(entry.duration ? { duration: entry.duration } : {}),
         // how far away the creature appears ("within 20 feet of you")
         ...(entry.range ? { range: { override: true, value: String(entry.range.value), units: entry.range.units, special: "" } } : {}),
+        ...(entry.rangeSpecial
+          ? {
+            range: { override: true, value: null, units: "spec", special: entry.rangeSpecial },
+            target: { override: true, affects: { count: "1", type: "space", choice: false, special: entry.rangeSpecial } },
+          }
+          : {}),
       },
     };
   }
@@ -176,10 +182,17 @@ export default class SRDSummonItem extends DDBEnricherData {
     setItemCastDetails(this.data, { [cast.spell]: { activation: { type: "action", value: 1, condition: cast.condition } } });
   }
 
+  /** The entry's utility that turns the creature back into the item. */
+  get revertActivities(): IDDBAdditionalActivity[] {
+    const revert = this.entry?.revert;
+    if (!revert) return [];
+    return [itemFeature(revert.name, { activationType: revert.activationType, condition: revert.condition })];
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] | null {
     const entry = this.entry;
     if (entry?.placement !== "additional") {
-      const extra = [...this.auraActivities, ...this.atWillCasts];
+      const extra = [...this.auraActivities, ...this.atWillCasts, ...this.revertActivities];
       return extra.length > 0 ? extra : null;
     }
     return [

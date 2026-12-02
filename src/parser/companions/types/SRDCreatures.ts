@@ -14,6 +14,7 @@ import { findSRDItemSummon, srdCreatureKey } from "./SRDItemSummonTable";
  */
 const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Air Elemental": { "2014": "16774", "2024": "5194878" },
+  "Animated Broom": { "2014": "1528953", "2024": "5194894" },
   "Ape": { "2014": "16788", "2024": "4775801" },
   "Awakened Shrub": { "2014": "16791", "2024": "5194905" },
   "Awakened Tree": { "2014": "16792", "2024": "5194906" },

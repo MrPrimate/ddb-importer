@@ -121,6 +121,21 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   ONE("Feather Token (Bird)", "Summon Roc", "Roc"),
   { match: "Feather Token (Whip)", activityName: "Create Whip", placement: "additional", profiles: [{ object: "SRDObjectFloatingWhip" }] },
   ONE("Efreeti Bottle", "Release Efreeti", "Efreeti"),
+  {
+    // the broom animates beside you and stays until rendered inanimate or destroyed
+    match: "Baba Yaga's Dancing Broom",
+    activityName: "Animate",
+    placement: "primary",
+    activationType: "action",
+    duration: { units: "spec", special: "Until you render it inanimate, or it drops to 0 Hit Points and shatters" },
+    rangeSpecial: "An unoccupied space as close to you as possible",
+    profiles: [{ creature: "Animated Broom" }],
+    revert: {
+      name: "Render Broom Inanimate",
+      activationType: "bonus",
+      condition: "Use the command word; it regains all its Hit Points if it reverts before dropping to 0",
+    },
+  },
   // "it can't be summoned again for 24 hours"
   { ...ONE("Ring of Djinni Summoning", "Summon Djinni", "Djinni"), reuseDays: 1 },
   {

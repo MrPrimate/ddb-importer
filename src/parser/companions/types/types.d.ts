@@ -56,6 +56,8 @@ global {
     duration?: I5eActivityDuration;
     /** how far away the creature or object can appear, when it is not the item's own range */
     range?: { value: number; units: TDistanceUnit };
+    /** where the creature appears when no distance is given ("as close to you as possible") */
+    rangeSpecial?: string;
     /** the creature is not under the user's control, so it keeps its own token disposition */
     uncontrolled?: boolean;
     /**
@@ -72,6 +74,8 @@ global {
     charges?: number;
     /** a spell cast at will alongside the summon ("while riding it, cast water breathing at will") */
     atWillCast?: { spell: string; condition: string };
+    /** a utility that turns the creature back into the item ("a Bonus Action to render it inanimate") */
+    revert?: { name: string; activationType: TActivationCost; condition?: string };
   }
 
   interface ICompanionData {
