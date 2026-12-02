@@ -594,6 +594,24 @@ export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[
 }
 
 /**
+ * Keeps either the spell's cast or the named fallback activity (a utility describing the casting
+ * and spending what the cast would): once a cast, built or shipped, links to a spell the fallback
+ * goes; without the spell in the compendium the unlinked cast goes instead (a cast with no spell
+ * throws when used) and the fallback keeps the item usable. Run from `cleanup`.
+ */
+export function dropCastFallback(enricher: DDBEnricherData, spell: string, fallback: string): void {
+  const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
+  const isCast = (activity: I5eActivity) => activity.type === "cast" && itemCastSpellName(activity) === spell;
+  const linked = (activity: I5eActivity) => Boolean(foundry.utils.getProperty(activity, "spell.uuid"));
+  const resolved = Object.values(activities).some((activity) => isCast(activity) && linked(activity));
+  for (const [id, activity] of Object.entries(activities)) {
+    const unlinkedCast = isCast(activity) && !linked(activity);
+    const spentFallback = resolved && activity.type !== "cast" && activity.name === fallback;
+    if (unlinkedCast || spentFallback) delete activities[id];
+  }
+}
+
+/**
  * A self enchantment that lights a weapon ("flames erupt from the head") or a held item (a lantern
  * spirit): the enchantment carries the item's changes, renames its activity to the way to end it,
  * and has the light as an effect rider, a transferring effect that dnd5e suppresses on the item
