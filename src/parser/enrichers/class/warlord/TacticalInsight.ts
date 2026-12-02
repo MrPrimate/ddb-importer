@@ -74,9 +74,10 @@ export default class TacticalInsight extends _Warlord {
         ...(this.isAction ? { activityMatch: this.data.name } : {}),
         options: {
           transfer: false,
-          description: "Disadvantage on the next attack roll against a creature that can see or hear the warlord.",
+          description: "Disadvantage on the next attack roll against a creature that can see or hear the warlord. Without DAE or AC5e, delete the effect after that attack.",
         },
         changes: [_Warlord.ChangeHelper.ruleDisadvantageChange("attack")],
+        ac5eChanges: [_Warlord.ChangeHelper.ac5eChange("once; 1", 20, "flags.automated-conditions-5e.attack.disadvantage")],
         daeSpecialDurations: ["1Attack"],
       },
       {

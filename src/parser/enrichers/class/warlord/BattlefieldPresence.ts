@@ -39,9 +39,11 @@ export default class BattlefieldPresence extends _Warlord {
         options: {
           transfer: false,
           expiry: "sourceStart",
-          description: "Advantage on the first attack roll made before the start of the warlord's next turn.",
+          description: "Advantage on the first attack roll made before the start of the warlord's next turn. Without DAE or AC5e the effect lasts for every attack until then.",
         },
         changes: [_Warlord.ChangeHelper.ruleAdvantageChange("attack")],
+        ac5eChanges: [_Warlord.ChangeHelper.ac5eChange("once; 1", 20, "flags.automated-conditions-5e.attack.advantage")],
+        // DAE and AC5e each end the effect after the one attack; the native expiry is the ceiling
         daeSpecialDurations: ["1Attack"],
       },
     ];

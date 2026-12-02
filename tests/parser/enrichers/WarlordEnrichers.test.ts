@@ -6,6 +6,7 @@ import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 const {
   DestinedLeader, LeadershipDice, DemoralizationDice, InspiredWarrior, Warcry,
   MartialAdvantage, FleetingStrikers, WolfpackTactics, InspiredZeal, TirelessLeader,
+  BattlefieldPresence, CallToArms, GhostsOfTheWild, SavageMomentum, TacticalInsight,
 } = ClassEnrichers.Warlord;
 
 beforeAll(() => {
@@ -110,6 +111,24 @@ describe("Warlord module effects", () => {
   it("keeps AC5e values free of the words AC5e reads as a disposition filter", () => {
     for (const Enricher of [MartialAdvantage, FleetingStrikers, WolfpackTactics]) {
       expect(ac5eValue(makeEnricherData(Enricher, { klass: "Warlord" }))).not.toMatch(/allies|enemies/i);
+    }
+  });
+
+  it("ends the one-attack Advantage and Disadvantage effects after that attack with AC5e as well as DAE", () => {
+    const effects = [
+      makeEnricherData(BattlefieldPresence, { klass: "Warlord", data: { name: "Battlefield Presence (Ghosts of the Wild)" } }),
+      makeEnricherData(GhostsOfTheWild, { klass: "Warlord" }),
+      makeEnricherData(CallToArms, { klass: "Warlord" }),
+      makeEnricherData(SavageMomentum, { klass: "Warlord" }),
+      makeEnricherData(TacticalInsight, { klass: "Warlord" }),
+    ].map((enricher: any) => enricher.effects[0]);
+    for (const effect of effects) {
+      expect(effect.daeSpecialDurations).toEqual(["1Attack"]);
+      expect(effect.ac5eChanges).toHaveLength(1);
+      expect(effect.ac5eChanges[0].value).toBe("once; 1");
+      expect(effect.ac5eChanges[0].key).toBe(effect.name.startsWith("Tactical Insight")
+        ? "flags.automated-conditions-5e.attack.disadvantage"
+        : "flags.automated-conditions-5e.attack.advantage");
     }
   });
 

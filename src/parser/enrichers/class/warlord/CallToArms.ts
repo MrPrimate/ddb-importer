@@ -29,11 +29,12 @@ export default class CallToArms extends _Warlord {
         name: "Call to Arms",
         options: {
           transfer: false,
-          // DAE's 1Attack removes it at the attack; without DAE it ends with the combat
+          // DAE's 1Attack or AC5e's once removes it at the attack; without either it ends with the combat
           expiry: "combatEnd",
-          description: "Advantage on the first attack roll this combat.",
+          description: "Advantage on the first attack roll this combat. Without DAE or AC5e the effect lasts for every attack until the combat ends.",
         },
         changes: [_Warlord.ChangeHelper.ruleAdvantageChange("attack")],
+        ac5eChanges: [_Warlord.ChangeHelper.ac5eChange("once; 1", 20, "flags.automated-conditions-5e.attack.advantage")],
         daeSpecialDurations: ["1Attack"],
       },
     ];
