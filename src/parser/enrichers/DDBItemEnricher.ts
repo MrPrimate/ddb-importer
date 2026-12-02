@@ -37,6 +37,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   }
 
   override NAME_HINTS: Record<string, string> = {
+    // the SRD summon table matches it too; this extends that enricher
+    "Staff of Ruling": "Staff of Ruling",
     // the "Hellfire " include hint would otherwise send it to the Hellfire Weapon family
     "Hellfire Pitchfork": "Hellfire Pitchfork",
     // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint
@@ -226,6 +228,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Titanstone Knuckles": "Titanstone Knuckles",
     // every Oceanic weapon record ("Oceanic Dagger") and the unmunched root
     "Oceanic ": "Oceanic Weapon",
+    // Vecna: Eve of Ruin: the assembled rod and each "(First Piece)" record
+    "Rod of Seven Parts": "Rod of Seven Parts",
     "Medal of ": "Netherdeep Medal",
     // the Ashen Verdict rings (Icecrown Citadel), every tier and ability variant
     "Ashen Band of ": "Ashen Band",
@@ -435,6 +439,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Star Razor": ItemEnrichers.StarRazor,
     "Titanstone Knuckles": ItemEnrichers.TitanstoneKnuckles,
     "Oceanic Weapon": ItemEnrichers.OceanicWeapon,
+    "Staff of Ruling": ItemEnrichers.StaffOfRuling,
+    "Rod of Seven Parts": ItemEnrichers.RodOfSevenParts,
     "Ashen Band": ItemEnrichers.AshenBand,
     "Troll's Blood Elixir": ItemEnrichers.TrollsBloodElixir,
     "Acid (vial)": ItemEnrichers.AcidVial,

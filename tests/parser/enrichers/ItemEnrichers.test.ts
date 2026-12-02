@@ -6035,3 +6035,80 @@ describe("Tal'Dorei Campaign Setting Reborn item pass (2026-12-02)", () => {
     expect(named(ItemEnrichers.DynamiteExandria, "Test Bomb", "consumable").activity.data.target.affects.type).toBe("creatureOrObject");
   });
 });
+
+describe("Vecna, Tsojcanth and Infinite Staircase item pass (2026-12-02)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: ["mgc"] } } };
+  const named = (Enricher: TEnricher, name: string, type = "equipment", system: Record<string, any> = {}) => build(Enricher, {
+    name,
+    data: { name, type, system },
+    ddbParser: { ...parser, data: { name, type, system }, originalName: name },
+  });
+
+  it("casts each rod piece's spell on its own use and the whole rod's on charges", () => {
+    const third = named(ItemEnrichers.RodOfSevenParts, "Test Rod (Third Piece)");
+    expect(third.additionalActivities.map((entry: any) => [entry.init.name, entry.init.type])).toEqual([
+      ["Cast Reverse Gravity", "utility"], ["Reverse Gravity", "cast"],
+    ]);
+    expect(third.additionalActivities[1].build.spellOverride.challenge.save).toBe("18");
+    const rod = named(ItemEnrichers.RodOfSevenParts, "Test Rod", "weapon");
+    expect(rod.additionalActivities.filter((entry: any) => entry.init.type === "cast").map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue ?? "free"])).toEqual([
+      ["Commune", "1"], ["Arcane Gate", "1"], ["Reverse Gravity", "1"], ["Regenerate", "1"],
+      ["Find the Path", "1"], ["Mirage Arcane", "1"], ["Simulacrum", "1"], ["Detect Evil and Good", "free"],
+    ]);
+    expect(rod.override.uses).toMatchObject({ max: "7", recovery: [{ period: "dawn", formula: "1d4 + 3" }] });
+    // a fallback per spell on the same cost, for a spell missing from the compendium
+    expect(rod.additionalActivities.filter((entry: any) => entry.init.type === "utility").map((entry: any) => entry.overrides.itemConsumeValue ?? "free")).toEqual(["1", "1", "1", "1", "1", "1", "1", "free"]);
+    expect(named(ItemEnrichers.IggwilvsHorn, "Test Horn").additionalActivities.filter((entry: any) => entry.init.type === "cast")
+      .map((entry: any) => entry.build.spellOverride.challenge.save)).toEqual(["13", "13", "13", "13"]);
+  });
+
+  it("builds the staff's three dawn effects beside the summon table's snake", () => {
+    expect(findSRDItemSummon("Staff of Ruling")).toMatchObject({ activityName: "Staff to Snake", range: { value: 10 }, profiles: [{ creature: "Giant Poisonous Snake" }] });
+    const staff = named(ItemEnrichers.StaffOfRuling, "Staff of Ruling", "weapon");
+    // each effect's own dawn use; the orb's blast is free and aimed where it bursts
+    expect(staff.additionalActivities.map((entry: any) => [entry.init.name, entry.overrides.addActivityConsume])).toEqual([
+      ["Orb of Lightning", true], ["Orb Detonation", false], ["Staff to Snake", true], ["Thunderclap", true],
+    ]);
+    expect(staff.additionalActivities[0].overrides.data.duration.concentration).toBe(true);
+    expect(staff.override.retainActivityUseSpent).toBe(true);
+    expect(staff.effects[0]).toMatchObject({ statuses: ["Deafened", "Frightened"], options: { expiry: "sourceEnd" } });
+    const heretic = named(ItemEnrichers.Heretic, "Test Sword", "weapon");
+    expect(heretic.additionalActivities.map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue])).toEqual([
+      ["Destroy Devotion", "1"], ["Cast Detect Evil and Good", "1"], ["Cast Fly", "2"], ["Cast True Seeing", "3"],
+      ["Detect Evil and Good", "1"], ["Fly", "2"], ["True Seeing", "3"],
+    ]);
+    expect(heretic.effects[0].ac5eChanges[0].value).toContain("rollingActor.creatureType.includes('celestial')");
+  });
+
+  it("gives the charged devices their cells and the grenades their spheres", () => {
+    expect(named(ItemEnrichers.AntigravityBelt, "Test Belt", "consumable").override.uses).toMatchObject({ max: "10", recovery: [] });
+    expect(named(ItemEnrichers.RobotController, "Test Controller", "consumable").override.uses.max).toBe("3");
+    const controller: any = { system: { activities: {
+      control: { type: "save", name: "Control", consumption: { targets: [{ type: "itemUses", value: 1 }] } },
+      disrupt: { type: "save", name: "Disrupt", consumption: { targets: [] } },
+    } } };
+    named(ItemEnrichers.RobotController, "Test Controller", "consumable").override.func({ enricher: { data: controller } });
+    expect(controller.system.activities.control.target.affects).toMatchObject({ count: "1" });
+    expect(controller.system.activities.disrupt).toMatchObject({ target: { affects: { choice: true }, template: { type: "radius", size: "30" } }, consumption: { targets: [{ type: "itemUses" }] } });
+    for (const Enricher of [ItemEnrichers.ConcussionGrenade, ItemEnrichers.SleepGrenade]) {
+      const grenade = named(Enricher, "Test Grenade", "consumable");
+      expect(grenade.activity).toMatchObject({ primaryOnly: true, data: { range: { value: "60" }, target: { template: { type: "sphere", size: "20" } } } });
+      expect(grenade.override.spendOwnQuantity).toBe(true);
+    }
+    expect(named(ItemEnrichers.DaoudsWondrousLanthorn, "Test Lantern").effects.map((effect: any) => effect.options.transfer)).toEqual([true, false]);
+    // DDB's spent charges on a first import
+    expect(named(ItemEnrichers.ParalysisPistol, "Test Pistol", "consumable").override).toMatchObject({ retainUseSpent: true, uses: { max: "6" } });
+    expect(named(ItemEnrichers.SleepGrenade, "Test Grenade", "consumable").effects[0].daeSpecialDurations).toEqual(["isDamaged"]);
+    const potion = named(ItemEnrichers.PotionOfPolychromy, "Test Potion", "consumable");
+    // the last dose is deleted on drinking, so the Advantage is applied from the Drink card
+    expect(potion.effects.map((effect: any) => [effect.name, effect.activityMatch, effect.options.durationSeconds])).toEqual([
+      ["Polychromy", "Drink", 3600], ["Polychromy: Blending In", "Drink", 3600],
+    ]);
+    expect(named(ItemEnrichers.StaffOfRuling, "Staff of Ruling", "weapon").additionalActivities[0].build.targetOverride.affects.type).toBe("space");
+    expect(named(ItemEnrichers.IggwilvsHorn, "Test Horn").additionalActivities[0]).toMatchObject({
+      init: { name: "Cast Arms of Hadar" },
+      overrides: { data: { visibility: { requireMagic: true } } },
+    });
+    expect(named(ItemEnrichers.IggwilvsHorn, "Test Horn").additionalActivities[0].build.activationOverride.condition).toContain("DC 13");
+  });
+});

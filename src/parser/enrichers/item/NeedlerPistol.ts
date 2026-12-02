@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { itemUses } from "./_ItemActivities";
 
 export default class NeedlerPistol extends DDBEnricherData {
 
@@ -29,15 +30,8 @@ export default class NeedlerPistol extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return {
-      uses: {
-        spent: null,
-        max: "10",
-        recovery: [],
-        autoDestroy: false,
-      },
-      retainUseSpent: true,
-    };
+    // DDB's spent count on a first import, Foundry's after
+    return itemUses(this, "10");
   }
 
 }
