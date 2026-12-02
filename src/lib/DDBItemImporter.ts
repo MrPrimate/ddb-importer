@@ -12,6 +12,8 @@ interface IDDBItemImporterOptions {
   matchFlags?: string[];
   matchFields?: string[];
   deleteBeforeUpdate?: boolean | null;
+  // false keeps the DEV deleteAllBeforeUpdate option from emptying the pack (an add-only write)
+  allowDeleteAll?: boolean;
   indexFilter?: CompendiumCollection.GetIndexOptions | null;
   useCompendiumFolders?: boolean | null;
   recursive?: boolean | null;
@@ -100,6 +102,7 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
     matchFlags = [],
     matchFields = [],
     deleteBeforeUpdate = null,
+    allowDeleteAll = true,
     indexFilter = null,
     useCompendiumFolders = null,
     recursive = null,
@@ -123,7 +126,8 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
     this.results = [];
 
     this.deleteBeforeUpdate = deleteBeforeUpdate ?? utils.getSetting<boolean>("munching-policy-delete-during-update");
-    this.deleteAllBeforeUpdate = foundry.utils.getProperty(CONFIG, "DDBI.DEV.deleteAllBeforeUpdate") as boolean ?? false;
+    this.deleteAllBeforeUpdate = allowDeleteAll
+      && (foundry.utils.getProperty(CONFIG, "DDBI.DEV.deleteAllBeforeUpdate") as boolean ?? false);
     this.notifier = notifier ?? ((note, { nameField = false, monsterNote = false } = {}) => {
       logger.info(note, { nameField, monsterNote });
     });

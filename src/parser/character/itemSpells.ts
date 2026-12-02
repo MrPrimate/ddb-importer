@@ -46,56 +46,71 @@ export function describeMissingItemSpells(missing: I5eSpellItem[]): string {
 }
 
 /**
- * The raw DDB entries behind the missing item spells, so the compendium receives the same
- * generic spell documents the spell muncher would write rather than item-flavoured copies. An
- * item's entry carries the item's charges, cast level, save DC, casting time and prepared or ritual
- * state. A spell parsed with the charges spends uses it does not have (its activities consume
- * "itemUses" with no spell slot), so every item cast linking it fails; all of these are cleared.
+ * A character's DDB spell entry as the spell muncher would see it, so the compendium receives the
+ * generic spell document rather than a copy flavoured by what grants it. An item's or a feature's
+ * entry carries its charges or limited use, cast level, save DC, casting time and prepared or
+ * ritual state. A spell parsed with the charges spends uses it does not have (its activities
+ * consume "itemUses" with no spell slot), so every cast linking it fails; all of these are cleared.
  */
+export function asGenericSpellEntry(entry: IDDBSpellEntry): IDDBSpellEntry {
+  return {
+    ...entry,
+    limitedUse: null,
+    castAtLevel: null,
+    overrideSaveDc: null,
+    usesSpellSlot: true,
+    // the definition's own casting time, and none of the grant's prepared or ritual state
+    activation: entry.definition.activation,
+    alwaysPrepared: false,
+    prepared: false,
+    castOnlyAsRitual: false,
+    ritualCastingType: null,
+    restriction: null,
+  };
+}
+
+/** The raw DDB entries behind the missing item spells, as generic spell entries. */
 export function rawEntriesFor(ddb: IDDBData, missing: I5eSpellItem[]): IDDBSpellEntry[] {
   const wanted = new Set(missing.map(definitionIdOf));
   const entries = new Map<number, IDDBSpellEntry>();
   for (const entry of [...(ddb.character.spells.item ?? []), ...(ddb.unequippedItemSpells ?? [])]) {
     const id = entry.definition?.id;
     if (id === undefined || !wanted.has(id) || entries.has(id)) continue;
-    entries.set(id, {
-      ...entry,
-      limitedUse: null,
-      castAtLevel: null,
-      overrideSaveDc: null,
-      usesSpellSlot: true,
-      // the definition's own casting time, and none of the item's prepared or ritual state
-      activation: entry.definition.activation,
-      alwaysPrepared: false,
-      prepared: false,
-      castOnlyAsRitual: false,
-      ritualCastingType: null,
-      restriction: null,
-    });
+    entries.set(id, asGenericSpellEntry(entry));
   }
   return [...entries.values()];
 }
 
 /**
- * Munch the missing item spells into the spells compendium the way the spell muncher does
- * (generic parse, folders, index refresh). Throws when the write cannot happen.
+ * Munch generic spell entries into the spells compendium the way the spell muncher does
+ * (generic parse, folders, index refresh), adding documents only: a character import must never
+ * empty the shared pack (the DEV delete-all option) or leave it unlocked. Throws when the write
+ * cannot happen.
  */
-async function munchMissingItemSpells(ddb: IDDBData, missing: I5eSpellItem[], {
+export async function munchSpellEntries(entries: IDDBSpellEntry[], {
   notifier = null,
   generateSummons = null,
-}: { notifier?: TItemsNotifier | null; generateSummons?: boolean | null } = {}): Promise<void> {
-  const entries = rawEntriesFor(ddb, missing);
-  if (notifier) notifier(`Adding ${entries.length} missing item spell(s) to the spells compendium`, { nameField: true });
+  label = "",
+}: { notifier?: TItemsNotifier | null; generateSummons?: boolean | null; label?: string } = {}): Promise<void> {
+  if (notifier) notifier(`Adding ${entries.length} missing ${label}spell(s) to the spells compendium`, { nameField: true });
   const documents = await GenericSpellFactory.getSpells(entries, null, generateSummons);
-  const handler = new DDBItemImporter<I5eSpellItem>("spells", documents, {
-    matchFlags: ["is2014", "is2024"],
-    notifier: notifier ?? undefined,
-  });
-  await handler.init();
-  await handler.iconAdditions();
-  await handler.compendiumFolders.loadCompendium("spells", true);
-  await handler.compendiumFolders.createSpellFoldersForDocuments({ documents: handler.documents });
-  await handler.updateCompendium(false);
+  const pack = CompendiumHelper.getCompendiumType("spells", false);
+  const wasLocked = pack?.locked ?? false;
+  try {
+    const handler = new DDBItemImporter<I5eSpellItem>("spells", documents, {
+      matchFlags: ["is2014", "is2024"],
+      notifier: notifier ?? undefined,
+      allowDeleteAll: false,
+    });
+    await handler.init();
+    await handler.iconAdditions();
+    await handler.compendiumFolders.loadCompendium("spells", true);
+    await handler.compendiumFolders.createSpellFoldersForDocuments({ documents: handler.documents });
+    await handler.updateCompendium(false);
+  } finally {
+    // the importer unlocks the pack to write it
+    if (wasLocked) await pack?.configure({ locked: true });
+  }
   // the cast lookup reads definitionId off the cached index, which the write does not refresh
   await DDBItem.prepareSpellCompendiumIndex();
 }
@@ -114,7 +129,7 @@ export async function ensureItemSpellsInCompendium(ddb: IDDBData, itemSpells: I5
   if (itemSpells.length === 0) return;
   const spellCompendium = CompendiumHelper.getCompendiumType("spells", false);
   if (!spellCompendium) {
-    warnItemSpells("No spells compendium is configured, so this character's item spells cannot be linked. Check the compendium settings.");
+    warnUnlinkedSpells("No spells compendium is configured, so this character's item spells cannot be linked. Check the compendium settings.");
     return;
   }
   await DDBItem.prepareSpellCompendiumIndex();
@@ -123,21 +138,21 @@ export async function ensureItemSpellsInCompendium(ddb: IDDBData, itemSpells: I5
 
   const description = describeMissingItemSpells(missing);
   if (!game.user?.isGM) {
-    warnItemSpells(description);
+    warnUnlinkedSpells(description);
     return;
   }
 
   logger.info(`Munching ${missing.length} item spell(s) missing from the spells compendium`, { missing: missing.map((s) => s.name) });
-  await munchMissingItemSpells(ddb, missing, { notifier, generateSummons });
+  await munchSpellEntries(rawEntriesFor(ddb, missing), { notifier, generateSummons, label: "item " });
 
   const stillMissing = findMissingItemSpells(itemSpells, CompendiumHelper.getCompendiumType("spells", false));
   if (stillMissing.length > 0) {
-    warnItemSpells(`${describeMissingItemSpells(stillMissing)} (The automatic munch did not add them; munch spells from the Muncher and import again.)`);
+    warnUnlinkedSpells(`${describeMissingItemSpells(stillMissing)} (The automatic munch did not add them; munch spells from the Muncher and import again.)`);
   }
 }
 
-/** Report item spells that cannot be linked; the import carries on with them on the spell list. */
-function warnItemSpells(message: string): void {
+/** Report spells that cannot be linked; the import carries on with them on the spell list. */
+export function warnUnlinkedSpells(message: string): void {
   logger.warn(message);
   ui.notifications.warn(message, { permanent: true });
 }
