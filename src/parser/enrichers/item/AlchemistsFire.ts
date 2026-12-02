@@ -26,11 +26,23 @@ export default class AlchemistsFire extends DDBEnricherData {
         },
       };
     } else {
+      // the srd item's shape: one creature or object within 20 feet, nothing on a success (the
+      // parse read "within 20 feet" as a 20-foot radius on the thrower)
       return {
         primaryOnly: true,
         addItemConsume: true,
-        targetType: "creature",
+        activationCondition: "In place of one attack of the Attack action",
+        noTemplate: true,
         data: {
+          range: { value: "20", units: "ft", special: "", override: true },
+          target: {
+            override: true,
+            prompt: true,
+            affects: { count: "1", type: "creatureOrObject", choice: false, special: "You can see" },
+            template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          },
+          // an instantaneous throw stamps no expiry on Burning, which lasts until put out
+          duration: { value: "", units: "inst", special: "", override: true },
           save: {
             ability: ["dex"],
             dc: {
@@ -38,6 +50,7 @@ export default class AlchemistsFire extends DDBEnricherData {
               formula: "",
             },
           },
+          damage: { onSave: "none" },
         },
       };
     }

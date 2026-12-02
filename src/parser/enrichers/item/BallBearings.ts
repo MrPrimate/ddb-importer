@@ -1,9 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { itemFeature } from "./_ItemActivities";
 
 /**
  * Spilling the bag rolls nothing: it places a 10-foot square whose region fires the
  * "Ball Bearings Save" activity against each creature that enters, and that save knocks the
- * creature that fails it Prone.
+ * creature that fails it Prone. The 2024 bearings are recovered in 10 minutes .
  */
 export default class BallBearings extends DDBEnricherData {
 
@@ -47,6 +48,14 @@ export default class BallBearings extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
+    const recover = this.is2014
+      ? []
+      : [itemFeature("Recover Ball Bearings", {
+        activationType: "minute",
+        activationValue: 10,
+        charges: "-1",
+        condition: "Once the bearings are gathered up, delete the spilled area",
+      })];
     return [
       {
         init: {
@@ -82,6 +91,7 @@ export default class BallBearings extends DDBEnricherData {
           },
         },
       },
+      ...recover,
     ];
   }
 

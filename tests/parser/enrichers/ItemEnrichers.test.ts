@@ -6112,3 +6112,60 @@ describe("Vecna, Tsojcanth and Infinite Staircase item pass (2026-12-02)", () =>
     expect(named(ItemEnrichers.IggwilvsHorn, "Test Horn").additionalActivities[0].build.activationOverride.condition).toContain("DC 13");
   });
 });
+
+describe("Player's Handbook (2024) gear pass (2026-12-02)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, type = "consumable") => build(Enricher, {
+    name,
+    data: { name, type, system: {} },
+    ddbParser: { ...parser, data: { name, type, system: {} }, originalName: name },
+  });
+
+  it("throws the vials at one creature or object, nothing on a success", () => {
+    for (const Enricher of [ItemEnrichers.Acid, ItemEnrichers.HolyWater]) {
+      const vial = named(Enricher, "Test Vial");
+      expect(vial.activity).toMatchObject({ noTemplate: true, data: { damage: { onSave: "none" } } });
+    }
+    expect(named(ItemEnrichers.Acid, "Test Vial").activity.data).toMatchObject({
+      range: { value: "20", units: "ft" },
+      target: { affects: { count: "1", type: "creatureOrObject" } },
+    });
+    expect(named(ItemEnrichers.AlchemistsFire, "Test Flask").activity.data).toMatchObject({
+      target: { affects: { type: "creatureOrObject", special: "You can see" } },
+      damage: { onSave: "none" },
+      // stamps no expiry on Burning
+      duration: { units: "inst" },
+    });
+  });
+
+  it("gives the rope and chain the official checks", () => {
+    const rope = named(ItemEnrichers.Rope, "Test Rope");
+    expect(rope.stopDefaultActivity).toBe(true);
+    expect(rope.additionalActivities.map((entry: any) => [entry.init.name, entry.build.checkOverride.associated[0], entry.build.checkOverride.dc.formula])).toEqual([
+      ["Tie Knot", "slt", "10"], ["Burst Rope", "ath", "20"], ["Escape Check", "acr", "15"],
+    ]);
+    const chain = named(ItemEnrichers.Chain, "Test Chain");
+    expect(chain.additionalActivities.map((entry: any) => [entry.init.name, entry.build.checkOverride.dc.formula])).toEqual([
+      ["Wrap Chain Check", "13"], ["Escape Check", "18"], ["Burst Chain Check", "20"],
+    ]);
+    expect(chain.additionalActivities[0].overrides.data.range).toMatchObject({ value: "5", units: "ft" });
+    // the wrap is aimed at the bound creature; the chain keeps no use, as the official item
+    expect(chain.additionalActivities[0].build.targetOverride.affects).toMatchObject({ count: "1", type: "creature" });
+    expect(chain.override.uses).toMatchObject({ max: "" });
+    expect(chain.additionalActivities[0].build.targetOverride.affects.special).toContain("Grappled");
+    // the bound creature rolls the escape from its own sheet
+    for (const item of [rope, chain]) {
+      const escape = item.additionalActivities.find((entry: any) => entry.init.name === "Escape Check");
+      expect(escape.build.targetOverride.affects.type).toBe("self");
+    }
+  });
+
+  it("recovers the 2024 ball bearings in 10 minutes", () => {
+    const bearings = named(ItemEnrichers.BallBearings, "Ball Bearings");
+    const recover = bearings.additionalActivities.find((entry: any) => entry.init.name === "Recover Ball Bearings");
+    expect(recover.build.activationOverride).toMatchObject({ type: "minute", value: 10 });
+    expect(recover.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-1" });
+    expect(recover.build.activationOverride.condition).toContain("delete the spilled area");
+    expect(build(ItemEnrichers.BallBearings, { is2014: true }).additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Ball Bearings Save"]);
+  });
+});
