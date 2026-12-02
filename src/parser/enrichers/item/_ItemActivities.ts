@@ -651,11 +651,17 @@ export function dropCastFallback(enricher: DDBEnricherData, spell: string, fallb
  * ours stays unlinked). Pair with `dropOwnUseCastFallbacks` in `cleanup`, after `finishOwnUseCasts`.
  */
 export function ownUseCastFallbacks(casts: IOwnUseCast[]): IDDBAdditionalActivity[] {
-  return casts.filter((cast) => !cast.atWill).map((cast) => itemFeature(`Cast ${cast.spell}`, {
+  return casts.filter((cast) => !cast.atWill).map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
     activationType: cast.activation?.type ?? "action",
-    condition: [`Cast ${cast.spell.toLowerCase()}`, cast.activation?.condition].filter(Boolean).join(": "),
+    condition: [`Cast ${cast.spell.toLowerCase()}${cast.dc ? ` (save DC ${cast.dc})` : ""}`, cast.activation?.condition].filter(Boolean).join(": "),
     period: cast.period ?? "dawn",
-  }));
+  })));
+}
+
+/** A fallback stands in for a cast, which dnd5e hides where the item's magic is unavailable. */
+function magicFallback(fallback: IDDBAdditionalActivity): IDDBAdditionalActivity {
+  foundry.utils.setProperty(fallback, "overrides.data.visibility.requireMagic", true);
+  return fallback;
 }
 
 /**
@@ -678,6 +684,24 @@ export function dropOwnUseCastFallbacks(enricher: DDBEnricherData, casts: IOwnUs
   });
   const system = enricher.data.system as { uses?: Partial<I5eSystemLimitedUses> };
   system.uses = { spent: 0, max: "", recovery: [] };
+}
+
+/**
+ * A "Cast <Spell>" utility per spell an item casts on its charges or for free, for a spell missing
+ * from the compendium (DDB's shipped cast then builds no activity); `charges` is what the cast
+ * spends. Pair with `dropCastFallbacks` in `cleanup`.
+ */
+export function castFallbacks(casts: { spell: string; charges?: number; dc?: number; condition?: string }[]): IDDBAdditionalActivity[] {
+  return casts.map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
+    activationType: "action",
+    condition: [`Cast ${cast.spell.toLowerCase()}${cast.dc ? ` (save DC ${cast.dc})` : ""}`, cast.condition].filter(Boolean).join(": "),
+    ...(cast.charges ? { charges: `${cast.charges}` } : {}),
+  })));
+}
+
+/** Drops each `castFallbacks` utility whose spell's cast links, and each unlinked cast. */
+export function dropCastFallbacks(enricher: DDBEnricherData, spells: string[]): void {
+  for (const spell of spells) dropCastFallback(enricher, spell, `Cast ${spell}`);
 }
 
 /**
