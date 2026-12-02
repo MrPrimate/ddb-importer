@@ -1682,15 +1682,16 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         //   this.parsingType = "consumable";
         //   // this.overrides.ddbType = this.ddbDefinition.subType;
         // } else
+        // DDB's name, so a character's rename keeps the type
         if ((!this.isContainer && this.isOuterwearTag && !this.isContainerTag)
-          || DDBItem.CLOTHING_ITEMS.includes(this.ddbDefinition.name)
+          || DDBItem.CLOTHING_ITEMS.includes(this.ddbName)
         ) {
           this.documentType = "equipment";
           this.systemType.value = "clothing";
           this.parsingType = "wondrous";
           this.overrides.ddbType = "Clothing";
           this.overrides.armorType = "clothing"; // might not need this anymore
-        } else if (DDBItem.EQUIPMENT_TRINKET.includes(this.ddbDefinition.name)) {
+        } else if (DDBItem.EQUIPMENT_TRINKET.includes(this.ddbName)) {
           this.documentType = "equipment";
           this.systemType.value = "trinket";
           this.parsingType = "wondrous";
@@ -1702,6 +1703,16 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     }
   }
 
+
+  /**
+   * Gear DICTIONARY.equipment lists as loot: by DDB's name, so a character's rename does not retype
+   * it, and the 2024 names only on a 2024 core printing.
+   */
+  #isListedLoot(): boolean {
+    if (DDBItem.LOOT_ITEM.includes(this.ddbName)) return true;
+    return DICTIONARY.equipment.LOOT_ITEM_2024.includes(this.ddbName)
+      && this.ddbDefinition.sources.some((source) => DICTIONARY.source.is2024.includes(source.sourceId));
+  }
 
   #getLootType(typeHint: string | null) {
     this.overrides.ddbType = typeHint ?? this.ddbDefinition.subType;
@@ -1715,24 +1726,25 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       this.overrides.ddbType = typeHint;
       this.documentType = "container";
       return;
-    } else if (this.ddbDefinition.name.startsWith("Lantern,")
-      || ["Lamp", "Healer's Kit"].includes(this.ddbDefinition.name)
+    } else if (this.ddbName.startsWith("Lantern,")
+      || ["Lamp", "Healer's Kit"].includes(this.ddbName)
     ) {
       this.documentType = "consumable";
       this.systemType.value = "trinket";
       return;
-    } else if (["Waterskin"].includes(this.ddbDefinition.name)) {
+    } else if (["Waterskin"].includes(this.ddbName)) {
       this.documentType = "consumable";
       this.systemType.value = "food";
       return;
-    } else if (this.ddbDefinition.name.startsWith("Spell Scroll:")) {
+    } else if (this.ddbName.startsWith("Spell Scroll:")) {
       this.documentType = "consumable";
       this.systemType.value = "scroll";
       this.parsingType = "scroll";
       return;
     }
 
-    let itemType: T5eInventoryTypes = this.itemTagTypes
+    // a listed loot item stays loot whatever DDB's tags say (the 2024 Paper is tagged "Consumable")
+    let itemType: T5eInventoryTypes = (this.#isListedLoot() ? [] : this.itemTagTypes)
       .map((itemType) => {
         if (itemType === "container") return "container";
         if (itemType === "consumable") return "consumable";
@@ -1745,7 +1757,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
     if (!itemType && this.ddbDefinition.type === "Gear"
       && ["Adventuring Gear"].includes(this.ddbDefinition.subType ?? "")
-      && !DDBItem.LOOT_ITEM.includes(this.ddbDefinition.name)
+      && !this.#isListedLoot()
     ) {
       // && data.definition.subType === "Adventuring Gear"
       // && data.definition.tags.includes('Utility')

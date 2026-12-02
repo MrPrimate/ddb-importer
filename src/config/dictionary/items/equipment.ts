@@ -11,6 +11,7 @@ export interface Equipment {
   CLOTHING_ITEMS: string[];
   EQUIPMENT_TRINKET: string[];
   LOOT_ITEM: string[];
+  LOOT_ITEM_2024: string[];
   LOOT_TYPES: Record<string, string>;
   NON_CONTAINERS: string[];
   CONSUMABLE_WONDROUS_ITEMS: string[];
@@ -59,6 +60,11 @@ export const EQUIPMENT: Equipment = {
     "Saddle, Military",
     "Saddle, Pack",
     "Saddle, Riding",
+    // the 2024 printings' names
+    "Exotic Saddle",
+    "Military Saddle",
+    "Riding Saddle",
+    "Robe",
   ],
   EQUIPMENT_TRINKET: [
     "Canoe",
@@ -100,6 +106,18 @@ export const EQUIPMENT: Equipment = {
     "Scale, Merchant's",
     "Signet Ring",
     "String",
+  ],
+  // 2024 Player's Handbook gear the official copies ship as plain loot (DDB tags some "Consumable");
+  // other books' records of the same name (Humblewood's 20-use Perfume) keep their own type
+  LOOT_ITEM_2024: [
+    "Map",
+    "Paper",
+    "Parchment",
+    "Perfume",
+    "Pole",
+    "Tent",
+    "Mirror",
+    "Ladder",
   ],
   LOOT_TYPES: {
     "Gemstone": "gem",
