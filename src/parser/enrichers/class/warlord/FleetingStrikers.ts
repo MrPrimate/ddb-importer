@@ -2,7 +2,9 @@ import _Warlord from "./_Warlord";
 
 /**
  * Packleader's Presence level 11. If the warlord is not where they ended their last turn, or is
- * obscured from the target, their first attack each turn deals an extra 1d10 damage.
+ * obscured from the target, their first attack each turn deals an extra 1d10 damage. With AC5e it is
+ * a once per turn damage opt-in on the warlord's own turn; whether it is the first attack and the
+ * movement or obscurement are judged by the player.
  */
 export default class FleetingStrikers extends _Warlord {
 
@@ -33,4 +35,25 @@ export default class FleetingStrikers extends _Warlord {
     };
   }
 
+  override get effects(): IDDBEffectHint[] {
+    // the feature and its same-named DDB action both resolve here; the passive opt-in lives on the feature
+    if (this.isAction) return [];
+    return [
+      {
+        name: "Fleeting Strikers (Automation)",
+        ac5eOnly: true,
+        options: {
+          transfer: true,
+          description: "Optional extra 1d10 on the first attack each turn when you moved or are obscured from the target. Decline it on later attacks once the first has been made.",
+        },
+        ac5eChanges: [
+          _Warlord.ChangeHelper.ac5eChange(
+            "bonus=1d10; oncePerTurn; optin; hasAttack && (!combat.active || isTurn)",
+            20,
+            "flags.automated-conditions-5e.damage.bonus",
+          ),
+        ],
+      },
+    ];
+  }
 }

@@ -23,7 +23,7 @@ export default class DivineRight extends _Warlord {
   }
 
   override get effects(): IDDBEffectHint[] {
-    const change = _Warlord.ChangeHelper.signedAddChange("min(2, @abilities.cha.mod)", 20, "system.attributes.ac.bonus");
+    const change = _Warlord.ChangeHelper.signedAddChange("max(0, min(2, @abilities.cha.mod))", 20, "system.attributes.ac.bonus");
     if (EffectGenerator.ARMORED_AC_CONDITION) {
       change.conditions = _Warlord.ChangeHelper.conditions([
         { o: "NOT", v: { k: "attributes.ac.equippedArmor.system.type.value", o: "exact", v: "heavy" } },

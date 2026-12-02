@@ -1,22 +1,26 @@
 import * as ClassEnrichers from "../../../src/parser/enrichers/class/_module";
+import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
-const { DestinedLeader, LeadershipDice, DemoralizationDice, InspiredWarrior, Warcry } = ClassEnrichers.Warlord;
+const {
+  DestinedLeader, LeadershipDice, DemoralizationDice, InspiredWarrior, Warcry,
+  MartialAdvantage, FleetingStrikers, WolfpackTactics, InspiredZeal, TirelessLeader,
+} = ClassEnrichers.Warlord;
 
 beforeAll(() => {
   installActivityConfigStubs();
 });
 
 /** A level `level` Warlord of the given Presence, as DDB's character payload lists it. */
-function warlord(level: number, subclass: string): Record<string, any> {
+function warlord(level: number, subclass: string, features: string[] = []): Record<string, any> {
   return {
     classes: [{
       level,
       isStartingClass: true,
       definition: { id: 2937594, name: "Warlord", classFeatures: [] },
       subclassDefinition: { id: 1, name: subclass, classFeatures: [] },
-      classFeatures: [],
+      classFeatures: features.map((name) => ({ definition: { name, requiredLevel: 1 } })),
     }],
   };
 }
@@ -56,6 +60,17 @@ describe("Warlord enrichers when munching", () => {
     const warcry = munch(Warcry, "Chieftain’s Presence", { isAction: true }) as any;
     expect(warcry.warcryRange).toBe(20);
   });
+
+  it("keeps the mule's Booming Shout range and Charismatic Leadership out of Tireless Leader", () => {
+    const features = ["Booming Shout", "Charismatic Leadership"];
+    const rallying = (enricher: any) => enricher.additionalActivities.find((a: any) => a.init.name === "Rallying Mark (d4s)");
+    const munched = rallying(munch(TirelessLeader, "Noble’s Presence", { character: warlord(20, "Noble’s Presence", features) }));
+    expect(munched.overrides.rangeValue).toBe(60);
+    expect(JSON.stringify(munched.build.damageParts)).not.toContain("@abilities.cha.mod");
+    const imported = rallying(makeEnricherData(TirelessLeader, { klass: "Warlord", character: warlord(20, "Noble’s Presence", features) }));
+    expect(imported.overrides.rangeValue).toBe(120);
+    expect(JSON.stringify(imported.build.damageParts)).toContain("@abilities.cha.mod");
+  });
 });
 
 describe("Warlord enrichers on a character import", () => {
@@ -75,5 +90,53 @@ describe("Warlord enrichers on a character import", () => {
       rawCharacter: { type: "character", system: { abilities: { cha: { value: 16 } } } },
     }) as any;
     expect(inspired.override.uses).toMatchObject({ max: "3", spent: 3 });
+  });
+});
+
+/** Module-only automation the audits cannot see (they run with no modules). */
+describe("Warlord module effects", () => {
+  const ac5eValue = (enricher: any): string => enricher.effects[0].ac5eChanges[0].value;
+
+  it("offers the rider damage as AC5e once per turn opt-ins on the feature only", () => {
+    const martial = makeEnricherData(MartialAdvantage, { klass: "Warlord" }) as any;
+    expect(martial.effects[0]).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+    expect(ac5eValue(martial)).toBe("bonus=2d6; oncePerTurn; optin; weapon && checkNearby(opponentId, 'different', 5, {count: (distance <= 5 ? 2 : 1)})");
+    expect(ac5eValue(makeEnricherData(FleetingStrikers, { klass: "Warlord" }))).toBe("bonus=1d10; oncePerTurn; optin; hasAttack && (!combat.active || isTurn)");
+    expect(ac5eValue(makeEnricherData(WolfpackTactics, { klass: "Warlord" }))).toBe("bonus=1d12; oncePerTurn; optin; hasAttack");
+    // the same-named DDB action must not build a second copy
+    expect((makeEnricherData(WolfpackTactics, { klass: "Warlord", isAction: true }) as any).effects).toEqual([]);
+  });
+
+  it("keeps AC5e values free of the words AC5e reads as a disposition filter", () => {
+    for (const Enricher of [MartialAdvantage, FleetingStrikers, WolfpackTactics]) {
+      expect(ac5eValue(makeEnricherData(Enricher, { klass: "Warlord" }))).not.toMatch(/allies|enemies/i);
+    }
+  });
+
+  it("makes Inspired Zeal a 30 foot aura on the warlord and allies", () => {
+    const aura = (makeEnricherData(InspiredZeal, { klass: "Warlord" }) as any).effects.find((e: any) => e.auraeffectsOnly);
+    expect(aura.auraeffects).toMatchObject({ applyToSelf: true, distanceFormula: "30", disposition: 1 });
+    // a weapon-attack damage rule, so an Unarmed Strike (mwak in dnd5e) gets no die
+    expect(aura.changes).toHaveLength(1);
+    expect(aura.changes[0]).toMatchObject({ key: "damage", type: "dnd5e.bonus", value: "1d4[radiant]" });
+    expect(JSON.stringify(aura.changes[0].conditions)).toContain("roll.attack.classification");
+    const region = (makeEnricherData(InspiredZeal, { klass: "Warlord" }) as any).effects.find((e: any) => e.auraeffectsNever);
+    expect(region.changes).toEqual(aura.changes);
+  });
+
+  it("gives Dauntless Standard Advantage on saves against Frightened through AC5e", () => {
+    const effects = (makeEnricherData(ItemEnrichers.DauntlessStandard) as any).effects;
+    expect(effects.map((e: any) => e.ac5eChanges[0].value)).toEqual(["riderStatuses.frightened", "riderStatuses.frightened"]);
+    // the save to end the condition is an opt-in on both effects
+    for (const effect of effects) {
+      expect(effect.ac5eChanges[1].value).toBe(
+        "optin; name=Dauntless Standard; description=A saving throw to end the Frightened condition; rollingActor.statuses.frightened && !riderStatuses.frightened",
+      );
+    }
+    expect(effects.find((e: any) => e.auraeffectsOnly).auraeffects).toMatchObject({
+      applyToSelf: true,
+      distanceFormula: "30",
+      script: `!sourceToken.actor.statuses.has("frightened") && !sourceToken.actor.statuses.has("incapacitated")`,
+    });
   });
 });
