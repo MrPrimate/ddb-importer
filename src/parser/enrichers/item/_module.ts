@@ -182,6 +182,7 @@ export { default as DaernsInstantFortress } from "./DaernsInstantFortress";
 export { default as DaggerOfVenom } from "./DaggerOfVenom";
 export { default as DanothsVisor } from "./DanothsVisor";
 export { default as DarkShardAmulet } from "./DarkShardAmulet";
+export { default as DauntlessStandard } from "./DauntlessStandard";
 export { default as DavyJonessKey } from "./DavyJonessKey";
 export { default as DawnAndDusk } from "./DawnAndDusk";
 export { default as DecanterOfEndlessWater } from "./DecanterOfEndlessWater";
