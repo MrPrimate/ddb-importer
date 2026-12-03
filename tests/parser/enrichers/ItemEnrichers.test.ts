@@ -7466,3 +7466,209 @@ describe("Flee, Mortals! item pass (2026-12-03)", () => {
     expect(pendant.effects[0].changes).toEqual([expect.objectContaining({ key: "system.details.type.value", value: "undead" })]);
   });
 });
+
+describe("Where Evil Lives item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, { data = { name, type: "equipment", system: {} }, parsingType = "wondrous" }: { data?: Record<string, any>; parsingType?: string } = {}) => build(Enricher, {
+    name,
+    is2014: true,
+    data,
+    ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
+  });
+  const weapon = (Enricher: TEnricher, name: string, system: Record<string, any> = {}) => named(Enricher, name, { data: { name, type: "weapon", system }, parsingType: "weapon" });
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init.name);
+
+  it("gives the WEL items DDB sends no limited use their text's pools, for character imports", () => {
+    for (const [Enricher, name, max, recovery, isWeapon] of [
+      [ItemEnrichers.EssenceOfShadowkeep, "Essence of Shadowkeep", "1", { period: "dusk", type: "recoverAll" }, false],
+      [ItemEnrichers.PsiLenses, "Psi Lenses", "1", { period: "dawn", type: "recoverAll" }, false],
+      [ItemEnrichers.XaantikorijeksLookingGlass, "Xaantikorijek's Looking Glass", "1", { period: "dawn", type: "recoverAll" }, false],
+      [ItemEnrichers.SpearOfGaelWode, "Spear of Gael Wode", "5", { period: "dawn", type: "formula", formula: "1d4 + 1" }, true],
+      [ItemEnrichers.SunEaterStaff, "Sun Eater Staff", "10", { period: "day", type: "formula", formula: "1d6 + 4" }, true],
+      [ItemEnrichers.WandOfRestoration, "Wand of Restoration", "6", { period: "dawn", type: "formula", formula: "1d4 + 2" }, false],
+      [ItemEnrichers.ShtrigaNonnasPotOfPlenty, "Shtriga Nonna's Pot of Plenty", "1", { period: "dusk", type: "recoverAll" }, false],
+    ] as [TEnricher, string, string, Record<string, string>, boolean][]) {
+      const item = isWeapon ? weapon(Enricher, name) : named(Enricher, name);
+      expect(item.override).toMatchObject({ retainUseSpent: true, uses: { max, spent: 0, recovery: [recovery] } });
+    }
+  });
+
+  it("gives every Foresight weapon a dawn reaction turning a miss into a hit, but not the ammunition root", () => {
+    // a character import has no pool: DDB sends the weapons no limited use
+    const longsword = weapon(ItemEnrichers.ForesightWeapon, "Foresight Longsword");
+    expect(names(longsword)).toEqual(["Calculate Maximum Damage", "Shift Causality"]);
+    expect(longsword.additionalActivities[1].build.activationOverride).toMatchObject({ type: "reaction" });
+    expect(longsword.additionalActivities[1].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(longsword.effects.map((effect: any) => effect.name)).toEqual(["Foresight: First Attack", "Foresight: First Attack Advantage"]);
+    expect(longsword.override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] } });
+    const root = weapon(ItemEnrichers.ForesightWeapon, "Foresight Weapon", { uses: { max: "" } });
+    expect(names(root)).toEqual(["Calculate Maximum Damage"]);
+    expect(root.override).toEqual({ retainUseSpent: true });
+  });
+
+  it("rolls the visage's extra 3d10 once as the color's type, and offers one resistance per color after a long rest", () => {
+    const visage = named(ItemEnrichers.DraconicVisage, "Draconic Visage");
+    expect(visage.activity.data.damage.parts).toHaveLength(1);
+    // the mask starts white, and dnd5e defaults to the part's first type
+    expect(visage.activity.data.damage.parts[0]).toMatchObject({ number: 3, denomination: 10, types: ["cold", "acid", "lightning", "poison", "fire"] });
+    expect(visage.override).toMatchObject({ uses: { max: "3", recovery: [{ period: "dawn" }] } });
+    expect(visage.additionalActivities[0].build.activationOverride).toMatchObject({ type: "longRest" });
+    // the resistance rides the mask, so it follows wearing it; it starts white
+    const scales = visage.effects.filter((effect: any) => effect.name.endsWith(" Scales"));
+    expect(scales.map((effect: any) => effect.changes[0].value)).toEqual(["acid", "lightning", "poison", "fire", "cold"]);
+    expect(scales.map((effect: any) => [effect.options.transfer, effect.options.disabled])).toEqual([
+      [true, true], [true, true], [true, true], [true, true], [true, false],
+    ]);
+  });
+
+  it("heals the essence's bearer for the damage dealt, and adds 1d6 necrotic to weapon attacks", () => {
+    const essence = named(ItemEnrichers.EssenceOfShadowkeep, "Essence of Shadowkeep");
+    expect(essence.type).toBe("heal");
+    expect(essence.override).toMatchObject({ retainUseSpent: true, uses: { max: "1" } });
+    expect(essence.activity).toMatchObject({ addItemConsume: true, data: { healing: { custom: { enabled: true, formula: "0" } } } });
+    expect(essence.effects[0].changes).toEqual([expect.objectContaining({ key: "damage", type: "dnd5e.bonus", value: "1d6[necrotic]" })]);
+  });
+
+  it("drops the crucible's +11 from every melee attack, keeping it on the lava's own attack", () => {
+    const crucible = named(ItemEnrichers.LavaCrucible, "Lava Crucible");
+    expect(names(crucible)).toEqual(["Fill with Lava", "Lava Attack", "Cast Scrying", "Cast Conjure Elemental", "Scrying", "Conjure Elemental"]);
+    expect(crucible.additionalActivities[1].overrides.data.attack).toMatchObject({ bonus: "11", flat: true });
+    expect(crucible.additionalActivities[1].build.targetOverride.affects.type).toBe("creatureOrObject");
+    // the casts keep their casting times, and scrying saves against the crucible's DC 20, not the caster's
+    expect(crucible.additionalActivities[2].build.activationOverride).toMatchObject({ type: "minute", value: 10 });
+    expect(crucible.additionalActivities[4].build.spellOverride.challenge).toMatchObject({ save: "20", override: true });
+    expect(crucible.additionalActivities[5].build.spellOverride.challenge).toMatchObject({ override: false });
+    const data = { name: "Lava Crucible", effects: [{ name: "Lava Crucible", system: { changes: [
+      { key: "system.traits.di.value", value: "fire" },
+      { key: "system.rolls.attack.mwak.bonus", value: "11" },
+    ] } }] };
+    crucible.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.traits.di.value"]);
+  });
+
+  it("casts the rod's spells once each per dusk, and speak with dead at will", () => {
+    const rod = named(ItemEnrichers.RodOfTheSovereignsServant, "Rod of the Sovereigns' Servant");
+    const casts = rod.additionalActivities.filter((activity: any) => activity.init.type === "cast");
+    expect(casts.map((activity: any) => activity.init.name)).toEqual(["Speak with Dead", "Animate Dead", "Bestow Curse", "Geas", "Raise Dead"]);
+    expect(casts[0].overrides).toMatchObject({ noConsumeTargets: true });
+    expect(casts[1].build.spellOverride.level).toBe(5);
+    // a fallback shows the spell's own casting time
+    const fallbacks = rod.additionalActivities.filter((activity: any) => activity.init.name.startsWith("Cast "));
+    expect(fallbacks.find((activity: any) => activity.init.name === "Cast Raise Dead").build.activationOverride).toMatchObject({ type: "hour", value: 1 });
+    for (const cast of casts.slice(1)) {
+      expect(cast.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dusk" }] });
+    }
+  });
+
+  it("casts the wand's restorations and the staff's spells on charges", () => {
+    const wand = named(ItemEnrichers.WandOfRestoration, "Wand of Restoration");
+    expect(names(wand)).toEqual(["Cast Lesser Restoration", "Cast Greater Restoration", "Lesser Restoration", "Greater Restoration", "Last Charge Check"]);
+    expect(wand.additionalActivities[3].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "4" });
+    const staff = weapon(ItemEnrichers.SunEaterStaff, "Sun Eater Staff");
+    expect(names(staff)).toContain("Melf's Acid Arrow");
+    const immunity = staff.effects.find((effect: any) => effect.activityMatch === "Fire Immunity");
+    expect(immunity).toMatchObject({ options: { transfer: false, expiry: "sourceStart" } });
+    expect(immunity.changes).toEqual([expect.objectContaining({ key: "system.traits.di.value", value: "fire" })]);
+  });
+
+  it("keeps the spear's parsed vines save and escape check beside its tree stride", () => {
+    const spear = weapon(ItemEnrichers.SpearOfGaelWode, "Spear of Gael Wode");
+    expect(spear.keepParsedActivities).toBe(true);
+    expect(names(spear)).toEqual(["Cast Tree Stride", "Tree Stride"]);
+    expect(spear.effects[0].changes).toEqual([expect.objectContaining({ key: "system.attributes.movement.ignoredDifficultTerrain", value: "all" })]);
+  });
+
+  it("turns the shield's bearer into a shadowy cloud once per dusk, moving DDB's fly speed into it", () => {
+    const shield = named(ItemEnrichers.ShieldOfShadowForm, "Shield of Shadow Form");
+    expect(shield.activity).toMatchObject({ name: "Engulf in Shadow", noConsumeTargets: true });
+    expect(shield.override).toMatchObject({ uses: { max: "1", recovery: [{ period: "dusk" }] } });
+    const keys = shield.effects[0].changes.map((change: any) => change.key);
+    expect(keys).toEqual(expect.arrayContaining(["system.attributes.movement.speeds.fly", "system.traits.dr.bypasses", "system.abilities.con.save.roll.mode"]));
+    const data = { name: "Shield of Shadow Form", effects: [{ name: "Shield of Shadow Form", system: { changes: [{ key: "system.attributes.movement.speeds.fly", value: "10" }] } }] };
+    shield.override.func({ enricher: { data } });
+    expect(data.effects).toEqual([]);
+  });
+
+  it("holds nine bloodstone charges, found with three, regained only from a dragon", async () => {
+    const sword = weapon(ItemEnrichers.NineLives, "Nine Lives");
+    expect(sword.override).toMatchObject({ retainUseSpent: true, uses: { max: "9", spent: 6, recovery: [] } });
+    // dynamic sync writes the 9-charge spent count to DDB, so a count DDB returns is not offset again
+    const synced = named(ItemEnrichers.NineLives, "Nine Lives", { data: { name: "Nine Lives", type: "weapon", system: { uses: { spent: 7 } } }, parsingType: "weapon" });
+    expect(synced.override.uses).toMatchObject({ max: "9", spent: 7 });
+    expect(names(sword)).toEqual(["Bloodstone Save", "Drink Dragon Blood"]);
+    expect(sword.additionalActivities[1].overrides).toMatchObject({ itemConsumeValue: "-min(1, @item.uses.spent)", addActivityConsume: true });
+    // a full sword spends neither the regain nor its dawn use
+    sword.data.system.activities = { drink: { name: "Drink Dragon Blood", consumption: { targets: [
+      { type: "itemUses", value: "-min(1, @item.uses.spent)" }, { type: "activityUses", value: "1" },
+    ] } } };
+    await sword.cleanup();
+    expect(sword.data.system.activities.drink.consumption.targets.map((target: any) => target.value)).toEqual(["-min(1, @item.uses.spent)", "min(1, @item.uses.spent)"]);
+  });
+
+  it("stops the WEL recipes, tome and enucleator spending their only use", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.YserthraxsCorruptionPoisonRecipe, "Yserthrax's Corruption Poison Recipe"],
+      [ItemEnrichers.GlowingPoisonRecipe, "Glowing Poison Recipe"],
+      [ItemEnrichers.HeavenkillerChronicles, "Heavenkiller Chronicles"],
+    ] as [TEnricher, string][]) {
+      const item = named(Enricher, name);
+      expect(item.activity).toMatchObject({ noConsumeTargets: true });
+      expect(item.override).toEqual({ uses: { spent: 0, max: "", recovery: [], autoDestroy: false } });
+    }
+    const glowing = named(ItemEnrichers.GlowingPoisonRecipe, "Glowing Poison Recipe");
+    expect(glowing.activity).toMatchObject({ noTemplate: true, targetType: "creature", data: { save: { dc: { calculation: "int", formula: "" } } } });
+    expect(glowing.clearAutoStatusEffect).toBe(true);
+    expect(glowing.effects[0]).toMatchObject({ activityMatch: "Glowing Poison", statuses: ["Poisoned"], options: { durationSeconds: 28800 } });
+    // the force damage is per turn, so the dose hint stays on the save
+    expect(named(ItemEnrichers.YserthraxsCorruptionPoisonRecipe, "Yserthrax's Corruption Poison Recipe").activity.primaryOnly).toBe(true);
+    const enucleator = named(ItemEnrichers.EnucleatorModifications, "Enucleator Modifications");
+    expect(enucleator.activity).toMatchObject({ noConsumeTargets: true });
+    expect(enucleator.override).toMatchObject({ uses: { max: "3", recovery: [] } });
+  });
+
+  it("keeps an activity-bearing type for the star map, the treasure rat, the balm and the spell form", () => {
+    const map = named(ItemEnrichers.StarMapOfCreation, "Star Map of Creation");
+    expect(map.activity).toMatchObject({ name: "Read an Omen", noConsumeTargets: true, activationType: "minute" });
+    expect(map.override).toEqual({ uses: { spent: 0, max: "", recovery: [], autoDestroy: false } });
+    const rat = named(ItemEnrichers.TreasureRat, "Treasure Rat");
+    expect(rat.activity).toMatchObject({ name: "Open the Cage", addItemConsume: true });
+    expect(rat.override).toMatchObject({ uses: { max: "1", recovery: [] } });
+    expect(rat.additionalActivities[0].overrides).toMatchObject({ itemConsumeValue: "-min(1, @item.uses.spent)" });
+    const balm = named(ItemEnrichers.BalmOfShiftingForm, "Balm of Shifting Form");
+    expect(balm.activity.data.duration).toMatchObject({ units: "spec", special: "Until you finish a long rest" });
+    expect(balm.effects[0]).toMatchObject({ activityMatch: "Apply the Balm", options: { expiry: "longRest" } });
+    const form = named(ItemEnrichers.SpellFormOfErasure, "Spell Form of Erasure");
+    expect(form.activity).toMatchObject({ name: "Complete the Ritual", activationType: "hour" });
+    expect(names(form)).toEqual(["Decipher the Sphere", "Erasure Check"]);
+    expect(form.additionalActivities[1].build.checkOverride).toMatchObject({ ability: "int", associated: ["arc"], dc: { formula: "40" } });
+  });
+
+  it("names the mirror's and the lenses' parsed actions and keeps their dawn spend", () => {
+    const mirror = named(ItemEnrichers.XaantikorijeksLookingGlass, "Xaantikorijek's Looking Glass");
+    expect(mirror.override).toMatchObject({ retainUseSpent: true, uses: { max: "1" } });
+    expect(mirror.activity).toMatchObject({ targetType: "creatureOrObject", targetCount: "1" });
+    expect(named(ItemEnrichers.PsiLenses, "Psi Lenses").activity).toMatchObject({ name: "Teleport to the Other Lens" });
+  });
+
+  it("gives the book of secrets ten secrets, an hour each", () => {
+    const book = named(ItemEnrichers.BookOfSecrets, "Book of Secrets");
+    expect(book.activity).toMatchObject({ name: "Find a Secret", activationType: "hour", addItemConsume: true });
+    expect(book.override).toMatchObject({ retainUseSpent: true, uses: { max: "10", recovery: [] } });
+  });
+
+  it("restores the soul lamp's charge from a death nearby, and gives the quill one sign-off of its own", () => {
+    const lamp = named(ItemEnrichers.SoulLamp, "Soul Lamp");
+    expect(lamp.additionalActivities[0].overrides).toMatchObject({ itemConsumeValue: "-min(1, @item.uses.spent)" });
+    expect(lamp.override).toMatchObject({ uses: { max: "6", recovery: [] } });
+    const quill = named(ItemEnrichers.TheClosingArgument, "The Closing Argument");
+    expect(quill.activity).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] } } });
+  });
+
+  it("flips the hourglass for a d4 on attacks and saves once per dawn, and halves the smash on a save", () => {
+    const sands = named(ItemEnrichers.SandsOfWar, "Sands of War");
+    expect(sands.activity).toMatchObject({ name: "Smash the Hourglass", data: { damage: { onSave: "half" } } });
+    const insight = sands.effects.find((effect: any) => effect.name === "Sands of War: Tactical Insight");
+    expect(insight.changes.map((change: any) => [change.key, change.value])).toEqual([["attack", "1d4"], ["save", "1d4"]]);
+    expect(sands.additionalActivities[1].overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+  });
+});
