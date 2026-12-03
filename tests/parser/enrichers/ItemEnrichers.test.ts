@@ -6852,3 +6852,220 @@ describe("Lairs of Etharis item pass (2026-12-03)", () => {
     expect(wand.override).toMatchObject({ retainUseSpent: true, uses: { max: "7", recovery: [{ period: "dawn", formula: "1d6 + 1" }] } });
   });
 });
+
+describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, { data = { name, type: "equipment", system: {} }, parsingType = "wondrous" }: { data?: Record<string, any>; parsingType?: string } = {}) => build(Enricher, {
+    name,
+    data,
+    ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
+  });
+  const weapon = (Enricher: TEnricher, name: string) => named(Enricher, name, { data: { name, type: "weapon", system: {} }, parsingType: "weapon" });
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init.name);
+
+  it("gives every seal the guardians' rebuke, replacing the parsed utility unless the seal is a weapon", () => {
+    const crest = named(ItemEnrichers.ChancellorsCrest, "Chancellor's Crest");
+    expect(crest.stopDefaultActivity).toBe(true);
+    const rebuke = crest.additionalActivities.find((activity: any) => activity.init.name === "Rebuke Guardians");
+    expect(rebuke.build.activationOverride).toMatchObject({ type: "action" });
+    expect(rebuke.build.rangeOverride).toMatchObject({ value: "30", units: "ft" });
+    expect(rebuke.overrides.data.roll).toMatchObject({ formula: "1d20 + @abilities.cha.mod" });
+    const rebuked = crest.effects.find((effect: any) => effect.name === "Rebuked");
+    expect(rebuked).toMatchObject({ activityMatch: "Rebuke Guardians", statuses: ["Incapacitated"], daeSpecialDurations: ["isDamaged"], options: { durationSeconds: 60 } });
+    expect(rebuked.changes[0]).toMatchObject({ key: "system.attributes.movement.multiplier", value: "0" });
+    // the staff keeps its quarterstaff attack
+    expect(weapon(ItemEnrichers.InscrutableStaff, "Inscrutable Staff").stopDefaultActivity).toBe(false);
+  });
+
+  it("casts the seals' spells on their own dawn uses or at will", () => {
+    expect(names(named(ItemEnrichers.ChancellorsCrest, "Chancellor's Crest"))).toEqual([
+      "Cast Detect Thoughts", "Cast Sending", "Cast Rary's Telepathic Bond",
+      "Detect Thoughts", "Sending", "Rary's Telepathic Bond", "Rebuke Guardians",
+    ]);
+    const seal = named(ItemEnrichers.StewardsSeal, "Steward's Seal");
+    const mageHand = seal.additionalActivities.find((activity: any) => activity.init.name === "Mage Hand");
+    expect(mageHand.overrides.addActivityConsume).toBeFalsy();
+    const telekinesis = seal.additionalActivities.find((activity: any) => activity.init.name === "Telekinesis");
+    expect(telekinesis.overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(names(seal)).toContain("Cast Mage Hand");
+    expect(seal.override).toEqual({ retainActivityUseSpent: true });
+    const signet = named(ItemEnrichers.SpymastersSignet, "Spymaster's Signet");
+    expect(names(signet)).toEqual(["Cast Disguise Self", "Disguise Self", "Turn Invisible", "Rebuke Guardians"]);
+    // an at-will fallback spends nothing; Turn Invisible holds its own dawn use on either spell path
+    expect(signet.additionalActivities[0].overrides).toMatchObject({ noConsumeTargets: true, data: { visibility: { requireMagic: true } } });
+    expect(signet.additionalActivities[2].overrides).toMatchObject({ addActivityConsume: true, addItemConsume: false, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(signet.override).toEqual({ retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } });
+    expect(signet.effects[0]).toMatchObject({ activityMatch: "Turn Invisible", statuses: ["Invisible"], options: { durationSeconds: 60 } });
+    // DDB's count of the dawn use seeds Turn Invisible's own
+    const data = { name: "Spymaster's Signet", type: "equipment", system: { uses: { max: "" }, activities: { i: { type: "utility", name: "Turn Invisible", uses: { spent: 0, max: "1" } } } } };
+    const shipped = build(ItemEnrichers.SpymastersSignet, {
+      name: "Spymaster's Signet",
+      data,
+      ddbParser: { ...parser, ddbItem: { limitedUse: { numberUsed: 1 } }, data, parsingType: "wondrous", originalName: "Spymaster's Signet", ddbName: "Spymaster's Signet", ddbDefinition: { description: "" } },
+    });
+    return shipped.cleanup().then(() => {
+      expect(data.system.activities.i.uses.spent).toBe(1);
+    });
+  });
+
+  it("gives the badge's allies 20 temporary hit points and Advantage on attacks and saves", () => {
+    const badge = named(ItemEnrichers.LordCommandersBadge, "Lord Commander's Badge");
+    const [command] = badge.additionalActivities;
+    expect(command).toMatchObject({ init: { name: "Bellowing Command", type: "heal" }, overrides: { addItemConsume: true, data: { healing: { custom: { formula: "20" }, types: ["temphp"] } } } });
+    expect(command.build.targetOverride.affects).toMatchObject({ count: "12", type: "ally" });
+    expect(badge.effects[0].changes.map((change: any) => change.key)).toEqual(["attack", "save"]);
+  });
+
+  it("spends staff charges on casts, keeps the free casts free and regains charges by hand", async () => {
+    const staff = weapon(ItemEnrichers.InscrutableStaff, "Inscrutable Staff");
+    const maze = staff.additionalActivities.find((activity: any) => activity.init.name === "Maze");
+    expect(maze.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "8" });
+    const mending = staff.additionalActivities.find((activity: any) => activity.init.name === "Mending");
+    expect(mending.overrides.addItemConsume).toBe(false);
+    const regain = staff.additionalActivities.find((activity: any) => activity.init.name === "Regain Charges");
+    expect(regain.overrides.itemConsumeValue).toBe("-min(1d10, @item.uses.spent)");
+    const contaminated = weapon(ItemEnrichers.StaffOfContaminatedPower, "Staff of Contaminated Power");
+    expect(names(contaminated)).toContain("Recharge With Crystal");
+    expect(contaminated.additionalActivities.find((activity: any) => activity.init.name === "Ray of Contamination").overrides.itemConsumeValue).toBe("6");
+    expect(staff.override).toMatchObject({ retainUseSpent: true, uses: { max: "20", recovery: [{ period: "dawn", formula: "2d10" }] } });
+    expect(contaminated.override).toMatchObject({ retainUseSpent: true, uses: { max: "20" } });
+    const orbData = { name: "Staff of Contaminated Power", type: "weapon", system: { activities: { o: { type: "cast", name: "Delerium Orb", spell: { uuid: "x" } } } } };
+    const focusData = { name: "Delerium Crystal Focus", type: "equipment", system: { activities: { d: { type: "utility", name: "Draw on the Crystal", uses: { spent: 0, max: "1" } } } } };
+    const focus = build(ItemEnrichers.DeleriumCrystalFocus, {
+      name: "Delerium Crystal Focus",
+      data: focusData,
+      ddbParser: { ...parser, ddbItem: { limitedUse: { numberUsed: 1 } }, data: focusData, parsingType: "wondrous", originalName: "Delerium Crystal Focus", ddbName: "Delerium Crystal Focus", ddbDefinition: { description: "" } },
+    });
+    // DDB's dawn pool on the item goes; its spent count seeds the draw's own use
+    expect(focus.override).toEqual({ retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } });
+    const linkedOrb = named(ItemEnrichers.StaffOfContaminatedPower, "Staff of Contaminated Power", { data: orbData, parsingType: "weapon" });
+    await Promise.all([focus.cleanup(), linkedOrb.cleanup()]);
+    expect(focusData.system.activities.d.uses.spent).toBe(1);
+    expect(orbData.system.activities.o).toMatchObject({ activation: { type: "action", condition: expect.stringContaining("no contamination") } });
+    const data = { name: "Inscrutable Staff", type: "weapon", system: { activities: { a: { type: "cast", name: "Misty Step", spell: { uuid: "x" }, activation: { type: "bonus" } } } } };
+    const built = named(ItemEnrichers.InscrutableStaff, "Inscrutable Staff", { data, parsingType: "weapon" });
+    return built.cleanup().then(() => {
+      expect(data.system.activities.a).toMatchObject({ activation: { type: "action", override: true }, consumption: { targets: [] } });
+    });
+  });
+
+  it("scales the lance's burning hands by the charges spent and refills the tank once a day", () => {
+    const lance = weapon(ItemEnrichers.FlameLance, "Flame Lance");
+    const refill = lance.additionalActivities.find((activity: any) => activity.init.name === "Refill the Tank");
+    expect(refill.overrides).toMatchObject({ itemConsumeValue: "-@item.uses.spent", addActivityConsume: true, data: { uses: { recovery: [{ period: "day" }] } } });
+    expect(lance.override).toMatchObject({ retainUseSpent: true, retainActivityUseSpent: true, uses: { max: "5" } });
+    const data = { name: "Flame Lance", type: "weapon", system: { activities: { a: { type: "cast", name: "Burning Hands", spell: { uuid: "x" } } } } };
+    const built = named(ItemEnrichers.FlameLance, "Flame Lance", { data, parsingType: "weapon" });
+    // without the spell the fallback stays, and spends charges the way the cast would
+    const fallbackData = { name: "Flame Lance", type: "weapon", system: { activities: { f: { type: "utility", name: "Cast Burning Hands" } } } };
+    const fallback = named(ItemEnrichers.FlameLance, "Flame Lance", { data: fallbackData, parsingType: "weapon" });
+    return Promise.all([built.cleanup(), fallback.cleanup()]).then(() => {
+      expect(data.system.activities.a).toMatchObject({
+        consumption: { targets: [{ type: "itemUses", value: "1", scaling: { mode: "amount" } }], scaling: { allowed: true, max: "@item.uses.value" } },
+        spell: { challenge: { save: "15", override: true } },
+      });
+      expect(fallbackData.system.activities.f).toMatchObject({
+        consumption: { targets: [{ type: "itemUses", value: "1", scaling: { mode: "amount" } }], scaling: { allowed: true, max: "@item.uses.value" } },
+      });
+    });
+  });
+
+  it("starts the skymetal shield empty, gains charges by reaction and blasts with all of them", () => {
+    const shield = named(ItemEnrichers.SkymetalShield, "Skymetal Shield");
+    expect(shield.activity).toMatchObject({ name: "Absorb Energy", activationType: "reaction", addItemConsume: true, itemConsumeValue: "-min(1, @item.uses.spent)" });
+    expect(shield.override).toMatchObject({ retainUseSpent: true, uses: { max: "5", spent: 5, recovery: [{ period: "dawn", type: "loseAll" }] } });
+    const [blast] = shield.additionalActivities;
+    expect(blast.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value" });
+    expect(blast.build.damageParts[0]).toMatchObject({ number: 1, denomination: 6, scaling: { mode: "whole", number: 1 } });
+    expect(shield.effects[0]).toMatchObject({ activityMatch: "Forceful Blast", statuses: ["Prone"] });
+  });
+
+  it("gives the delerium-forged weapons a spellcasting attack and a contaminating critical", () => {
+    const sword = weapon(ItemEnrichers.DeleriumForgedWeapon, "Delerium-Forged Longsword");
+    expect(names(sword)).toEqual(["Spellcasting Attack", "Contaminating Critical"]);
+    const [attack, save] = sword.additionalActivities;
+    expect(attack.build.attackData).toEqual({ ability: "spellcasting" });
+    expect(attack.overrides.data.damage).toEqual({ includeBase: true, parts: [] });
+    expect(save.build.saveOverride).toMatchObject({ ability: ["con"], dc: { formula: "15" } });
+    expect(sword.clearAutoEffects).toBe(false);
+    // the any-sword record carries a +2 to spell attacks its weapons do not
+    const root = named(ItemEnrichers.DeleriumForgedWeapon, "Delerium-Forged Blade", { data: { name: "Delerium-Forged Blade", type: "consumable", system: {} }, parsingType: "ammunition" });
+    expect(root.additionalActivities).toEqual([]);
+    expect(root.clearAutoEffects).toBe(true);
+  });
+
+  it("sets Ignacious ablaze for 4d6 radiant and casts zone of truth when drawn", () => {
+    const sword = weapon(ItemEnrichers.IgnaciousTheSwordOfBurningTruth, "Ignacious, the Sword of Burning Truth");
+    expect(names(sword)).toEqual(["Ablaze", "Cast Zone of Truth", "Zone of Truth"]);
+    const [ablaze, light] = sword.effects;
+    expect(ablaze.changes[0]).toMatchObject({ key: "damage", value: "4d6[radiant]" });
+    expect(light.tokenChanges.map((change: any) => [change.key, change.value])).toContainEqual(["token.light.dim", "80"]);
+    const data = { name: "Ignacious", type: "weapon", system: { activities: { z: { type: "cast", name: "Zone of Truth", spell: { uuid: "x" } } } } };
+    const built = named(ItemEnrichers.IgnaciousTheSwordOfBurningTruth, "Ignacious, the Sword of Burning Truth", { data, parsingType: "weapon" });
+    return built.cleanup().then(() => {
+      // the zone moves with the blade: an emanation from the wielder, not a placed sphere
+      expect(data.system.activities.z).toMatchObject({
+        range: { units: "self", override: true },
+        target: { template: { type: "radius", size: "15" }, override: true },
+        activation: { type: "special" },
+      });
+    });
+  });
+
+  it("makes the potions' self damage, Hit Point maximum loss and protection their own activities", () => {
+    const deleriumData = { name: "Aqua Delerium", type: "consumable", system: {} };
+    const deleriumParser = { ...parser, data: deleriumData, parsingType: "potion", originalName: "Aqua Delerium", ddbName: "Aqua Delerium", ddbDefinition: { description: "" } };
+    const delerium = build(ItemEnrichers.AquaDelerium, { name: "Aqua Delerium", is2014: true, data: deleriumData, ddbParser: deleriumParser });
+    expect(delerium.activity).toMatchObject({ name: "Drink", activationType: "action", targetSelf: true, data: { roll: { formula: "1d6" }, duration: { value: "1", units: "hour" } } });
+    expect(names(delerium)).toEqual(["Second Dose", "Reduce Hit Point Maximum", "Drink (No Spell Slots)"]);
+    const [second, maximum, noSlots] = delerium.additionalActivities;
+    expect(second.overrides.data.consumption.scaling).toEqual({ allowed: true, max: "6" });
+    expect(maximum.overrides.data.damage.parts[0]).toMatchObject({ types: ["maximum"], custom: { enabled: true, formula: "0" } });
+    expect(noSlots.overrides).toMatchObject({ addItemConsume: true, activationType: "action" });
+    // the stack stays at quantity 0 so the follow-ups outlive the last dose
+    expect(delerium.override).toEqual({ spendOwnQuantity: true });
+    // the 2024 Monsters of Drakkenheim printing drinks as a bonus action
+    const delerium2024 = build(ItemEnrichers.AquaDelerium, { name: "Aqua Delerium", data: deleriumData, ddbParser: deleriumParser });
+    expect([delerium2024.activity.activationType, delerium2024.additionalActivities[2].overrides.activationType]).toEqual(["bonus", "bonus"]);
+    const expurgo = named(ItemEnrichers.AquaExpurgo, "Aqua Expurgo", { data: { name: "Aqua Expurgo", type: "consumable", system: {} } });
+    expect(expurgo.effects.map((effect: any) => [effect.activityMatch, effect.options.durationSeconds])).toEqual([["Administer", 21600], ["Protection Expires", 60]]);
+    // the expiry lands on the protected creature, who may not be the one that administered it
+    for (const followUp of expurgo.additionalActivities) {
+      expect(followUp.build.targetOverride).toMatchObject({ override: true, affects: { type: "creature", count: "1" } });
+    }
+    expect(expurgo.additionalActivities[0].overrides.activationCondition).toContain("can't be reduced or prevented");
+    expect(noSlots.overrides.activationCondition).not.toContain("can't be reduced or prevented");
+    const dust = named(ItemEnrichers.RefinedDeleriumDust, "Refined Delerium Dust");
+    expect(dust.clearAutoEffects).toBe(true);
+    expect(dust.effects[0]).toMatchObject({ options: { transfer: false, durationSeconds: 60 } });
+    expect(dust.effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.advantage", value: "isSpell" });
+    const arrows = named(ItemEnrichers.HardenedDeleriumTippedArrows, "Hardened Delerium-tipped Arrows", { data: { name: "Hardened Delerium-tipped Arrows", type: "consumable", system: {} }, parsingType: "ammunition" });
+    // the ammunition's own damage carries the 3d6, so the tip is the save alone
+    expect(arrows.activity).toMatchObject({ name: "Delerium Tip", removeDamageParts: true });
+    expect(named(ItemEnrichers.BottledComet, "Bottled Comet").activity).toMatchObject({ data: { damage: { onSave: "none" }, target: { template: { type: "sphere", size: "20" } } } });
+  });
+
+  it("drops DDB's poison damage immunity from the hazewalker plate", () => {
+    const plate = named(ItemEnrichers.HazewalkerPlate, "Hazewalker Plate");
+    const data = {
+      name: "Hazewalker Plate",
+      effects: [{ name: "Hazewalker Plate", system: { changes: [{ key: "system.traits.di.value", value: "poison" }, { key: "system.traits.dr.value", value: "poison" }] } }],
+    };
+    plate.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change) => change.key)).toEqual(["system.traits.dr.value"]);
+  });
+
+  it("brings the shield's counterspell charges and the starcrossed charges back at dawn", () => {
+    const shield = named(ItemEnrichers.TheShieldOfSacredFlame, "The Shield of Sacred Flame");
+    expect(shield.override).toMatchObject({ uses: { max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] } });
+    expect(names(shield)).toEqual(["Cast Counterspell", "Counterspell"]);
+    const starcrossed = weapon(ItemEnrichers.StarcrossedWeapon, "Starcrossed Longbow");
+    expect(starcrossed.override).toMatchObject({ uses: { max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] } });
+    expect(starcrossed.additionalActivities[0].build.targetOverride.template).toMatchObject({ type: "sphere", size: "10" });
+    const generic = named(ItemEnrichers.StarcrossedWeapon, "Starcrossed Bow", { data: { name: "Starcrossed Bow", type: "consumable", system: {} }, parsingType: "ammunition" });
+    expect(generic.additionalActivities[0].build.rangeOverride).toMatchObject({ value: "150", units: "ft" });
+    const system = { properties: ["amm", "lod", "two", "mgc"], ammunition: { type: "crossbowBolt" } };
+    starcrossed.override.func({ enricher: { data: { type: "weapon", system } } });
+    expect(system).toEqual({ properties: ["two", "mgc"], ammunition: { type: "" } });
+  });
+});
