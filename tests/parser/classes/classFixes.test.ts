@@ -70,15 +70,53 @@ describe("DDBClass scale fixes", () => {
     expect(scales(legacy)["ki-points"].name).toBe("Ki Points");
   });
 
+  function barbarianStub(is2014: boolean): any {
+    const stub = makeStub("Barbarian", { is2014 });
+    stub._barbarian2014RagesFix = DDBClass.prototype._barbarian2014RagesFix;
+    stub._addAdvancementToFeature = () => undefined;
+    return stub;
+  }
+
+  const rages2014 = { 1: { value: 2 }, 3: { value: 3 }, 6: { value: 4 }, 12: { value: 5 }, 17: { value: 6 }, 20: { value: 999 } };
+
   it("adds Rage Damage only when the class did not already generate it", () => {
-    const stub = makeStub("Barbarian", { is2014: true });
+    const stub = barbarianStub(true);
     DDBClass.prototype._barbarianFixes.call(stub);
     expect(scales(stub)["rage-damage"]).toEqual({ name: "Rage Damage", type: "number", scale: { 1: { value: 2 }, 9: { value: 3 }, 16: { value: 4 } } });
 
-    const already = makeStub("Barbarian", { is2014: true });
+    const already = barbarianStub(true);
     already._addAdvancement({ _id: "existingRage0000", type: "ScaleValue", name: "Rage Damage", configuration: { identifier: "rage-damage", type: "number", scale: {} } });
     DDBClass.prototype._barbarianFixes.call(already);
-    expect(Object.keys(already.data.system.advancement)).toEqual(["existingRage0000"]);
+    expect(Object.keys(scales(already))).toEqual(["rage-damage", "rages"]);
+    expect(already.data.system.advancement.existingRage0000.configuration.scale).toEqual({});
+  });
+
+  it("replaces the 2014 Rages scale DDB fills from the Rage Damage column with the PHB rage count", () => {
+    // DDB's 2014 Rage feature levelScales are "Damage +2/+3/+4", renamed to Rages by SPECIAL_ADVANCEMENTS
+    const stub = barbarianStub(true);
+    stub._addAdvancement({
+      _id: "ddbRages0000000a",
+      type: "ScaleValue",
+      name: "Rages",
+      configuration: { identifier: "rages", type: "number", scale: { 1: { value: 2 }, 9: { value: 3 }, 16: { value: 4 } } },
+    });
+    DDBClass.prototype._barbarianFixes.call(stub);
+    const result = scales(stub);
+    expect(result["rages"]).toEqual({ name: "Rages", type: "number", scale: rages2014 });
+    expect(stub.data.system.advancement.ddbRages0000000a.configuration.identifier).toBe("rages");
+    expect(result["rage-damage"].scale).toEqual({ 1: { value: 2 }, 9: { value: 3 }, 16: { value: 4 } });
+
+    const missing = barbarianStub(true);
+    DDBClass.prototype._barbarianFixes.call(missing);
+    expect(scales(missing)["rages"].scale).toEqual(rages2014);
+  });
+
+  it("leaves the 2024 Rages scale DDB generates alone", () => {
+    const stub = barbarianStub(false);
+    const scale = { 1: { value: 2, period: "lr" }, 3: { value: 3 }, 6: { value: 4 }, 12: { value: 5 }, 17: { value: 6 } };
+    stub._addAdvancement({ _id: "ddbRages0000000b", type: "ScaleValue", name: "Rages", configuration: { identifier: "rages", type: "usage", scale } });
+    DDBClass.prototype._barbarianFixes.call(stub);
+    expect(scales(stub)["rages"]).toEqual({ name: "Rages", type: "usage", scale });
   });
 
   it("builds the Bardic Inspiration die progression and the Pugilist Moxie pool", () => {

@@ -534,7 +534,10 @@ export default class DDBClass extends DDBBaseClass {
       this._addAdvancement(damage);
     }
 
-    if (this.is2014) return;
+    if (this.is2014) {
+      this._barbarian2014RagesFix();
+      return;
+    }
     // the Brutal Strike die is a scale on the feature's own item (@scale.brutal-strike.damage)
     const brutalStrike = AdvancementHelper.buildDiceScale({
       name: "Brutal Strike",
@@ -545,6 +548,36 @@ export default class DDBClass extends DDBBaseClass {
       },
     });
     this._addAdvancementToFeature("Brutal Strike", brutalStrike);
+  }
+
+  /**
+   * DDB's 2014 Rage feature carries the Rage Damage column as its levelScales (the 2024 feature
+   * carries the rage count), so the SPECIAL_ADVANCEMENTS "Rage" rename turns the damage bonus into
+   * a "Rages" scale. Its scale is replaced with the PHB 2014 rage count, as the dnd5e SRD class
+   * has it (999 for Unlimited at 20th level). The advancement keeps its id so re-imports match it.
+   */
+  _barbarian2014RagesFix() {
+    const rages = AdvancementHelper.buildNumberScale({
+      name: "Rages",
+      identifier: "rages",
+      scale: {
+        1: 2,
+        3: 3,
+        6: 4,
+        12: 5,
+        17: 6,
+        20: 999,
+      },
+    }) as I5eAdvancementScaleValue;
+    const existing = Object.values(this._advancementData).find((a) =>
+      a.type === "ScaleValue" && DDBBaseClass.scaleValueIdentifier(a) === "rages",
+    ) as I5eAdvancementScaleValue | undefined;
+    if (!existing) {
+      this._addAdvancement(rages);
+      return;
+    }
+    existing.name = rages.name;
+    existing.configuration = rages.configuration;
   }
 
   _bardFixes() {
