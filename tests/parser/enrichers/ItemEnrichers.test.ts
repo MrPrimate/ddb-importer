@@ -7838,3 +7838,255 @@ describe("Grim Hollow: Player Pack item pass (2026-12-03)", () => {
     expect(named(ItemEnrichers.CarvalothScaleArmor, "Carvaloth Scale Armor", { is2014: false }).effects).toEqual([]);
   });
 });
+
+describe("Book of Ebon Tides item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, { data = { name, type: "equipment", system: {} }, parsingType = "wondrous", sourceId = 151 }: { data?: Record<string, any>; parsingType?: string; sourceId?: number } = {}) => build(Enricher, {
+    name,
+    is2014: true,
+    data,
+    ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId, sourceType: 1 }] } },
+  });
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name ?? activity.overrides?.name);
+
+  it("gives the charged items DDB sends no limited use their text's pools", () => {
+    for (const [Enricher, name, max, recovery] of [
+      [ItemEnrichers.BookOfEbonTides, "Book of Ebon Tides", "15", { period: "dawn", type: "formula", formula: "2d6 + 3" }],
+      [ItemEnrichers.HecatesLantern, "Hecate's Lantern", "12", { period: "dawn", type: "formula", formula: "1d12 + 1" }],
+      [ItemEnrichers.HecatesDagger, "Hecate's Dagger", "1", { period: "day", type: "recoverAll" }],
+      [ItemEnrichers.StaffOfRadiance, "Staff of Radiance", "10", { period: "dawn", type: "formula", formula: "1d6 + 4" }],
+      [ItemEnrichers.StaffOfTheVoid, "Staff of the Void", "10", { period: "day", type: "formula", formula: "1d6 + 4" }],
+      [ItemEnrichers.WandOfShadows, "Wand of Shadows", "5", { period: "day", type: "formula", formula: "1d6 + 1" }],
+      [ItemEnrichers.WandOfTides, "Wand of Tides", "5", { period: "day", type: "formula", formula: "1d4 + 1" }],
+      [ItemEnrichers.RingOfDaylight, "Ring of Daylight", "3", { period: "dawn", type: "formula", formula: "1d3" }],
+      [ItemEnrichers.RingOfTheGhouls, "Ring of the Ghouls", "3", { period: "dawn", type: "formula", formula: "1d3" }],
+      [ItemEnrichers.ShieldOfDawnsHerald, "Shield of Dawn's Herald", "3", { period: "dawn", type: "formula", formula: "1d3" }],
+      [ItemEnrichers.ShieldOfSwans, "Shield of Swans", "3", { period: "dawn", type: "formula", formula: "1d3" }],
+      [ItemEnrichers.WhisperingCloak, "Whispering Cloak", "60", { period: "dusk", type: "recoverAll" }],
+      [ItemEnrichers.GhostArmor, "Ghost Armor (Hide)", "@details.level", { period: "day", type: "recoverAll" }],
+      [ItemEnrichers.SerpentHide, "Serpent Hide", "1", { period: "lr", type: "recoverAll" }],
+      [ItemEnrichers.ArmorOfTheBlackRiver, "Armor of the Black River (Plate)", "1", { period: "dawn", type: "recoverAll" }],
+      [ItemEnrichers.FrostglowWeapon, "Frostglow Dagger", "1", { period: "dawn", type: "recoverAll" }],
+    ] as [TEnricher, string, string, Record<string, string>][]) {
+      expect(named(Enricher, name).override).toMatchObject({ retainUseSpent: true, uses: { max, recovery: [recovery] } });
+    }
+  });
+
+  it("throws an illusion seed for its one use, destroying it, with everything it does on the throw", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.AleSeed, "Ale Seed"],
+      [ItemEnrichers.DragonSeed, "Dragon Seed"],
+      [ItemEnrichers.TavernSeed, "Tavern Seed"],
+    ] as [TEnricher, string][]) {
+      const seed = named(Enricher, name);
+      expect(seed.override).toEqual({ uses: { spent: 0, max: "1", recovery: [], autoDestroy: true } });
+      expect(seed.activity).toMatchObject({ name: "Throw the Seed", activationType: "action", addItemConsume: true, targetType: "space" });
+      // throwing the last seed deletes the item, so nothing may wait for later on it
+      expect(seed.additionalActivities ?? []).toEqual([]);
+    }
+    expect(named(ItemEnrichers.DragonSeed, "Dragon Seed").activity.data.roll).toMatchObject({ formula: "1d20" });
+    expect(named(ItemEnrichers.DragonSeed, "Dragon Seed").activity.activationCondition).toContain("Charisma saving throw");
+    expect(named(ItemEnrichers.RainAndThunderSeed, "Rain and Thunder Seed").activity.data).toMatchObject({ roll: { formula: "1d8" }, duration: { special: "1d8 hours" } });
+    const bonfire = named(ItemEnrichers.BonfireSeed, "Bonfire Seed");
+    expect(bonfire.type).toBe("damage");
+    expect(bonfire.activity.data.damage.parts[0]).toMatchObject({ number: 2, denomination: 6, types: ["fire"] });
+    const forest = named(ItemEnrichers.ForestSeed, "Forest Seed");
+    expect(forest.type).toBe("check");
+    expect(forest.activity.data.check).toEqual({ ability: "", associated: ["nat", "sur"], dc: { calculation: "", formula: "" } });
+    expect(named(ItemEnrichers.KnightlySeed, "Knightly Seed").activity.data.check.associated).toEqual(["ath", "acr"]);
+    expect(named(ItemEnrichers.AleSeed, "Ale Seed").type).toBe("utility");
+  });
+
+  it("moves always-on speeds and senses DDB gave into the activated forms", () => {
+    const effect = (name: string, key: string) => ({ name, system: { changes: [{ key, value: "1" }] } });
+    for (const [Enricher, name, key] of [
+      [ItemEnrichers.ArmorOfTheBlackRiver, "Armor of the Black River (Plate)", "system.attributes.movement.speeds.fly"],
+      [ItemEnrichers.ShieldOfSwans, "Shield of Swans", "system.attributes.movement.speeds.fly"],
+      [ItemEnrichers.EmeraldGoblet, "Emerald Goblet", "system.attributes.senses.ranges.darkvision"],
+      [ItemEnrichers.BookOfEbonTides, "Book of Ebon Tides", "system.skills.arc.value"],
+    ] as [TEnricher, string, string][]) {
+      const data = { name, effects: [effect(name, key), effect(`${name}: Kept`, key)] };
+      named(Enricher, name).override.func({ enricher: { data } });
+      expect(data.effects.map((entry: any) => entry.name)).toEqual([`${name}: Kept`]);
+    }
+    const raven = { name: "Cloak of the Raven", effects: [{ name: "Cloak of the Raven", system: { changes: [
+      { key: "system.attributes.movement.speeds.fly", value: "30" }, { key: "system.skills.prc.roll.mode", value: "1" },
+    ] } }] };
+    named(ItemEnrichers.CloakOfTheRaven, "Cloak of the Raven").override.func({ enricher: { data: raven } });
+    expect(raven.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.skills.prc.roll.mode"]);
+    expect(named(ItemEnrichers.ArmorOfTheBlackRiver, "Armor of the Black River").effects[0]).toMatchObject({
+      activityMatch: "Ghostly Form",
+      options: { durationSeconds: 600 },
+      changes: [{ key: "system.attributes.movement.speeds.fly", value: "200" }],
+    });
+  });
+
+  it("gives the frostglow light paralysis on a failure and a halted speed either way, and drops DDB's parsed save", () => {
+    const dagger = named(ItemEnrichers.FrostglowWeapon, "Frostglow Dagger", { data: { name: "Frostglow Dagger", type: "weapon", system: {} }, parsingType: "weapon" });
+    expect(dagger.activity).toMatchObject({ primaryOnly: true, data: { duration: { units: "inst" } } });
+    expect(dagger.additionalActivities[0].build).toMatchObject({
+      saveOverride: { ability: ["con"], dc: { formula: "15" } },
+      activationOverride: { type: "bonus" },
+      targetOverride: { template: { type: "radius", size: "30" } },
+    });
+    expect(dagger.effects.map((effect: any) => [effect.statuses ?? [], effect.onSave ?? false])).toEqual([[[], true], [["paralyzed"], false]]);
+    const data = { name: "Frostglow Dagger", system: { activities: { attack: { type: "attack", name: "" }, save: { type: "save", name: "Save" } } } };
+    dagger.override.func({ enricher: { data } });
+    expect(Object.keys(data.system.activities)).toEqual(["attack"]);
+    const root = named(ItemEnrichers.FrostglowWeapon, "Frostglow Weapon");
+    expect([root.activity, root.additionalActivities, root.override]).toEqual([null, [], null]);
+  });
+
+  it("adds 10 feet to each lunar lance's reach, keeping a thrown spear's range", () => {
+    const reach = (name: string, properties: string[], range: Record<string, any>) => {
+      const data = { name, system: { properties, range } };
+      named(ItemEnrichers.LunarLances, name).override.func({ enricher: { data } });
+      return data.system.range;
+    };
+    expect(reach("Lunar Glaive", ["hvy", "rch", "two"], { value: 10, units: "ft" })).toEqual({ value: null, units: "ft", reach: 20 });
+    expect(reach("Lunar Quarterstaff", ["ver"], { value: 5, units: "ft" })).toEqual({ value: null, units: "ft", reach: 15 });
+    expect(reach("Lunar Spear", ["thr", "ver"], { value: 20, long: 60, units: "ft" })).toEqual({ value: 20, long: 60, units: "ft", reach: 15 });
+    expect(named(ItemEnrichers.LunarLances, "Lunar Lances").override).toBeNull();
+    // the exact hints also reach another book's moonlight Lunar Halberd and Lunar Lance
+    expect(named(ItemEnrichers.LunarLances, "Lunar Halberd", { sourceId: 160 }).override).toBeNull();
+  });
+
+  it("turns the skin cloaks and serpent hide into their beasts, keeping what each says you keep", () => {
+    const form = (Enricher: TEnricher, name: string) => named(Enricher, name).activity;
+    expect(named(ItemEnrichers.BearskinCloak, "Bearskin Cloak").beast).toBe("Brown Bear");
+    expect(named(ItemEnrichers.WolfskinCloak, "Wolfskin Cloak").beast).toBe("Dire Wolf");
+    expect(named(ItemEnrichers.SerpentHide, "Serpent Hide").beast).toBe("Giant Constrictor Snake");
+    expect(form(ItemEnrichers.BearskinCloak, "Bearskin Cloak").data.settings.keep).toEqual(expect.arrayContaining(["physical", "mental", "saves", "hp"]));
+    expect(form(ItemEnrichers.SerpentHide, "Serpent Hide").data.settings.keep).not.toContain("physical");
+    expect(form(ItemEnrichers.SerpentHide, "Serpent Hide")).toMatchObject({ name: "Assume Serpent Form", addItemConsume: true });
+    // pinned by the 2014 DDB id for the factory's resolver, whatever the legacy postfix names the actor
+    expect(form(ItemEnrichers.BearskinCloak, "Bearskin Cloak").data.profiles.map((profile: any) => [profile.name, profile.uuid])).toEqual([["Brown Bear#16816", ""]]);
+    expect(form(ItemEnrichers.WolfskinCloak, "Wolfskin Cloak").data.profiles[0].name).toBe("Dire Wolf#16841");
+    expect(form(ItemEnrichers.SerpentHide, "Serpent Hide").data.profiles[0].name).toBe("Giant Constrictor Snake#16878");
+    // features you keep keep their effects
+    expect(form(ItemEnrichers.BearskinCloak, "Bearskin Cloak").data.settings.effects).toEqual(["origin", "otherOrigin", "spell", "class", "feat", "background"]);
+    const seal = named(ItemEnrichers.SealskinCloak, "Sealskin Cloak");
+    expect(seal.effects[0].changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.attributes.ac.override", "12"],
+      ["system.attributes.movement.speeds.swim", "40"],
+    ]);
+    expect(seal.additionalActivities[0].overrides.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 8, bonus: "@mod", types: ["piercing"] });
+  });
+
+  it("casts each charged item's spells for their costs, the free ones spending nothing", () => {
+    const radiance = named(ItemEnrichers.StaffOfRadiance, "Staff of Radiance", { data: { name: "Staff of Radiance", type: "weapon", system: {} }, parsingType: "weapon" });
+    const casts = radiance.additionalActivities.filter((activity: any) => activity.init?.type === "cast");
+    expect(casts.map((cast: any) => [cast.init.name, cast.overrides.itemConsumeValue ?? "0"])).toEqual([
+      ["Burning Radiance", "4"], ["Daylight", "2"], ["Searing Sun", "3"], ["Sunburst", "5"], ["Douse Light", "0"], ["Light", "0"],
+    ]);
+    const book = named(ItemEnrichers.BookOfEbonTides, "Book of Ebon Tides");
+    expect(names(book).slice(0, 3)).toEqual(["Ebon Tides", "Shadow Lore", "Retributive Shadows"]);
+    expect(book.additionalActivities[0]).toMatchObject({ build: { checkOverride: { ability: "int", associated: ["arc"] } }, overrides: { itemConsumeValue: "5" } });
+    expect(book.effects[0].changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.skills.arc.bonuses.check", "@prof"], ["system.skills.his.bonuses.check", "@prof"], ["system.skills.rel.bonuses.check", "@prof"],
+    ]);
+    const dagger = named(ItemEnrichers.HecatesDagger, "Hecate's Dagger");
+    const geas = dagger.additionalActivities.find((activity: any) => activity.init?.type === "cast" && activity.init.name === "Geas");
+    expect(geas.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "day" }] });
+    const lantern = named(ItemEnrichers.HecatesLantern, "Hecate's Lantern");
+    expect(lantern.additionalActivities.find((activity: any) => activity.init?.name === "Force Shift").build.saveOverride).toMatchObject({ ability: ["cha"], dc: { formula: "13" } });
+  });
+
+  it("lets the wand of shadows raise darkbolt a level for each further charge", async () => {
+    const data = { name: "Wand of Shadows", system: { activities: { cast: { type: "cast", name: "Darkbolt", spell: { uuid: "x" }, consumption: {} } } } };
+    const wand = build(ItemEnrichers.WandOfShadows, { name: "Wand of Shadows", is2014: true, data, ddbParser: { ...parser, data, parsingType: "wand", originalName: "Wand of Shadows", ddbName: "Wand of Shadows", ddbDefinition: { description: "" } } });
+    await wand.cleanup();
+    expect(data.system.activities.cast).toMatchObject({
+      consumption: { targets: [{ type: "itemUses", value: "1", scaling: { mode: "amount", formula: "1" } }], scaling: { allowed: true, max: "5" } },
+      spell: { level: 2 },
+    });
+  });
+
+  it("fixes the wines' and philters' effects", () => {
+    const winter = { name: "Wine of the Winter Court", effects: [{ name: "x", system: { changes: [{ key: "system.abilities.wis.save.roll.bonus", value: "@abilities.wis.mod" }] } }] };
+    named(ItemEnrichers.WineOfTheWinterCourt, "Wine of the Winter Court").override.func({ enricher: { data: winter } });
+    expect(winter.effects[0].system.changes[0].value).toBe("@prof");
+    const anger = named(ItemEnrichers.PhilterOfRighteousAnger, "Philter of Righteous Anger");
+    expect(anger.clearAutoEffects).toBe(true);
+    expect(anger.effects[0].changes.map((change: any) => change.key)).toEqual([
+      "system.rolls.attack.mwak.mode", "system.rolls.attack.msak.mode", "system.rolls.damage.mwak.bonus",
+    ]);
+    expect(anger.activity.data.damage.parts).toEqual([]);
+    expect(named(ItemEnrichers.WineOfTheStarryVoid, "Wine of the Starry Void").activity.data.roll).toMatchObject({ formula: "10d20" });
+  });
+
+  it("spends a whispering cloak use per minute of shadow form, up to all 60", () => {
+    const cloak = named(ItemEnrichers.WhisperingCloak, "Whispering Cloak");
+    expect(cloak.activity).toMatchObject({ addScalingMode: "amount", addScalingFormula: "", addConsumptionScalingMax: "@item.uses.max", data: { duration: { value: "@scaling", units: "minute" } } });
+  });
+
+  it("casts the book's spells as an action and geas from the dagger at its own casting time", async () => {
+    const cast = (name: string) => ({ type: "cast", name, spell: { uuid: "x" }, activation: { type: "bonus", value: 1 }, consumption: { targets: [] } });
+    const book = { name: "Book of Ebon Tides", system: { activities: { a: cast("Cloak of Shadow"), b: cast("Shadow Gateway") } } };
+    await build(ItemEnrichers.BookOfEbonTides, { name: book.name, is2014: true, data: book, ddbParser: { ...parser, data: book, parsingType: "wondrous", originalName: book.name, ddbName: book.name, ddbDefinition: { description: "" } } }).cleanup();
+    expect(Object.values(book.system.activities).map((activity: any) => activity.activation)).toEqual([
+      { type: "action", value: 1, condition: "", override: true }, { type: "action", value: 1, condition: "", override: true },
+    ]);
+    const dagger = { name: "Hecate's Dagger", system: { activities: { a: cast("Geas") } } };
+    await build(ItemEnrichers.HecatesDagger, { name: dagger.name, is2014: true, data: dagger, ddbParser: { ...parser, data: dagger, parsingType: "weapon", originalName: dagger.name, ddbName: dagger.name, ddbDefinition: { description: "" } } }).cleanup();
+    expect(dagger.system.activities.a).toMatchObject({
+      activation: { type: "minute", value: 1 },
+      uses: { max: "1", recovery: [{ period: "day" }] },
+      consumption: { targets: [{ type: "activityUses", value: "1" }] },
+    });
+    expect(named(ItemEnrichers.HecatesDagger, "Hecate's Dagger").effects[0].ac5eChanges[0].value).toMatch(/^optin; ability\.int \|\| ability\.wis \|\| ability\.cha;/);
+    expect(named(ItemEnrichers.PhilterOfWakingDreams, "Philter of Waking Dreams").override).toEqual({ spendOwnQuantity: true });
+    const check = named(ItemEnrichers.BookOfEbonTides, "Book of Ebon Tides").additionalActivities.find((activity: any) => activity.init?.name === "Last Charge Check");
+    expect(check.overrides.activationCondition).toContain("loses its Spells property");
+  });
+
+  it("keeps the free casts free when DDB ships them with a charge cost", async () => {
+    const shipped = (name: string) => ({ type: "cast", name, spell: { uuid: "x" }, uses: { spent: 0, max: "", recovery: [] }, consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] } });
+    for (const [Enricher, name, free] of [
+      [ItemEnrichers.BookOfEbonTides, "Book of Ebon Tides", "Minor Illusion"],
+      [ItemEnrichers.StaffOfRadiance, "Staff of Radiance", "Light"],
+      [ItemEnrichers.StaffOfTheVoid, "Staff of the Void", "Word of Misfortune"],
+    ] as [TEnricher, string, string][]) {
+      const data = { name, system: { activities: { a: shipped(free) } } };
+      await build(Enricher, { name, is2014: true, data, ddbParser: { ...parser, data, parsingType: "wondrous", originalName: name, ddbName: name, ddbDefinition: { description: "" } } }).cleanup();
+      expect(data.system.activities.a.consumption.targets).toEqual([]);
+    }
+  });
+
+  it("places the lantern's mire, frees the beetle armor of Strength, and holds the wand's darkbolt to DC 15", async () => {
+    const mire = named(ItemEnrichers.HecatesLantern, "Hecate's Lantern").additionalActivities.find((activity: any) => activity.init?.name === "Create Mire");
+    expect(mire.build.targetOverride.template).toMatchObject({ type: "sphere", size: "40" });
+    expect(mire.overrides.noTemplate).toBe(false);
+    const armor = { name: "Ebony Beetle Armor (Plate)", system: { strength: 1 } };
+    named(ItemEnrichers.EbonyBeetleArmor, armor.name).override.func({ enricher: { data: armor } });
+    expect(armor.system.strength).toBe(0);
+    const data = { name: "Wand of Shadows", system: { activities: { cast: { type: "cast", name: "Darkbolt", spell: { uuid: "x" }, consumption: {} } } } };
+    await build(ItemEnrichers.WandOfShadows, { name: data.name, is2014: true, data, ddbParser: { ...parser, data, parsingType: "wand", originalName: data.name, ddbName: data.name, ddbDefinition: { description: "" } } }).cleanup();
+    expect(data.system.activities.cast).toMatchObject({ spell: { challenge: { save: "15", override: true } } });
+    const fallback = named(ItemEnrichers.WandOfShadows, "Wand of Shadows").additionalActivities.find((activity: any) => activity.init?.name === "Cast Darkbolt");
+    expect(fallback.overrides).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "5", itemConsumeValue: "1" });
+    const mark = named(ItemEnrichers.ScepterWeapon, "Scepter Mace").additionalActivities.find((activity: any) => activity.init?.name === "Glowing Mark");
+    expect(mark.build.targetOverride.affects.type).toBe("creatureOrObject");
+    const frost = named(ItemEnrichers.FrostglowWeapon, "Frostglow Dagger").effects;
+    // the tray preselects the first effect, so the either-result one leads
+    expect(frost.map((effect: any) => effect.name)).toEqual(["Frostglow: Chilled (Speed 0)", "Frostglow: Paralyzed (Failed Saves Only)"]);
+  });
+
+  it("gates the ring's retaliation on attunement and the scepter's mark on sight, and turns daylight ring attacks radiant", () => {
+    expect(named(ItemEnrichers.RingOfWintersKiss, "Ring of Winter's Kiss").additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    const mark = named(ItemEnrichers.ScepterWeapon, "Scepter Mace").effects.find((effect: any) => effect.name === "Scepter Weapon: Glowing Mark");
+    expect(mark.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.advantage", value: "canSee" });
+    const radiant = named(ItemEnrichers.RingOfDaylight, "Ring of Daylight").effects[1];
+    expect(radiant).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+    expect(radiant.ac5eChanges[0].value).toMatch(/^override=radiant;/);
+    const fortune = named(ItemEnrichers.PhilterOfEnchantedFortune, "Philter of Enchanted Fortune").effects[0];
+    expect(fortune.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.d20.advantage", value: "usesCount=3; 1" });
+  });
+
+  it("gives the moonstone armor's save Advantage per ability without AC5e", () => {
+    const [optin, fallback] = named(ItemEnrichers.MoonstoneBandedArmor, "Moonstone Banded Armor (Plate)").effects;
+    expect(optin).toMatchObject({ ac5eOnly: true, ac5eChanges: [{ key: "flags.automated-conditions-5e.save.advantage" }] });
+    expect(fallback).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(fallback.changes.map((change: any) => change.key)).toEqual(["str", "dex", "con", "int", "wis", "cha"].map((ability) => `system.abilities.${ability}.save.roll.mode`));
+  });
+});

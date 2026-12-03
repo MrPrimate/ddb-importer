@@ -581,3 +581,29 @@ describe("item region enter rules", () => {
     expect(triggers.map((macro: any) => macro.config.events)).toEqual([["tokenEnter"], ["tokenTurnEnd"]]);
   });
 });
+
+describe("Book of Ebon Tides item families", () => {
+  it("reaches each armor and weapon family's enricher from its variants", () => {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    for (const [variant, family, Enricher] of [
+      ["Frostglow Rapier", "Frostglow Weapon", ItemEnrichers.FrostglowWeapon],
+      ["Quickstep Dagger", "Quickstep Weapon", ItemEnrichers.QuickstepWeapon],
+      ["Lunar Halberd", "Lunar Lances", ItemEnrichers.LunarLances],
+      ["Scepter Light Hammer", "Scepter Weapon", ItemEnrichers.ScepterWeapon],
+    ] as [string, string, unknown][]) {
+      expect(enricher.NAME_HINTS[variant]).toBe(family);
+      expect(enricher.ENRICHERS[family]).toBe(Enricher);
+    }
+    for (const [family, Enricher] of [
+      ["Armor of the Black River", ItemEnrichers.ArmorOfTheBlackRiver],
+      ["Armor of the White Rose", ItemEnrichers.ArmorOfTheWhiteRose],
+      ["Ebony Beetle Armor", ItemEnrichers.EbonyBeetleArmor],
+      ["Ghost Armor", ItemEnrichers.GhostArmor],
+      ["Moonstone Banded Armor", ItemEnrichers.MoonstoneBandedArmor],
+      ["Umbral Armor", ItemEnrichers.UmbralArmor],
+    ] as [string, unknown][]) {
+      expect(enricher.NAME_HINT_INCLUDES[family]).toBe(family);
+      expect(enricher.ENRICHERS[family]).toBe(Enricher);
+    }
+  });
+});
