@@ -776,19 +776,30 @@ export const SPECIES_LINEAGE_TRAITS: string[] = [
  * trait, the trait carries an ItemChoice of its options (restricted to the `lineage` race feature
  * subtype), and each option is a `lineage` document of its own named after the lineage alone
  * ("Drow", "Abyssal"). The options' identifiers are their names, behind `optionIdentifierPrefix`
- * where the official content adds one (`fiendish-legacy-abyssal`). Draconic Ancestry and Giant
- * Ancestry keep their ItemChoice on the species for now.
+ * where the official content adds one (`fiendish-legacy-abyssal`). The official names some options
+ * with a word DDB leaves off (`optionNameSuffix`: DDB's "Black Dragon" is the "Black Dragon
+ * Ancestor"), and leaves a name's giant out of its identifier (`optionIdentifierDropsQualifier`:
+ * "Fire's Burn (Fire Giant)" is `fires-burn`).
  *
  * Only the 2024 species whose DDB base race is `species` take this shape: other books reuse the
  * trait names (the 2014 Aereni and Valenar Elves, the Lorwyn-Shadowmoor Elf, the Frontiers of
- * Eberron Tiefling) and keep their choice as before.
+ * Eberron Tiefling, the 2014 and Fizban's Dragonborn) and keep their choice as before.
  */
-export const SPECIES_LINEAGE_CHOICE_TRAITS: Record<string, { species: string; optionIdentifierPrefix?: string }> = {
+export const SPECIES_LINEAGE_CHOICE_TRAITS: Record<string, {
+  species: string;
+  optionIdentifierPrefix?: string;
+  optionNameSuffix?: string;
+  optionIdentifierDropsQualifier?: boolean;
+}> = {
   "Elven Lineage": { species: "Elf" },
   // the World of Warcraft Elf (base race Elf), whose lineages (Night Elf, Void Elf) follow the same table
   "Azeroth Elven Lineage": { species: "Elf" },
   "Gnomish Lineage": { species: "Gnome" },
   "Fiendish Legacy": { species: "Tiefling", optionIdentifierPrefix: "fiendish-legacy-" },
+  // each ancestor still grants its own Breath Weapon and Damage Resistance options
+  // (SPECIES_ANCESTRY_GRANTS), where the official content has one Breath Weapon its ancestor enchants
+  "Draconic Ancestry": { species: "Dragonborn", optionNameSuffix: " Ancestor" },
+  "Giant Ancestry": { species: "Goliath", optionIdentifierDropsQualifier: true },
 };
 
 /** DDB spellings of lineage option names that differ from the book's ("Cthonic Legacy"). */

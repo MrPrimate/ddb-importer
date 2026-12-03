@@ -192,7 +192,7 @@ export default class DDBChoiceFeature extends DDBFeature {
       await this.enricher.addDocumentAdvancements();
       await this.enricher.addDocumentOverride();
       if (this.isLineageChoiceOption) {
-        this.data.name = SpeciesLineage.optionName(choice.label);
+        this.data.name = SpeciesLineage.optionName(choice.label, this.ddbDefinition.name);
         foundry.utils.setProperty(this.data, "flags.ddbimporter.lineageOption", true);
         this._generateLineageTraitAdvancement(choice);
         this._generateLineagePrerequisites();

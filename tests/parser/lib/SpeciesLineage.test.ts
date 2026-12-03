@@ -13,6 +13,8 @@ const ELVEN_TABLE = `<p>Choose a lineage from the Elven Lineages table.</p>
 const ELF_2024 = { baseRaceName: "Elf", is2014: false };
 const GNOME_2024 = { baseRaceName: "Gnome", is2014: false };
 const TIEFLING_2024 = { baseRaceName: "Tiefling", is2014: false };
+const DRAGONBORN_2024 = { baseRaceName: "Dragonborn", is2014: false };
+const GOLIATH_2024 = { baseRaceName: "Goliath", is2014: false };
 
 describe("SpeciesLineage names", () => {
   it.each([
@@ -29,6 +31,11 @@ describe("SpeciesLineage names", () => {
     ["Fiendish Legacy", { baseRaceName: "Tiefling (Frontiers of Eberron)", is2014: false }, false],
     ["Gnomish Lineage", ELF_2024, false],
     ["Elven Lineage", null, false],
+    ["Draconic Ancestry", DRAGONBORN_2024, true],
+    ["Giant Ancestry", GOLIATH_2024, true],
+    // the 2014 Dragonborn keeps the choice on the species; DDB sends Fizban's Chromatic, Metallic and
+    // Gem Dragonborn the same way (base race "Dragonborn", 2014 rules)
+    ["Draconic Ancestry", { baseRaceName: "Dragonborn", is2014: true }, false],
   ])("isChoiceTrait(%s, %o) is %s", (name, species, expected) => {
     expect(SpeciesLineage.isChoiceTrait(name, species)).toBe(expected);
   });
@@ -60,11 +67,20 @@ describe("SpeciesLineage names", () => {
     expect(SpeciesLineage.optionName(label)).toBe(expected);
   });
 
+  it("names ancestry options as the book does", () => {
+    expect(SpeciesLineage.optionName("Black Dragon", "Draconic Ancestry")).toBe("Black Dragon Ancestor");
+    expect(SpeciesLineage.optionName("Fire’s Burn (Fire Giant)", "Giant Ancestry")).toBe("Fire's Burn (Fire Giant)");
+    expect(SpeciesLineage.optionName("Drow Lineage", "Elven Lineage")).toBe("Drow");
+  });
+
   it("gives options the official identifiers", () => {
     expect(SpeciesLineage.optionIdentifier("Elven Lineage", "Drow Lineage")).toBe("drow");
     expect(SpeciesLineage.optionIdentifier("Elven Lineage", "High Elf Lineage")).toBe("high-elf");
     expect(SpeciesLineage.optionIdentifier("Gnomish Lineage", "Rock Gnome")).toBe("rock-gnome");
     expect(SpeciesLineage.optionIdentifier("Fiendish Legacy", "Cthonic Legacy")).toBe("fiendish-legacy-chthonic");
+    expect(SpeciesLineage.optionIdentifier("Draconic Ancestry", "Black Dragon")).toBe("black-dragon-ancestor");
+    expect(SpeciesLineage.optionIdentifier("Giant Ancestry", "Fire’s Burn (Fire Giant)")).toBe("fires-burn");
+    expect(SpeciesLineage.optionIdentifier("Giant Ancestry", "Cloud’s Jaunt (Cloud Giant)")).toBe("clouds-jaunt");
   });
 
   it("finds the table row an option label or species name names", () => {
@@ -83,6 +99,20 @@ describe("SpeciesLineage names", () => {
     expect(SpeciesLineage.isOptionDocument(option)).toBe(true);
     expect(SpeciesLineage.isOptionDocument(aereni)).toBe(false);
     expect(SpeciesLineage.isOptionDocument(trait)).toBe(false);
+  });
+
+  it("finds the option documents an earlier munch built under DDB's names", () => {
+    const option = (name: string, optionId: number, lineageOption = false, is2014 = false) => ({
+      name,
+      flags: { ddbimporter: { id: 13856090, is2014, ...(lineageOption ? { lineageOption } : {}), dndbeyond: { choice: { optionId } } } },
+    });
+    const black = option("Black Dragon Ancestor", 3727487, true);
+    const oldBlack = option("Draconic Ancestry: Black Dragon", 3727487);
+    // no lineage document for Blue yet, and a 2014 document of the same ids is another ruleset's
+    const oldBlue = option("Draconic Ancestry: Blue Dragon", 3727488);
+    const black2014 = option("Draconic Ancestry: Black Dragon", 3727487, false, true);
+    const trait = { name: "Draconic Ancestry", flags: { ddbimporter: { id: 13856090 } } };
+    expect(SpeciesLineage.supersededOptionDocuments([black, oldBlack, oldBlue, black2014, trait])).toEqual([oldBlack]);
   });
 });
 

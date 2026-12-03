@@ -7,9 +7,10 @@ type TLineageSpecies = { baseRaceName?: string | null; is2014?: boolean } | null
 
 /**
  * The 2024 species lineage traits that carry their choice themselves (Elven Lineage, Gnomish
- * Lineage, Fiendish Legacy; DICTIONARY.parsing.speciesLineageChoiceTraits), as dnd5e's species
- * content models them: the species grants the trait, the trait offers its lineages through an
- * ItemChoice, and each lineage is a `lineage` race feature of its own.
+ * Lineage, Fiendish Legacy, Draconic Ancestry, Giant Ancestry;
+ * DICTIONARY.parsing.speciesLineageChoiceTraits), as dnd5e's species content models them: the
+ * species grants the trait, the trait offers its lineages through an ItemChoice, and each lineage is
+ * a `lineage` race feature of its own.
  */
 export default class SpeciesLineage {
 
@@ -20,8 +21,10 @@ export default class SpeciesLineage {
 
   /**
    * Whether a species is one the lineage choice traits are shaped for: a 2024 species whose DDB
-   * base race is a listed trait's species (the PHB and WoW Elf, Gnome and Tiefling, and other 2024
-   * books' "Elf" or "Gnome"), whose per-lineage species documents of the old model it replaces.
+   * base race is a listed trait's species (the PHB and WoW Elf, Gnome and Tiefling, the PHB
+   * Dragonborn and Goliath, and other 2024 books' "Elf", "Gnome" or "Dragonborn", whether or not
+   * they have the trait). Such species match trait documents by DDB id only, and a munch of one
+   * retires its group's per-lineage species and superseded option documents.
    */
   static isLineageSpecies(species: TLineageSpecies): boolean {
     if (!species || species.is2014 !== false) return false;
@@ -61,6 +64,30 @@ export default class SpeciesLineage {
     return doc?.flags?.ddbimporter?.isLineage === true;
   }
 
+  /**
+   * The option documents a lineage document replaces: an earlier munch built the options of a
+   * lineage choice trait under DDB's names ("Draconic Ancestry: Black Dragon"), and the lineage
+   * document ("Black Dragon Ancestor") is the same DDB option of the same trait under its book name,
+   * so it becomes a new document beside the old one.
+   */
+  static supersededOptionDocuments<T extends { flags?: Record<string, any> }>(documents: T[]): T[] {
+    const optionKey = (doc: T): string | null => {
+      const flags = doc.flags?.ddbimporter;
+      const optionId = foundry.utils.getProperty(flags ?? {}, "dndbeyond.choice.optionId");
+      if (!flags?.id || optionId === undefined || optionId === null || optionId === "") return null;
+      return `${flags.id}|${optionId}|${Boolean(flags.is2014)}`;
+    };
+    const lineageKeys = new Set(documents
+      .filter((doc) => SpeciesLineage.isOptionDocument(doc))
+      .map(optionKey)
+      .filter((key): key is string => key !== null));
+    return documents.filter((doc) => {
+      if (SpeciesLineage.isOptionDocument(doc)) return false;
+      const key = optionKey(doc);
+      return key !== null && lineageKeys.has(key);
+    });
+  }
+
   /** DDB's name for the companion trait that records a lineage choice trait's spells. */
   static spellsTraitName(traitName: string | null | undefined): string {
     return `${SpeciesLineage.#traitName(traitName)} Spells`;
@@ -76,15 +103,25 @@ export default class SpeciesLineage {
 
   /**
    * The book's name for a lineage option from DDB's label: the trailing "Lineage" or "Legacy" is
-   * dropped ("Drow Lineage" is Drow, "Abyssal Legacy" is Abyssal, "Rock Gnome" stays) and DDB's
-   * misspellings are corrected ("Cthonic" is Chthonic).
+   * dropped ("Drow Lineage" is Drow, "Abyssal Legacy" is Abyssal, "Rock Gnome" stays), DDB's
+   * misspellings are corrected ("Cthonic" is Chthonic), and the trait's `optionNameSuffix` is added
+   * ("Black Dragon" of Draconic Ancestry is the Black Dragon Ancestor).
    */
-  static optionName(label: string | null | undefined): string {
-    const name = utils.nameString(`${label ?? ""}`).trim().replace(/\s+(?:Lineage|Legacy)$/i, "");
-    return name
+  static optionName(label: string | null | undefined, traitName?: string | null): string {
+    const name = utils.nameString(`${label ?? ""}`).trim().replace(/\s+(?:Lineage|Legacy)$/i, "")
       .split(/(\s+)/)
       .map((word) => DICTIONARY.parsing.speciesLineageOptionNameFixes[word] ?? word)
       .join("");
+    const suffix = traitName ? SpeciesLineage.#config(traitName)?.optionNameSuffix : undefined;
+    return suffix && !name.toLowerCase().endsWith(suffix.toLowerCase()) ? `${name}${suffix}` : name;
+  }
+
+  /** The lineage choice trait's entry in DICTIONARY.parsing.speciesLineageChoiceTraits, if listed. */
+  static #config(traitName: string | null | undefined) {
+    const name = SpeciesLineage.#traitName(traitName);
+    return Object.hasOwn(DICTIONARY.parsing.speciesLineageChoiceTraits, name)
+      ? DICTIONARY.parsing.speciesLineageChoiceTraits[name]
+      : undefined;
   }
 
   /**
@@ -203,11 +240,14 @@ export default class SpeciesLineage {
   /**
    * A lineage option's `system.identifier`: its book name, behind the trait's prefix where the
    * official content adds one (Fiendish Legacy's Abyssal is `fiendish-legacy-abyssal`, Elven
-   * Lineage's Drow is `drow`).
+   * Lineage's Drow is `drow`), without its parenthesised qualifier where the official leaves that
+   * out (Giant Ancestry's "Fire's Burn (Fire Giant)" is `fires-burn`).
    */
   static optionIdentifier(traitName: string | null | undefined, label: string | null | undefined): string {
-    const config = DICTIONARY.parsing.speciesLineageChoiceTraits[SpeciesLineage.#traitName(traitName)];
-    return DDBDataUtils.featureIdentifier(`${config?.optionIdentifierPrefix ?? ""}${SpeciesLineage.optionName(label)}`);
+    const config = SpeciesLineage.#config(traitName);
+    const name = SpeciesLineage.optionName(label, traitName);
+    const bookName = config?.optionIdentifierDropsQualifier ? name.replace(/\s*\([^()]*\)\s*$/, "") : name;
+    return DDBDataUtils.featureIdentifier(`${config?.optionIdentifierPrefix ?? ""}${bookName}`);
   }
 
 }
