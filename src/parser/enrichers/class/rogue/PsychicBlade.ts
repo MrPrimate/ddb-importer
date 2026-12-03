@@ -93,6 +93,15 @@ export default class PsychicBlade extends DDBEnricherData {
     ];
   }
 
+  /**
+   * The Soulknife's weapon is identified as the official one: Tasha's "psychic-blades", the PHB's
+   * "psychic-blade". The feature keeps "psychic-blades" in both.
+   */
+  override get identifier(): string | null {
+    if (!this.isClass("Rogue") || this.document.type === "feat") return null;
+    return this.is2014 ? "psychic-blades" : "psychic-blade";
+  }
+
   override get override(): IDDBOverrideData | null {
     if (!this.isClass("Rogue")) return null;
 
