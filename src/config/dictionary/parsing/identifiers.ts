@@ -15,4 +15,7 @@ export const IDENTIFIER_ADJUSTMENTS: Record<string, string> = {
   "ottos-irresistible-dance": "irresistible-dance",
   "rarys-telepathic-bond": "telepathic-bond",
   "tashas-hideous-laughter": "hideous-laughter",
+  // 2014 spells the dnd5e 2014 SRD identifies by their 2024 replacement
+  "branding-smite": "shining-smite",
+  "feeblemind": "befuddlement",
 };
