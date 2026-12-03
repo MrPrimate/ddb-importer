@@ -199,6 +199,52 @@ export function dropAutoChanges(data: { name?: string; effects?: I5eEffectData[]
   }
 }
 
+/**
+ * A weapon that turns into a mundane object that can't attack (a bracelet, a spoon) and back: a
+ * self-targeted Transform enchant whose enchantment renames the item "(Form)", makes it an improvised
+ * weapon, hides its attacks and renames the activity to the way back; using it again removes the
+ * enchantment, as dnd5e toggles a self-enchantment.
+ */
+export function objectFormTransform({ form, condition, activationType = "action" }: {
+  form: string;
+  condition: string;
+  activationType?: TActivationCost;
+}): { activity: IDDBAdditionalActivity; effect: IDDBEffectHint } {
+  const name = "Transform";
+  const helper = DDBEnricherData.ChangeHelper;
+  return {
+    activity: itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
+      noeffect: false,
+      activationType,
+      activationCondition: condition,
+      data: {
+        enchant: { self: true },
+        restrictions: { type: "weapon", allowMagical: true },
+        // an applied effect with no expiry inherits the activity's duration; the form is open-ended
+        duration: { value: "", units: "spec", special: "Until you change it back to its weapon form" },
+      },
+    }),
+    effect: {
+      name: `${form} Form`,
+      type: "enchant",
+      activityMatch: name,
+      changes: [
+        helper.overrideChange(`{} (${form})`, 20, "name"),
+        helper.overrideChange("improv", 20, "system.type.value"),
+        helper.overrideChange("Revert to Weapon", 20, "activities[enchant].name"),
+        // a level cap of 0 hides the attacks from any owner with a character level
+        helper.overrideChange("0", 20, "activities[attack].visibility.level.max"),
+      ],
+      options: {
+        showIcon: 2,
+        description: `The weapon is in its ${form.toLowerCase()} form and can't be used to make attacks. Use the activity again to change it back.`,
+      },
+      // a fixed id keeps an enchantment applied before a re-import linked to the re-imported profile
+      data: { _id: utils.namedIDStub(`${form} Form`, { prefix: "ench", postfix: "ef" }) },
+    },
+  };
+}
+
 /** The id `itemActivity` and `itemProperty` give the activity they build. */
 export function itemActivityId(name: string): string {
   return utils.namedIDStub(name, { prefix: "ddbItem" });
@@ -706,10 +752,14 @@ export function dropOwnUseCastFallbacks(enricher: DDBEnricherData, casts: IOwnUs
  * spends. Pair with `dropCastFallbacks` in `cleanup`.
  */
 export function castFallbacks(
-  casts: { spell: string; charges?: number; dc?: number; condition?: string; activationType?: TActivationCost; targetCreature?: boolean }[],
+  casts: {
+    spell: string; charges?: number; dc?: number; condition?: string;
+    activationType?: TActivationCost; activationValue?: number; targetCreature?: boolean;
+  }[],
 ): IDDBAdditionalActivity[] {
   return casts.map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
     activationType: cast.activationType ?? "action",
+    ...(cast.activationValue ? { activationValue: cast.activationValue } : {}),
     targetCreature: cast.targetCreature,
     condition: [`Cast ${cast.spell.toLowerCase()}${cast.dc ? ` (save DC ${cast.dc})` : ""}`, cast.condition].filter(Boolean).join(": "),
     ...(cast.charges ? { charges: `${cast.charges}` } : {}),
