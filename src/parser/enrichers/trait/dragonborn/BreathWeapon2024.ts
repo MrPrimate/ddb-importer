@@ -7,6 +7,15 @@ export default class BreathWeapon2024 extends DDBEnricherData {
     return DDBEnricherData.ACTIVITY_TYPES.SAVE;
   }
 
+  /**
+   * The official 2024 Dragonborn has one Breath Weapon its ancestor modifies (`feat:breath-weapon`),
+   * so the option DDB merges into it keeps that identifier rather than its own.
+   */
+  override get identifier(): string | null {
+    if (this.is2014) return null;
+    return "breath-weapon";
+  }
+
   get damageType(): string {
     return this.ddbParser.originalName.split(")")[0].split("(")[1].trim().toLowerCase();
   }

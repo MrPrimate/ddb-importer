@@ -524,6 +524,15 @@ export default class DDBChoiceFeature extends DDBFeature {
       ) {
         logger.debug(`Merging Choice Feature ${choiceFeature.data.name} into parent feature ${ddbFeature.originalName}`);
         if (!fold) ddbFeature.data.name = choiceFeature.data.name;
+        // a species trait merged with its one option is that option ("Draconic Ancestry: Gold
+        // Dragon"), so it takes the option's identifier: every ancestry munched into the species
+        // pack would otherwise share the trait's, as would a character's pick
+        if (!fold && ddbFeature.type === "race" && !ddbFeature.enricher.identifier
+          && choiceFeature.data.system.identifier
+        ) {
+          ddbFeature.identifier = choiceFeature.data.system.identifier;
+          ddbFeature.data.system.identifier = choiceFeature.data.system.identifier;
+        }
         const featureSystem = ddbFeature.data.system as I5eFeatSystemData;
         const choiceSystem = choiceFeature.data.system as I5eFeatSystemData;
         if ((Object.keys(featureSystem.activities).length === 0

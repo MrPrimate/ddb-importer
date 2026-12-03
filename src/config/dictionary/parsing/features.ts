@@ -684,13 +684,18 @@ const DRAGONMARK_HOUSES = [
   "Passage", "Scribing", "Sentinel", "Shadow", "Storm", "Warding",
 ];
 
+/** The chromatic and metallic dragons a 2014 Dragonborn's Draconic Ancestry picks from. */
+const DRAGON_COLOURS = ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"];
+
 /**
  * Features whose `system.identifier` the official content does not take from the whole name. The PHB
  * names class feature options by the option alone (both Potent Spellcasting options share one
  * identifier), and Forge of the Artificer drops the "of" from its dragonmark feats ("mark-detection",
  * "greater-detection"). DDB splits some into several documents the official content identifies as
  * one: each "Magic Initiate (<list>)" feat is "magic-initiate", and each warlock arcanum
- * ("Mystic Arcanum (6th level)", "Mystic Arcanum (Level 6 Spell)") is "mystic-arcanum".
+ * ("Mystic Arcanum (6th level)", "Mystic Arcanum (Level 6 Spell)") is "mystic-arcanum". The 2014 SRD
+ * Dragonborn names its Breath Weapon options by colour alone ("breath-weapon-gold"), where DDB's
+ * options are "Breath Weapon: Gold Dragon".
  */
 export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
   "Blessed Strikes: Divine Strike": "divine-strike",
@@ -705,6 +710,9 @@ export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
   ...Object.fromEntries([6, 7, 8, 9].flatMap((level): [string, string][] => [
     [`Mystic Arcanum (${level}th level)`, "mystic-arcanum"],
     [`Mystic Arcanum (Level ${level} Spell)`, "mystic-arcanum"],
+  ])),
+  ...Object.fromEntries(DRAGON_COLOURS.map((colour): [string, string] => [
+    `Breath Weapon: ${colour} Dragon`, `breath-weapon-${colour.toLowerCase()}`,
   ])),
 };
 

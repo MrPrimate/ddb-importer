@@ -385,6 +385,69 @@ describe("DDBChoiceFeature.buildChoiceFeatures", () => {
     });
   });
 
+  describe("a species trait merged with its option", () => {
+    // built as CharacterFeatureFactory builds a trait before its options, which stamps its identifier
+    async function makeSpeciesParent(featureName: string, label: string, isMuncher: boolean): Promise<any> {
+      const ddbData = makeChoiceDdbData({ featureName, options: [{ id: 101, label, description: "<p>Text.</p>" }] });
+      ddbData.character.choices.race = ddbData.character.choices.class;
+      ddbData.character.choices.class = [];
+      const parent = new DDBFeature({
+        ddbData,
+        ddbDefinition: ddbData.character.classes[0].classFeatures[0],
+        type: "race",
+        rawCharacter: makeRawCharacter(),
+        isMuncher,
+      } as any);
+      await parent.loadEnricher();
+      await parent.build();
+      return parent;
+    }
+
+    for (const isMuncher of [true, false]) {
+      const mode = isMuncher ? "munch" : "character import";
+
+      it(`takes the option's identifier on a ${mode}`, async () => {
+        const parent = await makeSpeciesParent("Natural Movement", "Arctic", isMuncher);
+        expect(parent.data.system.identifier).toBe("natural-movement");
+        expect(await DDBChoiceFeature.buildChoiceFeatures(parent)).toEqual([]);
+        expect(parent.data.name).toBe("Natural Movement: Arctic");
+        expect(parent.data.system.identifier).toBe("natural-movement-arctic");
+        expect(parent.identifier).toBe("natural-movement-arctic");
+      });
+
+      it(`names a 2014 Breath Weapon option by colour, as the SRD does, on a ${mode}`, async () => {
+        const parent = await makeSpeciesParent("Breath Weapon", "Gold Dragon", isMuncher);
+        await DDBChoiceFeature.buildChoiceFeatures(parent);
+        expect(parent.data.name).toBe("Breath Weapon: Gold Dragon");
+        expect(parent.data.system.identifier).toBe("breath-weapon-gold");
+      });
+    }
+
+    it("keeps the identifier the parent's enricher sets (the 2024 Breath Weapon's breath-weapon)", async () => {
+      const parent = await makeSpeciesParent("Natural Movement", "Arctic", false);
+      Object.defineProperty(parent.enricher, "identifier", { get: () => "natural-movement" });
+      await DDBChoiceFeature.buildChoiceFeatures(parent);
+      expect(parent.data.name).toBe("Natural Movement: Arctic");
+      expect(parent.data.system.identifier).toBe("natural-movement");
+    });
+
+    it("keeps the parent's identifier for a folded option", async () => {
+      const parent = await makeSpeciesParent("Martial Sorcery", "Innate Bladework", false);
+      await DDBChoiceFeature.buildChoiceFeatures(parent);
+      expect(parent.data.name).toBe("Martial Sorcery");
+      expect(parent.data.system.identifier).toBe("martial-sorcery");
+    });
+
+    it("leaves a merged class feature option under the parent's identifier", async () => {
+      const parent = makeParentFeature();
+      await parent.loadEnricher();
+      await parent.build();
+      await DDBChoiceFeature.buildChoiceFeatures(parent);
+      expect(parent.data.name).toBe("Test Feature: Option A");
+      expect(parent.data.system.identifier).toBe("test-feature");
+    });
+  });
+
   it("returns each choice as a separate feature when allFeatures is set", async () => {
     const parent = makeParentFeature();
     const features = await DDBChoiceFeature.buildChoiceFeatures(parent, true);
