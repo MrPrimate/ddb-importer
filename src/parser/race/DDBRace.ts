@@ -259,12 +259,17 @@ export default class DDBRace {
     return null;
   }
 
-  #getFullName(): string {
+  /**
+   * The species name, with its lineage. A legacy species munched beside its replacement is tagged
+   * with its book ("Dragonborn (PHB)"); `sourceTag: false` leaves the tag off, for the identifier,
+   * which the official content keeps plain ("dragonborn").
+   */
+  #getFullName({ sourceTag = true }: { sourceTag?: boolean } = {}): string {
     // name is not in the IDDBRace model but some payloads carry it
     const baseName = this.race.fullName ?? (foundry.utils.getProperty(this.race, "name") as string);
     const lineageName = this.lineageName;
     const sourceBook = this.data.system.source?.book;
-    const legacyName = this.isMuncher && this.isLegacy && sourceBook
+    const legacyName = sourceTag && this.isMuncher && this.isLegacy && sourceBook
       ? ` (${sourceBook})`
       : "";
     if (lineageName) {
@@ -306,6 +311,7 @@ export default class DDBRace {
     this.fullName = this.#getFullName();
     this.data.name = utils.nameString(this.fullName);
     this.name = this.fullName;
+    this.data.system.identifier = utils.referenceNameString(this.#getFullName({ sourceTag: false }).toLowerCase());
     this.#appendDescription(`${this.race.description}\n\n`);
 
     this.baseRaceName = this.race.baseRaceName;
