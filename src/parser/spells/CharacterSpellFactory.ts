@@ -7,7 +7,7 @@ import { getSpellCastingAbility, hasSpellCastingAbility, convertSpellCastingAbil
 import DDBSpell from "./DDBSpell";
 import SpellDataUtils, { IDDBSpellLookup } from "./SpellDataUtils";
 import { DICTIONARY } from "../../config/_module";
-import { DDBDataUtils } from "../lib/_module";
+import { DDBDataUtils, SpeciesLineage } from "../lib/_module";
 import type DDBCharacter from "../DDBCharacter";
 
 type ISpellFactorySpellHolder = IDDBSourceCategorized<I5eSpellItem[]>;
@@ -881,7 +881,12 @@ export default class CharacterSpellFactory {
       CharacterSpellFactory.applyGrantedSpellAbility(parsedSpell, spell);
       // the granting racial trait is imported as a feat item; the fallback lookup names no document
       if (raceInfo.data) {
-        foundry.utils.setProperty(parsedSpell, "system.sourceItem", CharacterSpellFactory.featureSourceItem("feat", raceInfo.name));
+        // a lineage's spells sit on DDB's "... Spells" companion trait, which is never imported: the
+        // picked lineage's document grants them
+        const lineageSource = SpeciesLineage.spellSourceIdentifier(this.ddb, raceInfo.name, this.ddbCharacter._ddbRace);
+        foundry.utils.setProperty(parsedSpell, "system.sourceItem", lineageSource
+          ? `feat:${lineageSource}`
+          : CharacterSpellFactory.featureSourceItem("feat", raceInfo.name));
       }
       // this._generated.race.push(parsedSpell);
       this._granted.race.push(parsedSpell);

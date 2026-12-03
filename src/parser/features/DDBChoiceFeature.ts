@@ -1,9 +1,10 @@
 import DDBFeature from "./DDBFeature";
 import { utils, logger, DDBEffectImporter } from "../../lib/_module";
 import { DICTIONARY } from "../../config/_module";
-import { DDBDataUtils } from "../lib/_module";
+import { DDBDataUtils, DDBModifiers, SpeciesLineage } from "../lib/_module";
 import DDBFeatureMixin from "./DDBFeatureMixin";
 import AdvancementHelper from "../advancements/AdvancementHelper";
+import AdvancementBuilder from "../advancements/AdvancementBuilder";
 import SpellListExtractor from "../enrichers/data/SpellListExtractor";
 
 export default class DDBChoiceFeature extends DDBFeature {
@@ -140,7 +141,13 @@ export default class DDBChoiceFeature extends DDBFeature {
       this._generateSystemSubType();
 
       // get description for chris premades
-      this.ddbDefinition.description = choice.description ?? "";
+      this.ddbDefinition.description = this.isLineageChoiceOption
+        ? SpeciesLineage.optionDescription({
+          traitDescription: this.ddbDefinition.description ?? "",
+          optionDescription: choice.description ?? "",
+          label: choice.label ?? "",
+        })
+        : choice.description ?? "";
       this.ddbDefinition.snippet = foundry.utils.getProperty(choice, "snippet") as string ?? "";
       this._generateOptionPrerequisites(choice);
       this._generateDescription({ forceFull: true });
@@ -184,6 +191,12 @@ export default class DDBChoiceFeature extends DDBFeature {
       this.cleanup();
       await this.enricher.addDocumentAdvancements();
       await this.enricher.addDocumentOverride();
+      if (this.isLineageChoiceOption) {
+        this.data.name = SpeciesLineage.optionName(choice.label);
+        foundry.utils.setProperty(this.data, "flags.ddbimporter.lineageOption", true);
+        this._generateLineageTraitAdvancement(choice);
+        this._generateLineagePrerequisites();
+      }
       await this._addEffects(choice, this.type);
       this._final();
       await this.enricher.cleanup();
@@ -274,7 +287,55 @@ export default class DDBChoiceFeature extends DDBFeature {
     return DDBDataUtils.featureIdentifier(`${prefix}${utils.nameString(label)}`, this.klass);
   }
 
+  /**
+   * An option of a species lineage trait that carries its own choice (a Drow option of Elven
+   * Lineage), built as a lineage document of its own under the book's name and identifier.
+   */
+  get isLineageChoiceOption(): boolean {
+    return this.type === "race" && Boolean(this._currentChoice)
+      && SpeciesLineage.isChoiceTrait(this.ddbDefinition.name, this.ddbCharacter?._ddbRace);
+  }
+
+  /**
+   * A lineage option is offered by its trait's ItemChoice, which any `lineage` race feature can be
+   * dropped into, so like the official lineages it requires its species (`race:elf`).
+   */
+  _generateLineagePrerequisites() {
+    const species = this.ddbCharacter?._ddbRace;
+    const identifier = species?.data?.system?.identifier;
+    if (!species || !identifier || !("prerequisites" in this.data.system)) return;
+    const item = `race:${identifier}`;
+    this.data.system.prerequisites.items ??= [];
+    if (!this.data.system.prerequisites.items.includes(item)) this.data.system.prerequisites.items.push(item);
+    if ("requirements" in this.data.system) this.data.system.requirements = species.baseRaceName;
+  }
+
+  /**
+   * The damage resistance a lineage grants (a Tiefling legacy's), as the official lineage documents
+   * carry it: a Trait advancement on the option. DDB attaches the resistance to the picked option, so
+   * it is read from the option's modifiers. On a character import it is recorded as applied.
+   */
+  _generateLineageTraitAdvancement(choice: IDDBChoiceResult) {
+    if (!("advancement" in this.data.system) || !choice.optionId) return;
+    // resistances are effect-excluded modifiers, which getModifiers drops by default
+    const mods = DDBModifiers.getModifiers(this.ddbData, "race", true)
+      .filter((mod) => String(mod.componentId) === String(choice.optionId));
+    const grants = AdvancementHelper.conditionValuesFromMods(mods);
+    if (grants.length === 0) return;
+    const advancement = AdvancementBuilder.buildTraitGrant({
+      name: this.data.name,
+      level: 0,
+      grants,
+      applied: !this.isMuncher,
+    });
+    this.data.system.advancement ??= {};
+    (this.data.system.advancement as Record<string, I5eAdvancement>)[advancement._id as string] = advancement;
+  }
+
   override _defaultIdentifier(): string {
+    if (this.isLineageChoiceOption) {
+      return SpeciesLineage.optionIdentifier(this.ddbDefinition.name, this._currentChoice?.label);
+    }
     // the constructor sets an identifier before any choice is built
     const label = this._currentChoice?.label;
     if (!label || !DDBChoiceFeature.OPTION_NAME_IDENTIFIERS.includes(utils.nameString(this.ddbDefinition.name))) {
@@ -314,6 +375,7 @@ export default class DDBChoiceFeature extends DDBFeature {
     "classId",
     "baseName",
     "fullRaceName",
+    "baseRaceName",
     "groupName",
     "isLineage",
     "optionalFeature",
@@ -451,8 +513,13 @@ export default class DDBChoiceFeature extends DDBFeature {
       // a folded option is part of its feature: it always merges, munches included, and the
       // parent keeps its own name
       const fold = DDBChoiceFeature.FOLD_CHOICE_INTO_PARENT.includes(ddbFeature.originalName);
+      // a lineage trait offers its lineage through an ItemChoice, so the picked lineage stays a
+      // document of its own (SpeciesLineage). Unlike KEEP_CHOICE_FEATURE this leaves the trait-only
+      // check alone: a lineage trait whose options are just a spellcasting ability builds none.
+      const keepsLineage = choiceFeature.isLineageChoiceOption;
       if (choices.length === 1
         && (fold || (!DDBChoiceFeature.KEEP_CHOICE_FEATURE.includes(ddbFeature.originalName)
+          && !keepsLineage
           && !DDBChoiceFeature.munchKeepsLoneChoice(ddbFeature)))
       ) {
         logger.debug(`Merging Choice Feature ${choiceFeature.data.name} into parent feature ${ddbFeature.originalName}`);

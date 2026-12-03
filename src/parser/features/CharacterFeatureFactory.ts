@@ -14,7 +14,7 @@ import {
 import { DDBFeatureActivity } from "../activities/_module";
 import DDBFeature from "./DDBFeature";
 import DDBChoiceFeature from "./DDBChoiceFeature";
-import { DDBDataUtils, SystemHelpers } from "../lib/_module";
+import { DDBDataUtils, SpeciesLineage, SystemHelpers } from "../lib/_module";
 import AdvancementHelper from "../advancements/AdvancementHelper";
 import AdvancementOrigin from "../advancements/AdvancementOrigin";
 import DDBCharacter from "../DDBCharacter";
@@ -642,7 +642,9 @@ export default class CharacterFeatureFactory {
    */
   linkSpells(types: (keyof CharacterFeatureFactory["processed"])[] = ["actions", "features"]) {
     // the DDB spell lookup that pairs with each feature type
-    const lookups: Record<string, string> = { feat: "feat", class: "classFeature" };
+    // species traits carry their spells on the species, except the picked lineage of a lineage choice
+    // trait (SpeciesLineage), whose document grants them
+    const lookups: Record<string, string> = { feat: "feat", class: "classFeature", race: "race" };
     const spellsByLookup = new Map<string, I5eSpellItem[]>();
     for (const lookup of Object.values(lookups)) {
       spellsByLookup.set(lookup, this.ddbCharacter.data.spells.filter((spell) => {
@@ -654,7 +656,9 @@ export default class CharacterFeatureFactory {
 
     for (const type of types) {
       for (const feature of this.ddbCharacter.data[type] as T5eFeatureMixinDataTypes[]) {
-        const lookup = lookups[foundry.utils.getProperty(feature, "flags.ddbimporter.type") as string];
+        const featureType = foundry.utils.getProperty(feature, "flags.ddbimporter.type") as string;
+        if (featureType === "race" && !SpeciesLineage.isOptionDocument(feature)) continue;
+        const lookup = lookups[featureType];
         const spells = lookup ? spellsByLookup.get(lookup) : undefined;
         if (!spells || spells.length === 0) continue;
         if (!("advancement" in feature.system) || !feature.system.advancement) continue;
@@ -672,10 +676,15 @@ export default class CharacterFeatureFactory {
     const optionId = foundry.utils.getProperty(feature, "flags.ddbimporter.dndbeyond.choice.optionId") as number | undefined;
     const optionLabel = foundry.utils.getProperty(feature, "flags.ddbimporter.dndbeyond.choice.label") as string | undefined;
     // a renamed option ("Fighting Style: Druidic Warrior" shown as "Druidic Warrior") answers to both names
+    // a picked lineage's spells are recorded under DDB's "... Spells" companion of its trait
+    const lineageSpellsName = SpeciesLineage.isOptionDocument(feature)
+      ? SpeciesLineage.spellsTraitName(foundry.utils.getProperty(feature, "flags.ddbimporter.dndbeyond.choice.parentName") as string)
+      : undefined;
     const featNames = [
       foundry.utils.getProperty(feature, "flags.ddbimporter.originalName") as string | undefined,
       feature.name,
       optionLabel,
+      lineageSpellsName,
     ].filter((name): name is string => Boolean(name)).map((name) => utils.nameString(name));
     return featSpells
       .filter((spell) => {
@@ -898,6 +907,8 @@ export default class CharacterFeatureFactory {
         } else if (!existingFeature) {
           foundry.utils.setProperty(item, "flags.ddbimporter.baseName", ((foundry.utils.getProperty(trait.definition, "fullName") as string) ?? trait.definition.name));
           foundry.utils.setProperty(item, "flags.ddbimporter.fullRaceName", this.ddbCharacter._ddbRace.fullName);
+          // compendium trait matching keeps the lineage choice species (SpeciesLineage) apart from the rest
+          foundry.utils.setProperty(item, "flags.ddbimporter.baseRaceName", this.ddbCharacter._ddbRace.baseRaceName);
           // compendium trait documents match on id and groupName: a subrace's own copies differ here
           foundry.utils.setProperty(item, "flags.ddbimporter.groupName", this.ddbCharacter._ddbRace.traitGroupName(trait.definition.name));
           foundry.utils.setProperty(item, "flags.ddbimporter.isLineage", this.ddbCharacter._ddbRace.isLineage);

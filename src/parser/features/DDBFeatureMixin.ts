@@ -18,6 +18,7 @@ import {
   DDBModifiers,
   DDBTable,
   DDBTemplateStrings,
+  SpeciesLineage,
   SystemHelpers,
 } from "../lib/_module";
 import type DDBCharacter from "../DDBCharacter";
@@ -1149,10 +1150,13 @@ export default class DDBFeatureMixin extends DDBActivityFactoryMixin<TDocumentTy
 
     if (type === "race") {
       // we add choice modifiers back in for senses that are granted as part of a choice feature,
-      // such as for the Faerie 2024
+      // such as for the Faerie 2024, and for the speed a lineage sets (Wood Elf), which the
+      // lineage document carries as the official one does
+      const lineageOption = Boolean(choice) && SpeciesLineage.isChoiceTrait(this.ddbDefinition.name, this.ddbCharacter?._ddbRace);
       const mods = DDBModifiers.getModifiers(this.ddbData, "race", true, false)
         .filter((mod) =>
-          ["sense", "set-base"].includes(mod.type)
+          (["sense", "set-base"].includes(mod.type)
+            || (lineageOption && mod.type === "set" && (mod.subType ?? "").startsWith("innate-speed-")))
           && DDBModifiers.isChoiceOptionModifier(this.ddbData, mod)
           && this._filterModForChoice(mod, choice, type),
         );
@@ -1275,13 +1279,16 @@ export default class DDBFeatureMixin extends DDBActivityFactoryMixin<TDocumentTy
 
   /**
    * A species trait that picks the species' variant, or one of its options: a choice option is
-   * built from a copy of its parent's DDB definition, so the parent name decides both. Only on
-   * dnd5e 6.1+, which adds the `lineage` species feature subtype.
+   * built from a copy of its parent's DDB definition, so the parent name decides both. A lineage
+   * trait that carries its own choice (Elven Lineage) is not a lineage itself, as in dnd5e's species
+   * content: only its options are. Only on dnd5e 6.1+, which adds the `lineage` species feature
+   * subtype.
    */
   get isLineageTrait(): boolean {
     if (!["race", "trait"].includes(this.type as string)) return false;
     if (!SystemHelpers.dnd5eSupports("lineageSubtype")) return false;
     const name = utils.nameString(`${this.ddbDefinition?.name ?? ""}`).split("(")[0].trim();
+    if (SpeciesLineage.isChoiceTrait(name, this.ddbCharacter?._ddbRace)) return Boolean(this._currentChoice);
     return DICTIONARY.parsing.speciesLineageTraits.includes(name);
   }
 
