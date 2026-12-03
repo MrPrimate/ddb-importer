@@ -1072,4 +1072,11 @@ describe("DDBDataUtils class base names (World of Warcraft classes)", () => {
     expect(DDBDataUtils.featureIdentifier("Background: Acolyte")).toBe("acolyte");
     expect(DDBDataUtils.featureIdentifier("Background: Sailor - Baldur's Gate")).toBe("sailor-baldurs-gate");
   });
+
+  it("names the dragonmark feats without the \"of\", as Forge of the Artificer does", () => {
+    expect(DDBDataUtils.featureIdentifier("Mark of Detection")).toBe("mark-detection");
+    expect(DDBDataUtils.featureIdentifier("Greater Mark of Storm")).toBe("greater-storm");
+    expect(DDBDataUtils.featureIdentifier("Mark of the Heretic", "Paladin")).toBe("mark-of-the-heretic");
+    expect(DDBDataUtils.featureIdentifier("Aberrant Dragonmark")).toBe("aberrant-dragonmark");
+  });
 });

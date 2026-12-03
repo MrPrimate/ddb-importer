@@ -243,7 +243,7 @@ export default class _GreaterMarkOf extends Generic {
         // a feat's activity defaults to spending a slot, which it would once it rides on the spell
         removeSpellSlotConsume: true,
         addItemConsume: true,
-        itemConsumeTargetName: "feat:mark-of-storm",
+        itemConsumeTargetName: `feat:${DDBDataUtils.featureIdentifier("Mark of Storm")}`,
         data: {
           duration: { value: "1", units: "minute", special: "", concentration: true, override: true },
           range: { units: "self", value: "", special: "", override: true },
@@ -394,7 +394,7 @@ export default class _GreaterMarkOf extends Generic {
 
   override get effects(): IDDBEffectHint[] {
     const parentName = this.parentMarkName;
-    const id = DDBDataUtils.classIdentifierName(parentName);
+    const id = DDBDataUtils.featureIdentifier(parentName);
     const effects: IDDBEffectHint[] = [
       {
         options: {

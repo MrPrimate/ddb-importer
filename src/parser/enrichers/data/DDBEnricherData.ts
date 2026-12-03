@@ -78,10 +78,14 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
     return this.ddbEnricher.getFeatureActionsName({ type });
   }
 
+  /**
+   * The `system.identifier` of the feat this action belongs to (or of this feature), built as the
+   * feat builds its own, so `@scale.<identifier>.*` reads find the scale it carries.
+   */
   get parentIdentifier(): string {
     const parent = this.ddbEnricher.findActionParent("feat");
     const parentName = parent ? parent.definition.name : this.name;
-    return DDBDataUtils.classIdentifierName(parentName);
+    return DDBDataUtils.featureIdentifier(parentName);
   }
 
   hasClassFeature({ featureName, className = null, subClassName = null }: { featureName: string; className?: string | null; subClassName?: string | null } = { featureName: "" }): boolean {

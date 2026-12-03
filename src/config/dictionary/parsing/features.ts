@@ -673,15 +673,27 @@ export const CLASS_SUFFIXED_FEATURE_IDENTIFIERS: string[] = [
   "Channel Divinity",
 ];
 
+/** The house of each 2024 dragonmark feat ("Mark of Detection", "Greater Mark of Detection"). */
+const DRAGONMARK_HOUSES = [
+  "Detection", "Finding", "Handling", "Healing", "Hospitality", "Making",
+  "Passage", "Scribing", "Sentinel", "Shadow", "Storm", "Warding",
+];
+
 /**
- * Class feature options whose `system.identifier` the PHB takes from the option name alone rather
- * than the whole "Feature: Option" name. Both Potent Spellcasting options share one identifier there.
+ * Features whose `system.identifier` the official content does not take from the whole name. The PHB
+ * names class feature options by the option alone (both Potent Spellcasting options share one
+ * identifier), and Forge of the Artificer drops the "of" from its dragonmark feats ("mark-detection",
+ * "greater-detection").
  */
 export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
   "Blessed Strikes: Divine Strike": "divine-strike",
   "Blessed Strikes: Potent Spellcasting": "potent-spellcasting",
   "Elemental Fury: Potent Spellcasting": "potent-spellcasting",
   "Elemental Fury: Primal Strike": "primal-strike",
+  ...Object.fromEntries(DRAGONMARK_HOUSES.flatMap((house): [string, string][] => [
+    [`Mark of ${house}`, `mark-${house.toLowerCase()}`],
+    [`Greater Mark of ${house}`, `greater-${house.toLowerCase()}`],
+  ])),
 };
 
 /**

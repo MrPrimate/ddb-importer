@@ -535,7 +535,7 @@ describe("Greater Mark feats", () => {
     expect(enricher.override).toBeNull();
     expect(enricher.effects).toEqual([expect.objectContaining({
       options: { transfer: true, durationSeconds: undefined },
-      changes: [{ key: "system.scale.mark-of-warding.die.faces", type: "upgrade", value: "6", priority: 20 }],
+      changes: [{ key: "system.scale.mark-warding.die.faces", type: "upgrade", value: "6", priority: 20 }],
     })]);
     expect(enricher.effects).toHaveLength(1);
   });
@@ -549,7 +549,7 @@ describe("Greater Mark feats", () => {
       noCreate: true,
       activityMatch: "Subdue Animal",
     });
-    expect(enricher.effects[0].changes?.[0].key).toBe("system.scale.mark-of-handling.die.faces");
+    expect(enricher.effects[0].changes?.[0].key).toBe("system.scale.mark-handling.die.faces");
   });
 });
 
@@ -827,7 +827,7 @@ describe("EFotA feat pass", () => {
       overrides: {
         removeSpellSlotConsume: true,
         addItemConsume: true,
-        itemConsumeTargetName: "feat:mark-of-storm",
+        itemConsumeTargetName: "feat:mark-storm",
         data: {
           duration: { value: "1", units: "minute", concentration: true },
           target: { template: { type: "line", size: "60", width: "10" } },

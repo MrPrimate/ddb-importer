@@ -33,7 +33,7 @@ export default class AbberantDragonmark extends Generic {
       data: {
         roll: {
           // the identifier _GreaterMarkOf derives for its upgrade
-          formula: `@scale.${DDBDataUtils.classIdentifierName(this.ddbParser?.originalName ?? this.name)}.die`,
+          formula: `@scale.${DDBDataUtils.featureIdentifier(this.ddbParser?.originalName ?? this.name)}.die`,
           name: "Bonus to Save",
           prompt: false,
           visible: true,
