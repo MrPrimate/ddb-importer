@@ -166,8 +166,9 @@ export default class DDBMuncher extends DDBAppV2 {
   /**
    * The rules version an import limits its books to, for the source preview on a munch tab's
    * Sources and Cache button. The button's data-rules-scope names the setting that tab follows:
-   * "content" for the spell, item and monster selector, "character" for the class, species, feat
-   * and background toggle. Tabs with no scope (vehicles) are not filtered by rules version.
+   * "content" for the spell, item and monster selector, "character" for the species, feat and
+   * background toggle. Tabs with no scope are not filtered by rules version: vehicles, and classes,
+   * whose munch sends every chosen book (2014-book subclasses of 2024 classes, 2014-only classes).
    * @param {HTMLElement} button the Sources and Cache button
    * @returns {T5eRulesVersion | null} the rules version to keep, or null for every book
    */
@@ -1286,26 +1287,43 @@ export default class DDBMuncher extends DDBAppV2 {
     });
   }
 
-  async #parseHomebrewClassesWithMule({ baseOptions, classList, onlyHomebrew, dontGrabExisting = false, existingSubclassIds = new Set<number>() }: {
+  /** The existing subclass ids for the rules version a class imports as, empty when none were read. */
+  static #existingSubclassIdsFor(
+    existing: Partial<Record<T5eRulesVersion, Set<number>>>,
+    klass: IDDBMuleClassDefinition,
+  ): Set<number> {
+    return existing[DDBSources.definitionIs2014(klass) ? "2014" : "2024"] ?? new Set<number>();
+  }
+
+  async #parseHomebrewClassesWithMule({ baseOptions, classList, onlyHomebrew, subclassSelections = {}, dontGrabExisting = false, existingSubclassIds = {} }: {
     baseOptions: IDDBMuleHandlerOptions;
     classList: IDDBMuleClassDefinition[];
     onlyHomebrew?: boolean;
+    subclassSelections?: Record<string, number[]>;
     dontGrabExisting?: boolean;
-    existingSubclassIds?: Set<number>;
+    existingSubclassIds?: Partial<Record<T5eRulesVersion, Set<number>>>;
   }) {
     logger.info(`Processing ${this.homebrewClasses.size} classes with homebrew subclasses`, {
       homebrewClasses: Array.from(this.homebrewClasses),
     });
+    // a class's subclass picks hold homebrew and official ids alike: with any picks, only the picked
+    // homebrew subclasses are munched (an empty picker means all of them)
+    const homebrewSubclassesFor = (klass: IDDBMuleClassDefinition) => {
+      const selectedSubIds = (subclassSelections[klass.id] ?? subclassSelections[String(klass.id)] ?? [])
+        .map((id) => parseInt(String(id)));
+      const existingIds = DDBMuncher.#existingSubclassIdsFor(existingSubclassIds, klass);
+      return (this.subClassMap[klass.id] ?? [])
+        .filter((subKlass) => subKlass.isHomebrew)
+        .filter((subKlass) => selectedSubIds.length === 0 || selectedSubIds.includes(parseInt(String(subKlass.id))))
+        .filter((subKlass) => !(dontGrabExisting && existingIds.has(parseInt(String(subKlass.id)))));
+    };
     // size the homebrew portion of the overall bar up-front: one unit per
     // filter chunk, mirroring the per-class subclass filtering below
     const sliceSize = 3;
     const homebrewChunkCount = Array.from(this.homebrewClasses).reduce((count: number, chunkClassId) => {
       const klass = classList.find((c) => c.id === chunkClassId);
       if (!klass) return count;
-      const subClassCount = this.subClassMap[klass.id]
-        .filter((subKlass) => subKlass.isHomebrew)
-        .filter((subKlass) => !(dontGrabExisting && existingSubclassIds.has(parseInt(String(subKlass.id)))))
-        .length;
+      const subClassCount = homebrewSubclassesFor(klass).length;
       return count + Math.ceil(subClassCount / sliceSize);
     }, 0);
     this.#addMuleOverallProgressTotal(homebrewChunkCount);
@@ -1330,12 +1348,10 @@ export default class DDBMuncher extends DDBAppV2 {
       this.autoRotateMessage("class", klass.name.toLowerCase());
       logger.info(`Munching class ${klass.name} (${klass.id}) Homebrew subclasses`);
 
-      const subClasses = this.subClassMap[klass.id]
-        .filter((subKlass) => subKlass.isHomebrew)
-        .filter((subKlass) => !(dontGrabExisting && existingSubclassIds.has(parseInt(String(subKlass.id)))));
+      const subClasses = homebrewSubclassesFor(klass);
 
-      if (dontGrabExisting && subClasses.length === 0) {
-        logger.info(`Skipping homebrew subclasses for class ${klass.name} (${klass.id}): all already exist`);
+      if (subClasses.length === 0) {
+        logger.info(`Skipping homebrew subclasses for class ${klass.name} (${klass.id}): none picked, or all already exist`);
         continue;
       }
 
@@ -1379,13 +1395,13 @@ export default class DDBMuncher extends DDBAppV2 {
     }
   }
 
-  async #parseOfficialClassesWithMule({ sourceIdArrays, baseOptions, classList, subclassSelections, dontGrabExisting = false, existingSubclassIds = new Set<number>() }: {
+  async #parseOfficialClassesWithMule({ sourceIdArrays, baseOptions, classList, subclassSelections, dontGrabExisting = false, existingSubclassIds = {} }: {
     sourceIdArrays: { categoryId: number; sourceIds: number[] }[];
     baseOptions: IDDBMuleHandlerOptions;
     classList: IDDBMuleClassDefinition[];
     subclassSelections?: Record<string, number[]>;
     dontGrabExisting?: boolean;
-    existingSubclassIds?: Set<number>;
+    existingSubclassIds?: Partial<Record<T5eRulesVersion, Set<number>>>;
   }) {
     for (const sourceIdArray of sourceIdArrays) {
       const category = CONFIG.DDB.sourceCategories.find((c) => c.id === sourceIdArray.categoryId);
@@ -1404,7 +1420,8 @@ export default class DDBMuncher extends DDBAppV2 {
           // build an explicit list of only the missing subclasses (empty filterIds would mean "all")
           const allSubIds = (this.subClassMap[klass.id] ?? []).map((sc) => parseInt(String(sc.id)));
           const baseSubIds = selectedSubIds.length > 0 ? selectedSubIds : allSubIds;
-          const missingSubIds = baseSubIds.filter((id) => !existingSubclassIds.has(id));
+          const existingIds = DDBMuncher.#existingSubclassIdsFor(existingSubclassIds, klass);
+          const missingSubIds = baseSubIds.filter((id) => !existingIds.has(id));
           if (missingSubIds.length === 0) {
             logger.info(`Skipping class ${klass.name} (${klass.id}): all in-scope subclasses already exist`);
             this.#advanceMuleOverallProgress(`${klass.name} (${category?.name ?? sourceIdArray.categoryId}, skipped)`);
@@ -1501,17 +1518,24 @@ export default class DDBMuncher extends DDBAppV2 {
 
     const subclassSelections = utils.getSetting<Record<string, number[]>>("munching-policy-character-subclasses") ?? {};
 
-    // "Don't grab existing things": build the set of subclass ids already in the compendium (current rules version)
     const dontGrabExisting = utils.getSetting<boolean>("munching-policy-character-dont-grab-existing");
-    const rulesVersion = DDBMuncher.getSelectedRulesVersion();
-    const existingSubclassIds = dontGrabExisting
-      ? await DDBMuleHandler.getExistingSubclassIds(rulesVersion)
-      : new Set<number>();
 
     // determine classes to parse
+    const { isOffered } = await DDBMuleHandler.getOfferedClassFilter(DDBMuncher.getSelectedRulesVersion());
     const classList = (await DDBMuleHandler.getList<IDDBMuleClassDefinition>("class", Array.from(allSourceIds)))
-      .filter((c) => allowedClassIds.includes(c.id));
+      .filter((c) => allowedClassIds.includes(c.id))
+      .filter((c) => isOffered(c));
     if (classList.length === 0) return DDBMuncher.#emptyImportMessage("classes");
+
+    // "Don't grab existing things": the subclass ids already in the compendium, per rules version, as
+    // the 2024 class munch also offers the 2014 classes DDB has no 2024 version of
+    const existingSubclassIds: Partial<Record<T5eRulesVersion, Set<number>>> = {};
+    if (dontGrabExisting) {
+      const versions = new Set(classList.map((klass) => (DDBSources.definitionIs2014(klass) ? "2014" : "2024") as T5eRulesVersion));
+      for (const version of versions) {
+        existingSubclassIds[version] = await DDBMuleHandler.getExistingSubclassIds(version);
+      }
+    }
 
     logger.info(`Found ${classList.length} classes to munch`, {
       classList,
@@ -1560,7 +1584,7 @@ export default class DDBMuncher extends DDBAppV2 {
       }
 
       if (allowHomebrew && this.homebrewClasses.size > 0) {
-        await this.#parseHomebrewClassesWithMule({ baseOptions, classList, onlyHomebrew, dontGrabExisting, existingSubclassIds });
+        await this.#parseHomebrewClassesWithMule({ baseOptions, classList, onlyHomebrew, subclassSelections, dontGrabExisting, existingSubclassIds });
       }
     } finally {
       this.stopAutoRotateMessage();

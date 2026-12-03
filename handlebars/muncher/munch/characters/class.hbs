@@ -43,7 +43,9 @@
     <div class="munch-button-row">
       <button data-action="parseClasses" type="button" id="munch-classes-start" class="munch-button"
         {{#if classMunchEnabled}}enabled{{else}}disabled{{/if}}>Class Munch</button>
-      {{> "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs" rulesScope="character"}}
+      {{! no rulesScope: the class munch sends every chosen book whatever the rules version, since 2024
+          classes take 2014-book subclasses and the 2024 list offers 2014-only classes }}
+      {{> "modules/ddb-importer/handlebars/muncher/munch/source-selection.hbs"}}
     </div>
   </fieldset>
 </section>

@@ -217,6 +217,29 @@ describe("muncher empty import notices", () => {
     expect(ui.notifications.info).toHaveBeenCalledTimes(count === 0 ? 1 : 0);
   });
 
+  it.each([
+    { picks: [], homebrewRuns: [[20, 21]] },
+    { picks: [21], homebrewRuns: [[21]] },
+    // only an official subclass picked: no homebrew subclass is munched
+    { picks: [10], homebrewRuns: [] },
+  ])("munches the picked homebrew subclasses $picks", async ({ picks, homebrewRuns }) => {
+    mockResults(1);
+    setMockSettings({
+      "munching-policy-character-fetch-homebrew": true, "munching-policy-character-subclasses": { 9: picks },
+    });
+    vi.mocked(DDBMuleHandler.getSubclassesCached).mockResolvedValue([
+      subclass,
+      { ...subclass, id: 20, name: "Homebrew A", isHomebrew: true },
+      { ...subclass, id: 21, name: "Homebrew B", isHomebrew: true },
+    ]);
+    const filters: { homebrew: boolean; filterIds: number[] }[] = [];
+    vi.mocked(DDBMuleHandler.prototype.process).mockImplementation(async function (this: DDBMuleHandler) {
+      filters.push({ homebrew: this.allowedHomebrew, filterIds: [...this.filterIds] });
+    });
+    await DDBMuncher.parseClasses.call(makeMuncher(), null, null);
+    expect(filters.filter((f) => f.homebrew).map((f) => f.filterIds)).toEqual(homebrewRuns);
+  });
+
   it("reports an item import with no update results as empty", async () => {
     mockResults(0);
     vi.mocked(DDBItemsImporter.fetchAndImportItems).mockResolvedValue(null);

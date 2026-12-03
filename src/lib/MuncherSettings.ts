@@ -1511,26 +1511,37 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
     const klassInChosenSources = (klass: any) =>
       klass.sources.some((s: any) => chosenSourceIds.has(s.sourceId));
 
-    const classes = await DDBMuleHandler.getList<IDDBMuleClassDefinition>("class", Array.from(chosenSourceIds));
+    // every class, not only the chosen books', so a 2014 class is matched against all the 2024 classes;
+    // the same (memoised) list the offered-class filter reads
+    const classes = (await DDBMuleHandler.getList<IDDBMuleClassDefinition>("class", []))
+      .filter((klass) => klassInChosenSources(klass));
+    // 2014 classes with no 2024 version are offered in the 2024 list too, marked "(2014)"
+    const { isOffered: isClassOffered, legacyOnlyClassIds } = await DDBMuleHandler.getOfferedClassFilter(rulesVersion);
+    const classDisplayName = (klass: IDDBMuleClassDefinition) =>
+      (legacyOnlyClassIds.has(klass.id) ? `${klass.name} (2014)` : klass.name);
     const selectedClassIds = utils.getSetting<number[]>("munching-policy-character-classes")
       .map((id) => parseInt(String(id)));
     const subclassSelections = utils.getSetting<Record<string, number[]>>("munching-policy-character-subclasses") ?? {};
 
     const dontGrabExisting = utils.getSetting<boolean>("munching-policy-character-dont-grab-existing");
-    const existingSubclassIds = dontGrabExisting
-      ? await DDBMuleHandler.getExistingSubclassIds(rulesVersion)
-      : new Set<number>();
+    const classVersion = (klass: IDDBMuleClassDefinition): T5eRulesVersion =>
+      (DDBSources.definitionIs2014(klass) ? "2014" : "2024");
 
-    const isKlass2014 = (klass: IDDBMuleClassDefinition) => DDBSources.homebrewIs2014(klass)
-      ?? klass.sources.every((s) => DDBSources.is2014Source(s));
+    // a 2014-only class in the 2024 list imports its subclasses as 2014, so dedupe against those
+    const existingSubclassIdsByVersion: Partial<Record<T5eRulesVersion, Set<number>>> = {};
+    const existingSubclassIdsFor = async (klass: IDDBMuleClassDefinition): Promise<Set<number>> => {
+      if (!dontGrabExisting) return new Set<number>();
+      const version = classVersion(klass);
+      existingSubclassIdsByVersion[version] ??= await DDBMuleHandler.getExistingSubclassIds(version);
+      return existingSubclassIdsByVersion[version];
+    };
 
     result.selectedClasses = classes
-      .filter((klass) => (rulesVersion === "2014" ? isKlass2014(klass) : !isKlass2014(klass)))
-      .filter((klass) => klassInChosenSources(klass))
+      .filter((klass) => isClassOffered(klass))
       .map((klass) => {
         const sourceId = klass.sources.find((s: any) => s.sourceType === 1)?.sourceId;
         const source = CONFIG.DDB.sources.find((s: any) => s.id === sourceId);
-        const label = `${klass.name} (${source ? source.name : "Unknown Source"})`;
+        const label = `${classDisplayName(klass)} (${source ? source.name : "Unknown Source"})`;
         return {
           id: klass.id,
           label,
@@ -1546,8 +1557,8 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
 
     const relevantClasses = selectedClassIds
       .map((classId) => classes.find((c) => c.id === classId))
-      .filter((klass): klass is any => !!klass)
-      .filter((klass) => (isKlass2014(klass) ? "2014" : "2024") === rulesVersion);
+      .filter((klass): klass is IDDBMuleClassDefinition => !!klass)
+      .filter((klass) => isClassOffered(klass));
 
     await Promise.all(
       relevantClasses.map(async (klass) => {
@@ -1555,7 +1566,7 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
           subClassMap[klass.id] = await DDBMuleHandler.getSubclassesCached({
             className: klass.name,
             classId: klass.id,
-            rulesVersion,
+            rulesVersion: classVersion(klass),
             includeHomebrew: true,
             campaignId,
           });
@@ -1569,6 +1580,7 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
     const subclassSelection: any[] = [];
     for (const klass of relevantClasses) {
       const classId = klass.id;
+      const existingSubclassIds = await existingSubclassIdsFor(klass);
       const selectedSubIds = (subclassSelections[String(classId)] ?? []).map((id) => parseInt(String(id)));
       const subclasses = (subClassMap[classId] ?? [])
         .filter((sc: any) => {
@@ -1588,7 +1600,7 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
       const allImported = dontGrabExisting && subclasses.length === 0;
       subclassSelection.push({
         classId,
-        className: klass.name,
+        className: classDisplayName(klass),
         subclasses,
         allSelected: !allImported && selectedSubIds.length === 0,
         allImported,

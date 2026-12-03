@@ -1728,6 +1728,45 @@ export default class DDBMuleHandler {
     await DDBMuleHandler.#listIdentityClear;
   }
 
+  /**
+   * The ids of the 2014 classes DDB has no 2024 version of (the Blood Hunter), matched by name
+   * against the 2024 classes in the list. They are offered in the 2024 class munch and import as 2014
+   * classes. Pass the unfiltered class list (getList with no sources): a list cut down to the chosen
+   * books would treat the 2014 Fighter as having no 2024 version whenever the 2024 core books are off.
+   * Unsourced homebrew follows the system rules, so a homebrew class never counts as a 2024 version.
+   * @param {IDDBMuleClassDefinition[]} classes every class DDB offers the account
+   * @returns {Set<number>} the 2014-only class ids
+   */
+  static getClassIdsWithout2024Version(classes: IDDBMuleClassDefinition[]): Set<number> {
+    const normalize = (name: string) => name.trim().toLowerCase();
+    const names2024 = new Set(classes
+      .filter((klass) => (klass.sources?.length ?? 0) > 0 && !DDBSources.definitionIs2014(klass))
+      .map((klass) => normalize(klass.name)));
+    return new Set(classes
+      .filter((klass) => DDBSources.definitionIs2014(klass) && !names2024.has(normalize(klass.name)))
+      .map((klass) => klass.id));
+  }
+
+  /**
+   * Which classes the class munch offers for a rules version: that version's classes, plus, for
+   * 2024, the 2014 classes with no 2024 version. Shared by the picker and the munch, so a saved pick
+   * the picker hides (a 2014 Fighter left over from a system rules change) is not munched either.
+   * @param {T5eRulesVersion} rulesVersion the character munch rules version
+   * @returns {Promise<{ isOffered: Function, legacyOnlyClassIds: Set<number> }>} the class test, and
+   *   the 2014-only class ids it lets through
+   */
+  static async getOfferedClassFilter(rulesVersion: T5eRulesVersion): Promise<{
+    isOffered: (klass: IDDBMuleClassDefinition) => boolean;
+    legacyOnlyClassIds: Set<number>;
+  }> {
+    const legacyOnlyClassIds = rulesVersion === "2024"
+      ? DDBMuleHandler.getClassIdsWithout2024Version(await DDBMuleHandler.getList<IDDBMuleClassDefinition>("class", []))
+      : new Set<number>();
+    const isOffered = (klass: IDDBMuleClassDefinition) =>
+      (DDBSources.definitionIs2014(klass) ? "2014" : "2024") === rulesVersion || legacyOnlyClassIds.has(klass.id);
+    return { isOffered, legacyOnlyClassIds };
+  }
+
   static async getList<T extends TDDBMuleGetList>(type: string, sources: number[] | null = null): Promise<T[]> {
     const parsingApi = DDBProxy.getProxy();
     await DDBMuleHandler.#dropListsOnIdentityChange();
