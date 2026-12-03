@@ -1080,6 +1080,16 @@ describe("DDBDataUtils class base names (World of Warcraft classes)", () => {
     expect(DDBDataUtils.featureIdentifier("Aberrant Dragonmark")).toBe("aberrant-dragonmark");
   });
 
+  it("identifies renamed 2014 class features by their 2024 replacement, as the dnd5e 2014 SRD does", () => {
+    expect(DDBDataUtils.featureIdentifier("Ki", "Monk")).toBe("monks-focus");
+    expect(DDBDataUtils.featureIdentifier("Ki-Empowered Strikes", "Monk")).toBe("empowered-strikes");
+    expect(DDBDataUtils.featureIdentifier("Destroy Undead", "Cleric")).toBe("sear-undead");
+    expect(DDBDataUtils.featureIdentifier("Vanish", "Ranger")).toBe("natures-veil");
+    // only for the core class's own feature
+    expect(DDBDataUtils.featureIdentifier("Vanish", "Rogue")).toBe("vanish");
+    expect(DDBDataUtils.featureIdentifier("Ki")).toBe("ki");
+  });
+
   it("gives every Magic Initiate feat and every Mystic Arcanum one identifier", () => {
     expect(DDBDataUtils.featureIdentifier("Magic Initiate (Cleric)")).toBe("magic-initiate");
     expect(DDBDataUtils.featureIdentifier("Magic Initiate (Wizard)")).toBe("magic-initiate");

@@ -707,6 +707,34 @@ export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
 };
 
 /**
+ * 2014 class features the dnd5e 2014 SRD identifies by the 2024 feature that replaced them (Ki is
+ * "monks-focus"), so content written for either ruleset finds them. Keyed by the core class, so a
+ * third-party class feature of the same name keeps its own identifier.
+ */
+export const FEATURE_IDENTIFIER_2014_CLASS_RENAMES: Record<string, Record<string, string>> = {
+  Cleric: {
+    "Destroy Undead": "sear-undead",
+  },
+  Monk: {
+    "Ki": "monks-focus",
+    "Ki-Empowered Strikes": "empowered-strikes",
+    "Deflect Missiles": "deflect-attacks",
+    "Stillness of Mind": "self-restoration",
+    "Diamond Soul": "disciplined-survivor",
+    "Empty Body": "superior-defense",
+    "Perfect Self": "perfect-focus",
+  },
+  Paladin: {
+    "Improved Divine Smite": "radiant-strikes",
+    "Cleansing Touch": "restoring-touch",
+  },
+  Ranger: {
+    "Natural Explorer": "deft-explorer",
+    "Vanish": "natures-veil",
+  },
+};
+
+/**
  * Name prefixes dropped from a feature's `system.identifier`. Option-like features built from DDB's
  * class actions rather than as options of a parent: the 2024 "Metamagic: Careful Spell" and the 2014
  * "Metamagic - Careful Spell" are both the PHB's "careful-spell". Backgrounds are parsed as

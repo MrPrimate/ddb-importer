@@ -567,7 +567,8 @@ export default class DDBDataUtils {
    */
   static featureIdentifier(name: string, className?: string | null): string {
     const baseName = utils.nameString(name).replace(/^\d+: /, "").trim();
-    const override = DICTIONARY.parsing.featureIdentifierOverrides[baseName];
+    const override = DICTIONARY.parsing.featureIdentifierOverrides[baseName]
+      ?? (className ? DICTIONARY.parsing.featureIdentifier2014ClassRenames[DDBDataUtils.baseClassName(className)]?.[baseName] : undefined);
     if (override) return override;
     const prefix = DICTIONARY.parsing.featureIdentifierStrippedPrefixes.find((p) => baseName.startsWith(p));
     const identifier = utils.referenceNameString((prefix ? baseName.slice(prefix.length) : name).toLowerCase());

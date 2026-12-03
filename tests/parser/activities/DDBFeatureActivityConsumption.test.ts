@@ -51,8 +51,8 @@ describe("parseConsumptionValue", () => {
 describe("CONSUMPTION_PATTERNS", () => {
   // phrases lifted from real DDB feature text seen in the audit fixtures
   it.each([
-    ["spend 2 ki points to cancel the disadvantage", "ki", 2],
-    ["expend 1 Ki Point to use your Step of the Wind", "ki", 1],
+    ["spend 2 ki points to cancel the disadvantage", "monks-focus", 2],
+    ["expend 1 Ki Point to use your Step of the Wind", "monks-focus", 1],
     ["spend 2 Focus points to cancel the disadvantage", "monks-focus", 2],
     ["expend 3 Focus Points to bolster yourself", "monks-focus", 3],
     ["spend 1 sorcery point to gain resistance", "sorcery-points", 1],

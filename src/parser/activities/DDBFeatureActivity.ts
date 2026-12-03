@@ -24,7 +24,8 @@ interface IConsumptionPattern {
 export const CONSUMPTION_PATTERNS: IConsumptionPattern[] = [
   {
     regex: /(?:spend|expend) (\d+|\w+) (ki|focus) points?\b/i,
-    target: (match) => (match[2].toLowerCase() === "ki" ? "ki" : "monks-focus"),
+    // 2014 Ki is identified as 2024 Monk's Focus, as in the dnd5e 2014 SRD
+    target: "monks-focus",
   },
   { regex: /(?:spend|expend) (\d+|\w+) sorcery points?\b/i, target: "sorcery-points" },
   { regex: /(?:spend|expend) (\d+|\w+) risk d(?:ie|ice)\b/i, target: "risk" },
