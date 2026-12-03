@@ -65,6 +65,18 @@ export const EQUIPMENT: Equipment = {
     "Military Saddle",
     "Riding Saddle",
     "Robe",
+    // outfits worn for their benefit, which DDB sends untagged as Adventuring Gear (else a one-use
+    // consumable): Heroes of the Borderlands and Heroes of Faerûn
+    "Borderlands Tabard",
+    "Bright Fungal Cloak",
+    "Cultist's Robe",
+    "Desert Clothing",
+    "Devil Mask",
+    "Garb of Light and Shadow",
+    "Genie Robe",
+    "Monster Camouflage",
+    "Warm Fungal Clothing",
+    "Winter Camouflage",
   ],
   EQUIPMENT_TRINKET: [
     "Canoe",
@@ -77,6 +89,8 @@ export const EQUIPMENT: Equipment = {
     "Hammer, Sledge",
     "Hourglass",
     "Ladder (10 foot)",
+    // Heroes of Faerûn, untagged Adventuring Gear (else a one-use consumable)
+    "Locking Spellbook",
     "Mess Kit",
     "Mirror, Steel",
     "Pick, Miner's",
@@ -100,6 +114,8 @@ export const EQUIPMENT: Equipment = {
     "Blanket",
     "Block and Tackle",
     "Book",
+    // a pet (Heroes of Faerûn), with its own stat block
+    "Flying Snake",
     "Magnifying Glass",
     // reusable: it catches rainwater rather than being used up (Tomb of Annihilation)
     "Rain Catcher",
