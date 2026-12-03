@@ -6344,3 +6344,75 @@ describe("Eberron: Forge of the Artificer item pass (2026-12-02)", () => {
     expect(shield.activity).toMatchObject({ name: "Repulse", activationType: "reaction", data: { target: { affects: { count: "1", type: "creature" } } } });
   });
 });
+
+describe("Heroes of the Borderlands, Hellfire Club and Faerûn item pass (2026-12-02)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, data: Record<string, any> = { name, type: "equipment", system: {} }) => build(Enricher, {
+    name,
+    data,
+    ddbParser: { ...parser, data, originalName: name, ddbName: name, ddbDefinition: {} },
+  });
+
+  it("splits the Spiked Shield into Spike Salvo and Shield Bash", () => {
+    const shield = named(ItemEnrichers.SpikedShield, "Spiked Shield");
+    expect(shield.activity).toMatchObject({ name: "Spike Salvo", removeDamageParts: true, data: { damage: { onSave: "half" }, target: { template: { type: "cone", size: "30" } } } });
+    expect(shield.activity.damageParts[0]).toMatchObject({ number: 3, denomination: 6, types: ["piercing"] });
+    const bash = shield.additionalActivities[0];
+    expect(bash.init).toMatchObject({ name: "Shield Bash", type: "attack" });
+    expect(bash.overrides.data.damage.parts[0]).toMatchObject({ number: 2, denomination: 6, bonus: "@mod" });
+  });
+
+  it("coats the kukri once per dawn, the poison save riding the coat", () => {
+    const kukri = named(ItemEnrichers.PoisonSoakedKukri, "Poison Soaked Kukri", { name: "Poison Soaked Kukri", type: "weapon", system: {} });
+    expect(kukri.addAutoAdditionalActivities).toBe(false);
+    const [coat, save] = kukri.additionalActivities;
+    expect(coat).toMatchObject({ init: { name: "Coat the Blade", type: "enchant" }, overrides: { activationType: "bonus", addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } } });
+    expect(save.build.saveOverride.dc.formula).toBe("13");
+    expect(save.overrides.data.damage.onSave).toBe("none");
+    const coatEffect = kukri.effects.find((effect: any) => effect.type === "enchant");
+    expect(coatEffect.data.flags.ddbimporter).toMatchObject({ activityRiders: [ItemEnrichers.PoisonSoakedKukri.SAVE_ID] });
+    // a live record carries DDB's daily use, which the coating spends
+    const live = named(ItemEnrichers.PoisonSoakedKukri, "Poison Soaked Kukri", { name: "Poison Soaked Kukri", type: "weapon", system: { uses: { max: "1" } } });
+    expect(live.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", addActivityConsume: false });
+  });
+
+  it("winds the Mobility Wonder for 24 hours of Speed 30 and sets the poisons' save outcomes", () => {
+    const wonder = named(ItemEnrichers.MobilityWonder, "Mobility Wonder");
+    expect(wonder.clearAutoEffects).toBe(true);
+    expect(wonder.effects[0]).toMatchObject({ activityMatch: "Wind Up", options: { durationSeconds: 86400 } });
+    expect(named(ItemEnrichers.Prespra, "Prespra").activity.data.damage.onSave).toBe("none");
+    expect(named(ItemEnrichers.Ulcrun, "Ulcrun").activity.data.damage.onSave).toBe("none");
+    expect(named(ItemEnrichers.YellowDeath, "Yellow Death").activity.data.damage.onSave).toBe("half");
+  });
+
+  it("keeps the Crown of Horns saves, unlinks Frightened from the cone and casts once per dawn or 7 days", () => {
+    const crown = named(ItemEnrichers.CrownOfHorns, "Crown of Horns");
+    expect(crown.keepParsedActivities).toBe(true);
+    const cone = { type: "save", name: "Cone of Undeath", effects: [{ _id: "x" }], duration: { units: "day", value: "365" } };
+    const aura = { type: "save", name: "Fear Aura", effects: [{ _id: "x" }], activation: { type: "action" } };
+    crown.override.func({ enricher: { data: { system: { activities: { cone, aura } } } } });
+    expect(cone).toMatchObject({ effects: [], duration: { units: "inst" } });
+    expect(aura).toMatchObject({ effects: [{ _id: "x" }], activation: { type: "special" } });
+    const teleport = crown.additionalActivities.find((entry: any) => entry.init.name === "Teleport");
+    expect(teleport.overrides.data.uses).toEqual({ spent: 0, max: "1", recovery: [] });
+    // the fallbacks for a missing spell keep the same limits
+    const fallbacks = Object.fromEntries(crown.additionalActivities.filter((entry: any) => entry.init.name.startsWith("Cast ")).map((entry: any) => [entry.init.name, entry.overrides.data.uses]));
+    expect(fallbacks["Cast Power Word Kill"]).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(fallbacks["Cast Teleport"]).toEqual({ spent: 0, max: "1", recovery: [] });
+  });
+
+  it("gives the Crown of Horns casts DDB ships the same limits", async () => {
+    const teleport = { type: "cast", name: "Teleport (Crown of Horns)", spell: { uuid: "Compendium.x.spells.Item.teleport" }, consumption: { targets: [] } };
+    const kill = { type: "cast", name: "Power Word Kill (Crown of Horns)", spell: { uuid: "Compendium.x.spells.Item.pwk" }, consumption: { targets: [] } };
+    const crown = named(ItemEnrichers.CrownOfHorns, "Crown of Horns", { name: "Crown of Horns", type: "equipment", system: { activities: { teleport, kill } } });
+    await crown.cleanup();
+    expect(teleport).toMatchObject({ uses: { max: "1", recovery: [] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } });
+    expect(kill).toMatchObject({ uses: { max: "1", recovery: [{ period: "dawn" }] } });
+    expect(crown.override.retainActivityUseSpent).toBe(true);
+  });
+
+  it("makes the Cap of Vanishing's charge apply Invisible for 10 minutes", () => {
+    const cap = named(ItemEnrichers.CapOfVanishing, "Cap of Vanishing");
+    expect(cap.effects[0]).toMatchObject({ statuses: ["Invisible"], activityMatch: "Vanish", options: { durationSeconds: 600 } });
+  });
+});

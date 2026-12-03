@@ -1,8 +1,8 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
- * Unfurling the cloak is a free Bonus Action toggle that sheds light; its one use is the fungus
- * eaten as food, which the light must not spend.
+ * Unfurling the cloak is a free Bonus Action toggle that sheds light; it spends nothing (eating the
+ * fungus is by hand).
  */
 export default class BrightFungalCloak extends DDBEnricherData {
 
