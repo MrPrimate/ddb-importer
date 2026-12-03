@@ -758,7 +758,7 @@ export default class DDBFeatureMixin extends DDBActivityFactoryMixin<TDocumentTy
             continue;
           }
           prerequisites.items ??= [];
-          prerequisites.items.push(utils.referenceNameString(mapping.friendlySubTypeName.toLowerCase()));
+          prerequisites.items.push(DDBDataUtils.featureIdentifier(mapping.friendlySubTypeName));
         }
       }
     }

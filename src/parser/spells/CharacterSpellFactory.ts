@@ -129,7 +129,7 @@ export default class CharacterSpellFactory {
    * `Actor#identifiedItems` for the sheet's source subtitle and `SpellData#classIdentifier`.
    */
   static featureSourceItem(documentType: "feat" | "background", name: string): string {
-    return `${documentType}:${utils.referenceNameString(name.toLowerCase())}`;
+    return `${documentType}:${DDBDataUtils.featureIdentifier(name)}`;
   }
 
   /**

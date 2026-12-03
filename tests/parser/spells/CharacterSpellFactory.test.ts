@@ -132,7 +132,7 @@ describe("CharacterSpellFactory._applyElementalAdept", () => {
 
 describe("CharacterSpellFactory.featureSourceItem", () => {
   // must reproduce the identifier DDBFeatureMixin stamps on the granting document
-  // (`referenceNameString(originalName.toLowerCase())`), or dnd5e's identifiedItems lookup misses
+  // (`DDBDataUtils.featureIdentifier(originalName)`), or dnd5e's identifiedItems lookup misses
   it("keys a species trait or feat as a feat item", () => {
     expect(CharacterSpellFactory.featureSourceItem("feat", "Drow Magic")).toBe("feat:drow-magic");
     expect(CharacterSpellFactory.featureSourceItem("feat", "Svirfneblin Magic")).toBe("feat:svirfneblin-magic");
@@ -141,6 +141,10 @@ describe("CharacterSpellFactory.featureSourceItem", () => {
   it("keys a background as a background item and slugs like the feature identifier", () => {
     expect(CharacterSpellFactory.featureSourceItem("background", "Sage")).toBe("background:sage");
     expect(CharacterSpellFactory.featureSourceItem("feat", "Fey Ancestry's Gift (Eladrin)")).toBe("feat:fey-ancestrys-gift-eladrin");
+  });
+
+  it("keys a dragonmark feat by its official identifier", () => {
+    expect(CharacterSpellFactory.featureSourceItem("feat", "Mark of Storm")).toBe("feat:mark-storm");
   });
 });
 
