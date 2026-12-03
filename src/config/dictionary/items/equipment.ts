@@ -122,6 +122,19 @@ export const EQUIPMENT: Equipment = {
     "Scale, Merchant's",
     "Signet Ring",
     "String",
+    // Where Evil Lives handouts: tomes, notes, deeds, a contract, a compass, an egg and a monument,
+    // none of them used up by reading or holding them
+    "Ashyra's Research Notes",
+    "Battle Master's Compendium",
+    "Crog's Guide to Disarming Magic Traps",
+    "Deed to Addlecove Castle",
+    "Dragon Compass",
+    "Griffon Egg",
+    "House Deed",
+    "Kiona's Notes",
+    "Monument of Molten Blades",
+    "Soulstone Grimoire",
+    "Unsigned Infernal Contract",
   ],
   // 2024 Player's Handbook gear the official copies ship as plain loot (DDB tags some "Consumable");
   // other books' records of the same name (Humblewood's 20-use Perfume) keep their own type
@@ -216,6 +229,9 @@ export const EQUIPMENT: Equipment = {
     "Insect Repellent-Incense",
     "Insect Repellent-Salve",
     "Tej",
+    // Where Evil Lives: a dose of balm, and a sphere the ritual destroys
+    "Balm of Shifting Form",
+    "Spell Form of Erasure",
   ],
   POTIONS: [
     "Melon Soda",

@@ -1680,4 +1680,14 @@ describe("DDBItem consumable trinket uses", () => {
     expect(uses("Smoke Grenade", ["Explosives"]).autoDestroy).toBe(true);
     expect(uses("Gunpowder (keg)", ["Explosives"]).autoDestroy).toBe(true);
   });
+
+  it("spends the untagged Where Evil Lives gear that is used up, and lists its kept handouts as loot", () => {
+    expect(uses("Balm of Shifting Form").autoDestroy).toBe(true);
+    expect(uses("Spell Form of Erasure").autoDestroy).toBe(true);
+    expect(uses("Glowing Poison Recipe").autoDestroy).toBe(false);
+    // its ten secrets and the rat's cheese-gated pointing need uses, which loot has none of
+    expect(DICTIONARY.equipment.LOOT_ITEM).not.toEqual(expect.arrayContaining(["Book of Secrets"]));
+    expect(DICTIONARY.equipment.LOOT_ITEM).not.toEqual(expect.arrayContaining(["Treasure Rat"]));
+    expect(DICTIONARY.equipment.LOOT_ITEM).toEqual(expect.arrayContaining(["Dragon Compass", "House Deed", "Unsigned Infernal Contract"]));
+  });
 });
