@@ -10,9 +10,9 @@ import _BloodHunter from "./_BloodHunter";
  */
 export default class AetherWalk extends _BloodHunter {
 
-  // a getter: the subclass identifier depends on the dnd5e version, unknown at module load
-  static get SCALE(): string {
-    return `@scale.${DDBEnricherData.subclassIdentifier("Order of the Ghostslayer")}.aether-walk`;
+  // a getter: the subclass identifier depends on the dnd5e version and the class's ruleset
+  get scale(): string {
+    return `@scale.${this.subclassIdentifier("Order of the Ghostslayer")}.aether-walk`;
   }
 
   override get type(): IDDBActivityType | null {
@@ -56,7 +56,7 @@ export default class AetherWalk extends _BloodHunter {
       uses: this._getUsesWithSpent({
         type: "class",
         name: "Aether Walk",
-        max: AetherWalk.SCALE,
+        max: this.scale,
         period: "sr",
       }),
     };

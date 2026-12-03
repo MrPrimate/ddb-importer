@@ -2,6 +2,7 @@ import logger from "../../lib/Logger";
 import utils from "../../lib/Utils";
 import { DICTIONARY } from "../../config/_module";
 import SystemHelpers from "../../lib/SystemHelpers";
+import DDBSources from "../../lib/DDBSources";
 import { findSpecialAdvancement } from "./SpecialAdvancements";
 import { IResetType } from "../../config/dictionary/actor/resets";
 
@@ -439,7 +440,10 @@ export default class DDBDataUtils {
       }
 
       const klassName = klass.subclassDefinition && klass.subclassDefinition.id === featDefinition.classId
-        ? DDBDataUtils.subclassIdentifierName(klass.subclassDefinition.name, { className: klass.definition.name })
+        ? DDBDataUtils.subclassIdentifierName(klass.subclassDefinition.name, {
+          className: klass.definition.name,
+          is2014: DDBSources.definitionIs2014(klass.definition),
+        })
         : DDBDataUtils.classIdentifierName(klass.definition.name);
       return `@scale.${klassName}.${featureName}`;
     }
@@ -635,8 +639,8 @@ export default class DDBDataUtils {
   /**
    * Suffixes the SRD form appends to every subclass of a class, keyed by class identifier. dnd5e
    * 6.1's SRD names the warlock subclass `fiend-patron`, and the newer official modules
-   * (`undead-patron`, `vestige-patron`) follow it, so patrons always end in `-patron`, also for
-   * 2014 names such as "The Fiend" and "The Fathomless".
+   * (`undead-patron`, `vestige-patron`) follow it, so 2024 patrons always end in `-patron`. The
+   * 2014 content keeps the name alone (`the-fiend`, `the-genie`).
    */
   static SRD_SUBCLASS_IDENTIFIER_SUFFIXES: Record<string, string> = {
     warlock: "patron",
@@ -647,18 +651,23 @@ export default class DDBDataUtils {
    *
    * dnd5e 6.1's SRD keeps the whole name and drops only the words "of" and "the" (`circle-land`,
    * `college-lore`, `fiend-patron`, `warrior-open-hand`), and migrates `moon` to `circle-moon`.
-   * Before 6.1 the importer strips the order prefix and suffix instead (`land`, `lore`, `fiend`),
-   * which actors imported then still carry. `srd` picks the form; by default it follows the
-   * running dnd5e version. `className` (the parent class as named on DDB) adds the class suffix
-   * from SRD_SUBCLASS_IDENTIFIER_SUFFIXES to the SRD form.
+   * The 2014 content keeps every word (`circle-of-the-land`, `the-fiend`, `way-of-the-open-hand`),
+   * bar the Tasha's subclasses in DICTIONARY.parsing.subclassIdentifier2014Overrides. Before 6.1
+   * the importer strips the order prefix and suffix instead (`land`, `lore`, `fiend`) for both
+   * rulesets, which actors imported then still carry. `srd` picks the form; by default it follows
+   * the running dnd5e version. `is2014` is the ruleset of the subclass's class (a Tasha's subclass
+   * on the 2024 Druid takes the 2024 form). `className` (the parent class as named on DDB) adds
+   * the class suffix from SRD_SUBCLASS_IDENTIFIER_SUFFIXES to the 2024 form.
    */
   static subclassIdentifierName(
     subclassName: string,
-    { srd, className }: { srd?: boolean; className?: string | null } = {},
+    { srd, className, is2014 = false }: { srd?: boolean; className?: string | null; is2014?: boolean } = {},
   ): string {
     const useSrd = srd ?? SystemHelpers.dnd5eSupports("srdSubclassIdentifiers");
     if (!useSrd) return DDBDataUtils.classIdentifierName(subclassName);
-    const slug = utils.referenceNameString(subclassName.split("(")[0].trim());
+    const baseName = subclassName.split("(")[0].trim();
+    const slug = utils.referenceNameString(baseName);
+    if (is2014) return DICTIONARY.parsing.subclassIdentifier2014Overrides[baseName] ?? slug;
     const words = slug.split("-").filter((word) => word !== "of" && word !== "the");
     const suffix = className
       ? DDBDataUtils.SRD_SUBCLASS_IDENTIFIER_SUFFIXES[DDBDataUtils.classIdentifierName(className)]
@@ -669,13 +678,19 @@ export default class DDBDataUtils {
 
   /**
    * Every identifier a subclass may carry on an actor: the form this dnd5e version writes first,
-   * then the other one, for checks that must also match actors imported under the other version.
+   * then the others, for checks that must also match actors imported under another version. A
+   * 2014 class's subclass adds its whole-name form; those imported on 6.1 before it carry the
+   * 2024 one.
    */
-  static subclassIdentifierNames(subclassName: string, { className }: { className?: string | null } = {}): string[] {
-    const current = DDBDataUtils.subclassIdentifierName(subclassName, { className });
+  static subclassIdentifierNames(
+    subclassName: string,
+    { className, is2014 = false }: { className?: string | null; is2014?: boolean } = {},
+  ): string[] {
+    const current = DDBDataUtils.subclassIdentifierName(subclassName, { className, is2014 });
     const srd = DDBDataUtils.subclassIdentifierName(subclassName, { srd: true, className });
+    const srd2014 = is2014 ? [DDBDataUtils.subclassIdentifierName(subclassName, { srd: true, className, is2014 })] : [];
     const legacy = DDBDataUtils.subclassIdentifierName(subclassName, { srd: false, className });
-    return [...new Set([current, srd, legacy])];
+    return [...new Set([current, ...srd2014, srd, legacy])];
   }
 
   static getClassFeature({ ddbData, featureName, className = null, subClassName = null } : {

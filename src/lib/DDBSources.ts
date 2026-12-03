@@ -72,6 +72,18 @@ export default class DDBSources {
     return utils.getSetting<string>("rulesVersion", "dnd5e") === "legacy";
   }
 
+  /**
+   * Whether a DDB class definition plays by the 2014 rules: unsourced homebrew by homebrewIs2014,
+   * anything else when every one of its sources is a 2014 book. A subclass plays by its class's
+   * rules, so pass the parent class's definition for one.
+   */
+  static definitionIs2014(
+    definition: { sources?: IDDBSource[] | null; isHomebrew?: boolean | null; isLegacy?: boolean | null },
+  ): boolean {
+    return DDBSources.homebrewIs2014(definition)
+      ?? (definition.sources ?? []).every((source) => DDBSources.is2014Source(source));
+  }
+
   static is2024Source(source: IDDBSource) {
     const force2014 = DICTIONARY.source.is2014.includes(source.sourceId);
     if (force2014) return false;

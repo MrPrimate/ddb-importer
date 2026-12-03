@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import logger from "../../../lib/Logger";
 import utils from "../../../lib/Utils";
+import DDBSources from "../../../lib/DDBSources";
 import DDBDataUtils from "../../lib/DDBDataUtils";
 import * as DDBTemplateStrings from "../../lib/DDBTemplateStrings";
 import SpellDataUtils from "../../spells/SpellDataUtils";
@@ -214,30 +215,34 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
    * for `@scale.<subclass>` and `@subclasses.<subclass>` references. It depends on the dnd5e
    * version (`land` before 6.1, `circle-land` from 6.1, see DDBDataUtils.subclassIdentifierName),
    * so it is resolved when the enricher runs: never store it in a static field. `className` is the
-   * parent class as named on DDB; from 6.1 warlock patrons gain a `-patron` suffix from it.
+   * parent class as named on DDB; from 6.1 2024 warlock patrons gain a `-patron` suffix from it.
+   * `is2014` is the ruleset of that class: from 6.1 a 2014 class's subclass keeps its whole name.
    */
   static subclassIdentifier(
     subclassName: string,
-    { srd, className }: { srd?: boolean; className?: string | null } = {},
+    { srd, className, is2014 }: { srd?: boolean; className?: string | null; is2014?: boolean } = {},
   ): string {
-    return DDBDataUtils.subclassIdentifierName(subclassName, { srd, className });
+    return DDBDataUtils.subclassIdentifierName(subclassName, { srd, className, is2014 });
   }
 
   /**
-   * As the static form, with `className` defaulting to the class of the feature being parsed.
+   * As the static form, with `className` defaulting to the class of the feature being parsed and
+   * `is2014` to that class's ruleset (not the feature's: College of the Road keeps its 2014 source
+   * on the 2024 Bard).
    */
   subclassIdentifier(
     subclassName: string,
-    { srd, className }: { srd?: boolean; className?: string | null } = {},
+    { srd, className, is2014 }: { srd?: boolean; className?: string | null; is2014?: boolean } = {},
   ): string {
+    const classIs2014 = is2014 ?? this.#classIs2014(className);
     // a reprinted subclass (the WoW "Subtlety Specialization" for the Soulknife) carries its own identifier
     const klass = this.ddbParser?.klass;
     const ownSubclass = this.ddbParser?.subKlass ?? this.ddbParser?.subClass;
     if (!className && klass && ownSubclass && ownSubclass !== subclassName
       && DDBDataUtils.baseSubclassName(klass, ownSubclass) === subclassName) {
-      return DDBEnricherData.subclassIdentifier(ownSubclass, { srd, className: klass });
+      return DDBEnricherData.subclassIdentifier(ownSubclass, { srd, className: klass, is2014: classIs2014 });
     }
-    return DDBEnricherData.subclassIdentifier(subclassName, { srd, className: className ?? klass });
+    return DDBEnricherData.subclassIdentifier(subclassName, { srd, className: className ?? klass, is2014: classIs2014 });
   }
 
   /**
@@ -247,8 +252,22 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
    */
   subclassIdentifiers(subclassName: string, { className }: { className?: string | null } = {}): string[] {
     const klass = className ?? this.ddbParser?.klass;
+    const is2014 = this.#classIs2014(className);
     const names = [subclassName, ...(className ? [] : this.#reprintedSubclassNames(subclassName))];
-    return [...new Set(names.flatMap((name) => DDBDataUtils.subclassIdentifierNames(name, { className: klass })))];
+    return [...new Set(names.flatMap((name) => DDBDataUtils.subclassIdentifierNames(name, { className: klass, is2014 })))];
+  }
+
+  /**
+   * Whether the named class (by default the feature's own) plays by the 2014 rules, read from its
+   * DDB definition: the parsed class, else the character's class of that name (an action whose
+   * parent feature did not resolve still knows its class name). Without one (a feat naming a class
+   * the character does not have) the feature's own ruleset stands in.
+   */
+  #classIs2014(className?: string | null): boolean {
+    const name = className ?? this.ddbParser?.klass;
+    const definition = (className ? undefined : this.ddbParser?._class?.definition)
+      ?? (name ? this.ddbParser?.ddbData?.character?.classes?.find((k) => k.definition.name === name)?.definition : undefined);
+    return definition ? DDBSources.definitionIs2014(definition) : this.is2014;
   }
 
   /**

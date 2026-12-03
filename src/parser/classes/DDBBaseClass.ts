@@ -625,15 +625,17 @@ export default abstract class DDBBaseClass {
   _generateSource() {
     const classSource = DDBSources.parseSource(this.ddbClassDefinition);
     this.data.system.source = classSource;
-    this.parentIs2014 = DDBSources.homebrewIs2014(this.ddbParentClassDefinition)
-      ?? (this.ddbParentClassDefinition.sources ?? []).every((s) => DDBSources.is2014Source(s));
+    this.parentIs2014 = DDBSources.definitionIs2014(this.ddbParentClassDefinition);
     this.data.system.source.rules = this.parentIs2014 ? "2014" : "2024";
   }
 
   _fleshOutCommonDataStub() {
     // this.data.system.identifier = utils.referenceNameString(`${this.name.toLowerCase()}${this.is2014 ? " - legacy" : ""}`);
     this.data.system.identifier = this.isSubClass
-      ? DDBDataUtils.subclassIdentifierName(this.name, { className: this.className })
+      ? DDBDataUtils.subclassIdentifierName(this.name, {
+        className: this.className,
+        is2014: DDBSources.definitionIs2014(this.ddbParentClassDefinition),
+      })
       : DDBDataUtils.classIdentifierName(this.name);
     this._determineClassFeatures();
 

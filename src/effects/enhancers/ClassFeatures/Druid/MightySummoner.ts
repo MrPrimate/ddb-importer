@@ -6,8 +6,8 @@ export default class MightySummoner {
   static dnd5ePreSummonTokenHook(activity: any, _profile: any, tokenUpdateData: any, _options: any) {
     if (!activity.actor.classes?.druid) return;
     const identifier = activity.actor.classes?.druid?.subclass?.identifier;
-    // actors imported before dnd5e 6.1 carry `shepherd`, later ones `circle-shepherd`
-    if (!DDBDataUtils.subclassIdentifierNames("Circle of the Shepherd").includes(identifier)) return;
+    // actors imported before dnd5e 6.1 carry `shepherd`, later ones `circle-shepherd` or `circle-of-the-shepherd`
+    if (!DDBDataUtils.subclassIdentifierNames("Circle of the Shepherd", { is2014: true }).includes(identifier)) return;
     if (activity.actor.classes.druid.subclass.system.source.rules !== "2014") return;
     const hasMightySummoner = activity.actor.items.find((i: any) => i.name === "Mighty Summoner");
     if (!hasMightySummoner) return;

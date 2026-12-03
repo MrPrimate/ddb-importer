@@ -714,6 +714,13 @@ describe("druid CircleForms", () => {
     expect(e.activity.data.profiles[0].cr).toBe("max(1/4, @subclasses.circle-moon.levels / 3, @subclasses.moon.levels / 3)");
   });
 
+  it("names a 2014 Druid's Moon circle as dnd5e 6.1 names the 2024 one", () => {
+    setDnd5e61Features(true);
+    const druid2014 = { _class: { definition: { id: 1, sources: [{ sourceId: 1, sourceType: 1 }] } } };
+    const e = build(ClassEnrichers.Druid.CircleForms, { subKlass: "Circle of the Moon", ddbParser: druid2014 });
+    expect(e.activity.data.profiles[0].cr).toBe("max(1/4, @subclasses.circle-moon.levels / 3, @subclasses.moon.levels / 3)");
+  });
+
   it("falls back to Circle of the Moon when no subclass is set", () => {
     const e = build(ClassEnrichers.Druid.CircleForms);
     expect(e.activity.data.profiles[0].cr).toBe("max(1/4, @subclasses.moon.levels / 3, @subclasses.circle-moon.levels / 3)");
@@ -731,7 +738,7 @@ describe("druid WildShape", () => {
   });
 
   it("names only the Moon for the core Druid", () => {
-    const core = build(ClassEnrichers.Druid.WildShape, { klass: "Druid", ddbParser: { _class: { definition: { id: 2190876 } } } });
+    const core = build(ClassEnrichers.Druid.WildShape, { klass: "Druid", ddbParser: { _class: { definition: { id: 2190876, sources: [{ sourceId: 145, sourceType: 1 }] } } } });
     expect(cr(core)).toBe("max(1/4, @subclasses.moon.levels / 3, @subclasses.circle-moon.levels / 3)");
   });
 });

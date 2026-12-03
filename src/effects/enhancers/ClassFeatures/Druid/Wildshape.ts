@@ -4,14 +4,16 @@ import DDBEnhancers from "../../DDBEnhancers";
 export default class WildShape {
 
   /**
-   * The druid subclass identifier without its "circle-" prefix.
+   * The druid subclass identifier without its circle words.
    * dnd5e 6.1 migrates Circle of the Moon from `moon` to `circle-moon`, and imports made for 6.1
-   * keep the prefix on every circle, while actors imported earlier still carry the short form.
+   * keep the prefix on every circle (`circle-blighted`), the whole name on a 2014 Druid
+   * (`circle-of-the-blighted`, Tasha's `spores-circle`), while actors imported earlier still carry
+   * the short form.
    */
   static circleName(subject: any): string | undefined {
     const identifier = subject.classes?.druid?.subclass?.identifier;
     if (typeof identifier !== "string") return undefined;
-    return identifier.replace(/^circle-/, "");
+    return identifier.replace(/^circle-(?:of-)?(?:the-)?/, "").replace(/-circle$/, "");
   }
 
   static dnd5eTransformHook(subject: any, _target: any, delta: any, options: any) {

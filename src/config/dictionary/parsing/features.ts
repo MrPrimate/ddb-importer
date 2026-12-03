@@ -707,6 +707,23 @@ export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
 };
 
 /**
+ * 2014 subclasses whose official module does not identify them by their whole name, keyed by the
+ * DDB name without its book tag. Tasha's puts the order last ("Circle of Spores" is "spores-circle").
+ * Circle of the Moon has no official 2014 copy, and dnd5e 6.1 migrates the older `moon` to `circle-moon`,
+ * which its Wild Shape preset reads, so every Moon druid shares that.
+ */
+export const SUBCLASS_IDENTIFIER_2014_OVERRIDES: Record<string, string> = {
+  "College of Creation": "creation-college",
+  "College of Eloquence": "eloquence-college",
+  "Circle of the Moon": "circle-moon",
+  "Circle of Spores": "spores-circle",
+  "Circle of Stars": "stars-circle",
+  "Circle of Wildfire": "wildfire-circle",
+  "Path of the Beast": "beast-path",
+  "Path of Wild Magic": "wild-magic-path",
+};
+
+/**
  * 2014 class features the dnd5e 2014 SRD identifies by the 2024 feature that replaced them (Ki is
  * "monks-focus"), so content written for either ruleset finds them. Keyed by the core class, so a
  * third-party class feature of the same name keeps its own identifier.

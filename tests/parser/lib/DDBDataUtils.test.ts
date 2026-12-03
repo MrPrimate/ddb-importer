@@ -652,11 +652,39 @@ describe("DDBDataUtils.subclassIdentifierName", () => {
     expect(DDBDataUtils.subclassIdentifierName("Circle of the Land")).toBe("circle-land");
   });
 
-  it("lists both forms, the running version's first", () => {
+  it("lists every form, the running version's first", () => {
     expect(DDBDataUtils.subclassIdentifierNames("Circle of the Moon")).toEqual(["moon", "circle-moon"]);
+    expect(DDBDataUtils.subclassIdentifierNames("Circle of the Moon", { is2014: true })).toEqual(["moon", "circle-moon"]);
+    expect(DDBDataUtils.subclassIdentifierNames("Circle of the Land", { is2014: true })).toEqual(["land", "circle-of-the-land", "circle-land"]);
     setDnd5e61Features(true);
     expect(DDBDataUtils.subclassIdentifierNames("Circle of the Moon")).toEqual(["circle-moon", "moon"]);
+    expect(DDBDataUtils.subclassIdentifierNames("Circle of the Moon", { is2014: true })).toEqual(["circle-moon", "moon"]);
+    expect(DDBDataUtils.subclassIdentifierNames("Circle of the Land", { is2014: true })).toEqual(["circle-of-the-land", "circle-land", "land"]);
     expect(DDBDataUtils.subclassIdentifierNames("Champion")).toEqual(["champion"]);
+  });
+
+  it("keeps the whole name for a 2014 class's subclass, as the dnd5e 2014 SRD does", () => {
+    const srd2014 = (name: string, className?: string) => DDBDataUtils.subclassIdentifierName(name, { srd: true, is2014: true, className });
+    expect(srd2014("Circle of the Land", "Druid")).toBe("circle-of-the-land");
+    expect(srd2014("College of Lore", "Bard")).toBe("college-of-lore");
+    expect(srd2014("Way of the Open Hand", "Monk")).toBe("way-of-the-open-hand");
+    expect(srd2014("School of Evocation", "Wizard")).toBe("school-of-evocation");
+    expect(srd2014("Life Domain", "Cleric")).toBe("life-domain");
+    expect(srd2014("Champion", "Fighter")).toBe("champion");
+    // no -patron on 2014 warlocks
+    expect(srd2014("The Fiend", "Warlock")).toBe("the-fiend");
+    expect(srd2014("The Genie", "Warlock")).toBe("the-genie");
+    // the book tag goes, and Tasha's puts the order last
+    expect(srd2014("Order of the Ghostslayer", "Blood Hunter")).toBe("order-of-the-ghostslayer");
+    expect(srd2014("Circle of Spores", "Druid")).toBe("spores-circle");
+    // dnd5e 6.1 migrates every Moon druid to circle-moon
+    expect(srd2014("Circle of the Moon", "Druid")).toBe("circle-moon");
+    expect(srd2014("Path of Wild Magic", "Barbarian")).toBe("wild-magic-path");
+    expect(srd2014("College of Creation (TCoE)", "Bard")).toBe("creation-college");
+    // the same subclass on a 2024 class takes the 2024 form
+    expect(DDBDataUtils.subclassIdentifierName("Circle of Spores (TCoE)", { srd: true, className: "Druid" })).toBe("circle-spores");
+    // before 6.1 both rulesets keep the short form
+    expect(DDBDataUtils.subclassIdentifierName("Circle of the Land", { srd: false, is2014: true })).toBe("land");
   });
 });
 

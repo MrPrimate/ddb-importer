@@ -10,9 +10,9 @@ import DDBEnricherData from "../../data/DDBEnricherData";
  */
 export default class Mutagencraft extends DDBEnricherData {
 
-  // a getter: the subclass identifier depends on the dnd5e version, unknown at module load
-  static get MUTAGENS_CREATED(): string {
-    return `@scale.${DDBEnricherData.subclassIdentifier("Order of the Mutant")}.mutagencraft`;
+  // a getter: the subclass identifier depends on the dnd5e version and the class's ruleset
+  get mutagensCreated(): string {
+    return `@scale.${this.subclassIdentifier("Order of the Mutant")}.mutagencraft`;
   }
 
   override get type(): IDDBActivityType | null {
@@ -35,7 +35,7 @@ export default class Mutagencraft extends DDBEnricherData {
       uses: this._getUsesWithSpent({
         type: "class",
         name: "Mutagencraft",
-        max: Mutagencraft.MUTAGENS_CREATED,
+        max: this.mutagensCreated,
         period: "sr",
       }),
     };
