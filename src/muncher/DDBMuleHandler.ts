@@ -67,9 +67,10 @@ import DDBCharacter from "../parser/DDBCharacter";
 import CharacterFeatureFactory from "../parser/features/CharacterFeatureFactory";
 import DDBClass from "../parser/classes/DDBClass";
 import DDBRace from "../parser/race/DDBRace";
-import { DDBReferenceLinker } from "../parser/lib/_module";
+import { DDBReferenceLinker, SpeciesLineage } from "../parser/lib/_module";
 import DDBCharacterImporter from "./DDBCharacterImporter";
 import DDBMunchRun from "../lib/DDBMunchRun";
+import SpeciesLineageMigration from "./SpeciesLineageMigration";
 
 // The class, feat, background, species and subclass lists depend on what the account owns and what
 // the campaign shares, neither of which is in the cache key, so a list fetched before a purchase or
@@ -541,10 +542,33 @@ export default class DDBMuleHandler {
       raceFolderSources: Array.from(this.pendingDocs.raceFolderSources.values()),
     }, true);
     await this._finalizeSpeciesCompendiumLinks();
-    await DDBRace.writePendingSpeciesDocuments(
-      Array.from(this.pendingDocs.species.values()),
-      true,
-    );
+    const species = Array.from(this.pendingDocs.species.values());
+    await DDBRace.writePendingSpeciesDocuments(species, true);
+    await this.#retireLineageSpecies(species);
+  }
+
+  /**
+   * The munched species replace the per-lineage species documents of their groups
+   * (SpeciesLineageMigration), which are tidied away once the new ones are written.
+   */
+  async #retireLineageSpecies(species: I5eRaceItem[]) {
+    // only a species that replaces the per-lineage ones retires them: other species of the same group
+    // (the Lorwyn-Shadowmoor Elf is an "Elf") leave them alone
+    const groupNames = species
+      .filter((doc) => SpeciesLineage.isLineageSpecies(doc.flags?.ddbimporter))
+      .map((doc) => doc.flags?.ddbimporter?.groupName as string | undefined)
+      .filter((name): name is string => Boolean(name));
+    try {
+      const { moved, deleted } = await SpeciesLineageMigration.run({ groupNames });
+      if (moved + deleted > 0) {
+        this.notifier({
+          section: "level3",
+          message: `Retired ${moved + deleted} per-lineage species documents (${moved} still used by actors, moved to ${SpeciesLineageMigration.FOLDER_NAME})`,
+        });
+      }
+    } catch (error) {
+      logger.error("Error retiring per-lineage species documents", { error, groupNames });
+    }
   }
 
   notifier({ progress, section, message, progressBar }: NotifierV2Props) {
