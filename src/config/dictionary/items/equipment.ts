@@ -212,6 +212,10 @@ export const EQUIPMENT: Equipment = {
     "Life Tether Ankh",
     "Road Seed",
     "Knightly Seed",
+    // Book of Ebon Tides seeds DDB types as plain wondrous trinkets
+    "Dragon Seed",
+    "Forest Seed",
+    "Messenger Owl Seed",
     // "Wind Fan",
     "Tossable Kernels",
     "Tavern Seed",
