@@ -926,33 +926,7 @@ export default class CharacterFeatureFactory {
       // a background's ability score pseudo-feat becomes the background's ASI advancement; most are
       // named "X Ability Score Increase", but not all ("Cthulhu by Torchlight Ability Improvements")
       && !(feat.definition.categories ?? []).some((c) => c.tagName === "__INITIAL_ASI"),
-    ).filter((feat) => {
-      if (feat.componentId === null) return true;
-      const isComponentId = DDBDataUtils.findComponentByComponentId(this.ddbData, feat.componentId);
-      if (isComponentId) return true;
-      if (this.ddbData.character.background.definition?.grantedFeats?.find((f) => f.id === feat.componentId)) {
-        return true;
-      }
-
-      for (const [key, choices] of Object.entries(this.ddbData.character.choices)) {
-        if (!choices) continue;
-        if (!["feat", "background", "class", "item", "race"].includes(key)) continue;
-        const match = choices.some((choice: IDDBChoiceEntry) =>
-          choice.componentId === feat.componentId
-          && choice.componentTypeId === feat.componentTypeId
-          && choice.optionValue === feat.definition.id,
-        );
-        if (match) return true;
-      }
-
-      if (feat.definition.categories.some((c) => ["__DISPLAY_WITH_DATA_ORIGIN", "__DISGUISE_FEAT"].includes(c.tagName))) {
-        const classOptions = this.getValidOptionalClassFeatures({ requireLevel: true });
-        const grantedFeat = classOptions.some((co) => co.grantedFeats.some((gf: any) => gf.featIds.some((id: any) => id === feat.definition.id)));
-        return grantedFeat;
-      }
-
-      return true;
-    });
+    ).filter((feat) => DDBDataUtils.isFeatActive(this.ddbData, feat));
     logger.debug(`Valid feats`, {
       validFeats,
     });
@@ -970,19 +944,7 @@ export default class CharacterFeatureFactory {
   }
 
   getValidOptionalClassFeatures({ requireLevel = true } = {}) {
-    return this.ddbData.classOptions
-      .filter((feat) => {
-        if (!requireLevel || !foundry.utils.hasProperty(feat, "requiredLevel")) return true;
-        const requiredLevel = foundry.utils.getProperty(feat, "requiredLevel") as number;
-        const featClassId = foundry.utils.getProperty(feat, "classId") as number;
-        const klass = this.ddbData.character.classes.find((cls) => cls.definition.id === featClassId
-          || cls.subclassDefinition?.id === featClassId);
-        if (!klass) {
-          logger.info(`Unable to determine class for optional feature ${foundry.utils.getProperty(feat, "name")}, you might not have a suitable subclass`, { feat, this: this, requiredLevel });
-          return false;
-        }
-        return klass.level >= requiredLevel;
-      });
+    return DDBDataUtils.validOptionalClassFeatures(this.ddbData, { requireLevel });
   }
 
   async _buildOptionalClassFeatures({ type = "features", requireLevel = true }: {

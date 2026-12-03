@@ -341,6 +341,25 @@ describe("CharacterSpellFactory granted spell abilities", () => {
     expect(background._generated.background[0].system.ability).toBe("wis");
   });
 
+  it("skips the spells of a hidden feat (a disguised Dark Bargain nothing grants)", async () => {
+    const instance = factory("feat", [featSpell("Polymorph", 6)]);
+    Object.assign(instance.ddb.character, {
+      classes: [],
+      race: { fullName: "Example Species", racialTraits: [] },
+      options: {},
+      choices: {},
+      feats: [{
+        componentId: 54567,
+        componentTypeId: 67468084,
+        definition: { id: 900, name: "Dark Bargain", categories: [{ tagName: "__DISGUISE_FEAT" }] },
+      }],
+    });
+    instance.ddb.classOptions = [];
+    await instance.generateFeatSpells();
+    expect(instance._granted.feat).toEqual([]);
+    expect(instance._generated.feat).toEqual([]);
+  });
+
   it("stamps it on the slot-castable copy a feat's text asks for", async () => {
     const instance = factory("feat", [featSpell("Example Step", 6)]);
     instance.slots = { spell1: { max: 4 }, spell2: { max: 2 } };

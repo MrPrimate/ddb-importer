@@ -299,6 +299,56 @@ export default class DDBDataUtils {
    * @param {*} featureId
    */
 
+  /**
+   * The optional class features (DDB classOptions) the character has, by default only those its class
+   * or subclass level has reached.
+   */
+  static validOptionalClassFeatures(ddb: IDDBData, { requireLevel = true } = {}): IDDBClassFeatureDefinition[] {
+    return (ddb.classOptions ?? [])
+      .filter((feat) => {
+        if (!requireLevel || !foundry.utils.hasProperty(feat, "requiredLevel")) return true;
+        const requiredLevel = foundry.utils.getProperty(feat, "requiredLevel") as number;
+        const featClassId = foundry.utils.getProperty(feat, "classId") as number;
+        const klass = ddb.character.classes.find((cls) => cls.definition.id === featClassId
+          || cls.subclassDefinition?.id === featClassId);
+        if (!klass) {
+          logger.info(`Unable to determine class for optional feature ${foundry.utils.getProperty(feat, "name")}, you might not have a suitable subclass`, { feat, requiredLevel });
+          return false;
+        }
+        return klass.level >= requiredLevel;
+      });
+  }
+
+  /**
+   * Whether a feat in DDB's character.feats is active on the character: granted by a component it has,
+   * its background, or one of its choices. A feat DDB disguises (__DISGUISE_FEAT,
+   * __DISPLAY_WITH_DATA_ORIGIN) that nothing it has grants is hidden on DDB, so it is inactive and
+   * neither it nor the spells it grants import (an unpicked Dark Bargain still lists its Polymorph).
+   */
+  static isFeatActive(ddb: IDDBData, feat: IDDBFeat): boolean {
+    if (feat.componentId === null || feat.componentId === undefined) return true;
+    if (DDBDataUtils.findComponentByComponentId(ddb, feat.componentId)) return true;
+    if (ddb.character.background?.definition?.grantedFeats?.find((f) => f.id === feat.componentId)) return true;
+
+    for (const [key, choices] of Object.entries(ddb.character.choices ?? {})) {
+      if (!choices) continue;
+      if (!["feat", "background", "class", "item", "race"].includes(key)) continue;
+      const match = (choices as IDDBChoiceEntry[]).some((choice) =>
+        choice.componentId === feat.componentId
+        && choice.componentTypeId === feat.componentTypeId
+        && choice.optionValue === feat.definition.id,
+      );
+      if (match) return true;
+    }
+
+    if ((feat.definition.categories ?? []).some((c) => ["__DISPLAY_WITH_DATA_ORIGIN", "__DISGUISE_FEAT"].includes(c.tagName))) {
+      return DDBDataUtils.validOptionalClassFeatures(ddb)
+        .some((co) => (co.grantedFeats ?? []).some((gf: any) => gf.featIds.some((id: any) => id === feat.definition.id)));
+    }
+
+    return true;
+  }
+
   static findComponentByComponentId(ddb: IDDBData, componentId: number): IDDBClassFeature | IDDBRacialTrait | undefined {
     let result: IDDBClassFeature | IDDBRacialTrait | undefined = undefined;
 

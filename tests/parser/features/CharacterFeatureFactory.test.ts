@@ -430,3 +430,47 @@ describe("CharacterFeatureFactory.filterActionFeatures", () => {
     expect(factory.data.features).toEqual([]);
   });
 });
+
+describe("CharacterFeatureFactory._addFeats disguised feats", () => {
+  // DDB tags a feat granted from outside the character payload (component type 67468084) as disguised;
+  // it is hidden, so inactive, unless something the character has grants it
+  const disguised = ["__DISGUISE_FEAT", "__DISPLAY_WITH_DATA_ORIGIN"].map((tagName) => ({ tagName }));
+  const feat = (id: number, name: string): any => ({
+    componentId: 54567,
+    componentTypeId: 67468084,
+    definition: { id, name, categories: disguised },
+  });
+
+  async function builtFeatNames(feats: any[], classOptions: any[] = [], classFeatures: any[] = []): Promise<string[]> {
+    const factory: any = Object.create(CharacterFeatureFactory.prototype);
+    factory.parsed = { features: [] };
+    factory.ddbData = {
+      character: {
+        feats,
+        classes: [{ level: 5, definition: { id: 1 }, classFeatures }],
+        race: { racialTraits: [] },
+        options: {},
+        background: { definition: null },
+        choices: {},
+      },
+      classOptions,
+    };
+    factory.getFeaturesFromDefinition = async (definition: any) => [{ name: definition.definition.name }];
+    await factory._addFeats();
+    return factory.parsed.features.map((f: any) => f.name);
+  }
+
+  it("drops a hidden Dark Bargain", async () => {
+    expect(await builtFeatNames([feat(2048517, "Dark Bargain")])).toEqual([]);
+  });
+
+  it("keeps a Dark Bargain an optional class feature of the character grants", async () => {
+    const option = { id: 77, name: "Dark Bargain", classId: 1, requiredLevel: 1, grantedFeats: [{ featIds: [2048517] }] };
+    expect(await builtFeatNames([feat(2048517, "Dark Bargain")], [option])).toEqual(["Dark Bargain"]);
+  });
+
+  it("keeps a Dark Bargain whose granting component the character has", async () => {
+    const component = { definition: { id: 54567, name: "Dark Bargain" } };
+    expect(await builtFeatNames([feat(2048517, "Dark Bargain")], [], [component])).toEqual(["Dark Bargain"]);
+  });
+});

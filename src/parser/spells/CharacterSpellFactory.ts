@@ -944,6 +944,12 @@ export default class CharacterSpellFactory {
         continue;
       }
 
+      const featEntry = this.ddb.character.feats.find((feat) => feat.definition.id === featInfo.id);
+      if (featEntry && !DDBDataUtils.isFeatActive(this.ddb, featEntry)) {
+        logger.debug(`Skipping ${spell.definition.name} for ${featInfo.name} as the feat is not active`, { featEntry });
+        continue;
+      }
+
       // add some data for the parsing of the spells into the data structure
       const flagData: IParseSpellFlagData = {
         ddbimporter: {
