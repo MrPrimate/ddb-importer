@@ -95,8 +95,6 @@ export default class DDBSpeciesTraitEnricher extends DDBEnricherFactoryMixin {
     // before NAME_HINT_INCLUDES sends every " Lineage" to the generic enricher
     "Monstrous Lineage": "Monstrous Lineage",
     "Gnomish Lineage": "Generic",
-    "Gnomish Lineage: Rock Gnome": "Generic",
-    "Gnomish Lineage: Forest Gnome": "Generic",
     "Tauren Lineage": "Tauren Lineage",
     "Troll Lineage": "Troll Lineage",
     "Breath Weapon (Acid)": "Breath Weapon (2024)",

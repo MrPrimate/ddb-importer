@@ -3,7 +3,7 @@ import { DICTIONARY } from "../../config/_module";
 import { utils, logger, CompendiumHelper, DDBToolProficiencies, SystemHelpers } from "../../lib/_module";
 import { AutoEffects } from "../enrichers/effects/_module";
 import { DDBBasicActivity } from "../activities/_module";
-import { DDBModifiers, DDBDataUtils } from "../lib/_module";
+import { DDBModifiers, DDBDataUtils, SpeciesLineage } from "../lib/_module";
 import AdvancementWrapper from "./AdvancementWrapper";
 import AdvancementBuilder from "./AdvancementBuilder";
 import type CharacterFeatureFactory from "../features/CharacterFeatureFactory";
@@ -3569,12 +3569,8 @@ export default class AdvancementHelper {
       }
     });
 
-    const speciesWords = species.toLowerCase().split(/[^a-z]+/).filter((word) => word !== "");
-    const lineageMatch = lineages.find((l) => l.name.toLowerCase() === species.toLowerCase())
-      ?? lineages.find((l) => species.toLowerCase().includes(l.name.toLowerCase()))
-      // DDB spells some option names differently from the table row (Cthonic vs Chthonic)
-      ?? lineages.find((l) => !l.name.includes(" ")
-        && speciesWords.some((word) => AdvancementHelper.#withinOneEdit(word, l.name.toLowerCase())));
+    // DDB spells some option names differently from the table row (Cthonic vs Chthonic)
+    const lineageMatch = lineages[SpeciesLineage.rowIndex(lineages.map((l) => l.name), species)];
 
     if (!lineageMatch) {
       // parsing the whole table would grant every lineage's spells
@@ -3598,32 +3594,15 @@ Starting at 5th level, you can cast the ${lineageMatch.five} spell with this tra
     return result;
   }
 
-  /** True when the two strings differ by at most one inserted, deleted or substituted character. */
-  static #withinOneEdit(a: string, b: string): boolean {
-    if (Math.abs(a.length - b.length) > 1) return false;
-    let i = 0;
-    let j = 0;
-    let edits = 0;
-    while (i < a.length && j < b.length) {
-      if (a[i] === b[j]) {
-        i++;
-        j++;
-        continue;
-      }
-      if (++edits > 1) return false;
-      if (a.length > b.length) i++;
-      else if (b.length > a.length) j++;
-      else {
-        i++;
-        j++;
-      }
-    }
-    return edits + (a.length - i) + (b.length - j) <= 1;
-  }
-
-  static getHTMLDataForSpellAdvancements(description: string, species: string): IParsedSpellAdvancementData {
+  /**
+   * The spells a species trait grants. A lineage table ("Choose a lineage from the Elven Lineages
+   * table") grants the row `species` names, as does the one-row table a lineage option carries
+   * (`lineageTable`, SpeciesLineage.optionDescription) when it has the level 3 and 5 columns.
+   */
+  static getHTMLDataForSpellAdvancements(description: string, species: string, { lineageTable = false } = {}): IParsedSpellAdvancementData {
     const htmlData = description.includes("Choose a lineage from the")
       || description.includes("Choose a legacy from the")
+      || (lineageTable && (/<th[^>]*>\s*Level 5\s*<\/th>/i).test(description))
       ? AdvancementHelper.parseHTMLTableSpellAdvancementData({
         description,
         species,
@@ -4300,6 +4279,20 @@ Starting at 5th level, you can cast the ${lineageMatch.five} spell with this tra
     return texts.length > 0 ? texts : null;
   }
 
+  /**
+   * Whether the feature is a lineage trait carrying its own choice (Elven Lineage) whose options were
+   * built as documents of their own: those options grant the lineage's spells, so the trait does not.
+   * A trait whose pick is only a spellcasting ability builds none and grants its table row itself.
+   */
+  static #hasLineageOptionDocuments(ddbParser: CharacterFeatureFactory, feature: T5eFeatureMixinDataTypes): boolean {
+    const flags = feature.flags.ddbimporter;
+    if (!flags?.id || flags.dndbeyond?.choice) return false;
+    return ddbParser.processed.features.some((doc) =>
+      doc !== feature
+      && doc.flags.ddbimporter?.id === flags.id
+      && SpeciesLineage.isOptionDocument(doc));
+  }
+
   /** Lower-cased name of a compendium document from its (already indexed) uuid, or null. */
   static #compendiumName(uuid: string): string | null {
     try {
@@ -4325,8 +4318,20 @@ Starting at 5th level, you can cast the ${lineageMatch.five} spell with this tra
     if (!("activities" in feature.system)) return;
     const advancements = [];
 
+    // a lineage trait that carries its choice grants nothing itself: each built option grants its
+    // own row of the table (an option is matched by its DDB label, not the species name)
+    const choice = feature.flags.ddbimporter?.dndbeyond?.choice;
+    const lineageLabel = type === "race" && choice?.label && SpeciesLineage.isOptionDocument(feature)
+      ? choice.label
+      : null;
+    if (type === "race" && !lineageLabel && AdvancementHelper.#hasLineageOptionDocuments(ddbParser, feature)) return;
+
     const htmlData = type === "race"
-      ? AdvancementHelper.getHTMLDataForSpellAdvancements(feature.system.description.value, ddbParser.ddbCharacter?._ddbRace.fullName)
+      ? AdvancementHelper.getHTMLDataForSpellAdvancements(
+        feature.system.description.value,
+        lineageLabel ?? ddbParser.ddbCharacter?._ddbRace.fullName,
+        { lineageTable: Boolean(lineageLabel) },
+      )
       : AdvancementHelper.parseHTMLSpellAdvancementDataForTraits(feature.system.description.value);
 
     const optionTexts = AdvancementHelper.#choiceOptionTexts(ddbParser, feature, type);

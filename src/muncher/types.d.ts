@@ -2,6 +2,23 @@ export {};
 
 global {
 
+  /** A species pack document as SpeciesLineageMigration plans over it. */
+  interface ILineageMigrationDocument {
+    uuid: string;
+    flags?: Record<string, any>;
+    system?: { advancement?: Record<string, any> | any[] };
+    /** The id of the document's compendium folder, if any. */
+    folder?: string | null;
+  }
+
+  /** What SpeciesLineageMigration does with the retired per-lineage species documents. */
+  interface ILineageMigrationPlan {
+    /** Retired documents something still uses: moved to the Deprecated folder. */
+    keep: string[];
+    /** Retired documents nothing uses: deleted. */
+    remove: string[];
+  }
+
   /**
    * Character-wide "keep from Foundry" defaults for matched items on re-import. Each one only
    * adds retention: a per-item retain flag of false does not opt the item back out.

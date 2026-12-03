@@ -1,7 +1,7 @@
 import { utils, logger, DDBEffectImporter, DDBMacros, CompendiumHelper } from "../../../lib/_module";
 import DDBSummonsManager from "../../companions/DDBSummonsManager";
 import { resolveTransformProfileUuids } from "../../companions/types/TransformProfiles";
-import { DDBDataUtils, DDBDescriptions, DDBTemplateStrings } from "../../lib/_module";
+import { DDBDataUtils, DDBDescriptions, DDBTemplateStrings, SpeciesLineage } from "../../lib/_module";
 import { AutoEffects, EnchantmentEffects, ChangeHelper, EffectGenerator } from "../effects/_module";
 import type DDBCharacter from "../../DDBCharacter";
 import type DDBEnricherData from "../data/DDBEnricherData";
@@ -1951,7 +1951,11 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
 
     results.options = optionMatches;
 
-    if (this.ddbParser.ddbFeature) {
+    // a lineage trait's picked lineage is a document of its own (SpeciesLineage) that takes its
+    // actions (the Rock Gnome's clockwork device), so the trait does not repeat them
+    const lineageParent = currentChoice === null && derivedType === "race"
+      && SpeciesLineage.isChoiceTrait(name, this.ddbParser.ddbCharacter?._ddbRace);
+    if (this.ddbParser.ddbFeature && !lineageParent) {
       const choices = DDBDataUtils.getChoices({
         ddb: this.ddbParser.ddbData,
         type: derivedType,
