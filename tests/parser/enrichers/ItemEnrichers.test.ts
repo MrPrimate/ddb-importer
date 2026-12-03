@@ -6754,3 +6754,101 @@ describe("Arcana Unleashed: Deadfall item pass (2026-12-03)", () => {
     expect(sword.override).toMatchObject({ retainUseSpent: true, uses: { max: "4", recovery: [{ formula: "1d4" }] } });
   });
 });
+
+describe("Lairs of Etharis item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  // `description` is a stand-in for the rules text, not the book's wording
+  const named = (Enricher: TEnricher, name: string, { description = "", data = { name, type: "equipment", system: {} } }: { description?: string; data?: Record<string, any> } = {}) => build(Enricher, {
+    name,
+    data,
+    ddbParser: { ...parser, data, originalName: name, ddbName: name, ddbDefinition: { description } },
+  });
+
+  it("marks the oiled weapon magical so the +2 applies, for 1 minute, with the action from the text", () => {
+    const oil = named(ItemEnrichers.ArcaneOil, "Arcane Oil", { description: "As an action, coat one weapon." });
+    expect(oil.activity).toMatchObject({ name: "Coat Weapon", activationType: "action", data: { duration: { value: "1", units: "minute" }, restrictions: { type: "weapon", allowMagical: false } } });
+    // one restriction cannot take a weapon and ammunition, so the ammunition has its own activity
+    const [ammunition] = oil.additionalActivities;
+    expect(ammunition).toMatchObject({
+      init: { name: "Coat Ammunition", type: "enchant" },
+      overrides: { addItemConsume: true, activationType: "action", data: { restrictions: { type: "consumable", categories: ["ammo"], allowMagical: false } } },
+    });
+    const bonusOil = named(ItemEnrichers.ArcaneOil, "Arcane Oil", { description: "Take a Bonus Action to coat one weapon." });
+    expect(bonusOil.activity.activationType).toBe("bonus");
+    expect(bonusOil.additionalActivities[0].overrides.activationType).toBe("bonus");
+    const [effect] = oil.effects;
+    expect(effect.activitiesMatch).toEqual(["Coat Weapon", "Coat Ammunition"]);
+    expect(effect.magicalBonus).toMatchObject({ bonus: "2" });
+    // makeMagical defaults on: without the Magical property dnd5e ignores the bonus
+    expect(effect.magicalBonus.makeMagical).toBeUndefined();
+  });
+
+  it("spends the coat's three uses on Enhance Spell, by the day or back at dawn as the text says", () => {
+    const daily = named(ItemEnrichers.CoatOfLies, "Coat of Lies", { description: "Three times per day you can activate it." });
+    expect(daily.activity).toMatchObject({ name: "Enhance Spell", activationType: "bonus", targetType: "self", addItemConsume: true, itemConsumeValue: "1" });
+    expect(daily.override).toMatchObject({ retainUseSpent: true, uses: { max: "3", recovery: [{ period: "day", type: "recoverAll" }] } });
+    const charged = named(ItemEnrichers.CoatOfLies, "Coat of Lies", { description: "It has 3 charges and regains all expended charges daily at dawn." });
+    expect(charged.override.uses.recovery).toEqual([{ period: "dawn", type: "recoverAll" }]);
+    expect(daily.effects[0]).toMatchObject({ activityMatch: "Enhance Spell", options: { transfer: false, expiry: "turnStart" }, daeSpecialDurations: ["1Spell"] });
+    // a modifier granting Advantage on every Charisma check is narrowed to Deception
+    const data = {
+      name: "Coat of Lies",
+      effects: [{ name: "Coat of Lies", system: { changes: [{ key: "system.abilities.cha.check.roll.mode", value: "1" }, { key: "system.attributes.ac.bonus", value: "1" }] } }],
+    };
+    daily.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change) => change.key)).toEqual(["system.skills.dec.roll.mode", "system.attributes.ac.bonus"]);
+  });
+
+  it("names the glass shards, the slow fall and the gunk's summon", () => {
+    expect(named(ItemEnrichers.GlassStuddedArmor, "Glass-Studded Armor").activity).toMatchObject({
+      name: "Glass Shards",
+      activationType: "special",
+      targetType: "creature",
+      data: { range: { units: "spec" }, damage: { parts: [{ bonus: "3", types: ["piercing"] }] } },
+    });
+    expect(named(ItemEnrichers.KnifewingCape, "Knifewing Cape").activity).toMatchObject({ name: "Slow Fall", activationType: "special" });
+    const gunk = named(ItemEnrichers.ReadyGunk, "Ready Gunk");
+    expect(gunk.activity).toMatchObject({ name: "Summon Item", activationType: "bonus", targetType: "object", targetCount: "1", noTemplate: true, addItemConsume: true, data: { range: { value: "30", units: "ft" } } });
+    expect(gunk.override).toMatchObject({ retainUseSpent: true, uses: { max: "3", recovery: [] } });
+  });
+
+  it("poisons with Disadvantage on Strength and Dexterity saves in one effect", () => {
+    const venom = named(ItemEnrichers.LindwyrmVenom, "Lindwyrm Venom", { data: { name: "Lindwyrm Venom", type: "consumable", system: {} } });
+    expect(venom.clearAutoStatusEffect).toBe(true);
+    // the parse leaves onSave blank; the consumable spends its own quantity
+    expect(venom.activity).toMatchObject({ activationType: "action", targetType: "creature", targetCount: "1", data: { range: { units: "touch" }, damage: { onSave: "none" } } });
+    expect(venom.activity.addItemConsume).toBeUndefined();
+    expect(venom.override).toEqual({});
+    // the wondrous printing gets one kept-spent use to spend
+    const wondrous = named(ItemEnrichers.LindwyrmVenom, "Lindwyrm Venom");
+    expect(wondrous.activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(wondrous.override).toMatchObject({ retainUseSpent: true, uses: { max: "1" } });
+    const [effect] = venom.effects;
+    expect(effect).toMatchObject({ statuses: ["Poisoned"], options: { transfer: false, durationSeconds: 60 } });
+    // suppressed on a creature immune to Poisoned
+    expect(JSON.stringify(effect.data.system.conditions)).toContain("traits.ci.value");
+    expect(effect.changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.abilities.str.save.roll.mode", "-1"],
+      ["system.abilities.dex.save.roll.mode", "-1"],
+    ]);
+  });
+
+  it("forces a lycanthrope's humanoid form on a hit from any lycan weapon, and gives the root nothing", () => {
+    const sword = named(ItemEnrichers.LycanWeapon, "Lycan Longsword", { data: { name: "Lycan Longsword", type: "weapon", system: {} } });
+    const [save] = sword.additionalActivities;
+    expect(save).toMatchObject({ init: { name: "Force Humanoid Form", type: "save" } });
+    expect(save.build.saveOverride).toMatchObject({ ability: ["cha"], dc: { formula: "10" } });
+    expect(save.build.activationOverride).toMatchObject({ type: "special" });
+    expect(named(ItemEnrichers.LycanWeapon, "Lycan Weapon", { data: { name: "Lycan Weapon", type: "consumable", system: {} } }).additionalActivities).toEqual([]);
+  });
+
+  it("casts the wand's Silence at DC 15 for a charge and checks the last charge", () => {
+    const wand = named(ItemEnrichers.WandOfSilence, "Wand of Silence");
+    const names = wand.additionalActivities.map((activity: any) => activity.init.name);
+    expect(names).toEqual(["Cast Silence", "Silence", "Last Charge Check"]);
+    const cast = wand.additionalActivities.find((activity: any) => activity.init.name === "Silence");
+    expect(cast).toMatchObject({ overrides: { addItemConsume: true, itemConsumeValue: "1" } });
+    expect(cast.build.spellOverride.challenge).toMatchObject({ save: "15", override: true });
+    expect(wand.override).toMatchObject({ retainUseSpent: true, uses: { max: "7", recovery: [{ period: "dawn", formula: "1d6 + 1" }] } });
+  });
+});
