@@ -165,6 +165,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // D&D Beyond Drops: the arrow, bolt, needle and bullet records (a "Climber's" include would reach
     // the Climber's Kit)
     ...Object.fromEntries(["Arrow", "Bolt", "Firearm Bullet", "Needle", "Sling Bullet"].map((piece) => [`Climber's ${piece}`, "Climber's Ammunition"])),
+    // Arcana Unleashed: the arrow, bolt, needle and bullet records (a "Dispelling " include would
+    // reach the Dispelling Stone)
+    ...Object.fromEntries(["Arrows", "Bolts", "Firearm Bullets", "Needles", "Sling Bullets"].map((piece) => [`Dispelling ${piece}`, "Dispelling Ammunition"])),
     // the " of Throne's Command" include would otherwise take the Hoopak's two Throne's Command records
     "Hoopak of Throne's Command": "Hoopak",
     "Hoopak of Throne's Command (Ranged)": "Hoopak",
@@ -611,6 +614,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Traveler's Pearl": ItemEnrichers.TravelersPearl,
     "Salubrious Armor": ItemEnrichers.SalubriousArmor,
     "Climber's Ammunition": ItemEnrichers.ClimbersAmmunition,
+    "Dispelling Ammunition": ItemEnrichers.DispellingAmmunition,
     "Workshop Wrecker": ItemEnrichers.WorkshopWrecker,
     "Wraps of Dyamak": ItemEnrichers.WrapsOfDyamak,
     "Wraps of Unarmed Power": ItemEnrichers.WrapsOfUnarmedPower,
