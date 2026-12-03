@@ -266,29 +266,63 @@ export default class SpellListFactory {
     return journal;
   }
 
-  async _getJournalSpellListPage(journal: JournalEntry.Implementation, spellListName: string, source: ISpellListSource) {
-    const spellListIdentifier = DDBDataUtils.classIdentifierName(spellListName);
-    const page = journal.pages?.find((p) => foundry.utils.getProperty(p, "system.identifier") === spellListIdentifier);
+  /**
+   * The spell list page for `spellListName` in a source's journal, created if missing. A class list
+   * is identified by the class's name; a subclass list passes `identifier`, the subclass's own
+   * identifier, since dnd5e only uses a subclass list for an actor with a subclass of that
+   * identifier. A page built under one of `earlierIdentifiers` (the short pre-6.1 form, or the
+   * feature-name form subclass lists were once given) takes the new identifier rather than being
+   * duplicated.
+   */
+  async _getJournalSpellListPage(
+    journal: JournalEntry.Implementation,
+    spellListName: string,
+    source: ISpellListSource,
+    { identifier, earlierIdentifiers = [] }: ISpellListPageIdentity = {},
+  ) {
+    const spellListIdentifier = identifier ?? DDBDataUtils.classIdentifierName(spellListName);
+    const findPage = () => journal.pages?.find((p) => foundry.utils.getProperty(p, "system.identifier") === spellListIdentifier
+      && foundry.utils.getProperty(p, "system.type") === this.type);
+    const page = findPage();
     if (page) return page;
 
+    const earlier = new Set(earlierIdentifiers.filter((id) => id !== spellListIdentifier));
+    const earlierPage = earlier.size
+      ? journal.pages?.find((p) => p.type === "spells"
+        && foundry.utils.getProperty(p, "system.type") === this.type
+        && earlier.has(foundry.utils.getProperty(p, "system.identifier") as string))
+      : undefined;
+    if (earlierPage) {
+      logger.debug(`Renaming Spell List Page ${earlierPage.name} identifier to ${spellListIdentifier}`);
+      await journal.updateEmbeddedDocuments("JournalEntryPage", [
+        { _id: earlierPage._id, system: { identifier: spellListIdentifier } },
+      ] as unknown as Parameters<typeof journal.updateEmbeddedDocuments>[1]);
+      return findPage() ?? earlierPage;
+    }
+
+    const prefix = source.acronym.replaceAll(" ", "").replaceAll(".", "");
+    const nameId = utils.namedIDStub(spellListName, { prefix });
     const pageData = foundry.utils.deepClone(BASE_CLASS_PAGE) as typeof BASE_CLASS_PAGE & { _id?: string };
     pageData.system.type = this.type;
     pageData.system.identifier = spellListIdentifier;
     pageData.name = `${spellListName} ${this.spellListJournalNameBit}`;
-    pageData._id = utils.namedIDStub(spellListName, { prefix: source.acronym.replaceAll(" ", "").replaceAll(".", "") });
-    // console.warn(`Page Data`, {
-    //   journal,
-    //   pageData,
-    //   className,
-    //   source,
-    // });
+    // two subclasses whose features share a name ("Expanded Spell List") need a page each, and the
+    // identifier's stub is truncated, so it can be taken too
+    const identifierId = utils.namedIDStub(spellListIdentifier, { prefix });
+    pageData._id = !journal.pages?.has(nameId)
+      ? nameId
+      : !journal.pages?.has(identifierId) ? identifierId : foundry.utils.randomID();
     logger.debug(`Creating Spell Journal Page ${pageData.name}`);
     await journal.createEmbeddedDocuments("JournalEntryPage", [pageData as unknown as JournalEntryPage.CreateInput], { keepId: true });
-    const newPage = journal.pages?.find((p) => foundry.utils.getProperty(p, "system.identifier") === spellListIdentifier);
-    return newPage;
+    return findPage();
   }
 
-  async _generateJournalSpellListPage(journal: JournalEntry.Implementation | undefined, spellListName: string | null = null, source: ISpellListSource | null = null) {
+  async _generateJournalSpellListPage(
+    journal: JournalEntry.Implementation | undefined,
+    spellListName: string | null = null,
+    source: ISpellListSource | null = null,
+    identity: ISpellListPageIdentity = {},
+  ) {
     // both the spell list name and source are required to generate a page
     if (!spellListName || !source) return;
     if (!journal) {
@@ -300,7 +334,7 @@ export default class SpellListFactory {
     const spells = this.uuidsBySourceAndSpellListName[source.acronym][spellListName];
 
     if (spells.length === 0) return;
-    const page = await this._getJournalSpellListPage(journal, spellListName, source);
+    const page = await this._getJournalSpellListPage(journal, spellListName, source, identity);
     if (!page) {
       logger.error(`Spell list page ${spellListName} could not be created for ${source.acronym}`);
       return;
@@ -325,7 +359,7 @@ export default class SpellListFactory {
     return false;
   }
 
-  async buildSpellList(source: ISpellListSource, spellListName: string) {
+  async buildSpellList(source: ISpellListSource, spellListName: string, identity: ISpellListPageIdentity = {}) {
     if (!this.available) return;
     if (!this.sources) return;
     if (!this._sourceHasSpells(source, spellListName)) {
@@ -333,7 +367,7 @@ export default class SpellListFactory {
       return;
     }
     const journal = await this._getSpellListJournal(source);
-    await this._generateJournalSpellListPage(journal, spellListName, source);
+    await this._generateJournalSpellListPage(journal, spellListName, source, identity);
   }
 
   /**

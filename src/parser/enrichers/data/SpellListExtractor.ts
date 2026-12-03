@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import logger from "../../../lib/Logger";
 import utils from "../../../lib/Utils";
+import DDBDataUtils from "../../lib/DDBDataUtils";
 import type SpellListFactory from "../../spells/SpellListFactory";
 
 export default class SpellListExtractor {
@@ -24,6 +25,9 @@ export default class SpellListExtractor {
   is2024: boolean;
 
   sourceId: number | null;
+
+  /** The page identity for the list, a subclass list's subclass identifier (SpellListFactory). */
+  identity: ISpellListPageIdentity = {};
 
   constructor({
     name,
@@ -146,7 +150,11 @@ export default class SpellListExtractor {
 
     spellListFactory.generateSpellUuidsForSourceAndSpellList(source.acronym, name, spells, [this.is2014 ? "is2014" : "is2024"]);
 
-    await spellListFactory.buildSpellList(source, name);
+    await spellListFactory.buildSpellList(source, name, {
+      ...this.identity,
+      // the identifier subclass lists were given before they followed the subclass
+      earlierIdentifiers: [...(this.identity.earlierIdentifiers ?? []), DDBDataUtils.classIdentifierName(name)],
+    });
     await spellListFactory.registerSpellLists();
   }
 

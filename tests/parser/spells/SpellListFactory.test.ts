@@ -200,3 +200,94 @@ describe("SpellListFactory._getSpellListJournal", () => {
     expect(create).toHaveBeenCalledWith(source);
   });
 });
+
+describe("SpellListFactory._getJournalSpellListPage", () => {
+  const source: ISpellListSource = { id: 145, acronym: "PHB 2024", label: "Player's Handbook" };
+
+  /** A journal stand-in whose embedded page writes land in its pages collection. */
+  function makeJournal(pages: any[] = []) {
+    const collection = new TestIndex(pages.map((p) => [p._id, p]));
+    return {
+      pages: collection,
+      createEmbeddedDocuments: vi.fn(async (_type: string, data: any[]) => {
+        for (const d of data) collection.set(d._id, { ...d, type: "spells" });
+      }),
+      updateEmbeddedDocuments: vi.fn(async (_type: string, updates: any[]) => {
+        for (const u of updates) foundry.utils.mergeObject(collection.get(u._id), u);
+      }),
+    };
+  }
+  const page = (_id: string, identifier: string, type = "subclass") =>
+    ({ _id, name: "Circle of the Moon Spell List", type: "spells", system: { type, identifier } });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("names a class list by the class", async () => {
+    const { factory } = makeFactory();
+    const journal = makeJournal();
+    const created = await factory._getJournalSpellListPage(journal as any, "Druid", source);
+    expect(created?.system.identifier).toBe("druid");
+  });
+
+  it("names a subclass list by the identifier it is given", async () => {
+    const { factory } = makeFactory();
+    factory.type = "subclass";
+    const journal = makeJournal();
+    const created = await factory._getJournalSpellListPage(journal as any, "Circle of the Moon", source, { identifier: "circle-moon" });
+    expect(created?.system).toMatchObject({ type: "subclass", identifier: "circle-moon" });
+  });
+
+  it("gives an earlier page for the subclass the new identifier instead of adding another", async () => {
+    const { factory } = makeFactory();
+    factory.type = "subclass";
+    const journal = makeJournal([page("old", "moon")]);
+    const found = await factory._getJournalSpellListPage(journal as any, "Circle of the Moon", source,
+      { identifier: "circle-moon", earlierIdentifiers: ["circle-moon", "moon"] });
+    expect(found?._id).toBe("old");
+    expect(found?.system.identifier).toBe("circle-moon");
+    expect(journal.createEmbeddedDocuments).not.toHaveBeenCalled();
+  });
+
+  it("leaves another kind of list with an earlier identifier alone", async () => {
+    const { factory } = makeFactory();
+    factory.type = "subclass";
+    const journal = makeJournal([page("classList", "moon", "class")]);
+    const created = await factory._getJournalSpellListPage(journal as any, "Circle of the Moon", source,
+      { identifier: "circle-moon", earlierIdentifiers: ["moon"] });
+    expect(created?._id).not.toBe("classList");
+    expect(journal.pages.get("classList").system.identifier).toBe("moon");
+  });
+
+  it("does not add a subclass's spells to a class list of the same identifier", async () => {
+    const { factory } = makeFactory();
+    factory.type = "subclass";
+    const journal = makeJournal([page("classList", "druid", "class")]);
+    const created = await factory._getJournalSpellListPage(journal as any, "Druid", source, { identifier: "druid" });
+    expect(created?._id).not.toBe("classList");
+    expect(created?.system).toMatchObject({ type: "subclass", identifier: "druid" });
+  });
+
+  it("finds a free page id when the name's and the identifier's are both taken", async () => {
+    const { factory } = makeFactory();
+    factory.type = "subclass";
+    const journal = makeJournal();
+    // the identifier stub is truncated, so these two share one
+    for (const identifier of ["first-patron", "dragon-ascendant-patron", "dragon-ascetic-patron"]) {
+      await factory._getJournalSpellListPage(journal as any, "Expanded Spell List", source, { identifier });
+    }
+    expect([...journal.pages.values()].map((p) => p.system.identifier))
+      .toEqual(["first-patron", "dragon-ascendant-patron", "dragon-ascetic-patron"]);
+  });
+
+  it("gives a second subclass whose feature shares a list name a page of its own", async () => {
+    const { factory } = makeFactory();
+    factory.type = "subclass";
+    const journal = makeJournal();
+    const first = await factory._getJournalSpellListPage(journal as any, "Expanded Spell List", source, { identifier: "first-patron" });
+    const second = await factory._getJournalSpellListPage(journal as any, "Expanded Spell List", source, { identifier: "second-patron" });
+    expect(second?._id).not.toBe(first?._id);
+    expect([first?.system.identifier, second?.system.identifier]).toEqual(["first-patron", "second-patron"]);
+  });
+});

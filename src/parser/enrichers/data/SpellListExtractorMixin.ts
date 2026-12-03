@@ -16,8 +16,24 @@ export default class SpellListExtractorMixin extends DDBEnricherData {
     });
   }
 
+  /**
+   * Builds the spell list from the feature's table. A subclass list takes the subclass's
+   * identifier, the one the actor's subclass carries, so dnd5e matches the two.
+   */
   async generateSpellList(type = "class", name: string | null = null): Promise<void> {
     if (name) this.spellListExtractor.name = name;
+    const subclassName = this.ddbParser?.subKlass;
+    if (type === "subclass" && subclassName) {
+      const identifier = this.subclassIdentifier(subclassName);
+      // the other ruleset's printing of the subclass (The Undead's `the-undead` and `undead-patron`) can
+      // share the journal, and its page is its own, not an earlier one of this list
+      const otherRuleset = [true, false].map((is2014) => this.subclassIdentifier(subclassName, { is2014 }))
+        .filter((id) => id !== identifier);
+      this.spellListExtractor.identity = {
+        identifier,
+        earlierIdentifiers: this.subclassIdentifiers(subclassName).filter((id) => !otherRuleset.includes(id)),
+      };
+    }
     await this.spellListExtractor.generateSpellList(type);
   }
 

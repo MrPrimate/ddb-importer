@@ -12,6 +12,13 @@ global {
     label: string;
   }
 
+  // how SpellListFactory identifies a list's journal page: a subclass list carries its subclass's
+  // identifier, and the identifiers earlier pages for it may hold
+  interface ISpellListPageIdentity {
+    identifier?: string;
+    earlierIdentifiers?: string[];
+  }
+
   // mapped spell entry stored by DDBSpellListFactory.extractClassSpellListData
   interface IDDBSpellListEntry {
     id: number;

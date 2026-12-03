@@ -3364,3 +3364,39 @@ describe("heals equal to damage dealt", () => {
     expect(heal.build.activationOverride.condition).toMatch(/situational bonus/);
   });
 });
+
+describe("subclass spell list identity", () => {
+  afterEach(() => {
+    setDnd5e61Features(false);
+  });
+
+  const identity = async (Enricher: TEnricher, options: Parameters<typeof makeEnricherData>[1]) => {
+    const e = build(Enricher, { ...options, ddbParser: { ddbDefinition: { description: "" }, ...options?.ddbParser } });
+    e.spellListExtractor.generateSpellList = vi.fn(async () => undefined);
+    await e.customFunction({});
+    return e.spellListExtractor.identity;
+  };
+
+  it("names a subclass's list by the subclass identifier, with its earlier forms", async () => {
+    setDnd5e61Features(true);
+    expect(await identity(ClassEnrichers.Druid.CircleOfTheSpells, { klass: "Druid", subKlass: "Circle of the Moon" }))
+      .toEqual({ identifier: "circle-moon", earlierIdentifiers: ["circle-moon", "moon"] });
+    expect(await identity(ClassEnrichers.Warlock.ExtraSpells, { klass: "Warlock", subKlass: "Fiend Patron" }))
+      .toEqual({ identifier: "fiend-patron", earlierIdentifiers: ["fiend-patron", "fiend"] });
+  });
+
+  // the feature-name form (`undead`) is added by SpellListExtractor
+  it("does not take the other ruleset's printing of the subclass as an earlier page", async () => {
+    setDnd5e61Features(true);
+    const warlock2014 = { _class: { definition: { id: 1, sources: [{ sourceId: 1, sourceType: 1 }] } } };
+    expect(await identity(ClassEnrichers.Warlock.ExtraSpells, { klass: "Warlock", subKlass: "The Undead", ddbParser: warlock2014 }))
+      .toEqual({ identifier: "the-undead", earlierIdentifiers: ["the-undead"] });
+    expect(await identity(ClassEnrichers.Warlock.ExtraSpells, { klass: "Warlock", subKlass: "The Undead" }))
+      .toEqual({ identifier: "undead-patron", earlierIdentifiers: ["undead-patron"] });
+  });
+
+  it("keeps the short form before dnd5e 6.1", async () => {
+    expect(await identity(ClassEnrichers.Cleric.DomainSpells, { klass: "Cleric", subKlass: "Life Domain" }))
+      .toEqual({ identifier: "life", earlierIdentifiers: ["life", "life-domain"] });
+  });
+});
