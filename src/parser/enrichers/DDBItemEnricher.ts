@@ -418,6 +418,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "The Bloody End": "The Bloody End",
     "Moonblade": "Moonblade",
     "Starcrossed ": "Starcrossed Weapon",
+    "Delerium-Forged ": "Delerium-Forged Weapon",
     "Ionbreaker": "Ionbreaker",
     // the any-sword record and its "Eternal Slayer Greatsword" copies; the "(Maul)" and "(Warhammer)" records
     "Eternal Slayer": "Ignore Damage Reduction",
@@ -719,6 +720,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "The Bloody End": ItemEnrichers.TheBloodyEnd,
     "Moonblade": ItemEnrichers.Moonblade,
     "Starcrossed Weapon": ItemEnrichers.StarcrossedWeapon,
+    "Delerium-Forged Weapon": ItemEnrichers.DeleriumForgedWeapon,
+    // pascal-casing drops the "ä" and the hyphen
+    "Crown of Westemär": ItemEnrichers.CrownOfWestemar,
+    "Hardened Delerium-tipped Arrows": ItemEnrichers.HardenedDeleriumTippedArrows,
     "Ionbreaker": ItemEnrichers.Ionbreaker,
     "Staff of Power": ItemEnrichers.StaffOfPower,
     "Staff of the Magi": ItemEnrichers.StaffOfTheMagi,
