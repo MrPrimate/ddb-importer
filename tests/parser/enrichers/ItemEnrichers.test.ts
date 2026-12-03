@@ -41,7 +41,7 @@ vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
 
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
-import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
+import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import { findSRDItemSummon } from "../../../src/parser/companions/types/SRDItemSummonTable";
 import { artifactStage, dropAutoChanges, retributiveStrike, weaponDamageBonus } from "../../../src/parser/enrichers/item/_ItemActivities";
 
@@ -7251,5 +7251,218 @@ describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
       range: { value: "200", units: "ft" },
       spell: { level: 6, challenge: { save: "18", override: true } },
     });
+  });
+});
+
+describe("Tome of Beasts 1 item pass (2026-12-03)", () => {
+  it("makes donning the cursed mask a save on the wearer that deals its damage either way", () => {
+    const mask = build(ItemEnrichers.DissimortuumsCursedMask, { is2014: true });
+    expect(mask.activity).toMatchObject({
+      name: "Don the Mask",
+      primaryOnly: true,
+      activationType: "special",
+      targetSelf: true,
+      rangeSelf: true,
+      data: { duration: { value: "7", units: "day", override: true }, damage: { onSave: "full" } },
+    });
+  });
+});
+
+describe("Flee, Mortals! item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, { data = { name, type: "equipment", system: {} }, parsingType = "wondrous" }: { data?: Record<string, any>; parsingType?: string } = {}) => build(Enricher, {
+    name,
+    is2014: true,
+    data,
+    ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
+  });
+  const weapon = (Enricher: TEnricher, name: string) => named(Enricher, name, { data: { name, type: "weapon", system: {} }, parsingType: "weapon" });
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init.name);
+
+  it("gives every soulbinder item its curse as a self save spending nothing, draining a point of Wisdom", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.BracersOfTheSpellbreaker, "Bracers of the Spellbreaker"],
+      [ItemEnrichers.CrownOfMajesty, "Crown of Majesty"],
+      [ItemEnrichers.PathfindersBoots, "Pathfinder's Boots"],
+      [ItemEnrichers.RingOfScarletShadows, "Ring of Scarlet Shadows"],
+      [ItemEnrichers.VisionarysCloak, "Visionary's Cloak"],
+    ] as [TEnricher, string][]) {
+      const item = named(Enricher, name);
+      expect(item.activity).toMatchObject({ name: "Soulbinder Curse", primaryOnly: true, targetSelf: true, noConsumeTargets: true });
+      // one effect per failure, as dnd5e refreshes rather than stacks a re-applied effect
+      const drains = item.effects.slice(0, 3);
+      expect(drains.map((effect: any) => effect.name)).toEqual([
+        "Soulbinder Curse: Wisdom Drain (1st Failure)",
+        "Soulbinder Curse: Wisdom Drain (2nd Failure)",
+        "Soulbinder Curse: Wisdom Drain (3rd Failure)",
+      ]);
+      for (const drain of drains) {
+        expect(drain).toMatchObject({ activityMatch: "Soulbinder Curse", options: { transfer: false } });
+        expect(drain.changes).toEqual([expect.objectContaining({ key: "system.abilities.wis.value", value: "-1" })]);
+      }
+    }
+  });
+
+  it("lets the bracers' spell attacks ignore every resistance on dnd5e 6.1", () => {
+    const rule = () => named(ItemEnrichers.BracersOfTheSpellbreaker, "Bracers of the Spellbreaker").effects
+      .find((effect: any) => effect.name === "Bracers of the Spellbreaker: Spell Attacks");
+    // dnd5e 6.0 has no damage application rules
+    expect(rule()).toBeUndefined();
+    setDnd5e61Features(true);
+    try {
+      expect(rule()).toMatchObject({ options: { transfer: true } });
+      expect(rule().changes).toEqual([expect.objectContaining({ type: "dnd5e.damage.ignore.resistance", value: "ALL" })]);
+    } finally {
+      setDnd5e61Features(false);
+    }
+  });
+
+  it("casts the crown's and the boots' spells on charges", () => {
+    const crown = named(ItemEnrichers.CrownOfMajesty, "Crown of Majesty");
+    expect(names(crown)).toEqual(["Cast Command", "Cast Charm Person", "Command", "Charm Person"]);
+    expect(crown.override).toMatchObject({ retainUseSpent: true, uses: { max: "3", recovery: [{ period: "dawn", formula: "1d3" }] } });
+    const boots = named(ItemEnrichers.PathfindersBoots, "Pathfinder's Boots");
+    expect(names(boots)).toEqual(["Cast Feather Fall", "Cast Jump", "Cast Shield", "Feather Fall", "Jump", "Shield"]);
+    expect(boots.override).toMatchObject({ uses: { max: "7", recovery: [{ period: "dawn", formula: "1d6 + 1" }] } });
+  });
+
+  it("builds no cast of its own for a spell DDB ships on the crown, keeping the fallback for the rest", () => {
+    const data = { name: "Crown of Majesty", type: "equipment", system: {} };
+    const crown = build(ItemEnrichers.CrownOfMajesty, {
+      name: "Crown of Majesty",
+      is2014: true,
+      data,
+      ddbParser: {
+        ...parser,
+        raw: { itemSpells: [{ name: "Command", flags: { ddbimporter: { originalName: "Command", dndbeyond: { lookup: "item", lookupId: 1 } } } }] },
+        data,
+        parsingType: "wondrous",
+        originalName: "Crown of Majesty",
+        ddbName: "Crown of Majesty",
+        ddbDefinition: { id: 1, description: "" },
+      },
+    });
+    expect(names(crown)).toEqual(["Cast Command", "Cast Charm Person", "Charm Person"]);
+  });
+
+  it("gives the visionary's cloak truesight only through raising the hood", () => {
+    const cloak = named(ItemEnrichers.VisionarysCloak, "Visionary's Cloak");
+    expect(names(cloak)).toEqual(["Raise or Lower the Hood"]);
+    const hood = cloak.effects.find((effect: any) => effect.name === "Visionary's Cloak: Hood Up");
+    expect(hood).toMatchObject({ activityMatch: "Raise or Lower the Hood", options: { transfer: false } });
+    const data = { name: "Visionary's Cloak", effects: [{ name: "Visionary's Cloak", system: { changes: [
+      { key: "system.attributes.senses.ranges.truesight", value: "60" },
+      { key: "flags.dnd5e.initiativeAdv", value: "1" },
+    ] } }] };
+    cloak.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["flags.dnd5e.initiativeAdv"]);
+  });
+
+  it("puts the tome's reader on the Ethereal Plane until the start of their next turn", () => {
+    const tome = named(ItemEnrichers.TomeOfTheEthereal, "Tome of the Ethereal");
+    expect(tome.effects[0]).toMatchObject({ activityMatch: "Slip into the Ethereal", statuses: ["Ethereal"], options: { expiry: "sourceStart" } });
+  });
+
+  it("wields the ring's shadow blade as a shortsword with either ability, dealing necrotic", () => {
+    const ring = named(ItemEnrichers.RingOfScarletShadows, "Ring of Scarlet Shadows");
+    expect(names(ring)).toEqual(["Extend Shadow Blade", "Shadow Blade (Strength)", "Shadow Blade (Dexterity)"]);
+    for (const [index, ability] of [[1, "str"], [2, "dex"]] as [number, string][]) {
+      const blade = ring.additionalActivities[index];
+      expect(blade.build.attackData).toEqual({ ability, type: "melee", classification: "weapon" });
+      expect(blade.overrides.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 6, bonus: "@mod", types: ["necrotic"] });
+      expect(blade.overrides.data.duration).toMatchObject({ units: "inst", override: true });
+      // the blade is the ring's magic, and dnd5e leaves attacks visible without attunement
+      expect(blade.overrides.data.visibility).toEqual({ requireMagic: true });
+    }
+    expect(ring.effects.map((effect: any) => effect.name)).toContain("Ring of Scarlet Shadows: Hiding");
+    // a trinket is never proficient by itself
+    expect(ring.override).toEqual({ data: { system: { proficient: 1 } } });
+  });
+
+  it("rolls the amethyst die's d6 on a charge and leaves its backlash to a damage roll on the user", () => {
+    const die = named(ItemEnrichers.AmethystDie, "Amethyst Die");
+    expect(die.activity).toMatchObject({ name: "Psionic Boost", addItemConsume: true });
+    expect(names(die)).toEqual(["Psychic Backlash"]);
+    expect(die.additionalActivities[0].build.damageParts[0]).toMatchObject({ types: ["psychic"], custom: { enabled: true, formula: "0" } });
+    expect(die.clearAutoEffects).toBe(true);
+  });
+
+  it("throws Boog's ball with a wider blast past 30 feet", () => {
+    const ball = named(ItemEnrichers.BoogsBall, "Boog's Ball");
+    expect(ball.activity).toMatchObject({ name: "Throw (Beyond 30 Feet)", noConsumeTargets: true });
+    expect(names(ball)).toEqual(["Throw (30 Feet or Less)"]);
+  });
+
+  it("splits the eye of sunrise's explosion against structures and sheds red light on a bonus action", () => {
+    const eye = named(ItemEnrichers.EyeOfSunrise, "Eye of Sunrise");
+    expect(eye.activity).toMatchObject({ name: "Fiery Explosion" });
+    expect(names(eye)).toEqual(["Damage to Structures", "Shed Light"]);
+    // the structures sit in the explosion's cone; the roll places none of its own
+    expect(eye.additionalActivities[0].overrides.data.target).toMatchObject({ affects: { type: "object" }, template: { type: "" } });
+    expect(eye.effects[0]).toMatchObject({ activityMatch: "Shed Light", options: { transfer: false } });
+  });
+
+  it("gives the sun eater rings their own three uses a dusk per feature", () => {
+    const mind = named(ItemEnrichers.SunEatersMind, "Sun Eater's Mind");
+    expect(mind.activity).toMatchObject({ name: "Pierce Mind", activationType: "reaction", addActivityConsume: true, data: { uses: { max: "3", recovery: [{ period: "dusk" }] } } });
+    expect(names(mind)).toEqual(["Sun Eater's Gift"]);
+    // a swap moves both creatures, so it is no teleport
+    expect(mind.additionalActivities[0].init.type).toBe("utility");
+    expect(mind.additionalActivities[0].overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "3", recovery: [{ period: "dusk" }] } } });
+    expect(mind.override).toEqual({ retainActivityUseSpent: true });
+    const soul = named(ItemEnrichers.SunEatersSoul, "Sun Eater's Soul");
+    expect(soul.activity).toMatchObject({ name: "Halve Damage", addActivityConsume: true });
+    expect(names(soul)).toEqual(["Sun Eater's Grace"]);
+    expect(soul.additionalActivities[0].build.healingPart).toMatchObject({ bonus: "0", types: ["healing"] });
+  });
+
+  it("hexes the target of a star of iron hit and disorients one a charged saber hits", () => {
+    const star = weapon(ItemEnrichers.StarOfIron, "Star of Iron");
+    expect(star.effects[0]).toMatchObject({ name: "Star of Iron: Hexed", activityTypesMatch: ["attack"], options: { expiry: "targetEnd" } });
+    expect(star.effects[0].options.durationSeconds).toBeUndefined();
+    expect(star.effects[0].changes.map((change: any) => change.key)).toEqual(["attack", "save"]);
+    const saber = weapon(ItemEnrichers.SerratedSaber, "Serrated Saber");
+    expect(names(saber)).toEqual(["Psychic Charge"]);
+    expect(saber.effects[0]).toMatchObject({ activityMatch: "Psychic Charge", daeSpecialDurations: ["1Attack"], options: { expiry: "sourceStart" } });
+  });
+
+  it("spends the golden scythe's rest use on its necrotic strike", () => {
+    const scythe = weapon(ItemEnrichers.GoldenScythe, "Golden Scythe");
+    expect(names(scythe)).toEqual(["Necrotic Strike"]);
+    expect(scythe.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", data: { damage: { critical: { allow: true } } } });
+    expect(scythe.override).toMatchObject({ uses: { max: "1", recovery: [{ period: "sr" }] } });
+  });
+
+  it("rolls the waning moon's force damage on top of the bow's and turns the wielder invisible on its dusk use", () => {
+    const bow = weapon(ItemEnrichers.WaningMoon, "Waning Moon");
+    expect(bow.activity).toMatchObject({ additionalDamageIncludeBase: true, data: { duration: { units: "inst", override: true } } });
+    expect(names(bow)).toEqual(["Vanish"]);
+    expect(bow.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, data: { duration: { value: "1", units: "minute" } } });
+    expect(bow.effects[0]).toMatchObject({ activityMatch: "Vanish", statuses: ["Invisible"], daeSpecialDurations: ["1Attack", "1Spell"], options: { durationSeconds: 60 } });
+    expect(bow.override.retainUseSpent).toBe(true);
+    const activities: Record<string, any> = {
+      a: { type: "attack", name: "" },
+      r: { type: "attack", name: "Restriction: When you hit a creature who can’t see you" },
+    };
+    bow.override.func({ enricher: { data: { system: { activities } } } });
+    // the plain bow attack stays usable unattuned; the magic extra damage does not
+    expect(activities.a.visibility).toBeUndefined();
+    expect(activities.r.visibility).toEqual({ requireMagic: true });
+  });
+
+  it("moves the mantle's wearer with a 30-foot teleport", () => {
+    const mantle = named(ItemEnrichers.MantleOfTheLightbender, "Mantle of the Lightbender");
+    expect(mantle.type).toBe("teleport");
+    expect(mantle.activity).toMatchObject({ activationType: "reaction", targetSelf: true, data: { range: { value: "30", units: "ft" } } });
+    expect(mantle.override).toEqual({ retainUseSpent: true });
+    // the parsed utility's id, so a favourite survives the change to a teleport
+    expect(mantle.activity.id).toBe("utilityManOfThLi");
+  });
+
+  it("makes the grave pendant's wearer undead and heals 5 at the start of each turn", () => {
+    const pendant = named(ItemEnrichers.PendantOfGraveRegeneration, "Pendant of Grave Regeneration");
+    expect(pendant.activity).toMatchObject({ name: "Grave Regeneration", data: { healing: { bonus: "5", types: ["healing"] } } });
+    expect(pendant.effects[0]).toMatchObject({ options: { transfer: true } });
+    expect(pendant.effects[0].changes).toEqual([expect.objectContaining({ key: "system.details.type.value", value: "undead" })]);
   });
 });
