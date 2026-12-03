@@ -122,6 +122,8 @@ export const EQUIPMENT: Equipment = {
     "Scale, Merchant's",
     "Signet Ring",
     "String",
+    // The Lord of the Rings Roleplaying, untagged Adventuring Gear (else a one-use consumable)
+    "Pocket-Handkerchief",
     // Where Evil Lives handouts: tomes, notes, deeds, a contract, a compass, an egg and a monument,
     // none of them used up by reading or holding them
     "Ashyra's Research Notes",
