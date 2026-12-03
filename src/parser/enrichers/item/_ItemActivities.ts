@@ -621,10 +621,23 @@ export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[
     if (activity.type === "cast" || !activity.consumption?.targets?.length) continue;
     activity.consumption.targets = activity.consumption.targets.filter((target) => target.type !== "itemUses");
   }
-  // DDB's one use can stand for several casts: hand its spent count out one per cast, in order,
-  // rather than marking every cast spent
+  // DDB's one use can stand for several casts: hand its spent count out one per spell, in order,
+  // rather than marking every cast spent; a spell missing from the compendium takes its share on
+  // its "Cast <Spell>" fallback, which dropOwnUseCastFallbacks then keeps
   const spent = itemSpentCount(enricher);
-  present.forEach((spell, index) => moveItemUseToCast(enricher, spell, index < spent ? 1 : 0));
+  // a cast still spending item uses keeps the item's count (moveItemUseToCast leaves it), so no
+  // fallback may take a share of it as well
+  const itemKeepsUses = activities.some((activity) => activity.consumption?.targets?.some((target) => target.type === "itemUses"));
+  limited.forEach((spell, index) => {
+    const share = index < spent ? 1 : 0;
+    if (present.includes(spell)) {
+      moveItemUseToCast(enricher, spell, share);
+      return;
+    }
+    if (itemKeepsUses) return;
+    const fallback = activities.find((activity) => activity.type !== "cast" && activity.name === `Cast ${spell}`);
+    if (fallback?.uses) fallback.uses.spent = share;
+  });
 }
 
 /**
@@ -653,6 +666,7 @@ export function dropCastFallback(enricher: DDBEnricherData, spell: string, fallb
 export function ownUseCastFallbacks(casts: IOwnUseCast[]): IDDBAdditionalActivity[] {
   return casts.filter((cast) => !cast.atWill).map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
     activationType: cast.activation?.type ?? "action",
+    ...(cast.activation?.value ? { activationValue: Number(cast.activation.value) } : {}),
     condition: [`Cast ${cast.spell.toLowerCase()}${cast.dc ? ` (save DC ${cast.dc})` : ""}`, cast.activation?.condition].filter(Boolean).join(": "),
     period: cast.period ?? "dawn",
   })));

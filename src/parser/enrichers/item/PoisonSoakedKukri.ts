@@ -98,7 +98,8 @@ export default class PoisonSoakedKukri extends DDBEnricherData {
   // the coating's minute is the parse's duration for every activity; an attack has none
   override get override(): IDDBOverrideData {
     return {
-      // the coat's own dawn use survives a re-import
+      // the coat's dawn use survives a re-import, on the item's use or its own
+      retainUseSpent: true,
       retainActivityUseSpent: true,
       func: ({ enricher }) => {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
