@@ -7069,3 +7069,187 @@ describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
     expect(system).toEqual({ properties: ["two", "mgc"], ammunition: { type: "" } });
   });
 });
+
+describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, { data = { name, type: "equipment", system: {} }, parsingType = "wondrous" }: { data?: Record<string, any>; parsingType?: string } = {}) => build(Enricher, {
+    name,
+    is2014: true,
+    data,
+    ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
+  });
+  const weapon = (Enricher: TEnricher, name: string) => named(Enricher, name, { data: { name, type: "weapon", system: {} }, parsingType: "weapon" });
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init.name);
+
+  it("casts spike growth on a charge, centred on the wielder, with two charges regaining one at dawn", async () => {
+    const blade = weapon(ItemEnrichers.BladeOfTheWood, "Longsword of the Wood");
+    expect(names(blade)).toEqual(["Cast Spike Growth", "Spike Growth"]);
+    expect(blade.additionalActivities[1].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(blade.additionalActivities[0].overrides.data.visibility.requireMagic).toBe(true);
+    expect(blade.override).toMatchObject({ retainUseSpent: true, uses: { max: "2", recovery: [{ period: "dawn", type: "formula", formula: "1" }] } });
+    const data = { name: "Longsword of the Wood", type: "weapon", system: { activities: {
+      c: { type: "cast", name: "Spike Growth", spell: { uuid: "x" } },
+      f: { type: "utility", name: "Cast Spike Growth" },
+    } } };
+    const built = named(ItemEnrichers.BladeOfTheWood, "Longsword of the Wood", { data, parsingType: "weapon" });
+    await built.cleanup();
+    expect(Object.keys(data.system.activities)).toEqual(["c"]);
+    expect((data.system.activities as any).c).toMatchObject({
+      range: { units: "self", override: true },
+      activation: { type: "action", condition: expect.stringContaining("pass through the terrain unaffected"), override: true },
+      spell: { challenge: { save: "16", override: true } },
+      consumption: { targets: [{ type: "itemUses", value: "1" }] },
+    });
+  });
+
+  it("gives each feather its two spells at one and two charges, and the unsuffixed helm all of them", () => {
+    const corvum = named(ItemEnrichers.FeatheredHelm, "Corvum Feathered Helm");
+    expect(corvum.casts).toEqual([
+      { spell: "Tasha's Hideous Laughter", save: true, charges: 1, dc: 16 },
+      { spell: "Detect Thoughts", save: true, charges: 2, dc: 16 },
+    ]);
+    // DDB's parsed charge use stays, hidden until attuned
+    expect(corvum.activity).toEqual({ data: { visibility: { requireMagic: true } } });
+    // a bonus-action spell's fallback keeps its casting time
+    const raptor = named(ItemEnrichers.FeatheredHelm, "Raptor Feathered Helm");
+    const mark = raptor.additionalActivities.find((activity: any) => activity.init.name === "Cast Hunter's Mark");
+    expect(mark.build.activationOverride).toMatchObject({ type: "bonus" });
+    // only a spell with a save names the helm's DC on its fallback
+    expect(mark.build.activationOverride.condition).not.toContain("DC");
+    const laughter = corvum.additionalActivities.find((activity: any) => activity.init.name === "Cast Tasha's Hideous Laughter");
+    expect(laughter.build.activationOverride.condition).toContain("save DC 16");
+    expect(names(corvum)).not.toContain("Random Sorcerer Spell");
+    const root = named(ItemEnrichers.FeatheredHelm, "Feathered Helm");
+    expect(root.casts.map((cast: any) => cast.spell)).toEqual([
+      "Tasha's Hideous Laughter", "Detect Thoughts", "Bless", "Aid", "Hunter's Mark", "Magic Weapon", "Divine Favor", "Pass without Trace",
+    ]);
+    expect(names(root)).toEqual(expect.arrayContaining(["Random Sorcerer Spell", "Rolled a 20: Regain the Charge"]));
+    expect(root.override).toMatchObject({ retainUseSpent: true, uses: { max: "3", recovery: [{ period: "dawn", formula: "1d3" }] } });
+  });
+
+  it("makes the casts DDB ships for a feather spend its charges at DC 16", async () => {
+    const data = { name: "Gallus Feathered Helm", type: "equipment", system: { activities: {
+      a: { type: "cast", name: "Aid (Gallus Feathered Helm) (Legacy)", spell: { uuid: "a" }, uses: { spent: 0, max: "1" } },
+      b: { type: "cast", name: "Bless (Gallus Feathered Helm) (Legacy)", spell: { uuid: "b" } },
+      f: { type: "utility", name: "Cast Aid" },
+    } } };
+    await named(ItemEnrichers.FeatheredHelm, "Gallus Feathered Helm", { data }).cleanup();
+    const activities = data.system.activities as Record<string, any>;
+    expect(Object.keys(activities)).toEqual(["a", "b"]);
+    expect(activities.a).toMatchObject({ uses: { max: "" }, consumption: { targets: [{ type: "itemUses", value: "2" }] }, spell: { challenge: { save: "16" } } });
+    expect(activities.b.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+  });
+
+  it("turns the Luma helm's parsed charge use into the random spell with its d20, and refunds the charge on a 20", () => {
+    const luma = named(ItemEnrichers.FeatheredHelm, "Luma Feathered Helm");
+    expect(luma.casts).toEqual([]);
+    expect(luma.activity).toMatchObject({
+      name: "Random Sorcerer Spell", activationType: "action", noConsumeTargets: true, addItemConsume: true, itemConsumeValue: "1", data: { roll: { formula: "1d20" } },
+    });
+    expect(names(luma)).toEqual(["Rolled a 20: Regain the Charge"]);
+    // a negative spend never refills past the maximum
+    expect(luma.additionalActivities[0].overrides.itemConsumeValue).toBe("-min(1, @item.uses.spent)");
+  });
+
+  it("sees through the arrow on a bonus action and a charge, and makes the bow's attack instantaneous", () => {
+    const bow = weapon(ItemEnrichers.RedFeatherBow, "Red-Feather Longbow");
+    expect(bow.activity).toMatchObject({ primaryOnly: true, data: { duration: { units: "inst", override: true } } });
+    const [see] = bow.additionalActivities;
+    expect(see.init.name).toBe("See Through the Arrow");
+    expect(see.build.activationOverride).toMatchObject({ type: "bonus" });
+    expect(see.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", data: { duration: { value: "1", units: "minute" } } });
+    expect(bow.override).toMatchObject({ retainUseSpent: true, uses: { max: "3", recovery: [{ formula: "1d3" }] } });
+    // DDB's unsuffixed bow record is an arrow stub with no attack to fix
+    expect(named(ItemEnrichers.RedFeatherBow, "Red-Feather Bow", { data: { name: "Red-Feather Bow", type: "consumable", system: {} } }).activity).toBeNull();
+  });
+
+  it("fixes the necronomicon's curse to the reader and adds the weekly shadows and the blood scribing", () => {
+    const book = named(ItemEnrichers.NecronomiconExCorvis, "Necronomicon Ex Corvis");
+    // the curse is the save after a copy, not the weekly use DDB's live record puts on the item
+    expect(book.activity).toMatchObject({ name: "Corvum's Curse", primaryOnly: true, targetSelf: true, rangeSelf: true, noConsumeTargets: true, data: { duration: { units: "spec" } } });
+    const [grasp, scribe] = book.additionalActivities;
+    expect(grasp.init.name).toBe("Grasp of Shadows");
+    expect(grasp.build.activationOverride).toMatchObject({ type: "minute", value: 1 });
+    expect(grasp.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", data: { roll: { formula: "1d4 + 2" } } });
+    // once a week, with no recovery period dnd5e can express
+    expect(book.override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [] } });
+    expect(scribe.init).toMatchObject({ name: "Scribe in Blood", type: "damage" });
+    expect(scribe.overrides.data.damage.parts[0]).toMatchObject({ bonus: "1", types: [] });
+    expect(scribe.overrides.data.duration).toMatchObject({ units: "inst" });
+  });
+
+  it("names the nest charm's perch an action at touch range and keeps its spent dawn use", () => {
+    const charm = named(ItemEnrichers.NestCharm, "Nest Charm");
+    expect(charm.activity).toMatchObject({
+      name: "Grow the Perch", activationType: "action", overrideActivation: true, data: { range: { units: "touch" } },
+    });
+    expect(charm.override).toEqual({ retainUseSpent: true });
+  });
+
+  it("puts the curse's 2d4-day duration on the applied Cursed effect", async () => {
+    const data = { name: "Necronomicon Ex Corvis", type: "equipment", system: { activities: { b: { type: "damage", name: "Scribe in Blood", consumption: { targets: [] } } } }, effects: [
+      { name: "Necronomicon Ex Corvis", statuses: [], transfer: true },
+      { name: "Status: Cursed", statuses: ["cursed"], transfer: false },
+    ] };
+    await named(ItemEnrichers.NecronomiconExCorvis, "Necronomicon Ex Corvis", { data }).cleanup();
+    expect((data.effects[1] as any).description).toContain("2d4 days");
+    expect((data.effects[0] as any).description).toBeUndefined();
+    // scribing in blood adds the level of exhaustion
+    expect((data.system.activities.b as any).consumption.targets).toEqual([
+      { type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: { mode: "", formula: "" } },
+    ]);
+  });
+
+  it("leaves no parsed activity spending the shield's dawn use once its fallback takes it", async () => {
+    // a live munch that ships gust of wind, with the spell missing from the compendium
+    const data = { name: "Wing Crest Shield", type: "equipment", system: {
+      uses: { spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] },
+      activities: {
+        u: { type: "utility", name: "", consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] } },
+        f: { type: "utility", name: "Cast Gust of Wind", uses: { spent: 0, max: "1" }, consumption: { targets: [{ type: "activityUses", target: "", value: "1" }] } },
+      },
+    } };
+    await named(ItemEnrichers.WingCrestShield, "Wing Crest Shield", { data }).cleanup();
+    expect(data.system.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(data.system.activities.u.consumption.targets).toEqual([]);
+    expect(data.system.activities.f).toMatchObject({ uses: { spent: 1 }, consumption: { targets: [{ type: "activityUses" }] } });
+  });
+
+  it("casts the shield's gust of wind once per dawn on its own use", () => {
+    const shield = named(ItemEnrichers.WingCrestShield, "Wing Crest Shield");
+    expect(names(shield)).toEqual(["Cast Gust of Wind", "Gust of Wind"]);
+    expect(shield.additionalActivities[1].overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(shield.override).toEqual({ retainActivityUseSpent: true });
+  });
+
+  it("gives the Borealus its breath on the dawn use, ray of frost at will and the prison on a use restored by hand", async () => {
+    const staff = weapon(ItemEnrichers.TheBorealus, "The Borealus");
+    expect(names(staff)).toEqual(["Cast Ray of Frost", "Ray of Frost", "Cast Wall of Ice", "Wall of Ice"]);
+    expect(staff.additionalActivities[2].overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] }, visibility: { requireMagic: true } } });
+    expect(staff.activity).toMatchObject({ data: { duration: { units: "inst", override: true } } });
+    expect(staff.override).toMatchObject({ retainUseSpent: true, retainActivityUseSpent: true, uses: { max: "1", recovery: [{ period: "dawn" }] } });
+    const data = { name: "The Borealus", type: "weapon", system: { activities: {
+      a: { type: "attack", name: "" },
+      // a parse with no item pool yet leaves the breath spending nothing
+      s: { type: "save", name: "Save", consumption: { targets: [] } },
+      r: { type: "cast", name: "Ray of Frost", spell: { uuid: "r" } },
+      w: { type: "cast", name: "Wall of Ice (Item)", spell: { uuid: "w" }, uses: { spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] } },
+      rf: { type: "utility", name: "Cast Ray of Frost" },
+      wf: { type: "utility", name: "Cast Wall of Ice" },
+    } } };
+    const built = named(ItemEnrichers.TheBorealus, "The Borealus", { data, parsingType: "weapon" });
+    await built.cleanup();
+    const activities = data.system.activities as Record<string, any>;
+    expect(Object.keys(activities)).toEqual(["a", "s", "r", "w"]);
+    // the breath keeps spending the item's dawn use
+    expect(activities.s).toMatchObject({ name: "Breath of Winter", range: { units: "self", override: true } });
+    expect(activities.s.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+    expect(activities.r.consumption.targets).toEqual([]);
+    expect(activities.w).toMatchObject({
+      uses: { spent: 1, max: "1", recovery: [] },
+      consumption: { targets: [{ type: "activityUses", value: "1" }] },
+      range: { value: "200", units: "ft" },
+      spell: { level: 6, challenge: { save: "18", override: true } },
+    });
+  });
+});
