@@ -2,10 +2,12 @@ import { logger, CompendiumHelper } from "../lib/_module";
 import { SpeciesLineage } from "../parser/lib/_module";
 
 /**
- * Retires the compendium documents of the per-lineage species model. The importer used to build each
- * 2024 Elf, Gnome and Tiefling lineage as a species of its own ("Elf (Drow)") and flagged those
- * species and their trait documents `isLineage`; it now builds one species with the lineage as a
- * choice (SpeciesLineage), and those documents are never matched again.
+ * Retires the compendium documents the lineage model replaces. The importer used to build each 2024
+ * Elf, Gnome and Tiefling lineage as a species of its own ("Elf (Drow)") and flagged those species
+ * and their trait documents `isLineage`; it now builds one species with the lineage as a choice
+ * (SpeciesLineage), and those documents are never matched again. The options of a lineage choice
+ * trait an earlier munch built under DDB's names ("Draconic Ancestry: Black Dragon") are replaced the
+ * same way by the lineage documents of the same options (SpeciesLineage.supersededOptionDocuments).
  *
  * After a species munch, the retired documents of each munched species group are tidied away: a
  * document an actor in the world was built from, or that a kept document's advancement still grants
@@ -56,14 +58,14 @@ export default class SpeciesLineageMigration {
   }
 
   /**
-   * Which retired documents are kept and which deleted. A retired document (of `targets` when given)
-   * is kept when the world uses it, or when a document that stays (a kept retired one, or any other
-   * document of the pack) grants or offers it through an advancement, repeated until nothing more is
-   * kept.
+   * Which retired documents are kept and which deleted. The retired documents are `targets` when
+   * given, else every `isLineage` one. A retired document is kept when the world uses it, or when a
+   * document that stays (a kept retired one, or any other document of the pack) grants or offers it
+   * through an advancement, repeated until nothing more is kept.
    */
   static plan(documents: ILineageMigrationDocument[], worldReferences: Set<string>, targets?: Set<string>): ILineageMigrationPlan {
     const retired = new Set(documents
-      .filter((doc) => SpeciesLineageMigration.isRetired(doc) && (!targets || targets.has(doc.uuid)))
+      .filter((doc) => (targets ? targets.has(doc.uuid) : SpeciesLineageMigration.isRetired(doc)))
       .map((doc) => doc.uuid));
     const keep = new Set([...retired].filter((uuid) => worldReferences.has(uuid)));
     let changed = true;
@@ -119,7 +121,7 @@ export default class SpeciesLineageMigration {
   }
 
   /**
-   * Retire the per-lineage documents of the given species groups (`groupName` flags, "Elf") in the
+   * Retire the replaced documents of the given species groups (`groupName` flags, "Elf") in the
    * species compendium. Returns what was moved and deleted.
    */
   static async run({ groupNames }: { groupNames: string[] }): Promise<{ moved: number; deleted: number }> {
@@ -133,7 +135,8 @@ export default class SpeciesLineageMigration {
     // from the shared index entries
     const index = await pack.getIndex({ fields: ["name", "flags.ddbimporter"] });
     const entries = [...index] as unknown as { uuid: string; name: string; type: string; flags?: Record<string, any> }[];
-    const targets = entries.filter((entry) => SpeciesLineageMigration.isRetired(entry)
+    const superseded = new Set(SpeciesLineage.supersededOptionDocuments(entries));
+    const targets = entries.filter((entry) => (SpeciesLineageMigration.isRetired(entry) || superseded.has(entry))
       && groups.has(entry.flags?.ddbimporter?.groupName));
     if (targets.length === 0) return result;
 
@@ -174,7 +177,7 @@ export default class SpeciesLineageMigration {
       await Item.deleteDocuments(plan.remove.map(idOf), { pack: pack.metadata.id });
       result.deleted = plan.remove.length;
     }
-    logger.info(`Retired per-lineage species documents for ${[...groups].join(", ")}: ${result.moved} moved to ${SpeciesLineageMigration.FOLDER_NAME}, ${result.deleted} deleted`, { plan });
+    logger.info(`Retired replaced species documents for ${[...groups].join(", ")}: ${result.moved} moved to ${SpeciesLineageMigration.FOLDER_NAME}, ${result.deleted} deleted`, { plan });
     return result;
   }
 

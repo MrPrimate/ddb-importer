@@ -79,4 +79,16 @@ describe("SpeciesLineageMigration.plan", () => {
     expect(plan.keep).toEqual([uuid("elfShared")]);
     expect(plan.remove).toEqual([uuid("elfOld")]);
   });
+
+  it("retires the targeted documents whether or not they carry isLineage", () => {
+    // an option an earlier munch built under DDB's name, replaced by its lineage document
+    const plan = SpeciesLineageMigration.plan([
+      doc("ancestryTrait", { pool: ["blackAncestor"] }),
+      doc("blackAncestor"),
+      doc("oldBlack", { grants: ["acidBreath"] }),
+      doc("acidBreath"),
+    ], new Set(), new Set([uuid("oldBlack")]));
+    expect(plan.keep).toEqual([]);
+    expect(plan.remove).toEqual([uuid("oldBlack")]);
+  });
 });

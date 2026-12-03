@@ -548,12 +548,13 @@ export default class DDBMuleHandler {
   }
 
   /**
-   * The munched species replace the per-lineage species documents of their groups
-   * (SpeciesLineageMigration), which are tidied away once the new ones are written.
+   * The munched species replace the per-lineage species documents of their groups, and their lineage
+   * documents the option documents of earlier munches (SpeciesLineageMigration), which are tidied
+   * away once the new ones are written.
    */
   async #retireLineageSpecies(species: I5eRaceItem[]) {
-    // only a species that replaces the per-lineage ones retires them: other species of the same group
-    // (the Lorwyn-Shadowmoor Elf is an "Elf") leave them alone
+    // only a lineage choice species retires its group's replaced documents: other species of the same
+    // group (the Lorwyn-Shadowmoor Elf is an "Elf") leave them alone
     const groupNames = species
       .filter((doc) => SpeciesLineage.isLineageSpecies(doc.flags?.ddbimporter))
       .map((doc) => doc.flags?.ddbimporter?.groupName as string | undefined)
@@ -563,11 +564,11 @@ export default class DDBMuleHandler {
       if (moved + deleted > 0) {
         this.notifier({
           section: "level3",
-          message: `Retired ${moved + deleted} per-lineage species documents (${moved} still used by actors, moved to ${SpeciesLineageMigration.FOLDER_NAME})`,
+          message: `Retired ${moved + deleted} replaced species documents (${moved} still used by actors, moved to ${SpeciesLineageMigration.FOLDER_NAME})`,
         });
       }
     } catch (error) {
-      logger.error("Error retiring per-lineage species documents", { error, groupNames });
+      logger.error("Error retiring replaced species documents", { error, groupNames });
     }
   }
 
