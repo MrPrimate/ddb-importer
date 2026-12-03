@@ -6416,3 +6416,29 @@ describe("Heroes of the Borderlands, Hellfire Club and Faerûn item pass (2026-1
     expect(cap.effects[0]).toMatchObject({ statuses: ["Invisible"], activityMatch: "Vanish", options: { durationSeconds: 600 } });
   });
 });
+
+describe("Blossom Rods (2026-12-02)", () => {
+  it("puts the sleep pollen in a 30-foot emanation and keeps the rejuvenation at will", () => {
+    const rod = build(ItemEnrichers.SomniferousBlossomRod, { name: "Somniferous Blossom Rod" });
+    expect(rod.type).toBeNull();
+    expect(rod.activity).toMatchObject({
+      name: "Sleep Pollen",
+      data: { range: { units: "self" }, target: { template: { type: "radius", size: "30" }, affects: { choice: true } } },
+    });
+    const rejuvenate = rod.additionalActivities[0];
+    expect(rejuvenate.init.name).toBe("Rejuvenate Plants");
+    expect(rejuvenate.overrides).toMatchObject({ noConsumeTargets: true, data: { target: { template: { type: "cube", size: "5" } } } });
+    expect(build(ItemEnrichers.BlossomRod, { name: "Blossom Rod" }).activity.name).toBe("Sleep Pollen");
+  });
+
+  it("moves the Budding rod's daily use onto Plant Growth and makes Druidcraft free", async () => {
+    const druidcraft = { type: "cast", name: "Druidcraft (Budding Blossom Rod)", consumption: { targets: [{ type: "itemUses" }] } };
+    const plantGrowth = { type: "cast", name: "Plant Growth (Budding Blossom Rod)", consumption: { targets: [{ type: "itemUses" }] } } as any;
+    const data: any = { name: "Budding Blossom Rod", type: "equipment", system: { uses: { spent: 1, max: "1" }, activities: { druidcraft, plantGrowth } } };
+    await build(ItemEnrichers.BuddingBlossomRod, { name: "Budding Blossom Rod", data }).cleanup();
+    expect(druidcraft.consumption.targets).toEqual([]);
+    expect(plantGrowth.uses).toMatchObject({ max: "1", spent: 1 });
+    expect(data.system.uses.max).toBe("");
+  });
+});
+

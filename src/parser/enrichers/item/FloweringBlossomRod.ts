@@ -1,18 +1,16 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { setItemCastUses } from "./_ItemActivities";
+import { moveItemUseToCast, setItemCastUses } from "./_ItemActivities";
 
 /**
  * AU rod. Druidcraft is at will; Plant Growth (Overgrowth only) and Insect Plague are each once per
- * dawn on their own cast. The primary activity is the Magic action that keeps plants in a 5-foot
- * Cube verdant for 1d4 days.
+ * dawn on their own cast. The primary activity is the Magic action, at will, that keeps plants in a
+ * 5-foot Cube verdant for 1d4 days. The Budding rod's record carries Plant Growth's daily use as the
+ * item's, which moves onto the cast.
  */
 export default class FloweringBlossomRod extends DDBEnricherData {
 
-  override get type(): IDDBActivityType | null {
-    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
-  }
-
-  override get activity(): IDDBActivityData {
+  /** The at-will rejuvenation, shared by every rod of the family. */
+  static rejuvenatePlants(): IDDBActivityData {
     return {
       name: "Rejuvenate Plants",
       activationType: "action",
@@ -29,8 +27,17 @@ export default class FloweringBlossomRod extends DDBEnricherData {
     };
   }
 
+  override get type(): IDDBActivityType | null {
+    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
+  }
+
+  override get activity(): IDDBActivityData | null {
+    return FloweringBlossomRod.rejuvenatePlants();
+  }
+
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { limited: ["Plant Growth", "Insect Plague"], unlimited: ["Druidcraft"] });
+    moveItemUseToCast(this, "Plant Growth");
   }
 
 }
