@@ -102,6 +102,8 @@ export class DDBInfusion {
         },
       },
     };
+    // named "Infusion: Enhanced Weapon", identified as Tasha's "enhanced-weapon"
+    this.data.system.identifier = DDBDataUtils.featureIdentifier(this.name);
 
     this.requiredLevel = null;
     const requiredLevel = foundry.utils.getProperty(this.ddbInfusion, "level") as string;
