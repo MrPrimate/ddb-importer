@@ -748,6 +748,12 @@ export function dropOwnUseCastFallbacks(enricher: DDBEnricherData, casts: IOwnUs
   });
   const system = enricher.data.system as { uses?: Partial<I5eSystemLimitedUses> };
   system.uses = { spent: 0, max: "", recovery: [] };
+  // the parsed utility that spent the cleared pool would fail for want of uses; it stays as a
+  // description. A spend on another item (a named target) is left alone.
+  for (const activity of activities) {
+    if (!activity.consumption?.targets?.length) continue;
+    activity.consumption.targets = activity.consumption.targets.filter((target) => target.type !== "itemUses" || Boolean(target.target));
+  }
 }
 
 /**
