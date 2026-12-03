@@ -8,8 +8,9 @@ function makeActivityData({ id, name, max, spent }: { id: string; name: string; 
 }
 
 /** A live owned item: activities only readable through toObject(), like the actor's collection. */
-function makeLiveItem({ spent = 0, quantity = 14, activities = {}, flags = {} }: {
+function makeLiveItem({ spent = 0, max = "3", quantity = 14, activities = {}, flags = {} }: {
   spent?: number | null;
+  max?: string | null;
   quantity?: number;
   activities?: Record<string, any>;
   flags?: Record<string, any>;
@@ -20,7 +21,7 @@ function makeLiveItem({ spent = 0, quantity = 14, activities = {}, flags = {} }:
     img: "icons/arrows.webp",
     type: "consumable",
     flags: { ddbimporter: flags },
-    system: { quantity, uses: { max: "3", spent, recovery: [] }, activities },
+    system: { quantity, uses: { max, spent, recovery: [] }, activities },
   };
   return {
     ...source,
@@ -77,6 +78,36 @@ describe("play-state retention on re-import", () => {
       DDBCharacterImporter.restoreDDBMatchedFlags(makeLiveItem({ spent: 1, flags: { retainUseSpent: true } }), item, NO_DEFAULTS);
 
       expect(item.system.uses.spent).toBe(1);
+    });
+
+    it("keeps the new parse's spent count when the earlier copy had no uses pool", () => {
+      // a shield that gains its charges in an update, starting empty, must not come back full
+      const item = makeParsedItem({ spent: 5, max: "5", flags: { retainUseSpent: true } });
+      DDBCharacterImporter.restoreDDBMatchedFlags(makeLiveItem({ spent: null, max: null }), item, NO_DEFAULTS);
+
+      expect(item.system.uses.spent).toBe(5);
+      // a stored item usually holds a blank maximum rather than null
+      const blank = makeParsedItem({ spent: 5, max: "5", flags: { retainUseSpent: true } });
+      DDBCharacterImporter.restoreDDBMatchedFlags(makeLiveItem({ spent: 0, max: "" }), blank, NO_DEFAULTS);
+
+      expect(blank.system.uses.spent).toBe(5);
+    });
+
+    it("writes no spent count onto a parse that moved its pool elsewhere", () => {
+      const item = makeParsedItem({ spent: 0, max: "" });
+      DDBCharacterImporter.restoreDDBMatchedFlags(makeLiveItem({ spent: 1, flags: { retainUseSpent: true } }), item, NO_DEFAULTS);
+
+      expect(item.system.uses.spent).toBe(0);
+    });
+
+    it("keeps a review's choice when only the live prepared maximum shows the pool", () => {
+      // an enchantment gives the pool: the source maximum is blank, the prepared one is 3
+      const live = makeLiveItem({ spent: 2, max: "" });
+      live.system = { ...live.system, uses: { ...live.system.uses, max: 3 } };
+      const item = makeParsedItem({ spent: 0, max: "3" });
+      DDBCharacterImporter.restoreDDBMatchedFlags(live, item, NO_DEFAULTS, undefined, { "item:liveIdIIIIIIIIII:uses": true });
+
+      expect(item.system.uses.spent).toBe(2);
     });
 
     it("does not let a per-item false opt out of the default", () => {

@@ -731,7 +731,18 @@ ${itemDescription.chat}
       if (foundry.utils.hasProperty(existingItem.system, "uses") && foundry.utils.hasProperty(item.system, "uses")) {
         const keepSpent = decided("uses")
           ?? ((DDBItemImporter.retainFlagValue<boolean>(ddbItemFlags, item, "retainUseSpent") ?? false) || defaults.useSpent);
-        if (keepSpent) {
+        // an earlier copy with no uses pool has no count to carry: an item that gains its uses from an
+        // update keeps the new parse's (a shield that starts with no charges would otherwise start full).
+        // The live prepared maximum counts too: an enchantment can give a pool its source lacks, and
+        // the play-state review offers that item's count on the same evidence
+        const existingMax = foundry.utils.getProperty(existingItem.system, "uses.max");
+        const liveMax = foundry.utils.getProperty(existing, "system.uses.max");
+        const existingHasPool = (existingMax !== null && existingMax !== undefined && existingMax !== "")
+          || (typeof liveMax === "number" && liveMax > 0);
+        // and a parse that dropped its pool (uses moved onto an activity) has nowhere to put it
+        const parsedMax = item.system.uses.max;
+        const parsedHasPool = parsedMax !== null && parsedMax !== undefined && parsedMax !== "";
+        if (keepSpent && existingHasPool && parsedHasPool) {
           item.system.uses.spent = foundry.utils.deepClone(existingItem.system.uses.spent);
           keptUseSpent = true;
           if (item._id) retainedSpentIds?.add(item._id);
