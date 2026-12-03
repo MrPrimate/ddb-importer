@@ -794,6 +794,8 @@ global {
     groupIds?: number[];
     featIds?: number[];
     isLineage?: boolean;
+    /** The picked option of a lineage choice trait, built as a lineage document (SpeciesLineage). */
+    lineageOption?: boolean;
     lineageName?: string;
     isHomebrew?: boolean;
     entityRaceId?: number;

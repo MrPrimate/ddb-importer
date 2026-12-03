@@ -123,6 +123,7 @@ export const PARSING_FEATURES = {
     "Elven Lineage Spells",
     "Gnomish Lineage Spells",
     "Fiendish Legacy Spells",
+    "Azeroth Elven Lineage Spells",
     "Roguish Archetype",
     "The Crooked Moon: Dark Bargain",
     "Fighting Style feat",
@@ -311,6 +312,7 @@ export const PARSING_CHOICE_FEATURES = {
     // lineage-and-ability options ("Drow Lineage - Charisma"), so the bare ability rule misses them
     "Elven Lineage Spells",
     "Gnomish Lineage Spells",
+    "Azeroth Elven Lineage Spells",
     // Lycan hybrid form is a Foundry side enchantment toggle, the DDB Hybrid/Normal Form choice
     // sub features would duplicate it (and rename the parent, as it is a single choice)
     "Hybrid Transformation Features",
@@ -768,6 +770,31 @@ export const SPECIES_LINEAGE_TRAITS: string[] = [
   "Avian Ancestry", "Feathren Ancestry", "Feline Ancestry", "Floral Legacy", "Giantkin Ancestry",
   "Monstrous Lineage",
 ];
+
+/**
+ * Species lineage traits shaped as dnd5e's 2024 species content shapes them: the species grants the
+ * trait, the trait carries an ItemChoice of its options (restricted to the `lineage` race feature
+ * subtype), and each option is a `lineage` document of its own named after the lineage alone
+ * ("Drow", "Abyssal"). The options' identifiers are their names, behind `optionIdentifierPrefix`
+ * where the official content adds one (`fiendish-legacy-abyssal`). Draconic Ancestry and Giant
+ * Ancestry keep their ItemChoice on the species for now.
+ *
+ * Only the 2024 species whose DDB base race is `species` take this shape: other books reuse the
+ * trait names (the 2014 Aereni and Valenar Elves, the Lorwyn-Shadowmoor Elf, the Frontiers of
+ * Eberron Tiefling) and keep their choice as before.
+ */
+export const SPECIES_LINEAGE_CHOICE_TRAITS: Record<string, { species: string; optionIdentifierPrefix?: string }> = {
+  "Elven Lineage": { species: "Elf" },
+  // the World of Warcraft Elf (base race Elf), whose lineages (Night Elf, Void Elf) follow the same table
+  "Azeroth Elven Lineage": { species: "Elf" },
+  "Gnomish Lineage": { species: "Gnome" },
+  "Fiendish Legacy": { species: "Tiefling", optionIdentifierPrefix: "fiendish-legacy-" },
+};
+
+/** DDB spellings of lineage option names that differ from the book's ("Cthonic Legacy"). */
+export const SPECIES_LINEAGE_OPTION_NAME_FIXES: Record<string, string> = {
+  Cthonic: "Chthonic",
+};
 
 /**
  * Species whose ancestry (or other) pick decides other traits' options: the picked option grants the
