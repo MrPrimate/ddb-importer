@@ -617,3 +617,13 @@ describe("Tales from the Shadows painted stones", () => {
     expect(enricher.ENRICHERS["Painted Stones"]).toBe(ItemEnrichers.PaintedStones);
   });
 });
+
+describe("The Illrigger Revised families", () => {
+  it("reaches True Name from every weapon record and Bloodsbane from every component", () => {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    expect(enricher.NAME_HINT_INCLUDES["True Name "]).toBe("True Name");
+    expect(enricher.NAME_HINT_INCLUDES["Bloodsbane ("]).toBe("Bloodsbane");
+    expect(enricher.ENRICHERS["True Name"]).toBe(ItemEnrichers.TrueName);
+    expect(enricher.ENRICHERS["Bloodsbane"]).toBe(ItemEnrichers.Bloodsbane);
+  });
+});

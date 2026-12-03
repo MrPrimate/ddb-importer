@@ -8247,3 +8247,134 @@ describe("Tales from the Shadows and The Lord of the Rings Roleplaying item pass
     expect(named(ItemEnrichers.UmbrilOpalNecklace, "Umbril Opal Necklace").activity).toEqual({ data: { visibility: { requireMagic: true } } });
   });
 });
+
+describe("The Illrigger Revised item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "weapon") => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "consumable", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 155, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+
+  it("reads the True Name tier from the record name, with or without DDB's comma", () => {
+    expect(named(ItemEnrichers.TrueName, "True Name Longsword").tier).toBe(0);
+    expect(named(ItemEnrichers.TrueName, "True Name Longsword, +2").tier).toBe(2);
+    expect(named(ItemEnrichers.TrueName, "True Name Greatclub +3").tier).toBe(3);
+  });
+
+  it("gives every True Name the additional seal and the tiers their seal damage and reclaims", () => {
+    const base = named(ItemEnrichers.TrueName, "True Name Longsword");
+    expect(names(base)).toEqual(["Additional Seal"]);
+    expect([base.effects, base.override]).toEqual([[], null]);
+    // the unmunched family root changes nothing
+    const root = named(ItemEnrichers.TrueName, "True Name");
+    expect([root.additionalActivities, root.effects, root.override]).toEqual([[], [], null]);
+
+    const rare = named(ItemEnrichers.TrueName, "True Name Longsword, +1");
+    expect(names(rare)).toEqual(["Additional Seal"]);
+    expect(rare.override).toBeNull();
+    const [seal] = rare.effects;
+    expect(seal.options).toMatchObject({ transfer: true });
+    expect(seal.changes).toEqual([expect.objectContaining({ key: "damage", type: "dnd5e.bonus", value: "1d6" })]);
+    // Baleful Interdict's Burn Seal activities and Unleash Hell, which deals the burned seals' damage
+    expect(JSON.parse(seal.changes[0].conditions)).toEqual({
+      o: "OR",
+      v: [
+        { k: "activity.name", o: "exact", v: "Burn Seal (Fire)" },
+        { k: "activity.name", o: "exact", v: "Burn Seal (Necrotic)" },
+        { k: "activity.name", o: "exact", v: "Unleash Hell" },
+      ],
+    });
+
+    const veryRare = named(ItemEnrichers.TrueName, "True Name Longsword, +2");
+    expect(names(veryRare)).toEqual(["Additional Seal", "Reclaim a Seal"]);
+    expect(veryRare.effects[0].changes[0].value).toBe("2d6");
+    // the seal goes back to the Baleful Interdict pool, by type and identifier so a compendium copy resolves it
+    expect(veryRare.additionalActivities[1].overrides).toMatchObject({
+      addActivityConsume: true,
+      additionalConsumptionTargets: [{ type: "itemUses", target: "feat:baleful-interdict", value: "-1" }],
+      data: { uses: { max: "1", recovery: [{ period: "dusk" }] }, visibility: { identifier: "illrigger", level: { min: 1 } } },
+    });
+    expect(veryRare.override).toEqual({ retainActivityUseSpent: true, replaceActivityUses: true });
+
+    const legendary = named(ItemEnrichers.TrueName, "True Name Longsword, +3");
+    expect(names(legendary)).toEqual(["Additional Seal", "Reclaim Two Seals"]);
+    expect(legendary.effects[0].changes[0].value).toBe("3d6");
+    expect(legendary.additionalActivities[1]).toMatchObject({
+      init: { type: "heal" },
+      overrides: {
+        addActivityConsume: true,
+        additionalConsumptionTargets: [{ type: "itemUses", target: "feat:baleful-interdict", value: "-2" }],
+        data: {
+          uses: { max: "1", recovery: [{ period: "dusk" }] },
+          healing: { custom: { enabled: true, formula: "@classes.illrigger.levels" }, types: ["temphp"] },
+          visibility: { identifier: "illrigger", level: { min: 1 } },
+        },
+      },
+      build: { activationOverride: { type: "special" } },
+    });
+    expect(legendary.override).toEqual({ retainActivityUseSpent: true, replaceActivityUses: true });
+  });
+
+  it("keeps a True Name firearm's magazine and Reload with the seal properties added", () => {
+    const name = "True Name Revolver, +2";
+    const data = { name, type: "weapon", system: {} };
+    const revolver = build(ItemEnrichers.TrueName.withFirearm(ItemEnrichers.Revolver as any) as any, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: {
+        ...parser,
+        data,
+        parsingType: "weapon",
+        originalName: name,
+        ddbName: name,
+        // a DMG source stands in for the fallback flag the item enricher sets on a firearm record
+        ddbDefinition: { description: "reload", properties: [{ name: "Reload", notes: "6 shots" }], sources: [{ sourceId: 146, sourceType: 1 }] },
+      },
+    });
+    expect(revolver).toBeInstanceOf(ItemEnrichers.Revolver);
+    expect(names(revolver)).toEqual(["Reload (Action)", "Reload (Bonus Action)", "Additional Seal", "Reclaim a Seal"]);
+    // the mundane firearm's reloads stay usable unattuned, as its attack does
+    expect(revolver.additionalActivities.slice(0, 2).map((activity: any) => activity.overrides.data.visibility.requireMagic)).toEqual([false, false]);
+    expect(revolver.effects.map((effect: any) => effect.name)).toEqual(["True Name: Seal Damage"]);
+    expect(revolver.override).toMatchObject({ retainUseSpent: true, uses: { max: "6" }, retainActivityUseSpent: true, replaceActivityUses: true });
+  });
+
+  it("coats a weapon with each Bloodsbane, keeping the spent oil for the hit's save", () => {
+    const oil = (component: string) => named(ItemEnrichers.Bloodsbane, `Bloodsbane (${component})`, "potion");
+    const nightshade = oil("Nightshade oil");
+    expect(nightshade.type).toBe("utility");
+    expect(nightshade.activity).toMatchObject({ name: "Coat a Weapon", activationType: "minute", activationValue: 1, noeffect: true, data: { range: { units: "touch" } } });
+    expect(nightshade.override).toEqual({ spendOwnQuantity: true });
+    expect(names(nightshade)).toEqual(["Coated Weapon Hit"]);
+    expect(nightshade.additionalActivities[0]).toMatchObject({
+      init: { type: "save" },
+      overrides: { noeffect: false, data: { save: { ability: ["con"], dc: { formula: "15" } } } },
+      build: { activationOverride: { type: "special" }, targetOverride: { affects: { type: "creature", count: "1" } } },
+    });
+    const effect = (component: string) => {
+      const [hint] = oil(component).effects;
+      return [hint.activityMatch, hint.statuses, hint.options.durationSeconds];
+    };
+    expect(effect("Nightshade oil")).toEqual(["Coated Weapon Hit", ["paralyzed"], 60]);
+    expect(effect("Rose oil")).toEqual(["Coated Weapon Hit", ["charmed"], 3600]);
+    expect(effect("Mentha arvensis oil")).toEqual(["Coated Weapon Hit", [], 600]);
+    expect(effect("Bloodhound fur")).toEqual(["Coated Weapon Hit", [], 86400]);
+
+    // the unmixed oil coats but has no effect yet
+    const unmixed = oil("Unmixed");
+    expect(unmixed.activity).toMatchObject({ name: "Coat a Weapon" });
+    // with nothing to follow up, it is used up as parsed
+    expect([unmixed.additionalActivities, unmixed.effects, unmixed.override]).toEqual([[], [], null]);
+
+    // the unmunched family root changes nothing
+    const root = named(ItemEnrichers.Bloodsbane, "Bloodsbane", "potion");
+    expect([root.type, root.activity, root.override, root.effects, root.additionalActivities]).toEqual([null, null, null, [], []]);
+  });
+});
