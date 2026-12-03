@@ -105,6 +105,8 @@ interface IItemFeatureOptions {
   condition?: string;
   /** usable once per this period from the activity's own use ("can't be used again until the next dawn") */
   period?: TLimitedUsePeriod;
+  /** how many uses the `period` gives back, 1 by default ("three times and regains all uses daily at dusk") */
+  periodUses?: string;
   /** item uses spent per use */
   charges?: string;
   /** a range in feet or miles; the user's own space when absent */
@@ -128,7 +130,7 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
   const activationType = options.activationType ?? "special";
   const data: Partial<I5eActivity> = {};
   if (options.period) {
-    data.uses = { spent: 0, max: "1", recovery: [{ period: options.period, type: "recoverAll", formula: "" }] };
+    data.uses = { spent: 0, max: options.periodUses ?? "1", recovery: [{ period: options.period, type: "recoverAll", formula: "" }] };
   }
   // without one the activity would take the item's parsed duration
   foundry.utils.setProperty(data, "duration", { special: "", ...(options.duration ?? { value: "", units: "inst" }), override: true });
