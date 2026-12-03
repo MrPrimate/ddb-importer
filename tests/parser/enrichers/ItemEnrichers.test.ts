@@ -7672,3 +7672,169 @@ describe("Where Evil Lives item pass (2026-12-03)", () => {
     expect(sands.additionalActivities[1].overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
   });
 });
+
+describe("Grim Hollow: Player Pack item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  // the Player Pack's copies are 2014 rules, the Campaign Guide's reprints 2024
+  const named = (Enricher: TEnricher, name: string, { data = { name, type: "equipment", system: {} }, parsingType = "wondrous", is2014 = true }: { data?: Record<string, any>; parsingType?: string; is2014?: boolean } = {}) => build(Enricher, {
+    name,
+    is2014,
+    data,
+    ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
+  });
+  const weapon = (Enricher: TEnricher, name: string, is2014 = true) => named(Enricher, name, { data: { name, type: "weapon", system: {} }, parsingType: "weapon", is2014 });
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name ?? activity.overrides?.name);
+
+  it("gives the charged items DDB sends no limited use their text's pools", () => {
+    for (const [Enricher, name, is2014, max, recovery] of [
+      [ItemEnrichers.ArcRifle, "Arc Rifle", true, "4", { period: "dawn", type: "formula", formula: "1d4" }],
+      [ItemEnrichers.CinderCoat, "Cinder Coat", true, "3", { period: "dawn", type: "formula", formula: "1d3" }],
+      [ItemEnrichers.CloakOfTheStygianBat, "Cloak of the Stygian Bat", true, "1", { period: "lr", type: "recoverAll" }],
+      [ItemEnrichers.CloakOfTheStygianBat, "Cloak of the Stygian Bat", false, "1", { period: "dawn", type: "recoverAll" }],
+      [ItemEnrichers.RingOfHiddenDesire, "Ring of Hidden Desire", true, "3", { period: "day", type: "recoverAll" }],
+      [ItemEnrichers.TelltaleHeart, "Telltale Heart", true, "1", { period: "lr", type: "recoverAll" }],
+      [ItemEnrichers.TelltaleHeart, "Telltale Heart", false, "1", { period: "dawn", type: "recoverAll" }],
+    ] as [TEnricher, string, boolean, string, Record<string, string>][]) {
+      expect(named(Enricher, name, { is2014 }).override).toMatchObject({ retainUseSpent: true, uses: { max, recovery: [recovery] } });
+    }
+  });
+
+  it("makes the arc rifle's torrent a Dexterity save in a line, with each printing's DC and dice", () => {
+    const rifle = named(ItemEnrichers.ArcRifle, "Arc Rifle");
+    expect(rifle.stopDefaultActivity).toBe(true);
+    expect(names(rifle)).toEqual(["Lightning Torrent", "Last Charge Check"]);
+    expect(rifle.additionalActivities[0].build.saveOverride).toMatchObject({ ability: ["dex"], dc: { formula: "@prof + @abilities.dex.mod" } });
+    expect(rifle.additionalActivities[0].overrides.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 6, denomination: 6 }] });
+    expect(rifle.additionalActivities[0].build.targetOverride.template).toMatchObject({ type: "line", size: "60", width: "5" });
+    expect(rifle.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    const reprint = named(ItemEnrichers.ArcRifle, "Arc Rifle", { is2014: false });
+    expect(reprint.additionalActivities[0].build.saveOverride).toMatchObject({ dc: { formula: "15" } });
+    expect(reprint.additionalActivities[0].overrides.data.damage.parts[0]).toMatchObject({ number: 4, denomination: 6 });
+  });
+
+  it("gives the twin weapons a hovering attack and each printing's spells, once each per dawn, with the DC only on saves", () => {
+    const ardor = weapon(ItemEnrichers.Ardor, "Ardor");
+    const zeal = weapon(ItemEnrichers.Zeal, "Zeal");
+    expect(names(ardor).slice(0, 2)).toEqual(["Release Ardor", "Hovering Attack"]);
+    expect(ardor.additionalActivities[1]).toMatchObject({
+      duplicate: true,
+      overrides: { activationType: "bonus", data: { range: { value: "55", units: "ft" }, visibility: { requireMagic: true } } },
+    });
+    expect(ardor.casts.map((cast: any) => cast.spell)).toEqual(["Bane", "Banishment", "Bestow Curse", "Branding Smite", "Incendiary Cloud"]);
+    expect(zeal.casts.map((cast: any) => cast.spell)).toEqual(["Banishment", "Branding Smite", "Beacon of Hope", "Earthquake", "Heroism"]);
+    expect(zeal.casts[0]).toMatchObject({ dc: 18, period: "dawn" });
+    expect(zeal.casts.filter((cast: any) => !cast.dc).map((cast: any) => cast.spell)).toEqual(["Branding Smite", "Beacon of Hope", "Heroism"]);
+    expect(zeal.override).toEqual({ retainActivityUseSpent: true });
+    const ardor2024 = weapon(ItemEnrichers.Ardor, "Ardor", false);
+    const zeal2024 = weapon(ItemEnrichers.Zeal, "Zeal", false);
+    expect(ardor2024.casts.map((cast: any) => cast.spell)).toEqual(["Bane", "Bestow Curse", "Incendiary Cloud"]);
+    expect(zeal2024.casts.map((cast: any) => cast.spell)).toEqual(["Beacon of Hope", "Earthquake", "Heroism"]);
+    expect(ardor2024.additionalActivities[0].build.activationOverride.condition).toContain("in your space");
+  });
+
+  it("keeps the bow's plain attack and gives each arrow its own attack, dealing only its own damage", async () => {
+    const bow = weapon(ItemEnrichers.BowOfFour, "Bow of Four");
+    expect(bow.activity).toMatchObject({ primaryOnly: true, data: { damage: { includeBase: true, parts: [] }, duration: { units: "inst" } } });
+    expect(names(bow)).toEqual(["Arrow of Air", "Arrow of Earth", "Arrow of Fire", "Arrow of Water"]);
+    expect(bow.additionalActivities[0]).toMatchObject({ duplicate: true, overrides: { data: { visibility: { requireMagic: true } } } });
+    expect(bow.additionalActivities[0].overrides.data.damage).toMatchObject({ includeBase: false, parts: [{ number: 2, denomination: 8, types: ["lightning"] }] });
+    expect(bow.additionalActivities[3].overrides.data.damage.parts[0].types).toEqual(["cold"]);
+    const reprint = weapon(ItemEnrichers.BowOfFour, "Bow of Four", false);
+    expect(reprint.additionalActivities[0].overrides.data.damage).toMatchObject({ includeBase: false, parts: [{ number: 4, denomination: 8 }] });
+    expect(reprint.additionalActivities[0].overrides.activationCondition).toContain("Bonus Action");
+    // each summoned arrow's attack starts with no ammunition picked; the plain attack keeps dnd5e's pick
+    const data = {
+      name: "Bow of Four",
+      system: { activities: { plain: { name: "Bow of Four" }, air: { name: "Arrow of Air" }, water: { name: "Arrow of Water" } } },
+      flags: {},
+    };
+    await build(ItemEnrichers.BowOfFour, { name: "Bow of Four", is2014: true, data, ddbParser: { ...parser, data, parsingType: "weapon", originalName: "Bow of Four", ddbName: "Bow of Four", ddbDefinition: { description: "" } } }).cleanup();
+    expect(data.flags).toEqual({ dnd5e: { last: { air: { ammunition: "" }, water: { ammunition: "" } } } });
+  });
+
+  it("moves the cloak's hearing Advantage to an opt-in and drops DDB's always-on changes", () => {
+    const cloak = named(ItemEnrichers.CloakOfTheStygianBat, "Cloak of the Stygian Bat");
+    expect(cloak.effects[0]).toMatchObject({ activityMatch: "Activate the Cloak", options: { durationSeconds: 60 } });
+    expect(cloak.effects[0].changes.map((change: any) => change.key)).toEqual(["system.attributes.movement.speeds.fly", "system.attributes.senses.ranges.blindsight"]);
+    const data = { name: "Cloak of the Stygian Bat", effects: [{ name: "Cloak of the Stygian Bat", system: { changes: [{ key: "system.skills.prc.roll.mode", value: "1" }] } }] };
+    cloak.override.func({ enricher: { data } });
+    expect(data.effects).toEqual([]);
+    // the Campaign Guide's modifiers also grant the activated form's fly speed and blindsight permanently
+    const reprint = named(ItemEnrichers.CloakOfTheStygianBat, "Cloak of the Stygian Bat", { is2014: false });
+    const reprintData = {
+      name: "Cloak of the Stygian Bat",
+      effects: [{
+        name: "Cloak of the Stygian Bat",
+        system: { changes: [{ key: "system.attributes.senses.ranges.blindsight", value: "120" }, { key: "system.attributes.movement.speeds.fly", value: "30" }] },
+      }],
+    };
+    reprint.override.func({ enricher: { data: reprintData } });
+    expect(reprintData.effects).toEqual([]);
+  });
+
+  it("makes the tincture's fire vulnerability override resistance and immunity", () => {
+    const tincture = named(ItemEnrichers.FlammableTincture, "Flammable Tincture");
+    expect(tincture.activity.data.range).toMatchObject({ value: "30", units: "ft" });
+    expect(tincture.effects[0].changes.map((change: any) => [change.key, change.type])).toEqual([
+      ["system.traits.dv.value", "add"], ["system.traits.dr.value", "subtract"], ["system.traits.di.value", "subtract"],
+    ]);
+  });
+
+  it("emits the light drinker's darkness as a darkness source on the token, at each printing's size", () => {
+    const sword = weapon(ItemEnrichers.LightDrinker, "Light Drinker");
+    expect(names(sword)).toEqual(["Emit Darkness", "Resize the Darkness"]);
+    expect(sword.activity).toMatchObject({ primaryOnly: true, data: { duration: { units: "inst" } } });
+    // the Player Pack's darkness is at will
+    expect(sword.additionalActivities[0].overrides.data.uses).toBeUndefined();
+    expect(sword.override).toEqual({});
+    expect(sword.effects[0].tokenChanges.map((change: any) => [change.key, change.value])).toEqual([
+      ["token.light.negative", "true"], ["token.light.bright", "15"], ["token.light.dim", "15"],
+    ]);
+    const reprint = weapon(ItemEnrichers.LightDrinker, "Light Drinker", false);
+    expect(reprint.additionalActivities[0].overrides.data).toMatchObject({
+      uses: { max: "1", recovery: [{ period: "sr" }] },
+      duration: { value: "1", units: "minute" },
+    });
+    expect(reprint.effects[0].options.durationSeconds).toBe(60);
+    expect(reprint.override).toEqual({ retainActivityUseSpent: true });
+    expect(reprint.effects[0].tokenChanges.map((change: any) => change.value)).toEqual(["true", "20", "20"]);
+  });
+
+  it("keeps the telltale heart's fear save free, spending the use only on listening", () => {
+    const heart = named(ItemEnrichers.TelltaleHeart, "Telltale Heart");
+    expect(heart.activity).toMatchObject({ name: "Resist Fear", noConsumeTargets: true });
+    expect(heart.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(heart.effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.advantage", value: "riderStatuses.frightened" });
+    // the AC5e opt-in spends the heart's own use; without AC5e a disabled fallback
+    expect(heart.effects[1]).toMatchObject({ ac5eOnly: true, ac5eChanges: [{ key: "flags.automated-conditions-5e.check.advantage" }] });
+    expect(heart.effects[1].ac5eChanges[0].value).toMatch(/^optin; ability\.int; usesCount=Item\./);
+    expect(heart.effects[2]).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    // the Campaign Guide's save ends the condition once gained, with no Advantage on saves
+    const reprint = named(ItemEnrichers.TelltaleHeart, "Telltale Heart", { is2014: false });
+    expect(reprint.activity.activationCondition).toContain("Frightened");
+    expect(reprint.effects.map((effect: any) => effect.name)).not.toContain("Telltale Heart: Fearless");
+    expect(reprint.effects[0].ac5eChanges[0].value).toContain("dawn");
+    expect(heart.effects[1].ac5eChanges[0].value).toContain("long rest");
+  });
+
+  it("builds the coat's charged fire damage, and names the ring's and the armor's", () => {
+    const coat = named(ItemEnrichers.CinderCoat, "Cinder Coat");
+    expect(coat.type).toBe("damage");
+    expect(coat.activity).toMatchObject({
+      name: "Cinder Strike",
+      addItemConsume: true,
+      allowCritical: true,
+      data: { activation: { type: "special", value: null }, range: { units: "spec" }, damage: { parts: [{ number: 1, denomination: 10, types: ["fire"] }] } },
+    });
+    expect(coat.activity.activationCondition).toContain("with an attack");
+    expect(named(ItemEnrichers.CinderCoat, "Cinder Coat", { is2014: false }).activity.activationCondition).toContain("melee attack");
+    expect(named(ItemEnrichers.RingOfHiddenDesire, "Ring of Hidden Desire").activity.data.duration).toMatchObject({ units: "inst" });
+    // a character import has no parsed pool, so these spend the enricher's uses themselves
+    for (const [Enricher, name] of [[ItemEnrichers.RingOfHiddenDesire, "Ring of Hidden Desire"], [ItemEnrichers.CloakOfTheStygianBat, "Cloak of the Stygian Bat"]] as [TEnricher, string][]) {
+      expect(named(Enricher, name).activity.addItemConsume).toBe(true);
+    }
+    expect(named(ItemEnrichers.CarvalothScaleArmor, "Carvaloth Scale Armor").effects[0].ac5eChanges[0].value).toContain("skill.ste");
+    // the Campaign Guide's Advantage is every Stealth check, DDB's own change
+    expect(named(ItemEnrichers.CarvalothScaleArmor, "Carvaloth Scale Armor", { is2014: false }).effects).toEqual([]);
+  });
+});
