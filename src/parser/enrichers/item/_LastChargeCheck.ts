@@ -5,6 +5,10 @@ import { itemActivity } from "./_ItemActivities";
 export function lastChargeCheck(): IDDBAdditionalActivity {
   return itemActivity("Last Charge Check", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
     activationCondition: "After spending the last charge; on a 1, destroy the item manually",
-    data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Destruction Check" } },
+    data: {
+      roll: { formula: "1d20", prompt: false, visible: true, name: "Destruction Check" },
+      // without one the check would take the item's parsed duration
+      duration: { value: "", units: "inst", special: "", override: true },
+    },
   });
 }
