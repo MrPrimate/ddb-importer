@@ -133,6 +133,25 @@ export default class CharacterSpellFactory {
   }
 
   /**
+   * The `system.sourceItem` of a spell a racial trait or feat grants, read from the document built for
+   * it (features build before spells) rather than its DDB name. A trait merged with its one option
+   * takes the option's identifier ("Cantrip: Prestidigitation" is `cantrip-prestidigitation`), and a
+   * feat whose parent is dropped (IGNORED_PARENT_CHOICE_FEATURES, Dark Bargain) leaves only its picked
+   * option. Without a built document the name form stands.
+   */
+  builtFeatureSourceItem(featType: "race" | "feat", lookup: IDDBSpellLookup): string {
+    const documents = (this.ddbCharacter?._characterFeatureFactory?.processed.features ?? []).filter((feature) =>
+      feature.type === "feat"
+      && feature.system.type?.value === featType
+      && String(feature.flags.ddbimporter?.id) === String(lookup.id),
+    );
+    const parents = documents.filter((feature) => !feature.flags.ddbimporter?.isChoice);
+    const source = parents.length > 0 ? parents[0] : documents.length === 1 ? documents[0] : undefined;
+    const identifier = source?.system.identifier;
+    return identifier ? `feat:${identifier}` : CharacterSpellFactory.featureSourceItem("feat", lookup.name);
+  }
+
+  /**
    * Stamps the spellcasting ability DDB records on a feat, species or background spell onto the item.
    * Such a spell has no class to take an ability from, so with `system.ability` empty dnd5e casts it
    * with the actor's main spellcasting ability (a Charisma Fey Touched on a wizard would use Int).
@@ -883,10 +902,10 @@ export default class CharacterSpellFactory {
       if (raceInfo.data) {
         // a lineage's spells sit on DDB's "... Spells" companion trait, which is never imported: the
         // picked lineage's document grants them
-        const lineageSource = SpeciesLineage.spellSourceIdentifier(this.ddb, raceInfo.name, this.ddbCharacter._ddbRace);
+        const lineageSource = SpeciesLineage.spellSourceIdentifier(this.ddb, raceInfo.name, this.ddbCharacter?._ddbRace);
         foundry.utils.setProperty(parsedSpell, "system.sourceItem", lineageSource
           ? `feat:${lineageSource}`
-          : CharacterSpellFactory.featureSourceItem("feat", raceInfo.name));
+          : this.builtFeatureSourceItem("race", raceInfo));
       }
       // this._generated.race.push(parsedSpell);
       this._granted.race.push(parsedSpell);
@@ -967,7 +986,7 @@ export default class CharacterSpellFactory {
       });
       CharacterSpellFactory.applyGrantedSpellAbility(parsedSpell, spell);
       if (featInfo.data) {
-        foundry.utils.setProperty(parsedSpell, "system.sourceItem", CharacterSpellFactory.featureSourceItem("feat", featInfo.name));
+        foundry.utils.setProperty(parsedSpell, "system.sourceItem", this.builtFeatureSourceItem("feat", featInfo));
       }
       // if (spell.definition.level === 0) {
       //   this._generated.feat.push(parsedSpell);

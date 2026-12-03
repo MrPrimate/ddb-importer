@@ -443,3 +443,41 @@ describe("CharacterSpellFactory.filterSpellsByAllowedCategories", () => {
     expect(result).toEqual([]);
   });
 });
+
+describe("CharacterSpellFactory.builtFeatureSourceItem", () => {
+  const trait = (id: number, identifier: string, isChoice = false, featType = "race"): any => ({
+    type: "feat",
+    system: { identifier, type: { value: featType } },
+    flags: { ddbimporter: { id, ...(isChoice ? { isChoice: true } : {}) } },
+  });
+  const sourceFor = (features: any[], lookup: any, featType: "race" | "feat" = "race") =>
+    CharacterSpellFactory.prototype.builtFeatureSourceItem.call(
+      { ddbCharacter: { _characterFeatureFactory: { processed: { features } } } } as any,
+      featType,
+      lookup,
+    );
+
+  it("names the trait merged with its option by the option's identifier", () => {
+    // "Cantrip" merged with its pick is "Cantrip: Prestidigitation"
+    expect(sourceFor([trait(9, "cantrip-prestidigitation")], { id: 9, name: "Cantrip" }))
+      .toBe("feat:cantrip-prestidigitation");
+  });
+
+  it("skips separate option documents of the trait", () => {
+    expect(sourceFor([trait(9, "cantrip-light", true), trait(9, "cantrip")], { id: 9, name: "Cantrip" }))
+      .toBe("feat:cantrip");
+  });
+
+  it("falls back to the trait name when no trait document was built", () => {
+    expect(sourceFor([], { id: 9, name: "Infernal Legacy" })).toBe("feat:infernal-legacy");
+  });
+
+  it("names a feat's only option when its parent is not imported (Dark Bargain)", () => {
+    const option = trait(7, "dark-bargain-bestial-awakening", true, "feat");
+    expect(sourceFor([option], { id: 7, name: "Dark Bargain" }, "feat")).toBe("feat:dark-bargain-bestial-awakening");
+  });
+
+  it("does not take a species trait for a feat with the same DDB id", () => {
+    expect(sourceFor([trait(7, "other-trait")], { id: 7, name: "Lucky" }, "feat")).toBe("feat:lucky");
+  });
+});
