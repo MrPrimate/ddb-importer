@@ -170,6 +170,36 @@ describe("consumption linking child uses", () => {
     expect(update.system.activities.ddbAstralProject.consumption.targets[0].target).not.toBe(parent._id);
   });
 
+  // 2014 Ki is identified as 2024 Monk's Focus, so the "Monk's Focus" key reaches it by its slug
+  it("leaves a 2014 Ki pool to the Ki links when the Monk's Focus key finds it by identifier", async () => {
+    const ki = makeParent({ name: "Ki", identifier: "monks-focus" });
+    const darkness = {
+      _id: "darknessIIIIIIII",
+      name: "Darkness",
+      type: "spell",
+      flags: { ddbimporter: { originalName: "Darkness", dndbeyond: { lookupName: "Shadow Arts" } } },
+      system: {
+        identifier: "darkness",
+        uses: { max: "", spent: null },
+        activities: { ddbDarknessCast: { _id: "ddbDarknessCast", name: "Cast", consumption: { targets: [] } } },
+      },
+    };
+    const spellUpdates = await runSpellLinking([ki, darkness]);
+    const darknessUpdates = spellUpdates.filter((u) => u._id === "darknessIIIIIIII") as any[];
+    expect(darknessUpdates).toHaveLength(1);
+    expect(darknessUpdates[0].system.activities.ddbDarknessCast.consumption.targets).toEqual([
+      { target: "feat:monks-focus", value: "2", type: "itemUses" },
+    ]);
+    const cloak = {
+      ...makeChild(),
+      _id: "cloakIIIIIIIIIII",
+      name: "Cloak of Shadows",
+      flags: { ddbimporter: { originalName: "Cloak of Shadows" } },
+    };
+    const updates = await runLinking([ki, cloak]);
+    expect(updates.find((u) => u._id === "cloakIIIIIIIIIII")).toBeUndefined();
+  });
+
 });
 
 describe("identifier-safe flag consumption linking", () => {

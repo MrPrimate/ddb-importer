@@ -52,6 +52,27 @@ function _findConsumptionParent(
 }
 
 
+/**
+ * The resource pool a CONSUMPTION_LINKS / CONSUMPTION_SPELL_LINKS key names, unless an earlier key
+ * already claimed it and this key does not name it outright. 2014 Ki is identified as 2024 Monk's
+ * Focus ("monks-focus"), so the "Monk's Focus" key reaches a 2014 Ki through its slug; its
+ * 2024-only children (Cloak of Shadows' cost, Darkness at 1 point) must not overwrite Ki's links.
+ */
+function _findDictionaryParent(
+  possibleItems: I5ePCConsumptionItems[],
+  key: string,
+  claimed: Set<string>,
+): I5ePCConsumptionItems | undefined {
+  const parent = _findConsumptionParent(possibleItems, key);
+  if (!parent) return undefined;
+  const id = parent._id ?? "";
+  const named = parent.flags.ddbimporter?.originalName === key || parent.name === key;
+  if (claimed.has(id) && !named) return undefined;
+  claimed.add(id);
+  return parent;
+}
+
+
 /** Preserve authored identifiers when no matching resource is currently present. */
 function _unresolvedConsumptionTarget(target: string): string {
   const value = target.trim();
@@ -86,9 +107,10 @@ DDBCharacter.prototype._getAutoLinkActivityDictionarySpellLinkUpdates = async fu
   const possibleItems = items.toObject() as unknown as I5ePCConsumptionItems[];
   const toUpdate: Partial<I5ePCConsumptionItems>[] = [];
 
+  const claimed = new Set<string>();
   for (const [featureName, linkedSpellArray] of Object.entries(DICTIONARY.CONSUMPTION_SPELL_LINKS)) {
     logger.debug(`Resource Spells: Checking ${featureName}`, linkedSpellArray);
-    const parent = _findConsumptionParent(possibleItems, featureName);
+    const parent = _findDictionaryParent(possibleItems, featureName, claimed);
     if (!parent) continue;
     logger.debug(`Resource Spells: ${featureName} parent:`, parent);
     const typedSpellArray = linkedSpellArray as {
@@ -272,9 +294,10 @@ DDBCharacter.prototype._getAutoLinkActivityDictionaryUpdates = async function _g
   const possibleItems = items.toObject() as unknown as I5ePCConsumptionItems[];
   const toUpdate: Partial<I5ePCConsumptionItems>[] = [];
 
+  const claimed = new Set<string>();
   for (const [resourceDocName, consumingDocs] of Object.entries(DICTIONARY.CONSUMPTION_LINKS)) {
     logger.debug(`Generic Resource Linking: Checking ${resourceDocName}`, consumingDocs);
-    const parent = _findConsumptionParent(possibleItems, resourceDocName);
+    const parent = _findDictionaryParent(possibleItems, resourceDocName, claimed);
 
     if (!parent) continue;
     logger.debug("parent", parent);
