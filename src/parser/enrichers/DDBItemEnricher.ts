@@ -203,6 +203,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   override NAME_HINT_INCLUDES: Record<string, string> = {
     // every Foresight weapon, one record per weapon (item/ForesightWeapon.ts)
     "Foresight ": "Foresight Weapon",
+    // every True Name weapon and Bloodsbane oil (The Illrigger Revised), one record per weapon or component
+    "True Name ": "True Name",
+    "Bloodsbane (": "Bloodsbane",
     // Book of Ebon Tides armor families, one record per armor
     "Armor of the Black River": "Armor of the Black River",
     "Armor of the White Rose": "Armor of the White Rose",
@@ -791,6 +794,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Lunar Lances": ItemEnrichers.LunarLances,
     "Scepter Weapon": ItemEnrichers.ScepterWeapon,
     "Painted Stones": ItemEnrichers.PaintedStones,
+    "True Name": ItemEnrichers.TrueName,
+    "Bloodsbane": ItemEnrichers.Bloodsbane,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};
