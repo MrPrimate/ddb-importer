@@ -1079,4 +1079,11 @@ describe("DDBDataUtils class base names (World of Warcraft classes)", () => {
     expect(DDBDataUtils.featureIdentifier("Mark of the Heretic", "Paladin")).toBe("mark-of-the-heretic");
     expect(DDBDataUtils.featureIdentifier("Aberrant Dragonmark")).toBe("aberrant-dragonmark");
   });
+
+  it("gives every Magic Initiate feat and every Mystic Arcanum one identifier", () => {
+    expect(DDBDataUtils.featureIdentifier("Magic Initiate (Cleric)")).toBe("magic-initiate");
+    expect(DDBDataUtils.featureIdentifier("Magic Initiate (Wizard)")).toBe("magic-initiate");
+    expect(DDBDataUtils.featureIdentifier("Mystic Arcanum (6th level)", "Warlock")).toBe("mystic-arcanum");
+    expect(DDBDataUtils.featureIdentifier("Mystic Arcanum (Level 9 Spell)", "Warlock")).toBe("mystic-arcanum");
+  });
 });

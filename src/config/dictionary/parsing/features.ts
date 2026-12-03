@@ -673,6 +673,9 @@ export const CLASS_SUFFIXED_FEATURE_IDENTIFIERS: string[] = [
   "Channel Divinity",
 ];
 
+/** The class spell lists the "Magic Initiate (Cleric)" style feats are named after. */
+const MAGIC_INITIATE_LISTS = ["Bard", "Cleric", "Druid", "Sorcerer", "Warlock", "Wizard"];
+
 /** The house of each 2024 dragonmark feat ("Mark of Detection", "Greater Mark of Detection"). */
 const DRAGONMARK_HOUSES = [
   "Detection", "Finding", "Handling", "Healing", "Hospitality", "Making",
@@ -683,7 +686,9 @@ const DRAGONMARK_HOUSES = [
  * Features whose `system.identifier` the official content does not take from the whole name. The PHB
  * names class feature options by the option alone (both Potent Spellcasting options share one
  * identifier), and Forge of the Artificer drops the "of" from its dragonmark feats ("mark-detection",
- * "greater-detection").
+ * "greater-detection"). DDB splits some into several documents the official content identifies as
+ * one: each "Magic Initiate (<list>)" feat is "magic-initiate", and each warlock arcanum
+ * ("Mystic Arcanum (6th level)", "Mystic Arcanum (Level 6 Spell)") is "mystic-arcanum".
  */
 export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
   "Blessed Strikes: Divine Strike": "divine-strike",
@@ -693,6 +698,11 @@ export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
   ...Object.fromEntries(DRAGONMARK_HOUSES.flatMap((house): [string, string][] => [
     [`Mark of ${house}`, `mark-${house.toLowerCase()}`],
     [`Greater Mark of ${house}`, `greater-${house.toLowerCase()}`],
+  ])),
+  ...Object.fromEntries(MAGIC_INITIATE_LISTS.map((list): [string, string] => [`Magic Initiate (${list})`, "magic-initiate"])),
+  ...Object.fromEntries([6, 7, 8, 9].flatMap((level): [string, string][] => [
+    [`Mystic Arcanum (${level}th level)`, "mystic-arcanum"],
+    [`Mystic Arcanum (Level ${level} Spell)`, "mystic-arcanum"],
   ])),
 };
 
