@@ -1067,4 +1067,9 @@ describe("DDBDataUtils class base names (World of Warcraft classes)", () => {
     expect(DDBDataUtils.featureIdentifier("Metamagic", "Sorcerer")).toBe("metamagic");
     expect(DDBDataUtils.featureIdentifier("Metamagic Adept")).toBe("metamagic-adept");
   });
+
+  it("drops the prefix backgrounds are parsed under", () => {
+    expect(DDBDataUtils.featureIdentifier("Background: Acolyte")).toBe("acolyte");
+    expect(DDBDataUtils.featureIdentifier("Background: Sailor - Baldur's Gate")).toBe("sailor-baldurs-gate");
+  });
 });

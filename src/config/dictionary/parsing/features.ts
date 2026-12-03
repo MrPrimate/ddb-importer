@@ -685,13 +685,15 @@ export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
 };
 
 /**
- * Name prefixes dropped from a feature's `system.identifier`, for option-like features built from
- * DDB's class actions rather than as options of a parent: the 2024 "Metamagic: Careful Spell" and
- * the 2014 "Metamagic - Careful Spell" are both the PHB's "careful-spell".
+ * Name prefixes dropped from a feature's `system.identifier`. Option-like features built from DDB's
+ * class actions rather than as options of a parent: the 2024 "Metamagic: Careful Spell" and the 2014
+ * "Metamagic - Careful Spell" are both the PHB's "careful-spell". Backgrounds are parsed as
+ * "Background: Acolyte" and renamed afterwards; the official content has "acolyte".
  */
 export const FEATURE_IDENTIFIER_STRIPPED_PREFIXES: string[] = [
   "Metamagic: ",
   "Metamagic - ",
+  "Background: ",
 ];
 
 /**
