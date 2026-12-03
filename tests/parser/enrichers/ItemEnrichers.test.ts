@@ -5248,9 +5248,10 @@ describe("Fizban's Treasury of Dragons item pass (2026-12-01)", () => {
       ddbParser: { ...parser, originalName: "Test Belt, +2" },
     });
     expect(belt.bonus).toBe("2");
-    expect(belt.activity.additionalConsumptionTargets).toEqual([{ type: "itemUses", target: "feat:ki", value: "-(@scale.monk.die)" }]);
+    expect(belt.activity.name).toBe("Regain Ki");
+    expect(belt.activity.additionalConsumptionTargets).toEqual([{ type: "itemUses", target: "feat:monks-focus", value: "-(@scale.monk.die)" }]);
     expect(belt.override).toMatchObject({ replaceActivityUses: true, uses: { max: "1" } });
-    expect(belt.additionalActivities).toEqual([]);
+    expect(belt.additionalActivities).toBeNull();
   });
 
   it("builds the scarf's three scales, the buckler's free retort and the crystal blade's light", () => {
@@ -5288,12 +5289,12 @@ describe("Fizban's Treasury of Dragons item pass (2026-12-01)", () => {
     const root: any = build(ItemEnrichers.CrystalBlade, { name: "Test Root", ddbParser: { ...parser, data: { type: "consumable", system: {} }, originalName: "Test Root" } });
     expect([root.additionalActivities, root.effects]).toEqual([[], []]);
     const belt2024 = build(ItemEnrichers.DragonhideBelt, { name: "Test Belt, +1", is2014: false, ddbParser: { ...parser, originalName: "Test Belt, +1" } });
-    // no Monk on the parse (a munch; the mock world reads modern): Focus Points first, Ki beside it
+    // no Monk on the parse (a munch; the mock world reads modern): one activity, Ki and Focus share "monks-focus"
     expect(belt2024.activity).toMatchObject({ name: "Regain Focus Points", additionalConsumptionTargets: [{ target: "feat:monks-focus" }] });
-    expect(belt2024.additionalActivities[0]).toMatchObject({ duplicate: true, overrides: { name: "Regain Ki", additionalConsumptionTargets: [{ target: "feat:ki" }] } });
+    expect(belt2024.additionalActivities).toBeNull();
     const monk = (sourceId: number) => ({ classes: [{ definition: { name: "Monk", sources: [{ sourceId, sourceType: 1 }] } }] });
-    expect(build(ItemEnrichers.DragonhideBelt, { name: "Test Belt, +1", is2014: true, character: monk(145), ddbParser: { ...parser, originalName: "Test Belt, +1" } }).focusIdentifier).toBe("monks-focus");
-    expect(build(ItemEnrichers.DragonhideBelt, { name: "Test Belt, +1", is2014: false, character: monk(1), ddbParser: { ...parser, originalName: "Test Belt, +1" } }).focusIdentifier).toBe("ki");
+    expect(build(ItemEnrichers.DragonhideBelt, { name: "Test Belt, +1", is2014: true, character: monk(145), ddbParser: { ...parser, originalName: "Test Belt, +1" } }).forKi).toBe(false);
+    expect(build(ItemEnrichers.DragonhideBelt, { name: "Test Belt, +1", is2014: false, character: monk(1), ddbParser: { ...parser, originalName: "Test Belt, +1" } }).forKi).toBe(true);
     const scarfData: any = { system: { proficient: null } };
     named(ItemEnrichers.PlatinumScarf, "Test Scarf").override.func({ enricher: { data: scarfData } });
     expect(scarfData.system.proficient).toBe(0);

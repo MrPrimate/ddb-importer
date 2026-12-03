@@ -37,7 +37,6 @@ export default class HandOfHarm extends DDBEnricherData<DDBClassFeatureEnricher>
   }
 
   override get effects(): IDDBEffectHint[] {
-    const focusIdentifier = this.ddbEnricher.isClass2014("Monk") ? "ki" : "monks-focus";
     return [
       {
         name: "Hand of Harm (Automation)",
@@ -48,7 +47,7 @@ export default class HandOfHarm extends DDBEnricherData<DDBClassFeatureEnricher>
         },
         ac5eChanges: [
           DDBEnricherData.ChangeHelper.ac5eChange(
-            `bonus=(@scale.${this.classIdentifier("Monk")}.die + @abilities.wis.mod)[necrotic]; usesCount=Item.${focusIdentifier}; oncePerTurn; optin; item.name.includes('Unarmed')`,
+            `bonus=(@scale.${this.classIdentifier("Monk")}.die + @abilities.wis.mod)[necrotic]; usesCount=Item.monks-focus; oncePerTurn; optin; item.name.includes('Unarmed')`,
             20,
             "flags.automated-conditions-5e.damage.bonus",
           ),
