@@ -196,6 +196,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Dagger", "Rapier", "Weapon"].map((weapon) => [`Quickstep ${weapon}`, "Quickstep Weapon"])),
     ...Object.fromEntries(["Glaive", "Halberd", "Lance", "Lances", "Quarterstaff", "Spear"].map((weapon) => [`Lunar ${weapon}`, "Lunar Lances"])),
     ...Object.fromEntries(["Club", "Greatclub", "Light Hammer", "Mace", "Quarterstaff", "Warhammer", "Weapon"].map((weapon) => [`Scepter ${weapon}`, "Scepter Weapon"])),
+    // Tales from the Shadows: one record per colour
+    ...Object.fromEntries(["Bone", "Indigo", "Juniper", "Mustard", "Puce", "Slate", "Umber", "Violet"].map((colour) => [`Painted ${colour} Stone`, "Painted Stones"])),
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -788,6 +790,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Quickstep Weapon": ItemEnrichers.QuickstepWeapon,
     "Lunar Lances": ItemEnrichers.LunarLances,
     "Scepter Weapon": ItemEnrichers.ScepterWeapon,
+    "Painted Stones": ItemEnrichers.PaintedStones,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};
