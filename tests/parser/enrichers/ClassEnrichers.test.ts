@@ -727,6 +727,34 @@ describe("druid CircleForms", () => {
   });
 });
 
+describe("druid StarryForm", () => {
+  afterEach(() => {
+    setDnd5e61Features(false);
+  });
+
+  const dieFormulas = (e: any) => [
+    e.formActivities[0].build.damageParts[0].custom.formula,
+    e.formActivities[1].build.healingPart.custom.formula,
+  ];
+  const druid = (sourceId: number) => ({ _class: { definition: { id: 1, sources: [{ sourceId, sourceType: 1 }] } } });
+
+  it("reads the Starry Form die off the subclass of the Druid's ruleset on 6.1", () => {
+    setDnd5e61Features(true);
+    const form2014 = build(ClassEnrichers.Druid.StarryForm, { is2014: true, ddbParser: druid(67) });
+    expect(dieFormulas(form2014)).toEqual(Array(2).fill("@scale.stars-circle.die + @abilities.wis.mod"));
+    const form2024 = build(ClassEnrichers.Druid.StarryForm, { ddbParser: druid(145) });
+    expect(dieFormulas(form2024)).toEqual(Array(2).fill("@scale.circle-stars.die + @abilities.wis.mod"));
+  });
+
+  it("finds the class's ruleset by name when the parsed class is not resolved", () => {
+    setDnd5e61Features(true);
+    // a 2014-sourced feature on the 2024 Druid, as an action whose parent feature did not resolve
+    const ddbData = { character: { classes: [{ definition: { name: "Druid", sources: [{ sourceId: 145, sourceType: 1 }] } }] } };
+    const form = build(ClassEnrichers.Druid.StarryForm, { is2014: true, klass: "Druid", ddbParser: { ddbData } });
+    expect(dieFormulas(form)[0]).toBe("@scale.circle-stars.die + @abilities.wis.mod");
+  });
+});
+
 describe("druid WildShape", () => {
   const cr = (e: any) => e.activity.data.profiles[0].cr as string;
 

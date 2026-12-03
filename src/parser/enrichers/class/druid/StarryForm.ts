@@ -28,6 +28,15 @@ export default class StarryForm extends DDBEnricherData {
     };
   }
 
+  /**
+   * The Stars subclass identifier. Named by the 2014 "Circle of Stars", which is `stars-circle` on a
+   * 2014 Druid (as Tasha's names it) and `circle-stars` on a 2024 one, the same as the PHB's
+   * "Circle of the Stars".
+   */
+  get starsIdentifier(): string {
+    return this.subclassIdentifier("Circle of Stars");
+  }
+
   get starForms(): string[] {
     return ["Archer", "Chalice", "Dragon"];
   }
@@ -66,7 +75,7 @@ export default class StarryForm extends DDBEnricherData {
           },
           damageParts: [
             DDBEnricherData.basicDamagePart({
-              customFormula: `@scale.${this.subclassIdentifier("Circle of the Stars")}.die + @abilities.wis.mod`,
+              customFormula: `@scale.${this.starsIdentifier}.die + @abilities.wis.mod`,
               type: "radiant",
             }),
           ],
@@ -102,7 +111,7 @@ export default class StarryForm extends DDBEnricherData {
           generateDamage: false,
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({
-            customFormula: `@scale.${this.subclassIdentifier("Circle of the Stars")}.die + @abilities.wis.mod`,
+            customFormula: `@scale.${this.starsIdentifier}.die + @abilities.wis.mod`,
             type: "healing",
           }),
           targetOverride: {

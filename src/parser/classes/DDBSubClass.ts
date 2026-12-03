@@ -33,6 +33,15 @@ export default class DDBSubClass extends DDBBaseClass {
       additionalAdvancements: false,
       additionalFunctions: [],
     },
+    // Circle of Stars (2014): DDB's Starry Form scale slugs to `starry-form`; Tasha's names it
+    // "Starry Form Die" (`die`), as the 2024 one is
+    "Starry Form": {
+      fix: true,
+      fixFunction: AdvancementHelper.rename,
+      functionArgs: { newName: "Starry Form Die", identifier: "die" },
+      additionalAdvancements: false,
+      additionalFunctions: [],
+    },
     "Psionic Power": {
       fix: true,
       fixFunction: AdvancementHelper.rename,
