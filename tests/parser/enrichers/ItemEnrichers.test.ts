@@ -6442,3 +6442,127 @@ describe("Blossom Rods (2026-12-02)", () => {
   });
 });
 
+
+describe("Netheril's Fall, Lorwyn, Drops and play-along item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, data: Record<string, any> = { name, type: "equipment", system: {} }, ddbDefinition: Record<string, any> = {}) => build(Enricher, {
+    name,
+    data,
+    ddbParser: { ...parser, data, originalName: name, ddbName: name, ddbDefinition },
+  });
+
+  it("counts the bracelet's three beads and applies the Athletics Advantage from a pluck", () => {
+    const bracelet = named(ItemEnrichers.MythallarBracelet, "Mythallar Bracelet");
+    expect(bracelet.clearAutoEffects).toBe(true);
+    expect(bracelet.activity).toMatchObject({ name: "Pluck a Bead", addItemConsume: true, data: { duration: { value: "1", units: "minute" } } });
+    expect(bracelet.override.uses).toMatchObject({ max: "3", recovery: [] });
+    expect(bracelet.effects[0]).toMatchObject({ activityMatch: "Pluck a Bead", options: { transfer: false, durationSeconds: 60 } });
+  });
+
+  it("flies from the cloak's activation, with the radiant damage its own roll", () => {
+    const cloak = named(ItemEnrichers.MythallarCloak, "Mythallar Cloak");
+    expect(cloak.type).toBe("utility");
+    expect(cloak.activity).toMatchObject({ name: "Activate the Cloak", activationType: "bonus" });
+    const [strike] = cloak.additionalActivities;
+    expect(strike).toMatchObject({ init: { name: "Radiant Strike", type: "damage" }, overrides: { noConsumeTargets: true } });
+    expect(strike.build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, types: ["radiant"] });
+    const keys = cloak.effects[0].changes.map((change: any) => change.key);
+    expect(keys).toEqual(["system.attributes.movement.speeds.fly", "system.attributes.movement.hover"]);
+  });
+
+  it("summons the magen within 30 feet on a use restored by hand, with the control check", () => {
+    const bell = named(ItemEnrichers.MagenHandbell, "Magen Handbell");
+    expect(bell.activity).toMatchObject({ noTemplate: true, addActivityConsume: true, data: { range: { value: "30" }, duration: { value: "1", units: "hour" }, uses: { max: "1", recovery: [] }, roll: { formula: "1d6" } } });
+    expect(bell.additionalActivities[0].build.checkOverride).toMatchObject({ ability: "cha", associated: ["per"], dc: { formula: "15" } });
+    expect(bell.override.retainActivityUseSpent).toBe(true);
+    // a live record carries DDB's one use, which the summon spends instead
+    const live = named(ItemEnrichers.MagenHandbell, "Magen Handbell", { name: "Magen Handbell", type: "equipment", system: { uses: { max: "1", recovery: [] } } });
+    expect(live.activity).toMatchObject({ noConsumeTargets: true, addItemConsume: true, addActivityConsume: false });
+    expect(live.activity.data.uses).toBeUndefined();
+  });
+
+  it("rolls the battery's charges and heals the amulet's wearer by an entered amount", () => {
+    expect(named(ItemEnrichers.ArcaneBattery, "Arcane Battery").activity.data.roll).toMatchObject({ formula: "1d4 + 1", visible: true });
+    const amulet = named(ItemEnrichers.AmuletOfRetributiveHealing, "Amulet of Retributive Healing");
+    expect(amulet.type).toBe("heal");
+    expect(amulet.activity.data.healing).toMatchObject({ custom: { enabled: true, formula: "0" } });
+  });
+
+  it("adds the Salubrious tint only to armor records", () => {
+    const plate = named(ItemEnrichers.SalubriousArmor, "Salubrious Plate Armor", { name: "Salubrious Plate Armor", type: "equipment", system: { armor: { value: 18 } } }, { filterType: "Armor" });
+    expect(plate.additionalActivities[0].init.name).toBe("Reddish Tint");
+    expect(plate.effects[0]).toMatchObject({ options: { expiry: "targetEnd" } });
+    const root = named(ItemEnrichers.SalubriousArmor, "Salubrious Armor", { name: "Salubrious Armor", type: "equipment", system: { armor: { value: null } } }, { filterType: "Armor" });
+    expect(root.additionalActivities).toEqual([]);
+    expect(root.effects).toEqual([]);
+  });
+
+  it("changes the climber's ammunition only, not the longbow-typed root", () => {
+    expect(named(ItemEnrichers.ClimbersAmmunition, "Climber's Arrow", { name: "Climber's Arrow", type: "consumable", system: {} }).activity).toMatchObject({ activationType: "special" });
+    expect(named(ItemEnrichers.ClimbersAmmunition, "Climber's Ammunition", { name: "Climber's Ammunition", type: "weapon", system: {} }).activity).toBeNull();
+  });
+
+  it("rebukes with the cloak's lightning or thunder as a save, dropping DDB's cast", async () => {
+    const cloak = named(ItemEnrichers.StormwalkersCloak, "Stormwalker's Cloak");
+    expect(cloak.stopDefaultActivity).toBe(true);
+    const [feedback] = cloak.additionalActivities;
+    expect(feedback).toMatchObject({ init: { name: "Shocking Feedback", type: "save" }, overrides: { addItemConsume: true, data: { damage: { onSave: "half" } } } });
+    expect(feedback.build).toMatchObject({ saveOverride: { ability: ["dex"], dc: { formula: "13" } }, activationOverride: { type: "reaction" } });
+    expect(feedback.build.damageParts[0]).toMatchObject({ number: 2, denomination: 10, types: ["lightning", "thunder"] });
+    const cast = { type: "cast", name: "Hellish Rebuke (Stormwalker's Cloak)", spell: { uuid: "Compendium.x.spells.Item.rebuke" } };
+    const shipped = named(ItemEnrichers.StormwalkersCloak, "Stormwalker's Cloak", { name: "Stormwalker's Cloak", type: "equipment", system: { activities: { cast, feedback: { type: "save", name: "Shocking Feedback" } } } });
+    await shipped.cleanup();
+    expect(Object.keys(shipped.data.system.activities)).toEqual(["feedback"]);
+  });
+
+  it("spends the pearl's dawn item use on its cast, as the official pearl, and keeps the battery spent", async () => {
+    const cast = { type: "cast", name: "Teleport (Traveler's Pearl)", spell: { uuid: "Compendium.x.spells.Item.teleport" }, uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } };
+    const pearl = named(ItemEnrichers.TravelersPearl, "Traveler's Pearl", { name: "Traveler's Pearl", type: "equipment", system: { activities: { cast } } });
+    expect(pearl.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(pearl.stopDefaultActivity).toBe(true);
+    await pearl.cleanup();
+    expect(cast).toMatchObject({ uses: { max: "" }, consumption: { targets: [{ type: "itemUses", value: "1" }] } });
+    expect(named(ItemEnrichers.EnsorcelledMissive, "Ensorcelled Missive").activity).toMatchObject({ name: "Use Scroll", activationType: "action", data: { duration: { units: "inst" } } });
+    expect(named(ItemEnrichers.ArcaneBattery, "Arcane Battery").override.retainUseSpent).toBe(true);
+  });
+
+  it("silences the satchel's target and zeroes the climber's ammunition damage", () => {
+    expect(named(ItemEnrichers.SilencingSatchel, "Silencing Satchel").effects[0]).toMatchObject({ statuses: ["Cursed", "Silenced"], options: { durationSeconds: 60 } });
+    const arrow = named(ItemEnrichers.ClimbersAmmunition, "Climber's Arrow", { name: "Climber's Arrow", type: "consumable", system: {} });
+    expect(arrow.override.data.system.damage).toMatchObject({ replace: true, base: { custom: { enabled: true, formula: "0" } } });
+  });
+
+  it("gives the golden idol's casts their own dawn uses and leaves the transformation free", async () => {
+    const augury = { type: "cast", name: "Augury (Golden Idol of Good Fortunes (DMLS))", spell: { uuid: "Compendium.x.spells.Item.augury" }, consumption: { targets: [{ type: "itemUses", value: "1" }] } };
+    const globe = { type: "cast", name: "Globe of Invulnerability (Golden Idol of Good Fortunes (DMLS))", spell: { uuid: "Compendium.x.spells.Item.globe" }, consumption: { targets: [{ type: "itemUses", value: "1" }] } };
+    const idol = named(ItemEnrichers.GoldenIdolOfGoodFortunes, "Golden Idol of Good Fortunes (DMLS)", {
+      name: "Golden Idol of Good Fortunes (DMLS)",
+      type: "equipment",
+      system: { uses: { spent: 1, max: "2", recovery: [{ period: "dawn", type: "recoverAll" }] }, activities: { augury, globe } },
+    });
+    expect(idol.activity).toMatchObject({ name: "Transform Valuables", noConsumeTargets: true });
+    await idol.cleanup();
+    expect(augury).toMatchObject({ uses: { max: "1", recovery: [{ period: "dawn" }] }, consumption: { targets: [{ type: "activityUses" }] } });
+    expect(globe).toMatchObject({ uses: { max: "1" }, activation: { type: "action", condition: "While holding the idol" } });
+    expect(idol.data.system.uses.max).toBe("");
+    // DDB's one spent use goes to the first cast
+    expect(augury).toMatchObject({ uses: { spent: 1 } });
+    expect(globe).toMatchObject({ uses: { spent: 0 } });
+  });
+
+  it("shares the idol's spent count with the fallback of a spell missing from the compendium", async () => {
+    const augury = { type: "cast", name: "Augury (Golden Idol of Good Fortunes)", consumption: { targets: [{ type: "itemUses", value: "1" }] } };
+    const fallback = { type: "utility", name: "Cast Augury", uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } };
+    const globe = { type: "cast", name: "Globe of Invulnerability (Golden Idol of Good Fortunes)", spell: { uuid: "Compendium.x.spells.Item.globe" }, consumption: { targets: [{ type: "itemUses", value: "1" }] } };
+    const idol = named(ItemEnrichers.GoldenIdolOfGoodFortunes, "Golden Idol of Good Fortunes", {
+      name: "Golden Idol of Good Fortunes",
+      type: "equipment",
+      system: { uses: { spent: 2, max: "2", recovery: [{ period: "dawn", type: "recoverAll" }] }, activities: { augury, fallback, globe } },
+    });
+    await idol.cleanup();
+    expect(Object.keys(idol.data.system.activities)).toEqual(["fallback", "globe"]);
+    expect(fallback.uses.spent).toBe(1);
+    expect(globe).toMatchObject({ uses: { spent: 1 } });
+    expect(idol.data.system.uses.max).toBe("");
+  });
+});

@@ -162,6 +162,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // Whisper vestige's enricher and Shadow Merge
     "Ivana's Whisper (Inhaled)": "Ivana's Whisper (Inhaled)",
     "Lesser Hammock of Worlds": "Hammock of Worlds",
+    // D&D Beyond Drops: the arrow, bolt, needle and bullet records (a "Climber's" include would reach
+    // the Climber's Kit)
+    ...Object.fromEntries(["Arrow", "Bolt", "Firearm Bullet", "Needle", "Sling Bullet"].map((piece) => [`Climber's ${piece}`, "Climber's Ammunition"])),
     // the " of Throne's Command" include would otherwise take the Hoopak's two Throne's Command records
     "Hoopak of Throne's Command": "Hoopak",
     "Hoopak of Throne's Command (Ranged)": "Hoopak",
@@ -315,8 +318,14 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Visage of the Old Ways": "Visage of the Old Ways",
     "Wand of Celestial Prowess": "Evolved Item",
     "Wave-Swept": "Wave-Swept Weapon",
-    // the DM play-along reprint carries a "(DMLS)" suffix
+    // the DM play-along reprints carry a "(DMLS)" or "(DMAU)" suffix
     "Tarnished Idol of Good Fortunes": "Tarnished Idol of Good Fortunes",
+    "Golden Idol of Good Fortunes": "Golden Idol of Good Fortunes",
+    "Potion of Tirelessness": "Potion of Tirelessness",
+    "Ensorcelled Missive": "Ensorcelled Missive",
+    "Traveler's Pearl": "Traveler's Pearl",
+    // D&D Beyond Drops: one record per armor ("Salubrious Plate Armor"), and the root
+    "Salubrious ": "Salubrious Armor",
     // the Breath Weapon printing lists its rarities as "(Rare)" variants
     "Potion of Dragon's Breath": "Potion of Dragon's Breath",
     "Potion of Dragon’s Breath": "Potion of Dragon's Breath",
@@ -596,6 +605,12 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Thessaltoxin": ItemEnrichers.Thessaltoxin,
     "Potion of Dragon's Breath": ItemEnrichers.PotionOfDragonsBreath,
     "Tarnished Idol of Good Fortunes": ItemEnrichers.TarnishedIdolOfGoodFortunes,
+    "Golden Idol of Good Fortunes": ItemEnrichers.GoldenIdolOfGoodFortunes,
+    "Potion of Tirelessness": ItemEnrichers.PotionOfTirelessness,
+    "Ensorcelled Missive": ItemEnrichers.EnsorcelledMissive,
+    "Traveler's Pearl": ItemEnrichers.TravelersPearl,
+    "Salubrious Armor": ItemEnrichers.SalubriousArmor,
+    "Climber's Ammunition": ItemEnrichers.ClimbersAmmunition,
     "Workshop Wrecker": ItemEnrichers.WorkshopWrecker,
     "Wraps of Dyamak": ItemEnrichers.WrapsOfDyamak,
     "Wraps of Unarmed Power": ItemEnrichers.WrapsOfUnarmedPower,
