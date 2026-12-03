@@ -190,11 +190,24 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Double-Bladed Scimitar", "Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`${sword} of the Planes`, "Sword of the Planes"])),
     // Humblewood: exact names, as " of the Wood" would reach the Staff of the Woodlands
     ...Object.fromEntries(["Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`${sword} of the Wood`, "Blade of the Wood"])),
+    // Book of Ebon Tides weapon families, exact names: "Quickstep " also starts the Quickstep Clogs,
+    // and "Lunar " and "Scepter " start other books' items
+    ...Object.fromEntries(["Dagger", "Rapier", "Weapon"].map((weapon) => [`Frostglow ${weapon}`, "Frostglow Weapon"])),
+    ...Object.fromEntries(["Dagger", "Rapier", "Weapon"].map((weapon) => [`Quickstep ${weapon}`, "Quickstep Weapon"])),
+    ...Object.fromEntries(["Glaive", "Halberd", "Lance", "Lances", "Quarterstaff", "Spear"].map((weapon) => [`Lunar ${weapon}`, "Lunar Lances"])),
+    ...Object.fromEntries(["Club", "Greatclub", "Light Hammer", "Mace", "Quarterstaff", "Warhammer", "Weapon"].map((weapon) => [`Scepter ${weapon}`, "Scepter Weapon"])),
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
     // every Foresight weapon, one record per weapon (item/ForesightWeapon.ts)
     "Foresight ": "Foresight Weapon",
+    // Book of Ebon Tides armor families, one record per armor
+    "Armor of the Black River": "Armor of the Black River",
+    "Armor of the White Rose": "Armor of the White Rose",
+    "Ebony Beetle Armor": "Ebony Beetle Armor",
+    "Ghost Armor": "Ghost Armor",
+    "Moonstone Banded Armor": "Moonstone Banded Armor",
+    "Umbral Armor": "Umbral Armor",
     // every summoning item in the table routes to the one table-driven enricher
     ...Object.fromEntries(SRD_ITEM_SUMMONS.map((entry) => [entry.match, "SRD Summon Item"])),
     "Absorbing Tattoo": "Absorbing Tattoo",
@@ -765,6 +778,16 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Chitinous Club of c'Naazo": ItemEnrichers.ChitinousClubOfCNaazo,
     "Sunforger": ItemEnrichers.Sunforger,
     "Reaper's Scream": ItemEnrichers.ReapersScream,
+    "Armor of the Black River": ItemEnrichers.ArmorOfTheBlackRiver,
+    "Armor of the White Rose": ItemEnrichers.ArmorOfTheWhiteRose,
+    "Ebony Beetle Armor": ItemEnrichers.EbonyBeetleArmor,
+    "Ghost Armor": ItemEnrichers.GhostArmor,
+    "Moonstone Banded Armor": ItemEnrichers.MoonstoneBandedArmor,
+    "Umbral Armor": ItemEnrichers.UmbralArmor,
+    "Frostglow Weapon": ItemEnrichers.FrostglowWeapon,
+    "Quickstep Weapon": ItemEnrichers.QuickstepWeapon,
+    "Lunar Lances": ItemEnrichers.LunarLances,
+    "Scepter Weapon": ItemEnrichers.ScepterWeapon,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};
