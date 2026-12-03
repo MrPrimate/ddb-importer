@@ -479,7 +479,7 @@ function setItemCastDC(activity: I5eActivity, dc: number): void {
 
 interface IItemCastDetails {
   activation?: Omit<I5eActivityActivation, "override">;
-  range?: { value: string; units: TDistanceUnit };
+  range?: { value: string; units: TDistanceUnit; special?: string };
   /** the item's printed save DC */
   dc?: number;
   /** the spell level the item casts it at ("as a 4th-level spell") */
@@ -510,7 +510,7 @@ export function setItemCastDetails(
       foundry.utils.setProperty(activity, "activation", { ...details.activation, override: true });
     }
     if (details.range) {
-      foundry.utils.setProperty(activity, "range", { ...details.range, special: "", override: true });
+      foundry.utils.setProperty(activity, "range", { special: "", ...details.range, override: true });
     }
     if (details.dc !== undefined) setItemCastDC(activity, details.dc);
     if (details.level !== undefined) foundry.utils.setProperty(activity, "spell.level", details.level);
@@ -705,9 +705,12 @@ export function dropOwnUseCastFallbacks(enricher: DDBEnricherData, casts: IOwnUs
  * from the compendium (DDB's shipped cast then builds no activity); `charges` is what the cast
  * spends. Pair with `dropCastFallbacks` in `cleanup`.
  */
-export function castFallbacks(casts: { spell: string; charges?: number; dc?: number; condition?: string }[]): IDDBAdditionalActivity[] {
+export function castFallbacks(
+  casts: { spell: string; charges?: number; dc?: number; condition?: string; activationType?: TActivationCost; targetCreature?: boolean }[],
+): IDDBAdditionalActivity[] {
   return casts.map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
-    activationType: "action",
+    activationType: cast.activationType ?? "action",
+    targetCreature: cast.targetCreature,
     condition: [`Cast ${cast.spell.toLowerCase()}${cast.dc ? ` (save DC ${cast.dc})` : ""}`, cast.condition].filter(Boolean).join(": "),
     ...(cast.charges ? { charges: `${cast.charges}` } : {}),
   })));
