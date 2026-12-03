@@ -657,15 +657,18 @@ export default class DDBDataUtils {
    * rulesets, which actors imported then still carry. `srd` picks the form; by default it follows
    * the running dnd5e version. `is2014` is the ruleset of the subclass's class (a Tasha's subclass
    * on the 2024 Druid takes the 2024 form). `className` (the parent class as named on DDB) adds
-   * the class suffix from SRD_SUBCLASS_IDENTIFIER_SUFFIXES to the 2024 form.
+   * the class suffix from SRD_SUBCLASS_IDENTIFIER_SUFFIXES to the 2024 form. A subclass in
+   * DICTIONARY.parsing.subclassIdentifierOverrides takes that identifier in every form.
    */
   static subclassIdentifierName(
     subclassName: string,
     { srd, className, is2014 = false }: { srd?: boolean; className?: string | null; is2014?: boolean } = {},
   ): string {
+    const baseName = subclassName.split("(")[0].trim();
+    const override = DICTIONARY.parsing.subclassIdentifierOverrides[baseName];
+    if (override) return override;
     const useSrd = srd ?? SystemHelpers.dnd5eSupports("srdSubclassIdentifiers");
     if (!useSrd) return DDBDataUtils.classIdentifierName(subclassName);
-    const baseName = subclassName.split("(")[0].trim();
     const slug = utils.referenceNameString(baseName);
     if (is2014) return DICTIONARY.parsing.subclassIdentifier2014Overrides[baseName] ?? slug;
     const words = slug.split("-").filter((word) => word !== "of" && word !== "the");
@@ -680,7 +683,7 @@ export default class DDBDataUtils {
    * Every identifier a subclass may carry on an actor: the form this dnd5e version writes first,
    * then the others, for checks that must also match actors imported under another version. A
    * 2014 class's subclass adds its whole-name form; those imported on 6.1 before it carry the
-   * 2024 one.
+   * 2024 one. The last is the pre-6.1 form before any override (`graviturgy-magic`).
    */
   static subclassIdentifierNames(
     subclassName: string,
@@ -689,7 +692,7 @@ export default class DDBDataUtils {
     const current = DDBDataUtils.subclassIdentifierName(subclassName, { className, is2014 });
     const srd = DDBDataUtils.subclassIdentifierName(subclassName, { srd: true, className });
     const srd2014 = is2014 ? [DDBDataUtils.subclassIdentifierName(subclassName, { srd: true, className, is2014 })] : [];
-    const legacy = DDBDataUtils.subclassIdentifierName(subclassName, { srd: false, className });
+    const legacy = DDBDataUtils.classIdentifierName(subclassName);
     return [...new Set([current, ...srd2014, srd, legacy])];
   }
 

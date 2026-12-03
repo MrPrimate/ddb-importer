@@ -663,6 +663,17 @@ describe("DDBDataUtils.subclassIdentifierName", () => {
     expect(DDBDataUtils.subclassIdentifierNames("Champion")).toEqual(["champion"]);
   });
 
+  it("drops Magic from the Dunamancy wizards on every version and ruleset, as their spell lists do", () => {
+    for (const srd of [false, true]) {
+      for (const is2014 of [false, true]) {
+        expect(DDBDataUtils.subclassIdentifierName("Graviturgy Magic (EGtW)", { srd, is2014, className: "Wizard" })).toBe("graviturgy");
+        expect(DDBDataUtils.subclassIdentifierName("Chronurgy Magic", { srd, is2014, className: "Wizard" })).toBe("chronurgy");
+      }
+    }
+    // actors imported earlier carry the whole name
+    expect(DDBDataUtils.subclassIdentifierNames("Graviturgy Magic", { is2014: true })).toEqual(["graviturgy", "graviturgy-magic"]);
+  });
+
   it("keeps the whole name for a 2014 class's subclass, as the dnd5e 2014 SRD does", () => {
     const srd2014 = (name: string, className?: string) => DDBDataUtils.subclassIdentifierName(name, { srd: true, is2014: true, className });
     expect(srd2014("Circle of the Land", "Druid")).toBe("circle-of-the-land");

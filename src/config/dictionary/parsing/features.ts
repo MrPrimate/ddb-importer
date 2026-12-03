@@ -707,6 +707,16 @@ export const FEATURE_IDENTIFIER_OVERRIDES: Record<string, string> = {
 };
 
 /**
+ * Subclasses identified the same way on every dnd5e version and ruleset, keyed by the DDB name
+ * without its book tag. The Dunamancy wizards drop "Magic", matching the subclass spell lists the
+ * spell munch builds from DDB's "Graviturgy" and "Chronurgy" lists.
+ */
+export const SUBCLASS_IDENTIFIER_OVERRIDES: Record<string, string> = {
+  "Chronurgy Magic": "chronurgy",
+  "Graviturgy Magic": "graviturgy",
+};
+
+/**
  * 2014 subclasses whose official module does not identify them by their whole name, keyed by the
  * DDB name without its book tag. Tasha's puts the order last ("Circle of Spores" is "spores-circle").
  * Circle of the Moon has no official 2014 copy, and dnd5e 6.1 migrates the older `moon` to `circle-moon`,
