@@ -705,16 +705,20 @@ export function dropCastFallback(enricher: DDBEnricherData, spell: string, fallb
 }
 
 /**
- * A "Cast <Spell>" utility per limited `ownUseCasts` cast, on its own use with the cast's period, to
- * stand in for a spell missing from the compendium (DDB's shipped cast then builds no activity, and
- * ours stays unlinked). Pair with `dropOwnUseCastFallbacks` in `cleanup`, after `finishOwnUseCasts`.
+ * A "Cast <Spell>" utility per `ownUseCasts` cast, a limited one on its own use with the cast's
+ * period and an at-will one spending nothing, to stand in for a spell missing from the compendium
+ * (DDB's shipped cast then builds no activity, and ours stays unlinked). Pair with
+ * `dropOwnUseCastFallbacks` in `cleanup`, after `finishOwnUseCasts`.
  */
 export function ownUseCastFallbacks(casts: IOwnUseCast[]): IDDBAdditionalActivity[] {
-  return casts.filter((cast) => !cast.atWill).map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
+  return casts.map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
     activationType: cast.activation?.type ?? "action",
     ...(cast.activation?.value ? { activationValue: Number(cast.activation.value) } : {}),
-    condition: [`Cast ${cast.spell.toLowerCase()}${cast.dc ? ` (save DC ${cast.dc})` : ""}`, cast.activation?.condition].filter(Boolean).join(": "),
-    period: cast.period ?? "dawn",
+    condition: [
+      `Cast ${cast.spell.toLowerCase()}${cast.atWill ? " at will" : ""}${cast.dc ? ` (save DC ${cast.dc})` : ""}`,
+      cast.activation?.condition,
+    ].filter(Boolean).join(": "),
+    ...(cast.atWill ? {} : { period: cast.period ?? "dawn" }),
   })));
 }
 
@@ -730,8 +734,8 @@ function magicFallback(fallback: IDDBAdditionalActivity): IDDBAdditionalActivity
  * count goes to the fallbacks instead, one each in order, and the item's use is cleared.
  */
 export function dropOwnUseCastFallbacks(enricher: DDBEnricherData, casts: IOwnUseCast[]): void {
+  for (const cast of casts) dropCastFallback(enricher, cast.spell, `Cast ${cast.spell}`);
   const limited = casts.filter((entry) => !entry.atWill);
-  for (const cast of limited) dropCastFallback(enricher, cast.spell, `Cast ${cast.spell}`);
   const activities = Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
   if (activities.some((activity) => activity.type === "cast" && limited.some((cast) => cast.spell === itemCastSpellName(activity)))) return;
   const fallbacks = limited
