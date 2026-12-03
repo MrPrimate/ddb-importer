@@ -596,6 +596,34 @@ export default class DDBDescriptions {
     return "radius";
   }
 
+  /**
+   * The first area a piece of rules text names: "in a 15-foot Cone", "within 30 feet of you". The
+   * shape word can follow the size ("20-foot-radius Sphere", "10-foot-radius, 40-foot-high Cylinder",
+   * "30-foot-radius circle"), and the 2024 text capitalises it. A bare radius, or an emanation, is the
+   * area around its origin, which dnd5e calls `radius`, as is light shed in a sphere ("shed light in
+   * a 60-foot radius sphere") and an area that "remains centered on" or "moves with" its source; "of
+   * the sphere" names an object, not a shape. `sizeWord` is the word after the size ("of you" for a
+   * range around the user) and `index` where the match starts. `ignoreTargetRanges` skips a
+   * target's range ("one creature within 30 feet"); `areaOnly` reads only "in a ..." areas, never a
+   * range "of you".
+   */
+  static textArea(text: string, { ignoreTargetRanges = false, areaOnly = false } = {}):
+    { type: TTemplate; size: string; height: string; sizeWord: string; index: number } | null {
+    const lookbehind = ignoreTargetRanges ? "(?<!creature you can see |an object you can see |one creature )" : "";
+    const lead = areaOnly ? "in a" : "within|in a|fills a";
+    const sizeWords = `cone|radius|emanation|sphere|cylinder|line|cube|of it|of an|of the${areaOnly ? "" : "|of you|of yourself"}`;
+    const regex = new RegExp(`${lookbehind}(?:${lead}) (\\d+)(?: |-)(?:feet|foot|ft|ft\\.)(?: |-)(${sizeWords})(?:,? (\\d+)(?: |-)(?:feet|foot|ft)(?: |-)(?:high|tall))?(?:[ -](sphere|cylinder|circle|emanation)\\b)?`, "i");
+    const match = regex.exec(text);
+    if (!match) return null;
+    const sizeWord = match[2].trim().toLowerCase();
+    const shedsLight = (/\blight\s*$/i).test(text.slice(0, match.index));
+    const follows = (/^\s*(?:that )?(?:remains centered on|moves with)\b/i).test(text.slice(match.index + match[0].length));
+    const shape = (!sizeWord.startsWith("of") && !shedsLight && !follows && match[4]) ? match[4].toLowerCase() : sizeWord;
+    const named = shape === "emanation" ? "radius" : shape;
+    const type = (["cone", "radius", "sphere", "cylinder", "circle", "line", "cube"].includes(named) ? named : "radius") as TTemplate;
+    return { type, size: match[1], height: type === "cylinder" ? (match[3] ?? "") : "", sizeWord, index: match.index };
+  }
+
   static SAVE_DAMAGE_TIE = /\bhalf as much\b|\bif (?:it|they|the target|a creature) fails?\b|\bon a failed save\b|\bon a failure\b/i;
 
   /** A sentence that continues a save with its outcome ("On a failed save, ..."). */

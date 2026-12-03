@@ -335,40 +335,33 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
       target.affects.count = creatureTargetCount && ["one", "a", "the"].includes(creatureTargetCount[1]) ? "1" : "";
       target.affects.type = creatureTargetCount && creatureTargetCount[2] ? "creatureOrObject" : "creature";
     }
-    const aoeSizeRegex = /(?:within|in a|fills a) (?<within>\d+)(?: |-)(?:feet|foot|ft|ft\.)(?: |-)(cone|radius|emanation|sphere|line|cube|of it|of an|of the|of you|of yourself)(\w+[. ])?/ig;
-    const aoeSizeMatch = aoeSizeRegex.exec(description);
-
-    // console.warn(`Target generation for ${this.name}`, {
-    //   targetsCreature,
-    //   creatureTargetCount,
-    //   aoeSizeMatch,
-    // });
-
-    if (aoeSizeMatch) {
-      if (aoeSizeMatch[2] && ["of you"].includes(aoeSizeMatch[2].trim())) {
+    const area = DDBDescriptions.textArea(description);
+    if (area) {
+      if (area.sizeWord === "of you") {
         const range = this.data.range ?? {};
-        range.value = aoeSizeMatch.groups?.within ?? "";
+        range.value = area.size;
         range.units = "ft";
         this.data.range = range;
-        const aoeSizeSecondaryRegex = /(?:in a) (?<within>\d+)(?: |-)(?:feet|foot|ft|ft\.)(?: |-)(cone|radius|emanation|sphere|line|cube|of it|of an|of the)(\w+[. ])?/ig;
-        const aoeSizeSecondaryMatch = aoeSizeSecondaryRegex.exec(description);
-
-        // console.warn(`aoeSizeSecondaryMatch for ${this.name}`, {
-        //   targetsCreature,
-        //   creatureTargetCount,
-        //   aoeSizeMatch,
-        //   aoeSizeSecondaryMatch,
-        // });
-        if (aoeSizeSecondaryMatch) {
-          // some features such as Land's Aid will match both.
-          const type = aoeSizeSecondaryMatch[3]?.trim() ?? aoeSizeSecondaryMatch[2]?.trim() ?? "radius";
-          target.template.type = ["cone", "radius", "sphere", "line", "cube"].includes(type) ? type : "radius";
-          target.template.size = aoeSizeSecondaryMatch.groups?.within ?? "";
+        // some features such as Land's Aid name both a range around you and an area; an area in the
+        // same paragraph, table cell or list item keeps its shape, while one elsewhere (another row
+        // of a table) lends only its size, as a plain radius unless the word after the size names
+        // the shape ("15-foot Cone")
+        const stops = [...description.matchAll(/<\/?(?:p|td|th|li|tr|table|ul|ol)\b[^>]*>/gi)].map((stop) => stop.index);
+        const start = Math.max(...stops.filter((index) => index < area.index), 0);
+        const end = stops.find((index) => index > area.index) ?? description.length;
+        const block = description.slice(start, end);
+        const own = DDBDescriptions.textArea(block, { areaOnly: true });
+        const placed = own ?? DDBDescriptions.textArea(description, { areaOnly: true });
+        if (placed) {
+          const sized = ["cone", "sphere", "cylinder", "line", "cube"].includes(placed.sizeWord) ? placed.sizeWord : "radius";
+          target.template.type = own ? placed.type : sized;
+          target.template.size = placed.size;
+          target.template.height = own ? placed.height : "";
         }
       } else {
-        const type = aoeSizeMatch[3]?.trim() ?? aoeSizeMatch[2]?.trim() ?? "radius";
-        target.template.type = ["cone", "radius", "sphere", "line", "cube"].includes(type) ? type : "radius";
-        target.template.size = aoeSizeMatch.groups?.within ?? "";
+        target.template.type = area.type;
+        target.template.size = area.size;
+        target.template.height = area.height;
       }
     }
 
