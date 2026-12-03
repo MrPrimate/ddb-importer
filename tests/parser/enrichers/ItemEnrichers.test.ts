@@ -6566,3 +6566,92 @@ describe("Netheril's Fall, Lorwyn, Drops and play-along item pass (2026-12-03)",
     expect(idol.data.system.uses.max).toBe("");
   });
 });
+
+describe("Arcana Unleashed item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, data: Record<string, any> = { name, type: "equipment", system: {} }) => build(Enricher, {
+    name,
+    data,
+    ddbParser: { ...parser, data, originalName: name, ddbName: name, ddbDefinition: {} },
+  });
+
+  it("triggers the dispelling ammunition on damage rather than as an action", () => {
+    const arrow = named(ItemEnrichers.DispellingAmmunition, "Dispelling Arrows", { name: "Dispelling Arrows", type: "consumable", system: {} });
+    expect(arrow.activity).toMatchObject({
+      name: "Dispelling Effect",
+      targetType: "creature",
+      targetCount: 1,
+      noConsumeTargets: true,
+      data: { activation: { type: "special", value: null, override: true }, duration: { units: "inst" } },
+    });
+  });
+
+  it("gives each of the Dissuader's properties its own dawn use, the aura's save in its region", () => {
+    const staff = named(ItemEnrichers.Dissuader, "Dissuader", { name: "Dissuader", type: "weapon", system: {} });
+    expect(staff.addAutoAdditionalActivities).toBe(false);
+    expect(staff.activity).toMatchObject({ data: { duration: { units: "inst" } } });
+    const [aura, save, repel] = staff.additionalActivities;
+    expect(aura).toMatchObject({ init: { name: "Dissuading Aura" }, build: { targetOverride: { template: { type: "radius", size: "30" } } }, overrides: { data: { uses: { max: "1" } } } });
+    expect(aura.overrides.data.behaviors[0].name).toBe("Dissuading Aura Save");
+    expect(JSON.stringify(aura.overrides.data.behaviors[0])).toContain("tokenTurnEnd");
+    expect(JSON.stringify(aura.overrides.data.behaviors[0])).toContain("\"oncePerTurn\":false");
+    expect(save).toMatchObject({ init: { name: "Dissuading Aura Save", type: "save" }, build: { saveOverride: { ability: ["wis"], dc: { formula: "15" } } } });
+    expect(repel).toMatchObject({ init: { name: "Repel", type: "save" }, build: { activationOverride: { type: "reaction" }, saveOverride: { ability: ["str"], dc: { formula: "15" } } }, overrides: { addActivityConsume: true, data: { target: { affects: { choice: true } } } } });
+    expect(staff.effects[0]).toMatchObject({ activityMatch: "Dissuading Aura Save", statuses: ["Frightened"], options: { expiry: "targetStart" } });
+  });
+
+  it("moves the Dissuader's spent item use onto the Calm Emotions cast", async () => {
+    const calm = { type: "cast", name: "Calm Emotions (Dissuader)", spell: { uuid: "Compendium.x.spells.Item.calm" }, consumption: { targets: [{ type: "itemUses", value: "1" }] } };
+    const staff = named(ItemEnrichers.Dissuader, "Dissuader", {
+      name: "Dissuader",
+      type: "weapon",
+      system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, activities: { calm } },
+    });
+    await staff.cleanup();
+    expect(calm).toMatchObject({ uses: { spent: 1, max: "1" }, consumption: { targets: [{ type: "activityUses" }] }, spell: { challenge: { save: "15", override: true } } });
+    expect(staff.data.system.uses.max).toBe("");
+  });
+
+  it("frees the trophy's Mage Hand and spends the item's dawn use on Dispel Magic on a hit", async () => {
+    const hand = { type: "cast", name: "Mage Hand (Spell Duelist's Trophy)", spell: { uuid: "Compendium.x.spells.Item.hand" }, uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } };
+    const dispel = { type: "cast", name: "Dispel Magic (Spell Duelist's Trophy)", spell: { uuid: "Compendium.x.spells.Item.dispel" }, uses: { spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } };
+    const trophy = named(ItemEnrichers.SpellDuelistsTrophy, "Spell Duelist's Trophy", { name: "Spell Duelist's Trophy", type: "equipment", system: { uses: { spent: 0, max: "1", recovery: [] }, activities: { hand, dispel } } });
+    expect(trophy.stopDefaultActivity).toBe(true);
+    const fallback = trophy.additionalActivities.find((activity: any) => activity.init.name === "Cast Dispel Magic");
+    expect(fallback.build).toMatchObject({ activationOverride: { type: "special" }, targetOverride: { affects: { count: "1", type: "creature" } } });
+    expect(trophy.override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [{ period: "dawn" }] } });
+    await trophy.cleanup();
+    expect(hand).toMatchObject({ uses: { max: "" }, consumption: { targets: [] } });
+    expect(dispel).toMatchObject({ uses: { max: "" }, consumption: { targets: [{ type: "itemUses", value: "1" }] }, activation: { type: "special", override: true }, range: { units: "spec", special: "The creature hit by the triggering melee spell attack", override: true }, target: { affects: { count: "1", type: "creature" } } });
+    // the munched record's spent cast use becomes the item's
+    expect(trophy.data.system.uses.spent).toBe(1);
+  });
+
+  it("rolls the wand of slumber's last-charge d20", () => {
+    const [check] = named(ItemEnrichers.WandOfSlumber, "Wand of Slumber").additionalActivities;
+    expect(check).toMatchObject({ init: { name: "Last Charge Check" }, overrides: { data: { roll: { formula: "1d20" } } } });
+    expect(named(ItemEnrichers.WandOfSlumber, "Wand of Slumber").override).toMatchObject({ retainUseSpent: true, uses: { max: "7" } });
+  });
+
+  it("casts the nightingale's ensemble spells as a Bonus Action, leaving Counterspell a Reaction", async () => {
+    const bird = named(ItemEnrichers.QueenEhlissasMarvelousNightingale, "Queen Ehlissa's Marvelous Nightingale");
+    const slow = { data: { activation: { type: "action" }, consumption: { targets: [] } } };
+    const counter = { data: { activation: { type: "action" }, consumption: { targets: [] } } };
+    await bird.customFunction({ name: "Slow", activity: slow });
+    await bird.customFunction({ name: "Counterspell", activity: counter });
+    expect(slow.data).toMatchObject({ activation: { type: "bonus", override: true }, consumption: { targets: [{ type: "itemUses", value: "2" }] } });
+    expect(counter.data.activation).toMatchObject({ type: "reaction" });
+  });
+
+  it("makes the nightingale's Zone of Truth a free aura that takes no action", async () => {
+    const bird = named(ItemEnrichers.QueenEhlissasMarvelousNightingale, "Queen Ehlissa's Marvelous Nightingale");
+    const zone = { data: { activation: { type: "action", value: 1 }, range: { value: "60", units: "ft" }, consumption: { targets: [] } } };
+    await bird.customFunction({ name: "Zone of Truth", activity: zone });
+    expect(zone.data).toMatchObject({
+      activation: { type: "special", value: null, override: true },
+      range: { units: "spec", override: true },
+      uses: { max: "" },
+      consumption: { targets: [] },
+    });
+  });
+});
