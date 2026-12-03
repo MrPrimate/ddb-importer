@@ -607,3 +607,13 @@ describe("Book of Ebon Tides item families", () => {
     }
   });
 });
+
+describe("Tales from the Shadows painted stones", () => {
+  it("reaches the family enricher from each colour", () => {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    for (const colour of ["Bone", "Indigo", "Juniper", "Mustard", "Puce", "Slate", "Umber", "Violet"]) {
+      expect(enricher.NAME_HINTS[`Painted ${colour} Stone`]).toBe("Painted Stones");
+    }
+    expect(enricher.ENRICHERS["Painted Stones"]).toBe(ItemEnrichers.PaintedStones);
+  });
+});

@@ -43,7 +43,7 @@ import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import { findSRDItemSummon } from "../../../src/parser/companions/types/SRDItemSummonTable";
-import { artifactStage, dropAutoChanges, retributiveStrike, weaponDamageBonus } from "../../../src/parser/enrichers/item/_ItemActivities";
+import { artifactStage, dropAutoChanges, itemActivityId, retributiveStrike, weaponDamageBonus } from "../../../src/parser/enrichers/item/_ItemActivities";
 
 type TEnricher = new (options: any) => any;
 
@@ -8088,5 +8088,162 @@ describe("Book of Ebon Tides item pass (2026-12-03)", () => {
     expect(optin).toMatchObject({ ac5eOnly: true, ac5eChanges: [{ key: "flags.automated-conditions-5e.save.advantage" }] });
     expect(fallback).toMatchObject({ ac5eNever: true, options: { disabled: true } });
     expect(fallback.changes.map((change: any) => change.key)).toEqual(["str", "dex", "con", "int", "wis", "cha"].map((ability) => `system.abilities.${ability}.save.roll.mode`));
+  });
+});
+
+describe("Tales from the Shadows and The Lord of the Rings Roleplaying item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, { data = { name, type: "equipment", system: {} }, parsingType = "wondrous", sourceId = 152 }: { data?: Record<string, any>; parsingType?: string; sourceId?: number } = {}) => build(Enricher, {
+    name,
+    is2014: true,
+    data,
+    ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId, sourceType: 1 }] } },
+  });
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name ?? activity.overrides?.name);
+
+  it("sets the pools DDB sends no limited use for, and clears the text pools each property replaces with its own", () => {
+    expect(named(ItemEnrichers.CombinedMirrorShards, "Combined Mirror Shards").override).toMatchObject({ retainUseSpent: true, uses: { max: "3", recovery: [{ period: "day" }] } });
+    expect(named(ItemEnrichers.ShroudOfKairious, "Shroud of Kairious").override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [{ period: "day" }] } });
+    expect(named(ItemEnrichers.PaintedStones, "Painted Puce Stone").override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [] } });
+    for (const [Enricher, name] of [
+      [ItemEnrichers.LilianasRose, "Liliana's Rose"],
+      [ItemEnrichers.TheLuminousCodex, "The Luminous Codex"],
+    ] as [TEnricher, string][]) {
+      expect(named(Enricher, name).override).toEqual({ retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } });
+    }
+  });
+
+  it("builds the mirror shards' flames as fixed-level saves on the daily pool", () => {
+    const shards = named(ItemEnrichers.CombinedMirrorShards, "Combined Mirror Shards");
+    const [flame, robust] = shards.additionalActivities;
+    expect(flame).toMatchObject({
+      init: { name: "Sacred Flame (11th-Level Caster)", type: "save" },
+      overrides: { itemConsumeValue: "1", data: { save: { ability: ["dex"], dc: { calculation: "spellcasting" } }, damage: { parts: [{ number: 3, denomination: 8, types: ["radiant"] }] } } },
+    });
+    expect(robust).toMatchObject({
+      init: { name: "Robust Sacred Flame" },
+      overrides: { itemConsumeValue: "3", data: { damage: { parts: [{ custom: { enabled: true, formula: "24" }, types: ["radiant"] }] } } },
+    });
+  });
+
+  it("doubles the chisel's tool proficiencies only for a proficient user", () => {
+    expect(named(ItemEnrichers.GoblinChisel, "Goblin Chisel").effects[0].changes).toEqual([
+      expect.objectContaining({ key: "system.tools.mason.value", type: "multiply", value: "2" }),
+      expect.objectContaining({ key: "system.tools.woodcarver.value", type: "multiply", value: "2" }),
+    ]);
+  });
+
+  it("gives Liliana's Rose its light, free spare the dying and once-per-long-rest properties", () => {
+    const rose = named(ItemEnrichers.LilianasRose, "Liliana's Rose");
+    expect(rose.activity).toMatchObject({ name: "Rose of Radiance", activationType: "bonus" });
+    expect(names(rose)).toEqual(["Cast Spare the Dying", "Spare the Dying", "Shared Suffering: Prick", "Shared Suffering: Heal", "Shared Suffering: Temporary Hit Points", "Inspiration of the Muse"]);
+    const prick = rose.additionalActivities[2];
+    expect(prick.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "lr" }] });
+    expect(rose.additionalActivities[4].overrides.data.healing).toMatchObject({ number: 2, denomination: 6, types: ["temphp"] });
+    expect(rose.effects.map((effect: any) => [effect.name, effect.options.transfer])).toEqual([
+      ["Liliana's Rose: Candle Light", true],
+      ["Liliana's Rose: Lantern Light", false],
+    ]);
+  });
+
+  it("casts find steed at will from the coat and opts in to its Advantages", () => {
+    const coat = named(ItemEnrichers.NightMessengersCoat, "Night Messenger's Coat");
+    expect(coat.stopDefaultActivity).toBe(true);
+    expect(names(coat)).toEqual(["Cast Find Steed", "Find Steed"]);
+    const [skill, , save] = coat.effects;
+    expect(skill.ac5eChanges[0].value).toMatch(/^optin; skill\.sur;/);
+    expect(save.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.advantage" });
+    expect(save.ac5eChanges[0].value).toMatch(/^optin; name=Night Messenger's Coat: Incorruptible;/);
+  });
+
+  it("spends Radiant Blast's own use from the codex's AC5e damage type override", () => {
+    const codex = named(ItemEnrichers.TheLuminousCodex, "The Luminous Codex");
+    expect(names(codex)).toEqual(["Radiant Blast", "Cast Light", "Cast Daylight", "Light", "Daylight"]);
+    expect(codex.additionalActivities[0].overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
+    const [blast] = codex.effects;
+    expect(blast.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.damage.typeOverride" });
+    expect(blast.ac5eChanges[0].value).toBe(`override=radiant; addTo=all; usesCount=Item.ddbimporter-self-identifier.Activity.${itemActivityId("Radiant Blast")}; optin; name=Radiant Blast; description=Change this spell's damage to radiant; isSpell && !isHeal`);
+  });
+
+  it("gives the necklace an AC5e save Advantage against Charmed", () => {
+    expect(named(ItemEnrichers.UmbrilOpalNecklace, "Umbril Opal Necklace").effects[0].ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.save.advantage", value: "riderStatuses.charmed",
+    });
+  });
+
+  it("spends each painted stone's charge on a bonus action for its colour's effect", () => {
+    const stone = (colour: string) => named(ItemEnrichers.PaintedStones, `Painted ${colour} Stone`);
+    expect(stone("Puce").activity).toMatchObject({ name: "Expend the Stone", activationType: "bonus", addItemConsume: true, data: { duration: { value: "1", units: "minute" } } });
+    expect(stone("Puce").effects[0].changes[0]).toMatchObject({ key: "damage", value: "(2 * @prof)[fire]" });
+    expect(stone("Indigo").effects[0]).toMatchObject({ statuses: ["invisible"], daeSpecialDurations: ["1Attack", "1Spell"] });
+    expect(stone("Violet").activity.data.target.affects).toMatchObject({ type: "creature", count: "2" });
+    expect(stone("Violet").effects[0].changes.map((change: any) => change.value)).toEqual(["frightened", "charmed"]);
+    expect(stone("Slate").effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.disadvantage" });
+    expect(stone("Slate").effects[0].midiChanges[0]).toMatchObject({ key: "flags.midi-qol.grants.disadvantage.attack.all" });
+    expect(stone("Mustard").effects).toHaveLength(6);
+    expect(stone("Mustard").activity.data.duration).toMatchObject({ value: "1", units: "hour" });
+    expect(names(stone("Mustard"))).toEqual(["Bear's Endurance"]);
+    expect(stone("Mustard").additionalActivities[0].overrides.data.healing).toMatchObject({ number: 2, denomination: 6, types: ["temphp"] });
+    expect(stone("Juniper").type).toBe("heal");
+    expect(stone("Juniper").activity.data.healing).toMatchObject({ custom: { enabled: true, formula: "5 * @prof" }, types: ["temphp"] });
+    // dnd5e temporary hit points never expire, so a marker says when to clear the shield's
+    expect(stone("Juniper").effects.map((effect: any) => [effect.name, effect.activityMatch, effect.options.durationSeconds])).toEqual([["Painted Juniper Stone: Shield", "Expend the Stone", 60]]);
+    expect(names(stone("Umber"))).toEqual(["Magical Spike"]);
+    expect(stone("Umber").additionalActivities[0].build.activationOverride).toMatchObject({ type: "reaction" });
+    expect(names(stone("Bone"))).toEqual(["Life Drain"]);
+    // the unmunched family root changes nothing
+    const root = named(ItemEnrichers.PaintedStones, "Painted Stones");
+    expect([root.type, root.activity, root.override, root.effects]).toEqual([null, null, null, []]);
+  });
+
+  it("gives the shroud its vapor on the daily use and the jump back", () => {
+    const shroud = named(ItemEnrichers.ShroudOfKairious, "Shroud of Kairious");
+    expect(shroud.activity).toMatchObject({ name: "Vapor Shroud", addItemConsume: true, data: { target: { template: { type: "radius", size: "15" } }, duration: { value: "2", units: "hour" } } });
+    expect(names(shroud)).toEqual(["Jump Back in Time"]);
+  });
+
+  it("adds the pipe's inspiration only to The Lord of the Rings Roleplaying record", () => {
+    const pipe = named(ItemEnrichers.Pipe, "Pipe", { parsingType: "tool", sourceId: 154 });
+    expect(names(pipe)).toEqual(["Smoke for Inspiration"]);
+    expect(pipe.additionalActivities[0]).toMatchObject({ build: { activationOverride: { type: "hour" } }, overrides: { data: { uses: { recovery: [{ period: "lr" }] } } } });
+    expect(pipe.override).toEqual({ retainActivityUseSpent: true });
+    expect(named(ItemEnrichers.Pipe, "Pipe", { parsingType: "tool", sourceId: 1 }).additionalActivities).toEqual([]);
+  });
+
+  it("leaves the pipe's smoking to The Art of Smoking on a character with the feat, but not on a munch", () => {
+    const withFeat = (isMuncher: boolean) => {
+      const data = { name: "Pipe", type: "tool", system: {} };
+      return build(ItemEnrichers.Pipe, {
+        name: "Pipe",
+        is2014: true,
+        data,
+        ddbParser: {
+          ...parser, data, parsingType: "tool", originalName: "Pipe", ddbName: "Pipe", isMuncher,
+          ddbData: { character: { feats: [{ definition: { name: "The Art of Smoking" } }] } },
+          ddbDefinition: { description: "", sources: [{ sourceId: 154, sourceType: 1 }] },
+        },
+      });
+    };
+    expect([withFeat(false).additionalActivities, withFeat(false).override]).toEqual([[], null]);
+    expect(names(withFeat(true))).toEqual(["Smoke for Inspiration"]);
+  });
+
+  it("keeps the weapon parse for a Staff DDB sends as a weapon, and stubs the arcane focus", () => {
+    const staff = (filterType: string) => {
+      const data = { name: "Staff", type: "weapon", system: {} };
+      return build(ItemEnrichers.Staff, {
+        name: "Staff",
+        is2014: true,
+        data,
+        ddbParser: { ...parser, data, parsingType: "weapon", originalName: "Staff", ddbName: "Staff", ddbDefinition: { description: "", filterType, sources: [] } },
+      });
+    };
+    expect([staff("Weapon").documentStub, staff("Weapon").stopDefaultActivity, staff("Weapon").addAutoAdditionalActivities]).toEqual([null, false, true]);
+    expect(staff("Other Gear").documentStub).toMatchObject({ documentType: "weapon", copySRD: { name: "Quarterstaff" } });
+    expect(staff("Other Gear").stopDefaultActivity).toBe(true);
+  });
+
+  it("hides the necklace's parsed utility until attuned", () => {
+    expect(named(ItemEnrichers.UmbrilOpalNecklace, "Umbril Opal Necklace").activity).toEqual({ data: { visibility: { requireMagic: true } } });
   });
 });
