@@ -5,7 +5,7 @@ import AdvancementOrigin from "../advancements/AdvancementOrigin";
 import FeatureAdvancements from "../advancements/FeatureAdvancements";
 import CharacterFeatureFactory from "../features/CharacterFeatureFactory";
 import type DDBCharacter from "../DDBCharacter";
-import { DDBModifiers, DDBReferenceLinker, DDBDataUtils, DDBTemplateStrings, SystemHelpers } from "../lib/_module";
+import { DDBModifiers, DDBReferenceLinker, DDBDataUtils, DDBTemplateStrings, SpeciesLineage, SystemHelpers } from "../lib/_module";
 
 type TIndexEntry = CompendiumCollection.IndexEntry<CompendiumCollection.DocumentName>;
 
@@ -86,11 +86,16 @@ export default class DDBRace {
   name: string;
   // assigned by _generateDataStub() in the constructor before any read
   data!: I5eRaceItem;
-  lineageTrait: IDDBChoiceResult | null;
   compendiumRacialTraits: TIndexEntry[];
   pendingSpeciesDocument: I5eRaceItem | null = null;
   abilityAdvancement = AdvancementHelper.createAdvancement(game.dnd5e.documents.advancement.AbilityScoreImprovementAdvancement);
-  isLineage = false;
+  /**
+   * Always false. Earlier releases imported each 2024 Elf, Gnome and Tiefling lineage as a species of
+   * its own ("Elf (Drow)") and flagged those species and their traits' documents isLineage; the flag
+   * stays in the match flags so those documents are never matched, and SpeciesLineageMigration finds
+   * them by it.
+   */
+  readonly isLineage = false;
   spellLinks: IDDBSpellLink[] = [];
   featLink: {
     advancementId: string | null;
@@ -164,12 +169,6 @@ export default class DDBRace {
   static FORCE_ADVANCEMENT_REPLACE: string[] = [];
   static FORCE_TRAIT_SPELL_ADVANCEMENT_ON_RACE = DICTIONARY.parsing.forceTraitSpellAdvancementOnRace;
 
-  static FORCE_SUBRACE_2024 = [
-    "Elf",
-    "Gnome",
-    "Tiefling",
-  ];
-
   static FORCE_TRAIT_GRANT: string[] = [
     // "Infernal Legacy",
     // "Fiendish Legacy",
@@ -238,47 +237,18 @@ export default class DDBRace {
     }
   }
 
-  get lineageName() {
-    if (!this.lineageTrait) return null;
-    return this.lineageTrait.label.replace(" Lineage", "").replace(" Legacy", "").trim();
-  }
-
-  #getTraitChoice(trait: IDDBRacialTrait | IDDBRacialTraitDefinition): IDDBChoiceResult {
-    const choice = DDBDataUtils.getChoices({ ddb: this.ddbData, type: "race", feat: trait, selectionOnly: true });
-    return choice[0];
-  }
-
-  #getLineageTrait() {
-    if (this.is2014) return null;
-    if (DDBRace.FORCE_SUBRACE_2024.includes(this.race.baseRaceName)) {
-      const lineageTrait = this.race.racialTraits.find((r) => r.definition.name.includes("Lineage") || r.definition.name.includes("Fiendish Legacy"));
-      if (!lineageTrait) return null;
-      this.isLineage = true;
-      return this.#getTraitChoice(lineageTrait);
-    }
-    return null;
-  }
-
   /**
-   * The species name, with its lineage. A legacy species munched beside its replacement is tagged
+   * The species name. A legacy species munched beside its replacement is tagged
    * with its book ("Dragonborn (PHB)"); `sourceTag: false` leaves the tag off, for the identifier,
    * which the official content keeps plain ("dragonborn").
    */
   #getFullName({ sourceTag = true }: { sourceTag?: boolean } = {}): string {
     // name is not in the IDDBRace model but some payloads carry it
     const baseName = this.race.fullName ?? (foundry.utils.getProperty(this.race, "name") as string);
-    const lineageName = this.lineageName;
     const sourceBook = this.data.system.source?.book;
     const legacyName = sourceTag && this.isMuncher && this.isLegacy && sourceBook
       ? ` (${sourceBook})`
       : "";
-    if (lineageName) {
-      if (lineageName.includes(baseName)) {
-        return `${lineageName}${legacyName}`;
-      } else {
-        return `${baseName} (${lineageName})${legacyName}`;
-      }
-    }
     return `${baseName}${legacyName}`;
   }
 
@@ -307,7 +277,6 @@ export default class DDBRace {
     this.type = "humanoid";
     this._compendiumLabel = CompendiumHelper.getCompendiumLabel("traits");
 
-    this.lineageTrait = this.#getLineageTrait();
     this.fullName = this.#getFullName();
     this.data.name = utils.nameString(this.fullName);
     this.name = this.fullName;
@@ -343,7 +312,6 @@ export default class DDBRace {
       groupIds: this.race.groupIds,
       groupName: this.groupName,
       isLineage: this.isLineage,
-      lineageName: this.lineageName ?? undefined,
     };
     this.data.flags.ddbimporter = importerFlags;
 
@@ -367,11 +335,9 @@ export default class DDBRace {
 
   /**
    * Whether the trait is imported as an item of its own. Pseudo traits ("Languages", "Skills") and
-   * hidden ones are folded into the species, and the lineage trait of a lineage species is that
-   * species' own choice, so their advancements stay on the species.
+   * hidden ones are folded into the species, so their advancements stay on the species.
    */
   #traitIsItem(trait: IDDBRacialTraitDefinition): boolean {
-    if (this.isLineage && this.lineageTrait?.componentId === trait.id) return false;
     return CharacterFeatureFactory.includedFeatureNameCheck(trait.name) && !trait.hideInSheet;
   }
 
@@ -1176,14 +1142,20 @@ export default class DDBRace {
     const uuids = new Set<string>();
     const configChoices: Record<number, { count: number; replacement: boolean }> = {};
     let lowestLevel = 0;
+    // a lineage trait offers its lineages itself, as dnd5e's species content does, at level 0 like
+    // the official trait (DDB labels the pick "Level 1"), so a species added before any class
+    // already asks for it
+    const isLineageChoice = SpeciesLineage.isChoiceTrait(trait.name, this);
 
     for (const choice of choices) {
       // build a list of options for each choice
       const choiceRegex = /level (\d+) /i;
       const choiceLevel = (choice.label ?? "").match(choiceRegex);
-      const level = choiceLevel && choiceLevel.length > 1
-        ? parseInt(choiceLevel[1])
-        : (trait.requiredLevel ?? 0);
+      const level = isLineageChoice
+        ? 0
+        : choiceLevel && choiceLevel.length > 1
+          ? parseInt(choiceLevel[1])
+          : (trait.requiredLevel ?? 0);
       const currentCount = configChoices[level]?.count ?? 0;
 
       if (lowestLevel === 0) lowestLevel = level;
@@ -1215,14 +1187,16 @@ export default class DDBRace {
 
       for (const option of choiceOptions) {
 
-        const compendiumFeature: ITraitIndexEntry | null = this.getCompendiumIxByFlags<ITraitIndexEntry>(["traits"], { // action feature
+        // documents of the retired per-lineage species (SpeciesLineageMigration) are never offered
+        const current = (entries: ITraitIndexEntry[]) => entries.filter((entry) => !SpeciesLineage.isRetiredDocument(entry));
+        const compendiumFeature: ITraitIndexEntry | null = current(this.getCompendiumIxByFlagsAll<ITraitIndexEntry>(["traits"], { // action feature
           componentId: option.id,
           is2014: this.is2014,
           is2024: this.is2024,
           "dndbeyond.entityRaceId": this.race.entityRaceId,
           // classId: this.ddbParentClassDefinition.id,
-        })
-        ?? this.#ownTraitDocuments(this.getCompendiumIxByFlagsAll<ITraitIndexEntry>(["traits"], { // choice feature
+        }))[0]
+        ?? this.#ownTraitDocuments(current(this.getCompendiumIxByFlagsAll<ITraitIndexEntry>(["traits"], { // choice feature
           // option documents carry the id of the trait that offers them. Species of one group share
           // a trait's option documents, which keep the race id of whichever species wrote them, so
           // match on the trait
@@ -1231,7 +1205,7 @@ export default class DDBRace {
           is2014: this.is2014,
           is2024: this.is2024,
           "dndbeyond.choice.optionId": option.id,
-        }), trait.name)[0]
+        })), trait.name)[0]
         ?? this.getCompendiumIxByFlags(["feats"], { // feat choice
           id: option.id,
         });
@@ -1275,8 +1249,12 @@ export default class DDBRace {
       return;
     }
 
+    // a lineage trait restricts the pick to lineage documents where the system has that subtype. A
+    // lineage is picked once: the "you can replace" in its table belongs to a lineage's cantrip
+    // (High Elf), not the lineage
     const forceReplace = DDBRace.FORCE_ADVANCEMENT_REPLACE.includes(trait.name);
-    this.configChoices[trait.name] = AdvancementHelper.getChoiceReplacements(trait.description ?? trait.snippet ?? "", lowestLevel, configChoices, forceReplace);
+    const replacementText = isLineageChoice ? "" : trait.description ?? trait.snippet ?? "";
+    this.configChoices[trait.name] = AdvancementHelper.getChoiceReplacements(replacementText, lowestLevel, configChoices, forceReplace);
     const advancement = AdvancementHelper.createAdvancement(game.dnd5e.documents.advancement.ItemChoiceAdvancement);
 
     const updateData: I5eAdvancementItemChoice = {
@@ -1285,6 +1263,7 @@ export default class DDBRace {
       configuration: {
         restriction: {
           type: "race",
+          ...(isLineageChoice && SystemHelpers.dnd5eSupports("lineageSubtype") ? { subtype: "lineage" } : {}),
         },
         choices: configChoices,
         type: "feat",
@@ -1307,9 +1286,7 @@ export default class DDBRace {
     // });
 
 
-    // TODO: handle chosen advancements on non muncher races
-    this._addTraitAdvancement(trait, advancement.toObject() as I5eAdvancement, { onSpecies: true });
-
+    this._addTraitAdvancement(trait, advancement.toObject() as I5eAdvancement, { onSpecies: !isLineageChoice });
   }
 
 
@@ -1415,9 +1392,7 @@ export default class DDBRace {
     // });
 
 
-    // TODO: handle chosen advancements on non muncher races
     this._addTraitAdvancement(trait, advancement.toObject() as I5eAdvancement, { onSpecies: true });
-
   }
 
   async #generateTraitAdvancementChoicesIfOption(trait: IDDBRacialTraitDefinition) {
@@ -1446,8 +1421,7 @@ export default class DDBRace {
         selectionOnly: false,
       });
 
-      if ((this.isLineage && this.lineageTrait?.componentId === trait.id)
-        || (DDBRace.FORCE_TRAIT_GRANT.includes(trait.name))) {
+      if (DDBRace.FORCE_TRAIT_GRANT.includes(trait.name)) {
         logger.debug(`Skipping trait for choice advancement: ${trait.name}`);
         continue;
       }
@@ -1476,11 +1450,15 @@ export default class DDBRace {
 
   async #generateTraitAdvancements() {
     logger.debug(`Parsing ${this.name} traits for advancement`);
+    // a lineage trait's companion spells trait ("Azeroth Elven Lineage Spells") is never built, as
+    // the picked option grants the spells, but a munch from before the lineage model left one in the
+    // compendium for the grant to match
     const raceTraits = this.race.racialTraits
       .map((t) => t.definition)
       .filter((trait) =>
         !DDBRace.EXCLUDED_FEATURE_ADVANCEMENTS.includes(trait.name)
-        || (this.is2014 && DDBRace.EXCLUDED_FEATURE_ADVANCEMENTS_2014.includes(trait.name)));
+        || (this.is2014 && DDBRace.EXCLUDED_FEATURE_ADVANCEMENTS_2014.includes(trait.name)))
+      .filter((trait) => !SpeciesLineage.spellsTraitParent(trait.name, this));
     for (const trait of raceTraits) {
       await this.#generateTraitAdvancementFromCompendiumMatch(trait);
     }
@@ -1497,14 +1475,9 @@ export default class DDBRace {
   }
 
   #generateConditionAdvancement(trait: IDDBRacialTraitDefinition) {
-    // A munched lineage species grants its chosen lineage trait, which carries the resistance as an
-    // effect. The description table lists every lineage, so reading it always yields the first row
-    // (e.g. Poison for every Tiefling legacy).
-    if (this.isLineage && this.lineageTrait?.componentId === trait.id) {
-      if (this.isMuncher) return;
-      this.#generateLineageConditionAdvancement(trait);
-      return;
-    }
+    // a lineage trait's table lists every lineage's resistance; the picked lineage option carries
+    // its own (DDBChoiceFeature._generateLineageTraitAdvancement)
+    if (SpeciesLineage.isChoiceTrait(trait.name, this)) return;
     // TO DO: Dragonborn Resistance choice advancement
     const advancement = this.advancementHelper.getConditionAdvancement(this.#traitModifiers(trait), trait, 0);
     if (!advancement) return;
@@ -1514,30 +1487,6 @@ export default class DDBRace {
       this.#traitModifiers(trait, { includeExcludedEffects: true, includeOptions: true }),
     );
     this._addTraitAdvancement(trait, this.#addPicks(advancement.toObject() as I5eAdvancement, picks));
-  }
-
-  /**
-   * A character's chosen 2024 lineage or legacy grants its resistance outright. DDB attaches that
-   * modifier to the chosen option (Infernal Legacy), not to the lineage trait.
-   */
-  #generateLineageConditionAdvancement(trait: IDDBRacialTraitDefinition) {
-    const optionId = this.lineageTrait?.id;
-    if (!optionId) return;
-    // resistances are effect-excluded modifiers, which getModifiers drops by default
-    const mods = DDBModifiers.getModifiers(this.ddbData, "race", true).filter((mod) => mod.componentId === optionId);
-    const grants = AdvancementHelper.conditionValuesFromMods(mods);
-    if (grants.length === 0) return;
-    const advancement = AdvancementHelper.createAdvancement(game.dnd5e.documents.advancement.TraitAdvancement);
-    const update: I5eAdvancementTrait = {
-      name: trait.name,
-      configuration: {
-        allowReplacements: false,
-      },
-      level: 0,
-    };
-    advancement.updateSource(update as any);
-    AdvancementHelper.advancementUpdate(advancement, { grants });
-    this._addAdvancement(advancement.toObject() as I5eAdvancement);
   }
 
   /**
@@ -1554,7 +1503,8 @@ export default class DDBRace {
     logger.debug(`Getting trait match for ${trait.name}`);
     const traitName = utils.nameString(trait.name);
 
-    const findTraits = (excludeFlags: Record<string, string | boolean | number> = {}, looseMatch = true, choiceMatch = false) => {
+    const lineageSpecies = SpeciesLineage.isLineageSpecies(this);
+    const findTraits = (excludeFlags: Record<string, string | boolean | number> = {}, looseMatch = true) => {
       const results = traitCompendium.index.filter((match: TIndexEntry) => {
         const matchFlags: IDDBImporterFlags = foundry.utils.getProperty(match, "flags.ddbimporter.featureMeta") as IDDBImporterFlags
           ?? foundry.utils.getProperty(match, "flags.ddbimporter") as IDDBImporterFlags;
@@ -1563,6 +1513,9 @@ export default class DDBRace {
           ?? (match.name as string)?.trim();
         const nameMatch = traitName.toLowerCase() === matchName.toLowerCase();
         const isIdMatch = trait.id === matchFlags.id;
+        // the lineage choice species of different books share names ("Elf", Fey Ancestry) but never
+        // trait ids, so theirs match by id only
+        if (!isIdMatch && lineageSpecies) return false;
         if (!nameMatch && looseMatch) {
           const containsMatch = traitName.toLowerCase().includes(matchName);
           if (!containsMatch || !isIdMatch) return false;
@@ -1575,20 +1528,17 @@ export default class DDBRace {
           if (matchFlags[key as keyof IDDBImporterFlags] === value) return false;
         }
 
-        const traitMatch
-          = matchFlags.fullRaceName == this.race.fullName
-            || (matchFlags.groupName == this.groupName
-              && matchFlags.isLineage == this.isLineage);
-
-        if (choiceMatch && traitMatch) {
-          const choice = this.#getTraitChoice(trait);
-          if (!choice) return false;
-          const choiceOptionMatch = DDBRace.flagValueMatches(
-            foundry.utils.getProperty(matchFlags, "dndbeyond.choice.optionId"), choice.id,
-          );
-          if (!choiceOptionMatch) return false;
-        }
-        return traitMatch;
+        // documents of the retired per-lineage species carry isLineage and are never matched
+        if (matchFlags.isLineage) return false;
+        // species of one group share trait documents within a ruleset only (the 2024 Elf and the
+        // 2014 Elves both have a Keen Senses, granting different things), and the lineage choice
+        // species (SpeciesLineage) only among themselves: the Lorwyn-Shadowmoor Elf's Elven Lineage
+        // is not the 2024 Elf's
+        const matchSpecies = { baseRaceName: matchFlags.baseRaceName, is2014: Boolean(matchFlags.is2014) };
+        return matchFlags.fullRaceName == this.race.fullName
+          || (matchFlags.groupName == this.groupName
+            && Boolean(matchFlags.is2014) === this.is2014
+            && SpeciesLineage.isLineageSpecies(matchSpecies) === SpeciesLineage.isLineageSpecies(this));
       });
       return results;
     };
@@ -1600,28 +1550,6 @@ export default class DDBRace {
       ? exactMatches.filter((match) => utils.nameString(foundry.utils.getProperty(match, "name") as string) === traitName)
       : exactMatches;
     const firstPass = findTraits.call(this);
-
-    if (this.isLineage && this.lineageTrait?.componentId === trait.id) {
-      const lineageMatch = findTraits.call(this, {}, false, true);
-      if (lineageMatch.length === 0) {
-        logger.warn(`No compendium trait match found for lineage trait ${trait.name}`, {
-          trait,
-          lineageMatch,
-          this: this,
-          exactMach,
-          firstPass,
-        });
-        return null;
-      } else if (lineageMatch.length > 1) {
-        logger.warn(`Multiple compendium trait matches found for lineage trait ${trait.name}`, {
-          trait,
-          lineageMatch,
-          this: this,
-        });
-        return null;
-      }
-      return lineageMatch[0];
-    }
 
     if (firstPass.length === 1) {
       return firstPass[0];
@@ -1841,15 +1769,14 @@ export default class DDBRace {
       if (advancement.type === "ItemGrant") linkGrant(race, advancement);
     }
 
-    const choiceIds = new Set([...this.speciesTraitChoices.values()].map((choice) => choice.advancementId));
-    for (const advancement of Object.values(record)) {
-      if (advancement.type !== "ItemChoice" || !advancement._id || !choiceIds.has(advancement._id)) continue;
+    const linkChoice = (holder: TAdvancementHolderDocument | I5eRaceItem, advancement: I5eAdvancement) => {
+      if (!holder._id || !advancement._id) return;
       const configuration = advancement.configuration as I5eAdvItemChoiceConfig;
       const picks: { doc: TAdvancementHolderDocument; uuid: string }[] = [];
       for (const { uuid } of configuration.pool ?? []) {
         const entry = indexEntry(uuid);
         const doc = entry ? DDBRace.#characterTraitDocument(entry, documents) : undefined;
-        if (!doc?._id || !race._id || claimedElsewhere(doc, race._id) || picks.some((pick) => pick.doc === doc)) continue;
+        if (!doc?._id || doc === holder || claimedElsewhere(doc, holder._id) || picks.some((pick) => pick.doc === doc)) continue;
         picks.push({ doc, uuid });
       }
       const added: Record<string, Record<string, string>> = {};
@@ -1861,7 +1788,7 @@ export default class DDBRace {
         for (const pick of picks.splice(0, count)) {
           (added[level] ??= {})[pick.doc._id as string] = pick.uuid;
           foundry.utils.setProperty(pick.doc, "flags.dnd5e.sourceId", pick.uuid);
-          AdvancementOrigin.link(pick.doc, race, advancement._id);
+          AdvancementOrigin.link(pick.doc, holder, advancement._id);
           // the picked ancestry carries its grants as the compendium copy does
           const grants = this.ancestryGrantPatches.find((patch) => patch.uuid === pick.uuid);
           if (!grants) continue;
@@ -1873,9 +1800,31 @@ export default class DDBRace {
           }
         }
       }
-      if (Object.keys(added).length === 0) continue;
+      if (Object.keys(added).length === 0) return;
       advancement.value = { added, replaced: {} };
       logger.debug(`Linked species choice ${advancement.title ?? advancement._id}`, { added });
+    };
+
+    const choiceIds = new Set([...this.speciesTraitChoices.values()].map((choice) => choice.advancementId));
+    for (const advancement of Object.values(record)) {
+      if (advancement.type !== "ItemChoice" || !advancement._id || !choiceIds.has(advancement._id)) continue;
+      linkChoice(race, advancement);
+    }
+
+    // a lineage choice trait offers its lineages from its own item (SpeciesLineage), which the
+    // species grant above has already given its origin
+    for (const entry of this.ownedTraitAdvancements.values()) {
+      if (!SpeciesLineage.isChoiceTrait(entry.trait.name, this)) continue;
+      const holder = documents.find((doc) => doc.flags?.ddbimporter?.id === entry.trait.id
+        && doc.flags.ddbimporter?.type === "race"
+        && !DDBRace.isTraitOption(doc.flags.ddbimporter)
+        && "advancement" in doc.system);
+      const holderRecord = (holder && "advancement" in holder.system ? holder.system.advancement : undefined) as Record<string, I5eAdvancement> | undefined;
+      if (!holder || !holderRecord) continue;
+      for (const { _id: id, type } of entry.advancements) {
+        const advancement = id ? holderRecord[id] : undefined;
+        if (type === "ItemChoice" && advancement) linkChoice(holder, advancement);
+      }
     }
   }
 
