@@ -188,6 +188,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Chain Mail", "Plate", "Ring Mail", "Splint"].map((armor) => [`Clockwork ${armor}`, "Clockwork Armor"])),
     ...Object.fromEntries(["Double-Bladed Scimitar", "Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`Fool's ${sword}`, "Fool's Blade"])),
     ...Object.fromEntries(["Double-Bladed Scimitar", "Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`${sword} of the Planes`, "Sword of the Planes"])),
+    // Humblewood: exact names, as " of the Wood" would reach the Staff of the Woodlands
+    ...Object.fromEntries(["Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`${sword} of the Wood`, "Blade of the Wood"])),
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -419,6 +421,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Moonblade": "Moonblade",
     "Starcrossed ": "Starcrossed Weapon",
     "Delerium-Forged ": "Delerium-Forged Weapon",
+    // the Humblewood feather records and bow records
+    "Feathered Helm": "Feathered Helm",
+    "Red-Feather ": "Red-Feather Bow",
     "Ionbreaker": "Ionbreaker",
     // the any-sword record and its "Eternal Slayer Greatsword" copies; the "(Maul)" and "(Warhammer)" records
     "Eternal Slayer": "Ignore Damage Reduction",
@@ -721,6 +726,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Moonblade": ItemEnrichers.Moonblade,
     "Starcrossed Weapon": ItemEnrichers.StarcrossedWeapon,
     "Delerium-Forged Weapon": ItemEnrichers.DeleriumForgedWeapon,
+    "Red-Feather Bow": ItemEnrichers.RedFeatherBow,
+    "Feathered Helm": ItemEnrichers.FeatheredHelm,
+    "Blade of the Wood": ItemEnrichers.BladeOfTheWood,
     // pascal-casing drops the "ä" and the hyphen
     "Crown of Westemär": ItemEnrichers.CrownOfWestemar,
     "Hardened Delerium-tipped Arrows": ItemEnrichers.HardenedDeleriumTippedArrows,
