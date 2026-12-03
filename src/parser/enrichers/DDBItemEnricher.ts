@@ -4,6 +4,7 @@ import * as ItemEnrichers from "./item/_module";
 import { utils } from "../../lib/_module";
 import type DDBEnricherData from "./data/DDBEnricherData";
 import { SRD_ITEM_SUMMONS } from "../companions/types/SRDItemSummonTable";
+import DICTIONARY from "../../config/dictionary/dictionary";
 
 export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   constructor({
@@ -168,6 +169,13 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // Arcana Unleashed: the arrow, bolt, needle and bullet records (a "Dispelling " include would
     // reach the Dispelling Stone)
     ...Object.fromEntries(["Arrows", "Bolts", "Firearm Bullets", "Needles", "Sling Bullets"].map((piece) => [`Dispelling ${piece}`, "Dispelling Ammunition"])),
+    // Arcana Unleashed: Deadfall: one record per weapon ("Trick Dagger", "Thayan Longsword"); a "Trick "
+    // include would reach Numat's Trick Tubes
+    ...Object.fromEntries(["Heavy Crossbow", "Light Crossbow", "Longbow", "Musket", "Pistol", "Shortbow"].map((piece) => [`Sniper's Bracelet ${piece}`, "Sniper's Bracelet"])),
+    ...Object.fromEntries(["Greatsword", "Longsword", "Scimitar"].map((piece) => [`Thayan ${piece}`, "Thayan Sword"])),
+    ...Object.fromEntries(DICTIONARY.actor.proficiencies
+      .filter((weapon) => weapon.type === "Weapon" && weapon.melee)
+      .map((weapon) => [`Trick ${weapon.name}`, "Trick Weapon"])),
     // the " of Throne's Command" include would otherwise take the Hoopak's two Throne's Command records
     "Hoopak of Throne's Command": "Hoopak",
     "Hoopak of Throne's Command (Ranged)": "Hoopak",
@@ -327,6 +335,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Potion of Tirelessness": "Potion of Tirelessness",
     "Ensorcelled Missive": "Ensorcelled Missive",
     "Traveler's Pearl": "Traveler's Pearl",
+    "Crystal Ball of Ominous Portent": "Crystal Ball of Ominous Portent",
     // D&D Beyond Drops: one record per armor ("Salubrious Plate Armor"), and the root
     "Salubrious ": "Salubrious Armor",
     // the Breath Weapon printing lists its rarities as "(Rare)" variants
@@ -615,6 +624,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Salubrious Armor": ItemEnrichers.SalubriousArmor,
     "Climber's Ammunition": ItemEnrichers.ClimbersAmmunition,
     "Dispelling Ammunition": ItemEnrichers.DispellingAmmunition,
+    "Crystal Ball of Ominous Portent": ItemEnrichers.CrystalBallOfOminousPortent,
+    "Sniper's Bracelet": ItemEnrichers.SnipersBracelet,
+    "Thayan Sword": ItemEnrichers.ThayanSword,
+    "Trick Weapon": ItemEnrichers.TrickWeaponDisguise,
     "Workshop Wrecker": ItemEnrichers.WorkshopWrecker,
     "Wraps of Dyamak": ItemEnrichers.WrapsOfDyamak,
     "Wraps of Unarmed Power": ItemEnrichers.WrapsOfUnarmedPower,
