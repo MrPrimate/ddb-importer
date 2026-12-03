@@ -1,0 +1,31 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { itemProperty, itemUses, weaponRange } from "./_ItemActivities";
+
+/**
+ * Golden Scythe (Flee, Mortals!): a hit can deal an extra 3d8 necrotic, once per short or long rest
+ * on DDB's use.
+ */
+export default class GoldenScythe extends DDBEnricherData {
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      itemProperty("Necrotic Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
+        condition: "When you hit with the scythe; roll it as a critical hit when the hit was one",
+        charges: "1",
+        range: weaponRange(this),
+        damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["necrotic"] })],
+        noeffect: true,
+        data: {
+          duration: { value: "", units: "inst", special: "", override: true },
+          // extra damage from the hit, so a critical hit doubles its dice
+          damage: { critical: { allow: true } },
+        },
+      }),
+    ];
+  }
+
+  override get override(): IDDBOverrideData {
+    return itemUses(this, "1", [{ period: "sr", type: "recoverAll" }]);
+  }
+
+}
