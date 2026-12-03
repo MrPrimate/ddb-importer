@@ -1,3 +1,4 @@
+import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
@@ -932,6 +933,32 @@ export function optinCheckAdvantage(name: string, abilities: string[], when: str
       ac5eNever: true,
       changes: abilities.map((ability) => helper.abilityCheckRollModeChange(ability, helper.ADVANTAGE)),
       options: { transfer: true, disabled: true, durationSeconds: null, expiry: null, description: `${description} Enable this effect for a qualifying check.` },
+    },
+  ];
+}
+
+/**
+ * A worn item's Advantage on saving throws that applies only against some sources ("saving throws
+ * made to resist shadow corruption"): an AC5e opt-in on every save, and without AC5e a disabled
+ * transfer effect, per ability as dnd5e drops a mode on rolls.ability.save for actors without stored
+ * roll data, to enable for a qualifying save.
+ */
+export function optinSaveAdvantage(name: string, when: string, description: string): IDDBEffectHint[] {
+  const helper = DDBEnricherData.ChangeHelper;
+  return [
+    {
+      name,
+      ac5eOnly: true,
+      ac5eChanges: [
+        helper.ac5eChange(`optin; name=${name}; description=${when}`, 20, "flags.automated-conditions-5e.save.advantage"),
+      ],
+      options: { transfer: true, durationSeconds: null, expiry: null, description },
+    },
+    {
+      name,
+      ac5eNever: true,
+      changes: DICTIONARY.actor.abilities.map((ability) => helper.abilitySaveRollModeChange(ability.value, helper.ADVANTAGE)),
+      options: { transfer: true, disabled: true, durationSeconds: null, expiry: null, description: `${description} Enable this effect for a qualifying save.` },
     },
   ];
 }
