@@ -176,6 +176,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(DICTIONARY.actor.proficiencies
       .filter((weapon) => weapon.type === "Weapon" && weapon.melee)
       .map((weapon) => [`Trick ${weapon.name}`, "Trick Weapon"])),
+    // the "Lycan " include (Lairs of Etharis, Grim Hollow Campaign Guide) would reach the chime, and
+    // the earlier "Returning " include would take the club
+    "Silver Lycan Chime": "Silver Lycan Chime",
+    "Lycan Returning Club": "Lycan Weapon",
     // the " of Throne's Command" include would otherwise take the Hoopak's two Throne's Command records
     "Hoopak of Throne's Command": "Hoopak",
     "Hoopak of Throne's Command (Ranged)": "Hoopak",
@@ -336,6 +340,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Ensorcelled Missive": "Ensorcelled Missive",
     "Traveler's Pearl": "Traveler's Pearl",
     "Crystal Ball of Ominous Portent": "Crystal Ball of Ominous Portent",
+    // one record per weapon, Grim Hollow's own weapons included ("Lycan Blackpowder Pistol")
+    "Lycan ": "Lycan Weapon",
     // D&D Beyond Drops: one record per armor ("Salubrious Plate Armor"), and the root
     "Salubrious ": "Salubrious Armor",
     // the Breath Weapon printing lists its rarities as "(Rare)" variants
@@ -628,6 +634,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Sniper's Bracelet": ItemEnrichers.SnipersBracelet,
     "Thayan Sword": ItemEnrichers.ThayanSword,
     "Trick Weapon": ItemEnrichers.TrickWeaponDisguise,
+    "Lycan Weapon": ItemEnrichers.LycanWeapon,
     "Workshop Wrecker": ItemEnrichers.WorkshopWrecker,
     "Wraps of Dyamak": ItemEnrichers.WrapsOfDyamak,
     "Wraps of Unarmed Power": ItemEnrichers.WrapsOfUnarmedPower,
