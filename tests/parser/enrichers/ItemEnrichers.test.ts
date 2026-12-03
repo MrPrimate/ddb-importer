@@ -6655,3 +6655,101 @@ describe("Arcana Unleashed item pass (2026-12-03)", () => {
     });
   });
 });
+
+describe("Arcana Unleashed: Deadfall item pass (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, data: Record<string, any> = { name, type: "equipment", system: {} }) => build(Enricher, {
+    name,
+    data,
+    ddbParser: { ...parser, data, originalName: name, ddbName: name, ddbDefinition: {} },
+  });
+  const castNames = (enricher: any) => enricher.additionalActivities
+    .filter((activity: any) => activity.init.type === "cast")
+    .map((activity: any) => activity.init.name);
+
+  it("casts the ominous crystal ball's Hex and Scrying at will at DC 17 and names its Reaction", async () => {
+    const ball = named(ItemEnrichers.CrystalBallOfOminousPortent, "Crystal Ball of Ominous Portent");
+    expect(ball.activity).toMatchObject({
+      name: "Ominous Portent",
+      activationType: "reaction",
+      noConsumeTargets: true,
+      addActivityConsume: true,
+      data: { uses: { max: "1", recovery: [{ period: "dawn" }] }, duration: { units: "inst" } },
+    });
+    expect(ball.override).toMatchObject({ retainActivityUseSpent: true });
+    expect(castNames(ball)).toEqual(["Hex", "Scrying"]);
+    const fallback = (name: string) => ball.additionalActivities.find((activity: any) => activity.init.name === name).build.activationOverride;
+    expect(fallback("Cast Hex")).toMatchObject({ type: "bonus" });
+    expect(fallback("Cast Scrying")).toMatchObject({ type: "minute", value: 10 });
+    const hex = ball.additionalActivities.find((activity: any) => activity.init.name === "Hex");
+    expect(hex.overrides).toMatchObject({ noConsumeTargets: true, addItemConsume: false });
+    // Hex has no save; Scrying carries the orb's DC
+    expect(hex.build.spellOverride.challenge).toMatchObject({ override: false });
+    const scrying = ball.additionalActivities.find((activity: any) => activity.init.name === "Scrying");
+    expect(scrying.build.spellOverride.challenge).toMatchObject({ save: "17", override: true });
+    // the munch's text-built item use is spent by nothing once the Reaction has its own
+    ball.data.system.uses = { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] };
+    await ball.cleanup();
+    expect(ball.data.system.uses).toMatchObject({ max: "", recovery: [] });
+  });
+
+  it("casts the masquerader's Alter Self at will without Concentration", async () => {
+    const alter = { type: "cast", name: "Alter Self", spell: { uuid: "Compendium.x.spells.Item.alter", properties: ["vocal", "somatic", "material"] }, uses: { max: "", recovery: [] }, consumption: { targets: [] } };
+    const brooch = named(ItemEnrichers.MasqueradersBrooch, "Masquerader's Brooch", { name: "Masquerader's Brooch", type: "equipment", system: { activities: { alter } } });
+    expect(brooch.activity).toMatchObject({ name: "Illusory Fashion", activationType: "bonus", targetType: "self", data: { duration: { value: "1", units: "hour" } } });
+    await brooch.cleanup();
+    expect(alter.spell.properties).toContain("concentration");
+    expect(alter).toMatchObject({ activation: { type: "action", override: true }, uses: { max: "" }, consumption: { targets: [] } });
+  });
+
+  it("casts the ring of candor's Zone of Truth once per dawn at DC 13", () => {
+    const ring = named(ItemEnrichers.RingOfCandor, "Ring of Candor");
+    const cast = ring.additionalActivities.find((activity: any) => activity.init.type === "cast");
+    expect(cast).toMatchObject({ init: { name: "Zone of Truth" }, overrides: { addActivityConsume: true, data: { uses: { max: "1" } } } });
+    expect(cast.build.spellOverride.challenge).toMatchObject({ save: "13" });
+    expect(ring.override).toMatchObject({ retainActivityUseSpent: true });
+  });
+
+  it("transforms the bracelet and trick weapons with a self enchant that renames them, makes them improvised and hides their attacks", () => {
+    for (const [Enricher, name, form] of [[ItemEnrichers.SnipersBracelet, "Sniper's Bracelet Longbow", "Bracelet"], [ItemEnrichers.TrickWeaponDisguise, "Trick Dagger", "Mundane Item"]] as const) {
+      const enricher = named(Enricher, name, { name, type: "weapon", system: {} });
+      const [transform] = enricher.additionalActivities;
+      expect(transform).toMatchObject({
+        init: { name: "Transform", type: "enchant" },
+        overrides: { activationType: "action", noeffect: false, data: { enchant: { self: true }, restrictions: { type: "weapon", allowMagical: true } } },
+      });
+      const [effect] = enricher.effects;
+      expect(effect).toMatchObject({ name: `${form} Form`, type: "enchant", activityMatch: "Transform" });
+      expect(effect.data._id).toHaveLength(16);
+      const changes = Object.fromEntries(effect.changes.map((change: any) => [change.key, change.value]));
+      expect(changes).toMatchObject({ "name": `{} (${form})`, "system.type.value": "improv", "activities[enchant].name": "Revert to Weapon", "activities[attack].visibility.level.max": "0" });
+    }
+    // DDB's family root is ammunition, which the weapon-only enchant cannot apply to
+    const root = named(ItemEnrichers.SnipersBracelet, "Sniper's Bracelet", { name: "Sniper's Bracelet", type: "consumable", system: {} });
+    expect(root.additionalActivities).toEqual([]);
+    expect(root.effects).toEqual([]);
+  });
+
+  it("spends the censer's charges on its spells and its own dawn use on Protective Incense", () => {
+    const censer = named(ItemEnrichers.SpiritBindingCenser, "Spirit-Binding Censer");
+    expect(censer.activity).toMatchObject({
+      name: "Protective Incense",
+      noConsumeTargets: true,
+      addActivityConsume: true,
+      data: { uses: { max: "1" }, target: { affects: { choice: true }, template: { type: "radius", size: "30" } }, duration: { value: "1", units: "hour" } },
+    });
+    expect(castNames(censer)).toEqual(["Banishment", "Bless", "Circle of Power", "Dispel Magic", "Remove Curse"]);
+    const circle = censer.additionalActivities.find((activity: any) => activity.init.name === "Circle of Power");
+    expect(circle.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "5" });
+    expect(censer.effects[0]).toMatchObject({ name: "Protective Incense", activityMatch: "Protective Incense" });
+    expect(censer.override).toMatchObject({ retainUseSpent: true, retainActivityUseSpent: true, uses: { max: "10" } });
+  });
+
+  it("spends a Thayan sword charge per smite and gives Resurgent Warrior its own dawn use", () => {
+    const sword = named(ItemEnrichers.ThayanSword, "Thayan Longsword", { name: "Thayan Longsword", type: "weapon", system: {} });
+    expect(castNames(sword)).toEqual(["Searing Smite", "Thunderous Smite", "Wrathful Smite"]);
+    const resurgent = sword.additionalActivities.find((activity: any) => activity.init.name === "Resurgent Warrior");
+    expect(resurgent).toMatchObject({ overrides: { addActivityConsume: true, data: { uses: { max: "1" } } } });
+    expect(sword.override).toMatchObject({ retainUseSpent: true, uses: { max: "4", recovery: [{ formula: "1d4" }] } });
+  });
+});
