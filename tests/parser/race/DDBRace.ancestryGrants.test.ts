@@ -17,6 +17,10 @@ describe("ancestry option keys", () => {
     expect(DDBRace.ancestryOptionKeys("Gem Ancestry (Amethyst)")).toEqual(["amethyst", "force"]);
   });
 
+  it("reads the colour from a 2024 lineage document's book name", () => {
+    expect(DDBRace.ancestryOptionKeys("Black Dragon Ancestor", "Draconic Ancestry")).toEqual(["black", "acid"]);
+  });
+
   it("keeps a name that is not a dragon as the key", () => {
     expect(DDBRace.ancestryOptionKeys("Floral Legacy: Beauty")).toEqual(["beauty"]);
   });

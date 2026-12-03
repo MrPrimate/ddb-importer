@@ -347,8 +347,9 @@ export default class DDBRace {
    * so a re-import writes the same ids over the previous ones.
    *
    * onSpecies keeps the advancement on the species: the choice between a trait's own options
-   * (Draconic Ancestry, Breath Weapon) has to be offered there, because the options are imported
-   * in place of the trait and there is no trait item to carry it.
+   * (the 2014 Draconic Ancestry, Breath Weapon) has to be offered there, because the options are
+   * imported in place of the trait and there is no trait item to carry it. A lineage choice trait
+   * (SpeciesLineage) keeps its item and offers the choice itself.
    */
   _addTraitAdvancement(trait: IDDBRacialTraitDefinition, advancement: I5eAdvancement, { onSpecies = false } = {}) {
     if (onSpecies) {
@@ -463,8 +464,11 @@ export default class DDBRace {
     return damageType ? [key, damageType] : [key];
   }
 
-  /** Words an ancestry option label carries that never tell the options apart. */
-  static ANCESTRY_LABEL_WORDS = ["ancestry", "legacy", "dragon"];
+  /**
+   * Words an ancestry option label carries that never tell the options apart ("ancestor" is in the
+   * book names of the 2024 lineage documents, "Black Dragon Ancestor").
+   */
+  static ANCESTRY_LABEL_WORDS = ["ancestry", "ancestor", "legacy", "dragon"];
 
   /** Whether an option name contains one of the keys as whole words (keys are matched literally). */
   static ancestryOptionMatches(keys: string[], name: string): boolean {
@@ -483,8 +487,7 @@ export default class DDBRace {
     const index = this._compendiums.traits?.index;
     const advancementRecord = this.data.system.advancement;
     if (!index || !advancementRecord) return;
-    const poolEntries = (advancementId: string) => {
-      const advancement = advancementRecord[advancementId] as I5eAdvancementItemChoice | undefined;
+    const poolEntries = (advancement: I5eAdvancementItemChoice | undefined) => {
       return (advancement?.configuration.pool ?? [])
         .map((entry) => index.find((i: TIndexEntry) => i.uuid === entry.uuid) as TIndexEntry | undefined)
         .filter((entry): entry is TIndexEntry => Boolean(entry?.uuid && entry.name));
@@ -492,16 +495,16 @@ export default class DDBRace {
 
     for (const rule of DICTIONARY.parsing.speciesAncestryGrants) {
       if (rule.rules && rule.rules !== rules) continue;
-      const ancestry = this.speciesTraitChoices.get(rule.ancestry);
+      const ancestry = this.#ancestryChoice(rule.ancestry);
       if (!ancestry) continue;
-      const ancestryOptions = poolEntries(ancestry.advancementId);
+      const ancestryOptions = poolEntries(ancestry.advancement);
       if (ancestryOptions.length === 0) continue;
       const grants = new Map<string, I5eAdvancement[]>();
 
       for (const grantName of rule.grants) {
         const granted = this.speciesTraitChoices.get(grantName);
         if (!granted) continue;
-        const grantedOptions = poolEntries(granted.advancementId);
+        const grantedOptions = poolEntries(advancementRecord[granted.advancementId] as I5eAdvancementItemChoice | undefined);
         const matches = ancestryOptions.map((option) => {
           const keys = DDBRace.ancestryOptionKeys(option.name as string, rule.ancestry);
           return grantedOptions.filter((candidate) => DDBRace.ancestryOptionMatches(keys, candidate.name as string));
@@ -548,6 +551,25 @@ export default class DDBRace {
         });
       }
     }
+  }
+
+  /**
+   * The ItemChoice between an ancestry trait's options: on the species, or on the trait's own item
+   * where the trait is a lineage choice trait (SpeciesLineage; the 2024 Draconic Ancestry).
+   */
+  #ancestryChoice(traitName: string): { trait: IDDBRacialTraitDefinition; advancement: I5eAdvancementItemChoice } | null {
+    const onSpecies = this.speciesTraitChoices.get(traitName);
+    if (onSpecies) {
+      const advancement = this.data.system.advancement?.[onSpecies.advancementId] as I5eAdvancementItemChoice | undefined;
+      return advancement ? { trait: onSpecies.trait, advancement } : null;
+    }
+    if (!SpeciesLineage.isChoiceTrait(traitName, this)) return null;
+    for (const entry of this.ownedTraitAdvancements.values()) {
+      if (utils.nameString(entry.trait.name) !== utils.nameString(traitName)) continue;
+      const advancement = entry.advancements.find((held) => held.type === "ItemChoice");
+      if (advancement) return { trait: entry.trait, advancement: advancement as unknown as I5eAdvancementItemChoice };
+    }
+    return null;
   }
 
   /** The owner tag of the advancements this species writes onto its traits' compendium documents. */
@@ -1187,8 +1209,15 @@ export default class DDBRace {
 
       for (const option of choiceOptions) {
 
-        // documents of the retired per-lineage species (SpeciesLineageMigration) are never offered
-        const current = (entries: ITraitIndexEntry[]) => entries.filter((entry) => !SpeciesLineage.isRetiredDocument(entry));
+        // documents of the retired per-lineage species (SpeciesLineageMigration) are never offered,
+        // and a lineage choice trait offers its lineage documents: a munch from before the lineage
+        // model left its options under DDB's names ("Draconic Ancestry: Black Dragon") with the same
+        // DDB ids until the migration retires them
+        const current = (entries: ITraitIndexEntry[]) => {
+          const live = entries.filter((entry) => !SpeciesLineage.isRetiredDocument(entry));
+          const lineageOptions = isLineageChoice ? live.filter((entry) => SpeciesLineage.isOptionDocument(entry)) : [];
+          return lineageOptions.length > 0 ? lineageOptions : live;
+        };
         const compendiumFeature: ITraitIndexEntry | null = current(this.getCompendiumIxByFlagsAll<ITraitIndexEntry>(["traits"], { // action feature
           componentId: option.id,
           is2014: this.is2014,
