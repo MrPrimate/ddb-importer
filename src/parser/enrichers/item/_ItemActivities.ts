@@ -53,11 +53,17 @@ export function removeItemSpellCasts(enricher: DDBEnricherData): void {
  */
 export function weaponRange(enricher: DDBEnricherData): { value: string; units: TDistanceUnit } {
   const parser = enricher.ddbParser as DDBItem | undefined;
-  // the parser has already resolved the weapon's range, including DDB's reach weapons listed at 5
-  const range = (parser?.data?.system as { range?: { value?: number | null; long?: number | null } } | undefined)?.range;
   const definition = parser?.ddbDefinition;
-  const value = range?.long || range?.value || definition?.longRange || definition?.range || 5;
-  return { value: String(value), units: "ft" };
+  if (definition) {
+    // the enricher runs before the parser sets the weapon's final range, so this mirrors it: DDB
+    // lists reach weapons at 5 feet, and a thrown weapon's long range is its reach for a rider
+    const short = definition.range || 5;
+    const reach = definition.properties?.some((property) => property.name === "Reach") && short === 5 ? 5 : 0;
+    const long = definition.longRange && definition.longRange !== definition.range ? definition.longRange : 0;
+    return { value: String((long || short) + reach), units: "ft" };
+  }
+  const range = (parser?.data?.system as { range?: { value?: number | null; long?: number | null } } | undefined)?.range;
+  return { value: String(range?.long || range?.value || 5), units: "ft" };
 }
 
 /** Secondary modes start without the weapon's damage, charge cost, area or applied effects. */
@@ -115,7 +121,7 @@ interface IItemFeatureOptions {
   /** one creature (or `targetCount`) rather than the user */
   targetCreature?: boolean;
   targetCount?: string;
-  duration?: { value: string; units: string; special?: string };
+  duration?: { value: string; units: string; special?: string; concentration?: boolean };
   roll?: { formula: string; name: string };
   /** offers the item's effects matched to it on its card */
   effects?: boolean;
@@ -518,6 +524,22 @@ export function setItemCastCharges(
     ]);
     if (cast.dc !== undefined) setItemCastDC(activity, cast.dc);
   }
+}
+
+/**
+ * Makes a named activity spend nothing when the item has a cast of `spell`, so a utility describing
+ * how the item produces the spell and the cast do not both spend the charge. Run from `cleanup`,
+ * after `setItemCastCharges`.
+ */
+export function freeActivityWhenCast(
+  data: { system?: { activities?: Record<string, I5eActivity> } },
+  name: string,
+  spell: string,
+): void {
+  const activities = Object.values(data.system?.activities ?? {});
+  if (!activities.some((activity) => activity.type === "cast" && itemCastSpellName(activity) === spell)) return;
+  const activity = activities.find((candidate) => candidate.name === name);
+  if (activity) foundry.utils.setProperty(activity, "consumption.targets", []);
 }
 
 /** Overrides a cast's save DC, keeping any attack bonus override it already has. */
