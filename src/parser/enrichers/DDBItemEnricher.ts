@@ -38,8 +38,15 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   }
 
   override NAME_HINTS: Record<string, string> = {
-    // the SRD summon table matches it too; this extends that enricher
+    // The Griffon's Saddlebag: Book Two rarity records
+    "Abjurer's Bangle (Uncommon)": "Abjurer's Bangle",
+    "Abjurer's Bangle (Rare)": "Abjurer's Bangle",
+    "Abjurer's Bangle (Very Rare)": "Abjurer's Bangle",
+    // The Griffon's Saddlebag: Book Two, one record per bow or crossbow (Sword of the Spelldrinker is Grim Hollow's)
+    ...Object.fromEntries(["Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((bow) => [`${bow} of the Spelldrinker`, "Bow of the Spelldrinker"])),
+    // the SRD summon table matches these too; their enrichers extend that one
     "Staff of Ruling": "Staff of Ruling",
+    "Bracers of the Iron Octopus": "Bracers of the Iron Octopus",
     // the "Hellfire " include hint would otherwise send it to the Hellfire Weapon family
     "Hellfire Pitchfork": "Hellfire Pitchfork",
     // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint
@@ -206,6 +213,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // every True Name weapon and Bloodsbane oil (The Illrigger Revised), one record per weapon or component
     "True Name ": "True Name",
     "Bloodsbane (": "Bloodsbane",
+    // The Griffon's Saddlebag: Book Two, one record per weapon, and the roots
+    " of Verdict": "Weapon of Verdict",
+    " of the Cobra": "Bow of the Cobra",
+    " of the Twilight Valkyrie": "Bow of the Twilight Valkyrie",
     // Book of Ebon Tides armor families, one record per armor
     "Armor of the Black River": "Armor of the Black River",
     "Armor of the White Rose": "Armor of the White Rose",
@@ -796,6 +807,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Painted Stones": ItemEnrichers.PaintedStones,
     "True Name": ItemEnrichers.TrueName,
     "Bloodsbane": ItemEnrichers.Bloodsbane,
+    "Abjurer's Bangle": ItemEnrichers.AbjurersBangle,
+    "Weapon of Verdict": ItemEnrichers.WeaponOfVerdict,
+    "Bow of the Cobra": ItemEnrichers.BowOfTheCobra,
+    "Bow of the Spelldrinker": ItemEnrichers.BowOfTheSpelldrinker,
+    "Bow of the Twilight Valkyrie": ItemEnrichers.BowOfTheTwilightValkyrie,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};
