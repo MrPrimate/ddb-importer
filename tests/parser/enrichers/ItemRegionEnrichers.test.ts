@@ -627,3 +627,25 @@ describe("The Illrigger Revised families", () => {
     expect(enricher.ENRICHERS["Bloodsbane"]).toBe(ItemEnrichers.Bloodsbane);
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two families", () => {
+  it("reaches each family enricher from its weapon, bow or rarity records", () => {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    for (const rarity of ["Uncommon", "Rare", "Very Rare"]) {
+      expect(enricher.NAME_HINTS[`Abjurer's Bangle (${rarity})`]).toBe("Abjurer's Bangle");
+    }
+    for (const bow of ["Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"]) {
+      expect(enricher.NAME_HINTS[`${bow} of the Spelldrinker`]).toBe("Bow of the Spelldrinker");
+    }
+    // Grim Hollow's sword of the same name is another item
+    expect(enricher.NAME_HINTS["Sword of the Spelldrinker"]).toBeUndefined();
+    expect(enricher.NAME_HINT_INCLUDES[" of Verdict"]).toBe("Weapon of Verdict");
+    expect(enricher.NAME_HINT_INCLUDES[" of the Cobra"]).toBe("Bow of the Cobra");
+    expect(enricher.NAME_HINT_INCLUDES[" of the Twilight Valkyrie"]).toBe("Bow of the Twilight Valkyrie");
+    expect(enricher.ENRICHERS["Abjurer's Bangle"]).toBe(ItemEnrichers.AbjurersBangle);
+    expect(enricher.ENRICHERS["Weapon of Verdict"]).toBe(ItemEnrichers.WeaponOfVerdict);
+    expect(enricher.ENRICHERS["Bow of the Cobra"]).toBe(ItemEnrichers.BowOfTheCobra);
+    expect(enricher.ENRICHERS["Bow of the Spelldrinker"]).toBe(ItemEnrichers.BowOfTheSpelldrinker);
+    expect(enricher.ENRICHERS["Bow of the Twilight Valkyrie"]).toBe(ItemEnrichers.BowOfTheTwilightValkyrie);
+  });
+});

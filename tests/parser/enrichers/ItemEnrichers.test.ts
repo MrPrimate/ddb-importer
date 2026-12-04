@@ -43,7 +43,7 @@ import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import { findSRDItemSummon } from "../../../src/parser/companions/types/SRDItemSummonTable";
-import { artifactStage, dropAutoChanges, itemActivityId, retributiveStrike, weaponDamageBonus } from "../../../src/parser/enrichers/item/_ItemActivities";
+import { artifactStage, dropAutoChanges, freeActivityWhenCast, itemActivityId, retributiveStrike, weaponDamageBonus, weaponRange } from "../../../src/parser/enrichers/item/_ItemActivities";
 
 type TEnricher = new (options: any) => any;
 
@@ -8376,5 +8376,477 @@ describe("The Illrigger Revised item pass (2026-12-03)", () => {
     // the unmunched family root changes nothing
     const root = named(ItemEnrichers.Bloodsbane, "Bloodsbane", "potion");
     expect([root.type, root.activity, root.override, root.effects, root.additionalActivities]).toEqual([null, null, null, [], []]);
+  });
+});
+
+describe("The Griffon's Saddlebag: Book Two item pass, A and B (2026-12-03)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, any> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+
+  it("sets the pools DDB's payload has no limited use for", () => {
+    const pool = (Enricher: TEnricher, name: string, parsingType?: string) => {
+      const { uses } = named(Enricher, name, parsingType).override;
+      return [uses.max, uses.recovery];
+    };
+    expect(pool(ItemEnrichers.AbjurersBangle, "Abjurer's Bangle (Rare)")).toEqual(["75", []]);
+    expect(pool(ItemEnrichers.AbjurersBangle, "Abjurer's Bangle (Very Rare)")).toEqual(["120", []]);
+    expect(pool(ItemEnrichers.BandolierOfTheElements, "Bandolier of the Elements")).toEqual(["6", [{ period: "dawn", type: "formula", formula: "1d6" }]]);
+    expect(pool(ItemEnrichers.BaneShield, "Bane Shield")).toEqual(["3", [{ period: "dawn", type: "formula", formula: "1d3" }]]);
+    expect(pool(ItemEnrichers.BloodmireRodOfTheWitchDoctor, "Bloodmire Rod of the Witch Doctor")).toEqual(["6", [{ period: "dusk", type: "formula", formula: "1d4 + 2" }]]);
+    expect(pool(ItemEnrichers.WeaponOfVerdict, "Whip of Verdict", "weapon")).toEqual(["3", [{ period: "dawn", type: "formula", formula: "1d3" }]]);
+    expect(pool(ItemEnrichers.BowOfTheCobra, "Longbow of the Cobra", "weapon")).toEqual(["4", [{ period: "dawn", type: "formula", formula: "1d4" }]]);
+    expect(pool(ItemEnrichers.BowOfTheSpelldrinker, "Longbow of the Spelldrinker", "weapon")).toEqual(["1", [{ period: "sr", type: "recoverAll" }]]);
+    expect(pool(ItemEnrichers.BeltOfTheHellHound, "Belt of the Hell Hound")).toEqual(["1", [{ period: "dawn", type: "recoverAll" }]]);
+    // the bangle's root names no ward
+    expect(named(ItemEnrichers.AbjurersBangle, "Abjurer's Bangle").override).toBeNull();
+    // the parsed primary spends the pool, which a character import does not link
+    for (const [Enricher, name] of [
+      [ItemEnrichers.BaneShield, "Bane Shield"],
+      [ItemEnrichers.BellOfAlarm, "Bell of Alarm"],
+      [ItemEnrichers.BloodhoundAmulet, "Bloodhound Amulet"],
+      [ItemEnrichers.BeltOfTheHellHound, "Belt of the Hell Hound"],
+      [ItemEnrichers.BuletteBulwark, "Bulette Bulwark"],
+      [ItemEnrichers.BrambleBuckler, "Bramble Buckler"],
+    ] as [TEnricher, string][]) {
+      expect(named(Enricher, name).activity.addItemConsume).toBe(true);
+    }
+  });
+
+  it("scales the bangle's ward with the damage it takes", () => {
+    const [ward] = named(ItemEnrichers.AbjurersBangle, "Abjurer's Bangle (Uncommon)").additionalActivities;
+    expect(ward).toMatchObject({
+      init: { name: "Ward Takes the Damage" },
+      overrides: { addItemConsume: true, itemConsumeValue: "1", addScalingMode: "amount", addScalingFormula: "1", addConsumptionScalingMax: "30" },
+      build: { activationOverride: { type: "reaction" } },
+    });
+  });
+
+  it("gives the beads' daily use back to the user's own class pool", () => {
+    const beads = named(ItemEnrichers.BeadsOfMeditation, "Beads of Meditation");
+    // ending the charm or fear is at will
+    expect(beads.activity).toMatchObject({ noConsumeTargets: true });
+    const restores = beads.additionalActivities.map((activity: any) => [
+      activity.overrides.data.visibility.identifier,
+      // dnd5e ignores the identifier without a level bound; each pool starts at its feature's level
+      activity.overrides.data.visibility.level.min,
+      activity.overrides.additionalConsumptionTargets.map((target: any) => [target.target, target.value]),
+      activity.overrides.addItemConsume,
+    ]);
+    expect(restores).toEqual([
+      ["monk", 2, [["feat:monks-focus", "-(1d4 + 1)"]], true],
+      ["cleric", 2, [["feat:channel-divinity-cleric", "-1"]], true],
+      ["paladin", 3, [["feat:channel-divinity-paladin", "-1"]], true],
+    ]);
+  });
+
+  it("makes the bandolier's dagger and the beard cannon's bead ranged attacks on the pool", () => {
+    const dagger = named(ItemEnrichers.BandolierOfTheElements, "Bandolier of the Elements");
+    expect(dagger.type).toBe("attack");
+    expect(dagger.activity).toMatchObject({
+      activationType: "bonus",
+      addItemConsume: true,
+      // a flat bonus: the item is not a weapon, so no ability or proficiency would apply on its own
+      data: {
+        attack: { ability: "", bonus: "@abilities.dex.mod + @prof", flat: true, type: { value: "ranged" } },
+        range: { value: "20", units: "ft", special: "Long range 60 feet" },
+        visibility: { requireMagic: true },
+      },
+    });
+    expect(dagger.activity.data.damage.parts.map((part: any) => [part.number, part.denomination, part.types])).toEqual([
+      [1, 4, ["piercing"]],
+      [1, 6, ["acid", "cold", "fire", "lightning", "poison", "thunder"]],
+    ]);
+    const bead = named(ItemEnrichers.BeardCannon, "Beard Cannon");
+    expect(bead.type).toBe("attack");
+    expect(bead.activity.data.damage.parts.map((part: any) => [part.number, part.denomination, part.types])).toEqual([[2, 6, ["bludgeoning"]]]);
+    expect(bead.activity.data.range).toMatchObject({ value: "15", units: "ft", special: "Long range 30 feet" });
+    expect(bead.activity.data.attack).toMatchObject({ bonus: "@abilities.dex.mod + @prof", flat: true });
+    // a missed dagger returns to its sheath
+    expect(dagger.additionalActivities[0]).toMatchObject({
+      init: { name: "Dagger Returns" },
+      overrides: { noConsumeTargets: false, additionalConsumptionTargets: [{ type: "itemUses", value: "-1" }] },
+    });
+  });
+
+  it("curses the attacker of the bane shield for one roll until the end of its next turn", () => {
+    const [ac5e, curse] = named(ItemEnrichers.BaneShield, "Bane Shield").effects;
+    // AC5e deletes the effect after the first penalised roll of either kind
+    expect(ac5e).toMatchObject({ activityMatch: "Curse", ac5eOnly: true, options: { transfer: false, expiry: "targetEnd" } });
+    expect(ac5e.ac5eChanges.map((change: any) => [change.key, change.value])).toEqual([
+      ["flags.automated-conditions-5e.attack.bonus", "bonus=-1d4; usesCount=1"],
+      ["flags.automated-conditions-5e.check.bonus", "bonus=-1d4; usesCount=1"],
+    ]);
+    expect(curse).toMatchObject({ activityMatch: "Curse", ac5eNever: true, options: { transfer: false, expiry: "targetEnd" } });
+    expect(curse.changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.rolls.attack.mwak.bonus", "-1d4"],
+      ["system.rolls.attack.rwak.bonus", "-1d4"],
+      ["system.rolls.attack.msak.bonus", "-1d4"],
+      ["system.rolls.attack.rsak.bonus", "-1d4"],
+      ["system.rolls.ability.check.bonus", "-1d4"],
+    ]);
+  });
+
+  it("rolls the hell hound's howl as 6d6 fire, half on a save, apart from the 1d6 for an Advantage hit", () => {
+    const belt = named(ItemEnrichers.BeltOfTheHellHound, "Belt of the Hell Hound");
+    expect(belt.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 6, denomination: 6, types: ["fire"] }] });
+    expect(belt.activity.data.target.template).toMatchObject({ type: "cone", size: "15" });
+    expect(belt.additionalActivities[0]).toMatchObject({ init: { name: "Hellfire", type: "damage" }, build: { damageParts: [{ number: 1, denomination: 6, types: ["fire"] }] } });
+  });
+
+  it("moves the blackthorn spear's Stealth and speed into the spirit", () => {
+    const spear = named(ItemEnrichers.BlackthornSpearOfTheMoonlessHunter, "Blackthorn Spear of the Moonless Hunter", "weapon");
+    expect(names(spear)).toEqual(["Assume the Spirit", "Recall the Spear"]);
+    const [spirit] = spear.effects;
+    expect(spirit.activityMatch).toBe("Assume the Spirit");
+    expect(spirit.options.durationSeconds).toBe(28800);
+    expect(spirit.changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.skills.ste.roll.mode", "1"],
+      ["system.attributes.senses.ranges.darkvision", "60"],
+      ["system.attributes.movement.speeds.walk", "10"],
+    ]);
+    const name = "Blackthorn Spear of the Moonless Hunter";
+    const data: any = {
+      name,
+      effects: [{ name, system: { changes: [
+        { key: "system.skills.ste.roll.mode", value: "1" },
+        { key: "system.attributes.movement.speeds.walk", value: "10" },
+      ] } }],
+    };
+    spear.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes).toEqual([]);
+  });
+
+  it("builds the verdict weapons' Condemn on a charge at the weapon's reach and Commend as a touch heal", () => {
+    const range = (name: string, definition: Record<string, any>) =>
+      named(ItemEnrichers.WeaponOfVerdict, name, "weapon", definition).additionalActivities[0].build.rangeOverride.value;
+    // DDB lists reach weapons at 5 feet; a thrown weapon's rider reaches its long range
+    expect(range("Whip of Verdict", { range: 5, properties: [{ name: "Finesse" }, { name: "Reach" }] })).toBe("10");
+    expect(range("Dagger of Verdict", { range: 20, longRange: 60, properties: [{ name: "Thrown" }] })).toBe("60");
+    expect(range("Mace of Verdict", { range: 5, longRange: 5, properties: [] })).toBe("5");
+    const whip = named(ItemEnrichers.WeaponOfVerdict, "Whip of Verdict", "weapon");
+    expect(names(whip)).toEqual(["Condemn", "Commend"]);
+    const [condemn, commend] = whip.additionalActivities;
+    expect(condemn).toMatchObject({ overrides: { addItemConsume: true, itemConsumeValue: "1" }, build: { damageParts: [{ number: 1, denomination: 8, types: ["fire"] }] } });
+    expect(commend).toMatchObject({
+      init: { type: "heal" },
+      overrides: { addItemConsume: true, data: { healing: { number: 1, denomination: 8, bonus: "2" } } },
+      build: { rangeOverride: { units: "touch" } },
+    });
+  });
+
+  it("makes the cobra's acid a choice and lets the twilight valkyrie channel at -5", () => {
+    const cobra = named(ItemEnrichers.BowOfTheCobra, "Longbow of the Cobra", "weapon");
+    // DDB adds the 1d4 acid to every hit
+    expect(cobra.activity).toMatchObject({ primaryOnly: true, data: { damage: { includeBase: true, parts: [] } } });
+    expect(names(cobra)).toEqual(["Acid Coating"]);
+
+    const valkyrie = named(ItemEnrichers.BowOfTheTwilightValkyrie, "Longbow of the Twilight Valkyrie", "weapon");
+    expect(valkyrie.additionalActivities.map((activity: any) => [
+      activity.init.name,
+      activity.overrides.data.attack.bonus,
+      activity.overrides.data.damage.includeBase,
+      activity.overrides.data.damage.parts[0].types,
+    ])).toEqual([
+      ["Positive Energy Shot", "-5", true, ["radiant"]],
+      ["Negative Energy Shot", "-5", true, ["necrotic"]],
+    ]);
+    expect(valkyrie.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    const [positive, negativeAC5e, negative] = valkyrie.effects;
+    // the archer's own attack does not spend the Advantage
+    expect([positive.activityMatch, positive.options.expiry, positive.ac5eChanges[0].key, positive.ac5eChanges[0].value]).toEqual([
+      "Positive Energy Shot", "sourceStart", "flags.automated-conditions-5e.grants.attack.advantage", "usesCount=1; effectOriginTokenId !== tokenId",
+    ]);
+    expect([negativeAC5e.ac5eOnly, negativeAC5e.options.expiry, negativeAC5e.ac5eChanges[0].key, negativeAC5e.ac5eChanges[0].value]).toEqual([
+      true, "sourceEnd", "flags.automated-conditions-5e.attack.disadvantage", "usesCount=1; 1",
+    ]);
+    expect([negative.ac5eNever, negative.activityMatch, negative.options.expiry, negative.changes[0].key]).toEqual([
+      true, "Negative Energy Shot", "sourceEnd", "system.rolls.attack.mode",
+    ]);
+  });
+
+  it("counters a spell from the spelldrinker bow at a life force cost", () => {
+    const bow = named(ItemEnrichers.BowOfTheSpelldrinker, "Longbow of the Spelldrinker", "weapon");
+    expect(names(bow)).toEqual(["Drink the Spell", "Life Force Cost"]);
+    const [counter, cost] = bow.additionalActivities;
+    expect(counter).toMatchObject({
+      init: { type: "save" },
+      overrides: { addItemConsume: true, data: { damage: { onSave: "half", parts: [{ custom: { enabled: true, formula: "30" }, types: ["force"] }] } } },
+      build: { saveOverride: { ability: ["int", "wis", "cha"], dc: { formula: "16" } }, activationOverride: { type: "reaction" } },
+    });
+    expect(cost).toMatchObject({ init: { type: "damage" }, build: { targetOverride: { affects: { type: "self" } } } });
+  });
+
+  it("scales the bloodshard trident's offering with the shards it makes", () => {
+    const trident = named(ItemEnrichers.BloodshardTrident, "Bloodshard Trident", "weapon");
+    expect(names(trident)).toEqual(["Blood Offering", "Floating Shards"]);
+    const [offering] = trident.additionalActivities;
+    expect(offering.overrides.data.consumption.scaling).toEqual({ allowed: true, max: "3" });
+    expect(offering.build.damageParts[0]).toMatchObject({ custom: { enabled: true, formula: "5" }, scaling: { mode: "whole", formula: "5" }, types: ["necrotic"] });
+    const shards = trident.effects.filter((effect: any) => effect.type === "enchant");
+    expect(shards.map((effect: any) => effect.changes[0].value)).toEqual(["1d4[piercing]", "2d4[piercing]", "3d4[piercing]"]);
+  });
+
+  it("puts the macuahuitl's necrotic on the mark rather than every hit", () => {
+    const sword = named(ItemEnrichers.BrutalMacuahuitl, "Brutal Macuahuitl", "weapon");
+    expect(sword.activity).toMatchObject({ primaryOnly: true, data: { damage: { parts: [] } } });
+    const [mark] = sword.effects;
+    expect([mark.activityMatch, mark.options.expiry, mark.changes[0].value]).toEqual(["Marked for Death", "sourceStart", "healing"]);
+    const data: any = { system: { damage: { base: { types: ["slashing"] } } } };
+    sword.override.func({ enricher: { data } });
+    expect(data.system.damage.base.types).toEqual(["bludgeoning", "slashing"]);
+  });
+
+  it("enchants the unarmed strike in bestial form and a lycanthrope's claws or bite", () => {
+    const amulet = named(ItemEnrichers.AmuletOfTheLycanthrope, "Amulet of the Lycanthrope");
+    expect(amulet.type).toBe("enchant");
+    expect(amulet.activity).toMatchObject({
+      name: "Bestial Form",
+      activationType: "bonus",
+      addItemConsume: true,
+      data: { duration: { value: "1", units: "minute" }, restrictions: { type: "weapon", allowMagical: true } },
+    });
+    const [lycanthrope] = amulet.additionalActivities;
+    expect(lycanthrope).toMatchObject({
+      init: { name: "Empower Claws or Bite", type: "enchant" },
+      overrides: { noeffect: false, noConsumeTargets: true, data: { restrictions: { categories: ["natural"] } } },
+    });
+    const [claws, senses, empower] = amulet.effects;
+    expect(claws).toMatchObject({ type: "enchant", activityMatch: "Bestial Form", options: { durationSeconds: 60 } });
+    const change = (effect: any, key: string) => effect.changes.find((c: any) => c.key === key)?.value;
+    // dnd5e appends @mod to a weapon's base damage only when the formula lacks it
+    expect(change(claws, "system.damage.base.custom.formula")).toBe("1d8 + @mod");
+    expect(change(claws, "system.damage.base.types")).toBe("slashing");
+    expect(claws.data.flags.ddbimporter.effectRiders).toEqual([senses.data._id]);
+    expect(senses.options.transfer).toBe(true);
+    expect(senses.activityMatch).toBeUndefined();
+    expect(empower.activityMatch).toBe("Empower Claws or Bite");
+    expect(JSON.parse(change(empower, "activities[attack].damage.parts"))).toMatchObject({ number: 1, denomination: 8, types: ["necrotic"] });
+    expect(change(empower, "activities[save].save.dc.bonus")).toBe("3");
+    expect(change(empower, "system.properties")).toBe("mgc");
+    expect(amulet.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] });
+  });
+
+  it("summons the bracers' giant octopus as a construct with +2 AC, and turns it back", () => {
+    expect(findSRDItemSummon("Bracers of the Iron Octopus")).toMatchObject({ placement: "primary", profiles: [{ creature: "Giant Octopus" }] });
+    const bracers = named(ItemEnrichers.BracersOfTheIronOctopus, "Bracers of the Iron Octopus");
+    expect(bracers).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    expect(bracers.type).toBe("summon");
+    expect(bracers.activity).toMatchObject({
+      name: "Become Giant Octopus",
+      activationType: "action",
+      profileKeys: [{ name: "SRDCreatureGiantOctopus2014", count: "1" }],
+      summons: { match: { disposition: true }, bonuses: { ac: "2" } },
+      data: { creatureTypes: ["construct"], range: { value: "10", units: "ft" }, duration: { units: "spec" } },
+    });
+    expect(bracers.additionalActivities.map((activity: any) => [activity.init.name, activity.build.activationOverride.type])).toEqual([["Return to Bracer Form", "bonus"]]);
+    expect(bracers.effects.map((effect: any) => effect.options.transfer)).toEqual([true, true]);
+  });
+
+  it("rolls the arcanist gauntlets' d6 for free and spends charges only when they provide the slot", () => {
+    const gauntlets = named(ItemEnrichers.ArcanistGauntlets, "Arcanist Gauntlets");
+    expect(gauntlets.activity).toMatchObject({ noConsumeTargets: true, data: { roll: { formula: "1d6" } } });
+    expect(gauntlets.additionalActivities[0]).toMatchObject({
+      init: { name: "Provide the Slot" },
+      overrides: { addItemConsume: true, itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "5" },
+    });
+    expect(gauntlets.override.uses).toMatchObject({ max: "5", recovery: [{ period: "dawn", type: "recoverAll" }] });
+  });
+
+  it("gives the astronomer's stars back per constellation read and loses them at dusk", () => {
+    const boon = named(ItemEnrichers.AstronomersBoon, "Astronomer's Boon");
+    expect(boon.stopDefaultActivity).toBe(true);
+    // no stars until a constellation is read
+    expect(boon.override.uses).toMatchObject({ max: "5", spent: 5, recovery: [{ period: "dusk", type: "loseAll" }] });
+    const reads = boon.additionalActivities.slice(0, 3).map((activity: any) => [
+      activity.init.name,
+      activity.overrides.additionalConsumptionTargets[0].value,
+    ]);
+    expect(reads).toEqual([["Read The Drum", "-3"], ["Read The Knight", "-5"], ["Read The Seer", "-4"]]);
+    expect(boon.additionalActivities.slice(3).map((activity: any) => [activity.init.name, activity.overrides.addItemConsume])).toEqual([
+      ["The Drum", true], ["The Knight", true], ["The Seer", true],
+    ]);
+    const [ac5e, native] = boon.effects;
+    expect([ac5e.ac5eOnly, ac5e.ac5eChanges.map((change: any) => change.key)]).toEqual([
+      true, ["flags.automated-conditions-5e.check.bonus", "flags.automated-conditions-5e.save.bonus"],
+    ]);
+    expect(ac5e.ac5eChanges[0].value).toContain("usesCount=1");
+    expect([native.ac5eNever, native.changes.map((change: any) => change.key)]).toEqual([
+      true, ["system.rolls.ability.check.bonus", "system.rolls.ability.save.bonus"],
+    ]);
+  });
+
+  it("spends a hit die for the soulflame lantern's recovery and keeps its single use spent", () => {
+    const lantern = named(ItemEnrichers.BloodmireSoulflameLantern, "Bloodmire Soulflame Lantern");
+    const [recovery] = lantern.additionalActivities;
+    expect(recovery).toMatchObject({
+      init: { name: "Soulflame Recovery", type: "heal" },
+      overrides: {
+        addActivityConsume: true,
+        additionalConsumptionTargets: [{ type: "hitDice", target: "largest", value: "1" }],
+        data: { uses: { max: "1", recovery: [] }, healing: { custom: { enabled: true, formula: "max(1, @consumed.hd + @abilities.con.mod)" } } },
+      },
+      build: { activationOverride: { type: "reaction" } },
+    });
+    expect(lantern.override).toEqual({ retainActivityUseSpent: true });
+    // the curse's sacrifice
+    expect(lantern.additionalActivities[1]).toMatchObject({
+      init: { name: "Feed the Flame" },
+      overrides: { additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "1" }] },
+      build: { activationOverride: { type: "action" } },
+    });
+  });
+
+  it("splits the bulette torpedo's eruption damage and Prone from the parsed save", () => {
+    const torpedo = named(ItemEnrichers.BuletteTorpedo, "Bulette Torpedo", "weapon", { range: 30, longRange: 120, properties: [{ name: "Thrown" }] });
+    const [eruption] = torpedo.additionalActivities;
+    expect(eruption).toMatchObject({
+      init: { name: "Eruption", type: "save" },
+      build: {
+        saveOverride: { ability: ["str", "dex"], dc: { formula: "16" } },
+        damageParts: [{ number: 1, denomination: 6, types: ["bludgeoning"] }, { number: 1, denomination: 6, types: ["slashing"] }],
+        rangeOverride: { value: "120" },
+      },
+      overrides: { data: { damage: { onSave: "full" } } },
+    });
+    expect(torpedo.effects[0]).toMatchObject({ activityMatch: "Eruption", statuses: ["prone"], options: { expiry: null } });
+  });
+
+  it("spends the arc of the alicorn's trampling charge on the attack, with a free Prone save", () => {
+    const arc = named(ItemEnrichers.ArcOfTheAlicorn, "Arc of the Alicorn", "weapon");
+    const trample = arc.additionalActivities.find((activity: any) => activity.init.name === "Trampling Arrow");
+    expect(trample).toMatchObject({
+      init: { type: "attack" },
+      overrides: {
+        addItemConsume: true,
+        itemConsumeValue: "1",
+        data: { damage: { includeBase: true, parts: [{ number: 3, denomination: 6, types: ["force"] }] }, visibility: { requireMagic: true } },
+      },
+    });
+    const prone = arc.additionalActivities.find((activity: any) => activity.init.name === "Trampling Arrow: Prone");
+    expect(prone).toMatchObject({ init: { type: "save" }, overrides: { noConsumeTargets: true, addItemConsume: false } });
+    expect(arc.effects.find((effect: any) => effect.statuses?.includes("prone")).activityMatch).toBe("Trampling Arrow: Prone");
+  });
+
+  it("lets the hat's floating disk cast under either printing's name spend the charge", async () => {
+    const hat = named(ItemEnrichers.BellhopTopper, "Bellhop Topper");
+    hat.data.system.activities = {
+      toss: { name: "Toss the Hat", type: "utility", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      cast: { name: "Floating Disk", type: "cast", consumption: { targets: [] }, range: { value: "30", units: "ft" } },
+    };
+    await hat.cleanup();
+    expect(hat.data.system.activities.toss.consumption.targets).toEqual([]);
+    expect(hat.data.system.activities.cast.consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+    expect(hat.data.system.activities.cast.range).toMatchObject({ value: "5", units: "ft", override: true });
+
+    const eye = named(ItemEnrichers.AppraisersEye, "Appraiser's Eye");
+    // a DDB item spell can arrive without a charge cost
+    eye.data.system.activities = { cast: { name: "Identify", type: "cast", activation: { type: "minute", value: 1 }, consumption: { targets: [] } } };
+    await eye.cleanup();
+    expect(eye.data.system.activities.cast.activation).toMatchObject({ type: "action", value: 1, override: true });
+    expect(eye.data.system.activities.cast.consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+
+    const key = named(ItemEnrichers.ArchivistsKey, "Archivist's Key");
+    key.data.system.activities = { cast: { name: "Magnificent Mansion", type: "cast", activation: { type: "minute", value: 1 }, consumption: { targets: [] } } };
+    await key.cleanup();
+    expect(key.data.system.activities.cast.activation).toMatchObject({ type: "action", value: 1, override: true });
+  });
+
+  it("makes arista's unseen servant at will for a wizard and drops the see invisibility cast", async () => {
+    const wand = named(ItemEnrichers.AristaWandOfTheSpire, "Arista, Wand of the Spire");
+    const daily = () => ({ uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } });
+    wand.data.system.activities = {
+      servant: { name: "Unseen Servant", type: "cast", ...daily() },
+      sight: { name: "See Invisibility", type: "cast", ...daily() },
+      sanctuary: { name: "Sanctuary", type: "cast", ...daily() },
+    };
+    await wand.cleanup();
+    expect(Object.keys(wand.data.system.activities)).toEqual(["servant", "sanctuary"]);
+    expect(wand.data.system.activities.servant).toMatchObject({
+      uses: { max: "", recovery: [] },
+      consumption: { targets: [] },
+      visibility: { identifier: "wizard", level: { min: 5, max: null } },
+    });
+    expect(wand.data.system.activities.sanctuary.uses.max).toBe("1");
+    expect(wand.override.retainActivityUseSpent).toBe(true);
+  });
+
+  it("gives the wayfarer's plane shift one item use without recovery, over a minute", async () => {
+    const badge = named(ItemEnrichers.BadgeOfTheWayfarer, "Badge of the Wayfarer");
+    // without a plane shift cast, the recital spends the use
+    expect(badge.activity).toMatchObject({ name: "Recite the Command Phrase", activationType: "minute", addItemConsume: true });
+    expect(badge.override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [] } });
+    badge.data.system.activities = {
+      recite: { name: "Recite the Command Phrase", type: "utility", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      cast: { name: "Plane Shift", type: "cast", consumption: { targets: [] } },
+    };
+    await badge.cleanup();
+    expect(badge.data.system.activities.recite.consumption.targets).toEqual([]);
+    expect(badge.data.system.activities.cast).toMatchObject({
+      consumption: { targets: [{ type: "itemUses", value: "1" }] },
+      activation: { type: "minute", value: 1, override: true },
+    });
+  });
+
+  it("gives aurora dust a pinch per use and the eldritch archer's bow its d10 force", () => {
+    const dust = named(ItemEnrichers.AuroraDust, "Aurora Dust", "consumable");
+    expect(dust.activity).toMatchObject({ name: "Sprinkle a Pinch", addItemConsume: true });
+    expect(dust.override.uses).toMatchObject({ max: "10" });
+
+    const bow = named(ItemEnrichers.BowOfTheEldritchArcher, "Bow of the Eldritch Archer", "weapon");
+    expect(bow.additionalActivities[0]).toMatchObject({
+      init: { name: "Piercing Projectile", type: "save" },
+      build: { saveOverride: { ability: ["dex"], dc: { formula: "15" } }, damageParts: [{ number: 1, denomination: 10, types: ["force"] }] },
+    });
+    const data: any = { system: { damage: { base: { number: 1, denomination: 6, types: ["force"] } } } };
+    bow.override.func({ enricher: { data } });
+    expect(data.system.damage.base.denomination).toBe(10);
+  });
+
+  it("gates ao hai's wrath AC on wearing no armor where dnd5e can tell", () => {
+    const ac = () => {
+      const effect = named(ItemEnrichers.AoHaisFang, "Ao Hai's Fang", "weapon").effects
+        .find((candidate: any) => candidate.changes.some((change: any) => change.key === "system.attributes.ac.bonus"));
+      return { name: effect.name, ...effect.changes.find((change: any) => change.key === "system.attributes.ac.bonus") };
+    };
+    const original = (globalThis as any).game.system;
+    const spy = vi.spyOn(foundry.utils, "isNewerVersion").mockImplementation((next, current) =>
+      String(next).localeCompare(String(current), undefined, { numeric: true }) > 0);
+    try {
+      // ungated, the scales are their own effect for the player to apply when unarmored
+      (globalThis as any).game.system = { ...(original ?? {}), version: "6.0.6" };
+      expect(ac().name).toBe("Dragon King's Wrath: Scales");
+      expect(ac().conditions).toBeUndefined();
+      (globalThis as any).game.system = { ...(original ?? {}), version: "6.1.0" };
+      expect(ac().name).toBe("Dragon King's Wrath");
+      expect(ac().conditions).toContain("equippedArmor");
+    } finally {
+      (globalThis as any).game.system = original;
+      spy.mockRestore();
+    }
+  });
+
+  it("frees a description activity once the item's cast spends the use, and reaches a weapon's long range", () => {
+    const data: any = { system: { activities: {
+      a: { name: "Twist the Key", type: "utility", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+    } } };
+    // no cast for the spell: the description activity keeps the spend
+    freeActivityWhenCast(data, "Twist the Key", "Magnificent Mansion");
+    expect(data.system.activities.a.consumption.targets).toHaveLength(1);
+    data.system.activities.b = { name: "Mordenkainen's Magnificent Mansion", type: "cast", consumption: { targets: [{ type: "itemUses", value: "1" }] } };
+    freeActivityWhenCast(data, "Twist the Key", "Mordenkainen's Magnificent Mansion");
+    expect(data.system.activities.a.consumption.targets).toEqual([]);
+    expect(data.system.activities.b.consumption.targets).toHaveLength(1);
+
+    expect(weaponRange({ ddbParser: { ddbDefinition: { range: 20, longRange: 60 } } } as any)).toEqual({ value: "60", units: "ft" });
+    expect(weaponRange({ ddbParser: { ddbDefinition: { range: 5, properties: [{ name: "Reach" }] } } } as any)).toEqual({ value: "10", units: "ft" });
   });
 });
