@@ -201,6 +201,23 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     range: { value: 60, units: "ft" },
     profiles: [{ creature: "Berserker", count: "3d4 + 3" }],
   },
+  {
+    // The Griffon's Saddlebag: Book Two; the rest of the bracers is item/BracersOfTheIronOctopus.ts,
+    // which extends the table's enricher and makes the octopus a construct with +2 AC
+    match: "Bracers of the Iron Octopus",
+    activityName: "Become Giant Octopus",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Speak the command word: the bracers fall off and become a giant octopus under your control that acts on its own initiative; command it mentally within 60 feet. At 0 hit points it reverts and the bracers are destroyed",
+    range: { value: 10, units: "ft" },
+    duration: { units: "spec", special: "Until you speak the command word again, or it drops to 0 hit points" },
+    profiles: [{ creature: "Giant Octopus" }],
+    revert: {
+      name: "Return to Bracer Form",
+      activationType: "bonus",
+      condition: "Speak the command word again: the bracers appear in a space the octopus occupied, and it regains all its hit points",
+    },
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   { match: "Staff of the Python", activityName: "Transform into Snake", placement: "additional", profiles: [{ creature: "Giant Constrictor Snake" }] },
   // Quests from the Infinite Staircase: the rest of the staff is item/StaffOfRuling.ts, which extends the table's enricher
