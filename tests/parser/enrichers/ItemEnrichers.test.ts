@@ -9335,6 +9335,13 @@ describe("item casts reshaped from the description", () => {
     for (const cast of Object.values(casts)) expect(cast.duration).toMatchObject({ value: "8", units: "hour", concentration: false, override: true });
   });
 
+  it("OilOfSlipperiness: both casts spend the vial, even when DDB ships one with no cost", async () => {
+    const casts = await parsedCasts(ItemEnrichers.OilOfSlipperiness, ["Freedom of Movement", "Grease"]);
+    for (const cast of Object.values(casts)) {
+      expect(cast.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+    }
+  });
+
   it("OilOfSlipperiness: drops the parse's own activity only when both casts are there", async () => {
     const parsed = async (spells: string[]) => {
       const activities: Record<string, any> = {

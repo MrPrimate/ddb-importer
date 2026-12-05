@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
+import { itemCastSpellName, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Oil of Slipperiness: one vial either coats a creature over 10 minutes, giving it freedom of
  * movement for 8 hours, or is poured as an action to duplicate grease in a 10-foot square for 8
  * hours. Both casts are read from the description and each spends the vial, so the parse's own
- * application activity is dropped once both are there.
+ * application activity is dropped once both are there. DDB ships the 2014 oil's Grease with no
+ * limited use, so it would otherwise cast for free; both casts are set to spend the vial.
  */
 export default class OilOfSlipperiness extends DDBEnricherData {
 
@@ -19,6 +20,10 @@ export default class OilOfSlipperiness extends DDBEnricherData {
         if (activity.type !== "cast") delete activities[id];
       }
     }
+    setItemCastCharges(this.data, [
+      { spell: "Freedom of Movement", charges: 1 },
+      { spell: "Grease", charges: 1 },
+    ]);
     const duration = { value: "8", units: "hour" as const, special: "", concentration: false };
     setItemCastDetails(this.data, {
       "Freedom of Movement": {
