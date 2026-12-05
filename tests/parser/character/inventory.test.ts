@@ -7,7 +7,7 @@
  */
 // the lib barrel first, so the parser modules inventory.ts pulls in resolve in their usual order
 import "../../../src/lib/_module";
-import { droppedStateCopyIds } from "../../../src/parser/character/inventory";
+import { droppedStateCopyIds, removeLinkedItemSpells } from "../../../src/parser/character/inventory";
 
 const item = (id: number, name: string, isAttuned = false) => ({ id, isAttuned, definition: { name } }) as any;
 const TRANSFORMED = "Galvanized Claw (Transformed)";
@@ -71,5 +71,17 @@ describe("droppedStateCopyIds", () => {
   it("keeps every copy of one name, as they are separate items", () => {
     expect([...droppedStateCopyIds([item(1, "Hoopak"), item(2, "Hoopak")])]).toEqual([]);
     expect([...droppedStateCopyIds([item(1, "Hoopak"), item(2, "Hoopak (Ranged)"), item(3, "Hoopak")])]).toEqual([2]);
+  });
+});
+
+describe("removeLinkedItemSpells", () => {
+  const spell = (name: string, removeSpell?: boolean) => ({
+    name,
+    flags: { ddbimporter: { removeSpell, dndbeyond: { lookup: "item", lookupId: 1 } } },
+  }) as any;
+
+  it("drops the item spells an item linked as casts and keeps the unlinked ones", () => {
+    const kept = removeLinkedItemSpells([spell("Fireball", true), spell("Fly", false), spell("Light")]);
+    expect(kept.map((entry) => entry.name)).toEqual(["Fly", "Light"]);
   });
 });

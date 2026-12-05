@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Mock deep dependency chain for DDBItem
 vi.mock("../../../src/parser/enrichers/mixins/DDBEnricherFactoryMixin", () => ({
   default: class {},
@@ -337,6 +338,25 @@ describe("DDBItem.getRechargeFormula", () => {
   it("reads an unspaced formula with no 'expended'", () => {
     expect(DDBItem.getRechargeFormula("The rod regains 1d4+1 charges daily at dawn.", 5)).toBe("1d4+1");
   });
+
+  it("recovers every charge when the item regains all of them, whatever other numbers its properties regain", () => {
+    const text = "The wand has 7 charges and regains all expended charges daily at dawn. Healing Light: the creature regains 10 hit points for each charge you spend.";
+    expect(DDBItem.getRechargeFormula(text, 7)).toBe("7");
+    expect(DDBItem.getRechargeFormula("The creature regains 10 hit points. The wand regains 1 expended charge daily at dawn.", 3)).toBe("1");
+  });
+
+  it("keeps the daily formula when regaining all charges is a later upgrade", () => {
+    const text = "The visor regains 1d3 expended charges daily at dawn. While attuned to both pieces, it regains all expended charges daily at dawn, instead of 1d3.";
+    expect(DDBItem.getRechargeFormula(text, 3)).toBe("1d3");
+    // a plural subject ("the pants regain")
+    expect(DDBItem.getRechargeFormula("The pants regain 1d3 expended charges daily at dawn. With the set, they regain all expended charges instead.", 3)).toBe("1d3");
+  });
+
+  it("reads charges named with 'of its' or 'its'", () => {
+    expect(DDBItem.getRechargeFormula("The staff regains 1d6 of its expended charges daily at dawn.", 10)).toBe("1d6");
+    expect(DDBItem.getRechargeFormula("The boots regain 1 expended charge daily at dawn.", 4)).toBe("1");
+    expect(DDBItem.getRechargeFormula("The mythallar regains all its expended charges at dawn. A creature takes 2d6 damage.", 10)).toBe("10");
+  });
 });
 
 // =============================================================================
@@ -369,6 +389,7 @@ describe("DDBItem.spellIgnoresConcentration", () => {
     "When Glow is cast using the widget, it lasts 1 hour, provided you maintain concentration on the spell.",
     "You deal extra damage to creatures under a spell you cast that requires Concentration.",
     "You can cast Glow from the widget.",
+    "A creature you speak to is calmed, as if affected by the Glow spell (no concentration required).",
   ])("does not match %s", (description) => {
     expect(DDBItem.spellIgnoresConcentration(description, "Glow")).toBe(false);
   });
@@ -398,8 +419,135 @@ describe("DDBItem.textChargeCount", () => {
     ["<p>Placing a full energy cell in the pistol gives the pistol 10 charges. Once the pistol has 0 charges, you can replace the energy cell.</p>", 10],
     ["<p>Once the belt has 0 charges, replace its cell. A full cell gives it 10 charges.</p>", 10],
     ["<p>Once the belt has 0 charges, replace its cell.</p>", null],
+    ["<p>The bracers have a total of 7 charges and regain all expended charges daily at dawn.</p>", 7],
+    ["<p>The staff gains 8 charges and regains 1d6 + 2 expended charges daily at dawn.</p>", 8],
+    ["<p>The staff regains 2 charges when you finish a long rest.</p>", null],
   ])("reads %s", (description, expected) => {
     expect(DDBItem.textChargeCount(description)).toBe(expected);
+  });
+});
+
+describe("DDBItem.textStatesChargePool", () => {
+  it.each([
+    ["<p>The wand has 7 charges.</p>", true],
+    ["<p>The cube can hold up to five charges.</p>", true],
+    ["<p>The lamp starts with 3 charges.</p>", true],
+    ["<p>If the blade has no charges, nothing happens.</p>", false],
+    ["<p>The staff has insufficient charges for that.</p>", false],
+    ["<p>Once the pistol has 0 charges, it can't fire.</p>", false],
+  ])("reads %s", (description, expected) => {
+    expect(DDBItem.textStatesChargePool(description)).toBe(expected);
+  });
+});
+
+describe("DDBItem.textScalesSpellCharges", () => {
+  it.each([
+    ["<p>The spell's level rises by one for each additional charge you expend.</p>", true],
+    ["<p>Expend any number of charges, with the number of charges determining the spell's level.</p>", true],
+    ["<p>You can expend 3 charges to cast Fireball.</p>", false],
+    ["<p>Cure wounds (1 charge per spell level, up to 4th).</p>", true],
+  ])("reads %s", (description, expected) => {
+    expect(DDBItem.textScalesSpellCharges(description)).toBe(expected);
+  });
+});
+
+describe("DDBItem.descriptionSpellOwnCount", () => {
+  it("reads the property's count, raised by a rarity tier the item meets", () => {
+    const html = "<p>Gloom (Rare+). You can cast Glow from the widget. This property can be used twice (Very Rare+: four times), regaining all expended uses daily at dusk.</p>";
+    expect(DDBItem.descriptionSpellOwnCount(html, "Glow", "Rare")).toBe(2);
+    expect(DDBItem.descriptionSpellOwnCount(html, "Glow", "Very Rare")).toBe(4);
+    expect(DDBItem.descriptionSpellOwnCount(html, "Glow", "Legendary")).toBe(4);
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Glow")).toBe("dusk");
+    expect(DDBItem.descriptionSpellOwnCount("<p>You can cast Glow from it three times.</p>", "Glow")).toBeNull();
+    expect(DDBItem.descriptionSpellOwnCount("<p>You can cast Glow. This property can be used 6 times.</p>", "Glow")).toBe(6);
+    expect(DDBItem.descriptionSpellOwnCount("<p>You can cast Glow from it. It can be used to cast this spell three times, regaining all expended uses daily at dusk.</p>", "Glow")).toBe(3);
+  });
+});
+
+describe("DDBItem.descriptionOtherCastHasOwnLimit", () => {
+  it("reads another casting property's own limit from the text alone", () => {
+    const html = "<p>Gloom (Rare+). You can cast Gloom from it. Once this property is used, it can't be used again until the next dusk.</p>"
+      + "<p>Glow (Very Rare+). You can cast Glow from it.</p>";
+    expect(DDBItem.descriptionOtherCastHasOwnLimit(html, "Glow")).toBe(true);
+    expect(DDBItem.descriptionOtherCastHasOwnLimit("<p>You can cast Glow from it. This property can be used three times.</p><p>You can cast Gloom from it.</p>", "Gloom")).toBe(true);
+    // a general limit paragraph casts nothing, and the spell's own paragraph is not another's
+    expect(DDBItem.descriptionOtherCastHasOwnLimit("<p>You can cast Glow from it.</p><p>Once this property has been used, it can't be used again until the next dawn.</p>", "Glow")).toBe(false);
+    expect(DDBItem.descriptionOtherCastHasOwnLimit("<p>You can cast Glow from it. It can't be used again until the next dawn.</p>", "Glow")).toBe(false);
+    expect(DDBItem.descriptionOtherCastHasOwnLimit("<p>You can cast Gloom from it. It can be used to cast this spell three times, regaining all expended uses daily at dusk.</p><p>You can cast Glow from it.</p>", "Glow")).toBe(true);
+    expect(DDBItem.descriptionOtherCastHasOwnLimit("<p>You can cast the following spells from it:</p><li>Glow</li><p>Once you use it to cast a spell, you can't cast that spell again until the next dawn.</p>", "Glow")).toBe(false);
+  });
+});
+
+describe("DDBItem.optionalAttunementSections", () => {
+  it("splits the heading and its OA properties from the rest of the text", () => {
+    const html = "<p>The widget hums.</p>"
+      + "<p><strong>Optional Attunement.</strong> If you attune to it, it gains the Glow property.</p>"
+      + "<p><strong>OA: Glow.</strong> As an action, you can cast glow from it.</p>"
+      + "<p>In addition, while attuned, it sheds light.</p>"
+      + "<p><strong>Gloom.</strong> You can cast gloom from it.</p>";
+    const sections = DDBItem.optionalAttunementSections(html);
+    expect(sections?.attuned).toEqual([
+      "Optional Attunement. If you attune to it, it gains the Glow property.",
+      "OA: Glow. As an action, you can cast glow from it.",
+      "In addition, while attuned, it sheds light.",
+    ]);
+    expect(sections?.other).toEqual(["The widget hums.", "Gloom. You can cast gloom from it."]);
+  });
+
+  it("is null without the heading", () => {
+    expect(DDBItem.optionalAttunementSections("<p>Requires attunement. You can cast glow from it.</p>")).toBeNull();
+  });
+});
+
+describe("DDBItem.descriptionSpellOwnLimit", () => {
+  it("reads a limit in the next cell of the spell's table row", () => {
+    const html = "<table><tr><td>Haste</td><td>Once used, it can't be used again until the next dawn.</td></tr></table>";
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Haste")).toBe("dawn");
+  });
+
+  it("reads a following-dawn limit and a cast that never returns", () => {
+    expect(DDBItem.descriptionSpellOwnLimit("<p>You can cast glow once from it. Once you've cast it this way, you can't do so again until the following dawn.</p>", "Glow")).toBe("dawn");
+    const html = "<p>You can cast either the glow or gloom spell from the widget. Once the widget has been used to cast a spell in this way, it can't be used to cast that spell again.</p>";
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Glow")).toBe("never");
+    expect(DDBItem.descriptionSpellOwnLimit("<p>You can cast glow from it. It can't be used to cast that spell again until the next dusk.</p>", "Glow")).toBe("dusk");
+    expect(DDBItem.descriptionSpellOwnLimit("<p>You can cast glow from it. Once the widget has been used, it can't be used again until 10 days have passed.</p>", "Glow")).toBe("never");
+    expect(DDBItem.descriptionSpellOwnLimit("<p>You can cast glow from it. It can't do so again until 1d3 days have passed.</p>", "Glow")).toBe("never");
+    // a days limit after an event, or before the sentence casting the spell, is not the cast's own
+    expect(DDBItem.descriptionSpellOwnLimit("<p>You can cast glow from it. When the glow fades, this property can't be used again until 2 days have passed.</p>", "Glow")).toBeNull();
+    expect(DDBItem.descriptionSpellOwnLimit("<p>It becomes a lamp for 12 hours. Once it has been used, it can't be used again until 2 days have passed. While a lamp, it lets you cast glow.</p>", "Glow")).toBeNull();
+    // a limit only after a bad roll leaves the cast free
+    expect(DDBItem.descriptionSpellOwnLimit("<p>You can cast glow from it. Then roll a d6. On a 1-2, you can't activate this property again until the following dawn.</p>", "Glow")).toBeNull();
+  });
+
+  it("reads once per day in the sentence naming the spell, under any of its spellings", () => {
+    expect(DDBItem.descriptionSpellOwnLimit("<p>The sword can cast the haste spell on you once per day.</p>", "Haste")).toBe("day");
+    const html = "<p>You can cast the light cantrip at will. You can cast colour spray once per day.</p>";
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Color Spray")).toBe("day");
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Light")).toBeNull();
+  });
+
+  it("reads no own limit from a daily sentence naming another of the item's spells", () => {
+    const html = "<p>You can cast blur or misty step once per day.</p>";
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Blur", ["Misty Step (Item)"])).toBeNull();
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Misty Step", ["Blur (Legacy) (Item)"])).toBeNull();
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Blur", ["Shield (Item)"])).toBe("day");
+  });
+
+  it("reads each spell's own daily limit from \"each once per day\"", () => {
+    const html = "<p>You can cast blur or misty step, each once per day.</p>";
+    expect(DDBItem.descriptionSpellOwnLimit(html, "Blur", ["Misty Step (Item)"])).toBe("day");
+  });
+});
+
+describe("DDBItem.perSpellResetPeriod", () => {
+  it.each([
+    ["<p>Once you use the sword to cast a spell, you can't cast that spell again from it until the next dawn.</p>", "dawn"],
+    ["<p>You can't cast this spell again in this way until the next dawn.</p>", "dawn"],
+    ["<p>Once the ring has been used to cast this spell, it can't be used to cast it again until the next dusk.</p>", "dusk"],
+    ["<p>The property can't be used this way again until the next dawn.</p>", "dawn"],
+    ["<p>The wand regains 1d6 + 1 expended charges daily at dawn.</p>", null],
+  ])("reads %s", (description, expected) => {
+    expect(DDBItem.perSpellResetPeriod(description)).toBe(expected);
   });
 });
 
@@ -414,6 +562,16 @@ describe("DDBItem.getMagicItemResetType", () => {
 
   it("maps sunset to dusk", () => {
     expect(DDBItem.getMagicItemResetType("The item regains expended charges each day at sunset.")).toBe("dusk");
+  });
+
+  it.each([
+    ["The dice have 6 charges and regain 1d6 charges daily at dawn.", "dawn"],
+    ["The rings have 5 charges, and regain 1 expended charge every day at dawn.", "dawn"],
+    ["This item has 3 charges and regains 1d3 charges each night at dusk.", "dusk"],
+    ["The necklace has 3 charges. It regains 1d3 charges nightly, at dusk.", "dusk"],
+    ["The ring has 3 charges, and regains all charges at dawn.", "dawn"],
+  ])("detects a plural regain or 'every day' in %s", (description, expected) => {
+    expect(DDBItem.getMagicItemResetType(description)).toBe(expected);
   });
 
   it.each([
@@ -1376,6 +1534,24 @@ describe("DDBItem.enricherCastsSpell", () => {
     expect(DDBItem.enricherCastsSpell([cast(3)], uuid, 3, 1)).toBe(true);
     expect(DDBItem.enricherCastsSpell([cast()], "Compendium.world.spells.Item.other", 1, 1)).toBe(false);
     expect(DDBItem.enricherCastsSpell([{ type: "utility" } as unknown as I5eActivity], uuid, 1, 1)).toBe(false);
+  });
+});
+
+describe("DDBItem.castActivityNames", () => {
+  const LEGACY = "Fireball (Staff of Fire) (Legacy)";
+  const BARE = "Fireball (Staff of Fire)";
+
+  it("keeps the legacy marker in the id whether or not the label shows it", () => {
+    expect(DDBItem.castActivityNames(LEGACY, { relinked2024: false, legacySuffix: true })).toEqual({ idName: LEGACY, activityName: LEGACY });
+    expect(DDBItem.castActivityNames(LEGACY, { relinked2024: false, legacySuffix: false })).toEqual({ idName: LEGACY, activityName: BARE });
+  });
+
+  it("drops the marker from both on a cast relinked to the 2024 printing", () => {
+    expect(DDBItem.castActivityNames(LEGACY, { relinked2024: true, legacySuffix: true })).toEqual({ idName: BARE, activityName: BARE });
+  });
+
+  it("leaves an unsuffixed name alone", () => {
+    expect(DDBItem.castActivityNames(BARE, { relinked2024: false, legacySuffix: false })).toEqual({ idName: BARE, activityName: BARE });
   });
 });
 

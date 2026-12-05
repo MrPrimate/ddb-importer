@@ -22,6 +22,7 @@ import { CURRENCY } from "./actor/currency";
 import { SOURCE_CATEGORIES, SOURCE_DATA } from "./generics/sources";
 import { NUMBER_MATRIX } from "./generics/numbers";
 import { COMPANIONS } from "./parsing/companions";
+import { ITEM_DESCRIPTION_SPELL_IGNORED_ITEMS } from "./parsing/itemSpells";
 import { SCENE_IMG } from "./encounters";
 import { IDENTIFIER_ADJUSTMENTS } from "./parsing/identifiers";
 import { LOADING_MESSAGES } from "./messages/messages";
@@ -90,6 +91,9 @@ const DICTIONARY = {
     dragonAncestryDamageTypes: DRAGON_ANCESTRY_DAMAGE_TYPES,
     nonItemChoiceLabels: NON_ITEM_CHOICE_LABELS,
     spellNamesWithConjunctions: SPELL_NAMES_WITH_CONJUNCTIONS,
+    itemDescriptionSpells: {
+      ignoredItems: ITEM_DESCRIPTION_SPELL_IGNORED_ITEMS,
+    },
     spellTableNameExpansions: SPELL_TABLE_NAME_EXPANSIONS,
   },
   identifierAdjustments: IDENTIFIER_ADJUSTMENTS,

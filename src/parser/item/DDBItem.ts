@@ -4,6 +4,7 @@ import { utils, logger, CompendiumHelper, DDBSources, DDBToolProficiencies, Item
 import { DDBItemActivity } from "../activities/_module";
 import { DDBItemEnricher, Effects } from "../enrichers/_module";
 import MagicItemMaker from "./MagicItemMaker";
+import ItemDescriptionSpells from "./ItemDescriptionSpells";
 import Vestige from "./Vestige";
 import { addRestrictionFlags } from "../../effects/restrictions";
 import { weaponMaterialVariant } from "../lib/WeaponMastery";
@@ -161,6 +162,15 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   #multiSaveSections?: { slice: ISectionSlice; save: IParsedSave }[];
   // the cast activities built from DDB's item spells, as opposed to an enricher's own casts
   #itemSpellCastIds: string[] = [];
+
+  /** Whether this build's item spells were read from the description rather than shipped by DDB. */
+  #descriptionSpellsAdded = false;
+
+  /** Whether the per-spell casts leave the item's own charge pool in place (see #basicMagicItem). */
+  #keepChargePool = false;
+
+  /** The max of a character import's pool read from the text, or null (see _generateUses). */
+  #textUsesMax: string | null = null;
   perSpell: IPerSpell;
   damageParts: I5eDamagePart[];
   healingParts: I5eDamagePart[];
@@ -324,6 +334,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   static async prepareSpellCompendiumIndex() {
+    DDBItem.#descriptionSpellIndexCache = new WeakMap();
     await CompendiumHelper.loadCompendiumIndex("spells", {
       fields: ["name", "flags.ddbimporter.id", "flags.ddbimporter.definitionId", "flags.ddbimporter.isLegacy", "flags.ddbimporter.originalName", "system.source.rules", "system.level"],
     });
@@ -2566,8 +2577,10 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
     // "regains 1d6 + 4 expended charges", also unspaced ("1d4+1") and without "expended"
     // ("regains 1d6+1 charges")
-    const chargeMatchFormula = /regains (\d*d\d+(?:\s*\+\s*\d+)?) (?:expended )?charges?/i;
-    const chargeMatchFixed = /regains (\d*) /i;
+    const chargeMatchFormula = /regains? (\d*d\d+(?:\s*\+\s*\d+)?) (?:of (?:its|their) )?(?:expended )?charges?/i;
+    // a number of charges, not another property's "regains 10 hit points"
+    const chargeMatchFixed = /regains? (\d+) (?:of (?:its|their) )?(?:expended )?charges?/i;
+    const chargeMatchAll = /regains? all (?:of )?(?:its |their )?(?:expended )?charges/i;
     const chargeMatchLastDitch = /(\d*d\d+\s*\+\s*\d+)/i;
     const chargeNextDawn = /can't be used this way again until the next/i;
 
@@ -2575,8 +2588,15 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     const matchFixed = chargeMatchFixed.exec(description);
     const matchLastDitch = chargeMatchLastDitch.exec(description);
 
+    // "regains all" only when it is the item's own recharge, not a later upgrade of it ("regains
+    // 1d3 expended charges daily at dawn" ... "regains all expended charges instead")
+    const matchAll = chargeMatchAll.exec(description);
+    const firstOther = Math.min(...[matchFormula, matchFixed].map((m) => (m ? m.index : Infinity)));
+
     let match = String(maxCharges);
-    if (matchFormula && matchFormula[1]) {
+    if (matchAll && matchAll.index < firstOther) {
+      match = String(maxCharges);
+    } else if (matchFormula && matchFormula[1]) {
       match = String(matchFormula[1]);
     } else if (matchFixed && matchFixed[1]) {
       match = String(matchFixed[1]);
@@ -2639,7 +2659,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * The check is per sentence so an item granting several spells only frees the one it names. A
    * matching sentence that names none of the item's other spells ("The spell is cast at level 5 and
    * doesn't require Concentration", "These spells do not require concentration") applies to every
-   * spell the item grants.
+   * spell the item grants. A sentence only likening an effect to the spell ("as if affected by the
+   * calm emotions spell (no concentration required)") frees no cast of it.
    *
    * Tags are stripped by regex rather than utils.stripHtml so this runs without a DOM; block-level
    * closers become line breaks so separate paragraphs never read as one sentence.
@@ -2660,7 +2681,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
     return text
       .split(/[.!?\n]/)
-      .filter((sentence) => DDBItem.NO_CONCENTRATION.test(sentence))
+      .filter((sentence) => DDBItem.NO_CONCENTRATION.test(sentence) && !(/\bas if (?:you were |it were |they were )?(?:affected by|under)\b/).test(sentence))
       .some((sentence) => (name !== "" && sentence.includes(name))
         || !others.some((other) => sentence.includes(other)));
   }
@@ -2682,10 +2703,30 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   };
 
   /**
+   * Whether the text lets extra charges raise a spell's level: "for each additional charge you
+   * expend", "the number of charges determining the level of the spell" (Bauble of True Blood), or
+   * "1 charge per spell level" (Wand of Stars).
+   */
+  static textScalesSpellCharges(description: string): boolean {
+    return (/each (?:additional )?charge you expend|number of charges (?:you expend )?determin|\b(?:1|one) charge per (?:spell )?level/i).test(description ?? "");
+  }
+
+  /**
+   * Whether the text gives the item a charge pool of a stated size ("has 7 charges", "can hold up to
+   * five charges", "starts with 3 charges"); "has no charges" and "has 0 charges" do not.
+   */
+  static textStatesChargePool(description: string): boolean {
+    const count = "(?:[1-9]\\d*|" + Object.keys(DDBItem.CHARGE_COUNT_WORDS).join("|") + ")";
+    return new RegExp(`\\b(?:has|have|hold|starts? with)\\s+(?:up to\\s+|a total of\\s+)?${count}\\s+charges\\b`, "i")
+      .test(DDBItem.normalizeUseText(description ?? ""));
+  }
+
+  /**
    * The charge or use count an item's text states: "has 10 charges", "expend 1 of its 10 charges",
-   * "can hold up to 3 charges", "can have up to 4", "starts with 10 charges", "a full energy cell
-   * gives the pistol 10 charges", and "can be used ten times", in digits or words. "Once the
-   * pistol has 0 charges" is the empty state, not the count. Null when the text names none.
+   * "have a total of 7 charges", "the staff gains 8 charges", "can hold up to 3 charges", "can have
+   * up to 4", "starts with 10 charges", "a full energy cell gives the pistol 10 charges", and "can be
+   * used ten times", in digits or words. "Once the pistol has 0 charges" is the empty state, not the
+   * count. Null when the text names none.
    */
   static textChargeCount(description: string): number | null {
     const text = DDBItem.normalizeUseText(description ?? "");
@@ -2693,7 +2734,9 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     const counts = (pattern: string) => [...text.matchAll(new RegExp(pattern, "gi"))]
       .map((match) => DDBItem.CHARGE_COUNT_WORDS[match[1].toLowerCase()] ?? parseInt(match[1]))
       .filter((value) => value > 0);
-    return counts(`(?:has|have|hold|of its|starts? with|gives (?:the [\\w'-]+|it))(?: up to)? ${count} charges`)[0]
+    // a gain ("the rod gains 2 charges") is a fallback: the capacity may follow it
+    return counts(`\\b(?:has|have|hold|of its|starts? with|gives (?:the [\\w'-]+|it))(?: up to| a total of)? ${count} charges`)[0]
+      ?? counts(`\\bgains? ${count} charges`)[0]
       ?? counts(`can be used ${count} times`)[0]
       ?? null;
   }
@@ -2702,15 +2745,16 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     let resetType: TLimitedUsePeriod | null = null;
     const normalizedDescription = DDBItem.normalizeUseText(description);
 
-    // "regains 1d6 + 4 expended charges daily at dawn", also a singular charge and no "expended"
-    const chargeMatchFormula = /(?:expended|regains [\dd\s+]+) charges? (?:\w+|each day) at (\w+)/i;
+    // "regains 1d6 + 4 expended charges daily at dawn", also a singular charge, a plural "regain",
+    // "all charges", "each night" / "every day", a comma before the time and no "expended"
+    const chargeMatchFormula = /(?:expended|regains? (?:all|[\dd\s+]+)) charges?,? (?:(?:each|every) (?:day|night|morning|evening)|\w+),? at (\w+)/i;
     const usedAgainFormula = /(?:until|when) you (?:take|finish) a (short|long|short or long) rest/i;
     // "can't be used again", "can't use it / do so / be activated again", "can't be used to cast
     // this spell / it again" until the next dawn
     const chargeNextDawnFormula = /(?:can't|cannot|may not) (?:be used(?: to cast (?:it|this spell|that spell|the spell))?|be activated|do so|use (?:it|this property|this feature|this ability)) (?:this way |in this way )?again until the next (dawn|dusk)/i;
 
     // "regain all expended charges at dawn", with no "daily" before the time
-    const chargeAtFormula = /(?:expended|regains? [\dd\s+]+) charges? at (dawn|dusk|sunset)/i;
+    const chargeAtFormula = /(?:expended|regains? (?:all|[\dd\s+]+)) charges?,? at (dawn|dusk|sunset)/i;
     const chargeMatch = chargeMatchFormula.exec(normalizedDescription) ?? chargeAtFormula.exec(normalizedDescription);
     const untilMatch = usedAgainFormula.exec(normalizedDescription);
     const dawnMatch = chargeNextDawnFormula.exec(normalizedDescription);
@@ -2740,7 +2784,14 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   _getCompendiumUses(defaultMax: string | null = null): I5eSystemLimitedUses {
     if (!this.isMuncher) return { spent: 0, max: null, recovery: [] };
+    return this._getTextUses(defaultMax);
+  }
 
+  /**
+   * The item's uses as its text (and DDB's munch data) state them: the munch's pool, which a
+   * character import also falls back to when DDB sends the item no `limitedUse`.
+   */
+  _getTextUses(defaultMax: string | null = null): I5eSystemLimitedUses {
     // Multi-stage items repeat every lower stage's text, so the whole-description scan below
     // always reports the dormant numbers. Resolve the named stage first where one applies.
     const stagedUses = Vestige.getStageUses(this.ddbName, this.ddbDefinition.description, DDBItem);
@@ -2812,6 +2863,16 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     this.data.system.uses = this.isMuncher
       ? this._getCompendiumUses(defaultMax)
       : this._getUses();
+    // DDB sends some items no limitedUse (every item of a book whose munch data is empty), so a
+    // character import takes the munch's pool from the text; #dropUnspentTextUses removes it again
+    // when nothing on the item spends it
+    if (!this.isMuncher && !this.data.system.uses.max && !this.ddbItem.limitedUse?.maxUses) {
+      const textUses = this._getTextUses();
+      if (textUses.max) {
+        this.data.system.uses = textUses;
+        this.#textUsesMax = String(textUses.max);
+      }
+    }
 
     if (!this.data.system.uses.max || this.data.system.uses.max === "") {
       this.data.system.uses.spent = null;
@@ -3449,6 +3510,11 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   #generateAmmunitionSpecifics() {
     if (!("damage" in this.data.system)) return;
     this.activityOptions.generateRange = true;
+    // DDB types the family record of a magic weapon of any kind ("Shadow Blade", above its
+    // Longsword / Rapier variants) as Ammunition; the charges its text gives are the weapon's
+    if (this.ddbDefinition.magic && (this.ddbItem.limitedUse || DDBItem.textChargeCount(this.ddbDefinition.description ?? "") !== null)) {
+      this._generateUses();
+    }
 
     if (this.damageParts.length > 0) {
       this.data.system.damage = {
@@ -3827,12 +3893,47 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   #generateAttunement() {
     if (!("attunement" in this.data.system)) return;
-    if (this.ddbItem.isAttuned || this.ddbDefinition.canAttune) {
+    // the printed heading wins over DDB's flag, which says some of these items can't be attuned
+    // (Longspike, Ring of Fungal Symbiosis)
+    if (DDBItem.optionalAttunementSections(this.ddbDefinition.description ?? "")) {
+      this.data.system.attunement = "optional";
+    } else if (this.ddbItem.isAttuned || this.ddbDefinition.canAttune) {
       if (this.ddbDefinition.name.startsWith("Spell Gem")) {
         this.data.system.attunement = "optional";
       } else {
         this.data.system.attunement = "required";
       }
+    }
+  }
+
+  /**
+   * On an item with an "Optional Attunement." heading, the properties that heading grants work
+   * only while attuned: an activity built from an "OA: Name." paragraph (losing the prefix), and a
+   * cast of a spell the text names only in those paragraphs, get `requireAttunement`, which dnd5e
+   * keeps on an optionally attuned item and uses to hide the activity until it is attuned.
+   * Passive bonuses can't be gated this way, as dnd5e applies an optional item's effects whether
+   * or not it is attuned.
+   */
+  #hideOptionalAttunementActivities() {
+    const sections = DDBItem.optionalAttunementSections(this.ddbDefinition.description ?? "");
+    if (!sections) return;
+    const activities = Object.values((foundry.utils.getProperty(this.data, "system.activities") ?? {}) as Record<string, I5eActivity>);
+    for (const activity of activities) {
+      const name = activity.name ?? "";
+      const prefix = (/^OA:\s*/i).exec(name);
+      let attuned = Boolean(prefix);
+      if (prefix) {
+        activity.name = name.slice(prefix[0].length);
+      } else if (activity.type === "cast") {
+        const spell = name.replace(/\s*\(.*\)\s*$/, "").replace(/[‘’]/g, "'");
+        const names = ItemDescriptionSpells.spellings(spell).map((spelling) => utils.escapeRegExp(spelling)).join("|");
+        if (names !== "") {
+          const pattern = new RegExp(`(?<![\\w'])(?:${names})(?![\\w'])`, "i");
+          attuned = sections.attuned.some((paragraph) => pattern.test(paragraph))
+            && !sections.other.some((paragraph) => pattern.test(paragraph));
+        }
+      }
+      if (attuned) foundry.utils.setProperty(activity, "visibility.requireAttunement", true);
     }
   }
 
@@ -3915,18 +4016,26 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     if (property) this.data.system.properties = utils.addToProperties(this.data.system.properties, property);
   }
 
+  /**
+   * A once-per-reset limit on each spell or property: "can't be used to cast it again until the next
+   * dawn", "can't cast that spell again from it until the next dawn" (Book of Vile Darkness). The
+   * capture is the reset when the text names dawn or dusk.
+   */
+  static PER_SPELL_LIMIT = /(?:can't be used (?:this way )?again|can't be used to cast (?:it|this spell|that spell|the spell) again|can't cast (?:it|this spell|that spell|the spell) again (?:from (?:it|them)|in this way|this way)? ?) ?until the next(?: (dawn|dusk))?/i;
+
   parsePerSpellMagicItem(useDescription = ""): IPerSpell {
     const result: IPerSpell = {
       isPerSpell: false,
       charges: null,
     };
-    const limitedUseRegex = /can't be used (?:this way )?again until the next|can't be used to cast (?:it|this spell|that spell|the spell) again until the next/i;
+    const limitedUseRegex = DDBItem.PER_SPELL_LIMIT;
     if (useDescription === "") {
       // some times 1 use per day items, like circlet of blasting have nothing in
       // the limited use description, fall back to this
       // can’t be used to cast that spell again until the next
       // can't be used this way again until the next dawn.
-      if (limitedUseRegex.test(DDBItem.normalizeUseText(this.ddbDefinition.description))) {
+      // a vestige's later stages add their own limits, read only from the stage they belong to
+      if (limitedUseRegex.test(DDBItem.normalizeUseText(Vestige.descriptionAtStage(this.ddbDefinition.description ?? "", this.ddbName)))) {
         result.isPerSpell = true;
         result.charges = 1;
         return result;
@@ -3951,6 +4060,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     return result;
   }
 
+  /** The dawn or dusk a per-spell limit names ("can't cast that spell again from it until the next dawn"). */
+  static perSpellResetPeriod(description: string): TLimitedUsePeriod | null {
+    const period = DDBItem.PER_SPELL_LIMIT.exec(DDBItem.normalizeUseText(description))?.[1];
+    return period ? period.toLowerCase() as TLimitedUsePeriod : null;
+  }
+
   #getSpellReset(): { period: TLimitedUsePeriod | undefined; isCharges: boolean } {
     const itemLimitedUse = this.ddbItem.limitedUse;
     if (itemLimitedUse) {
@@ -3969,6 +4084,19 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     };
   }
 
+
+  /**
+   * The names an item spell's cast activity is built from. `idName` stubs the activity id and keeps
+   * the " (Legacy)" marker a character import gives a 2014 spell, unless the cast was relinked to the
+   * 2024 printing, so turning the suffix setting on or off relabels the cast without changing the id
+   * a re-import, a macro or an effect link finds. `activityName` is the label, which drops the marker
+   * when the cast was relinked or the suffix setting is off.
+   */
+  static castActivityNames(spellName: string, { relinked2024, legacySuffix }: { relinked2024: boolean; legacySuffix: boolean }): { idName: string; activityName: string } {
+    const bare = spellName.replace(/\s*\(Legacy\)\s*$/i, "");
+    const idName = relinked2024 ? bare : spellName;
+    return { idName, activityName: legacySuffix ? idName : bare };
+  }
 
   /**
    * The generated cast activity id, or one stubbed from the spell name alone when the item already
@@ -3990,8 +4118,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    */
   static itemSpellCompendiumEntry<T extends object>(index: Iterable<T>, spell: I5eSpellItem, item2024: boolean): T | undefined {
     const entries = [...index];
+    // a spell read from the item's description is already the compendium entry it names
+    const descriptionUuid = foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpellUuid") as string | undefined;
     const definitionId = foundry.utils.getProperty(spell, "flags.ddbimporter.definitionId");
-    const byDefinition = entries.find((entry) => foundry.utils.getProperty(entry, "flags.ddbimporter.definitionId") === definitionId);
+    const byDefinition = descriptionUuid
+      ? entries.find((entry) => (entry as { uuid?: string }).uuid === descriptionUuid)
+      : entries.find((entry) => foundry.utils.getProperty(entry, "flags.ddbimporter.definitionId") === definitionId);
     if (!item2024) return byDefinition;
     const rulesOf = (entry: T | undefined) => foundry.utils.getProperty(entry ?? {}, "system.source.rules") as string | undefined;
     const spell2014 = byDefinition ? rulesOf(byDefinition) === "2014" : Boolean(spell.flags?.ddbimporter?.is2014);
@@ -4017,7 +4149,299 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       && effectiveLevel((existing as I5eCastActivity).spell?.level) === effectiveLevel(castAtLevel));
   }
 
-  async #addSpellAsCastActivity(spell: I5eSpellItem, otherSpellNames: string[] = []) {
+  // cleared by prepareSpellCompendiumIndex, so a spell replaced between imports is not kept
+  static #descriptionSpellIndexCache = new WeakMap<object, { size: number; names: string[]; byName: Map<string, any[]> }>();
+
+  /**
+   * The spells compendium's loaded index by bare lowercase spell name ("Fireball (Legacy)" and
+   * "Fireball" share one key), memoised per index while its size is unchanged, until the next
+   * prepareSpellCompendiumIndex.
+   */
+  static descriptionSpellIndex(index: Iterable<any> & { size?: number }): { names: string[]; byName: Map<string, any[]> } {
+    const cached = DDBItem.#descriptionSpellIndexCache.get(index);
+    const size = index.size ?? (Array.isArray(index) ? index.length : undefined);
+    if (cached && cached.size === size) return cached;
+    const entries = [...index];
+    const byName = new Map<string, any[]>();
+    for (const entry of entries) {
+      // the description text is read with straight apostrophes, so the keys use them too
+      const name = String(entry.flags?.ddbimporter?.originalName ?? entry.name ?? "").replace(/\s*\(Legacy\)\s*$/i, "").replace(/[\u2018\u2019]/g, "'").trim();
+      if (name === "") continue;
+      const key = name.toLowerCase();
+      if (!byName.has(key)) byName.set(key, []);
+      byName.get(key)!.push(entry);
+    }
+    const names = [...byName.values()].map((matches) => String(matches[0].flags?.ddbimporter?.originalName ?? matches[0].name).replace(/\s*\(Legacy\)\s*$/i, "").replace(/[\u2018\u2019]/g, "'").trim());
+    const result = { size: entries.length, names, byName };
+    DDBItem.#descriptionSpellIndexCache.set(index, result);
+    return result;
+  }
+
+  /**
+   * The spell a cast activity casts, by its name: "Fireball (Wand of Fireballs)" and an enricher's
+   * "Cast Gate" (Candle of Invocation) cast Fireball and Gate. Apostrophes are straightened to match
+   * the description spell index.
+   */
+  static castActivitySpellName(activity: I5eActivity): string {
+    return (activity.name ?? "").replace(/\s*\(.*\)\s*$/, "").replace(/^Cast\s+/, "").replace(/[\u2018\u2019]/g, "'");
+  }
+
+  static #USE_COUNTS: Record<string, number> = { once: 1, twice: 2, "three times": 3, "four times": 4, "five times": 5 };
+
+  static #RARITY_ORDER = ["common", "uncommon", "rare", "very rare", "legendary", "artifact"];
+
+  static #useCount(text: string): number | null {
+    const words = text.toLowerCase().trim();
+    if (DDBItem.#USE_COUNTS[words]) return DDBItem.#USE_COUNTS[words];
+    const number = (/^(\d+) times$/).exec(words);
+    return number ? Number(number[1]) : null;
+  }
+
+  /**
+   * How many times the paragraph naming `spellName` lets its property be used ("This property can
+   * be used three times, regaining all expended uses daily at dusk", "It can be used to cast this
+   * spell three times"), raised by a rarity tier the
+   * item meets ("twice (Very Rare+: four times)"); null when the paragraph gives no count.
+   */
+  static descriptionSpellOwnCount(description: string, spellName: string, rarity: string | null | undefined = null): number | null {
+    const names = ItemDescriptionSpells.spellings(spellName).map((name) => utils.escapeRegExp(name)).join("|");
+    const namePattern = new RegExp(`(?<![\\w'])(?:${names})(?![\\w'])`, "i");
+    const counts = "once|twice|three times|four times|five times|\\d+ times";
+    const rank = DDBItem.#RARITY_ORDER.indexOf((rarity ?? "").toLowerCase());
+    const paragraphs = description.split(/<\/p>|<\/li>|<\/tr>|<br\s*\/?>|\n/i)
+      .map((paragraph) => utils.stripHtml(paragraph.replace(/<\/t[dh]>/gi, " ")).replace(/[‘’]/g, "'"));
+    for (const paragraph of paragraphs.filter((text) => namePattern.test(text))) {
+      // "It can be used to cast this spell three times" (Crown of the Barrow King) too
+      const base = new RegExp(`\\bcan be used (?:to cast (?:this|that|the) spell )?(${counts})\\b`, "i").exec(paragraph);
+      if (!base) continue;
+      let count = DDBItem.#useCount(base[1]);
+      for (const tier of paragraph.matchAll(new RegExp(`\\((uncommon|rare|very rare|legendary)\\+:\\s*(${counts})\\)`, "gi"))) {
+        if (rank >= DDBItem.#RARITY_ORDER.indexOf(tier[1].toLowerCase())) count = DDBItem.#useCount(tier[2]) ?? count;
+      }
+      return count;
+    }
+    return null;
+  }
+
+  /**
+   * The paragraphs of an item that prints an "Optional Attunement." heading, split into those the
+   * attuned wielder gains (the heading, the "OA: Name." properties it grants, and the unheaded
+   * paragraphs continuing either) and the rest. Null when the item has no such heading.
+   */
+  static optionalAttunementSections(description: string): { attuned: string[]; other: string[] } | null {
+    const paragraphs = description.split(/<\/p>|<\/li>|<\/tr>|<br\s*\/?>|\n/i)
+      .map((paragraph) => utils.stripHtml(paragraph.replace(/<\/t[dh]>/gi, " ")).replace(/[‘’]/g, "'").replace(/\u00a0/g, " ").trim())
+      .filter((paragraph) => paragraph !== "");
+    if (!paragraphs.some((paragraph) => (/^Optional Attunement\./i).test(paragraph))) return null;
+    const attuned: string[] = [];
+    const other: string[] = [];
+    let inSection = false;
+    for (const paragraph of paragraphs) {
+      if ((/^(?:Optional Attunement|OA:\s*[^.]{1,60})\./i).test(paragraph)) {
+        inSection = true;
+      } else if ((/^[A-Z][\w' -]{0,40}\.\s/).test(paragraph)) {
+        // another headed property ("Special Fastenings.") ends the attuned run
+        inSection = false;
+      }
+      (inSection ? attuned : other).push(paragraph);
+    }
+    return { attuned, other };
+  }
+
+  /**
+   * Whether a paragraph not naming `spellName` casts a spell under a limit of its own ("You can cast
+   * Hideous Laughter ... Once this property is used, it can't be used again until the next dusk"),
+   * which shows the item's limits are per property rather than one rule over all its spells. Read
+   * from the text, so it holds whether or not that other spell is in the compendium. Only a
+   * paragraph scoped to "this property" or "this spell" ("It can be used to cast this spell three
+   * times") counts: a general limit that casts nothing ("Once this
+   * property of the shield has been used, ...") or covers a list ("Once you use the book to cast a
+   * spell, you can't cast that spell again") is not one.
+   */
+  static descriptionOtherCastHasOwnLimit(description: string, spellName: string): boolean {
+    const names = ItemDescriptionSpells.spellings(spellName).map((name) => utils.escapeRegExp(name)).join("|");
+    const namePattern = new RegExp(`(?<![\\w'])(?:${names})(?![\\w'])`, "i");
+    const limit = /\b(?:can't|cannot)\b[^.]*?\buntil the (?:next|following) (?:dawn|dusk)\b|\bregain(?:s|ing)? all expended uses\b|\bcan be used (?:to cast (?:this|that|the) spell )?(?:once|twice|\w+ times)\b/i;
+    return description.split(/<\/p>|<\/li>|<\/tr>|<br\s*\/?>|\n/i)
+      .map((paragraph) => utils.stripHtml(paragraph.replace(/<\/t[dh]>/gi, " ")).replace(/[‘’]/g, "'"))
+      .some((paragraph) => !namePattern.test(paragraph) && (/\bcast\b/i).test(paragraph)
+        && (/\bthis (?:property|spell)\b/i).test(paragraph) && limit.test(paragraph));
+  }
+
+  /**
+   * The recovery period of a limit the paragraph naming `spellName` puts on it alone ("Once used,
+   * this property can't be used again until the next dawn"), or the sentence naming it ("can cast
+   * the haste spell on you once per day"); "never" for one cast that never returns ("it can't be
+   * used to cast that spell again") or returns after days ("until 10 days have passed"), restored by
+   * hand; null when it has none. A daily limit in a sentence that also
+   * names one of `otherSpellNames` is shared between them, so it is not read as this spell's own.
+   */
+  static descriptionSpellOwnLimit(description: string, spellName: string, otherSpellNames: string[] = []): "dawn" | "dusk" | "day" | "never" | null {
+    const paragraphs = description.split(/<\/p>|<\/li>|<\/tr>|<br\s*\/?>|\n/i)
+      // a table row's cells run together once stripped ("HasteOnce used"), so they are spaced first
+      .map((paragraph) => utils.stripHtml(paragraph.replace(/<\/t[dh]>/gi, " ")).replace(/[‘’]/g, "'"));
+    // on word boundaries: the Fly spell's paragraph is not one about flying
+    const names = ItemDescriptionSpells.spellings(spellName).map((name) => utils.escapeRegExp(name)).join("|");
+    const namePattern = new RegExp(`(?<![\\w'])(?:${names})(?![\\w'])`, "i");
+    const ownSpellings = new Set(ItemDescriptionSpells.spellings(spellName));
+    const otherNames = otherSpellNames
+      .flatMap((other) => ItemDescriptionSpells.spellings(other.replace(/\s*\(.*\)\s*$/, "").trim()))
+      .filter((other) => other !== "" && !ownSpellings.has(other))
+      .map((other) => utils.escapeRegExp(other));
+    const otherPattern = otherNames.length > 0
+      ? new RegExp(`(?<![\\w'])(?:${otherNames.join("|")})(?![\\w'])`, "i")
+      : null;
+    // the first naming paragraph is often the item's own name or intro ("Sending Stones come in
+    // pairs"), so every paragraph naming the spell is read
+    for (const paragraph of paragraphs.filter((text) => namePattern.test(text))) {
+      // "on a 1-2, you can't activate this property again until the following dawn" limits only
+      // after a bad roll, so the cast stays free
+      const limit = (/(?<!\bon an? (?:roll of )?\d+(?:\s*[-\u2013]\s*\d+)?,?\s+(?:you\s+|it\s+)?)\b(?:can't|cannot)\b[^.]*?\buntil the (?:next|following) (dawn|dusk)\b/i).exec(paragraph);
+      if (limit) return limit[1].toLowerCase() as "dawn" | "dusk";
+      // "This property can be used three times, regaining all expended uses daily at dusk"
+      const regain = (/\bregain(?:s|ing)? all expended uses (?:daily )?at (dawn|dusk)\b/i).exec(paragraph);
+      if (regain) return regain[1].toLowerCase() as "dawn" | "dusk";
+      if ((/\b(?:can't|cannot) be used to cast (?:that|this) spell again\s*[.;]/i).test(paragraph)) return "never";
+      // "can't be used again until 10 days have passed": dnd5e has no such period, so the use is
+      // restored by hand. Only a limit at or after the sentence casting the spell, and not one after
+      // an event ("when the steed drops to 0 hit points, ..."): a figurine's two-day limit on its
+      // raven form comes before the spell the raven lets you cast
+      const sentences = paragraph.split(/(?<=[.!?])\s+/);
+      const castAt = sentences.findIndex((sentence) => namePattern.test(sentence));
+      const daysLimited = sentences.some((sentence, index) => index >= castAt
+        && !(/^\s*(?:when|whenever|if)\b/i).test(sentence)
+        && (/\b(?:can't|cannot)\b[^.]*?\buntil (?:\d+(?:d\d+)?|one|two|three|four|five|six|seven|ten) (?:days|weeks|months|years) (?:have|has) passed\b/i).test(sentence));
+      if (daysLimited) return "never";
+      // only a sentence naming this spell alone, or "each once per day": "cast ebon tide or
+      // dimension door once per day" is one use between both, not one each
+      const daily = paragraph.split(/(?<=[.!?])\s+/)
+        .some((sentence) => namePattern.test(sentence)
+          && ((/\beach once (?:per|a) day\b/i).test(sentence)
+            || (!otherPattern?.test(sentence) && (/\bonce (?:per|a|each) day\b/i).test(sentence))));
+      if (daily) return "day";
+    }
+    return null;
+  }
+
+  /**
+   * The item spell standing in for a spell the description names, shaped like the entries
+   * GenericSpellFactory makes from DDB's item spells so #addSpellAsCastActivity builds the cast the
+   * same way: the cost as the spell's limited use, the item's DC and the cast level. It is linked to
+   * the compendium entry by uuid, as it has no DDB definition id. It takes GenericSpellFactory's
+   * "Spell (Item)" name too, which the cast activity is named after.
+   */
+  static descriptionItemSpell(
+    entry: any, spell: IItemDescriptionSpell, definitionId: number, itemName: string, itemCharges: number | null = null,
+  ): I5eSpellItem {
+    const rules = foundry.utils.getProperty(entry, "system.source.rules");
+    const dndbeyond: IParseSpellFlagDataDnDBeyond = {
+      lookup: "item",
+      lookupId: definitionId,
+    };
+    if (spell.charges !== null && spell.charges > 0) {
+      dndbeyond.spellLimitedUse = {
+        name: null,
+        statModifierUsesId: null,
+        resetType: 0,
+        numberUsed: 0,
+        minNumberConsumed: spell.charges,
+        maxNumberConsumed: spell.maxCharges === null
+          ? spell.charges
+          : Number.isFinite(spell.maxCharges) ? spell.maxCharges : Math.max(itemCharges ?? spell.charges, spell.charges),
+        maxUses: 0,
+        operator: 0,
+        useProficiencyBonus: false,
+        proficiencyBonusOperator: 0,
+        resetDice: null,
+      };
+    }
+    if (spell.dc !== null) dndbeyond.dc = spell.dc;
+    if (spell.castAtLevel !== null) dndbeyond.castAtLevel = spell.castAtLevel;
+    const itemSpell = {
+      name: `${spell.name} (${itemName})`,
+      type: "spell",
+      system: { level: foundry.utils.getProperty(entry, "system.level") ?? null },
+      flags: {
+        ddbimporter: {
+          originalName: spell.name,
+          is2014: rules === "2014",
+          dndbeyond,
+        },
+      },
+    };
+    foundry.utils.setProperty(itemSpell, "flags.ddbimporter.descriptionSpell", true);
+    foundry.utils.setProperty(itemSpell, "flags.ddbimporter.descriptionSpellUuid", entry.uuid);
+    // "without using charges" / "at will": free even on an item with its own uses
+    if (spell.charges === 0) foundry.utils.setProperty(itemSpell, "flags.ddbimporter.descriptionSpellFree", true);
+    if (spell.attack !== null) foundry.utils.setProperty(itemSpell, "flags.ddbimporter.descriptionSpellAttack", spell.attack);
+    // a stand-in for the parsed spell document, carrying only what the item-spell path reads
+    return itemSpell as unknown as I5eSpellItem;
+  }
+
+  /**
+   * DDB ships an item's spells only once ddb-proxy has seen a character holding it. For a magic item
+   * that arrives without any, read the spells its description says it casts and add them to the
+   * item spells, so they become cast activities like DDB's own. They are flagged as description
+   * spells, which the enricher's shippedItemSpellNames leaves out, so an enricher's own cast of one
+   * still gets built and wins. Each links to the spells compendium entry of the item's ruleset when
+   * it has one.
+   */
+  #addDescriptionItemSpells(): void {
+    if (!this.ddbDefinition.magic || this.documentType === "container") return;
+    if (this.enricher.noDescriptionSpells) return;
+    // a meal's spells are benefits of having eaten it, and eating destroys the item that would
+    // carry the cast (Dumpleyengs' daydream)
+    if (this.isMealTag) return;
+    if (DDBItem.spellCarrier(this.ddbName)) return;
+    if (DICTIONARY.parsing.itemDescriptionSpells.ignoredItems.includes(this.ddbName)) return;
+    const index = this.spellCompendium?.index;
+    if (!index) return;
+    const definitionId = this.ddbDefinition.id;
+    const itemSpells = this.raw.itemSpells ?? [];
+    if (itemSpells.some((spell) => spell.flags.ddbimporter?.dndbeyond?.lookup === "item"
+      && spell.flags.ddbimporter?.dndbeyond?.lookupId === definitionId)) return;
+
+    const spellIndex = DDBItem.descriptionSpellIndex(index);
+    if (spellIndex.names.length === 0) return;
+    // a staged item's description repeats every stage; it casts only its own stage's spells
+    const stageDescription = Vestige.descriptionAtStage(this.ddbDefinition.description ?? "", this.ddbName);
+    const parsed = ItemDescriptionSpells.parse(stageDescription, {
+      spellNames: spellIndex.names,
+      itemName: this.ddbName,
+    });
+    const rules = this.is2014 ? "2014" : "2024";
+    // the parsed uses first: a staged item's are its own stage's
+    const parsedUses = "uses" in this.data.system ? Number(this.data.system.uses?.max ?? 0) || 0 : 0;
+    const itemCharges = parsedUses || Number(this.ddbItem.limitedUse?.maxUses ?? 0) || DDBItem.textChargeCount(stageDescription);
+    const added: I5eSpellItem[] = [];
+    const ignored = this.enricher.ignoredDescriptionSpells.flatMap((name) => ItemDescriptionSpells.spellings(name));
+    for (const spell of parsed) {
+      if (ignored.includes(spell.name.toLowerCase())) continue;
+      const entries = spellIndex.byName.get(spell.name.toLowerCase()) ?? [];
+      const entry = entries.find((candidate) => foundry.utils.getProperty(candidate, "system.source.rules") === rules) ?? entries[0];
+      if (!entry?.uuid) continue;
+      added.push(DDBItem.descriptionItemSpell(entry, spell, definitionId, utils.nameString(this.ddbDefinition.name), itemCharges));
+    }
+    if (added.length === 0) return;
+    logger.debug(`Read ${added.length} spell(s) from the description of ${this.ddbName}`, { parsed });
+    this.raw.itemSpells = [...itemSpells, ...added];
+    this.#descriptionSpellsAdded = true;
+  }
+
+  /**
+   * Take this item's description spells out of the item spells again: the list is the character's,
+   * and an entry left there would land on the actor as a stand-alone spell.
+   */
+  #removeDescriptionItemSpells(): void {
+    if (!this.raw?.itemSpells) return;
+    const definitionId = this.ddbDefinition.id;
+    this.raw.itemSpells = this.raw.itemSpells.filter((spell) => !(
+      foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell")
+      && spell.flags.ddbimporter?.dndbeyond?.lookupId === definitionId
+    ));
+  }
+
+  async #addSpellAsCastActivity(spell: I5eSpellItem, otherSpellNames: string[] = [], otherLeveledSpellNames: string[] = []) {
     logger.debug(`Adding spell ${spell.name} to item as spell link ${this.data.name}`);
     const spellData = MagicItemMaker.buildMagicItemSpell(this.magicChargeType, spell);
 
@@ -4028,7 +4452,10 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     const relinked2024 = Boolean(compendiumSpell)
       && foundry.utils.getProperty(compendiumSpell!, "system.source.rules") === "2024"
       && Boolean(spell.flags?.ddbimporter?.is2014);
-    const activityName = relinked2024 ? spell.name.replace(/\s*\(Legacy\)\s*$/i, "") : spell.name;
+    // a character import suffixes a 2014 spell's name when 2024 spells are kept; on an item's cast
+    // the suffix follows its own setting
+    const legacySuffix = this.isMuncher || utils.getSetting<boolean>("character-update-policy-item-spell-legacy-postfix");
+    const { idName, activityName } = DDBItem.castActivityNames(spell.name, { relinked2024, legacySuffix });
 
     if (!compendiumSpell) {
       logger.warn(`Missing Spell ${spell.name} from Spells Compendium, please Munch Spells`, {
@@ -4062,7 +4489,11 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     // level owns it (Precipit's casts exist only in their state, as enchantment riders), so a
     // second cast here would duplicate it, outside any state.
     const existingActivities = Object.values(foundry.utils.getProperty(this.data, "system.activities") ?? {}) as I5eActivity[];
-    const enricherCast = DDBItem.enricherCastsSpell(existingActivities, compendiumSpell.uuid, castAtLevel, spell.system?.level);
+    // a spell read from the description gives way to any enricher cast of it, whatever its level:
+    // the enricher's list is the hand-checked one
+    const enricherCast = foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell")
+      ? existingActivities.some((existing) => existing.type === "cast" && (existing as I5eCastActivity).spell?.uuid === compendiumSpell.uuid)
+      : DDBItem.enricherCastsSpell(existingActivities, compendiumSpell.uuid, castAtLevel, spell.system?.level);
     if (enricherCast) {
       foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", true);
       return true;
@@ -4073,7 +4504,52 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       recovery: [] as I5eSystemLimitedUsesRecovery[],
       max: "",
     } satisfies I5eSystemLimitedUses;
-    const generateActivityUses = this.perSpell.isPerSpell;
+    // on an item keeping its charge pool, a spell the description gives a charge cost spends the
+    // pool; the others keep their own per-spell uses
+    const descriptionSpell = Boolean(foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell"));
+    const spendsPool = this.#keepChargePool
+      && descriptionSpell
+      && Number(spellData.limitedUse?.minNumberConsumed ?? 0) > 0;
+    // DDB gives the spells of an item with its own uses (a once-a-day Blackrazor, Sword of Kas) a
+    // cost of 1; a description spell whose text names no cost gets the same, or it would be free.
+    // A cantrip is the exception: at will beside the charges (Ring of Shooting Stars' Light).
+    const itemUsesMax = "uses" in this.data.system ? String(this.data.system.uses?.max ?? "").trim() : "";
+    const uncosted = descriptionSpell
+      && !spellData.limitedUse
+      && !foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpellFree")
+      && spell.system?.level !== 0;
+    // a spell whose own paragraph limits it ("Once used, this property can't be used again until
+    // the next dawn", Wave's Globe of Invulnerability, Blackrazor's Haste) is cast from its own
+    // use, not a larger pool beside it; an item whose single use is that limit spends the use
+    const stageDescription = Vestige.descriptionAtStage(this.ddbDefinition.description ?? "", this.ddbName);
+    // on a per-spell item, where DDB's single use only marks that limits are per property, a
+    // description spell's own paragraph still sets its limit and count ("This property can be used
+    // three times, regaining all expended uses daily at dusk")
+    const perSpellDescription = descriptionSpell && this.perSpell.isPerSpell;
+    const ownLimit = uncosted && (perSpellDescription || (itemUsesMax !== "1" && !this.perSpell.isPerSpell))
+      ? DDBItem.descriptionSpellOwnLimit(
+        stageDescription,
+        spellData.name,
+        // a shared daily limit is spent from the item's uses; an item without uses (DDB sent no
+        // limited use) gives each spell its own, one cast too many rather than unlimited
+        ["", "0"].includes(itemUsesMax) || perSpellDescription ? [] : otherLeveledSpellNames,
+      )
+      : null;
+    const ownCount = uncosted ? DDBItem.descriptionSpellOwnCount(stageDescription, spellData.name, this.ddbDefinition.rarity) : null;
+    // a per-spell item's property with no limit of its own, beside casting properties whose
+    // paragraphs carry theirs, is cast at will (the Marotte of the Lord of Fools' False Life)
+    const perSpellFree = perSpellDescription && uncosted && ownLimit === null && ownCount === null
+      && (DDBItem.descriptionOtherCastHasOwnLimit(stageDescription, spellData.name)
+        || otherLeveledSpellNames.some((other) => DDBItem.descriptionSpellOwnLimit(stageDescription, other.replace(/\s*\(.*\)\s*$/, "").trim()) !== null));
+    const spendsItemUse = uncosted && !ownLimit && !perSpellFree && !["", "0"].includes(itemUsesMax);
+    // an item's cantrip is always at will, even beside once-a-day spells or a charge cost DDB gives
+    // it (Gloves of Mimicry's Mage Hand)
+    const cantrip = spell.system?.level === 0;
+    // a description spell cast "at will" stays free on an item whose other property is once a day
+    // (Eye of Dendallen's See Invisibility beside its familiar's dusk limit)
+    const freeDescriptionSpell = descriptionSpell && Boolean(foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpellFree"));
+    const generateActivityUses = !cantrip && !freeDescriptionSpell && !perSpellFree
+      && ((this.perSpell.isPerSpell && !spendsPool) || ownLimit !== null);
     const consumptionOverride = {
       spellSlot: false,
       targets: [] as I5eConsumptionTarget[],
@@ -4083,7 +4559,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       },
     } satisfies I5eActivityConsumption;
 
-    if (generateActivityUses && "uses" in this.data.system) {
+    if (generateActivityUses && !ownLimit && "uses" in this.data.system && !this.#keepChargePool) {
       this.data.system.uses = foundry.utils.deepClone(usesOverride);
     }
 
@@ -4092,21 +4568,33 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     const charges = DDBItem.itemSpellChargeCost(spellData.limitedUse, this.actionData.consumptionValue);
     if (generateActivityUses) {
       // spells manage charges
-      usesOverride.max = `${charges.max ?? 1}`;
-      usesOverride.recovery.push({
-        period: reset.period ?? null,
-        type: "recoverAll",
-      });
+      usesOverride.max = `${ownCount ?? charges.max ?? 1}`;
+      // a one-off cast ("can't be used to cast that spell again") never recovers, so its spent use
+      // has to survive a re-import
+      if (ownLimit === "never" && foundry.utils.getProperty(this.data, "flags.ddbimporter.retainActivityUseSpent") === undefined) {
+        foundry.utils.setProperty(this.data, "flags.ddbimporter.retainActivityUseSpent", true);
+      }
+      if (ownLimit !== "never") {
+        usesOverride.recovery.push({
+          // the per-spell sentence's reset wins over the item's own (Crown of Deep Winter's spell is once
+          // per dawn, its other property once per rest)
+          period: ownLimit
+            ?? (this.perSpell.isPerSpell ? DDBItem.perSpellResetPeriod(stageDescription) : null)
+            ?? reset.period
+            ?? null,
+          type: "recoverAll",
+        });
+      }
     }
 
-    const activityConsumptionTarget: I5eConsumptionTarget | null = this.perSpell.isPerSpell
+    const activityConsumptionTarget: I5eConsumptionTarget | null = generateActivityUses
       ? {
         type: "activityUses",
         target: "",
         value: `${charges.min ?? charges.max ?? 1}`,
         scaling: {},
       }
-      : spellData.limitedUse
+      : !cantrip && (spellData.limitedUse || spendsItemUse)
         ? {
           type: "itemUses",
           target: "",
@@ -4123,17 +4611,26 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       challenge.save = String(parseInt(String(saveDCOverride)));
       challenge.override = true;
     }
+    // a fixed attack bonus the description prints; DDB's item spells carry none
+    const attackOverride = foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpellAttack") as number | undefined;
+    if (Number.isInteger(attackOverride)) {
+      challenge.attack = String(attackOverride);
+      challenge.override = true;
+    }
 
-    if (foundry.utils.hasProperty(spell, "flags.ddbimporter.dndbeyond.castAtLevel")) {
+    // a cantrip scales with the caster's level, never its slot: "cast at 5th level" is a fixed tier
+    // only an enricher can build (Wand of Winter)
+    if (foundry.utils.hasProperty(spell, "flags.ddbimporter.dndbeyond.castAtLevel") && spell.system?.level !== 0) {
       // castData.level =  Number.parseInt(spellData.level);
       spellOverride.level = foundry.utils.getProperty(spell, "flags.ddbimporter.dndbeyond.castAtLevel") as number;
     }
 
     // the item text describes extra charges for any spell it grants, so only a real DDB cost
-    // range may scale: a fixed-cost spell on the same staff must not
-    const scalingAllowed = !this.perSpell.isPerSpell
+    // range may scale: a fixed-cost spell on the same staff must not. A per-spell item's casts spend
+    // their own single use, except one spending the charge pool the item keeps beside them.
+    const scalingAllowed = (!this.perSpell.isPerSpell || spendsPool)
       && charges.variable
-      && Boolean(this.ddbDefinition.description.match("each (?:additional )?charge you expend"));
+      && DDBItem.textScalesSpellCharges(Vestige.descriptionAtStage(this.ddbDefinition.description ?? "", this.ddbName));
 
     if (activityConsumptionTarget) {
       consumptionOverride.targets = [activityConsumptionTarget];
@@ -4156,13 +4653,14 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       generateRange: false,
     };
 
-    const activity = this._getCastActivity({ name: activityName }, options);
+    const activity = this._getCastActivity({ name: idName }, options);
+    activity.data.name = activityName;
     // The id is stubbed from the activity name, which on a long item name shortens every word to two
     // letters, so "Command (Halberd of Throne's Command)" and "Compulsion (...)" both came out as
     // castCoHaOfThCoLe and the second cast replaced the first. Only a clash gets a new id, so items
     // without one keep their ids across re-imports.
     const existingIds = new Set(Object.keys(foundry.utils.getProperty(this.data, "system.activities") ?? {}));
-    if (activity.data._id) activity.data._id = DDBItem.uniqueCastActivityId(activity.data._id, activityName, existingIds);
+    if (activity.data._id) activity.data._id = DDBItem.uniqueCastActivityId(activity.data._id, idName, existingIds);
 
     await this.enricher.customFunction({
       name: spellData.name,
@@ -4293,15 +4791,52 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * With per-spell charges the item keeps no uses, so nothing may still spend them. The unnamed
    * activity the parser built from DDB's activation (Cloak of the Bat, Driftglobe) only duplicates
    * the cast activities and goes; a named property that is not a cast (Whelm's shockwave "Save")
-   * gets its own once-per-reset use instead.
+   * gets its own once-per-reset use instead, recovering as the item's uses did (Crown of Deep Winter's
+   * short rest property beside its once-a-dawn spell), or as the spells do when the item had none.
    */
-  #movePerSpellUsesOffItem() {
+  /**
+   * Whether the item's uses are only one description spell's own count read as the item's ("This
+   * property can be used three times" is the sole count in the text, in that spell's paragraph, and
+   * the text states no charge pool, and the paragraph gives it a reset). The cast takes that count
+   * as its own uses, so the item keeps
+   * none and its other properties spend nothing (Lantern of the Chained Reaper's Detect Magic and
+   * flame, Mask of Lethica Nightborne's Balm of Midnight).
+   */
+  #usesAreOneSpellsCount(itemSpells: I5eSpellItem[], usesMax: string): boolean {
+    const count = Number(usesMax);
+    if (this.#keepChargePool || !Number.isInteger(count) || count < 2) return false;
+    const description = Vestige.descriptionAtStage(this.ddbDefinition.description ?? "", this.ddbName);
+    if (DDBItem.textStatesChargePool(description)) return false;
+    const useCount = /\bcan be used (?:to cast (?:this|that|the) spell )?(?:once|twice|\w+ times)\b/gi;
+    const countParagraphs = description.split(/<\/p>|<\/li>|<\/tr>|<br\s*\/?>|\n/i)
+      .map((paragraph) => utils.stripHtml(paragraph.replace(/<\/t[dh]>/gi, " ")).replace(/[‘’]/g, "'"))
+      .filter((paragraph) => [...paragraph.matchAll(useCount)].length > 0);
+    if (countParagraphs.length !== 1 || [...countParagraphs[0].matchAll(useCount)].length !== 1) return false;
+    const spellNames = itemSpells.map((spell) => String(spell.flags.ddbimporter?.originalName ?? spell.name));
+    // a count in a paragraph naming two of the item's spells is a pool they share
+    const named = spellNames.filter((name) => {
+      const names = ItemDescriptionSpells.spellings(name).map((spelling) => utils.escapeRegExp(spelling)).join("|");
+      return new RegExp(`(?<![\\w'])(?:${names})(?![\\w'])`, "i").test(countParagraphs[0]);
+    });
+    if (named.length !== 1) return false;
+    const spell = itemSpells[spellNames.indexOf(named[0])];
+    // the cast takes the count only with a limit of its own ("regaining all expended uses daily at
+    // dusk"); a count that never returns (Chime of Opening's ten uses) or one whose reset the cast
+    // does not read stays the item's, spent by the cast
+    const others = this.perSpell.isPerSpell ? [] : spellNames.filter((name) => name !== named[0]);
+    return Boolean(foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell"))
+      && !spell.flags.ddbimporter?.dndbeyond?.spellLimitedUse
+      && DDBItem.descriptionSpellOwnCount(description, named[0], this.ddbDefinition.rarity) === count
+      && DDBItem.descriptionSpellOwnLimit(description, named[0], others) !== null;
+  }
+
+  #movePerSpellUsesOffItem(itemPeriod?: TLimitedUsePeriod) {
     if (!("activities" in this.data.system)) return;
     const activities = this.data.system.activities as Record<string, I5eActivity>;
     if (!Object.values(activities).some((activity) => activity.type === "cast")) return;
     const spendsItemUses = (activity: I5eActivity) => (activity.consumption?.targets ?? [])
       .some((target) => target.type === "itemUses" && !target.target);
-    const reset = this.#getSpellReset();
+    const period = itemPeriod ?? this.#getSpellReset().period;
     for (const [id, activity] of Object.entries(activities)) {
       if (activity.type === "cast" || !spendsItemUses(activity)) continue;
       if (!activity.name && activity.type === "utility" && (activity.effects ?? []).length === 0) {
@@ -4311,7 +4846,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       activity.uses = {
         spent: 0,
         max: "1",
-        recovery: reset.period ? [{ period: reset.period, type: "recoverAll" }] : [],
+        recovery: period ? [{ period, type: "recoverAll" }] : [],
       };
       foundry.utils.setProperty(activity, "consumption.targets", (activity.consumption?.targets ?? []).map((target) =>
         target.type === "itemUses" && !target.target
@@ -4436,18 +4971,72 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     }
     if (!this.ddbDefinition.magic) return;
 
-    const itemSpells = (this.raw.itemSpells ?? []).filter((spell) =>
-      spell.flags.ddbimporter?.dndbeyond?.lookup === "item"
-        && spell.flags.ddbimporter?.dndbeyond?.lookupId === this.ddbDefinition.id,
-    );
+    // a description spell the enricher already casts is dropped here rather than in the cast
+    // builder, so it neither counts as a cast for the per-spell use handling nor keeps the pool
+    const enricherCasts = (Object.values(foundry.utils.getProperty(this.data, "system.activities") ?? {}) as I5eActivity[])
+      .filter((activity) => activity.type === "cast");
+    const enricherCastUuids = new Set(enricherCasts
+      .map((activity) => (activity as I5eCastActivity).spell?.uuid)
+      .filter((uuid): uuid is string => Boolean(uuid)));
+    // by name too: the enricher links its spell in the item's ruleset only, and the description
+    // falls back to the other printing when the compendium lacks it. An enricher cast left with no
+    // link takes the description's, keeping the enricher's settings.
+    const enricherCastsByName = new Map(enricherCasts.map((activity) => [DDBItem.castActivitySpellName(activity).toLowerCase(), activity as I5eCastActivity]));
+    const itemSpells = (this.raw.itemSpells ?? []).filter((spell) => {
+      if (spell.flags.ddbimporter?.dndbeyond?.lookup !== "item" || spell.flags.ddbimporter?.dndbeyond?.lookupId !== this.ddbDefinition.id) return false;
+      // only a description spell is dropped for an enricher's cast; DDB's shipped spells carry no uuid flag
+      const descriptionUuid = foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpellUuid") as string | undefined;
+      if (!descriptionUuid) return true;
+      if (enricherCastUuids.has(descriptionUuid)) return false;
+      const name = String(spell.flags.ddbimporter?.originalName ?? "").toLowerCase().replace(/[\u2018\u2019]/g, "'");
+      const namedCast = enricherCastsByName.get(name);
+      if (!namedCast) return true;
+      if (!namedCast.spell?.uuid) foundry.utils.setProperty(namedCast, "spell.uuid", descriptionUuid);
+      return false;
+    });
+    const descriptionSpellsUsed = itemSpells.some((spell) => foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell"));
 
+    // A pool of several charges beside a spell read from the description belongs to the item's
+    // other properties (Gloves of Mimicry's Pinch, Hurricane Lance's wind), so it stays; the casts
+    // still carry their own per-spell uses. Only a description that gives the item charges or
+    // prices a spell in them shows that: an instrument's seven once-a-day spells read as seven
+    // uses but are no pool.
+    const usesMax = "uses" in this.data.system ? String(this.data.system.uses?.max ?? "").trim() : "";
+    this.#keepChargePool = this.#descriptionSpellsAdded
+      && descriptionSpellsUsed
+      && !["", "0", "1"].includes(usesMax)
+      && (DDBItem.textStatesChargePool(Vestige.descriptionAtStage(this.ddbDefinition.description ?? "", this.ddbName))
+        || itemSpells.some((spell) => foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell")
+          && Number(spell.flags.ddbimporter?.dndbeyond?.spellLimitedUse?.minNumberConsumed ?? 0) > 0));
+
+    // read before the casts, which clear the item's uses on a per-spell item
+    const itemPeriod = "uses" in this.data.system
+      ? (this.data.system.uses?.recovery ?? []).find((recovery) => recovery.period)?.period ?? undefined
+      : undefined;
+    if ("uses" in this.data.system && this.#usesAreOneSpellsCount(itemSpells, usesMax)) {
+      // the spent count stays for an enricher that rebuilds the pool from it (itemUses)
+      this.data.system.uses = { ...this.data.system.uses, max: "", recovery: [] };
+      // a per-spell item's other properties take a use of their own once the casts exist
+      // (#movePerSpellUsesOffItem), so only an item with one shared limit drops their spend
+      const activities = this.perSpell.isPerSpell
+        ? []
+        : Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
+      for (const activity of activities) {
+        const targets = activity.consumption?.targets ?? [];
+        if (!targets.some((target) => target.type === "itemUses" && !target.target)) continue;
+        foundry.utils.setProperty(activity, "consumption.targets", targets.filter((target) => !(target.type === "itemUses" && !target.target)));
+      }
+    }
     // every item spell becomes a cast activity linked to the spells compendium; the character
     // parse has already made sure the compendium holds them (ensureItemSpellsInCompendium)
     let castsAdded = 0;
     for (const spell of itemSpells) {
       logger.debug(`Adding spell ${spell.name} to item ${this.data.name}`);
-      const otherSpellNames = itemSpells.filter((other) => other !== spell).map((other) => other.name);
-      if (await this.#addSpellAsCastActivity(spell, otherSpellNames)) castsAdded += 1;
+      const others = itemSpells.filter((other) => other !== spell);
+      const otherSpellNames = others.map((other) => other.name);
+      // a cantrip is at will, so it never shares a leveled spell's daily limit
+      const otherLeveledSpellNames = others.filter((other) => other.system?.level !== 0).map((other) => other.name);
+      if (await this.#addSpellAsCastActivity(spell, otherSpellNames, otherLeveledSpellNames)) castsAdded += 1;
     }
     if (castsAdded === 0) this.#addNamedCarrierSpell();
 
@@ -4455,7 +5044,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     // exists, though: the same "can't be used again until the next dawn" wording marks a Pearl of
     // Power or Cape of the Mountebank as per-spell, and an item whose spells are not in the
     // compendium would otherwise keep an activity spending item uses that no longer exist.
-    if (this.perSpell.isPerSpell && castsAdded > 0) {
+    if (this.perSpell.isPerSpell && castsAdded > 0 && !this.#keepChargePool) {
       if ("uses" in this.data.system) {
         this.data.system.uses = {
           spent: null,
@@ -4464,21 +5053,11 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
           max: null,
         };
       }
-      this.#movePerSpellUsesOffItem();
+      this.#movePerSpellUsesOffItem(itemPeriod);
     }
 
-    if (!this.raw.itemSpells) return;
-
-    if (this.isMuncher) return;
-
-    // a linked spell leaves the character's spell list; one the compendium still lacks stays
-    // there so the sheet at least shows it
-    this.raw.itemSpells = this.raw.itemSpells.filter((spell) => {
-      const matchedSpell = foundry.utils.getProperty(spell, "flags.ddbimporter.removeSpell")
-        && spell.flags.ddbimporter?.dndbeyond?.lookup === "item"
-        && spell.flags.ddbimporter?.dndbeyond?.lookupId === this.ddbDefinition.id;
-      return !matchedSpell;
-    });
+    // a linked spell (flagged removeSpell) leaves the character's spell list once the whole
+    // inventory is parsed (removeLinkedItemSpells), so a second copy of the item still finds it
 
     // const spent = foundry.utils.getProperty(this.data, "system.uses.spent");
     // const activation = this.actionData.activation?.type ?? "";
@@ -4573,6 +5152,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
       if (this.enricher.clearAutoEffects) this.data.effects = [];
 
+      this.#addDescriptionItemSpells();
+
       // before the activities: a summon activity resolves its profiles against the summons
       // compendium, so the actors have to be in it first
       await this._generateSummons();
@@ -4616,6 +5197,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
       await this._addEffects();
       this.#foldSpellPotionDrink();
+      this.#hideOptionalAttunementActivities();
 
       this.cleanup();
       await this.enricher.addDocumentAdvancements();
@@ -4625,6 +5207,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       this._finaliseActivityDescriptions();
 
       await this.enricher.cleanup();
+      this.#dropUnspentTextUses();
 
     } catch (err) {
       logger.warn(
@@ -4634,8 +5217,26 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         },
       );
       if (err instanceof Error) logger.error(err.stack);
+    } finally {
+      this.#removeDescriptionItemSpells();
     }
 
+  }
+
+  /**
+   * A character import's pool read from the text (`_generateUses`) stays only when something on the
+   * item spends it, or when the enricher's override sets the pool itself (the Pulverizing Staff of
+   * Skulls keeps its dawn use while its activities spend their own); a cast that took the count as
+   * its own leaves nothing for it to do.
+   */
+  #dropUnspentTextUses(): void {
+    if (this.#textUsesMax === null || !("uses" in this.data.system)) return;
+    if (String(this.data.system.uses?.max ?? "") !== this.#textUsesMax) return;
+    if (this.enricher.override?.uses) return;
+    const activities = Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
+    const spent = activities.some((activity) => (activity.consumption?.targets ?? [])
+      .some((target) => target.type === "itemUses" && !target.target));
+    if (!spent) this.data.system.uses = { spent: null, max: null, recovery: [] };
   }
 
   #getInfusionItemMap(): IDDBInfusionItem | undefined {

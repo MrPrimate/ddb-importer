@@ -81,6 +81,17 @@ function applyItemOverride(
   }
 }
 
+/**
+ * The character's item spells without the ones an item linked as a cast activity. One the spells
+ * compendium lacks stays on the spell list so the sheet at least shows it. Run after every item is
+ * parsed: DDB lists an item's spells once per definition, so a second copy of the item needs them
+ * too.
+ */
+export function removeLinkedItemSpells(itemSpells: I5eSpellItem[]): I5eSpellItem[] {
+  return itemSpells.filter((spell) => !(foundry.utils.getProperty(spell, "flags.ddbimporter.removeSpell")
+    && spell.flags.ddbimporter?.dndbeyond?.lookup === "item"));
+}
+
 DDBCharacter.prototype.getInventory = async function getInventory(this: DDBCharacter, notifier?: TItemsNotifier): Promise<I5eInventoryItem[]> {
 
   const ddb = this.source?.ddb;
@@ -151,6 +162,8 @@ DDBCharacter.prototype.getInventory = async function getInventory(this: DDBChara
     const item = Object.assign({}, itemParser.data);
     items.push(item);
   }
+
+  if (!isCompendiumItem) this.raw.itemSpells = removeLinkedItemSpells(this.raw.itemSpells ?? []);
 
   // this.updateItemIds(items);
   return items;
