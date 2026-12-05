@@ -3594,3 +3594,58 @@ describe("ranger companion benefits on the summon", () => {
   });
 });
 
+describe("artificer Steel Defender benefits on the summon", () => {
+  const Artificer = ClassEnrichers.Artificer as any;
+
+  it("matches Intelligence and gates on artificer levels", () => {
+    for (const is2014 of [true, false]) {
+      const e = build(Artificer.SteelDefender, { is2014 });
+      expect(e.activity.data.match).toEqual({ ability: "int" });
+      expect(e.activity.data.visibility).toEqual({ identifier: "artificer" });
+    }
+  });
+
+  it("gives the 2014 defender +2 AC from level 15 through the summon", () => {
+    const e = build(Artificer.SteelDefender, { is2014: true });
+    const ac = e.effects.find((effect: any) => effect.data._id === "steelDefImpAC015");
+    expect(ac.options.transfer).toBe(false);
+    // linked only to the summon, never offered as a Defender Benefits profile
+    expect(ac.activityTypesMatch).toEqual(["summon"]);
+    expect(ac.changes).toEqual([expect.objectContaining({ key: "system.attributes.ac.bonus", value: "2" })]);
+    expect(ac.data.flags.ddbimporter.effectIdLevel).toEqual({ min: 15, max: null });
+    expect(e.activity.data.effects).toEqual([{ _id: "steelDefImpAC015", level: { min: 15, max: null } }]);
+    expect(build(Artificer.SteelDefender).effects.map((effect: any) => effect.data._id)).toEqual(["steelDefBenefit0"]);
+  });
+
+  it("enchants the defender's Deflect Attack with Improved Deflection from level 15", () => {
+    for (const is2014 of [true, false]) {
+      const e = build(Artificer.SteelDefender, { is2014 });
+      const names = e.additionalActivities.map((a: any) => a.init.name);
+      expect(names).toEqual(["Revive Defender", "Defender Benefits", "Improved Deflection"]);
+      const benefits = e.additionalActivities[1];
+      expect(benefits.init.type).toBe("enchant");
+      expect(benefits.overrides.data.visibility).toEqual({ identifier: "artificer", level: { min: 15, max: null } });
+      const rider = e.additionalActivities[2];
+      expect(rider.overrides.id).toBe("steelDefImpDefl0");
+      expect(rider.build.damageParts[0]).toMatchObject({
+        number: 1, denomination: 4, bonus: "@flags.dnd5e.summon.mod", types: ["force"],
+      });
+      const profile = e.effects.find((effect: any) => effect.type === "enchant");
+      expect(profile.activityMatch).toBe("Defender Benefits");
+      expect(profile.data.flags.ddbimporter.activityRiders).toEqual(["steelDefImpDefl0"]);
+      expect(profile.data.system.magical).toBe(false);
+      expect(e.override.descriptionSuffix).toContain("Defender Benefits");
+    }
+  });
+
+  it("makes Improved Defender description only", () => {
+    for (const is2014 of [true, false]) {
+      const e = build(Artificer.ImprovedDefender, { is2014 });
+      expect(e.type).toBe("none");
+      expect(e.override.descriptionSuffix).toContain("Steel Defender");
+    }
+    expect(build(Artificer.ImprovedDefender, { is2014: true }).override.descriptionSuffix).toContain("Armor Class");
+    expect(build(Artificer.ImprovedDefender).override.descriptionSuffix).not.toContain("Armor Class");
+  });
+});
+
