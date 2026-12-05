@@ -78,6 +78,9 @@ export { default as SympatheticShieldRetaliation } from "./SympatheticShieldReta
 export { default as TwinklingConstellations } from "./TwinklingConstellations";
 export { default as UmbralForm } from "./UmbralForm";
 export { default as UrbanColossus } from "./UrbanColossus";
+export { default as VerminCompanions } from "./VerminCompanions";
+export { default as VerminDominion } from "./VerminDominion";
+export { default as VerminProtectors } from "./VerminProtectors";
 export { default as WalkerInDreams } from "./WalkerInDreams";
 export { default as WickerboneBehemoth } from "./WickerboneBehemoth";
 export { default as WildCompanion } from "./WildCompanion";
