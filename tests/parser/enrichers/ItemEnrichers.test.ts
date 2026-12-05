@@ -9335,6 +9335,14 @@ describe("item casts reshaped from the description", () => {
     for (const cast of Object.values(casts)) expect(cast.duration).toMatchObject({ value: "8", units: "hour", concentration: false, override: true });
   });
 
+  it("RobeOfStars: six stars, 1d6 back at dusk, each a magic missile; the Astral Plane trip is free", async () => {
+    const robe = build(ItemEnrichers.RobeOfStars);
+    expect(robe.override.uses).toMatchObject({ max: "6", recovery: [{ period: "dusk", type: "formula", formula: "1d6" }] });
+    expect(robe.activity).toMatchObject({ name: "Enter/Exit Astral Plane", activationType: "action", noConsumeTargets: true });
+    const casts = await parsedCasts(ItemEnrichers.RobeOfStars, ["Magic Missile"]);
+    expect(casts["Magic Missile"].consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+  });
+
   it("OilOfSlipperiness: both casts spend the vial, even when DDB ships one with no cost", async () => {
     const casts = await parsedCasts(ItemEnrichers.OilOfSlipperiness, ["Freedom of Movement", "Grease"]);
     for (const cast of Object.values(casts)) {

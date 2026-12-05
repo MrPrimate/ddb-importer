@@ -891,6 +891,7 @@ export { default as RivalCoin } from "./RivalCoin";
 export { default as RoadSeed } from "./RoadSeed";
 export { default as RobeOfEyes } from "./RobeOfEyes";
 export { default as RobeOfScintillatingColors } from "./RobeOfScintillatingColors";
+export { default as RobeOfStars } from "./RobeOfStars";
 export { default as RobotController } from "./RobotController";
 export { default as RodOfAlertness } from "./RodOfAlertness";
 export { default as RodOfHellishFlames } from "./RodOfHellishFlames";
