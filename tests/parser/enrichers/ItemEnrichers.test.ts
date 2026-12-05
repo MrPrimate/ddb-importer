@@ -9364,6 +9364,45 @@ describe("item casts reshaped from the description", () => {
     expect(await parsed(["Grease"])).toEqual(["apply", "cast0"]);
   });
 
+  describe("HelmOfTelepathy", () => {
+    const itemUse = () => ({ consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }] } });
+    const helm = async (is2014: boolean, spells: string[]) => {
+      const activities: Record<string, any> = {
+        use: { type: "utility", name: "", ...itemUse() },
+        ...Object.fromEntries(spells.map((spell, index) => [`cast${index}`, { type: "cast", name: `${spell} (Test Item)`, ...itemUse(), spell: { challenge: {} } }])),
+      };
+      const data = { name: "Helm of Telepathy", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, activities } };
+      await build(ItemEnrichers.HelmOfTelepathy, { is2014, data, ddbParser: { data } }).cleanup();
+      return data.system;
+    };
+
+    it("2014: detect thoughts at will, suggestion once per dawn carrying the spent pool, and no item uses", async () => {
+      const system = await helm(true, ["Detect Thoughts", "Suggestion"]);
+      expect(Object.keys(system.activities)).toEqual(["cast0", "cast1"]);
+      expect(system.activities.cast0.consumption.targets).toEqual([]);
+      expect(system.activities.cast0.uses).toEqual({ spent: 0, max: "", recovery: [] });
+      expect(system.activities.cast1.uses).toEqual({ spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+      expect(system.activities.cast1.consumption.targets).toEqual([{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+      for (const cast of [system.activities.cast0, system.activities.cast1]) expect(cast.spell.challenge).toMatchObject({ save: "13", override: true });
+      expect(system.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    });
+
+    it("2024: each spell once per dawn on its own, and no item uses", async () => {
+      const system = await helm(false, ["Detect Thoughts", "Suggestion"]);
+      expect(Object.keys(system.activities)).toEqual(["cast0", "cast1"]);
+      for (const cast of [system.activities.cast0, system.activities.cast1]) {
+        expect(cast.uses).toEqual({ spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+      }
+      expect(system.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    });
+
+    it("keeps DDB's pool and activity when neither cast was built", async () => {
+      const system = await helm(true, []);
+      expect(Object.keys(system.activities)).toEqual(["use"]);
+      expect(system.uses.max).toBe("1");
+    });
+  });
+
   it("HelmOfBrilliance: each gem spell has its own uses, capped at the most its gems can roll", async () => {
     const casts = await parsedCasts(ItemEnrichers.HelmOfBrilliance, ["Fireball", "Prismatic Spray"]);
     expect(casts.Fireball.uses).toEqual({ spent: 0, max: "30", recovery: [] });
