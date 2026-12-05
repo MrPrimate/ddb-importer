@@ -211,6 +211,31 @@ describe("DDBSubClass.SPECIAL_ADVANCEMENTS Noble's Presence", () => {
   });
 });
 
+// Pins the Circle of Vermin (D&D Beyond Drops) Greater Vigor hit points: three times the druid level
+// from level 6, zero before it so the swarm familiar summon's bonus formulas resolve at level 3.
+describe("DDBSubClass.SPECIAL_ADVANCEMENTS Circle of Vermin", () => {
+  it("builds the Greater Vigor scale for Strengthened Swarm", () => {
+    const added: any[] = [];
+    const fakeClass = {
+      classFeatures: [{ name: "Strengthened Swarm", levelScales: [] }],
+      SPECIAL_ADVANCEMENTS: DDBSubClass.SPECIAL_ADVANCEMENTS,
+      NOT_ADVANCEMENT_FOR_FEATURE: [],
+      NO_ADVANCEMENT_2014: [],
+      NO_ADVANCEMENT_2024: [],
+      is2014: false,
+      _addAdvancements: (advancements: any[]) => added.push(...advancements),
+    };
+    (DDBSubClass.prototype as any)._generateScaleValueAdvancementsFromFeatures.call(fakeClass);
+    expect(added.map((a) => a.configuration.identifier)).toEqual(["greater-vigor"]);
+    const scale = added[0].configuration.scale;
+    expect(scale[3]).toEqual({ value: 0 });
+    expect(scale[5]).toBeUndefined();
+    for (let level = 6; level <= 20; level++) {
+      expect(scale[level]).toEqual({ value: level * 3 });
+    }
+  });
+});
+
 describe("DDBSubClass rules version", () => {
   const source = (sourceId: number) => ({ sourceId, sourceType: 1, pageNumber: null });
 

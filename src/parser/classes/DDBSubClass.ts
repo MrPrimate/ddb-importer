@@ -133,6 +133,22 @@ export default class DDBSubClass extends DDBBaseClass {
         }),
       ],
     },
+    // Circle of Vermin (D&D Beyond Drops, December 2026): Greater Vigor adds three times the druid
+    // level to the swarm familiar's hit points from level 6. DDB sends no scale; the level 3 zero lets
+    // the Vermin Companions summon read it (and gate its AC bonus on it) before level 6
+    "Strengthened Swarm": {
+      fix: false,
+      withoutScaleFunctions: [
+        () => AdvancementHelper.buildNumberScale({
+          name: "Greater Vigor",
+          identifier: "greater-vigor",
+          scale: {
+            3: 0, 6: 18, 7: 21, 8: 24, 9: 27, 10: 30, 11: 33, 12: 36, 13: 39, 14: 42, 15: 45, 16: 48, 17: 51,
+            18: 54, 19: 57, 20: 60,
+          },
+        }),
+      ],
+    },
     // "Arcane Shot Options": {
     //   fix: true,
     //   fixFunction: AdvancementHelper.rename,
