@@ -66,6 +66,21 @@ export default class Vestige {
   }
 
   /**
+   * The description as of a stage: the preamble and the sections up to and including that stage.
+   * An unstaged name reads as dormant, as the unsuffixed base item imports. The description as it
+   * is when it has no stage headings.
+   */
+  static descriptionAtStage(description: string, name: string | null | undefined): string {
+    const sections = Vestige.splitDescription(description);
+    if (!sections.some((section) => section.stage !== null)) return description;
+    const stage = Vestige.STAGES.indexOf(Vestige.getStage(name) ?? "dormant");
+    return sections
+      .filter((section) => section.stage === null || Vestige.STAGES.indexOf(section.stage) <= stage)
+      .map((section) => section.text)
+      .join("");
+  }
+
+  /**
    * A save's DC as of the stage declared by `name`. Later stages raise it in prose rather than
    * restating the save ("the saving throw DC increases to 17", "The DC to resist being frightened
    * from a critical hit increases to 15"), so the dormant number is the one the save sentence

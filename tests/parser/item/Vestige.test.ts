@@ -79,6 +79,28 @@ describe("Vestige.splitDescription", () => {
   });
 });
 
+describe("Vestige.descriptionAtStage", () => {
+  const description = "<p>Intro.</p><h4>Dormant</h4><p>Dormant text.</p><h4>Awakened</h4><p>Awakened text.</p><h4>Exalted</h4><p>Exalted text.</p>";
+
+  it("keeps the preamble and the stages up to the item's own", () => {
+    const awakened = Vestige.descriptionAtStage(description, "Test Vestige (Awakened)");
+    expect(awakened).toContain("Intro.");
+    expect(awakened).toContain("Dormant text.");
+    expect(awakened).toContain("Awakened text.");
+    expect(awakened).not.toContain("Exalted text.");
+  });
+
+  it("reads an unstaged name as dormant", () => {
+    const base = Vestige.descriptionAtStage(description, "Test Vestige");
+    expect(base).toContain("Dormant text.");
+    expect(base).not.toContain("Awakened text.");
+  });
+
+  it("leaves a description without stage headings alone", () => {
+    expect(Vestige.descriptionAtStage("<p>Plain.</p>", "Test Item (Exalted)")).toBe("<p>Plain.</p>");
+  });
+});
+
 describe("Vestige.getStageUses", () => {
   it("keeps the dormant charges for Cabal's Ruin", () => {
     expect(Vestige.getStageUses("Cabal’s Ruin (Dormant)", CABALS_RUIN, DDBItem)).toEqual({
