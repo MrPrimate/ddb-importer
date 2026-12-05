@@ -468,6 +468,8 @@ describe("Arcana Unleashed familiar feats", () => {
   it("Warlike Familiar's Intercept Attack rolls the proficiency bonus AC boost", () => {
     const activity = makeEnricherData(FeatEnrichers.WarlikeFamiliar, { name: "Warlike Familiar (Charisma)" }).activity;
     expect(activity).toMatchObject({ activationType: "reaction", data: { roll: { name: "Armor Class Bonus", formula: "@prof" } } });
+    const override = makeEnricherData(FeatEnrichers.WarlikeFamiliar, { name: "Warlike Familiar (Charisma)" }).override;
+    expect(override.descriptionSuffix).toContain("Proficiency Bonus");
   });
 });
 

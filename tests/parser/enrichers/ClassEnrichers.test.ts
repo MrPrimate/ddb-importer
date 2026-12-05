@@ -3125,14 +3125,32 @@ describe("familiar summons from class features", () => {
     const e = build(ClassEnrichers.Warlock.EldritchInvocationsInvestmentOfTheChainMaster);
     expect(e.useDefaultAdditionalActivities).toBe(true);
     expect(e.addToDefaultAdditionalActivities).toBe(true);
-    expect(e.additionalActivities.map((a: any) => a.init.name)).toEqual(["Find Familiar with Flight", "Find Familiar with Swimming"]);
+    expect(e.additionalActivities.map((a: any) => a.init.name)).toEqual(["Find Familiar with Flight", "Find Familiar with Swimming", "Familiar Benefits"]);
     expect(e.additionalActivities[0].overrides.data).toMatchObject({
       summon: { mode: "cr" }, match: { saves: true }, profiles: [{ cr: "0", types: ["beast"] }],
     });
     expect(e.effects.map((effect: any) => [effect.name, effect.activityMatch, effect.changes[0].key])).toEqual([
       ["Investment of Flight", "Find Familiar with Flight", "system.attributes.movement.speeds.fly"],
       ["Investment of Swimming", "Find Familiar with Swimming", "system.attributes.movement.speeds.swim"],
+      ["Investment of the Chain Master: Familiar Benefits", "Familiar Benefits", "system.damage.base.types"],
     ]);
+  });
+
+  it("Investment of the Chain Master enchants a familiar attack with Necrotic and Radiant", () => {
+    const e = build(ClassEnrichers.Warlock.EldritchInvocationsInvestmentOfTheChainMaster);
+    const benefits = e.additionalActivities[2];
+    expect(benefits.init.type).toBe("enchant");
+    expect(benefits.overrides.data.restrictions).toEqual({ type: "weapon", allowMagical: true });
+    const profile = e.effects[2];
+    expect(profile.type).toBe("enchant");
+    expect(profile.changes.map((c: any) => c.value)).toEqual(["necrotic", "radiant"]);
+    expect(e.override.descriptionSuffix).toContain("Familiar Benefits");
+  });
+
+  it("Investment of the Chain Master 2014 makes the familiar's attack magical instead", () => {
+    const e = build(ClassEnrichers.Warlock.EldritchInvocationsInvestmentOfTheChainMaster, { is2014: true });
+    expect(e.effects[2].changes).toEqual([expect.objectContaining({ key: "system.properties", value: "mgc" })]);
+    expect(e.override.descriptionSuffix).toContain("magical");
   });
 
   it("Investment of the Chain Master does not repeat its summons on the DDB actions", () => {
@@ -3665,3 +3683,64 @@ describe("wizard Durable Summons", () => {
   });
 });
 
+describe("companion benefits applied to a familiar or companion", () => {
+  it("Shared Rage applies B/P/S Resistance to the primal companion for a Rage", () => {
+    const e = build((ClassEnrichers.Barbarian as any).SharedRage);
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ name: "Shared Rage", activationType: "special", targetCount: 1 });
+    expect(e.effects[0].options.durationSeconds).toBe(600);
+    expect(e.effects[0].changes.map((c: any) => c.value)).toEqual(["bludgeoning", "piercing", "slashing"]);
+  });
+
+  it("Strength of Spirit gives the familiar four times the sorcerer level in Hit Points", () => {
+    const e = build((ClassEnrichers.Sorcerer as any).StrengthOfSpirit);
+    expect(e.addToDefaultAdditionalActivities).toBe(true);
+    expect(e.additionalActivities.map((a: any) => [a.init.name, a.init.type])).toEqual([["Empower Phantom Companion", "heal"]]);
+    // the heal fills the Hit Points the effect adds to the maximum
+    expect(e.additionalActivities[0].build.healingPart.custom.formula).toBe("4 * @classes.sorcerer.levels");
+    expect(e.effects[0]).toMatchObject({ activityMatch: "Empower Phantom Companion", originReplacement: true });
+    expect(e.effects[0].changes).toEqual([
+      expect.objectContaining({ key: "system.attributes.hp.max", value: "4 * @classes.sorcerer.levels" }),
+    ]);
+    const action = build((ClassEnrichers.Sorcerer as any).StrengthOfSpirit, { isAction: true });
+    expect(action.additionalActivities).toEqual([]);
+    expect(action.effects).toEqual([]);
+  });
+
+  it("Origami Familiar's Origami Form makes the familiar a Construct with its Immunities", () => {
+    const Origami = (ClassEnrichers.Wizard as any).OrigamiFamiliar;
+    const e = build(Origami);
+    expect(e.additionalActivities[0].init.name).toBe("Origami Form");
+    const form = e.effects.find((effect: any) => effect.name === "Origami Form");
+    expect(form.activityMatch).toBe("Origami Form");
+    expect(form.changes.map((c: any) => [c.key, c.value])).toEqual([
+      ["system.details.type.value", "construct"],
+      ["system.traits.di.value", "poison"],
+      ["system.traits.di.value", "psychic"],
+      ["system.traits.ci.value", "poisoned"],
+    ]);
+    const form2014 = build(Origami, { is2014: true }).effects.find((effect: any) => effect.name === "Origami Form");
+    expect(form2014.changes.map((c: any) => c.key)).not.toContain("system.traits.ci.value");
+    expect(e.override.descriptionSuffix).toContain("Origami Form");
+  });
+
+  it("Pet Specialization applies the beast's share of Cunning and Tenacity", () => {
+    const Pet = (ClassEnrichers.Ranger as any).PetSpecialization;
+    const cunning = build(Pet, { ddbParser: { _chosen: [{ label: "Cunning" }] } });
+    expect(cunning.additionalActivities.map((a: any) => a.init.name)).toEqual(["Empower Beast"]);
+    expect(cunning.effects.map((effect: any) => [effect.name, effect.activityMatch])).toEqual([
+      ["Pet Specialization: Cunning", undefined],
+      ["Pet Specialization: Cunning (Beast)", "Empower Beast"],
+    ]);
+    const tenacity = build(Pet, { ddbParser: { _chosen: [{ label: "Tenacity" }] } });
+    expect(cunning.additionalActivities[0].init.type).toBe("utility");
+    expect(tenacity.additionalActivities[0].init.type).toBe("heal");
+    expect(tenacity.additionalActivities[0].build.healingPart.custom.formula).toBe("@classes.ranger.levels");
+    const beast = tenacity.effects.find((effect: any) => effect.activityMatch === "Empower Beast");
+    expect(beast.originReplacement).toBe(true);
+    expect(beast.changes[0]).toMatchObject({ key: "system.attributes.hp.max", value: "@classes.ranger.levels" });
+    const ferocity = build(Pet, { ddbParser: { _chosen: [{ label: "Ferocity" }] } });
+    expect(ferocity.additionalActivities.map((a: any) => a.init.name)).toEqual(["Ferocity: Regain Hit Points"]);
+    expect(build(Pet).additionalActivities.map((a: any) => a.init.name)).toEqual(["Ferocity: Regain Hit Points"]);
+  });
+});

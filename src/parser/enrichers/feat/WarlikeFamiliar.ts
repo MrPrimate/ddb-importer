@@ -3,7 +3,9 @@ import DDBEnricherData from "../data/DDBEnricherData";
 /**
  * AU general feat, three ability variants collapse here. Intercept Attack is the familiar's
  * Reaction adding the proficiency bonus to a nearby creature's AC against one hit. Battle
- * Familiar's free daily cast arrives with DDB's granted spell, not here.
+ * Familiar's free daily cast arrives with DDB's granted spell, not here. Intercept Attack is the
+ * familiar's Reaction but stays on the character: its bonus is the character's Proficiency Bonus,
+ * which a familiar summoned by Find Familiar does not share.
  */
 export default class WarlikeFamiliar extends DDBEnricherData {
 
@@ -36,6 +38,16 @@ export default class WarlikeFamiliar extends DDBEnricherData {
           formula: "@prof",
         },
       },
+    };
+  }
+
+  override get override(): IDDBOverrideData {
+    return {
+      descriptionSuffix: `
+<section class="secret ddbSecret" id="secret-ddbWarlikeFamiliar">
+<p><strong>Implementation Details</strong></p>
+<p>Intercept Attack is your familiar's Reaction, but it is kept here because its bonus is your Proficiency Bonus. Use it when your familiar takes the Reaction.</p>
+</section>`,
     };
   }
 

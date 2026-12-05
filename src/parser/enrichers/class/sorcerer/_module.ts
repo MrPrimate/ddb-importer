@@ -54,6 +54,7 @@ export { default as SpellfireBurstBolsteringFlames } from "./SpellfireBurstBolst
 export { default as SpellfireBurstRadiantFireFire } from "./SpellfireBurstRadiantFireFire";
 export { default as SpiritAura } from "./SpiritAura";
 export { default as SpiritualSecrets } from "./SpiritualSecrets";
+export { default as StrengthOfSpirit } from "./StrengthOfSpirit";
 export { default as StrengthOfTheGrave } from "./StrengthOfTheGrave";
 export { default as TelepathicSpeech } from "./TelepathicSpeech";
 export { default as TerrifyingVisage } from "./TerrifyingVisage";

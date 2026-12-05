@@ -79,6 +79,7 @@ export { default as ReconstructionRegainHitPoints } from "./ReconstructionRegain
 export { default as RelentlessRage } from "./RelentlessRage";
 export { default as Retaliation } from "./Retaliation";
 export { default as ShadowSmoke } from "./ShadowSmoke";
+export { default as SharedRage } from "./SharedRage";
 export { default as ShieldingStorm } from "./ShieldingStorm";
 export { default as SpikedRetribution } from "./SpikedRetribution";
 export { default as SpiritsFury } from "./SpiritsFury";
