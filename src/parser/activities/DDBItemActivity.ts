@@ -21,6 +21,18 @@ export default class DDBItemActivity extends DDBBasicActivity {
   }
 
 
+  /**
+   * The duration the item's text gives, except on a weapon's attack: a strike lasts no time, so the
+   * first duration in the text belongs to another property (a lit blade's minute, a day of the
+   * wielder's other powers) and the attack is instantaneous.
+   */
+  #defaultDuration(): I5eActivityDuration | null {
+    if (this.type === "attack" && this.ddbParent.documentType === "weapon") {
+      return { value: null, units: "inst", special: "" };
+    }
+    return this.actionData.duration;
+  }
+
   constructor({ type, name, ddbParent, nameIdPrefix = null, nameIdPostfix = null, id = null }: IDDBItemActivity) {
     super({
       type,
@@ -208,7 +220,7 @@ export default class DDBItemActivity extends DDBBasicActivity {
       rangeOverride: rangeOverride ?? this.actionData.range,
       activationOverride: activationOverride ?? this.actionData.activation,
       noManualActivation: true,
-      durationOverride: durationOverride ?? this.actionData.duration,
+      durationOverride: durationOverride ?? this.#defaultDuration(),
       img,
       ddbMacroOverride,
       usesOverride: usesOverride ?? this.actionData.uses,
