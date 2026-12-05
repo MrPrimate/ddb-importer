@@ -757,8 +757,14 @@ export default class DDBCompanionFactory {
     // mergeObject replaces arrays, so a creature type restriction the enricher already stated
     // (Wild Companion's familiar is fey only) would be lost to the generic familiar options
     const ownCreatureTypes = activity.creatureTypes?.length ? [...activity.creatureTypes] : null;
+    // the familiar data carries blank bonuses, which would wipe the ones the enricher set (Circle of
+    // Vermin's Strengthened Swarm adds hit points and AC to its swarm familiar)
+    const ownBonuses = Object.entries(activity.bonuses ?? {}).filter(([, value]) => value && value !== "");
     const activityData = foundry.utils.mergeObject(activity, summonsData);
     if (ownCreatureTypes) activityData.creatureTypes = ownCreatureTypes;
+    for (const [key, value] of ownBonuses) {
+      foundry.utils.setProperty(activityData, `bonuses.${key}`, value);
+    }
     // console.warn("Final summons Activity Data", foundry.utils.deepClone(activityData));
     const activityId = activity._id;
     if (activityId && "activities" in this.originDocument.system) {

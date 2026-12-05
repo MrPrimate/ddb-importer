@@ -52,4 +52,11 @@ describe("DDBCompanionFactory.addCRSummoning creature types", () => {
     expect((await run({ _id: "act0000000000002", type: "summon", creatureTypes: [] })).creatureTypes).toEqual(["fey"]);
     expect((await run({ _id: "act0000000000003", type: "summon" })).creatureTypes).toEqual(["fey"]);
   });
+
+  it("keeps the bonuses the activity already carries", async () => {
+    const bonuses = { ac: "@abilities.wis.mod", hp: "@scale.vermin.greater-vigor", attackDamage: "", saveDamage: "", healing: "" };
+    const result = await run({ _id: "act0000000000004", type: "summon", bonuses });
+    expect(result.bonuses.ac).toBe("@abilities.wis.mod");
+    expect(result.bonuses.hp).toBe("@scale.vermin.greater-vigor");
+  });
 });
