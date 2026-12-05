@@ -1,0 +1,75 @@
+<div class="ddb-dice-picker-body">
+  <header class="ddb-dice-toolbar">
+    <nav class="ddb-dice-filters">
+      <button type="button" data-action="filter" data-filter="owned" {{#if (eq filter "owned")}}class="active"{{/if}}>Owned <span>{{counts.owned}}</span></button>
+      <button type="button" data-action="filter" data-filter="enabled" {{#if (eq filter "enabled")}}class="active"{{/if}}>{{#if dsn}}In Dice So Nice{{else}}Added{{/if}} <span>{{counts.enabled}}</span></button>
+      <button type="button" data-action="filter" data-filter="all" {{#if (eq filter "all")}}class="active"{{/if}}>All <span>{{counts.all}}</span></button>
+    </nav>
+    <input type="search" name="search" value="{{search}}" placeholder="Search sets" aria-label="Search sets">
+  </header>
+
+  {{#if polyhedron}}
+  <div class="ddb-dice-polyhedron">
+    <span>
+      <strong>Polyhedron:</strong>
+      {{#if polyhedron.busy}}<i class="fa-solid fa-spinner fa-spin"></i> preparing <span class="ddb-dice-polyhedron-progress">{{polyhedron.busy}}</span>
+      {{else if polyhedron.ready}}{{polyhedron.inPolyhedron}} of {{polyhedron.added}} added sets ready{{#if polyhedron.remove}}, {{polyhedron.remove}} to remove{{/if}}
+      {{else}}waiting for Polyhedron to finish loading{{/if}}
+    </span>
+    <button type="button" data-action="polyhedron" {{#unless polyhedron.canSend}}disabled{{/unless}}
+      data-tooltip="{{#if polyhedron.pending}}Prepares the added sets for Polyhedron and removes the others. Takes a few seconds per die.{{else}}Prepares every added set for Polyhedron again.{{/if}}">
+      <i class="fa-solid fa-paper-plane"></i> {{#if polyhedron.pending}}Send to Polyhedron{{else}}Rebuild for Polyhedron{{/if}}
+    </button>
+  </div>
+  {{/if}}
+
+  {{#if needsReload}}
+  <div class="ddb-dice-reload">
+    <span>Dice So Nice picks up the change after a reload.</span>
+    <button type="button" data-action="reload"><i class="fa-solid fa-rotate"></i> Reload</button>
+  </div>
+  {{/if}}
+
+  <section class="ddb-dice-list">
+    {{#each families}}
+    <h3 class="ddb-dice-family">{{name}}</h3>
+    <ul>
+      {{#each sets}}
+      <li class="ddb-dice-set {{#unless owned}}locked{{/unless}}" data-set-id="{{id}}">
+        {{#if avatarUrl}}<img src="{{avatarUrl}}" alt="" loading="lazy" width="56" height="56">{{else}}<span class="ddb-dice-noimg"><i class="fa-solid fa-dice-d20"></i></span>{{/if}}
+        <div class="ddb-dice-name">
+          <strong>{{name}}</strong>
+          <small>
+            {{#if live}}<span class="tag live">In Dice So Nice</span>
+            {{else if (and enabled ../../dsn)}}<span class="tag pending">Added, reload</span>
+            {{else if enabled}}<span class="tag live">Added</span>
+            {{else if downloaded}}<span class="tag">Downloaded</span>
+            {{else if owned}}<span class="tag">Owned</span>
+            {{else}}<span class="tag muted">Not owned</span>{{/if}}
+            {{#if inPolyhedron}}<span class="tag poly">In Polyhedron</span>{{/if}}
+          </small>
+        </div>
+        <div class="ddb-dice-actions">
+          <button type="button" data-action="preview" data-tooltip="Preview"><i class="fa-solid fa-eye"></i></button>
+          {{#if busy}}
+          <span class="ddb-dice-progress"><i class="fa-solid fa-spinner fa-spin"></i> <span class="ddb-dice-progress-text">{{busy}}</span></span>
+          {{else if downloaded}}
+          <button type="button" data-action="toggle" class="{{#if enabled}}on{{/if}}">
+            {{#if enabled}}<i class="fa-solid fa-minus"></i> Remove{{else}}<i class="fa-solid fa-plus"></i> Add{{/if}}
+          </button>
+          {{else if owned}}
+          <button type="button" data-action="download" {{#unless ../../canDownload}}disabled data-tooltip="Needs ddb-importer's proxy ({{../../downloadTier}})"{{/unless}}>
+            <i class="fa-solid fa-download"></i> Download
+          </button>
+          {{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="ddb-dice-empty">No sets match.</p>
+    {{/each}}
+  </section>
+
+  <footer class="ddb-dice-footer">Source: {{sourceLabel}}</footer>
+</div>

@@ -1,0 +1,67 @@
+<div class="ddb-dsn-features-body">
+  <div class="ddb-dsn-scroll">
+    <section class="ddb-dsn-section">
+      <h3>Display <small>(your own, on this browser)</small></h3>
+      <div class="form-group">
+        <label for="ddb-dice-tone-mapping">Tone map D&amp;D Beyond dice</label>
+        <div class="form-fields">
+          <input type="checkbox" id="ddb-dice-tone-mapping" name="toneMapping" {{checked toneMapping}}>
+        </div>
+        <p class="hint">Apply Dice So Nice's film-style tone mapping to D&amp;D Beyond dice too. Off matches D&amp;D Beyond's own dice tray more closely (brighter, more saturated colours). Needs a reload.</p>
+      </div>
+      <div class="form-group">
+        <label for="ddb-dice-effect-model-scale">Size of effect models</label>
+        <div class="form-fields">
+          <range-picker id="ddb-dice-effect-model-scale" name="effectModelScale" value="{{effectModelScale}}" min="0.25" max="1.5" step="0.05"></range-picker>
+        </div>
+        <p class="hint">Scales the extra models D&amp;D Beyond plays on crits, fumbles and removal (Themberchaud's dragon, Bigby's hand, airships, the magma pool) against the die. 1 is D&amp;D Beyond's own size. Models that are part of every roll (LEGO tiles, Dice of Many Things cards) keep the die's size.</p>
+      </div>
+    </section>
+
+    <section class="ddb-dsn-section">
+      <h3>Dice So Nice integration <small>(the whole world)</small></h3>
+      <p class="ddb-dsn-intro">
+        These features change how Dice So Nice itself behaves, most of them through libWrapper. Everything
+        else uses Dice So Nice's public API. Risk is a best guess at how likely a Dice So Nice update is to
+        break the feature: turn one off if an update breaks it. Changes apply straight away for everyone connected.
+      </p>
+
+      {{#unless isGM}}
+      <p class="ddb-dsn-note"><i class="fa-solid fa-lock"></i> Only a Gamemaster can change these.</p>
+      {{/unless}}
+      {{#unless installed}}
+      <p class="ddb-dsn-note"><i class="fa-solid fa-circle-info"></i> No D&amp;D Beyond dice sets are registered in Dice So Nice, so none of these run: Dice So Nice is left as it is.</p>
+      {{/unless}}
+      {{#unless libWrapper}}
+      <p class="ddb-dsn-warning"><i class="fa-solid fa-triangle-exclamation"></i> libWrapper is not active, so none of these can run.</p>
+      {{/unless}}
+
+      <ul class="ddb-dsn-feature-list">
+        {{#each features}}
+        <li class="ddb-dsn-feature">
+          <label class="ddb-dsn-feature-head">
+            <input type="checkbox" name="feature.{{id}}" {{checked enabled}} {{disabled (not @root.isGM)}}>
+            <strong>{{name}}</strong>
+            <span class="ddb-dsn-risk {{risk}}" data-tooltip="{{riskNote}}">{{riskLabel}} risk</span>
+            {{#if @root.installed}}{{#if @root.libWrapper}}{{#unless active}}{{#if enabled}}<span class="ddb-dsn-state" data-tooltip="Enabled but not registered on this client: see the console.">not running</span>{{/if}}{{/unless}}{{/if}}{{/if}}
+          </label>
+          <p>{{hint}}</p>
+          <p class="ddb-dsn-off"><em>Off:</em> {{off}}</p>
+          <p class="ddb-dsn-risk-note"><em>Risk:</em> {{riskNote}}</p>
+          <p class="ddb-dsn-wraps">
+            {{#if uses}}<em>Uses:</em> {{uses}}{{else}}{{#each wraps}}<code>{{name}}</code> <small>{{type}}</small>{{#unless @last}}, {{/unless}}{{/each}}{{/if}}
+          </p>
+        </li>
+        {{/each}}
+      </ul>
+    </section>
+  </div>
+
+  <footer class="ddb-dsn-buttons">
+    {{#if isGM}}
+    <button type="button" data-action="all" data-value="on">Enable all features</button>
+    <button type="button" data-action="all" data-value="off">Disable all features</button>
+    {{/if}}
+    <button type="submit"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+  </footer>
+</div>

@@ -18,6 +18,18 @@
   </fieldset>
 
   <fieldset>
+    <legend>D&amp;D Beyond Dice</legend>
+    {{#if diceSettingsAvailable}}
+    <p>Display options and the Dice So Nice integration features. Sets are chosen and downloaded on the muncher's Dice tab.</p>
+    <button type="button" data-action="openDiceSettings" id="ddb-settings-open-dice-settings">
+      <i class="fas fa-sliders"></i> Dice Settings
+    </button>
+    {{else}}
+    <p class="hint">The dice settings (for Dice So Nice) are available once D&amp;D Beyond dice are enabled above, Dice So Nice is active, and Foundry has been reloaded. With Polyhedron, sets are chosen and sent from the muncher's Dice tab.</p>
+    {{/if}}
+  </fieldset>
+
+  <fieldset>
     <legend>Weapon Property and Mastery Enhancements</legend>
     <p>DDB Importer will attempt to add properties and masteries to weapons, as well as create base weapons for sources here. When you munch items sources will be automatically added here. Some features, such as base weapons do require weapons to be imported.</p>
 

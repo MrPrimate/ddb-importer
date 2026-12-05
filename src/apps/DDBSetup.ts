@@ -14,6 +14,7 @@ import { SETTINGS } from "../config/_module";
 import DDBAppV2 from "./DDBAppV2";
 import DDBCharacterManager from "./DDBCharacterManager";
 import DDBDebugger from "./DDBDebugger";
+import { diceApi, diceEnabled, diceReloadNeeded } from "../hooks/init/ddbDice";
 import { IPatreonLinkResponse } from "../lib/PatreonHelper";
 import { findDuplicateMappings } from "../lib/CompendiumMappingCheck";
 import { describeDuplicateMappings, wireCompendiumMappingSelects } from "./lib/compendiumMappingSelects";
@@ -70,6 +71,8 @@ interface IDDBSetupContext extends DDBAppV2Context {
   proxyAddress: string;
   selectedWeaponPropertiesEnhancementsSources?: IIdLabelAcronymLookup[];
   enhancementConfig?: ISettingsPolicyExpandedItem[];
+  // the dice library runs with Dice So Nice, so its settings window can open
+  diceSettingsAvailable?: boolean;
 }
 
 // the configured FilePicker class; named so the constructor type does not depend on
@@ -94,6 +97,7 @@ export default class DDBSetup extends DDBAppV2 {
   actor: TImporterActor | null;
   campaignId: string;
   reloadApplication: boolean;
+  diceReloadPending: boolean;
   isLocalCobalt: boolean;
   patreonCheckMessage: string;
   patreonKey: string;
@@ -141,6 +145,7 @@ export default class DDBSetup extends DDBAppV2 {
     this.campaignId = DDBCampaigns.getCampaignId();
     this.closeOnSave = true; // close on save by default
     this.reloadApplication = false; // reload the application after saving
+    this.diceReloadPending = false; // the dice setting changed on a save that kept the form open
     this.isLocalCobalt = utils.getSetting<boolean>("cobalt-cookie-local");
     this.patreonCheckMessage = "";
     this.patreonKey = PatreonHelper.getPatreonKey();
@@ -206,6 +211,11 @@ export default class DDBSetup extends DDBAppV2 {
     new DDBDebugger().render({ force: true });
   }
 
+  /** The dice library's settings window: display settings and the Dice So Nice integration switches. */
+  static async openDiceSettings(_event: Event, _target: any) {
+    await diceApi()?.openSettings();
+  }
+
   /** @inheritDoc */
   static override DEFAULT_OPTIONS = {
     id: "ddb-importer-settings",
@@ -221,6 +231,7 @@ export default class DDBSetup extends DDBAppV2 {
       resetSettings: DDBSetup.resetSettingsDialog,
       selectDirectory: DDBSetup.selectDirectory,
       openDebug: DDBSetup.openDebug,
+      openDiceSettings: DDBSetup.openDiceSettings,
       emptyCompendium: DDBSetup.emptyCompendiumAction,
       deleteAndRecreateCompendiums: DDBSetup.deleteAndRecreateCompendiumsDialog,
       recreateMissingCompendiums: DDBSetup.recreateMissingCompendiumsAction,
@@ -512,6 +523,7 @@ export default class DDBSetup extends DDBAppV2 {
     }) as IIdLabelAcronymLookup[];
     context.selectedWeaponPropertiesEnhancementsSources = selectedSources;
     context.enhancementConfig = this.enhancementConfig;
+    context.diceSettingsAvailable = !!diceApi()?.dsnActive;
 
     logger.debug("Settings: _prepareEnhancementsContext", context);
     return context;
@@ -958,12 +970,15 @@ export default class DDBSetup extends DDBAppV2 {
     }
   }
 
-  async _saveEnhancements(formData: FormDataExtended) {
+  /** Saves the Enhancements tab; resolves to whether the D&D Beyond dice switch changed. */
+  async _saveEnhancements(formData: FormDataExtended): Promise<boolean> {
     const allowed = (formData.object["allowed-weapon-property-sources"] as string[]).map((id) => parseInt(id));
     await game.settings.set(SETTINGS.MODULE_ID, "allowed-weapon-property-sources", allowed);
+    const diceWasEnabled = diceEnabled();
     for (const setting of this.enhancementConfig) {
       await utils.setSetting(setting.name, formData.object[setting.name] as any);
     }
+    return diceEnabled() !== diceWasEnabled;
   }
 
   /**
@@ -988,12 +1003,26 @@ export default class DDBSetup extends DDBAppV2 {
       return;
     }
 
+    // per submission: a directory check that failed last time may pass now
+    this.closeOnSave = true;
     await this._saveProxy(formData);
     await this._saveCore(formData);
     await this._saveLocations(formData);
     await this._saveCompendiums(formData);
-    await this._saveEnhancements(formData);
+    // a change saved while the form stayed open still needs its reload when the form closes,
+    // unless it has since been switched back to how this client started
+    const diceChanged = ((await this._saveEnhancements(formData)) || this.diceReloadPending) && diceReloadNeeded();
     if (this.dynamicEnabled) await this._saveDynamic(formData);
+
+    // the dice library starts (or not) at init, and requiresReload only prompts from Foundry's own
+    // settings window; asked once every setting is saved, as confirming reloads every client. A
+    // failed directory check keeps the form open for correction, so a reload would lose that input.
+    this.diceReloadPending = diceChanged && !this.closeOnSave;
+    if (diceChanged && this.closeOnSave) {
+      await foundry.applications.settings.SettingsConfig.reloadConfirm({ world: true });
+    } else if (diceChanged) {
+      ui.notifications.info("The D&D Beyond dice change takes effect after Foundry is reloaded.");
+    }
 
     if (this.closeOnSave) {
       this.close();

@@ -1,0 +1,153 @@
+/* Fits short screens: the window never outgrows the viewport and the settings scroll. */
+.ddb-dsn-features {
+  max-height: calc(100vh - 1rem);
+}
+
+.ddb-dsn-features .window-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ddb-dsn-features-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.ddb-dsn-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ddb-dsn-section h3 {
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--color-border, #555);
+}
+
+.ddb-dsn-section h3 small {
+  font-weight: normal;
+  opacity: 0.7;
+}
+
+.ddb-dsn-intro {
+  margin: 0 0 0.4rem;
+  font-size: var(--font-size-13, 13px);
+  opacity: 0.85;
+}
+
+.ddb-dsn-warning, .ddb-dsn-note {
+  margin: 0 0 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+}
+
+.ddb-dsn-warning {
+  background: rgba(201, 63, 63, 0.18);
+}
+
+.ddb-dsn-note {
+  background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.06));
+}
+
+.ddb-dsn-feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ddb-dsn-feature {
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.04));
+}
+
+.ddb-dsn-feature p {
+  margin: 0.3rem 0 0;
+  font-size: var(--font-size-13, 13px);
+}
+
+.ddb-dsn-feature-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.ddb-dsn-feature-head input {
+  flex: none;
+  margin: 0;
+}
+
+.ddb-dsn-feature-head strong {
+  flex: 1;
+}
+
+.ddb-dsn-risk {
+  flex: none;
+  font-size: 0.75rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.ddb-dsn-risk.low {
+  color: var(--color-level-success, #3fb950);
+}
+
+.ddb-dsn-risk.medium {
+  color: var(--color-level-warning, #d29922);
+}
+
+.ddb-dsn-risk.high {
+  color: var(--color-level-error, #e5534b);
+}
+
+.ddb-dsn-state {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--color-level-error, #e5534b);
+}
+
+.ddb-dsn-off, .ddb-dsn-risk-note {
+  opacity: 0.75;
+}
+
+.ddb-dsn-wraps {
+  opacity: 0.6;
+}
+
+.ddb-dsn-wraps code {
+  font-size: 0.75rem;
+}
+
+.ddb-dsn-buttons {
+  flex: none;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--color-border, #555);
+}
+
+.ddb-dsn-buttons button {
+  flex: none;
+  width: auto;
+  padding: 0 0.7rem;
+}
+
+.ddb-dsn-buttons button[type="submit"] {
+  margin-left: auto;
+}

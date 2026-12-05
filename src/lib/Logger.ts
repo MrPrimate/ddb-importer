@@ -132,7 +132,8 @@ const logger = {
         } else {
           console.error(msg);
         }
-        CONFIG.DDBI.CAPTURED_ERRORS.push({ type: "ERROR", msg, payload: payload?.map(serializeLogValue) ?? null });
+        // CONFIG.DDBI is set at ready; errors logged before then (the dice library starts at init) are not captured
+        CONFIG.DDBI?.CAPTURED_ERRORS?.push({ type: "ERROR", msg, payload: payload?.map(serializeLogValue) ?? null });
         break;
       case "TIME":
         if (payload) {

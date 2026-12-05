@@ -1298,6 +1298,11 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
     await game.settings.set(SETTINGS.MODULE_ID, selection as any, checked);
 
     switch (selection) {
+      case "enable-ddb-dice": {
+        // the dice library starts (or not) at init
+        await foundry.applications.settings.SettingsConfig.reloadConfirm({ world: true });
+        break;
+      }
       case "encounter-import-policy-create-scene": {
         await game.settings.set(SETTINGS.MODULE_ID, "encounter-import-policy-existing-scene", false);
         if (checked) $("#encounter-scene-select").prop("disabled", true);
@@ -1464,6 +1469,13 @@ Effects can also be created to use Aura Effects${MuncherSettings.getInstalledIco
         enabled: true,
         hint: "Add DDB Importer region triggers to spells and features (Moonbeam, Spike Growth, Stench...). Re-import to add or remove them. Existing regions keep running when this option is off. Requires Enable DDB Importer Region Automation in Configure Settings; disable that setting to stop all DDB region triggers.",
         label: "Add Region Triggers for Damage/Saves on Entry or per Turn?",
+      },
+      {
+        name: "enable-ddb-dice",
+        isChecked: utils.getSetting<boolean>("enable-ddb-dice"),
+        enabled: true,
+        hint: "Roll your downloaded D&amp;D Beyond dice sets in Dice So Nice or Polyhedron (the muncher's Dice tab). Off, DDB Importer makes no changes to either at all.",
+        label: "Enable D&amp;D Beyond Dice in Dice So Nice and Polyhedron?",
       },
       {
         name: "enable-region-expiry-cleanup",

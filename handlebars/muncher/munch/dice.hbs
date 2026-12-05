@@ -1,0 +1,41 @@
+<section id="ddb-importer-muncher-dice" class="tab ddb-muncher {{ tab.cssClass }} {{#if tab.active}} active{{/if}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <fieldset>
+    <legend>D&amp;D Beyond Dice</legend>
+    <div class="form-group">
+      <label for="enable-ddb-dice">Enable D&amp;D Beyond dice in Dice So Nice and Polyhedron</label>
+      <div class="form-fields">
+        <dnd5e-checkbox name="enable-ddb-dice" id="enable-ddb-dice" data-section="enable-ddb-dice" {{#if dice.enabled}}checked{{/if}}></dnd5e-checkbox>
+      </div>
+      <p class="hint">Off, DDB Importer makes no changes to Dice So Nice or Polyhedron at all: no dice sets, hooks or integration features. Needs a reload. Also in DDB Importer's settings, under Enhancements.</p>
+    </div>
+  </fieldset>
+
+  {{#if dice.enabled}}
+  <fieldset>
+    <legend>Information</legend>
+    <div>
+      <p>Roll your D&amp;D Beyond dice sets in Dice So Nice, with their own models, materials, animations, particles and sounds, or in Polyhedron, with their models and materials.</p>
+      <p>The dice picker lists the sets on your D&amp;D Beyond account. Downloading a set stores its files in your Data folder (<code>ddb-dice/</code>); downloading is available to GOD tier Patreon Supporters while dice are in a trial period. Sets you add are offered in Dice So Nice's dice appearance settings after a reload. For Polyhedron, a GM sends the added sets from the picker's Polyhedron bar.</p>
+      {{#if dice.host}}{{#unless dice.ownHost}}<p><i>The dice are run by the {{ dice.host }} module in this world; the buttons below open its picker and settings.</i></p>{{/unless}}{{/if}}
+    </div>
+  </fieldset>
+
+  {{#if dice.rendererActive}}
+  {{#if dice.running}}
+  <button data-action="openDicePicker" type="button" id="ddb-dice-open-picker" class="munch-button">
+    <i class="fas fa-dice-d20"></i> {{#if dice.canDownload}}Choose and Download Dice{{else}}Choose Downloaded Dice{{/if}}
+  </button>
+  {{#if dice.dsnActive}}
+  <button data-action="openDiceSettings" type="button" id="ddb-dice-open-settings" class="munch-button">
+    <i class="fas fa-sliders"></i> Dice Settings
+  </button>
+  <p class="hint">Display options (tone mapping, effect model size) and the Dice So Nice integration features, with the risk that a Dice So Nice update breaks each one.</p>
+  {{/if}}
+  {{else}}
+  <p class="notification info">Reload Foundry to start the D&amp;D Beyond dice.</p>
+  {{/if}}
+  {{else}}
+  <p class="notification warning">Neither Dice So Nice nor Polyhedron is active in this world: install and enable one of them to roll D&amp;D Beyond dice.</p>
+  {{/if}}
+  {{/if}}
+</section>

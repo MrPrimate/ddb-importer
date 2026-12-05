@@ -3,6 +3,7 @@ node_modules/
 !.vscode/extensions.json
 !.vscode/settings.json
 /dist/
+/dist-dice/
 diff-folder/
 diff/
 

@@ -224,6 +224,44 @@ export default defineConfig(
     },
   },
   {
+    // The dice library is plain browser ESM shared with its standalone module and dev prototype,
+    // so it reads Foundry's globals directly rather than through src/ imports.
+    files: ["vendor/dice-ddb-nice/**/*.mjs"],
+    languageOptions: {
+      globals: Object.fromEntries([
+        "game", "foundry", "Hooks", "ui", "libWrapper", "Roll", "CONFIG",
+        "window", "document", "location", "localStorage", "performance", "console",
+        "fetch", "URL", "Blob", "File", "Image", "ImageData", "OffscreenCanvas", "TextDecoder", "TextEncoder",
+        "setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "queueMicrotask",
+        "structuredClone",
+      ].map((name) => [name, "readonly"])),
+    },
+    rules: {
+      // Prettier's width (.prettierrc). Strings, GLSL templates and URLs may run over.
+      "@stylistic/max-len": ["error", {
+        code: 120,
+        ignoreStrings: true,
+        ignoreTemplateLiterals: true,
+        ignoreUrls: true,
+        ignoreRegExpLiterals: true,
+      }],
+    },
+  },
+  {
+    // The library's own setting helpers: it cannot import ddb-importer's utils.getSetting.
+    files: ["vendor/dice-ddb-nice/config.mjs", "vendor/dice-ddb-nice/picker/sources.mjs"],
+    rules: {
+      "no-restricted-syntax": "off",
+    },
+  },
+  {
+    // The library's logger falls back to the console when the host gives none.
+    files: ["vendor/dice-ddb-nice/log.mjs"],
+    rules: {
+      "no-console": "off",
+    },
+  },
+  {
     // Test doubles are deliberately no-op: `set: () => {}` stands in for a Foundry
     // method whose side effect the test does not care about.
     files: ["tests/**/*.{ts,mjs,js}"],

@@ -188,6 +188,17 @@ const SETTINGS = {
         type: Boolean,
         default: false,
       },
+      // master switch for D&D Beyond dice in Dice So Nice and Polyhedron (vendor/dice-ddb-nice):
+      // off, the dice library is never started, so it registers no settings, hooks or changes to
+      // either module.
+      // Read at init by startDice, so an early setting.
+      "enable-ddb-dice": {
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: true,
+        requiresReload: true,
+      },
       // master switch for the region display profiles: rendering hooks, the appearance
       // behavior, the Region config fieldset, the settings menu and import-time defaults
       "enable-region-display-profiles": {

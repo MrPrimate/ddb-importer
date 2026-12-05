@@ -1,0 +1,4 @@
+{
+ "about": "Per-set exceptions for derive/collider.mjs. Key: the set's folder under bundles/ (optionally /<manifest file>); value: per die (or \"*\" for every die) { body: [materials], exclude: [materials], orientation: \"template\", elevation: \"template\", matchDeg: n }. Keep this short: a hint is for a model the generic rules get wrong, with the reason.",
+ "sets": {}
+}

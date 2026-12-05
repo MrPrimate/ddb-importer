@@ -40,6 +40,7 @@ import addActivitiesHooks from "./hooks/macroActivity/loadActivity";
 import { DDBEnhancers } from "./effects/_module";
 import { addTattooConsumable } from "./hooks/tattoo/main";
 import { registerTokenizer2FrameLoader } from "./hooks/init/tokenizer2Frames";
+import { startDice } from "./hooks/init/ddbDice";
 import welcomeMessage from "./hooks/ready/welcomeMessage";
 import { migration } from "./hooks/ready/migraton";
 import { multiSelectHover } from "./hooks/ready/multiSelectHover";
@@ -67,6 +68,8 @@ export function init() {
   addActivitiesHooks();
   addTattooConsumable();
   registerTokenizer2FrameLoader();
+  // D&D Beyond dice in Dice So Nice and Polyhedron (vendor/dice-ddb-nice): settings now, sets when DSN is ready
+  startDice();
   logger.info("Init complete");
 }
 

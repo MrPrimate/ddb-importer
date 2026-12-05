@@ -23,6 +23,7 @@ import DDBAppV2 from "./DDBAppV2";
 import DDBEncounterFactory from "../parser/DDBEncounterFactory";
 import DDBDebugger from "./DDBDebugger";
 import { SETTINGS } from "../config/_module";
+import { diceApi, diceSource, canDownloadDice, diceEnabled, polyhedronActive } from "../hooks/init/ddbDice";
 import DDBMuleHandler from "../muncher/DDBMuleHandler";
 import DDBMunchRun from "../lib/DDBMunchRun";
 import DDBCharacter from "../parser/DDBCharacter";
@@ -87,6 +88,18 @@ interface IDDBMuncherContext extends
   characterOptionalClassFeatures: boolean;
   dontGrabExistingCharacterThings: boolean;
   categoryPresets: (ISourceCategoryPreset & { selected: boolean })[];
+
+  // the Dice tab (_diceContext)
+  dice: {
+    enabled: boolean;
+    running: boolean;
+    dsnActive: boolean;
+    // Dice So Nice or Polyhedron: something the picker's sets can be rolled in
+    rendererActive: boolean;
+    host: string | null;
+    ownHost: boolean;
+    canDownload: boolean;
+  };
 }
 
 /**
@@ -298,6 +311,8 @@ export default class DDBMuncher extends DDBAppV2 {
       openCoreSetup: this.openCoreSetup,
       openSourcePruner: this.openSourcePruner,
       openMapBrowser: this.openMapBrowser,
+      openDicePicker: this.openDicePicker,
+      openDiceSettings: this.openDiceSettings,
       openStickerBrowser: this.openStickerBrowser,
       openAdventureBrowser: this.openAdventureBrowser,
       openSourceBookBrowser: this.openSourceBookBrowser,
@@ -306,7 +321,7 @@ export default class DDBMuncher extends DDBAppV2 {
       closeDetails: this.closeDetails,
     },
     position: {
-      width: 880,
+      width: 972,
       height: "auto" as const,
     },
     window: {
@@ -347,6 +362,7 @@ export default class DDBMuncher extends DDBAppV2 {
         "modules/ddb-importer/handlebars/muncher/munch/adventures/browser.hbs",
         "modules/ddb-importer/handlebars/muncher/munch/adventures/legacy.hbs",
         "modules/ddb-importer/handlebars/muncher/munch/maps.hbs",
+        "modules/ddb-importer/handlebars/muncher/munch/dice.hbs",
         "modules/ddb-importer/handlebars/muncher/munch/encounters.hbs",
         "modules/ddb-importer/handlebars/muncher/munch/characters.hbs",
         "modules/ddb-importer/handlebars/muncher/munch/characters/settings.hbs",
@@ -438,6 +454,9 @@ export default class DDBMuncher extends DDBAppV2 {
           },
           maps: {
             id: "maps", group: "munch", label: "Maps", icon: "fas fa-map",
+          },
+          dice: {
+            id: "dice", group: "munch", label: "Dice", icon: "fas fa-dice-d20",
           },
           encounters: {
             id: "encounters", group: "munch", label: "Encounters", icon: "fas fa-dungeon",
@@ -858,8 +877,29 @@ export default class DDBMuncher extends DDBAppV2 {
     context.characterOptionalClassFeatures = utils.getSetting<boolean>("munching-policy-character-optional-class-features");
     context.dontGrabExistingCharacterThings = utils.getSetting<boolean>("munching-policy-character-dont-grab-existing");
     context.categoryPresets = DDBSourceBookBrowser.getCategoryPresetContext();
+    context.dice = DDBMuncher._diceContext();
     logger.debug("Muncher: _prepareContext", context);
     return context;
+  }
+
+  /**
+   * The Dice tab: whether the integration is on, which dice modules (Dice So Nice, Polyhedron) can
+   * roll the sets, and which module runs the dice library.
+   */
+  static _diceContext(): IDDBMuncherContext["dice"] {
+    const api = diceApi();
+    const host = api?.host ?? null;
+    // without a running library (integration just turned on, not reloaded yet) ask Foundry
+    const dsnActive = api ? !!api.dsnActive : !!game.modules.get("dice-so-nice")?.active;
+    return {
+      enabled: diceEnabled(),
+      running: !!api,
+      dsnActive,
+      rendererActive: dsnActive || polyhedronActive(),
+      host,
+      ownHost: !host || host === SETTINGS.MODULE_ID,
+      canDownload: canDownloadDice(),
+    };
   }
 
   /** @override */
@@ -2001,6 +2041,18 @@ export default class DDBMuncher extends DDBAppV2 {
 
   static async openMapBrowser(this: DDBMuncher, _event: any, _target: any) {
     new DDBMapBrowser().render({ force: true });
+  }
+
+  static async openDicePicker(this: DDBMuncher, _event: any, _target: any) {
+    const api = diceApi();
+    if (!api) return;
+    // ddb-importer's own copy picks its source by tier; another module's copy is given ours
+    await api.openPicker(api.host === SETTINGS.MODULE_ID ? {} : { source: diceSource(canDownloadDice()) });
+  }
+
+  /** The dice library's settings window: display settings and the Dice So Nice integration switches. */
+  static async openDiceSettings(this: DDBMuncher, _event: any, _target: any) {
+    await diceApi()?.openSettings();
   }
 
   static async openStickerBrowser(this: DDBMuncher, _event: any, _target: any) {
