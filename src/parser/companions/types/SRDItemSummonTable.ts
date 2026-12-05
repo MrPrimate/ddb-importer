@@ -219,6 +219,25 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     },
   },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
+  // the creature result of the effects table; item/WandOfWonder.ts extends the table's enricher and
+  // builds this summon among its other results, which cost nothing once Use Wand spent the charge
+  {
+    match: "Wand of Wonder",
+    activityName: "Creature Appears",
+    placement: "additional",
+    uncontrolled: true,
+    range: { value: 120, units: "ft" },
+    profiles: [{ creature: "Rhinoceros" }, { creature: "Elephant" }, { creature: "Rat" }],
+  },
+  // find steed cast from the wand always calls a pegasus, which the spell's own mounts do not include
+  {
+    match: "Wand of the Alicorn",
+    activityName: "Find Steed (Pegasus)",
+    placement: "additional",
+    activationType: "action",
+    range: { value: 30, units: "ft" },
+    profiles: [{ creature: "Pegasus" }],
+  },
   { match: "Staff of the Python", activityName: "Transform into Snake", placement: "additional", profiles: [{ creature: "Giant Constrictor Snake" }] },
   // Quests from the Infinite Staircase: the rest of the staff is item/StaffOfRuling.ts, which extends the table's enricher
   { match: "Staff of Ruling", activityName: "Staff to Snake", placement: "additional", range: { value: 10, units: "ft" }, profiles: [{ creature: "Giant Poisonous Snake" }] },

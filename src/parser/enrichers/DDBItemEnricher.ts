@@ -42,11 +42,33 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Abjurer's Bangle (Uncommon)": "Abjurer's Bangle",
     "Abjurer's Bangle (Rare)": "Abjurer's Bangle",
     "Abjurer's Bangle (Very Rare)": "Abjurer's Bangle",
+    // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
+    // repeats the uncommon text)
+    "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
+    "Infested Cultist's Skull (Very Rare)": "Infested Cultist's Skull",
+    "Tome of Living Memories (Uncommon)": "Tome of Living Memories",
+    "Tome of Living Memories (Rare)": "Tome of Living Memories",
+    "Tome of Living Memories (Very Rare)": "Tome of Living Memories",
+    // the Monster Hunter's Weapon includes hint would catch the pack; DDB drops the +2 mace's apostrophe
+    "Monster Hunter's Pack": "Monster Hunter's Pack",
+    "Monster Hunters Mace, +2": "Monster Hunter's Weapon",
+    "Love's Embrace Greatsword": "Love's Embrace",
+    "Love's Embrace Scimitar (Cold)": "Love's Embrace",
+    "Love's Embrace Scimitar (Fire)": "Love's Embrace",
+    "Tarrobe (Rare)": "Tarrobe",
+    // the giant rune items with a spell property (item/GiantRune.ts)
+    "Orb of the Stein Rune": "Giant Rune",
+    "Pennant of the Vind Rune": "Giant Rune",
+    "Shard of the Ise Rune": "Giant Rune",
+    "Tarrobe (Legendary)": "Tarrobe",
     // The Griffon's Saddlebag: Book Two, one record per bow or crossbow (Sword of the Spelldrinker is Grim Hollow's)
     ...Object.fromEntries(["Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((bow) => [`${bow} of the Spelldrinker`, "Bow of the Spelldrinker"])),
     // the SRD summon table matches these too; their enrichers extend that one
     "Staff of Ruling": "Staff of Ruling",
     "Bracers of the Iron Octopus": "Bracers of the Iron Octopus",
+    "Wand of Wonder": "Wand of Wonder",
+    "Wand of Wonder (Legacy)": "Wand of Wonder",
+    "Wand of the Alicorn": "Wand of the Alicorn",
     // the "Hellfire " include hint would otherwise send it to the Hellfire Weapon family
     "Hellfire Pitchfork": "Hellfire Pitchfork",
     // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint
@@ -210,6 +232,12 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   override NAME_HINT_INCLUDES: Record<string, string> = {
     // every Foresight weapon, one record per weapon (item/ForesightWeapon.ts)
     "Foresight ": "Foresight Weapon",
+    // every Monster Hunter's weapon, one record per weapon and bonus (item/MonsterHuntersWeapon.ts)
+    "Monster Hunter's ": "Monster Hunter's Weapon",
+    // every Astral Bracelet, one record per spell list (item/AstralBracelet.ts)
+    "Astral Bracelet": "Astral Bracelet",
+    // every Luck Blade, one record per weapon (item/LuckBlade.ts)
+    "Luck Blade": "Luck Blade",
     // every True Name weapon and Bloodsbane oil (The Illrigger Revised), one record per weapon or component
     "True Name ": "True Name",
     "Bloodsbane (": "Bloodsbane",
@@ -323,6 +351,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ", Walloping": "Walloping Ammunition",
     // every Hellfire Weapon record, one per weapon, and the family root
     "Hellfire ": "Hellfire Weapon",
+    // every Weapon of the Sun and Moon record, one per weapon, and the family root
+    " of the Sun and Moon": "Weapon of the Sun and Moon",
+    // the Exceptional, Flawless and Perfect crystals, +1 to +3, and the plain one
+    "Refractive Index Crystal": "Refractive Index Crystal",
     "Haemscale": "Haemscale",
     "Hammer of Thunderbolts": "Hammer of Thunderbolts",
     "Holy Avenger": "Holy Avenger",
@@ -585,6 +617,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Hammer of Thunderbolts": ItemEnrichers.HammerOfThunderbolts,
     "Healer's Kit": ItemEnrichers.HealersKit,
     "Hellfire Weapon": ItemEnrichers.HellfireWeapon,
+    "Weapon of the Sun and Moon": ItemEnrichers.WeaponOfTheSunAndMoon,
+    "Refractive Index Crystal": ItemEnrichers.RefractiveIndexCrystal,
     "Holy Avenger": ItemEnrichers.HolyAvenger,
     "Horn": ItemEnrichers.MusicalInstrumentChecks,
     "Hypnovulfen Figure": ItemEnrichers.HypnovulfenFigure,
@@ -808,6 +842,14 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "True Name": ItemEnrichers.TrueName,
     "Bloodsbane": ItemEnrichers.Bloodsbane,
     "Abjurer's Bangle": ItemEnrichers.AbjurersBangle,
+    "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
+    "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
+    "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,
+    "Astral Bracelet": ItemEnrichers.AstralBracelet,
+    "Luck Blade": ItemEnrichers.LuckBlade,
+    "Love's Embrace": ItemEnrichers.LovesEmbrace,
+    "Tarrobe": ItemEnrichers.Tarrobe,
+    "Giant Rune": ItemEnrichers.GiantRune,
     "Weapon of Verdict": ItemEnrichers.WeaponOfVerdict,
     "Bow of the Cobra": ItemEnrichers.BowOfTheCobra,
     "Bow of the Spelldrinker": ItemEnrichers.BowOfTheSpelldrinker,
