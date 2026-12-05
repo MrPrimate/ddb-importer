@@ -213,6 +213,19 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     }
   });
 
+  it("keeps the damage type after an unbracketed 'plus your ... modifier'", () => {
+    const dmg = makeDamage("Hit: 2d4 + 2 plus your Constitution modifier Piercing damage. If the target is a creature Large or smaller, it must succeed on a Strength saving throw.");
+    expect(dmg.damageParts.map((p) => p.damageTypes)).toEqual([["piercing"]]);
+    // damageModReplace (identity here) parses this to "2d4 + 2"; the summon adds the modifier
+    expect(dmg.damageParts[0].damageString).toBe("2d4 + 2 + your Constitution modifier");
+  });
+
+  it("does not end the damage at a 'Damage bonus' in the added text", () => {
+    DDBMonsterDamage.DAMAGE_EXPRESSION.lastIndex = 0;
+    const match = DDBMonsterDamage.DAMAGE_EXPRESSION.exec("Hit: 1d4 + 2 plus your Rage Damage bonus Piercing damage.");
+    expect(match!.groups!.type).toBe("Piercing");
+  });
+
   it("generates a { damageString, damageTypes } part for plain hit damage", () => {
     const dmg = makeDamage("Hit: 10 (2d6 + 3) slashing damage.");
     expect(dmg.damageParts).toHaveLength(1);

@@ -60,3 +60,40 @@ describe("DDBCompanionFactory.addCRSummoning creature types", () => {
     expect(result.bonuses.hp).toBe("@scale.vermin.greater-vigor");
   });
 });
+
+/**
+ * addCompanionsToDocuments merges the stat block's summon data over the enricher's activity. The
+ * stat block only turns on the matches its wording names, so Dog & Hound's "Bonus equals your
+ * Constitution modifier plus your PB" bite would lose the enricher's attack and save matching.
+ */
+describe("DDBCompanionFactory.addCompanionsToDocuments match flags", () => {
+  const run = async (activityMatch: Record<string, any>, statBlockMatch: Record<string, any>) => {
+    const originDocument = { name: "Brawler's Best Friend", system: { activities: {} as Record<string, any> } };
+    const factory = {
+      originName: "Brawler's Best Friend",
+      originDocument,
+      summons: { match: statBlockMatch, bonuses: {}, profiles: [] },
+      getExistingCompendiumCompanions: async () => [],
+      getExistingWorldCompanions: async () => [],
+    };
+    const activity = { _id: "summonHound11111", type: "summon", match: activityMatch, profiles: [], bonuses: {} };
+    await (DDBCompanionFactory.prototype as any).addCompanionsToDocuments.call(factory, [], activity);
+    return originDocument.system.activities.summonHound11111.match;
+  };
+
+  it("keeps the enricher's attack and save matching and its ability", async () => {
+    const match = await run(
+      { proficiency: true, attacks: true, saves: true, ability: "con", disposition: true },
+      { proficiency: false, attacks: false, saves: false, disposition: true },
+    );
+    expect(match).toEqual({ proficiency: true, attacks: true, saves: true, ability: "con", disposition: true });
+  });
+
+  it("still lets the stat block turn on a match the enricher left off", async () => {
+    const match = await run(
+      { proficiency: true, attacks: true, saves: false },
+      { proficiency: false, attacks: true, saves: true, disposition: true },
+    );
+    expect(match).toMatchObject({ proficiency: true, attacks: true, saves: true });
+  });
+});

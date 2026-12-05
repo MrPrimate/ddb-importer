@@ -706,6 +706,14 @@ export default class DDBCompanionFactory {
           }
         }
       }
+      // the stat block only turns on the matches its wording names (a spell attack modifier, a
+      // spell save DC), so the enricher's own (Dog & Hound's attacks and saves at the pugilist's
+      // Constitution) would otherwise be switched off; an enricher's false still yields to the text
+      if (activity.match) {
+        for (const [key, value] of Object.entries(activity.match)) {
+          if (value) foundry.utils.setProperty(summonsData, `match.${key}`, value);
+        }
+      }
     }
 
     logger.debug("Final summons Data", {

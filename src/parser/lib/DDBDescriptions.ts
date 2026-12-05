@@ -1797,7 +1797,9 @@ export default class DDBDescriptions {
 
     const standardMatchRegex = /(?<range>Melee|Ranged|Melee\s+or\s+Ranged)\s+(?<type>|Weapon|Spell)\s*(?<attackRoll>Attack|Attack Roll):\s*(?<bonus>[+-]\d+|your (?:\w+\s*)*)\s*(?<pb>plus PB\s|\+ PB\s)?(?:to\s+hit|,|\(|\.)/i;
     const standardAttackMatches = standardMatchRegex.exec(text);
-    const summonAttackRegex = /(?<range>Melee|Ranged|Melee\s+or\s+Ranged)\s+(?<type>|Weapon|Spell)\s*(?<attackRoll>Attack|Attack Roll):\s*(?<spellAttackMod>Bonus equals your spell attack modifier)/i;
+    // a companion's to-hit is the summoner's: their spell attack modifier, "your attack modifier
+    // using Strength" (Primal Spirit) or "your Constitution modifier plus your PB" (Dog & Hound)
+    const summonAttackRegex = /(?<range>Melee|Ranged|Melee\s+or\s+Ranged)\s+(?<type>|Weapon|Spell)\s*(?<attackRoll>Attack|Attack Roll):\s*(?<spellAttackMod>Bonus equals your (?:spell attack modifier|attack modifier using \w+|\w+ modifier plus your (?:PB|Proficiency Bonus)))/i;
     const summonAttackMatches = summonAttackRegex.exec(text);
 
     const match = standardAttackMatches ?? summonAttackMatches;
@@ -1844,7 +1846,9 @@ export default class DDBDescriptions {
 
     const spellSaveSearch = /(?<ability>\w+) saving throw against your spell save DC/i;
     const spellSave = text.match(spellSaveSearch);
-    const summonSaveSearch = /(?<ability>\w+) Saving Throw: DC equals your spell save DC/i;
+    // a companion's save DC is the summoner's: "Strength Saving Throw: DC equals your spell save DC",
+    // or "a Strength saving throw (DC equals 8 plus your Constitution modifier and PB)" (Dog & Hound)
+    const summonSaveSearch = /(?<ability>\w+) Saving Throw(?::|\s*\()\s*DC equals (?:your spell save DC|8 plus your \w+ modifier and (?:your )?(?:PB|Proficiency Bonus))/i;
     const summonSave = text.match(summonSaveSearch);
 
     const saveSearch = /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)/i;

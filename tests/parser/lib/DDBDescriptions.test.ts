@@ -418,6 +418,24 @@ describe("DDBDescriptions.featureBasics", () => {
     expect(result.properties.yourSpellAttackModToHit).toBe(true);
   });
 
+  it("detects summon attacks whose bonus is the summoner's ability modifier", () => {
+    for (const text of [
+      "Melee Attack Roll: Bonus equals your Constitution modifier plus your PB, reach 5 ft.",
+      "Melee Attack Roll: Bonus equals your attack modifier using Strength, reach 5 ft.",
+    ]) {
+      const result = DDBDescriptions.featureBasics({ text });
+      expect(result.properties).toMatchObject({ isAttack: true, isSummonAttack: true, yourSpellAttackModToHit: true });
+      expect(result.properties.meleeAttack).toBe(true);
+    }
+  });
+
+  it("reads a companion save whose DC is 8 plus the summoner's modifier and PB", () => {
+    const result = DDBDescriptions.featureBasics({ text: "Hit: 2d4 + 2 plus your Constitution modifier Piercing damage. If the target is a creature Large or smaller, it must succeed on a Strength saving throw (DC equals 8 plus your Constitution modifier and PB) or one of the following effects of your choice occur." });
+    expect(result.properties.isSummonSave).toBe(true);
+    expect(result.save.ability).toEqual(["str"]);
+    expect(result.save.dc.calculation).toBe("spellcasting");
+  });
+
   it("detects PB to attack", () => {
     const result = DDBDescriptions.featureBasics({ text: "Melee Weapon Attack: +4 plus PB to hit" });
     expect(result.properties.pbToAttack).toBe(true);
