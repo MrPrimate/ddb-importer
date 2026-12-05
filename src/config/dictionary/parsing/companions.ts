@@ -171,6 +171,8 @@ const FIND_FAMILIAR_MATCHES = [
   "Eldritch Invocations: Pact of the Chain",
   "Necromancy Spellbook",
   "Wild Companion",
+  // Circle of Vermin: its swarm forms for Wild Companion's familiar
+  "Vermin Companions",
 ];
 
 const FAMILIAR_COUNTS: Record<string, string> = {

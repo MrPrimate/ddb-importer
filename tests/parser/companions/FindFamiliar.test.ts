@@ -53,6 +53,20 @@ describe("getFindFamiliarActivityData creature types", () => {
     expect(data.summon.mode).toBe("");
   });
 
+  it("lists the Circle of Vermin swarm forms for both Vermin Companions summons", async () => {
+    const names = ["Swarm of Bats", "Swarm of Piranhas", "Swarm of Rats"];
+    const index = names.map((name) => ({ name, uuid: `Compendium.test.${name}`, system: { source: { rules: "2024" } } }));
+    (CompendiumHelper as any).getCompendiumType = () => ({ index, getIndex: async () => index });
+    for (const name of ["Swarm Familiar (Wild Shape)", "Swarm Familiar (Spell Slot)"]) {
+      const data = await getFindFamiliarActivityData(
+        { name } as any,
+        { is2014: false, originDocument: originDocument("Vermin Companions") },
+      );
+      expect(data.summon.mode).toBe("");
+      expect(data.profiles.map((p: any) => p.name)).toEqual(names);
+    }
+  });
+
   it("lists the Strixhaven mascots on their own type for either ruleset", async () => {
     const names = ["Art Elemental Mascot", "Fractal Mascot", "Inkling Mascot", "Pest Mascot", "Spirit Statue Mascot"];
     const index = names.map((name) => ({ name, uuid: `Compendium.test.${name}`, system: { source: { rules: "2014" } } }));

@@ -183,6 +183,23 @@ const undeadFamiliars2024 = [
   },
 ];
 
+// Circle of Vermin (D&D Beyond Drops, December 2026): the special forms Vermin Companions offers
+// when Wild Companion casts Find Familiar
+const swarmFamiliars2024 = [
+  {
+    name: "Swarm of Bats",
+    id: 5195222,
+  },
+  {
+    name: "Swarm of Piranhas",
+    id: 5195227,
+  },
+  {
+    name: "Swarm of Rats",
+    id: 5195228,
+  },
+];
+
 // Strixhaven Mascot's forms, one per Strixhaven college; each keeps its own creature type
 const strixhavenMascots2014 = [
   {
@@ -213,6 +230,9 @@ const MASCOT_FORMS_ACTIVITY = "Find Familiar (Strixhaven Mascot)";
 /** Activity name NecromancySpellbook gives its Skeleton or Zombie summon. */
 const UNDEAD_FORMS_ACTIVITY = "Cast Find Familiar (Skeleton or Zombie)";
 
+/** Activity names VerminCompanions gives its swarm familiar summons. */
+export const SWARM_FORMS_ACTIVITIES = ["Swarm Familiar (Wild Shape)", "Swarm Familiar (Spell Slot)"];
+
 export async function getFindFamiliarActivityData(activity: I5eActivity, options: any): Promise<IFindFamiliarActivityData> {
   const is2014 = options.is2014;
   const rules = is2014 ? "2014" : "2024";
@@ -227,6 +247,7 @@ export async function getFindFamiliarActivityData(activity: I5eActivity, options
   const isPactActivity = activity.name === "Find Familiar (Expanded Options)";
   const isUndeadFormsActivity = !is2014 && activity.name === UNDEAD_FORMS_ACTIVITY;
   const isMascotActivity = activity.name === MASCOT_FORMS_ACTIVITY;
+  const isSwarmActivity = !is2014 && SWARM_FORMS_ACTIVITIES.includes(activity.name ?? "");
   const isPactSpell = foundry.utils.getProperty(options.originDocument, "flags.ddbimporter.dndbeyond.lookupName") === "Pact of the Chain";
   const originalName = foundry.utils.getProperty(options.originDocument, "flags.ddbimporter.originalName") as string | undefined;
   const isPactFeature = originalName?.includes("Pact of the Chain") ?? false;
@@ -235,11 +256,13 @@ export async function getFindFamiliarActivityData(activity: I5eActivity, options
 
   const mapInUse = isMascotActivity
     ? strixhavenMascots2014
-    : isUndeadFormsActivity
-      ? undeadFamiliars2024
-      : isPactActivity && (isPactSpell || isPactFeature) ? packMap : baseMap;
+    : isSwarmActivity
+      ? swarmFamiliars2024
+      : isUndeadFormsActivity
+        ? undeadFamiliars2024
+        : isPactActivity && (isPactSpell || isPactFeature) ? packMap : baseMap;
   // named forms are listed as profiles; the 2024 normal forms are any CR 0 Beast
-  const listsNamedForms = is2014 || isPactActivity || isUndeadFormsActivity || isMascotActivity;
+  const listsNamedForms = is2014 || isPactActivity || isUndeadFormsActivity || isMascotActivity || isSwarmActivity;
 
   if (game.user.isGM) await monsterFactory.processIntoCompendium(mapInUse.map((i) => i.id));
 
