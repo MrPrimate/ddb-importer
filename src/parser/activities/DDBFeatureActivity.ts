@@ -457,10 +457,11 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
 
   }
 
-  override _generateDamage({ parts = null, includeBase = false, allowCritical = null }: {
+  override _generateDamage({ parts = null, includeBase = false, allowCritical = null, onSave = null }: {
     parts?: I5eDamagePart[] | null;
     includeBase?: boolean;
     allowCritical?: boolean | null;
+    onSave?: string | null;
   } = {}) {
     if (!this.ddbParent.getDamage && !parts) {
       return;
@@ -482,6 +483,8 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
       includeBase,
       parts: damage,
     };
+    // an enricher's build onSave ("none" for "or it takes" text); without it dnd5e defaults to half
+    if (onSave) foundry.utils.setProperty(this.buildData.damage, "onSave", onSave);
 
     // damage: {
     //   critical: {
@@ -730,7 +733,7 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
     if (generateConsumption) this._generateConsumption({ consumptionOverride });
     if (generateDuration) this._generateDuration({ durationOverride });
     if (generateSave) this._generateSave({ saveOverride });
-    if (generateDamage) this._generateDamage({ includeBase, parts: damageParts, allowCritical });
+    if (generateDamage) this._generateDamage({ includeBase, parts: damageParts, allowCritical, onSave });
     if (generateHealing) this._generateHealing({ part: healingPart });
     if (generateRange) this._generateRange({ rangeOverride });
     if (generateTarget) this._generateTarget({ targetOverride, targetSelf, noTemplate });

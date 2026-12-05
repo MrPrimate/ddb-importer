@@ -375,6 +375,8 @@ export default class DDBSpellActivity extends DDBBasicActivity {
     if (!("damage" in this.data)) return;
     if (damageParts) {
       this.data.damage = {
+        // an enricher's allowCritical (extra dice on a hit, such as Hex); unset keeps dnd5e's default
+        ...(allowCritical !== null ? { critical: { allow: allowCritical } } : {}),
         parts: damageParts,
         onSave: onSave ?? (this.isCantrip ? "none" : "half"), // default to half
       };

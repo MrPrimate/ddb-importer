@@ -43,6 +43,7 @@ export default class BolsterFromDeath extends DDBEnricherData {
         activation: { type: "special", value: null, condition: "Once per round, when you hit a creature with an attack roll" },
         build: {
           generateDamage: true,
+          allowCritical: true,
           noeffect: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["necrotic"], scalingMode: "whole", scalingNumber: 1 }),

@@ -135,7 +135,7 @@ export function hitDieDamageActivities({
         : followUpBuild(activation)),
       ...targetBuild(target, range),
     },
-    // the build's allowCritical is lost on added activities; the override sets the damage itself
+    // critical rides on the override, which sets it on whichever damage the activity ends up with
     overrides: {
       ...(spend ? {} : { noConsumeTargets: true, noSpellslot: true }),
       ...(allowCritical ? { allowCritical: true } : {}),
