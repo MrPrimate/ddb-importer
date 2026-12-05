@@ -59,6 +59,8 @@ const DELEGATED_GETTERS = {
   summonsFunction: { default: () => null },
   generateSummons: { default: () => false },
   noVersatile: { default: () => false },
+  noDescriptionSpells: { default: () => false },
+  ignoredDescriptionSpells: { default: () => [] },
   choiceComponentFeatureName: { default: () => null },
   identifier: { default: () => null },
   combineGrantedDamageModifiers: { default: () => false },
@@ -2253,6 +2255,8 @@ interface DDBEnricherFactoryMixin<THint = string> {
   readonly summonsFunction: ((data: ICompanionData) => Promise<ICompanionResult>) | null;
   readonly generateSummons: boolean;
   readonly noVersatile: boolean;
+  readonly noDescriptionSpells: boolean;
+  readonly ignoredDescriptionSpells: string[];
   readonly choiceComponentFeatureName: string | null;
   readonly identifier: string | null;
   readonly combineGrantedDamageModifiers: boolean;

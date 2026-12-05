@@ -983,6 +983,24 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
     return false;
   }
 
+  /**
+   * Stops an item reading the spells it casts from its description when DDB ships none, for an
+   * item whose text names spells it does not cast as written.
+   */
+  get noDescriptionSpells(): boolean {
+    return false;
+  }
+
+  /**
+   * Spells an item's description names that it does not cast as a spell of their own (an elemental
+   * summoned "as if you had cast conjure elemental", which the item's summon activity already is).
+   * Matched against the description spell names before any cast is built; name the spell as the
+   * compendium does ("Bigby's Hand"), whose other spellings are matched with it.
+   */
+  get ignoredDescriptionSpells(): string[] {
+    return [];
+  }
+
   get choiceComponentFeatureName(): string | null {
     return null;
   }
