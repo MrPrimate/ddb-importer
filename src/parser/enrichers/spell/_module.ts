@@ -182,6 +182,7 @@ export { default as ConjureFey } from "./ConjureFey";
 export { default as ConjureMinorElementals } from "./ConjureMinorElementals";
 export { default as ConjurePlants } from "./ConjurePlants";
 export { default as ConjureTheDeepHaze } from "./ConjureTheDeepHaze";
+export { default as ConjureVermin } from "./ConjureVermin";
 export { default as ConjureVolley } from "./ConjureVolley";
 export { default as ConjureWoodlandBeings } from "./ConjureWoodlandBeings";
 export { default as Consecration } from "./Consecration";

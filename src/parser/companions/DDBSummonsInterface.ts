@@ -11,6 +11,7 @@ import { getConjureAnimals } from "./types/ConjureAnimals";
 import { getConjureConstructs2024 } from "./types/ConjureConstructs";
 import { getConjureElemental } from "./types/ConjureElemental";
 import { getConjureFey } from "./types/ConjureFey";
+import { getConjureVermin } from "./types/ConjureVermin";
 import { getCreateUndead } from "./types/CreateUndead";
 import { getDancingLights } from "./types/DancingLights";
 import { getDuplicate } from "./types/Duplicate";
@@ -84,6 +85,8 @@ export default class DDBSummonsInterface {
   static getConjureElementals2024 = getConjureElemental;
 
   static getConjureFey2024 = getConjureFey;
+
+  static getConjureVermin = getConjureVermin;
 
   static getCreateUndead = getCreateUndead;
 
