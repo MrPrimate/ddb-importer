@@ -837,6 +837,11 @@ const SETTINGS = {
             type: Boolean,
             default: false,
           },
+          "character-update-policy-item-spell-legacy-postfix": {
+            scope: "player",
+            type: Boolean,
+            default: false,
+          },
           "character-update-policy-import-full-spell-list": {
             scope: "player",
             type: Boolean,

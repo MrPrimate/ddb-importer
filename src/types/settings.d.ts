@@ -314,6 +314,7 @@ declare global {
     "ddb-importer.character-update-policy-active-effect-copy": boolean;
     "ddb-importer.character-update-policy-include-versatile-features": boolean;
     "ddb-importer.character-update-policy-remove-2024": boolean;
+    "ddb-importer.character-update-policy-item-spell-legacy-postfix": boolean;
     "ddb-importer.character-update-policy-remove-legacy": boolean;
     "ddb-importer.character-update-policy-import-full-spell-list": boolean;
     "ddb-importer.character-update-policy-use-active-sources": boolean;

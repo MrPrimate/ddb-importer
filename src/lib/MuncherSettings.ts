@@ -339,6 +339,14 @@ const MuncherSettings = {
           "Removes legacy spells from character imports.",
         enabled: true,
       },
+      {
+        name: "character-update-policy-item-spell-legacy-postfix",
+        isChecked: utils.getSetting<boolean>("character-update-policy-item-spell-legacy-postfix"),
+        label: "Add (Legacy) to item spell casts?",
+        hint:
+          "Adds the (Legacy) suffix to the names of the cast activities on items that cast legacy spells, such as \"Fireball (Staff of Fire) (Legacy)\". Off, the cast is named without the suffix, as \"Fireball (Staff of Fire)\".",
+        enabled: true,
+      },
     ];
 
     const compendiumSourcesConfig: ISettingsPolicyExpandedItem[] = [
