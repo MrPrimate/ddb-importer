@@ -3266,16 +3266,23 @@ describe("Valda's Spire of Secrets Player Pack spell pass (2026-11-26)", () => {
     expect(build(SpellEnrichers.Paradox).activity.data.target.affects.count).toBe("1");
   });
 
-  it("Mandy's Feral Follower transforms each beast into the 2024 Commoner keeping its hit points", () => {
+  it("Mandy's Feral Follower transforms each beast into the 2024 Commoner, or summons one per beast, both on the slot", () => {
     const enricher = build(SpellEnrichers.MandysFeralFollower);
+    expect(enricher.type).toBe("transform");
+    expect(enricher.activity.name).toBe("Transform");
     expect(enricher.activity.data.target.affects.count).toBe("@item.level - 3");
     expect(enricher.activity.data.range.units).toBe("touch");
-    expect(names(enricher)).toEqual(["Transform", "Temporary Hit Points"]);
-    const [transform, temp] = enricher.additionalActivities;
-    expect(transform.overrides.data.settings.keep).toEqual(["hp"]);
-    expect(transform.overrides.data.profiles[0].name).toBe("Commoner#5194951");
+    expect(enricher.activity.data.settings.keep).toEqual(["hp"]);
+    expect(enricher.activity.data.profiles[0].name).toBe("Commoner#5194951");
+    expect(names(enricher)).toEqual(["Summon", "Temporary Hit Points"]);
+    const [summon, temp] = enricher.additionalActivities;
+    // the summon is the alternative cast, so it keeps the slot; the temporary hit points follow either
+    expect(summon.build.noSpellslot).toBeUndefined();
+    expect(summon.overrides.data.profiles[0]).toMatchObject({ name: "Commoner#5194951", count: "@item.level - 3" });
+    expect(summon.overrides.data.match.disposition).toBe(true);
+    expect(temp.build.noSpellslot).toBe(true);
     expect(temp.build.healingPart).toMatchObject({ bonus: "10", types: ["temphp"] });
-    expect([transform.overrides.data.range.units, temp.build.rangeOverride.units]).toEqual(["touch", "touch"]);
+    expect([summon.overrides.data.range.units, temp.build.rangeOverride.units]).toEqual(["touch", "touch"]);
   });
 
   it("effects and follow-ups", () => {
