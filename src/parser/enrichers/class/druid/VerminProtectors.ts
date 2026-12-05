@@ -81,12 +81,14 @@ export default class VerminProtectors extends DDBEnricherData {
           },
           generateConsumption: false,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: { ability: ["con"], dc: { calculation: "wis", formula: "" } },
           generateDamage: true,
           onSave: "none",
-          damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["necrotic"] })],
+          damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["necrotic"], scalingMode: "none", scalingNumber: null })],
           generateTarget: true,
           targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
+          generateRange: true,
+          rangeOverride: { value: null, units: "spec", special: "The creature you hit, or your swarm familiar's target" },
           generateDuration: true,
           durationOverride: { value: "", units: "inst", special: "" },
           noeffect: true,
@@ -103,7 +105,7 @@ export default class VerminProtectors extends DDBEnricherData {
         },
         build: {
           generateActivation: true,
-          activationOverride: { type: "special", value: null, condition: "No action required" },
+          activationOverride: { type: "special", value: null, condition: "While Vermin Protectors has no use left (no action required)" },
           generateConsumption: true,
           generateTarget: true,
           targetOverride: { override: true, affects: { type: "self", count: "" }, template: {} },
@@ -127,6 +129,18 @@ export default class VerminProtectors extends DDBEnricherData {
     ];
   }
 
+  // DDB counts the use on the Manifest action, which hangs off the dropped duplicate copy; a munch
+  // reads the mule, whose spent use must not reach the compendium
+  override get override(): IDDBOverrideData {
+    return {
+      uses: {
+        spent: this.ddbParser.isMuncher ? 0 : this._getSpentValue("class", "Manifest Vermin Protectors") ?? 0,
+        max: "1",
+        recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
+      },
+    };
+  }
+
   override get effects(): IDDBEffectHint[] {
     return [
       {
@@ -147,7 +161,7 @@ export default class VerminProtectors extends DDBEnricherData {
         ],
         options: {
           durationSeconds: 600,
-          description: "Vermin Dominion: Resistance to Bludgeoning, Piercing and Slashing damage while Vermin Protectors is active.",
+          description: "Vermin Dominion: Resistance to Bludgeoning, Piercing and Slashing damage while Vermin Protectors is active and you have a swarm familiar summoned.",
         },
         data: {
           flags: {

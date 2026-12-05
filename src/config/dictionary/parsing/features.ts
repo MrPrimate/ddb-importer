@@ -186,6 +186,8 @@ export const PARSING_FEATURES = {
     "Trance of Order",
     "Divine Foreknowledge",
     "Vestige Companion",
+    // DDB ships a sheet-hidden copy and a builder-hidden copy carrying the Activate option
+    "Vermin Protectors",
   ],
   FORCE_FEATURE_CLASS_MATCH: [
     "Psionic Power",
@@ -476,6 +478,8 @@ export const PARSING_CHOICE_FEATURES = {
     "Floral Fortitude",
     "Transmuter's Stone",
     "Vestige Spells",
+    // the only option is an "Activate" toggle whose text reads as a sheet state
+    "Vermin Protectors",
   ],
   OVERRIDE_CHOICE_FEATURE: [
     "Eldritch Invocations",

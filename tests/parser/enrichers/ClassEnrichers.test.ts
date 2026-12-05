@@ -3491,5 +3491,12 @@ describe("druid Vermin Companions", () => {
     expect(build(VerminCompanions).override.descriptionSuffix).toContain("Implementation Details");
   });
 
+  it("reads Vermin Protectors' spent use from the Manifest action, but not on a munch", () => {
+    const actions = { class: [{ name: "Manifest Vermin Protectors", limitedUse: { numberUsed: 1, maxUses: 1 } }] };
+    const imported = build(ClassEnrichers.Druid.VerminProtectors, { actions });
+    expect(imported.override.uses).toEqual({ spent: 1, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: undefined }] });
+    const munched = build(ClassEnrichers.Druid.VerminProtectors, { actions, ddbParser: { isMuncher: true } });
+    expect(munched.override.uses.spent).toBe(0);
+  });
 });
 
