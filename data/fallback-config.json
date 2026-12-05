@@ -11000,6 +11000,15 @@
       "sourceURL": "sources/dnd/tarolp"
     },
     {
+      "id": 334,
+      "name": "MPMv2",
+      "description": "Misplaced Monsters: Volume Two",
+      "sourceCategoryId": 24,
+      "isReleased": true,
+      "avatarURL": "https://www.dndbeyond.com/avatars/60057/57/639306113523780288.jpeg",
+      "sourceURL": "sources/dnd/mpmv2"
+    },
+    {
       "id": 335,
       "name": "LoGRCG",
       "description": "Legends of Greyhawk: The Ruins of Castle Greyhawk",
@@ -11052,6 +11061,15 @@
       "isReleased": true,
       "avatarURL": "https://www.dndbeyond.com/avatars/",
       "sourceURL": "sources/fiction/det1"
+    },
+    {
+      "id": 342,
+      "name": "DDBD-1226",
+      "description": "D&amp;D Beyond Drops: Urban Sticker Pack",
+      "sourceCategoryId": 46,
+      "isReleased": true,
+      "avatarURL": "https://www.dndbeyond.com/avatars/",
+      "sourceURL": "sources/dnd/ddbd"
     }
   ],
   "levelProficiencyBonuses": [
