@@ -4959,6 +4959,28 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     return drinkId;
   }
 
+  /**
+   * The item's unnamed default utility (no effect, no roll) spends nothing once a cast spends the
+   * item's uses: its use is the cast, so spending from both doubles the cost (Eyes of Charming,
+   * Cubic Gate). The activity stays as a description-only one. Returns the ids it freed.
+   */
+  static freeDuplicateUseUtility(data: I5eInventoryItem): string[] {
+    const activities = Object.entries((data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
+    const spendsItemUses = (activity: I5eActivity) => (activity.consumption?.targets ?? [])
+      .some((target) => target.type === "itemUses" && !target.target);
+    if (!activities.some(([, activity]) => activity.type === "cast" && spendsItemUses(activity))) return [];
+    const freed: string[] = [];
+    for (const [id, activity] of activities) {
+      if (activity.type !== "utility" || activity.name || !spendsItemUses(activity)) continue;
+      if ((activity.effects ?? []).length > 0) continue;
+      if (String(foundry.utils.getProperty(activity, "roll.formula") ?? "").trim() !== "") continue;
+      foundry.utils.setProperty(activity, "consumption.targets", (activity.consumption?.targets ?? [])
+        .filter((target) => !(target.type === "itemUses" && !target.target)));
+      freed.push(id);
+    }
+    return freed;
+  }
+
   #foldSpellPotionDrink() {
     if (this.#itemSpellCastIds.length !== 1 || this.perSpell.isPerSpell) return;
     const drinkId = DDBItem.foldSpellPotionDrink(this.data, this.#itemSpellCastIds[0], this.ddbDefinition.description ?? "");
@@ -5207,6 +5229,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       this._finaliseActivityDescriptions();
 
       await this.enricher.cleanup();
+      // after the enricher, which may delete the utility outright (Helm of Telepathy)
+      DDBItem.freeDuplicateUseUtility(this.data);
       this.#dropUnspentTextUses();
 
     } catch (err) {

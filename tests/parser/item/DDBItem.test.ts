@@ -1659,6 +1659,35 @@ describe("DDBItem.restrictionDamageTypes", () => {
   });
 });
 
+describe("DDBItem.freeDuplicateUseUtility", () => {
+  const spend = (value = "1") => ({ type: "itemUses", target: "", value, scaling: { mode: "", formula: "" } });
+  const item = (activities: Record<string, any>): any => ({ system: { uses: { max: "3" }, activities } });
+
+  it("frees the unnamed utility once a cast spends the item's uses", () => {
+    const data = item({
+      use: { type: "utility", name: "", consumption: { targets: [spend()] }, effects: [] },
+      cast: { type: "cast", name: "Charm Person (Test Item)", consumption: { targets: [spend()] } },
+    });
+    expect(DDBItem.freeDuplicateUseUtility(data)).toEqual(["use"]);
+    expect(data.system.activities.use.consumption.targets).toEqual([]);
+    expect(data.system.activities.cast.consumption.targets).toEqual([spend()]);
+  });
+
+  it("leaves a named, effect-linked, rolled or other-pool utility, and an item whose casts spend nothing", () => {
+    const keep = {
+      named: { type: "utility", name: "Enter the Astral Plane", consumption: { targets: [spend()] } },
+      linked: { type: "utility", name: "", consumption: { targets: [spend()] }, effects: [{ _id: "eff1" }] },
+      rolled: { type: "utility", name: "", consumption: { targets: [spend()] }, roll: { formula: "1d20" } },
+      other: { type: "utility", name: "", consumption: { targets: [{ ...spend(), target: "otherItem" }] } },
+    };
+    const data = item({ ...foundry.utils.deepClone(keep), cast: { type: "cast", consumption: { targets: [spend()] } } });
+    expect(DDBItem.freeDuplicateUseUtility(data)).toEqual([]);
+    const free = item({ use: { type: "utility", name: "", consumption: { targets: [spend()] } }, cast: { type: "cast", consumption: { targets: [] } } });
+    expect(DDBItem.freeDuplicateUseUtility(free)).toEqual([]);
+    expect(free.system.activities.use.consumption.targets).toEqual([spend()]);
+  });
+});
+
 describe("DDBItem.foldSpellPotionDrink", () => {
   const potion = ({ drinkName = "", drinkEffects = ["eff1"], extra = {} as Record<string, any>, castTargets = [] as any[] } = {}): any => ({
     type: "consumable",
