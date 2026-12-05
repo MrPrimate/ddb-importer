@@ -1,25 +1,18 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Akmon, Hammer of Purphoros (Mythic Odysseys of Theros): +3 and an extra 3d10 fire on a hit, fire
  * resistance, exhaustion immunity and smith's tools proficiency while held (DDB's modifiers), and
  * advantage on smith's tools checks (built here; DDB has no modifier for it). An
  * action casts animate objects, heat metal, fabricate, magic weapon, mending or shatter (save DC
- * 18), each once per dusk. A live munch ships the casts spending pooled item uses (the capture has
- * none, so they are built here), and they take the same per-dusk uses. The piety blessings are random artifact
- * properties, built for the DM by the artifact property tables.
+ * 18), each once per dusk. The casts are DDB's item spells (a live munch ships them spending pooled
+ * item uses) or the ones read from the description, each on its own per-dusk use. The piety
+ * blessings are random artifact properties, built for the DM by the artifact property tables.
  */
 export default class AkmonHammerOfPurphoros extends DDBEnricherData {
 
   static SPELLS = ["Animate Objects", "Heat Metal", "Fabricate", "Magic Weapon", "Mending", "Shatter"];
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return AkmonHammerOfPurphoros.SPELLS
-      .filter((spell) => !shipped.includes(spell))
-      .map((spell) => itemCast(spell, { dc: 18, perPeriod: "dusk" }));
-  }
 
   override async cleanup(): Promise<void> {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };

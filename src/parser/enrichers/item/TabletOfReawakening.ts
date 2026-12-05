@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { dropCastFallback, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Tablet of Reawakening (Legendary Magic Items): as an action, cast true resurrection (an hour's
- * casting otherwise); the tablet then turns to dust. One use with no recovery; the parsed utility
+ * casting otherwise; DDB's item spell or the one read from the description); the tablet then turns to dust. One use with no recovery; the parsed utility
  * stays as a fallback that spends it when the spell is not in the compendium.
  */
 export default class TabletOfReawakening extends DDBEnricherData {
@@ -19,12 +19,6 @@ export default class TabletOfReawakening extends DDBEnricherData {
       activationCondition: "Cast true resurrection; the tablet turns to dust",
       addItemConsume: true,
     };
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(TabletOfReawakening.SPELL)
-      ? []
-      : [itemCast(TabletOfReawakening.SPELL, { charges: 1 })];
   }
 
   override async cleanup(): Promise<void> {

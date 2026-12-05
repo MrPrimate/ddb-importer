@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemActivity, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Longbow of the Healing Hearth (Bigby Presents: Glory of the Giants): a +3 longbow (DDB's) that
@@ -8,7 +8,7 @@ import { itemActivity, itemCast, itemUses, setItemCastCharges, shippedItemSpellN
  * in place of an attack): it hits one creature within 150 feet, which spends one of its own Hit
  * Dice and regains the roll plus your Wisdom modifier (minimum 1); the heal rolls your part and
  * says to add the target's die. Spells at DC 18: create food and water (1), warding bond (2),
- * guardian of faith (3).
+ * guardian of faith (3), DDB's item spells or the casts read from the description.
  */
 export default class LongbowOfTheHealingHearth extends DDBEnricherData {
 
@@ -19,7 +19,6 @@ export default class LongbowOfTheHealingHearth extends DDBEnricherData {
   ];
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       itemActivity("Curative Arrow", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         activationType: "special",
@@ -34,9 +33,6 @@ export default class LongbowOfTheHealingHearth extends DDBEnricherData {
           healing: DDBEnricherData.basicDamagePart({ customFormula: "max(@abilities.wis.mod, 1)", type: "healing" }),
         },
       }),
-      ...LongbowOfTheHealingHearth.CASTS
-        .filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges, dc: cast.dc })),
     ];
   }
 

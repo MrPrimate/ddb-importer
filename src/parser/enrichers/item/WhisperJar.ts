@@ -1,12 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Whisper Jar (Acquisitions Incorporated): playing a recording back is an action. Three properties
  * are each once per dawn: Whispered Encyclopedia (rank 2), a bonus action and a DC 15 Intelligence
  * (History) check; Whispered Warnings (rank 3), an action to work as a wand of enemy detection
  * (1 minute, 60 feet); Whispered Arcana (rank 4), an action to cast one of six spells, the item's
- * one use shared between them. The first two get uses of their own.
+ * one use shared between them (DDB's item spells or the ones read from the description). The first two get uses of their own.
  */
 export default class WhisperJar extends DDBEnricherData {
 
@@ -24,7 +24,6 @@ export default class WhisperJar extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       itemFeature("Play Back a Recording", { activationType: "action" }),
       itemCheck("Whispered Encyclopedia", {
@@ -38,9 +37,6 @@ export default class WhisperJar extends DDBEnricherData {
         range: { value: "60", units: "ft" },
         duration: { value: "1", units: "minute" },
       }),
-      ...WhisperJar.SPELLS
-        .filter((spell) => !shipped.includes(spell))
-        .map((spell) => itemCast(spell, { charges: 1 })),
     ];
   }
 

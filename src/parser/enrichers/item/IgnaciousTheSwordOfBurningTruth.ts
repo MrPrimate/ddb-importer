@@ -23,6 +23,11 @@ import {
  */
 export default class IgnaciousTheSwordOfBurningTruth extends WeaponProperties {
 
+  // the relics' heal for a bearer of three is left to the description
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static ABLAZE = "Ablaze";
 
   static SPELL = "Zone of Truth";

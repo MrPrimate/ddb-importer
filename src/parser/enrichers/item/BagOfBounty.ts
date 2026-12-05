@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemCheck, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCheck, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Bag of Bounty (Wayfinder's Guide to Eberron): with the Mark of Hospitality, an action casts create
- * food and water from the bag, up to three times a day (3 uses, all back at dawn; the parse read
- * one). Finer food is a Charisma (cook's utensils) check against
- * the food quality's DC from the table, left for the GM; a failure gives a sour meal.
+ * food and water from the bag (DDB's item spell or the cast read from the description), up to three
+ * times a day (3 uses, all back at dawn; the parse read one). Finer food is a Charisma (cook's
+ * utensils) check against the food quality's DC from the table, left for the GM; a failure gives a
+ * sour meal.
  */
 export default class BagOfBounty extends DDBEnricherData {
 
@@ -20,7 +21,7 @@ export default class BagOfBounty extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const check = itemCheck("Finer Food", {
+    return [itemCheck("Finer Food", {
       ability: "cha",
       // a Charisma check with cook's utensils, so proficiency with them applies
       skill: "cook",
@@ -28,11 +29,7 @@ export default class BagOfBounty extends DDBEnricherData {
       activationType: "special",
       self: true,
       condition: "When you shape a finer meal than the bland fare: DC 10 modest, 13 comfortable, 15 wealthy, 18 aristocratic",
-    });
-    return [
-      ...(shippedItemSpellNames(this).includes(BagOfBounty.SPELL) ? [] : [itemCast(BagOfBounty.SPELL, { charges: 1 })]),
-      check,
-    ];
+    })];
   }
 
   override get override(): IDDBOverrideData {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Deck of Dimensions (The Book of Many Things): 6 charges (1d6 at dawn, DDB's). Marked Card, a bonus
@@ -40,11 +40,10 @@ export default class DeckOfDimensions extends DDBEnricherData {
         charges: "1",
         range: { value: "60", units: "ft" },
       }),
-      ...(shippedItemSpellNames(this).includes(DeckOfDimensions.SPELL) ? [] : [itemCast(DeckOfDimensions.SPELL, { charges: 3 })]),
     ];
   }
 
-  /** Riffling Portal, built or shipped: 3 charges. */
+  /** Riffling Portal, DDB's item spell or the one read from the description: 3 charges. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: DeckOfDimensions.SPELL, charges: 3 }]);
   }

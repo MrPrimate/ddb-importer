@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Crystal Ball of Ominous Portent (Arcana Unleashed: Deadfall, and the "(DMAU)" play-along reprint):
- * Hex and Scrying (save DC 17) at will while touching the orb, which DDB ships no item spells for,
+ * Hex and Scrying (save DC 17) at will while touching the orb, casts read from the description,
  * with "Cast <Spell>" utilities when a spell is missing from the compendium. Ominous Portent (turn
  * a creature's successful D20 Test into a 1) is a Reaction once per dawn on its own use: DDB ships no
  * limited use for the orb, so only a munch would read the item's dawn use from the text.
@@ -31,13 +31,7 @@ export default class CrystalBallOfOminousPortent extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return [
-      ...castFallbacks(CrystalBallOfOminousPortent.CASTS.map((cast) => ({ ...cast, condition: "While touching the orb" }))),
-      ...CrystalBallOfOminousPortent.CASTS
-        .filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, cast.dc ? { dc: cast.dc } : {})),
-    ];
+    return castFallbacks(CrystalBallOfOminousPortent.CASTS.map((cast) => ({ ...cast, condition: "While touching the orb" })));
   }
 
   override async cleanup(): Promise<void> {

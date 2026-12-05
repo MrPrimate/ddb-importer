@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropAutoChanges, dropCastFallbacks, itemActivity, itemCast, itemFeature, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropAutoChanges, dropCastFallbacks, itemActivity, itemFeature, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Lava Crucible (Where Evil Lives): fire immunity and Draconic and Ignan (DDB's; DDB's +11 to every
@@ -7,7 +7,8 @@ import { castFallbacks, dropAutoChanges, dropCastFallbacks, itemActivity, itemCa
  * lava, which burns others who touch it for 6d10 fire (the parsed damage, kept). While filled: a
  * lava attack at +11 for 6d10 fire that empties the bowl (a weapon attack to dnd5e, which offers no
  * better classification for it), and scrying (DC 20) and conjure elemental calling only fire
- * elementals, cast at will with their own casting times (a Cast utility per spell stands in when the
+ * elementals, cast at will with their own casting times (DDB's item spells or the ones read from the
+ * description; a Cast utility per spell stands in when the
  * spell is not in the compendium).
  */
 export default class LavaCrucible extends DDBEnricherData {
@@ -38,7 +39,6 @@ export default class LavaCrucible extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       itemFeature("Fill with Lava", {
         activationType: "bonus",
@@ -63,8 +63,6 @@ export default class LavaCrucible extends DDBEnricherData {
         targetOverride: { override: true, affects: { count: "1", type: "creatureOrObject" }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
       ...castFallbacks(LavaCrucible.CASTS),
-      ...LavaCrucible.CASTS.filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { dc: cast.dc })),
     ];
   }
 

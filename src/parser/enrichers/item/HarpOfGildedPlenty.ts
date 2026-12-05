@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemCheck, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCheck, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Harp of Gilded Plenty (Bigby Presents: Glory of the Giants), a sentient artifact: attuning takes a
@@ -8,7 +8,8 @@ import { itemCast, itemCheck, itemUses, setItemCastCharges, setItemCastDetails, 
  * counts as 10 (a minimum roll on Charisma checks, which skill checks share). Feast of Plenty:
  * heroes' feast, then not again until 1d10 + 10 days have passed (its own use, restored by hand).
  * Soothing Melody: calm emotions (DC 19, concentration up to 1 hour), 5 uses regained at dawn (the
- * item's uses, kept spent across a re-import).
+ * item's uses, kept spent across a re-import). Both casts are DDB's item spells or the ones read
+ * from the description.
  */
 export default class HarpOfGildedPlenty extends DDBEnricherData {
 
@@ -21,7 +22,6 @@ export default class HarpOfGildedPlenty extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     const attune = "When you attempt to attune to the harp; on a failure you can't try again until the next dawn";
     // made before attuning, so not hidden on an unattuned harp as its magic is
     const unattuned = (check: IDDBAdditionalActivity): IDDBAdditionalActivity => ({
@@ -31,8 +31,6 @@ export default class HarpOfGildedPlenty extends DDBEnricherData {
     return [
       unattuned(itemCheck("Attune: Performance", { ability: "cha", skill: "prf", dc: "15", activationType: "special", condition: attune, self: true })),
       unattuned(itemCheck("Attune: Persuasion", { ability: "cha", skill: "per", dc: "20", activationType: "special", condition: attune, self: true })),
-      ...(shipped.includes(HarpOfGildedPlenty.FEAST) ? [] : [itemCast(HarpOfGildedPlenty.FEAST)]),
-      ...(shipped.includes(HarpOfGildedPlenty.CALM) ? [] : [itemCast(HarpOfGildedPlenty.CALM, { charges: 1, dc: 19 })]),
     ];
   }
 

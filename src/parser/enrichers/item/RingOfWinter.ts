@@ -6,11 +6,14 @@ import { itemActivity, itemCast, itemUses, setItemCastCharges, shippedItemSpellN
  * 1 charge lowers the temperature in a 120-foot-radius sphere within 300 feet (permanent until an
  * action ends it); the spells (DC 17) cost 1 to 3 charges each; an ice object costs 2 and an ice
  * creature (a beast of challenge 2 or less, as a construct) 4, both melting after 24 hours. DDB's
- * modifier's cold immunity is an effect here. The casts are built when DDB ships no item spell, and in cleanup
- * every cast, DDB's too, spends its charges at DC 17. The ring's changes to Bigby's hand (ice,
- * bludgeoning) and flesh to stone (ice) are the spells' own text.
+ * modifier's cold immunity is an effect here. Flesh to stone is built when DDB ships no item spell;
+ * the other casts are DDB's item spells or those read from the description, and in cleanup every
+ * cast spends its charges at DC 17. The ring's changes to Bigby's hand (ice, bludgeoning) and flesh
+ * to stone (ice) are the spells' own text.
  */
 export default class RingOfWinter extends DDBEnricherData {
+
+  static FLESH_TO_STONE = "Flesh to Stone";
 
   static CASTS = [
     { spell: "Bigby's Hand", charges: 2, dc: 17 },
@@ -73,7 +76,7 @@ export default class RingOfWinter extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const shipped = shippedItemSpellNames(this);
     const casts = RingOfWinter.CASTS
-      .filter((cast) => !shipped.includes(cast.spell))
+      .filter((cast) => cast.spell === RingOfWinter.FLESH_TO_STONE && !shipped.includes(cast.spell))
       .map(({ spell, ...options }) => itemCast(spell, options));
     return [
       itemActivity("End the Cold", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

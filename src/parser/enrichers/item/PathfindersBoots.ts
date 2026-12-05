@@ -1,10 +1,10 @@
 import SoulbinderItem from "./_SoulbinderItem";
-import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Pathfinder's Boots, a Soulbinder's item (Flee, Mortals!): +2 AC and +10 feet of walking speed
  * (DDB's), 7 charges regaining 1d6 + 1 at dawn (DDB's), a charge casts feather fall, jump or
- * shield, and the Soulbinder curse.
+ * shield (DDB's item spells or the ones read from the description), and the Soulbinder curse.
  */
 export default class PathfindersBoots extends SoulbinderItem {
 
@@ -15,12 +15,7 @@ export default class PathfindersBoots extends SoulbinderItem {
   ];
 
   override get soulbinderActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return [
-      ...castFallbacks(PathfindersBoots.CASTS.map((cast) => ({ ...cast, condition: "While wearing the boots" }))),
-      ...PathfindersBoots.CASTS.filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges })),
-    ];
+    return castFallbacks(PathfindersBoots.CASTS.map((cast) => ({ ...cast, condition: "While wearing the boots" })));
   }
 
   override async cleanup(): Promise<void> {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Crook of Rao (Tasha's Cauldron of Everything): 6 charges regaining 1d6 at dawn cast five spells
@@ -35,19 +35,15 @@ export default class CrookOfRao extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       itemFeature("Extraplanar Reversal", {
         condition: "After Absolute Banishment, or when the last charge is spent",
         roll: { formula: "1d100", name: "Extraplanar Reversal" },
       }),
-      ...CrookOfRao.SPELLS
-        .filter(([spell]) => !shipped.includes(spell))
-        .map(([spell, charges]) => itemCast(spell, { charges, dc: 18 })),
     ];
   }
 
-  /** The shipped casts take the printed charges and DC too. */
+  /** The casts, DDB's item spells or those read from the description, take the printed charges and DC. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, CrookOfRao.SPELLS.map(([spell, charges]) => ({ spell, charges, dc: 18 })));
   }

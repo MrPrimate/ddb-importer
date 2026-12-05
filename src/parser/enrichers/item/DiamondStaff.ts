@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemProperty } from "./_ItemActivities";
+import { itemProperty, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Diamond Staff: a +3 quarterstaff. DDB writes the +3 as a bonus to all of the wielder's melee
@@ -8,7 +8,8 @@ import { itemProperty } from "./_ItemActivities";
  * charges on a melee hit for a DC 17 Constitution save or Stunned (the parser's save, named and
  * retimed). Dazzling Light spends a charge and a command word to shed bright light in a 40 foot
  * radius and dim light for another 40 feet, for 1 minute or until the staff is told to stop; it is
- * a self-targeted utility applying a light effect.
+ * a self-targeted utility applying a light effect. True Seeing costs the 3 charges its table prints,
+ * where DDB's item spell costs 6.
  */
 export default class DiamondStaff extends DDBEnricherData {
 
@@ -70,6 +71,10 @@ export default class DiamondStaff extends DDBEnricherData {
         }
       },
     };
+  }
+
+  override async cleanup(): Promise<void> {
+    setItemCastCharges(this.data, [{ spell: "True Seeing", charges: 3 }]);
   }
 
   override get effects(): IDDBEffectHint[] {

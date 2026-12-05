@@ -1,14 +1,14 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks, dropAutoChanges, dropCastFallbacks, itemCast, itemCheck, itemFeature, itemUses, setItemCastCharges,
-  setItemCastDetails, setItemCastUses, shippedItemSpellNames,
+  castFallbacks, dropAutoChanges, dropCastFallbacks, itemCheck, itemFeature, itemUses, setItemCastCharges,
+  setItemCastDetails, setItemCastUses,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
  * Book of Ebon Tides (Book of Ebon Tides): 15 charges regaining 2d6 + 3 before dawn. Its spells cast
- * with your own spell save DC (a Cast utility per spell stands in when the spell is not in the
- * compendium), douse light and minor illusion for free; spending the last charge risks the Spells
+ * with your own spell save DC (DDB's item spells or the casts read from the description; a Cast
+ * utility per spell stands in when the spell is not in the compendium), douse light and minor illusion for free; spending the last charge risks the Spells
  * property on a d20. Ebon Tides (after 100 hours of study) spends 5 charges and a minute to reshape
  * Shadow Realm terrain, an Intelligence (Arcana) check read against the book's table. Shadow Lore
  * (10 minutes of research) gives 24 hours of proficiency, or double proficiency, on Arcana, History and
@@ -39,7 +39,6 @@ export default class BookOfEbonTides extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     const bookChargeCheck = lastChargeCheck();
     foundry.utils.setProperty(bookChargeCheck, "overrides.activationCondition",
       "After spending the last charge; on a 1, the book loses its Spells property but keeps Ebon Tides and Shadow Lore (remove the spell activities manually)");
@@ -65,8 +64,6 @@ export default class BookOfEbonTides extends DDBEnricherData {
         condition: "Rip the book in half, destroying it: four 10-foot cubes of shadow move out 20 feet a round, as creeping darkness with 1d6 more necrotic damage per remaining charge (or at the GM's choice a necrotic incendiary cloud centered on you, 1d4 more per charge)",
       }),
       ...castFallbacks(BookOfEbonTides.CASTS),
-      ...BookOfEbonTides.CASTS.filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges })),
       bookChargeCheck,
     ];
   }

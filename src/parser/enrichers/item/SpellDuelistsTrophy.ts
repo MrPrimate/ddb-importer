@@ -2,13 +2,11 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import {
   castFallbacks,
   dropCastFallbacks,
-  itemCast,
   itemCastSpellName,
   itemUses,
   setItemCastCharges,
   setItemCastDetails,
   setItemCastUses,
-  shippedItemSpellNames,
 } from "./_ItemActivities";
 
 /**
@@ -16,8 +14,8 @@ import {
  * part of a melee spell attack that hits, targeting the creature hit. The official item's shape: one
  * item use back at dawn, which the Dispel Magic cast spends, and no parsed utility. DDB's munched
  * record ships both casts once per dawn on their own uses; its character record carries the item use,
- * spent by the cast and by a parsed utility as well. Casts are built when DDB ships none, with
- * "Cast <Spell>" utilities when a spell is missing from the compendium. Helping Hand is text.
+ * spent by the cast and by a parsed utility as well. The casts are DDB's item spells or the ones
+ * read from the description, with "Cast <Spell>" utilities when a spell is missing from the compendium. Helping Hand is text.
  */
 export default class SpellDuelistsTrophy extends DDBEnricherData {
 
@@ -30,15 +28,10 @@ export default class SpellDuelistsTrophy extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return [
-      ...castFallbacks([
-        { spell: SpellDuelistsTrophy.HAND },
-        { spell: SpellDuelistsTrophy.DISPEL, charges: 1, activationType: "special", targetCreature: true, condition: "When you hit a creature with a melee spell attack, targeting that creature" },
-      ]),
-      ...(shipped.includes(SpellDuelistsTrophy.HAND) ? [] : [itemCast(SpellDuelistsTrophy.HAND)]),
-      ...(shipped.includes(SpellDuelistsTrophy.DISPEL) ? [] : [itemCast(SpellDuelistsTrophy.DISPEL, { charges: 1 })]),
-    ];
+    return castFallbacks([
+      { spell: SpellDuelistsTrophy.HAND },
+      { spell: SpellDuelistsTrophy.DISPEL, charges: 1, activationType: "special", targetCreature: true, condition: "When you hit a creature with a melee spell attack, targeting that creature" },
+    ]);
   }
 
   override async cleanup(): Promise<void> {

@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
+import { dropCastFallback, finishOwnUseCasts, itemFeature, itemUses } from "./_ItemActivities";
 
 /**
  * Oceanic Weapon (Tal'Dorei Campaign Setting Reborn), every weapon record ("Oceanic Dagger"): +1 (DDB's),
  * no penalty on ranged weapon attacks underwater (by hand), a 30-foot swimming speed while holding it
  * in front of you with both hands (DDB's effect, always on), and water breathing as an action once per
- * dawn while holding it (its own use; the Cast Water Breathing utility spends the item's use, kept
+ * dawn while holding it (its own use, on DDB's item spell or the one read from the description; the
+ * Cast Water Breathing utility spends the item's use, kept
  * spent across a re-import, when the spell is not in the compendium).
  */
 export default class OceanicWeapon extends DDBEnricherData {
@@ -26,7 +27,6 @@ export default class OceanicWeapon extends DDBEnricherData {
         range: { value: "30", units: "ft" },
         duration: { value: "24", units: "hour" },
       }),
-      ...ownUseCasts(this, OceanicWeapon.CASTS),
     ];
   }
 

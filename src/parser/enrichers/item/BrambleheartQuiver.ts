@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
-import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
+import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 
 /**
  * Brambleheart Quiver. DDB ships it as a container, but a container can hold no activities, so it
@@ -110,6 +110,12 @@ export default class BrambleheartQuiver extends DDBEnricherData {
         },
       },
     ];
+  }
+
+  // the field the arrow grows is the Thorn Field activity, not a cast the description reads
+  override async cleanup(): Promise<void> {
+    removeItemCasts(this.data, ["Spike Growth"]);
+    removeItemSpellListEntries(this, ["Spike Growth"]);
   }
 
 }

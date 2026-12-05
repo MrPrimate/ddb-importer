@@ -1,14 +1,15 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Dekella, Bident of Thassa (Mythic Odysseys of Theros): a +3 trident with an extra 2d10 cold on a
  * hit (DDB's modifiers). Command the Deep raises or calms the sea within a mile for an hour, once
  * per dusk; it also casts dominate monster (DC 18) on a beast or monstrosity with an innate
  * swimming speed, once per dusk; Aquatic Metamorphosis casts true polymorph (DC 18) into a
- * creature with an innate swimming speed, once per dusk. Each property has its own use, so the
- * item keeps none, and the attack loses the hour the parser read from Command the Deep. DDB's
- * 60-foot swimming speed is the Piety 10+ blessing, granted unconditionally by its modifier.
+ * creature with an innate swimming speed, once per dusk (both casts are DDB's item spells or the
+ * ones read from the description). Each property has its own use, so the item keeps none, and the
+ * attack loses the hour the parser read from Command the Deep. DDB's 60-foot swimming speed is the
+ * Piety 10+ blessing, granted unconditionally by its modifier.
  */
 export default class DekellaBidentOfThassa extends DDBEnricherData {
 
@@ -21,8 +22,7 @@ export default class DekellaBidentOfThassa extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    const activities = [
+    return [
       itemFeature("Command the Deep", {
         activationType: "action",
         period: "dusk",
@@ -31,13 +31,6 @@ export default class DekellaBidentOfThassa extends DDBEnricherData {
         duration: { value: "1", units: "hour" },
       }),
     ];
-    if (!shipped.includes(DekellaBidentOfThassa.DOMINATE)) {
-      activities.push(itemCast(DekellaBidentOfThassa.DOMINATE, { dc: 18, perPeriod: "dusk" }));
-    }
-    if (!shipped.includes(DekellaBidentOfThassa.POLYMORPH)) {
-      activities.push(itemCast(DekellaBidentOfThassa.POLYMORPH, { dc: 18, perPeriod: "dusk" }));
-    }
-    return activities;
   }
 
   override async cleanup(): Promise<void> {

@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Golden Harper Pin (Forgotten Realms: Adventures in Faerûn): while wearing it you can cast nondetection
- * on yourself, lasting until you end it, remove the pin or end your attunement. A free self cast,
- * built when DDB ships none, in place of the parsed utility; a "Cast Nondetection" utility stands in
+ * on yourself, lasting until you end it, remove the pin or end your attunement. A free self cast
+ * (DDB's item spell or the one read from the description) in place of the parsed utility; a "Cast Nondetection" utility stands in
  * when the spell is missing from the compendium.
  */
 export default class GoldenHarperPin extends DDBEnricherData {
@@ -20,10 +20,7 @@ export default class GoldenHarperPin extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [
-      ...castFallbacks([{ spell: GoldenHarperPin.SPELL, condition: "on yourself, until you end it (no action), remove the pin, or end your attunement" }]),
-      ...(shippedItemSpellNames(this).includes(GoldenHarperPin.SPELL) ? [] : [itemCast(GoldenHarperPin.SPELL)]),
-    ];
+    return castFallbacks([{ spell: GoldenHarperPin.SPELL, condition: "on yourself, until you end it (no action), remove the pin, or end your attunement" }]);
   }
 
   override async cleanup(): Promise<void> {

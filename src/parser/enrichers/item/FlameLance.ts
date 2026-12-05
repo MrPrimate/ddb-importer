@@ -1,21 +1,19 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemActivity, itemCast, itemUses, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemActivity, itemUses } from "./_ItemActivities";
 
 /**
  * Flame Lance (Dungeons of Drakkenheim): a +1 lance (DDB's) with a 5-charge tank (DDB's) that
  * refills only when, once per day, a vial of alchemist's fire is poured in. An action and 1 or more
  * charges cast burning hands (save DC 15), 1st level for 1 charge and a level higher per extra
- * charge, as consumption scaling.
+ * charge, as consumption scaling (DDB's item spell or the one read from the description).
  */
 export default class FlameLance extends DDBEnricherData {
 
   static SPELL = "Burning Hands";
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       ...castFallbacks([{ spell: FlameLance.SPELL, charges: 1, dc: 15, condition: "1 charge for 1st level, a level higher for each additional charge" }]),
-      ...(shipped.includes(FlameLance.SPELL) ? [] : [itemCast(FlameLance.SPELL, { charges: 1, dc: 15 })]),
       itemActivity("Refill the Tank", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "action",
         activationCondition: "Pour a vial of alchemist's fire into the tank",
@@ -42,7 +40,7 @@ export default class FlameLance extends DDBEnricherData {
       ]);
       foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "@item.uses.value" });
       if (!isCast) continue;
-      // a shipped cast can carry a per-spell use of its own; the charges are the only cost
+      // a cast can carry a per-spell use of its own; the charges are the only cost
       activity.uses = { spent: 0, max: "", recovery: [] };
       foundry.utils.setProperty(activity, "spell.challenge", { save: "15", attack: null, override: true });
     }

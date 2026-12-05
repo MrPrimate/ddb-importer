@@ -1,10 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Voting Kit (Acquisitions Incorporated): imported as a wondrous item, not a container
  * (NON_CONTAINERS), since its extradimensional space holds only one tool kit. Stashing or removing
- * the kit is a bonus action; the kit casts charm person (save DC 15) once per dawn, the item's use.
+ * the kit is a bonus action; the kit casts charm person (save DC 15) once per dawn, the item's use
+ * (DDB's item spell or the cast read from the description).
  * A searcher's DC 20 check to find the hidden kit is the DM's.
  */
 export default class VotingKit extends DDBEnricherData {
@@ -16,16 +17,12 @@ export default class VotingKit extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const activities = [
+    return [
       itemFeature("Stash a Tool Kit", {
         activationType: "bonus",
         condition: "Place a tool kit you are proficient with into the kit, or remove it",
       }),
     ];
-    if (!shippedItemSpellNames(this).includes(VotingKit.SPELL)) {
-      activities.push(itemCast(VotingKit.SPELL, { charges: 1, dc: 15 }));
-    }
-    return activities;
   }
 
   override async cleanup(): Promise<void> {

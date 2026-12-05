@@ -9,6 +9,11 @@ import { itemCast, itemCastSpellName, setItemCastDetails, setItemCastUses, shipp
  */
 export default class SagesSignet extends DDBEnricherData {
 
+  // the description's table lists every animal's spells; each signet casts only its own
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static AUGURY = "Augury";
 
   static SIGNETS: Record<string, string[]> = {

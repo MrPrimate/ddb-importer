@@ -9,6 +9,11 @@ import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharge
  */
 export default class TheShieldOfSacredFlame extends DDBEnricherData {
 
+  // the relics' heal for a bearer of three is left to the description
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static TRIGGER = "When a spellcaster within 60 feet of you targets you with a spell or includes you in the area of a spell";
 
   static CASTS = [{ spell: "Counterspell", charges: 1 }];

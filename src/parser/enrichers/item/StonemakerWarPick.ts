@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemProperty, moveItemUseToCast, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemProperty, moveItemUseToCast, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Stonemaker War Pick (The Book of Many Things): +1 (DDB's). Meld into stone from it once per dawn (the
@@ -27,7 +27,6 @@ export default class StonemakerWarPick extends DDBEnricherData {
         save: { ability: ["con"], formula: "15" },
         data: { duration: { value: "8", units: "hour", special: "", override: true } as I5eActivity["duration"] },
       }),
-      ...(shippedItemSpellNames(this).includes(StonemakerWarPick.SPELL) ? [] : [itemCast(StonemakerWarPick.SPELL, { perPeriod: "dawn" })]),
     ];
   }
 
@@ -45,8 +44,9 @@ export default class StonemakerWarPick extends DDBEnricherData {
   }
 
   /**
-   * Meld into stone, built or shipped, once per dawn on the cast's own use: the item-spell path
-   * moves a once-per-dawn item use onto a shipped cast, leaving no item use to spend.
+   * Meld into stone (DDB's item spell or the one read from the description) once per dawn on the
+   * cast's own use: the item-spell path moves a once-per-dawn item use onto the cast, leaving no item
+   * use to spend.
    */
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { limited: [StonemakerWarPick.SPELL] });

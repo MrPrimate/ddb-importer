@@ -1,13 +1,14 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemCast, litWeaponEnchantment, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemActivity, litWeaponEnchantment, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Duskcrusher (Explorer's Guide to Wildemount): a bonus action summons a radiant warhammer head that
  * sheds sunlight (bright 15 feet, dim 15 more) until an action dismisses it. With the head active it
  * is a +2 warhammer dealing radiant damage (DDB's modifiers, which apply always: without the head it
  * is a rod, not a weapon), an extra 1d8 radiant against undead (the parser's restricted attack), and
- * an action casts sunbeam (save DC 15) once per dawn from its own use: a munch that ships the spell
- * clears the item's uses, so the item keeps none.
+ * an action casts sunbeam (save DC 15, DDB's item spell or the one read from the description) once
+ * per dawn from its own use: a munch that ships the spell clears the item's uses, so the item keeps
+ * none.
  */
 export default class Duskcrusher extends DDBEnricherData {
 
@@ -27,7 +28,6 @@ export default class Duskcrusher extends DDBEnricherData {
           duration: { value: "", units: "spec", special: "Until you use an action to make the head disappear" },
         },
       }),
-      ...(shippedItemSpellNames(this).includes(Duskcrusher.SPELL) ? [] : [itemCast(Duskcrusher.SPELL, { dc: 15, perPeriod: "dawn" })]),
     ];
   }
 

@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Guild Signet (Guildmasters' Guide to Ravnica): a ring with 3 charges (1d3 back at dawn) that
- * casts its guild's spell for 1 charge at save DC 13. DDB attaches no item spell, so the cast is
- * built here and replaces the description utility. The family root lists every guild's spell and
- * keeps its parse.
+ * casts its guild's spell for 1 charge at save DC 13. The cast, DDB's item spell or the one read
+ * from the description, replaces the description utility. The family root lists every guild's
+ * spell, so it reads none from its description and keeps its parse.
  */
 export default class GuildSignet extends DDBEnricherData {
 
@@ -27,14 +27,12 @@ export default class GuildSignet extends DDBEnricherData {
     return GuildSignet.SPELLS[guild] ?? null;
   }
 
-  override get stopDefaultActivity(): boolean {
-    return this.spell !== null;
+  override get noDescriptionSpells(): boolean {
+    return this.spell === null;
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const spell = this.spell;
-    if (!spell || shippedItemSpellNames(this).includes(spell)) return [];
-    return [itemCast(spell, { charges: 1, dc: 13 })];
+  override get stopDefaultActivity(): boolean {
+    return this.spell !== null;
   }
 
   override async cleanup(): Promise<void> {

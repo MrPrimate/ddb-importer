@@ -1,12 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { finishOwnUseCasts, ownUseCasts } from "./_ItemActivities";
+import { finishOwnUseCasts } from "./_ItemActivities";
 
 /**
  * Mistral Mantle (Bigby Presents: Glory of the Giants): resistance to cold damage (DDB's). When you
  * move within 5 feet of a creature, its wind can buffet it (once per creature per turn): DC 14
  * Dexterity save or 1d6 cold and Prone (the parsed save, retimed to the move). Invoking the rune
- * casts sleet storm (DC 14) once per dawn; its area is not difficult terrain for you and you see
- * through it, which the cast's condition says.
+ * casts sleet storm (DC 14) once per dawn, DDB's item spell or the one read from the description;
+ * its area is not difficult terrain for you and you see through it, which the cast's condition says.
  */
 export default class MistralMantle extends DDBEnricherData {
 
@@ -15,10 +15,6 @@ export default class MistralMantle extends DDBEnricherData {
     dc: 14,
     activation: { type: "action" as const, value: 1, condition: "The storm's area is not difficult terrain for you, and you can see through it" },
   }];
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCasts(this, MistralMantle.CASTS);
-  }
 
   override get effects(): IDDBEffectHint[] {
     return [{

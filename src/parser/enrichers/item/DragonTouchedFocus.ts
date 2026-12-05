@@ -15,6 +15,11 @@ import { itemActivity, itemCast, itemProperty, setItemCastUses, shippedItemSpell
  */
 export default class DragonTouchedFocus extends HoardItem {
 
+  // the description lists every dragon family's spells; the enricher gives each its own
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static FAMILY_SPELLS: Record<string, string[]> = {
     Chromatic: ["Hold Monster", "Rime's Binding Ice"],
     Gem: ["Rary's Telepathic Bond", "Raulothim's Psychic Lance"],

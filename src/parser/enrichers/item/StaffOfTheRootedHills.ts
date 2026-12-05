@@ -1,12 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemProperty, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Staff of the Rooted Hills (Bigby Presents: Glory of the Giants): a +1 quarterstaff (DDB's). The
  * first time you hit a creature with it on your turn, a DC 12 Strength save or Restrained by
  * spectral vines until the start of your next turn (built here: the parsed save goes when other
  * activities are added). Invoking the rune casts hold person (DC 12) or speak with plants, one of
- * them per dawn: the item's one use, kept spent across a re-import.
+ * them per dawn: the item's one use, kept spent across a re-import. The casts are DDB's item spells
+ * or those read from the description.
  */
 export default class StaffOfTheRootedHills extends DDBEnricherData {
 
@@ -24,16 +25,12 @@ export default class StaffOfTheRootedHills extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       itemProperty(StaffOfTheRootedHills.VINES, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], formula: "12" },
         condition: "The first time you hit a creature with the staff on your turn",
         data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
       }),
-      ...StaffOfTheRootedHills.SPELLS
-        .filter((spell) => !shipped.includes(spell))
-        .map((spell) => itemCast(spell, { charges: 1, ...(spell === "Hold Person" ? { dc: 12 } : {}) })),
     ];
   }
 

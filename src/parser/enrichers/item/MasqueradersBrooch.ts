@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Masquerader's Brooch (Arcana Unleashed: Deadfall): Illusory Fashion, a Bonus Action illusion over
  * your belongings for 1 hour (the parse targeted a creature), and Shifting Guise, Alter Self at will
- * as a Magic action, Change Appearance only and without Concentration. DDB ships no item spell, so
- * the cast is built, with a "Cast Alter Self" utility when the spell is missing from the compendium.
+ * as a Magic action, Change Appearance only and without Concentration. The cast is DDB's item spell
+ * or the one read from the description, with a "Cast Alter Self" utility when the spell is missing
+ * from the compendium.
  */
 export default class MasqueradersBrooch extends DDBEnricherData {
 
@@ -26,10 +27,7 @@ export default class MasqueradersBrooch extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [
-      ...castFallbacks([{ spell: MasqueradersBrooch.SPELL, condition: "Change Appearance option only, no Concentration required" }]),
-      ...(shippedItemSpellNames(this).includes(MasqueradersBrooch.SPELL) ? [] : [itemCast(MasqueradersBrooch.SPELL)]),
-    ];
+    return castFallbacks([{ spell: MasqueradersBrooch.SPELL, condition: "Change Appearance option only, no Concentration required" }]);
   }
 
   override async cleanup(): Promise<void> {

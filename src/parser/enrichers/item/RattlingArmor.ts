@@ -1,9 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
  * Rattling Armor (Book of Ebon Tides): necrotic resistance (DDB's modifier) and, once per dawn, an
- * action casts fear (on its own use; a Cast utility stands in when the spell is not in the compendium).
+ * action casts fear (on its own use; the cast is DDB's item spell or the one read from the
+ * description, and a Cast utility stands in when the spell is not in the compendium).
  */
 export default class RattlingArmor extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class RattlingArmor extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [
-      ...ownUseCastFallbacks(RattlingArmor.CASTS),
-      ...ownUseCasts(this, RattlingArmor.CASTS),
-    ];
+    return ownUseCastFallbacks(RattlingArmor.CASTS);
   }
 
   override async cleanup(): Promise<void> {

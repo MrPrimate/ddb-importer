@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemFeature, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Sun Eater Staff (Where Evil Lives): a +2 quarterstaff with 10 charges regaining 1d6 + 4 at midnight
  * (DDB's, as a daily recovery). Charges cast acid arrow (2), blight (4), darkness (1), fog cloud (1)
- * or wall of force (5) with your own spell save DC (a Cast utility per spell stands in when the spell
- * is not in the compendium); a charge extinguishes lights within 120 feet, and a charge as a reaction
+ * or wall of force (5) with your own spell save DC (DDB's item spells or the casts read from the
+ * description; a Cast utility per spell stands in when the spell is not in the compendium); a charge extinguishes lights within 120 feet, and a charge as a reaction
  * to fire damage grants fire immunity until the start of your next turn, against that damage too.
  */
 export default class SunEaterStaff extends DDBEnricherData {
@@ -21,11 +21,8 @@ export default class SunEaterStaff extends DDBEnricherData {
   static IMMUNITY = "Fire Immunity";
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       ...castFallbacks(SunEaterStaff.CASTS),
-      ...SunEaterStaff.CASTS.filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges })),
       itemFeature("Consume Light", {
         activationType: "action",
         condition: "Extinguish any light sources of your choice that you can see",

@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, optinSkillAdvantage, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, optinSkillAdvantage, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Watchful Helm (Candlekeep Mysteries): +1 AC and +5 passive Perception (DDB's modifiers), Advantage
  * on Perception checks that rely on sight (an AC5e opt-in; without AC5e, choose Advantage in the roll
  * dialog; DDB's restricted modifier builds nothing), awareness while asleep, and see invisibility
- * cast from it as a bonus action once per dawn.
+ * cast from it as a bonus action once per dawn (DDB's item spell or the one read from the
+ * description).
  */
 export default class WatchfulHelm extends DDBEnricherData {
 
@@ -13,12 +14,6 @@ export default class WatchfulHelm extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(WatchfulHelm.SPELL)
-      ? []
-      : [itemCast(WatchfulHelm.SPELL, { charges: 1 })];
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -32,7 +27,7 @@ export default class WatchfulHelm extends DDBEnricherData {
     return itemUses(this, "1", [{ period: "dawn", type: "recoverAll", formula: "" }]);
   }
 
-  /** The cast, built or shipped, spends the daily use as a bonus action. */
+  /** The cast spends the daily use as a bonus action. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: WatchfulHelm.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {

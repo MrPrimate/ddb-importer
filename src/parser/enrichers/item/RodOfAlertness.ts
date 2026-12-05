@@ -1,12 +1,16 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
+import { itemSpentCount, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
 
 /**
  * Protective Aura: the planted rod lights a 60-foot radius for 10 minutes, giving the wielder and
  * allies in its bright light +1 to AC and saving throws, once per dawn. The spells arrive as cast
- * activities from DDB's item spells and the Alertness advantage from DDB's modifiers.
+ * activities from DDB's item spells or the description, and the Alertness advantage from DDB's
+ * modifiers.
  */
 export default class RodOfAlertness extends DDBEnricherData {
+
+  static SPELLS = ["Detect Evil and Good", "Detect Magic", "Detect Poison and Disease", "See Invisibility"];
 
   // some records give the rod itself the once-per-dawn use, which is the aura's; the parser's
   // plain "Use" activity for it would otherwise sit beside the aura
@@ -68,6 +72,19 @@ export default class RodOfAlertness extends DDBEnricherData {
         ],
       },
     ];
+  }
+
+  /**
+   * The spells are cast at will. The aura's "can't be used again until the next dawn" makes the
+   * item parse read every cast as once per dawn, and DDB gives the spells a once-per-dawn use.
+   */
+  override async cleanup(): Promise<void> {
+    setItemCastUses(this.data, { unlimited: RodOfAlertness.SPELLS });
+    setItemSpellListAtWill(this, RodOfAlertness.SPELLS);
+    // the parse moves the rod's own use onto the aura as a fresh one; DDB's count is the aura's
+    const aura = Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})
+      .find((activity) => activity.name === "Protective Aura");
+    if (this.#itemCarriesUse && aura?.uses?.max === "1") aura.uses.spent = Math.min(itemSpentCount(this), 1);
   }
 
   override get override(): IDDBOverrideData {

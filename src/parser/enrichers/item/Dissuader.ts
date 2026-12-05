@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemProperty, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemProperty, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
  * Dissuader (Arcana Unleashed): a +1 quarterstaff (DDB's) whose three properties are each once per
- * dawn, as the official staff. Calm Emotions (DC 15) is a cast on its own use; DDB ships it on the
- * item's one dawn use. The Dissuading Aura is a 30-foot emanation for 1 minute whose region offers
+ * dawn, as the official staff. Calm Emotions (DC 15) is a cast on its own use, DDB's item spell or
+ * the one read from the description; DDB ships it on the item's one dawn use. The Dissuading Aura is a 30-foot emanation for 1 minute whose region offers
  * the DC 15 Wisdom save (Frightened until the start of the creature's next turn) when a creature
  * enters it, the aura moves onto it, or it ends its turn there. Repel is a Reaction DC 15 Strength
  * save in a 30-foot emanation; the push is by hand. The parse put the aura's minute on the attack.
@@ -65,7 +65,6 @@ export default class Dissuader extends DDBEnricherData {
         },
       }),
       ...ownUseCastFallbacks(Dissuader.CASTS),
-      ...ownUseCasts(this, Dissuader.CASTS),
     ];
   }
 

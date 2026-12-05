@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Charm of Plant Command (Ghosts of Saltmarsh): 3 charges back at dawn; 1 casts speak with plants
  * as an action, and for the spell's duration Charisma checks to influence plants have Advantage.
- * DDB attaches no item spell, so the cast is built here in place of the description utility. The
+ * The cast is the one read from the description, in place of the description utility. The
  * Advantage is an AC5e opt-in on Charisma checks, and without AC5e a disabled toggle.
  */
 export default class CharmOfPlantCommand extends DDBEnricherData {
@@ -13,11 +13,6 @@ export default class CharmOfPlantCommand extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes(CharmOfPlantCommand.SPELL)) return [];
-    return [itemCast(CharmOfPlantCommand.SPELL, { charges: 1 })];
   }
 
   override get effects(): IDDBEffectHint[] {

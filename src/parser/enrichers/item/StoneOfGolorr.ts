@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Stone of Golorr (Waterdeep: Dragon Heist): an artifact with 3 charges (1d3 back at dawn); while
- * holding it, 1 charge casts legend lore (built when DDB ships no item spell). Failed Memory: when
+ * holding it, 1 charge casts legend lore (DDB's item spell or the one read from the description). Failed Memory: when
  * your attunement ends you make a DC 16 Wisdom save or forget the stone and what it told you, a save
  * on yourself spending nothing (the parse gave it a charge and a 30-foot area). The random artifact
  * properties are the GM's.
@@ -33,11 +33,6 @@ export default class StoneOfGolorr extends DDBEnricherData {
         visibility: { requireMagic: false },
       },
     };
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes(StoneOfGolorr.SPELL)) return [];
-    return [itemCast(StoneOfGolorr.SPELL, { charges: 1 })];
   }
 
   override async cleanup(): Promise<void> {

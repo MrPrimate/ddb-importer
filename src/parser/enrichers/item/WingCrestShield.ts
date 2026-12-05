@@ -1,9 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
  * Wing Crest Shield (Humblewood Campaign Setting): +1 AC (DDB's) and, as an action, gust of wind
- * (save DC 15) once per dawn, on the cast's own use.
+ * (save DC 15) once per dawn, on the cast's own use (DDB's item spell or the one read from the
+ * description).
  */
 export default class WingCrestShield extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class WingCrestShield extends DDBEnricherData {
   ];
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [
-      ...ownUseCastFallbacks(WingCrestShield.CASTS),
-      ...ownUseCasts(this, WingCrestShield.CASTS),
-    ];
+    return ownUseCastFallbacks(WingCrestShield.CASTS);
   }
 
   override async cleanup(): Promise<void> {

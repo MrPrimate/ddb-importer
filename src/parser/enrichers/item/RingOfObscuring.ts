@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Ring of Obscuring (Explorer's Guide to Wildemount): 3 charges, 1d3 back at dawn (DDB's uses). An
- * action and 1 charge cast fog cloud, centered on you when it first appears and lasting 1 minute
+ * action and 1 charge cast fog cloud (DDB's item spell or the one read from the description), centered on you when it first appears and lasting 1 minute
  * without concentration: a 20-foot sphere placed on the wearer that does not follow them.
  */
 export default class RingOfObscuring extends DDBEnricherData {
@@ -12,11 +12,6 @@ export default class RingOfObscuring extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes(RingOfObscuring.SPELL)) return [];
-    return [itemCast(RingOfObscuring.SPELL, { charges: 1 })];
   }
 
   override async cleanup(): Promise<void> {

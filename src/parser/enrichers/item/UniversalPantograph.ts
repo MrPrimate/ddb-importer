@@ -1,11 +1,26 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Universal Pantograph: Arcana Unleashed item, once Clone has been cast the clone
  * grows inside the pantograph, an enchantment that renames it, hides the Clone cast, and turns the
- * activity into Complete Clone Growth, which ends it after the clone's 120 days.
+ * activity into Complete Clone Growth, which ends it after the clone's 120 days. The Clone cast's
+ * material is the item's own cost, 100 GP of diamond dust, named on its condition.
  */
 export default class UniversalPantograph extends DDBEnricherData {
+
+  override async cleanup(): Promise<void> {
+    setItemCastDetails(this.data, {
+      Clone: {
+        // the spell's own hour-long casting time, which the condition has to restate
+        activation: {
+          type: "hour",
+          value: 1,
+          condition: "A creature inside the closed pantograph, sprinkled with diamond dust worth at least 100 GP, which the spell consumes",
+        },
+      },
+    });
+  }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [

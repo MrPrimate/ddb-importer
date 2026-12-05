@@ -1,11 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemActivity, itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemActivity, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Staff of Contaminated Power (Dungeons of Drakkenheim): a +2 quarterstaff (DDB's) with 20 charges
  * (DDB's) that come back only by resting in the Deep Haze (1 an hour) or touching a delerium crystal
  * to it (2d8 + 4, the crystal crumbling). An action and charges cast one of six Drakkenheim spells
- * with your DC and spellcasting ability, without the contamination they would give. Spending the
+ * with your DC and spellcasting ability, without the contamination they would give (DDB's item
+ * spells or the casts read from the description, with a Cast utility per spell when it is not in
+ * the compendium). Spending the
  * last charge gives 1d6 levels of contamination (tracked by hand).
  */
 export default class StaffOfContaminatedPower extends DDBEnricherData {
@@ -22,7 +24,6 @@ export default class StaffOfContaminatedPower extends DDBEnricherData {
   ];
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     const regain = (name: string, condition: string, value: string) => itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
       activationCondition: condition,
       noConsumeTargets: false,
@@ -34,7 +35,6 @@ export default class StaffOfContaminatedPower extends DDBEnricherData {
         ...cast,
         condition: StaffOfContaminatedPower.NO_CONTAMINATION,
       }))),
-      ...StaffOfContaminatedPower.CASTS.filter((cast) => !shipped.includes(cast.spell)).map((cast) => itemCast(cast.spell, { charges: cast.charges })),
       regain("Recharge With Crystal", "Touch a delerium crystal to the staff; the crystal crumbles to dust", "-min(2d8 + 4, @item.uses.spent)"),
       regain("Rest in the Deep Haze", "Each hour the staff rests in the Deep Haze", "-min(1, @item.uses.spent)"),
       itemActivity("Last Charge", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

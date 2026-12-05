@@ -8,6 +8,11 @@ import DDBEnricherData from "../data/DDBEnricherData";
  */
 export default class MurgaxorsOrb extends DDBEnricherData {
 
+  // the sentient orb casts its suggestion of its own accord, at you or another
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   override get clearAutoEffects(): boolean {
     return true;
   }

@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Speaking Stone (Wayfinder's Guide to Eberron / Eberron: Rising from the Last War): a gnome with the
  * Mark of Scribing touches the stone and casts sending from it as an action, to any other speaking
- * stone whose location or symbols they know (no stated limit, so at will). The cast replaces the
- * description utility.
+ * stone whose location or symbols they know (no stated limit, so at will). The cast, DDB's item
+ * spell or the one read from the description, replaces the description utility.
  */
 export default class SpeakingStone extends DDBEnricherData {
 
@@ -17,11 +17,6 @@ export default class SpeakingStone extends DDBEnricherData {
 
   override get addAutoAdditionalActivities(): boolean {
     return false;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes(SpeakingStone.SPELL)) return [];
-    return [itemCast(SpeakingStone.SPELL)];
   }
 
   override async cleanup(): Promise<void> {

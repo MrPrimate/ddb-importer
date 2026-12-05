@@ -1,7 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  itemCast, itemFeature, itemProperty, optinSkillAdvantage, setItemCastCharges, setItemCastDetails,
-  setItemCastUses, shippedItemSpellNames,
+  itemFeature, itemProperty, optinSkillAdvantage, setItemCastCharges, setItemCastDetails, setItemCastUses,
 } from "./_ItemActivities";
 
 const INSTANT = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
@@ -40,7 +39,6 @@ export default class BookOfVileDarknessVariant extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     const psychic = (number: number, denomination: number) => DDBEnricherData.basicDamagePart({ number, denomination, type: "psychic" });
     return [
       itemProperty("Evil Presence Save", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -50,12 +48,10 @@ export default class BookOfVileDarknessVariant extends DDBEnricherData {
         noeffect: true,
         data: { duration: INSTANT },
       }),
-      ...(shipped.includes(BookOfVileDarknessVariant.CIRCLE) ? [] : [itemCast(BookOfVileDarknessVariant.CIRCLE, { charges: 1, dc: 20 })]),
       itemFeature("Circle of Death Recharge", {
         condition: "After casting circle of death from the book: on a 6 the property can be used again (restore the book's use), otherwise not until the next dawn",
         roll: { formula: "1d6", name: "Recharge" },
       }),
-      ...(shipped.includes(BookOfVileDarknessVariant.DOMINATE) ? [] : [itemCast(BookOfVileDarknessVariant.DOMINATE, { perPeriod: "dawn", dc: 18 })]),
       itemProperty("Dark Speech", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationType: "action",
         condition: "While carrying the book: each non-evil creature within 15 feet of you; you take Dark Speech: Recoil",
@@ -93,7 +89,7 @@ export default class BookOfVileDarknessVariant extends DDBEnricherData {
   }
 
   /**
-   * The casts, built or shipped, at the book's DCs: circle of death spends the book's use, and
+   * The casts (DDB's item spells or the ones read from the description) at the book's DCs: circle of death spends the book's use, and
    * dominate monster its own (DDB ships it spending the book's, which would block circle of death).
    */
   override async cleanup(): Promise<void> {

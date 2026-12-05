@@ -1,12 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropAutoChanges, dropOwnUseCastFallbacks, finishOwnUseCasts, itemFeature, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { dropAutoChanges, dropOwnUseCastFallbacks, finishOwnUseCasts, itemFeature, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
  * Cloak of the Raven (Book of Ebon Tides): Advantage on Perception checks (DDB's modifier). In dim
  * light or sunlight, gripping its edges with both hands gives a flying speed of 30 feet, lost when you
  * let go or leave such light (DDB's modifier made it permanent, so it moves into Raven Flight). Once
  * per dawn, in dim light or sunlight, you can cast daylight as a readied action and carry it into
- * darkness.
+ * darkness (the cast is DDB's item spell or the one read from the description).
  */
 export default class CloakOfTheRaven extends DDBEnricherData {
 
@@ -29,7 +29,6 @@ export default class CloakOfTheRaven extends DDBEnricherData {
         effects: true,
       }),
       ...ownUseCastFallbacks(CloakOfTheRaven.CASTS),
-      ...ownUseCasts(this, CloakOfTheRaven.CASTS),
     ];
   }
 

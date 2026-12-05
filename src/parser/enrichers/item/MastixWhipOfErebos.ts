@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { itemCast, itemProperty, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Mastix, Whip of Erebos (Mythic Odysseys of Theros): +3 (DDB's modifier) and an extra 2d8
@@ -9,8 +9,8 @@ import { itemCast, itemProperty, setItemCastDetails, setItemCastUses, shippedIte
  * goes. Whip of the Dead heals 0 plus the situational bonus: half the necrotic damage dealt, which
  * no formula knows after resistances. Once per dusk an attack on your turn reaches 300 feet (Long
  * Lash, its own use; the item use the parser read from the text was that property). Erebos's Claim: an action casts circle of
- * death or dominate monster (undead only), save DC 18, each once per dusk; DDB's casts, shipped on a
- * live munch, take the same uses.
+ * death or dominate monster (undead only), save DC 18, each once per dusk; the casts, DDB's item
+ * spells or the ones read from the description, take these uses.
  */
 export default class MastixWhipOfErebos extends DDBEnricherData {
 
@@ -27,14 +27,13 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     const heal = itemProperty("Whip of the Dead", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: "When you hit with the whip: regain hit points equal to half the necrotic damage dealt (enter it as the situational bonus)",
       selfTarget: true,
       noeffect: true,
       data: { duration: { value: "", units: "inst", special: "", override: true } },
     });
-    const activities: IDDBAdditionalActivity[] = [
+    return [
       {
         init: { name: "Long Lash", type: DDBEnricherData.ACTIVITY_TYPES.ATTACK, id: utils.namedIDStub("Long Lash", { prefix: "ddbItem" }) },
         build: {
@@ -69,13 +68,6 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
         },
       },
     ];
-    if (!shipped.includes(MastixWhipOfErebos.CIRCLE)) {
-      activities.push(itemCast(MastixWhipOfErebos.CIRCLE, { dc: 18, perPeriod: "dusk" }));
-    }
-    if (!shipped.includes(MastixWhipOfErebos.DOMINATE)) {
-      activities.push(itemCast(MastixWhipOfErebos.DOMINATE, { dc: 18, perPeriod: "dusk" }));
-    }
-    return activities;
   }
 
   override async cleanup(): Promise<void> {

@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Reveler's Concertina (Tasha's Cauldron of Everything), as the official copy: +2 to the save DC of
  * your bard spells while holding it (dnd5e has no DC bonus limited to one caster's spells, so the
  * effect raises every spell DC), and Otto's irresistible dance cast from it once per dawn on the
- * item's use.
+ * item's use (the cast is DDB's item spell or the one read from the description).
  */
 export default class RevelersConcertina extends DDBEnricherData {
 
@@ -13,12 +13,6 @@ export default class RevelersConcertina extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(RevelersConcertina.SPELL)
-      ? []
-      : [itemCast(RevelersConcertina.SPELL, { charges: 1 })];
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -41,7 +35,7 @@ export default class RevelersConcertina extends DDBEnricherData {
     return itemUses(this, "1", [{ period: "dawn", type: "recoverAll", formula: "" }]);
   }
 
-  /** The shipped cast spends the item's daily use too, rather than a use of its own. */
+  /** The cast spends the item's daily use, rather than a use of its own. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: RevelersConcertina.SPELL, charges: 1 }]);
   }

@@ -5,7 +5,8 @@ import { artifactStage, itemActivity, itemCast, itemProperty, optinSkillAdvantag
  * Verminshroud, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
  * the unsuffixed record carrying the exalted text). Dormant: Advantage on Perception checks that rely
  * on smell, immunity to disease, darkvision 60 (or +60), and polymorph on yourself once per dawn (its
- * own use: a munch that ships the spells clears the item's uses) into a giant rat or rat, keeping your mental scores and the cloak's properties.
+ * own use, on DDB's item spell or the one read from the description: a munch that ships the spells
+ * clears the item's uses) into a giant rat or rat, keeping your mental scores and the cloak's properties.
  * Awakened: poison resistance, insect plague (save DC 15, no material components) once per dawn, and
  * a giant wasp form. Exalted: a climbing speed, a bite (1d6 + Strength piercing, usable as a bonus
  * action) whose damage forces a DC 17 Constitution save against being poisoned for 1 minute, and a
@@ -42,7 +43,6 @@ export default class Verminshroud extends DDBEnricherData {
     const shipped = shippedItemSpellNames(this);
     const helper = DDBEnricherData;
     return [
-      ...(shipped.includes(Verminshroud.POLYMORPH) ? [] : [itemCast(Verminshroud.POLYMORPH, { perPeriod: "dawn" })]),
       ...(this.stage >= 1 && !shipped.includes(Verminshroud.PLAGUE) ? [itemCast(Verminshroud.PLAGUE, { dc: 15, perPeriod: "dawn" })] : []),
       ...(this.stage >= 2
         ? [

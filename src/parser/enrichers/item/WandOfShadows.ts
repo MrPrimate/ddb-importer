@@ -1,13 +1,14 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks, dropCastFallbacks, itemCast, itemCastSpellName, itemUses, optinSkillAdvantage, setItemCastDetails, shippedItemSpellNames,
+  castFallbacks, dropCastFallbacks, itemCastSpellName, itemUses, optinSkillAdvantage, setItemCastDetails,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
  * Wand of Shadows (Book of Ebon Tides): Advantage on Stealth checks against creatures that rely on
  * sight (an AC5e opt-in). Its 5 charges cast darkbolt (save DC 15) at 2nd level for 1 charge, one
- * level higher for each further charge (the cast's consumption scaling). It regains 1d6 + 1 at
+ * level higher for each further charge (the consumption scaling of the cast, DDB's item spell or the
+ * one read from the description). It regains 1d6 + 1 at
  * midnight (a daily recovery); spending the last charge risks the wand on a d20.
  */
 export default class WandOfShadows extends DDBEnricherData {
@@ -22,9 +23,6 @@ export default class WandOfShadows extends DDBEnricherData {
           foundry.utils.mergeObject(fallback.overrides ?? {}, { addScalingMode: "amount", addScalingFormula: "", addConsumptionScalingMax: "5" });
           return fallback;
         }),
-      ...(shippedItemSpellNames(this).includes(WandOfShadows.SPELL)
-        ? []
-        : [itemCast(WandOfShadows.SPELL, { charges: 1, dc: 15, level: 2 })]),
       lastChargeCheck(),
     ];
   }
@@ -50,7 +48,7 @@ export default class WandOfShadows extends DDBEnricherData {
       foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "5" });
       foundry.utils.setProperty(activity, "spell.level", 2);
     }
-    // a Darkbolt DDB ships with the wand comes without the wand's DC
+    // the Darkbolt cast comes without the wand's DC
     setItemCastDetails(this.data, { [WandOfShadows.SPELL]: { dc: 15 } });
   }
 

@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Siren Song Lyre (Mythic Odysseys of Theros): an action playing it casts animal friendship,
- * charm person, enthrall or suggestion (save DC 13), each once per dawn. A live munch ships the
- * casts; the capture has none, so they are built here. The parsed utility did nothing.
+ * charm person, enthrall or suggestion (save DC 13), each once per dawn: DDB's item spells or the
+ * ones read from the description. The parsed utility did nothing.
  */
 export default class SirenSongLyre extends DDBEnricherData {
 
@@ -12,13 +12,6 @@ export default class SirenSongLyre extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return SirenSongLyre.SPELLS
-      .filter((spell) => !shipped.includes(spell))
-      .map((spell) => itemCast(spell, { dc: 13, perPeriod: "dawn" }));
   }
 
   override async cleanup(): Promise<void> {

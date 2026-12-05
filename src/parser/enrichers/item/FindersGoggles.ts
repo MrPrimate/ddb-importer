@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemCastSpellName, itemCheck, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCastSpellName, itemCheck, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Finder's Goggles: +1d4 on Wisdom (Insight) checks (DDB's modifier). Once per dawn, an action
@@ -7,7 +7,8 @@ import { itemCast, itemCastSpellName, itemCheck, setItemCastDetails, shippedItem
  * touched it (the card shows no DC, as a fixed 13 would show a wrong success); on a success you learn its type and can at once cast locate creature from the
  * goggles to find it. The check has the dawn use, its own (DDB's live record carries no item uses,
  * and the text-limit parse gives the check one anyway), and the item keeps none. The cast that
- * follows is free: DDB ships the spell with a dawn use of its own, which the cleanup clears. The
+ * follows (DDB's item spell or the one read from the description) is free: DDB ships the spell with
+ * a dawn use of its own, which the cleanup clears. The
  * parsed utility (a day long, at touch) is replaced.
  */
 export default class FindersGoggles extends DDBEnricherData {
@@ -19,7 +20,7 @@ export default class FindersGoggles extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const activities = [
+    return [
       itemCheck("Read the Aura", {
         ability: "wis",
         skill: "ins",
@@ -30,10 +31,6 @@ export default class FindersGoggles extends DDBEnricherData {
         condition: "Examine an object; the DC is 13 + the number of days since a creature last touched it",
       }),
     ];
-    if (!shippedItemSpellNames(this).includes(FindersGoggles.SPELL)) {
-      activities.push(itemCast(FindersGoggles.SPELL));
-    }
-    return activities;
   }
 
   override async cleanup(): Promise<void> {

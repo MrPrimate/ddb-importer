@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Rogue's Mantle (The Book of Many Things): DDB's darkvision is kept. Move in Shadows, a bonus action
@@ -33,10 +33,6 @@ export default class RoguesMantle extends DDBEnricherData {
     };
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(RoguesMantle.SPELL) ? [] : [itemCast(RoguesMantle.SPELL, { perPeriod: "dawn", dc: 15 })];
-  }
-
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
     return [{
@@ -49,7 +45,7 @@ export default class RoguesMantle extends DDBEnricherData {
     }];
   }
 
-  /** Willful Enmity, built or shipped: once per dawn, DC 15. */
+  /** Willful Enmity, DDB's item spell or the cast read from the description: once per dawn, DC 15. */
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { limited: [RoguesMantle.SPELL] });
     setItemCastDetails(this.data, { [RoguesMantle.SPELL]: { dc: 15 } });

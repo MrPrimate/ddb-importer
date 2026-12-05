@@ -25,6 +25,11 @@ import {
  */
 export default class RodOfSevenParts extends DDBEnricherData {
 
+  // the description lists every piece's spell; each piece casts only its own
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static PIECES: Record<string, string> = {
     First: "Commune",
     Second: "Arcane Gate",

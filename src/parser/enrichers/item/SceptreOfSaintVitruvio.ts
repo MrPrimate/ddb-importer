@@ -9,6 +9,11 @@ import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharge
  */
 export default class SceptreOfSaintVitruvio extends DDBEnricherData {
 
+  // the relics' heal for a bearer of three is left to the description
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static CASTS = [
     { spell: "Guiding Bolt", charges: 1 },
     { spell: "Flaming Sphere", charges: 2 },

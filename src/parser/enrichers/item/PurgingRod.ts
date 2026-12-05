@@ -1,9 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemActivity, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemActivity, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
  * Purging Rod (Dungeons of Drakkenheim): once per day, holding it, an action casts purge
- * contamination (on its own use); afterwards a d20 roll of 1 melts the rod into sludge.
+ * contamination (DDB's item spell or the cast read from the description, on its own use);
+ * afterwards a d20 roll of 1 melts the rod into sludge.
  */
 export default class PurgingRod extends DDBEnricherData {
 
@@ -16,7 +17,6 @@ export default class PurgingRod extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       ...ownUseCastFallbacks(PurgingRod.CASTS),
-      ...ownUseCasts(this, PurgingRod.CASTS),
       itemActivity("Melt Check", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After casting purge contamination: on a 1, the rod melts into sludge (destroy it manually)",
         data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Melt Check" } },

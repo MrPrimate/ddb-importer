@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastUses } from "./_ItemActivities";
 
 /**
  * Skull Helm (The Book of Many Things): DDB's cold, poison and necrotic resistances are kept; spirit of
@@ -13,11 +13,7 @@ export default class SkullHelm extends DDBEnricherData {
     return true;
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(SkullHelm.SPELL) ? [] : [itemCast(SkullHelm.SPELL, { perPeriod: "dawn" })];
-  }
-
-  /** The cast, built or shipped, once per dawn. */
+  /** The cast, DDB's item spell or the one read from the description, once per dawn. */
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { limited: [SkullHelm.SPELL] });
   }

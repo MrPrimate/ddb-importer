@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Ruinblade (Infernal Machine Rebuild): a +2 greatsword whose hit on an undead creature deals an
@@ -7,8 +7,8 @@ import { itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } 
  * the weapon's damage here as Sun Blade's does. Blighted Ruin casts blight
  * (DC 15) once per dawn, and Destructive Ruin casts disintegrate on a nonmagical object or a
  * creation of magical force, usable again at dawn seven days later (seven uses regaining one each
- * dawn, all spent by the cast). A live munch ships both casts, spending pooled item uses; they take
- * the same uses and the item keeps none. The curse, the weekly destruction and the sentience are text.
+ * dawn, all spent by the cast). The casts are DDB's item spells (a live munch ships them spending
+ * pooled item uses) or the ones read from the description, each on its own uses; the item keeps none. The curse, the weekly destruction and the sentience are text.
  */
 export default class Ruinblade extends DDBEnricherData {
 
@@ -36,18 +36,6 @@ export default class Ruinblade extends DDBEnricherData {
         }
       },
     };
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    const activities: IDDBAdditionalActivity[] = [];
-    if (!shipped.includes(Ruinblade.BLIGHT)) {
-      activities.push(itemCast(Ruinblade.BLIGHT, { dc: 15, perPeriod: "dawn" }));
-    }
-    if (!shipped.includes(Ruinblade.DISINTEGRATE)) {
-      activities.push(itemCast(Ruinblade.DISINTEGRATE, { perPeriod: "dawn" }));
-    }
-    return activities;
   }
 
   override async cleanup(): Promise<void> {

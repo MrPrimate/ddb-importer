@@ -1,7 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks, dropCastFallbacks, itemCast, optinSaveAdvantage, optinSkillAdvantage, setItemCastDetails, setItemCastUses,
-  shippedItemSpellNames,
+  castFallbacks, dropCastFallbacks, optinSaveAdvantage, optinSkillAdvantage, setItemCastDetails, setItemCastUses,
 } from "./_ItemActivities";
 
 /**
@@ -13,7 +12,8 @@ import {
  * - Shadow Sense: Advantage on Survival checks to navigate or avoid getting lost in the Shadow Realm.
  * - Incorruptible: Advantage on saves to resist shadow corruption.
  * Both Advantages are AC5e opt-ins, with disabled transfer effects without AC5e. The parsed utility
- * was the steed's summoning, which the cast replaces.
+ * was the steed's summoning, which the cast (DDB's item spell or the one read from the description)
+ * replaces.
  */
 export default class NightMessengersCoat extends DDBEnricherData {
 
@@ -25,10 +25,7 @@ export default class NightMessengersCoat extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [
-      ...castFallbacks([{ spell: NightMessengersCoat.SPELL, condition: NightMessengersCoat.CONDITION }]),
-      ...(shippedItemSpellNames(this).includes(NightMessengersCoat.SPELL) ? [] : [itemCast(NightMessengersCoat.SPELL)]),
-    ];
+    return castFallbacks([{ spell: NightMessengersCoat.SPELL, condition: NightMessengersCoat.CONDITION }]);
   }
 
   override get effects(): IDDBEffectHint[] {

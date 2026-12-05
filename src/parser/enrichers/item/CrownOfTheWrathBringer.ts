@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { finishOwnUseCasts, itemActivity, ownUseCasts } from "./_ItemActivities";
+import { finishOwnUseCasts, itemActivity } from "./_ItemActivities";
 
 /**
  * Crown of the Wrath Bringer (Bigby Presents: Glory of the Giants): when you hit a creature with an
  * attack roll, you can spend one Hit Die (the largest, as dnd5e cannot ask) and it takes that much
  * psychic damage (Vicious Terror). Invoking the rune casts fear (DC 15) once per dawn, lasting 1
- * minute without concentration.
+ * minute without concentration (DDB's item spell or the one read from the description).
  */
 export default class CrownOfTheWrathBringer extends DDBEnricherData {
 
@@ -36,7 +36,6 @@ export default class CrownOfTheWrathBringer extends DDBEnricherData {
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd", types: ["psychic"] })] },
         },
       }),
-      ...ownUseCasts(this, CrownOfTheWrathBringer.CASTS),
     ];
   }
 

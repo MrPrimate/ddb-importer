@@ -8,6 +8,11 @@ import DDBEnricherData from "../data/DDBEnricherData";
  */
 export default class HelmOfPatronSaints extends DDBEnricherData {
 
+  // the relics' heal for a bearer of three is left to the description
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   override get stopDefaultActivity(): boolean {
     return true;
   }

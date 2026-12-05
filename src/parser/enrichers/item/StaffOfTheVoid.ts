@@ -1,14 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharges, setItemCastUses, shippedItemSpellNames,
-} from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges, setItemCastUses } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
  * Staff of the Void (Book of Ebon Tides): psychic resistance while held (DDB's modifier). Its 10
  * charges cast life drain (5), living shadows (4), maddening whispers (2) or void strike (3) with your
- * own spell save DC, and word of misfortune for free (a Cast utility per spell stands in when the spell
- * is not in the compendium). It regains 1d6 + 4 at midnight (a daily recovery); spending the last
+ * own spell save DC, and word of misfortune for free (DDB's item spells or the ones read from the
+ * description; a Cast utility per spell stands in when the spell is not in the compendium). It regains 1d6 + 4 at midnight (a daily recovery); spending the last
  * charge risks the staff on a d20.
  */
 export default class StaffOfTheVoid extends DDBEnricherData {
@@ -22,18 +20,15 @@ export default class StaffOfTheVoid extends DDBEnricherData {
   ];
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       ...castFallbacks(StaffOfTheVoid.CASTS),
-      ...StaffOfTheVoid.CASTS.filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges })),
       lastChargeCheck(),
     ];
   }
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, StaffOfTheVoid.CASTS.filter((cast) => cast.charges > 0));
-    // a free cast DDB ships comes with the item-spell path's charge cost
+    // a free cast comes with the item-spell path's charge cost
     setItemCastUses(this.data, { unlimited: StaffOfTheVoid.CASTS.filter((cast) => cast.charges === 0).map((cast) => cast.spell) });
     dropCastFallbacks(this, StaffOfTheVoid.CASTS.map((cast) => cast.spell));
   }

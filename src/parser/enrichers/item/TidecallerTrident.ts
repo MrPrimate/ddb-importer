@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Tidecaller Trident (The Book of Many Things): +2 (DDB's) and Advantage on its attacks while
@@ -10,13 +10,6 @@ export default class TidecallerTrident extends DDBEnricherData {
 
   static SPELLS: Record<string, number> = { "Control Water": 1, "Tsunami": 3 };
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return Object.entries(TidecallerTrident.SPELLS)
-      .filter(([spell]) => !shipped.includes(spell))
-      .map(([spell, charges]) => itemCast(spell, { charges, dc: 15 }));
-  }
-
   override get effects(): IDDBEffectHint[] {
     return [{
       type: "enchant",
@@ -26,7 +19,7 @@ export default class TidecallerTrident extends DDBEnricherData {
     }];
   }
 
-  /** The casts, built or shipped: their charges, DC 15. */
+  /** The casts, DDB's item spells or the ones read from the description: their charges, DC 15. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, Object.entries(TidecallerTrident.SPELLS).map(([spell, charges]) => ({ spell, charges, dc: 15 })));
     setItemCastDetails(this.data, Object.fromEntries(Object.keys(TidecallerTrident.SPELLS).map((spell) => [spell, { dc: 15 }])));

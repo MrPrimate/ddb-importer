@@ -15,6 +15,9 @@ export default abstract class FatedTwinWeapon extends DDBEnricherData {
   /** The spells of the twins that call for a saving throw, the only ones the item's DC applies to. */
   static SAVE_SPELLS = ["Bane", "Banishment", "Bestow Curse", "Incendiary Cloud", "Earthquake"];
 
+  /** The spells whose cast is DDB's item spell or the one read from the description. */
+  static DESCRIPTION_SPELLS = ["Bane", "Banishment", "Bestow Curse", "Incendiary Cloud", "Earthquake"];
+
   abstract get weaponName(): string;
 
   /** The weapon's spells in each printing. */
@@ -55,7 +58,7 @@ export default abstract class FatedTwinWeapon extends DDBEnricherData {
         },
       },
       ...ownUseCastFallbacks(this.casts),
-      ...ownUseCasts(this, this.casts),
+      ...ownUseCasts(this, this.casts.filter((cast) => !FatedTwinWeapon.DESCRIPTION_SPELLS.includes(cast.spell))),
     ];
   }
 

@@ -1,12 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
  * Golden Idol of Good Fortunes (Arcana Unleashed, and the "(DMLS)" play-along reprint): augury and
  * globe of invulnerability once per dawn each, and Transform Valuables (a Magic action touching a
  * nonmagical trade bar or gemstone) at will, as the official idol. DDB's record shares one pool of
- * two dawn uses between both casts and the transformation; each cast gets its own use instead, with
- * a "Cast <Spell>" utility when the spell is missing from the compendium. The +1 AC is DDB's.
+ * two dawn uses between both casts and the transformation; each cast (DDB's item spell or the one
+ * read from the description) gets its own use instead, with a "Cast <Spell>" utility when the spell
+ * is missing from the compendium. The +1 AC is DDB's.
  */
 export default class GoldenIdolOfGoodFortunes extends DDBEnricherData {
 
@@ -33,7 +34,7 @@ export default class GoldenIdolOfGoodFortunes extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [...ownUseCastFallbacks(GoldenIdolOfGoodFortunes.CASTS), ...ownUseCasts(this, GoldenIdolOfGoodFortunes.CASTS)];
+    return ownUseCastFallbacks(GoldenIdolOfGoodFortunes.CASTS);
   }
 
   override async cleanup(): Promise<void> {

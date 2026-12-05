@@ -1,10 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Dragonstaff of Ahghairon (Waterdeep: Dragon Heist): 10 charges (1d10 back at dawn, which DDB's
  * record lacks); while holding it, 1 charge casts command as an action, a dragon target having
- * Disadvantage on its save (by hand). A dragon touched with the staff ignores Ahghairon's dragonward
+ * Disadvantage on its save (by hand; the cast is DDB's item spell or the one read from the
+ * description). A dragon touched with the staff ignores Ahghairon's dragonward
  * until touched again or a time you proclaim. The Advantage on saves against dragons' spells and
  * breath weapons is an AC5e opt-in on a save against a dragon (spell or breath weapon by the
  * player's choice); without AC5e it is text.
@@ -15,7 +16,6 @@ export default class DragonstaffOfAhghairon extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...(shippedItemSpellNames(this).includes(DragonstaffOfAhghairon.SPELL) ? [] : [itemCast(DragonstaffOfAhghairon.SPELL, { charges: 1 })]),
       itemActivity("Dragonward Passage", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "Touch a dragon with the staff: it moves through Waterdeep ignoring Ahghairon's dragonward until touched again or a time you proclaim",
         targetType: "creature",

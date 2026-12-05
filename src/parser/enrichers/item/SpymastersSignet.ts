@@ -1,9 +1,10 @@
 import type DDBItem from "../../item/DDBItem";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemFeature, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemFeature, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
- * Spymaster's Signet, a Seal of Drakkenheim (Dungeons of Drakkenheim): disguise self at will, and
+ * Spymaster's Signet, a Seal of Drakkenheim (Dungeons of Drakkenheim): disguise self at will (DDB's
+ * item spell or the one read from the description), and
  * once per dawn an action turns you Invisible, with what you wear and carry, for 1 minute or until
  * a bonus action ends it. DDB keeps the dawn use on the item, but a munch that ships disguise self
  * as an item spell clears it and the parser moves it onto Turn Invisible, so Turn Invisible always
@@ -19,7 +20,6 @@ export default class SpymastersSignet extends SealOfDrakkenheim {
   override get sealActivities(): IDDBAdditionalActivity[] {
     return [
       ...ownUseCastFallbacks(SpymastersSignet.CASTS),
-      ...ownUseCasts(this, SpymastersSignet.CASTS),
       itemFeature(SpymastersSignet.INVISIBLE, {
         activationType: "action",
         condition: "A bonus action makes you visible again",

@@ -1,12 +1,14 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
-import { itemText } from "./_ItemActivities";
+import { itemCastSpellName, itemText, setItemCastCharges } from "./_ItemActivities";
 
 const BREATH_DAMAGE_TYPES = ["acid", "cold", "fire", "lightning", "poison"];
 
 /**
  * Two unrelated items share this name. One grants the Dragon's Breath spell for a minute (3d6, DC 13,
- * a Bonus Action each turn). The other, printed with Uncommon, Rare and Very Rare variants, lets you
+ * a Bonus Action each turn): drinking it is the cast, which spends the potion, and each exhale is free
+ * (the exhale spends the potion instead when the spell is missing from the compendium). The other,
+ * printed with Uncommon, Rare and Very Rare variants, lets you
  * replace one attack within the next minute with a Dragonborn-style Breath Weapon whose damage and DC
  * follow the potion's rarity, as a 15-foot Cone or a 30-foot Line.
  */
@@ -71,6 +73,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
       name: "Exhale Breath",
       targetType: "creature",
       activationType: "bonus",
+      noConsumeTargets: true,
       data: {
         save: { ability: ["dex"], dc: { calculation: "", formula: "13" } },
         damage: {
@@ -92,6 +95,19 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
         duration: { value: "1", units: "minute" },
       },
     };
+  }
+
+  override async cleanup(): Promise<void> {
+    if (this.isBreathWeaponPrinting) return;
+    const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
+    const activities = Object.values(data.system?.activities ?? {});
+    if (activities.some((activity) => activity.type === "cast" && itemCastSpellName(activity) === "Dragon's Breath")) {
+      setItemCastCharges(data, [{ spell: "Dragon's Breath", charges: 1, dc: 13 }]);
+      return;
+    }
+    // without the spell in the compendium the exhale is all there is, so it spends the potion
+    const exhale = activities.find((activity) => activity.name === "Exhale Breath");
+    if (exhale) foundry.utils.setProperty(exhale, "consumption.targets", [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

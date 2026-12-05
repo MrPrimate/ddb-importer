@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, itemCast, itemFeature, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { dropCastFallback, itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Summer's Dance (Tal'Dorei Campaign Setting Reborn): a +1 scimitar (DDB's) with 3 charges, regaining 1
  * at dawn (DDB's, kept spent across a re-import). While wielding it, 1 charge casts misty step as a
- * bonus action. A Cast Misty Step utility spends the charge when the spell does not resolve (seen
+ * bonus action (DDB's item spell or the one read from the description). A Cast Misty Step utility spends the charge when the spell does not resolve (seen
  * live: DDB ships the spell, and with it missing from the compendium the item had no activity for it).
  */
 export default class SummersDance extends DDBEnricherData {
@@ -22,7 +22,6 @@ export default class SummersDance extends DDBEnricherData {
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
         range: { value: "30", units: "ft" },
       }),
-      ...(shippedItemSpellNames(this).includes(SummersDance.SPELL) ? [] : [itemCast(SummersDance.SPELL, { charges: 1 })]),
     ];
   }
 

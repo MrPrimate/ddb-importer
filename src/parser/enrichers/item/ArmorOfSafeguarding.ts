@@ -1,10 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { finishOwnUseCasts, ownUseCasts } from "./_ItemActivities";
+import { finishOwnUseCasts } from "./_ItemActivities";
 
 /**
  * Armor of Safeguarding (Bigby Presents: Glory of the Giants), the root and its four armors (the
  * hint): while you wear it, your hit point maximum increases by 10 + your level. Invoking the rune
- * casts beacon of hope once per dawn, lasting 1 minute without concentration.
+ * casts beacon of hope once per dawn, lasting 1 minute without concentration (the cast is DDB's item
+ * spell or the one read from the description).
  */
 export default class ArmorOfSafeguarding extends DDBEnricherData {
 
@@ -13,10 +14,6 @@ export default class ArmorOfSafeguarding extends DDBEnricherData {
     duration: { value: "1", units: "minute" as const, special: "" },
     ignoreProperties: ["concentration"],
   }];
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCasts(this, ArmorOfSafeguarding.CASTS);
-  }
 
   override get effects(): IDDBEffectHint[] {
     return [{

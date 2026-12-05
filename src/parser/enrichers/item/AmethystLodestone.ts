@@ -1,12 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropAutoChanges, itemCast, itemFeature, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { dropAutoChanges, itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Amethyst Lodestone (Fizban's Treasury of Dragons): Advantage on Strength saves while carried
  * (DDB's modifier), and 6 charges regaining 1d6 at dawn: Flight (bonus action, a charge, a flying
  * speed equal to your walking speed and hover for 10 minutes; DDB's modifier gave the flight
  * permanently), Gravitational Thrust (action, a charge, DC 18 Strength or pushed 20 feet; the parse
- * made it a bonus action lasting 10 minutes) and reverse gravity (3 charges, DC 18).
+ * made it a bonus action lasting 10 minutes) and reverse gravity (3 charges, DC 18; the cast is
+ * DDB's item spell or the one read from the description).
  */
 export default class AmethystLodestone extends DDBEnricherData {
 
@@ -36,9 +37,6 @@ export default class AmethystLodestone extends DDBEnricherData {
         duration: { value: "10", units: "minute" },
         effects: true,
       }),
-      ...(shippedItemSpellNames(this).includes(AmethystLodestone.SPELL)
-        ? []
-        : [itemCast(AmethystLodestone.SPELL, { charges: 3, dc: 18 })]),
     ];
   }
 
@@ -63,7 +61,7 @@ export default class AmethystLodestone extends DDBEnricherData {
     };
   }
 
-  /** The cast, built or shipped, spends 3 charges at DC 18. */
+  /** The reverse gravity cast spends 3 charges at DC 18. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: AmethystLodestone.SPELL, charges: 3, dc: 18 }]);
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Far Gear (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to Charisma
@@ -7,7 +7,8 @@ import { itemCast, itemFeature, setItemCastDetails, setItemCastUses, shippedItem
  * are each once per dawn, so each has its own use and the item keeps none. Aberrant Ally works as
  * conjure celestial without concentration but brings an aberration of challenge rating 4 or lower,
  * the DM's pick, so it stays a utility (1 minute to cast, up to 1 hour). Unnatural Bane casts bane
- * (save DC 15) on any number of creatures within range.
+ * (save DC 15) on any number of creatures within range: DDB's item spell or the one read from the
+ * description.
  */
 export default class FarGear extends DDBEnricherData {
 
@@ -18,7 +19,7 @@ export default class FarGear extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const activities = [
+    return [
       itemFeature("Aberrant Ally", {
         activationType: "minute",
         period: "dawn",
@@ -27,10 +28,6 @@ export default class FarGear extends DDBEnricherData {
         duration: { value: "1", units: "hour" },
       }),
     ];
-    if (!shippedItemSpellNames(this).includes(FarGear.SPELL)) {
-      activities.push(itemCast(FarGear.SPELL, { perPeriod: "dawn", dc: 15 }));
-    }
-    return activities;
   }
 
   override async cleanup(): Promise<void> {

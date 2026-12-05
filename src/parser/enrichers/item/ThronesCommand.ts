@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Throne's Command weapons (The Book of Many Things), the root and every weapon (the " of Throne's
@@ -17,19 +17,12 @@ export default class ThronesCommand extends DDBEnricherData {
     "Dominate Person": 5,
   };
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return Object.entries(ThronesCommand.SPELLS)
-      .filter(([spell]) => !shipped.includes(spell))
-      .map(([spell, charges]) => itemCast(spell, { charges, dc: 16 }));
-  }
-
   /** The 5 charges: DDB's root record carries none. */
   override get override(): IDDBOverrideData {
     return itemUses(this, "5", [{ period: "dawn", type: "formula", formula: "1d4" }]);
   }
 
-  /** The casts, built or shipped: their charges, a bonus action, DC 16. */
+  /** The casts, DDB's item spells or the ones read from the description: their charges, a bonus action, DC 16. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, Object.entries(ThronesCommand.SPELLS).map(([spell, charges]) => ({ spell, charges, dc: 16 })));
     const bonus = { activation: { type: "bonus", value: 1, condition: "" }, dc: 16 } as const;

@@ -1,12 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Helm of Devil Command: 3 charges, 1 to cast dominate monster (save DC 21) on a devil; the spell
  * fails and the charge is wasted on anything else. The charges return 24 hours after the last one
  * is spent, which no dnd5e recovery period expresses, so they are restored by hand. Sensing and
  * speaking telepathically to devils within 1,000 feet is narrative. The parsed utility (lasting
- * the recharge's 24 hours) is replaced by the cast.
+ * the recharge's 24 hours) is replaced by the cast, DDB's item spell or the one read from the
+ * description.
  */
 export default class HelmOfDevilCommand extends DDBEnricherData {
 
@@ -14,11 +15,6 @@ export default class HelmOfDevilCommand extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes(HelmOfDevilCommand.SPELL)) return [];
-    return [itemCast(HelmOfDevilCommand.SPELL, { charges: 1, dc: 21 })];
   }
 
   override async cleanup(): Promise<void> {

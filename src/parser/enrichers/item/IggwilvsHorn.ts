@@ -1,9 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
  * Iggwilv's Horn (Descent into the Lost Caverns of Tsojcanth): blow it as an action to cast arms of
- * Hadar, fog cloud, gust of wind or web (DC 13), each once per dawn on its own use; a Cast utility per
+ * Hadar, fog cloud, gust of wind or web (DC 13), each once per dawn on its own use (the casts are
+ * DDB's item spells or the ones read from the description); a Cast utility per
  * spell, on its own use, stands in when the spell is not in the compendium.
  */
 export default class IggwilvsHorn extends DDBEnricherData {
@@ -15,7 +16,7 @@ export default class IggwilvsHorn extends DDBEnricherData {
   }));
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [...ownUseCastFallbacks(IggwilvsHorn.CASTS), ...ownUseCasts(this, IggwilvsHorn.CASTS)];
+    return ownUseCastFallbacks(IggwilvsHorn.CASTS);
   }
 
   override async cleanup(): Promise<void> {

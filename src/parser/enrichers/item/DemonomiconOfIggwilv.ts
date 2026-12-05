@@ -1,14 +1,15 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivityId, itemCast, itemProperty, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemActivityId, itemCast, itemProperty, setItemCastCharges, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * Demonomicon of Iggwilv, the 2014 (Tasha's Cauldron of Everything, "(Legacy)") and 2024 records,
  * which share a name. Containment traps a fiend held in a magic circle (DC 20 Charisma with
  * Disadvantage), once per dawn from its own use rather than the book's charges; after a Long Rest a
  * trapped fiend may try to possess you (DC 20 Charisma). The seven spells (save DC 20) cost 0 to 3
- * charges, each an action; the capture ships them only with the 2024 record, so the 2014 one gets its
- * own casts. Ensnarement, as the official DMG copy: magic circle naming only fiends and planar binding
- * on a fiend cast at 9th level from your own spell slot (two more casts, your own DC).
+ * charges, each an action: DDB's item spells (the capture ships them only with the 2024 record) or the
+ * ones read from the description. Ensnarement, as the official DMG copy: magic circle naming only
+ * fiends and planar binding on a fiend cast at 9th level from your own spell slot (two more casts,
+ * your own DC).
  * Fiendish Scourging: while carrying the book, damage rolls for your spells against a Fiend use the
  * maximum result. AC5e maximises them; the macro activity works it out for tables without AC5e.
  */
@@ -71,6 +72,12 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
     };
   }
 
+  /**
+   * The charged spells that Ensnarement also casts: its casts share their compendium spell, which keeps
+   * the description's cast of them from being built, so these are built here when DDB ships none.
+   */
+  static ENSNARED_SPELLS = ["Magic Circle", "Planar Binding"];
+
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const shipped = shippedItemSpellNames(this);
     return [
@@ -87,7 +94,7 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
         data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
       ...DemonomiconOfIggwilv.SPELLS
-        .filter(([spell]) => !shipped.includes(spell))
+        .filter(([spell]) => DemonomiconOfIggwilv.ENSNARED_SPELLS.includes(spell) && !shipped.includes(spell))
         .map(([spell, charges]) => itemCast(spell, { charges, dc: 20 })),
       DemonomiconOfIggwilv.ensnarement("Magic Circle", 3, {
         affects: { type: "creature", count: "", choice: false, special: "Name only fiends" },
@@ -110,10 +117,11 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
     ];
   }
 
-  /** The shipped casts (the 2024 record's, and the 2014 one's on a live munch) take the printed charges and DC. */
+  /** The casts, DDB's item spells or the ones read from the description, take the printed charges and DC. */
   override async cleanup(): Promise<void> {
     const charged = DemonomiconOfIggwilv.SPELLS.filter(([, charges]) => charges > 0);
     setItemCastCharges(this.data, charged.map(([spell, charges]) => ({ spell, charges, dc: 20 })));
+    setItemCastUses(this.data, { unlimited: DemonomiconOfIggwilv.SPELLS.filter(([, charges]) => charges === 0).map(([spell]) => spell) });
     // cast as an action, though several take longer on their own
     // Ensnarement is your own casting, so it ignores no components; the cast builder gives an item
     // cast with an empty list all three

@@ -15,6 +15,11 @@ import { itemActivity, itemProperty } from "./_ItemActivities";
  */
 export default class ShadowGrimoire extends FabledItem {
 
+  // the 17th-level plane shift is the Journey to the Shadow Realm feature built below
+  override get ignoredDescriptionSpells(): string[] {
+    return ["Plane Shift"];
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const tier = this.level >= 13 ? 2 : this.level >= 9 ? 1 : 0;
     const activities: IDDBAdditionalActivity[] = [

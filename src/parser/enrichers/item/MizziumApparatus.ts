@@ -11,6 +11,11 @@ import { itemCheck } from "./_ItemActivities";
  */
 export default class MizziumApparatus extends DDBEnricherData {
 
+  // the spell tables are what a failed check casts, not spells the apparatus offers
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const check = itemCheck("Cast an Unknown Spell", {
       ability: "int",

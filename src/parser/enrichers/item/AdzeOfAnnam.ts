@@ -1,20 +1,16 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Adze of Annam (Bigby Presents: Glory of the Giants), an artifact greataxe: +3 and an extra 3d12
  * force on a hit (DDB's); double damage to objects and its random properties stay in the
  * description. Divine Mattock casts move earth or fabricate as an action, one of them per dawn: the item's one
- * use, spent by either cast and kept spent across a re-import.
+ * use, spent by either cast and kept spent across a re-import. The casts are DDB's item spells or the
+ * ones read from the description.
  */
 export default class AdzeOfAnnam extends DDBEnricherData {
 
   static SPELLS = ["Move Earth", "Fabricate"];
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return AdzeOfAnnam.SPELLS.filter((spell) => !shipped.includes(spell)).map((spell) => itemCast(spell, { charges: 1 }));
-  }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "1", [{ period: "dawn", type: "recoverAll", formula: "" }]);

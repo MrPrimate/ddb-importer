@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SwordOfSharpness from "./SwordOfSharpness";
-import { itemActivity, itemCast, itemUses, litWeaponEnchantment, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemActivity, itemUses, litWeaponEnchantment, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Tearulai (Waterdeep: Dungeon of the Mad Mage), a sentient sword of sharpness: hitting an object
@@ -8,7 +8,8 @@ import { itemActivity, itemCast, itemUses, litWeaponEnchantment, setItemCastChar
  * parser's natural-twenty handling, as on the other swords of sharpness (a critical bonus, or a
  * damage activity with the setting off); the follow-up d20 for a lost limb is its own roll. Its
  * command word toggles a light (bright 10 feet, dim 10 more). 6 charges (1d4 + 2 back at dawn) cast
- * fly (2), polymorph (3) or transport via plants (4), built when DDB ships no item spell.
+ * fly (2), polymorph (3) or transport via plants (4), DDB's item spells or those read from the
+ * description.
  */
 export default class Tearulai extends SwordOfSharpness {
 
@@ -21,7 +22,6 @@ export default class Tearulai extends SwordOfSharpness {
   ];
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       ...super.additionalActivities,
       this.#evilAttunement(),
@@ -29,7 +29,6 @@ export default class Tearulai extends SwordOfSharpness {
         activationCondition: "After a 20 on the attack roll against a creature: on another 20 you lop off a limb (the GM's effect)",
         data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Lop Off a Limb" } },
       }),
-      ...Tearulai.CASTS.filter((cast) => !shipped.includes(cast.spell)).map(({ spell, charges }) => itemCast(spell, { charges })),
       itemActivity(Tearulai.LIGHT, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
         activationCondition: "Speak the sword's command word",
         noeffect: false,

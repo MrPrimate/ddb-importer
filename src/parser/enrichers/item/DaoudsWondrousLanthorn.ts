@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Daoud's Wondrous Lanthorn (Quests from the Infinite Staircase): it always sheds bright light for 60
@@ -8,7 +8,8 @@ import { castFallbacks, dropCastFallbacks, itemCast, setItemCastDetails, setItem
  * visible; a bonus action dims it to 5 feet of dim light and back (Dim the Lantern). As an action it
  * casts a spell (DC 20) through its current lenses, burning powdered-gem fuel tracked by hand: reverse
  * gravity, disintegrate, haste, flame strike, hold monster, fear, slow, or prismatic wall through any
- * four (a Cast utility per spell stands in when the spell is not in the compendium). Dimming
+ * four. The casts are DDB's item spells or those read from the description, and a Cast utility per
+ * spell stands in when the spell is not in the compendium. Dimming
  * overrides the bearer's token light, so it hides other light the bearer carries until it is
  * deleted. Its random artifact properties are the DM's.
  */
@@ -43,15 +44,11 @@ export default class DaoudsWondrousLanthorn extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return [
-      ...castFallbacks(Object.entries(DaoudsWondrousLanthorn.LENSES).map(([spell, lens]) => ({
-        spell,
-        dc: 20,
-        condition: `${lens}, deducted by hand; the target or point of origin must be in the lantern's bright light`,
-      }))),
-      ...Object.keys(DaoudsWondrousLanthorn.LENSES).filter((spell) => !shipped.includes(spell)).map((spell) => itemCast(spell, { dc: 20 })),
-    ];
+    return castFallbacks(Object.entries(DaoudsWondrousLanthorn.LENSES).map(([spell, lens]) => ({
+      spell,
+      dc: 20,
+      condition: `${lens}, deducted by hand; the target or point of origin must be in the lantern's bright light`,
+    })));
   }
 
   override async cleanup(): Promise<void> {

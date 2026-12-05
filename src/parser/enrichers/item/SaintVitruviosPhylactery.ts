@@ -10,6 +10,11 @@ import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks, ownUse
  */
 export default class SaintVitruviosPhylactery extends SealOfDrakkenheim {
 
+  // the relics' heal for a bearer of three is left to the description
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static CASTS = ["Bless", "Death Ward", "Greater Restoration", "Prayer of Healing", "Revivify"]
     .map((spell) => ({ spell, activation: { type: "action" as const, value: 1, condition: "" } }));
 

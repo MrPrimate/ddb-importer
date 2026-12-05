@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { artifactStage, dropOwnUseCastFallbacks, fillUnstagedMagicalBonus, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { artifactStage, dropOwnUseCastFallbacks, fillUnstagedMagicalBonus, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
 
 /**
  * Armor of the Valiant Soul, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -9,8 +9,9 @@ import { artifactStage, dropOwnUseCastFallbacks, fillUnstagedMagicalBonus, finis
  * creatures within 15 feet are immune to Frightened while you are conscious (an Aura Effects aura,
  * or a Valiant Presence area applying the immunity without it, removed by hand). The unsuffixed
  * record's effect had both acid resistance and immunity, so the effects are rebuilt per stage, and
- * it gets the exalted +3 DDB left off. A Cast Command utility on its own long-rest use stands in
- * when the spell is not in the compendium.
+ * it gets the exalted +3 DDB left off. The command cast is DDB's item spell or the one read from
+ * the description; a Cast Command utility on its own long-rest use stands in when the spell is not
+ * in the compendium.
  */
 export default class ArmorOfTheValiantSoul extends DDBEnricherData {
 
@@ -20,7 +21,7 @@ export default class ArmorOfTheValiantSoul extends DDBEnricherData {
     return artifactStage(this.ddbParser?.originalName ?? this.name);
   }
 
-  get casts(): Parameters<typeof ownUseCasts>[1] {
+  get casts(): Parameters<typeof finishOwnUseCasts>[1] {
     return [{
       spell: "Command",
       dc: [14, 16, 18][this.stage],
@@ -66,7 +67,7 @@ export default class ArmorOfTheValiantSoul extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [...ownUseCastFallbacks(this.casts), ...ownUseCasts(this, this.casts)];
+    return ownUseCastFallbacks(this.casts);
   }
 
   override async cleanup(): Promise<void> {

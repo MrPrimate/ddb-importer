@@ -1,13 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemActivity, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Shield of the Uven Rune (Waterdeep: Dungeon of the Mad Mage): while holding it, immunity to cold
  * (DDB's modifier); Deadly Rebuke, a reaction dealing 3d6 necrotic to a creature that just hit you
  * with a melee attack; bane (DC 17) once per short or long rest, lasting 1 minute with no
- * concentration (the cast overrides its duration); Gift of Vengeance moves the magic into a weapon
- * over 8 hours and destroys the shield. The one item use the text parse gave the shield goes, as
- * bane has its own.
+ * concentration (the cast, DDB's item spell or the one read from the description, overrides its
+ * duration); Gift of Vengeance moves the magic into a weapon over 8 hours and destroys the shield.
+ * The one item use the text parse gave the shield goes, as bane has its own.
  */
 export default class ShieldOfTheUvenRune extends DDBEnricherData {
 
@@ -40,7 +40,6 @@ export default class ShieldOfTheUvenRune extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...(shippedItemSpellNames(this).includes(ShieldOfTheUvenRune.SPELL) ? [] : [itemCast(ShieldOfTheUvenRune.SPELL, { dc: 17, perPeriod: "sr" })]),
       itemActivity("Gift of Vengeance", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "Trace the rune on a nonmagical weapon within 5 feet: the shield is destroyed and the weapon becomes a +1 weapon (+3 against a creature type you choose)",
         data: { duration: { value: "", units: "inst", special: "", override: true } },

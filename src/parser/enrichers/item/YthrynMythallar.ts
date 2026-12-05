@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { itemFeature, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Ythryn Mythallar (Icewind Dale: Rime of the Frostmaiden): a 50-foot globe shedding bright light in
  * a 300-foot radius and dim light for 300 feet more. An attuned creature (with the other attuned
  * creatures' consent) can fly it at 30 feet per action, recharge a held magic item within 30 feet
- * as an action, and cast control weather through it with no components and a 50-mile radius. A
+ * as an action, and cast control weather through it with no components and a 50-mile radius (the
+ * cast is DDB's item spell or the one read from the description). A
  * creature touching the globe makes a DC 22 Constitution save (Undead with Disadvantage) against
  * 20d10 + 70 radiant damage, half on a success: the parsed save, without its 300-foot template,
  * usable without attunement, with Undead Disadvantage as an AC5e grant.
@@ -41,7 +42,6 @@ export default class YthrynMythallar extends DDBEnricherData {
         condition: "A magic item you hold within 30 feet of the mythallar regains all its expended charges or uses; it can't be recharged this way again until it regains them on its own",
         range: { value: "30", units: "ft" },
       }),
-      itemCast("Control Weather"),
     ];
   }
 

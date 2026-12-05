@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Lyre of Building (Tasha's Cauldron of Everything), as the official copy: mending at will, and
  * fabricate, move earth, passwall and summon construct once each per dawn; as a reaction, an object
  * or structure within 300 feet that takes damage becomes immune to that damage type until the start
- * of your next turn. The parser read the 300 feet as an area around you.
+ * of your next turn. The parser read the 300 feet as an area around you. The casts are DDB's item
+ * spells or the ones read from the description.
  */
 export default class LyreOfBuilding extends DDBEnricherData {
 
@@ -24,16 +25,6 @@ export default class LyreOfBuilding extends DDBEnricherData {
         duration: { value: "1", units: "round", special: "", override: true },
       },
     };
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return [
-      ...(shipped.includes("Mending") ? [] : [itemCast("Mending")]),
-      ...LyreOfBuilding.DAILY_SPELLS
-        .filter((spell) => !shipped.includes(spell))
-        .map((spell) => itemCast(spell, { perPeriod: "dawn" })),
-    ];
   }
 
   /**

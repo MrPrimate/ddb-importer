@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Timepiece of Travel (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to
  * Dexterity saving throws (DDB's modifier), you always know north, and longstrider on yourself at
  * will. Turn-by-Turn Directions and Get Away From It All (teleport, an action) are each once per
- * dawn, so each has its own use and the item keeps none.
+ * dawn, so each has its own use and the item keeps none. The casts are DDB's item spells or those
+ * read from the description.
  */
 export default class TimepieceOfTravel extends DDBEnricherData {
 
@@ -18,17 +19,13 @@ export default class TimepieceOfTravel extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    const activities = [
+    return [
       itemFeature("Turn-by-Turn Directions", {
         period: "dawn",
         range: { value: "10", units: "mi" },
         condition: "Name a location within 10 miles known to a creature within 10 miles of it; a voice only you hear gives the safest, most direct route",
       }),
     ];
-    if (!shipped.includes(TimepieceOfTravel.LONGSTRIDER)) activities.unshift(itemCast(TimepieceOfTravel.LONGSTRIDER));
-    if (!shipped.includes(TimepieceOfTravel.TELEPORT)) activities.push(itemCast(TimepieceOfTravel.TELEPORT, { perPeriod: "dawn" }));
-    return activities;
   }
 
   override async cleanup(): Promise<void> {

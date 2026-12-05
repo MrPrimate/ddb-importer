@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
+import { dropCastFallback, finishOwnUseCasts, itemFeature, itemUses } from "./_ItemActivities";
 
 /**
  * Magician's Judge (Tal'Dorei Campaign Setting Reborn): a greatsword that casts dispel magic once per
- * dawn (its own use): on the target of a hit as part of the attack, or as an action on a target of
+ * dawn (its own use; DDB's item spell or the one read from the description): on the target of a hit as part of the attack, or as an action on a target of
  * your choice; a check it calls for uses +3 or your spellcasting modifier, whichever is higher. A
  * Dispel Magic utility spends the item's dawn use instead (kept spent across a re-import) when the
  * spell is not in the compendium.
@@ -30,7 +30,6 @@ export default class MagiciansJudge extends DDBEnricherData {
         range: { value: "120", units: "ft" },
         targetCreature: true,
       }),
-      ...ownUseCasts(this, MagiciansJudge.CASTS),
     ];
   }
 

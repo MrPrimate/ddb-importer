@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { itemCast, itemProperty, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemProperty, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Khrusor, Spear of Heliod (Mythic Odysseys of Theros): +3 and an extra 2d8 radiant on a hit
@@ -9,8 +9,8 @@ import { itemCast, itemProperty, itemUses, setItemCastCharges, setItemCastDetail
  * bright for 30 feet and dim for 30 more. Sun's Retaliation: once per dawn, a reaction melee
  * attack against a creature within 5 feet that damaged you, which on a hit blinds it until the
  * start of its next turn. Spells: guiding bolt (1 charge), daylight (3, on the spear's tip) and
- * sunbeam (6), save DC 18; a live munch ships the casts (the capture has none), which get the DC
- * and charges here. A Piety 3+ worshiper gains 15 temporary hit points each
+ * sunbeam (6), save DC 18; the casts are DDB's item spells or those read from the description,
+ * and get the DC and charges here. A Piety 3+ worshiper gains 15 temporary hit points each
  * dawn (Blessing of the Sun). The attack loses the turn the parser read from the blinding.
  */
 export default class KhrusorSpearOfHeliod extends DDBEnricherData {
@@ -28,7 +28,6 @@ export default class KhrusorSpearOfHeliod extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     const radiant = [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["radiant"] })];
     const blessing = itemProperty("Blessing of the Sun", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: "Each dawn, if you are a worshiper of Heliod with a piety of 3 or higher",
@@ -74,9 +73,6 @@ export default class KhrusorSpearOfHeliod extends DDBEnricherData {
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "15", types: ["temphp"] }),
         },
       },
-      ...KhrusorSpearOfHeliod.CASTS
-        .filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges, dc: 18 })),
     ];
   }
 

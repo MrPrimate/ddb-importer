@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemCast, litWeaponEnchantment, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemActivity, litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Ghost Lantern (Tomb of Annihilation): while held, a bonus action has the spirit shed bright light
  * in a 30-foot radius and dim light for 30 feet more, and an action sends it out as mage hand (a
- * cast, built when DDB ships no item spell). If you fall unconscious within 10 feet of it, the
+ * cast, DDB's item spell or the one read from the description). If you fall unconscious within 10 feet of it, the
  * spirit stabilizes you (the Stable status, applied from that activity's card).
  *
  * The light is a self enchantment on the lantern, which dnd5e removes on the next use (renamed
@@ -46,7 +46,6 @@ export default class GhostLantern extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...(shippedItemSpellNames(this).includes("Mage Hand") ? [] : [itemCast("Mage Hand")]),
       itemActivity(GhostLantern.STABILIZE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "When you fall unconscious within 10 feet of the lantern: the spirit magically stabilizes you",
         noeffect: false,

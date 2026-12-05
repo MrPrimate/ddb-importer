@@ -1,9 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, itemUses, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Luba's Tarokka of Souls (Tasha's Cauldron of Everything), as the official copy: six divination
- * spells (save DC 18) each once per dawn, and Twist of Fate twice per dawn (the item's uses): a
+ * spells (save DC 18, DDB's item spells or the ones read from the description) each once per dawn,
+ * and Twist of Fate twice per dawn (the item's uses): a
  * creature within 15 feet gains Weal (Advantage) or Woe (Disadvantage) on attack rolls, ability
  * checks and saving throws for an hour, offered as two effects on the card. Each twist rolls a d100
  * on the Souls of the Tarokka table (Prisoners of Fate).
@@ -36,20 +37,17 @@ export default class LubasTarokkaOfSouls extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       itemFeature("Prisoners of Fate", {
         condition: "Whenever you use Twist of Fate: on a high card (1-14) that card's soul escapes",
         roll: { formula: "1d100", name: "Souls of the Tarokka" },
       }),
-      ...LubasTarokkaOfSouls.SPELLS
-        .filter((spell) => !shipped.includes(spell))
-        .map((spell) => itemCast(spell, { dc: 18, perPeriod: "dawn" })),
     ];
   }
 
   override get override(): IDDBOverrideData {
-    return itemUses(this, "2", [{ period: "dawn", type: "recoverAll", formula: "" }]);
+    // the daily casts' own uses are not DDB's, so a spent one is kept across re-imports
+    return { ...itemUses(this, "2", [{ period: "dawn", type: "recoverAll", formula: "" }]), retainActivityUseSpent: true };
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -87,9 +85,19 @@ export default class LubasTarokkaOfSouls extends DDBEnricherData {
 
   /**
    * DDB can ship the spells spending the deck's Twist of Fate uses; each is its own daily use at DC 18,
-   * cast as an action (scrying takes longer on its own).
+   * cast as an action (scrying takes longer on its own). The once-per-dawn spells make this a
+   * per-spell item, which moves anything spending the item's uses onto a use of its own; Twist of
+   * Fate spends the deck's two.
    */
   override async cleanup(): Promise<void> {
+    const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
+    const twist = Object.values(data.system?.activities ?? {}).find((activity) => activity.name === "Twist of Fate");
+    if (twist) {
+      twist.uses = { spent: 0, max: "", recovery: [] };
+      foundry.utils.setProperty(twist, "consumption.targets", (twist.consumption?.targets ?? []).map((target) =>
+        target.type === "activityUses" ? { ...target, type: "itemUses", target: "", value: "1" } : target,
+      ));
+    }
     setItemCastUses(this.data, { limited: LubasTarokkaOfSouls.SPELLS });
     setItemCastDetails(this.data, Object.fromEntries(LubasTarokkaOfSouls.SPELLS.map((spell) => [spell, { dc: 18, activation: { type: "action", value: 1, condition: "" } }])));
   }

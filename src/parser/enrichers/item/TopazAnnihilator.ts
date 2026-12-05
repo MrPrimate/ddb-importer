@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Topaz Annihilator (Fizban's Treasury of Dragons): a musket that needs no ammunition (the topaz
@@ -10,12 +10,6 @@ import { itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from ".
 export default class TopazAnnihilator extends DDBEnricherData {
 
   static SPELL = "Disintegrate";
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(TopazAnnihilator.SPELL)
-      ? []
-      : [itemCast(TopazAnnihilator.SPELL, { charges: 1, dc: 18 })];
-  }
 
   override get override(): IDDBOverrideData {
     return {
@@ -28,7 +22,7 @@ export default class TopazAnnihilator extends DDBEnricherData {
     };
   }
 
-  /** The cast, built or shipped, spends the daily use at DC 18. */
+  /** The cast, DDB's item spell or the one read from the description, spends the daily use at DC 18. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: TopazAnnihilator.SPELL, charges: 1, dc: 18 }]);
   }

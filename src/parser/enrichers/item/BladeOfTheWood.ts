@@ -1,10 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Blade of the Wood and its sword records (Humblewood Campaign Setting): +1 (DDB's), 2 charges
  * regaining one at dawn (DDB's record leaves out the recovery), and a charge casts spike growth
- * (save DC 16) centred on yourself; you pass through the terrain unaffected.
+ * (save DC 16) centred on yourself; you pass through the terrain unaffected. The cast is DDB's item
+ * spell or the one read from the description, with a Cast Spike Growth utility standing in when the
+ * spell is not in the compendium.
  */
 export default class BladeOfTheWood extends DDBEnricherData {
 
@@ -16,15 +18,10 @@ export default class BladeOfTheWood extends DDBEnricherData {
   static CONDITION = "Centred on yourself; you can pass through the terrain unaffected; DC 16 to spot the thorns";
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return [
-      ...castFallbacks(BladeOfTheWood.CASTS.map((cast) => ({
-        ...cast,
-        condition: BladeOfTheWood.CONDITION,
-      }))),
-      ...BladeOfTheWood.CASTS.filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges, dc: cast.dc })),
-    ];
+    return castFallbacks(BladeOfTheWood.CASTS.map((cast) => ({
+      ...cast,
+      condition: BladeOfTheWood.CONDITION,
+    })));
   }
 
   override async cleanup(): Promise<void> {

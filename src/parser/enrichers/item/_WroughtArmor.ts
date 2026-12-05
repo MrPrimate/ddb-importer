@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Feywrought and Gloomwrought Armor (The Book of Many Things): Advantage on saves to avoid or end one
@@ -23,10 +23,6 @@ export default abstract class WroughtArmor extends DDBEnricherData {
 
   override get clearAutoEffects(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(this.spell) ? [] : [itemCast(this.spell, { charges: 1, dc: 15 })];
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -53,7 +49,7 @@ export default abstract class WroughtArmor extends DDBEnricherData {
     }];
   }
 
-  /** The cast, built or shipped: a charge, DC 15. */
+  /** The cast, DDB's item spell or the one read from the description: a charge, DC 15. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: this.spell, charges: 1, dc: 15 }]);
     setItemCastDetails(this.data, { [this.spell]: { dc: 15, ...(this.activation ? { activation: this.activation } : {}) } });

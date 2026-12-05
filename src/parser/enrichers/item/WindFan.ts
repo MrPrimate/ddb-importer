@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses } from "./_ItemActivities";
 
 /**
  * Wind Fan: cast Gust of Wind (save DC 13) from it; each later use before the next dawn has a
@@ -7,8 +7,8 @@ import { itemCast, itemUses, shippedItemSpellNames } from "./_ItemActivities";
  * that return at dawn, each cast spending one (the fifth later use is certain to fail). DDB's own
  * one-use utility becomes a free "Tear Check" (the official 1d5cs>@item.uses.spent, rolled before
  * the cast: no success means the fan tears), and the cast carries the fan's
- * DC. DDB attaches the spell to only one of its two 2024 records: the other gets its cast built
- * here, and DDB's own cast (which spends nothing) is given the charge and the DC in cleanup.
+ * DC. DDB attaches the spell to only one of its two 2024 records: the other's cast is the one read
+ * from the description, and either cast is given the charge and the DC in cleanup.
  */
 export default class WindFan extends DDBEnricherData {
 
@@ -27,11 +27,6 @@ export default class WindFan extends DDBEnricherData {
         roll: { prompt: false, visible: true, formula: "1d5cs>@item.uses.spent", name: "Tear Check" },
       },
     };
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes("Gust of Wind")) return [];
-    return [itemCast("Gust of Wind", { charges: 1, dc: 13 })];
   }
 
   override async cleanup(): Promise<void> {

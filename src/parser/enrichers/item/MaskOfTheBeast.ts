@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Mask of the Beast (Tomb of Annihilation): 3 charges, all back at dawn; while worn, 1 charge casts
- * animal friendship. The cast replaces the description utility; it is built when DDB ships no item
- * spell, and DDB's own cast is given the charge in cleanup.
+ * animal friendship. The cast replaces the description utility; it is DDB's item spell or the one
+ * read from the description, and is given the charge in cleanup.
  */
 export default class MaskOfTheBeast extends DDBEnricherData {
 
@@ -16,11 +16,6 @@ export default class MaskOfTheBeast extends DDBEnricherData {
 
   override get addAutoAdditionalActivities(): boolean {
     return false;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes(MaskOfTheBeast.SPELL)) return [];
-    return [itemCast(MaskOfTheBeast.SPELL, { charges: 1 })];
   }
 
   override get override(): IDDBOverrideData {

@@ -1,13 +1,14 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemProperty, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Heretic (Quests from the Infinite Staircase): a +3 longsword (DDB's) with 6 charges, 1d4 + 1 at dawn
  * (DDB's, kept spent across a re-import). Destroy Devotion: once per turn on a hit, 1 charge forces a
  * DC 17 Constitution save or Paralyzed until the start of your next turn; Celestials save with
  * Disadvantage (AC5e; rebuilt: additional activities replace a weapon's parsed save). Faith Hunter:
- * detect evil and good (1 charge), fly (2) or true seeing (3) as an action, each with a Cast utility
- * on the same charges when the spell is not in the compendium.
+ * detect evil and good (1 charge), fly (2) or true seeing (3) as an action (DDB's item spells or the
+ * ones read from the description), each with a Cast utility on the same charges when the spell is not
+ * in the compendium.
  */
 export default class Heretic extends DDBEnricherData {
 
@@ -24,7 +25,6 @@ export default class Heretic extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       itemProperty(Heretic.DEVOTION, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], formula: "17" },
@@ -34,7 +34,6 @@ export default class Heretic extends DDBEnricherData {
         data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } as I5eActivity["duration"] },
       }),
       ...castFallbacks(Heretic.CASTS.map((cast) => ({ ...cast, condition: "While holding the sword" }))),
-      ...Heretic.CASTS.filter((cast) => !shipped.includes(cast.spell)).map((cast) => itemCast(cast.spell, { charges: cast.charges })),
     ];
   }
 

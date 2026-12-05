@@ -1,12 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
+import { dropCastFallback, finishOwnUseCasts, itemFeature, itemUses } from "./_ItemActivities";
 
 /**
  * Mimir (Planescape: Adventures in the Multiverse): toss it as a bonus action and it floats near
  * you (a creature can grab it with an action: an unarmed strike against AC 22 or a DC 22
  * Dexterity (Acrobatics) check); seize and stow it as a bonus action. While it floats it answers
- * questions about the planes, and casts legend lore as an action once per dawn (DDB's dawn use,
- * moved onto the cast). Without the spell in the compendium, an Esoteric Knowledge utility spends
+ * questions about the planes, and casts legend lore as an action once per dawn (DDB's item spell or
+ * the one read from the description, with DDB's dawn use moved onto the cast). Without the spell in the compendium, an Esoteric Knowledge utility spends
  * the item's use instead.
  */
 export default class Mimir extends DDBEnricherData {
@@ -44,7 +44,6 @@ export default class Mimir extends DDBEnricherData {
         condition: "While the mimir floats: cast legend lore; it speaks the lore aloud",
         charges: "1",
       }),
-      ...ownUseCasts(this, Mimir.CASTS),
     ];
   }
 

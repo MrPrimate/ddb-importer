@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallbacks, itemCast, itemCastSpellName, ownUseCastFallbacks, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { dropCastFallbacks, itemCastSpellName, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Crown of Horns (Forgotten Realms: Adventures in Faerûn), Myrkul's artifact. DDB's Cone of Undeath
@@ -7,8 +7,9 @@ import { dropCastFallbacks, itemCast, itemCastSpellName, ownUseCastFallbacks, se
  * and its necrotic immunity are kept; the parse gave both saves the 365 days of the curse's
  * transformation as a duration, and linked the Fear Aura's Frightened to the cone too; the aura's save
  * is triggered, not an action. Myrkul's Hand casts power word kill once per dawn and Teleportation
- * casts teleport once per 7 days (its own use, restored by hand): each a cast on its own use, built
- * when DDB ships none, with a "Cast <Spell>" utility when the spell is missing from the compendium.
+ * casts teleport once per 7 days (its own use, restored by hand): each a cast on its own use, DDB's
+ * item spell or the one read from the description, with a "Cast <Spell>" utility when the spell is
+ * missing from the compendium.
  */
 export default class CrownOfHorns extends DDBEnricherData {
 
@@ -20,22 +21,13 @@ export default class CrownOfHorns extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    const teleport = itemCast("Teleport", { perPeriod: "dawn" });
-    // once per 7 days: one use with no recovery, restored by hand
-    foundry.utils.setProperty(teleport, "overrides.data.uses", { spent: 0, max: "1", recovery: [] });
     // the fallbacks keep the casts' limits: once per dawn, and once per 7 days restored by hand
     const [killFallback, teleportFallback] = ownUseCastFallbacks([
       { spell: "Power Word Kill", activation: { type: "action", value: 1, condition: "a Humanoid killed rises as a Wraith at the start of your next turn" } },
       { spell: "Teleport", activation: { type: "action", value: 1, condition: "not again until 7 days have passed (restore the use by hand)" } },
     ]);
     foundry.utils.setProperty(teleportFallback, "overrides.data.uses", { spent: 0, max: "1", recovery: [] });
-    return [
-      killFallback,
-      teleportFallback,
-      ...(shipped.includes("Power Word Kill") ? [] : [itemCast("Power Word Kill", { perPeriod: "dawn" })]),
-      ...(shipped.includes("Teleport") ? [] : [teleport]),
-    ];
+    return [killFallback, teleportFallback];
   }
 
   override get override(): IDDBOverrideData {
@@ -71,7 +63,7 @@ export default class CrownOfHorns extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     dropCastFallbacks(this, CrownOfHorns.CASTS);
-    // a cast DDB ships carries no limit of its own: once per dawn, and Teleport's one use restored by hand
+    // the casts carry no limit of their own: once per dawn, and Teleport's one use restored by hand
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     for (const activity of Object.values(data.system?.activities ?? {})) {
       if (activity.type !== "cast") continue;

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Constantori's Portrait (Keys from the Golden Vault), a sentient painting: while attuned you can
@@ -37,11 +37,10 @@ export default class ConstantorisPortrait extends DDBEnricherData {
       itemFeature("Guardian Portrait", {
         condition: "While attuned: name creatures as the painting's enemies; it guards its location until you tell it to stop or your attunement ends",
       }),
-      ...(shippedItemSpellNames(this).includes(ConstantorisPortrait.SPELL) ? [] : [itemCast(ConstantorisPortrait.SPELL, { charges: 1 })]),
     ];
   }
 
-  /** The cast, built or shipped, is the painting's: a charge when an enemy starts its turn in sight. */
+  /** The cast (DDB's item spell or the one read from the description) is the painting's: a charge when an enemy starts its turn in sight. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: ConstantorisPortrait.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {

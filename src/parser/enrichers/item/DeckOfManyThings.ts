@@ -3,6 +3,11 @@ import { itemActivity } from "./_ItemActivities";
 
 export default class DeckOfManyThings extends DDBEnricherData {
 
+  // a card's wishes are a draw's result, not a spell the deck casts
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   override get type(): IDDBActivityType {
     return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
   }

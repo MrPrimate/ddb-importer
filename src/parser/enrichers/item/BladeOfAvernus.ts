@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { itemCast, itemProperty, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemProperty, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Blade of Avernus: a +3 longsword (DDB's modifier) that functions as a vorpal sword, so it
@@ -21,7 +21,7 @@ export default class BladeOfAvernus extends WeaponProperties {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const activities = [
+    return [
       itemProperty(BladeOfAvernus.COMMAND, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["cha"], formula: "22" },
         activationType: "action",
@@ -30,13 +30,9 @@ export default class BladeOfAvernus extends WeaponProperties {
         data: { duration: { value: "1", units: "hour", special: "", override: true } },
       }),
     ];
-    if (!shippedItemSpellNames(this).includes(BladeOfAvernus.RECALL)) {
-      activities.push(itemCast(BladeOfAvernus.RECALL));
-    }
-    return activities;
   }
 
-  // Infernal Recall's destination, on the shipped or the built cast
+  // Infernal Recall's destination, on DDB's item spell cast or the one read from the description
   override async cleanup(): Promise<void> {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {

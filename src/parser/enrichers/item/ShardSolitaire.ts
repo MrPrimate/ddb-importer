@@ -16,6 +16,11 @@ interface IShardSpell {
  */
 export default class ShardSolitaire extends DDBEnricherData {
 
+  // the description's table lists every stone's spells; each stone casts only its own
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static COMMON: IShardSpell[] = [
     { spell: "Banishment", charges: 3, note: "The target is banished to the stone's extradimensional space for the spell's duration" },
     { spell: "Mirror Image", charges: 1 },

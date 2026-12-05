@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropAutoChanges, itemCast, itemFeature, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { dropAutoChanges, itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Crown of Whirling Comets (The Book of Many Things): 6 charges (1d6 at dawn, DDB's). Star Flight, a
@@ -42,7 +42,6 @@ export default class CrownOfWhirlingComets extends DDBEnricherData {
         duration: { value: "10", units: "minute" },
         effects: true,
       }),
-      ...(shippedItemSpellNames(this).includes(CrownOfWhirlingComets.SPELL) ? [] : [itemCast(CrownOfWhirlingComets.SPELL, { charges: 3, dc: 16 })]),
     ];
   }
 
@@ -65,7 +64,7 @@ export default class CrownOfWhirlingComets extends DDBEnricherData {
     };
   }
 
-  /** Whirling Hail, built or shipped: 3 charges at DC 16. */
+  /** Whirling Hail, DDB's item spell or the one read from the description: 3 charges at DC 16. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: CrownOfWhirlingComets.SPELL, charges: 3, dc: 16 }]);
     setItemCastDetails(this.data, { [CrownOfWhirlingComets.SPELL]: { dc: 16 } });

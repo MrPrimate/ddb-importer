@@ -4,6 +4,11 @@ import { spellbookStudy } from "./_SpellbookStudy";
 
 export default class ProtectiveVerses extends DDBEnricherData {
 
+  // locking the book "as if you cast arcane lock" is the Lock Book activity, not a cast
+  override get ignoredDescriptionSpells(): string[] {
+    return ["Arcane Lock"];
+  }
+
   override get type(): IDDBActivityType {
     return DDBEnricherData.ACTIVITY_TYPES.HEAL;
   }

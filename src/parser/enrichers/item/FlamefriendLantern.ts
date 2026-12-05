@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemCast, itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemActivity, itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Flamefriend Lantern (Tal'Dorei Campaign Setting Reborn): attuning needs a DC 10 Charisma check to bond
@@ -8,7 +8,8 @@ import { itemActivity, itemCast, itemCheck, itemFeature, itemUses, setItemCastCh
  * with Wisdom as the spellcasting ability. Elemental Essence, an action once per dawn (the item's use,
  * kept spent across a re-import), grants one of three for 1 hour: fire resistance, fire damage equal
  * to your proficiency bonus to a creature that hits you with a melee attack (Fiery Retort), or one
- * casting of burning hands at 3rd level (DC 15): that choice is the cast, spending the same use.
+ * casting of burning hands at 3rd level (DC 15): that choice is the cast, spending the same use. The
+ * produce flame and burning hands casts are DDB's item spells or those read from the description.
  */
 export default class FlamefriendLantern extends DDBEnricherData {
 
@@ -32,7 +33,6 @@ export default class FlamefriendLantern extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     const bond = itemCheck("Attune: Bond with the Spirit", {
       ability: "cha",
       dc: "10",
@@ -58,8 +58,6 @@ export default class FlamefriendLantern extends DDBEnricherData {
         rangeOverride: { override: true, value: null, units: "spec", special: "The creature that hit you" },
         targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
-      ...(shipped.includes("Produce Flame") ? [] : [itemCast("Produce Flame")]),
-      ...(shipped.includes("Burning Hands") ? [] : [itemCast("Burning Hands", { dc: 15, level: 3, charges: 1 })]),
     ];
   }
 

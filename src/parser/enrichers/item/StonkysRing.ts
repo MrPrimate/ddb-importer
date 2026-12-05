@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Stonky's Ring (Candlekeep Mysteries): telekinesis at will, on objects that aren't worn or carried
@@ -13,13 +13,7 @@ export default class StonkysRing extends DDBEnricherData {
     return true;
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(StonkysRing.SPELL)
-      ? []
-      : [itemCast(StonkysRing.SPELL)];
-  }
-
-  /** The cast, built or shipped, is free and limited to unattended objects. */
+  /** The cast, DDB's item spell or the one read from the description, is free and limited to unattended objects. */
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: [StonkysRing.SPELL] });
     setItemCastDetails(this.data, {

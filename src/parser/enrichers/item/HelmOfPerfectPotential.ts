@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Helm of Perfect Potential (Bigby Presents: Glory of the Giants), an artifact: Advantage on
@@ -8,7 +8,8 @@ import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItem
  * 4d6 acid, cold, fire, lightning or thunder damage (your choice) or half on a success (the parsed
  * save, which spent a charge). 6 charges, 1d6 regained at dawn (kept spent across a re-import),
  * for its spells at DC 20, each cast as an action: elemental weapon (1), call lightning (2), wall of fire (3), conjure
- * elemental (4) and tsunami (5).
+ * elemental (4) and tsunami (5). The casts are DDB's item spells or the ones read from the
+ * description.
  */
 export default class HelmOfPerfectPotential extends DDBEnricherData {
 
@@ -34,13 +35,6 @@ export default class HelmOfPerfectPotential extends DDBEnricherData {
         },
       },
     };
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return HelmOfPerfectPotential.CASTS
-      .filter((cast) => !shipped.includes(cast.spell))
-      .map((cast) => itemCast(cast.spell, { charges: cast.charges, dc: cast.dc }));
   }
 
   override get override(): IDDBOverrideData {

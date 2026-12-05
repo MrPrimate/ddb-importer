@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, finishOwnUseCasts, itemUses, ownUseCasts } from "./_ItemActivities";
+import { dropCastFallback, finishOwnUseCasts, itemUses } from "./_ItemActivities";
 
 /**
  * Chime of Exile (Vecna: Eve of Ruin): while holding it, cast banishment (DC 20) as an action once per
- * dawn (its own use); a target with 50 hit points or fewer automatically fails its save. The parsed
+ * dawn (its own use; the cast is DDB's item spell or the one read from the description); a target with 50 hit points or fewer automatically fails its save. The parsed
  * utility, Cast Banishment, spends the item's dawn use instead (kept spent across a re-import) when
  * the spell is not in the compendium.
  */
@@ -28,10 +28,6 @@ export default class ChimeOfExile extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
     };
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCasts(this, ChimeOfExile.CASTS);
   }
 
   override async cleanup(): Promise<void> {

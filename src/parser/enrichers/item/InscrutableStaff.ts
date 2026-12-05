@@ -1,12 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
-import { castFallbacks, dropCastFallbacks, itemActivity, itemCast, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemActivity, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Inscrutable Staff, a Seal of Drakkenheim (Dungeons of Drakkenheim): a +2 quarterstaff giving +2
  * to spell attacks and spell save DCs (DDB's), with 20 charges regaining 2d10 at dawn (DDB's). An
  * action casts a spell for charges, or one of six spells for none, with your DC and spellcasting
- * ability. Spending the last charge rolls a d20: a 1 triggers an arcane anomaly, a 20 regains 1d10
+ * ability (DDB's item spells or the casts read from the description). Spending the last charge rolls a d20: a 1 triggers an arcane anomaly, a 20 regains 1d10
  * charges. Crown Authority's rebuke comes from the Seal base.
  */
 export default class InscrutableStaff extends SealOfDrakkenheim {
@@ -32,10 +32,8 @@ export default class InscrutableStaff extends SealOfDrakkenheim {
   static LAST_CHARGE = "Last Charge Check";
 
   override get sealActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       ...castFallbacks(InscrutableStaff.CASTS.map((cast) => ({ ...cast, condition: "While holding the staff" }))),
-      ...InscrutableStaff.CASTS.filter((cast) => !shipped.includes(cast.spell)).map((cast) => itemCast(cast.spell, { charges: cast.charges })),
       itemActivity(InscrutableStaff.LAST_CHARGE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After spending the last charge: on a 1 the staff triggers an arcane anomaly; on a 20 it regains 1d10 charges (Regain Charges)",
         data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Last Charge" }, duration: { value: "", units: "inst", special: "", override: true } },

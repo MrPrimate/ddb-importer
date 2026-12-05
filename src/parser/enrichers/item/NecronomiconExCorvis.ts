@@ -15,6 +15,11 @@ export default class NecronomiconExCorvis extends DDBEnricherData {
 
   static SCRIBE = "Scribe in Blood";
 
+  // the spell table lists spells to copy into a spellbook, none cast from the tome
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   override get activity(): IDDBActivityData {
     return {
       name: "Corvum's Curse",

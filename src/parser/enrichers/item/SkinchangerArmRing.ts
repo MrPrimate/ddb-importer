@@ -19,6 +19,11 @@ import { itemActivity, itemCast, itemUses, shippedItemSpellNames } from "./_Item
  */
 export default class SkinchangerArmRing extends FabledItem {
 
+  // every level's record describes the 17th-level Polymorph; the enricher gates it by level
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static WINGS = "Raven Wings";
 
   static BEAR = "Bear's Endurance";

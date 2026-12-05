@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemFeature, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Staff of Dunamancy (Explorer's Guide to Wildemount): 10 charges, 1d6 + 4 back at dawn (DDB's uses;
  * expending the last risks a d20 roll of 1 destroying it). An action casts fortune's favor (2
  * charges), pulse wave (3) or gravity sinkhole (4) with the wielder's own spell save DC and attack
- * bonus. New Possibility turns a failed save against a spell that targets only the wielder into a
+ * bonus (DDB's item spells or the ones read from the description). New Possibility turns a failed save against a spell that targets only the wielder into a
  * success, once per dawn.
  */
 export default class StaffOfDunamancy extends DDBEnricherData {
@@ -26,15 +26,11 @@ export default class StaffOfDunamancy extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     return [
       itemFeature("New Possibility", {
         condition: "You fail a saving throw against a spell that targets only you while holding the staff: you succeed instead",
         period: "dawn",
       }),
-      ...Object.entries(StaffOfDunamancy.SPELLS)
-        .filter(([spell]) => !shipped.includes(spell))
-        .map(([spell, charges]) => itemCast(spell, { charges })),
     ];
   }
 

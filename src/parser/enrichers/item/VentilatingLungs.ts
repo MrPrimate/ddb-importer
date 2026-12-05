@@ -1,13 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { DICTIONARY } from "../../../config/_module";
-import { itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Ventilating Lungs: you breathe normally in any environment, and have Advantage on saving throws
  * against harmful gases (cloudkill, stinking cloud, inhaled poisons, gaseous breath weapons): an
  * AC5e opt-in on saves, and without AC5e a disabled toggle on every save. Once per dawn (DDB's
- * item use) an action exhales gust of wind at DC 15 with no components; the cast is built when DDB
- * ships no item spell, and the cleanup gives a shipped one the use and DC. The dawn use is set
+ * item use) an action exhales gust of wind at DC 15 with no components; the cast is DDB's item
+ * spell or the one read from the description, and the cleanup gives it the use and DC. The dawn use is set
  * outright: with DDB's item spell the item parse reads the cast as a per-spell use and clears the
  * item's. The parsed utility is replaced by the cast.
  */
@@ -17,11 +17,6 @@ export default class VentilatingLungs extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes(VentilatingLungs.SPELL)) return [];
-    return [itemCast(VentilatingLungs.SPELL, { charges: 1, dc: 15 })];
   }
 
   override async cleanup(): Promise<void> {

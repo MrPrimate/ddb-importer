@@ -15,6 +15,11 @@ import { shippedItemSpellNames } from "./_ItemActivities";
  */
 export default class EvolvedItem extends DDBEnricherData {
 
+  // the property table is the source of each variant's spells; the family text names them all
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
   static handlerOptions = {
     filterDuplicates: false,
     deleteBeforeUpdate: false,

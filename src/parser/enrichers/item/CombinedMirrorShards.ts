@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemUses } from "./_ItemActivities";
+import { itemActivity, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 
 /**
  * Combined Mirror Shards (Tales from the Shadows): the five shards held together cast sacred flame
@@ -54,6 +54,17 @@ export default class CombinedMirrorShards extends DDBEnricherData {
       CombinedMirrorShards.flame(CombinedMirrorShards.ROBUST, { customFormula: "24" }, "3",
         "Instead of the three daily castings; a target vulnerable to radiant damage makes the save with Disadvantage"),
     ];
+  }
+
+  // the save activities are the shards' sacred flame; a cast, read from the description or shipped by
+  // DDB, would be a free third copy
+  override get noDescriptionSpells(): boolean {
+    return true;
+  }
+
+  override async cleanup(): Promise<void> {
+    removeItemCasts(this.data, ["Sacred Flame"]);
+    removeItemSpellListEntries(this, ["Sacred Flame"]);
   }
 
   override get override(): IDDBOverrideData {

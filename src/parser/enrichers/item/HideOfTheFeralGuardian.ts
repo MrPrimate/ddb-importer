@@ -1,14 +1,15 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { artifactStage, itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { artifactStage, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Hide of the Feral Guardian, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant,
  * Awakened, Exalted, the unsuffixed record carrying the exalted text). +1 AC (+2 awakened, +3
  * exalted; DDB's), and while transformed into another creature's statistics a matching bonus to
  * melee attack and damage rolls, keeping the armor's benefits (a disabled effect to enable while
- * transformed). An action casts polymorph on yourself once per dawn from its own use (a munch that ships
- * the spell clears the item's uses), keeping your Intelligence, Wisdom and Charisma: a giant owl, a cave bear (polar bear statistics) once awakened,
- * a guardian wolf once exalted.
+ * transformed). An action casts polymorph on yourself once per dawn from its own use (the cast is
+ * DDB's item spell or the one read from the description, and the item's uses are cleared), keeping
+ * your Intelligence, Wisdom and Charisma: a giant owl, a cave bear (polar bear statistics) once
+ * awakened, a guardian wolf once exalted.
  */
 export default class HideOfTheFeralGuardian extends DDBEnricherData {
 
@@ -24,11 +25,6 @@ export default class HideOfTheFeralGuardian extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (shippedItemSpellNames(this).includes(HideOfTheFeralGuardian.SPELL)) return [];
-    return [itemCast(HideOfTheFeralGuardian.SPELL, { perPeriod: "dawn" })];
   }
 
   override async cleanup(): Promise<void> {

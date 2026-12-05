@@ -3,14 +3,14 @@ import { shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * Necklace of Fireballs: a thrown bead detonates as a level 3 Fireball with a fixed save DC 15, and
- * more beads thrown at once raise it. The 2024 item casts Fireball from DDB's item spells, so that
+ * more beads thrown at once raise it. Where DDB's item spells include Fireball (the 2024 item), that
  * cast takes the DC, the 60 ft throw and one bead per extra level; its own roll is the bead count.
- * A 2014 record without that cast has its Dexterity save as its own activity instead.
+ * A record without that cast has its Dexterity save as its own activity instead.
  */
 export default class NecklaceOfFireballs extends DDBEnricherData {
 
   get #castsFireball(): boolean {
-    return !this.is2014 || shippedItemSpellNames(this).includes("Fireball");
+    return shippedItemSpellNames(this).includes("Fireball");
   }
 
   override get type(): IDDBActivityType | null {

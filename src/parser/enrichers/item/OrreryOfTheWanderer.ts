@@ -1,12 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Orrery of the Wanderer (Acquisitions Incorporated), an artifact: +1 AC while it is within 30 feet
  * (DDB's modifier). Master of Travel, with all six components installed: 7 charges (1d4 + 4 back at
  * dawn, parsed from the text) cast contact other plane (3), demiplane (6), gate (7), plane shift (5)
- * or teleportation circle (3) with save DC 17, as an action while touching it. The casts replace
- * the parsed utility. Random properties and the alignment shift are the DM's.
+ * or teleportation circle (3) with save DC 17, as an action while touching it. The casts, DDB's
+ * item spells or the ones read from the description, replace the parsed utility. Random properties and the alignment shift are the DM's.
  */
 export default class OrreryOfTheWanderer extends DDBEnricherData {
 
@@ -20,13 +20,6 @@ export default class OrreryOfTheWanderer extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return OrreryOfTheWanderer.CASTS
-      .filter((cast) => !shipped.includes(cast.spell))
-      .map(({ spell, charges, dc }) => itemCast(spell, { charges, dc }));
   }
 
   override async cleanup(): Promise<void> {

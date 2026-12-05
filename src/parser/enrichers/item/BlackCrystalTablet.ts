@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Black Crystal Tablet (Waterdeep: Dungeon of the Mad Mage): as an action, eyebite or gate (its
  * portal links only to the Far Realm), sharing the tablet's one use per dawn (the text parse's item
- * use); built when DDB ships no item spell. Attuning calls for a DC 20 Wisdom save at the end of
+ * use), each cast DDB's item spell or the one read from the description. Attuning calls for a DC 20 Wisdom save at the end of
  * the next long rest or a random long-term madness, a save on yourself spending nothing (the parse
  * gave it the use).
  */
@@ -31,11 +31,6 @@ export default class BlackCrystalTablet extends DDBEnricherData {
         duration: { value: "", units: "inst", special: "", override: true },
       },
     };
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return BlackCrystalTablet.SPELLS.filter((spell) => !shipped.includes(spell)).map((spell) => itemCast(spell, { charges: 1 }));
   }
 
   // the shared use is set here, as a character's inventory record can carry no limited use for the

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemCheck, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCheck, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Occultant Abacus (Acquisitions Incorporated), one record for every rank, each property with its
@@ -7,7 +7,8 @@ import { itemCast, itemCheck, itemFeature, setItemCastDetails, setItemCastUses, 
  * - Read the Kill: 1 minute studying a creature slain in the last 24 hours grants its slayer a d10
  *   to add to one attack roll, ability check or saving throw within the hour. Once per long rest,
  *   or short rest from rank 2 (the short rest here; a rank 1 owner waits for a long rest).
- * - Augury (rank 2) within 5 feet of a creature killed in the last day, once per dawn.
+ * - Augury (rank 2) within 5 feet of a creature killed in the last day, once per dawn (DDB's item
+ *   spell or the one read from the description).
  * - Bead of Instant Karma (rank 3): a reaction giving Advantage or Disadvantage on a roll a creature
  *   is about to make, once per dawn; it offers either as an effect that AC5e removes after the roll.
  * - Bead of Diverted Karma (rank 4): a reaction when a creature rolls with Disadvantage, granting
@@ -31,7 +32,7 @@ export default class OccultantAbacus extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const activities = [
+    return [
       itemFeature(OccultantAbacus.READ, {
         activationType: "minute",
         period: "sr",
@@ -60,10 +61,6 @@ export default class OccultantAbacus extends DDBEnricherData {
         condition: "Within seven days of a creature's death; after a success, usable again at dawn seven days later",
       }),
     ];
-    if (!shippedItemSpellNames(this).includes(OccultantAbacus.AUGURY)) {
-      activities.push(itemCast(OccultantAbacus.AUGURY, { perPeriod: "dawn" }));
-    }
-    return activities;
   }
 
   /** A d10 the creature adds to one attack roll, ability check or saving throw. */

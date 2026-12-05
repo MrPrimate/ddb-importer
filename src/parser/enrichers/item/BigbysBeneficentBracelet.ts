@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { finishOwnUseCasts, itemCastSpellName, ownUseCasts } from "./_ItemActivities";
+import { finishOwnUseCasts, ownUseCasts, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Bigby's Beneficent Bracelet (Bigby Presents: Glory of the Giants), an artifact; its random
@@ -36,17 +36,14 @@ export default class BigbysBeneficentBracelet extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCasts(this, BigbysBeneficentBracelet.CASTS);
+    // the hand's cast is DDB's item spell or the one read from the description
+    return ownUseCasts(this, BigbysBeneficentBracelet.CASTS.filter((cast) => cast.spell !== BigbysBeneficentBracelet.HAND));
   }
 
-  /** The hand's +13 spell attack bonus, on a built or shipped cast. */
+  /** The hand's +13 spell attack bonus. */
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, BigbysBeneficentBracelet.CASTS);
-    for (const activity of Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {
-      if (activity.type !== "cast" || itemCastSpellName(activity) !== BigbysBeneficentBracelet.HAND) continue;
-      const save = foundry.utils.getProperty(activity, "spell.challenge.save") as string | null | undefined;
-      foundry.utils.setProperty(activity, "spell.challenge", { attack: "13", save: save ?? null, override: true });
-    }
+    setItemCastDetails(this.data, { [BigbysBeneficentBracelet.HAND]: { attack: 13 } });
   }
 
   override get override(): IDDBOverrideData {

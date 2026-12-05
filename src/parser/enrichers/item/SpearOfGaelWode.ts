@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Spear of Gael Wode (Where Evil Lives): +3, piercing resistance and 5 charges regaining 1d4 + 1 at
- * dawn (all DDB's). A charge casts tree stride (a Cast utility stands in when the spell is not in the
- * compendium), it ignores difficult terrain, and a charge on a weapon attack makes vines grasp the target and each enemy within 5
+ * dawn (all DDB's). A charge casts tree stride (DDB's item spell or the cast read from the
+ * description; a Cast utility stands in when the spell is not in the compendium), it ignores difficult terrain, and a charge on a weapon attack makes vines grasp the target and each enemy within 5
  * feet of it (the parsed DC 20 Strength save, Restrained); the parsed DC 20 Strength check frees a
  * creature.
  */
@@ -18,12 +18,7 @@ export default class SpearOfGaelWode extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
-    return [
-      ...castFallbacks(SpearOfGaelWode.CASTS),
-      ...SpearOfGaelWode.CASTS.filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges })),
-    ];
+    return castFallbacks(SpearOfGaelWode.CASTS);
   }
 
   override async cleanup(): Promise<void> {

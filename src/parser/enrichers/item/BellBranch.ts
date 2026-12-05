@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Bell Branch (Tasha's Cauldron of Everything): a spellcasting focus with 3 charges regaining 1d3 at
  * dawn, as the official copy: a charge detects aberrations, celestials, constructs, elementals, fey,
  * fiends and undead within 60 feet (bonus action; the parser placed a 60 foot area), or casts
- * protection from evil and good (action).
+ * protection from evil and good (action; DDB's item spell or the one read from the description).
  */
 export default class BellBranch extends DDBEnricherData {
 
@@ -31,13 +31,7 @@ export default class BellBranch extends DDBEnricherData {
     };
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return shippedItemSpellNames(this).includes(BellBranch.SPELL)
-      ? []
-      : [itemCast(BellBranch.SPELL, { charges: 1 })];
-  }
-
-  /** The shipped cast spends a charge too. */
+  /** The cast spends a charge. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: BellBranch.SPELL, charges: 1 }]);
   }

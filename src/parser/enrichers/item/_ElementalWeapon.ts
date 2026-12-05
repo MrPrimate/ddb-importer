@@ -69,8 +69,9 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
+    // dominate monster is DDB's item spell or the one read from the description
     const shipped = shippedItemSpellNames(this);
-    const casts = shipped.includes(ElementalWeapon.DOMINATE) ? [] : [itemCast(ElementalWeapon.DOMINATE, { dc: 17, perPeriod: "dawn" })];
+    const casts: IDDBAdditionalActivity[] = [];
     for (const { spell, ...options } of this.chargedCasts) {
       if (!shipped.includes(spell)) casts.push(itemCast(spell, options));
     }

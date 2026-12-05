@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemFeature, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { castFallbacks, dropCastFallbacks, itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 interface IFeatherSpell {
   spell: string;
@@ -19,7 +19,8 @@ interface IFeatherCast extends IFeatherSpell {
  * dawn (DDB's) spent on the gifting birdfolk's spells, with save DC 16 for any spell the helm casts.
  * The Luma feather casts a random 1st-level sorcerer spell, then a d20: a 20 refunds the charge, a 1
  * also targets you. DDB's unsuffixed record carries every feather, so it gets every feather's
- * spells.
+ * spells. The casts are DDB's item spells or those read from the description, with a Cast utility
+ * per spell standing in when the spell is not in the compendium.
  */
 export default class FeatheredHelm extends DDBEnricherData {
 
@@ -77,7 +78,6 @@ export default class FeatheredHelm extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const shipped = shippedItemSpellNames(this);
     const luma = this.hasLuma
       ? [
         ...(this.feather === null
@@ -96,8 +96,6 @@ export default class FeatheredHelm extends DDBEnricherData {
       : [];
     return [
       ...castFallbacks(this.casts.map(({ save, dc, ...cast }) => ({ ...cast, ...(save ? { dc } : {}), condition: "While wearing the helm" }))),
-      ...this.casts.filter((cast) => !shipped.includes(cast.spell))
-        .map((cast) => itemCast(cast.spell, { charges: cast.charges, dc: cast.dc })),
       ...luma,
     ];
   }
