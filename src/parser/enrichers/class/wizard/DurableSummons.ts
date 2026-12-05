@@ -1,5 +1,10 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 
+/**
+ * Durable Summons (Conjuration wizard, level 14). The 2024 feature gives twice the wizard level in
+ * Temporary Hit Points and, while they last, Resistance to most damage types; the 2014 feature is a
+ * flat 30 Temporary Hit Points and nothing else.
+ */
 export default class DurableSummons extends DDBEnricherData {
 
   override get type(): IDDBActivityType | null {
@@ -19,12 +24,14 @@ export default class DurableSummons extends DDBEnricherData {
       name: "Durable Summons",
       targetType: "creature",
       activationType: "special",
-      activationCondition: "When a Conjuration spell summons or creates a creature",
+      activationCondition: this.is2014
+        ? "When a Conjuration spell summons or creates a creature"
+        : "When a Conjuration spell cast with a spell slot summons or creates a creature",
       // the feature has no uses of its own
       noConsumeTargets: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({
-          customFormula: `2 * @classes.${this.classIdentifier("Wizard")}.levels`,
+          customFormula: this.is2014 ? "30" : `2 * @classes.${this.classIdentifier("Wizard")}.levels`,
           types: ["temphp"],
         }),
         range: { units: "spec" },
@@ -37,6 +44,7 @@ export default class DurableSummons extends DDBEnricherData {
   }
 
   override get effects(): IDDBEffectHint[] {
+    if (this.is2014) return [];
     return [
       {
         name: "Durable Summons: Resistances",
@@ -44,7 +52,7 @@ export default class DurableSummons extends DDBEnricherData {
         changes: DDBEnricherData.allDamageTypes(["force", "necrotic", "psychic", "radiant"])
           .map((type) => DDBEnricherData.ChangeHelper.damageResistanceChange(type)),
         options: {
-          description: "Resistance to every damage type except Force, Necrotic, Psychic and Radiant while the temporary hit points last.",
+          description: "Resistance to every damage type except Force, Necrotic, Psychic and Radiant while the temporary hit points from Durable Summons last. Remove this effect when they are gone.",
         },
       },
     ];

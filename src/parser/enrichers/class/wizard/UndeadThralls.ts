@@ -10,8 +10,9 @@ import DDBEnricherData from "../../data/DDBEnricherData";
  * replaces DDB's two reminder actions. The cast from the free use builds its own spell copy, so
  * it does not carry the enchantment, and the extra spell level is left to the caster.
  *
- * The 2014 School of Necromancy feature of the same name only adds the spell to the spellbook
- * and keeps its DDB defaults.
+ * The 2014 School of Necromancy feature of the same name keeps DDB's reminder activity and gets the
+ * same enchantment with its own benefits: extra HP equal to the wizard level, and the proficiency
+ * bonus added to damage. Its extra corpse for Animate Dead is left to the caster.
  */
 export default class UndeadThralls extends DDBEnricherData {
 
@@ -30,7 +31,7 @@ export default class UndeadThralls extends DDBEnricherData {
   }
 
   override get addToDefaultAdditionalActivities(): boolean {
-    return this.is2024;
+    return true;
   }
 
   /** The 2024 DDB actions are the two reminders the enchantment replaces. */
@@ -39,7 +40,7 @@ export default class UndeadThralls extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    if (this.is2014 || this.isAction) return [];
+    if (this.isAction) return [];
     return [
       {
         id: UndeadThralls.ACTIVITY_ID,
@@ -71,25 +72,33 @@ export default class UndeadThralls extends DDBEnricherData {
   }
 
   override get effects(): IDDBEffectHint[] {
-    if (this.is2014 || this.isAction) return [];
+    if (this.isAction) return [];
+    const wizardLevels = `@classes.${this.classIdentifier("Wizard")}.levels`;
     const effect: IDDBEffectHint = {
       name: "Undead Thralls",
       type: "enchant",
       activityMatch: "Spell Improvements",
-      changes: [
-        DDBEnricherData.ChangeHelper.addChange(
-          `@abilities.int.mod + floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)`,
-          20,
-          "activities[summon].bonuses.hp",
-        ),
-        DDBEnricherData.ChangeHelper.addChange(
-          "max(@abilities.int.mod, 1)[necrotic]",
-          20,
-          "activities[summon].bonuses.attackDamage",
-        ),
-      ],
+      changes: this.is2014
+        ? [
+          DDBEnricherData.ChangeHelper.addChange(wizardLevels, 20, "activities[summon].bonuses.hp"),
+          DDBEnricherData.ChangeHelper.addChange("@prof", 20, "activities[summon].bonuses.attackDamage"),
+        ]
+        : [
+          DDBEnricherData.ChangeHelper.addChange(
+            `@abilities.int.mod + floor(${wizardLevels} / 2)`,
+            20,
+            "activities[summon].bonuses.hp",
+          ),
+          DDBEnricherData.ChangeHelper.addChange(
+            "max(@abilities.int.mod, 1)[necrotic]",
+            20,
+            "activities[summon].bonuses.attackDamage",
+          ),
+        ],
       options: {
-        description: "Undead Fortitude and Withering Strike: summoned Undead gain extra HP and deal extra Necrotic damage.",
+        description: this.is2014
+          ? "Undead Thralls: Undead the spell creates gain extra Hit Points and add your Proficiency Bonus to their damage."
+          : "Undead Fortitude and Withering Strike: summoned Undead gain extra HP and deal extra Necrotic damage.",
       },
       data: {
         _id: UndeadThralls.EFFECT_ID,
@@ -117,14 +126,15 @@ export default class UndeadThralls extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    if (this.is2014) return {};
     return {
-      uses: this._getSpellUsesWithSpent({
-        type: "class",
-        name: "Undead Thralls",
-        max: "1",
-        period: "lr",
-      }),
+      uses: this.is2014
+        ? undefined
+        : this._getSpellUsesWithSpent({
+          type: "class",
+          name: "Undead Thralls",
+          max: "1",
+          period: "lr",
+        }),
       data: this.ddbParser.isMuncher
         ? {}
         : {
@@ -146,7 +156,7 @@ export default class UndeadThralls extends DDBEnricherData {
    * feature arrives, through a Modify Item advancement; an import applies it itself.
    */
   override get additionalAdvancements(): I5eAdvancement[] {
-    if (this.is2014 || this.isAction) return [];
+    if (this.isAction) return [];
     return [
       this.modifyItemAdvancement({
         id: UndeadThralls.ADVANCEMENT_ID,

@@ -297,11 +297,20 @@ describe("Wizard UndeadThralls", () => {
     expect((e.additionalAdvancements[0] as any).configuration.changes[0]._id).toBe(Enricher.ADVANCEMENT_EFFECT_ID);
   });
 
-  it("keeps the 2014 spellbook grant at its defaults", () => {
-    const e = build(ClassEnrichers.Wizard.UndeadThralls, "Undead Thralls", [], { is2014: true });
+  it("keeps the 2014 reminder and enchants Animate Dead with the 2014 benefits", () => {
+    const Enricher = ClassEnrichers.Wizard.UndeadThralls;
+    const e = build(Enricher, "Undead Thralls", [], { is2014: true });
     expect(e.type).toBeNull();
     expect(e.activity).toBeNull();
-    expect(e.override).toEqual({});
+    expect(e.useDefaultAdditionalActivities).toBe(true);
+    expect(e.addToDefaultAdditionalActivities).toBe(true);
+    expect(e.additionalActivities.map((a: any) => [a.init.name, a.init.type])).toEqual([["Spell Improvements", "enchant"]]);
+    expect(e.override.uses).toBeUndefined();
+    expect(e.effects.map((effect: any) => effect.data._id)).toEqual([Enricher.EFFECT_ID, Enricher.ADVANCEMENT_EFFECT_ID]);
+    expect(e.effects[0].changes.map((c: any) => [c.key, c.value])).toEqual([
+      ["activities[summon].bonuses.hp", "@classes.wizard.levels"],
+      ["activities[summon].bonuses.attackDamage", "@prof"],
+    ]);
   });
 });
 

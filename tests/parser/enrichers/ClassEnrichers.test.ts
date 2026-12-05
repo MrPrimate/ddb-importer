@@ -3649,3 +3649,19 @@ describe("artificer Steel Defender benefits on the summon", () => {
   });
 });
 
+describe("wizard Durable Summons", () => {
+  const Wizard = ClassEnrichers.Wizard as any;
+
+  it("gives 2024 summons twice the wizard level in temporary HP and resistances", () => {
+    const e = build(Wizard.DurableSummons);
+    expect(e.activity.data.healing.custom.formula).toBe("2 * @classes.wizard.levels");
+    expect(e.effects.map((effect: any) => effect.name)).toEqual(["Durable Summons: Resistances"]);
+  });
+
+  it("gives 2014 summons a flat 30 temporary HP and no resistances", () => {
+    const e = build(Wizard.DurableSummons, { is2014: true });
+    expect(e.activity.data.healing).toMatchObject({ types: ["temphp"], custom: { enabled: true, formula: "30" } });
+    expect(e.effects).toEqual([]);
+  });
+});
+
