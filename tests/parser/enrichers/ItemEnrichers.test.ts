@@ -9403,6 +9403,34 @@ describe("item casts reshaped from the description", () => {
     });
   });
 
+  describe("PotionOfAnimalFriendship", () => {
+    const potion = async (is2014: boolean, spells: string[]) => {
+      const activities: Record<string, any> = {
+        drink: { type: "utility", name: "Drink", consumption: { targets: [] } },
+        ...Object.fromEntries(spells.map((spell, index) => [`cast${index}`, { type: "cast", name: `${spell} (Test Item)`, consumption: { targets: [] }, spell: { challenge: {} } }])),
+      };
+      const data = { name: "Potion of Animal Friendship", system: { activities } };
+      await build(ItemEnrichers.PotionOfAnimalFriendship, { is2014, data, ddbParser: { data } }).cleanup();
+      return activities;
+    };
+
+    it("2014: one action cast at DC 13 that spends the potion, its charm lasting an hour", async () => {
+      const activities = await potion(true, ["Animal Friendship"]);
+      expect(Object.keys(activities)).toEqual(["cast0"]);
+      expect(activities.cast0.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+      expect(activities.cast0.activation).toMatchObject({ type: "action", value: 1, override: true });
+      expect(activities.cast0.duration).toMatchObject({ value: "1", units: "hour", concentration: false, override: true });
+      expect(activities.cast0.spell.challenge).toMatchObject({ save: "13", override: true });
+    });
+
+    it("keeps the drink without a cast, and leaves the 2024 potion's parsed cast alone", async () => {
+      expect(Object.keys(await potion(true, []))).toEqual(["drink"]);
+      const modern = await potion(false, ["Animal Friendship"]);
+      expect(Object.keys(modern)).toEqual(["drink", "cast0"]);
+      expect(modern.cast0.duration).toBeUndefined();
+    });
+  });
+
   it("HelmOfBrilliance: each gem spell has its own uses, capped at the most its gems can roll", async () => {
     const casts = await parsedCasts(ItemEnrichers.HelmOfBrilliance, ["Fireball", "Prismatic Spray"]);
     expect(casts.Fireball.uses).toEqual({ spent: 0, max: "30", recovery: [] });
