@@ -1172,6 +1172,12 @@ describe("pugilist BrawlersBestFriend", () => {
     expect(build(ClassEnrichers.Pugilist.CoordinatedAttack).override.descriptionSuffix).toContain("Hound Benefits");
   });
 
+  it("Mutt with Moxie says to apply Brace Up's roll to the hound too", () => {
+    const e = build((ClassEnrichers.Pugilist as any).MuttWithMoxie);
+    expect(e.override.descriptionSuffix).toContain("Brace Up");
+    expect(e.override.descriptionSuffix).toContain("hound's token");
+  });
+
   it("Off the Chain gives the hound temporary HP and Speed; the restore spends 3 Moxie", () => {
     const OffTheChain = (ClassEnrichers.Pugilist as any).OffTheChain;
     const e = build(OffTheChain, { name: "Off the Chain" });

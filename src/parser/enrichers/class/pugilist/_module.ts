@@ -13,6 +13,7 @@ export { default as GrotesqueGrowth } from "./GrotesqueGrowth";
 export { default as Haymaker } from "./Haymaker";
 export { default as Moxie } from "./Moxie";
 export { default as MoxieFueledUnarmedStrikes } from "./MoxieFueledUnarmedStrikes";
+export { default as MuttWithMoxie } from "./MuttWithMoxie";
 export { default as OffTheChain } from "./OffTheChain";
 export { default as SchoolOfHardKnocks } from "./SchoolOfHardKnocks";
 export { default as UnarmedStrikeAttack } from "./UnarmedStrikeAttack";
