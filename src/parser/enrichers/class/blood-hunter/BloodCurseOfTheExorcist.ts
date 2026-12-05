@@ -56,7 +56,7 @@ export default class BloodCurseOfTheExorcist extends _BloodCurse {
             ability: ["wis"],
             dc: this.hemocraftSaveDC,
           },
-          onSave: "none",
+          onSave: "full",
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 3,

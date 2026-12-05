@@ -59,7 +59,7 @@ export default class SavageAttacker extends DDBEnricherData {
       uses: {
         max: "1",
         spent: 0,
-        recovery: [{ period: "lr", type: "turn", formula: undefined }],
+        recovery: [{ period: "turn", type: "recoverAll", formula: undefined }],
       },
     };
   }
