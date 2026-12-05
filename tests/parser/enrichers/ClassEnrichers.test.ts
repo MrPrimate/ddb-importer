@@ -21,6 +21,7 @@ import * as ClassEnrichers from "../../../src/parser/enrichers/class/_module";
 import SoulOfTheStormGiant from "../../../src/parser/enrichers/feat/SoulOfTheStormGiant";
 import * as GenericEnrichers from "../../../src/parser/enrichers/generic/_module";
 import Utils from "../../../src/lib/Utils";
+import { SWARM_FORMS_ACTIVITIES } from "../../../src/parser/companions/types/FindFamiliar";
 import { makeDdbClass, makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 
@@ -3400,3 +3401,95 @@ describe("subclass spell list identity", () => {
       .toEqual({ identifier: "life", earlierIdentifiers: ["life", "life-domain"] });
   });
 });
+
+describe("druid Vermin Companions", () => {
+  const VerminCompanions = ClassEnrichers.Druid.VerminCompanions as any;
+
+  it("names its summons as FindFamiliar expects, so they get the swarm forms", () => {
+    expect([VerminCompanions.WILD_SHAPE_ACTIVITY, VerminCompanions.SPELL_SLOT_ACTIVITY]).toEqual(SWARM_FORMS_ACTIVITIES);
+  });
+
+  it("builds DDB's swarm actions as riders instead of druid activities", () => {
+    const e = build(VerminCompanions);
+    expect(e.useDefaultAdditionalActivities).toBe(false);
+    const byName = Object.fromEntries(e.additionalActivities.map((a: any) => [a.init.name, a]));
+    expect(Object.keys(byName)).toEqual([
+      "Swarm Familiar (Wild Shape)",
+      "Swarm Familiar (Spell Slot)",
+      "Swarm Benefits",
+      "Biting Menace",
+      "Biting Menace (Vile Bites)",
+      "Biting Menace (Biting Assault)",
+      "Underfoot",
+    ]);
+    expect(byName["Swarm Benefits"].init.type).toBe("enchant");
+    // the summons and the enchantment gate their effects on druid levels
+    for (const name of ["Swarm Familiar (Wild Shape)", "Swarm Familiar (Spell Slot)", "Swarm Benefits"]) {
+      expect(byName[name].overrides.data.visibility).toEqual({ identifier: "druid" });
+    }
+    // a Friendly swarm, so Underfoot's enemy filter spares the druid's allies
+    for (const name of ["Swarm Familiar (Wild Shape)", "Swarm Familiar (Spell Slot)"]) {
+      expect(byName[name].overrides.data.match).toEqual({ disposition: true });
+    }
+    expect(byName["Biting Menace"].build.damageParts[0]).toMatchObject({ number: 1, denomination: 10, types: ["piercing"] });
+    expect(byName["Biting Menace (Vile Bites)"].build.damageParts[0].types).toEqual(["piercing", "necrotic"]);
+    const assault = byName["Biting Menace (Biting Assault)"];
+    expect(assault.init.type).toBe("save");
+    expect(assault.build).toMatchObject({ onSave: "full", saveOverride: { ability: ["str"] } });
+    expect(byName.Underfoot.overrides.data.behaviors).toEqual([expect.objectContaining({ type: "difficultTerrain" })]);
+  });
+
+  it("enchants the swarm with one Swarm Benefits profile per druid level tier", () => {
+    const e = build(VerminCompanions);
+    const profiles = e.effects.filter((effect: any) => effect.type === "enchant");
+    expect(profiles.map((p: any) => [p.data.flags.ddbimporter.effectIdLevel, p.data.flags.ddbimporter.activityRiders])).toEqual([
+      [{ min: null, max: 5 }, ["verminBiteMen003", "verminUnderfoot0"]],
+      [{ min: 6, max: 13 }, ["verminBiteMen006", "verminUnderfoot0"]],
+      [{ min: 14, max: null }, ["verminBiteMen014", "verminUnderfoot0"]],
+    ]);
+    for (const profile of profiles) expect(profile.activityMatch).toBe("Swarm Benefits");
+    // the rider ids are the activities' own
+    const ids = e.additionalActivities.map((a: any) => a.overrides.id).filter(Boolean);
+    expect(ids).toEqual(["verminBiteMen003", "verminBiteMen006", "verminBiteMen014", "verminUnderfoot0"]);
+    // Biting Assault is rolled on the swarm against the druid's DC, fixed on application
+    const assault = profiles[2];
+    expect(assault.originReplacement).toBe(true);
+    expect(assault.changes).toEqual([
+      expect.objectContaining({ key: "activities[save].save.dc.calculation", value: "" }),
+      expect.objectContaining({ key: "activities[save].save.dc.formula", value: "@abilities.wis.dc" }),
+    ]);
+    const prone = e.effects.find((effect: any) => effect.name === "Prone");
+    expect(prone).toMatchObject({ activityMatch: "Biting Menace (Biting Assault)", statuses: ["prone"] });
+  });
+
+  it("applies Scamper to the summoned swarm from druid level 6", () => {
+    const e = build(VerminCompanions);
+    const scamper = e.effects.find((effect: any) => effect.name === "Strengthened Swarm: Scamper");
+    expect(scamper.activitiesMatch).toEqual(SWARM_FORMS_ACTIVITIES);
+    expect(scamper.options?.transfer).not.toBe(true);
+    expect(scamper.data.flags.ddbimporter.effectIdLevel).toEqual({ min: 6, max: null });
+    expect(scamper.changes).toEqual([
+      expect.objectContaining({
+        key: "system.attributes.movement.speeds.climb",
+        value: "@attributes.movement.speeds.walk",
+        replacement: "target",
+      }),
+    ]);
+  });
+
+  it("leaves Strengthened Swarm and Vermin Dominion as their descriptions", () => {
+    const strengthened = build(ClassEnrichers.Druid.StrengthenedSwarm);
+    expect(strengthened.clearAutoEffects).toBe(true);
+    expect(strengthened.type).toBe("none");
+    expect(strengthened.effects).toEqual([]);
+    const dominion = build(ClassEnrichers.Druid.VerminDominion);
+    expect(dominion.type).toBe("none");
+    expect(dominion.effects).toEqual([]);
+    // both point the reader at the feature that now carries their benefits
+    expect(strengthened.override.descriptionSuffix).toContain("Vermin Companions");
+    expect(dominion.override.descriptionSuffix).toContain("Swarm Benefits");
+    expect(build(VerminCompanions).override.descriptionSuffix).toContain("Implementation Details");
+  });
+
+});
+

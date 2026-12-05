@@ -1,12 +1,13 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 
 /**
- * Vermin Dominion (Circle of Vermin, D&D Beyond Drops December 2026). Biting Assault: when the swarm
- * familiar's Biting Menace deals damage, the target makes a Strength save against the spell save DC
- * or has the Prone condition. Swarm Defense is DDB's lone option, and its resistance modifiers
- * would apply all the time; the resistance only holds while Vermin Protectors is active, so the
- * option is not built, its modifiers are refused, and VerminProtectors carries the resistance on
- * the effect its Emanation applies from level 14.
+ * Vermin Dominion (Circle of Vermin, D&D Beyond Drops December 2026). Biting Assault (a Strength
+ * save against the spell save DC or Prone when the swarm familiar's Biting Menace deals damage)
+ * belongs to the swarm, so Vermin Companions' Swarm Benefits enchantment gives the swarm a Biting
+ * Menace carrying the save from level 14, and this feature builds no activity. Swarm Defense is
+ * DDB's lone option, and its resistance modifiers would apply all the time; the resistance only
+ * holds while Vermin Protectors is active, so the option is not built, its modifiers are refused,
+ * and VerminProtectors carries the resistance on the effect its Emanation applies from level 14.
  */
 export default class VerminDominion extends DDBEnricherData {
 
@@ -23,38 +24,17 @@ export default class VerminDominion extends DDBEnricherData {
   }
 
   override get type(): IDDBActivityType | null {
-    return DDBEnricherData.ACTIVITY_TYPES.SAVE;
+    return DDBEnricherData.ACTIVITY_TYPES.NONE;
   }
 
-  override get activity(): IDDBActivityData {
+  override get override(): IDDBOverrideData {
     return {
-      name: "Biting Assault",
-      activationType: "special",
-      activationCondition: "Your swarm familiar deals damage using Biting Menace",
-      targetType: "creature",
-      targetCount: 1,
-      noTemplate: true,
-      noConsumeTargets: true,
-      data: {
-        save: {
-          ability: ["str"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
-        damage: { onSave: "none", parts: [] },
-        range: { value: null, units: "spec", special: "The swarm familiar's target", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
-      },
+      descriptionSuffix: `
+<section class="secret ddbSecret" id="secret-ddbVerminDominion">
+<p><strong>Implementation Details</strong></p>
+<p>Biting Assault is part of your swarm familiar's Biting Menace, added by the Swarm Benefits enchantment on Vermin Companions. Swarm Defense's Resistances are applied by the effect of Manifest Vermin Protectors on Vermin Protectors.</p>
+</section>`,
     };
-  }
-
-  override get effects(): IDDBEffectHint[] {
-    return [
-      {
-        name: "Prone",
-        activityMatch: "Biting Assault",
-        statuses: ["prone"],
-      },
-    ];
   }
 
 }

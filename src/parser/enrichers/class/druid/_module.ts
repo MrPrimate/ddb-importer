@@ -68,6 +68,7 @@ export { default as SpreadingSpores } from "./SpreadingSpores";
 export { default as StarMap } from "./StarMap";
 export { default as StarryForm } from "./StarryForm";
 export { default as Stormborn } from "./Stormborn";
+export { default as StrengthenedSwarm } from "./StrengthenedSwarm";
 export { default as SummonWildfireSpirit } from "./SummonWildfireSpirit";
 export { default as SummonWildfireSpiritCommand } from "./SummonWildfireSpiritCommand";
 export { default as SurgeOfSustenance } from "./SurgeOfSustenance";
