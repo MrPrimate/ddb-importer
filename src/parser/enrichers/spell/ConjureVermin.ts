@@ -58,6 +58,7 @@ export default class ConjureVermin extends DDBEnricherData {
         },
         build: {
           generateRange: true,
+          rangeOverride: { override: true, value: null, units: "spec", special: "Within 5 feet of the swarm" },
           generateDamage: true,
           generateSave: true,
           saveOverride: {
@@ -81,7 +82,7 @@ export default class ConjureVermin extends DDBEnricherData {
         activityMatch: "Swarm Damage",
         statuses: ["poisoned"],
         options: {
-          description: "Poisoned until the start of your next turn.",
+          description: "Poisoned until the start of its next turn.",
         },
       },
     ];
