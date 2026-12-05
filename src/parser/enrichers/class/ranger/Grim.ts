@@ -25,6 +25,10 @@ export default class Grim extends DDBEnricherData {
       activationType: "special",
       noConsumeTargets: true,
       data: {
+        // the effects' level gates count ranger levels, not character levels
+        visibility: {
+          identifier: this.classIdentifier("Ranger"),
+        },
         bonuses: {
           attackDamage: `@abilities.wis.mod + @scale.${this.subclassIdentifier("Grim Harbinger")}.grim-damage[necrotic]`,
         },
@@ -38,10 +42,11 @@ export default class Grim extends DDBEnricherData {
           ...(this.mountingDread.length > 0
             ? [{ "_id": Grim.MOUNTING_DREAD_ID, "level": { "min": 7, "max": null } }]
             : []),
+          // Grave Bond (level 11), Ghastly Hound
           {
             "_id": utils.namedIDStub("Ghastly Hound", { prefix: "ef" }),
             "level": {
-              "min": 7,
+              "min": 11,
               "max": null,
             },
           },
@@ -66,10 +71,11 @@ export default class Grim extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     return [
       ...this.mountingDread,
+      // the grim's resistances, applied by the summon; never the ranger's own
       {
         name: "Ghastly Hound",
         options: {
-          transfer: true,
+          transfer: false,
           disabled: false,
         },
         changes: [
@@ -82,7 +88,7 @@ export default class Grim extends DDBEnricherData {
           flags: {
             ddbimporter: {
               effectIdLevel: {
-                min: 7,
+                min: 11,
                 max: null,
               },
             },

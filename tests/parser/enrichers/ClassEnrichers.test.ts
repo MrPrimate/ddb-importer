@@ -3500,3 +3500,97 @@ describe("druid Vermin Companions", () => {
   });
 });
 
+describe("ranger companion benefits on the summon", () => {
+  const Ranger = ClassEnrichers.Ranger as any;
+
+  it("gives Ghastly Hound to the grim from level 11, never to the ranger", () => {
+    const e = build(Ranger.Grim);
+    const hound = e.effects.find((effect: any) => effect.name === "Ghastly Hound");
+    expect(hound.options.transfer).toBe(false);
+    expect(hound.data.flags.ddbimporter.effectIdLevel).toEqual({ min: 11, max: null });
+    const link = e.activity.data.effects.find((effect: any) => effect._id === hound.data._id);
+    expect(link.level).toEqual({ min: 11, max: null });
+    expect(e.activity.data.visibility).toEqual({ identifier: "ranger" });
+  });
+
+  it("builds Grave Bond's Inescapable Fate and points at Grim for Ghastly Hound", () => {
+    const e = build(Ranger.GraveBond);
+    expect(e.activity).toMatchObject({ name: "Inescapable Fate", activationType: "reaction" });
+    expect(e.override.descriptionSuffix).toContain("Grim");
+  });
+
+  it("enchants the 2024 beast's Beast's Strike with one Beast Benefits profile per tier", () => {
+    const e = build(Ranger.PrimalCompanion);
+    const added = e.additionalActivities.filter((a: any) => a.init);
+    const benefits = added.find((a: any) => a.init.name === "Beast Benefits");
+    expect(benefits.init.type).toBe("enchant");
+    expect(benefits.overrides.data.visibility).toEqual({ identifier: "ranger", level: { min: 7, max: null } });
+    const riders = added.filter((a: any) => a.init.name === "Bestial Fury");
+    expect(riders.map((a: any) => [a.overrides.id, a.build.damageParts[0].denomination, a.build.damageParts[0].types]))
+      .toEqual([["beastBestialFu06", 6, ["force"]], ["beastBestialFu10", 10, ["force"]]]);
+    for (const rider of riders) expect(rider.overrides.allowCritical).toBe(true);
+    expect(e.effects.map((p: any) => [p.data.flags.ddbimporter.effectIdLevel, p.data.flags.ddbimporter.activityRiders])).toEqual([
+      [{ min: 7, max: 10 }, []],
+      [{ min: 11, max: 19 }, ["beastBestialFu06"]],
+      [{ min: 20, max: null }, ["beastBestialFu10"]],
+    ]);
+    for (const profile of e.effects) {
+      expect(profile.changes).toEqual(expect.arrayContaining([
+        expect.objectContaining({ key: "system.damage.base.types", value: "force" }),
+      ]));
+    }
+  });
+
+  it("leaves the 2014 Primal Companion without Beast Benefits", () => {
+    const e = build(Ranger.PrimalCompanion, { is2014: true });
+    expect(e.additionalActivities.map((a: any) => a.init?.name)).not.toContain("Beast Benefits");
+    expect(e.effects).toEqual([]);
+  });
+
+  it("makes Bestial Fury and the 2024 Exceptional Training description only", () => {
+    const fury = build(Ranger.BestialFury);
+    expect(fury.type).toBe("none");
+    expect(fury.override.descriptionSuffix).toContain("Beast Benefits");
+    const fury2014 = build(Ranger.BestialFury, { is2014: true });
+    expect(fury2014.type).toBeNull();
+    expect(fury2014.useDefaultAdditionalActivities).toBe(true);
+    const training = build(Ranger.ExceptionalTraining);
+    expect(training.type).toBe("none");
+    expect(training.activity).toBeNull();
+    expect(training.effects).toEqual([]);
+    const training2014 = build(Ranger.ExceptionalTraining, { is2014: true });
+    expect(training2014.type).toBe("enchant");
+    expect(training2014.effects[0].magicalBonus).toEqual({ makeMagical: true });
+  });
+
+  it("grows the summoned drake at 7 and 15 and types its Bite bonus by the summoned essence", () => {
+    const e = build(Ranger.DrakeCompanion);
+    expect(e.activity.data.visibility).toEqual({ identifier: "ranger" });
+    expect(e.activity.data.creatureSizes).toEqual(["sm"]);
+    expect(e.activity.data.bonuses.attackDamage).toMatch(/drake-companion\[@summon\.flags\.ddbimporter\.summons\.subType]$/);
+    expect(e.effects.map((effect: any) => [
+      effect.data._id,
+      effect.activityMatch,
+      effect.data.flags.ddbimporter.effectIdLevel,
+      effect.changes.find((c: any) => c.key === "system.traits.size").value,
+    ])).toEqual([
+      ["drakeBondOfFang0", "Summon After Long Rest", { min: 7, max: 14 }, "med"],
+      ["drakePerfectBond", "Summon After Long Rest", { min: 15, max: null }, "lg"],
+    ]);
+    for (const effect of e.effects) {
+      expect(effect.changes).toEqual(expect.arrayContaining([
+        expect.objectContaining({ key: "system.attributes.movement.speeds.fly", replacement: "target" }),
+      ]));
+    }
+  });
+
+  it("leaves Bond of Fang and Scale and Perfected Bond pointing at Drake Companion", () => {
+    const bond = build(Ranger.BondOfFangAndScale);
+    expect(bond.type).toBe("none");
+    expect(bond.activity).toBeNull();
+    expect(bond.override.descriptionSuffix).toContain("Drake Companion");
+    for (const effect of bond.effects) expect(effect.options.transfer).toBe(true);
+    expect(build(Ranger.PerfectedBond).override.descriptionSuffix).toContain("Drake Companion");
+  });
+});
+

@@ -18,7 +18,7 @@ export default class DDBCompanionMixin {
    * this when a change alters the companion actors themselves (stat block parsing, monster feature
    * enrichers such as the Vestige Companion's), not only the summoning feature.
    */
-  static VERSION = 7;
+  static VERSION = 8;
 
   /**
    * A bond trait handing the companion the summoner's proficiency: "Add your Proficiency Bonus to
@@ -438,6 +438,9 @@ export default class DDBCompanionMixin {
     foundry.utils.setProperty(this.npc, "flags.ddbimporter.summons.version", DDBCompanionMixin.VERSION);
     if (this.options.folderHint) foundry.utils.setProperty(this.npc, "flags.ddbimporter.summons.folder", this.options.folderHint);
     if (this.options.template) foundry.utils.setProperty(this.npc, "flags.ddbimporter.summons.template", true);
+    // the form of a multi-form stat block, which summon bonuses read as @summon.flags.ddbimporter.summons.subType
+    // (a Drake Companion's Draconic Essence types its Bite's extra damage)
+    if (this.options.subType) foundry.utils.setProperty(this.npc, "flags.ddbimporter.summons.subType", this.options.subType.toLowerCase());
 
     foundry.utils.setProperty(this.npc, "system.source.rules", this.rules);
     await this._generate();
