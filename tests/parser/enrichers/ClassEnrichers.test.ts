@@ -1153,6 +1153,39 @@ describe("pugilist BrawlersBestFriend", () => {
       hp: "@classes.pugilist.levels * 5",
     });
     expect(e.activity.data.match.ability).toBe("con");
+    expect(e.activity.data.visibility).toEqual({ identifier: "pugilist" });
+    // the long rest summon spends only its own daily use, never the revive's Moxie
+    expect(e.activity).toMatchObject({ noConsumeTargets: true, addActivityConsume: true });
+    // the restore spends Moxie and summons again, skipping the summon's own daily use
+    const restore = e.additionalActivities.find((a: any) => a.init.name === "Restore Hound With Moxie");
+    expect(restore.overrides.data.activity.id).toBe(e.activity.id);
+  });
+
+  it("enchants the hound's Bite with Coordinated Attack's Force option from level 6", () => {
+    const e = build(ClassEnrichers.Pugilist.BrawlersBestFriend);
+    const benefits = e.additionalActivities.find((a: any) => a.init.name === "Hound Benefits");
+    expect(benefits.init.type).toBe("enchant");
+    expect(benefits.overrides.data.visibility).toEqual({ identifier: "pugilist", level: { min: 6, max: null } });
+    expect(e.effects).toHaveLength(1);
+    expect(e.effects[0]).toMatchObject({ type: "enchant", activityMatch: "Hound Benefits" });
+    expect(e.effects[0].changes).toEqual([expect.objectContaining({ key: "system.damage.base.types", value: "force" })]);
+    expect(build(ClassEnrichers.Pugilist.CoordinatedAttack).override.descriptionSuffix).toContain("Hound Benefits");
+  });
+
+  it("Off the Chain gives the hound temporary HP and Speed; the restore spends 3 Moxie", () => {
+    const OffTheChain = (ClassEnrichers.Pugilist as any).OffTheChain;
+    const e = build(OffTheChain, { name: "Off the Chain" });
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ activationType: "reaction", targetCount: 1 });
+    expect(e.activity.data.healing).toMatchObject({ types: ["temphp"], custom: { formula: "5 * @classes.pugilist.levels" } });
+    expect(e.effects[0]).toMatchObject({ activityMatch: "Off the Chain", options: { durationSeconds: 60 } });
+    expect(e.effects[0].changes).toEqual([expect.objectContaining({ key: "system.attributes.movement.bonus", value: "15" })]);
+    expect(e.additionalActivities).toHaveLength(1);
+    const restore = e.additionalActivities[0];
+    expect(restore.init).toEqual({ name: "Restore Off the Chain", type: "utility" });
+    expect(restore.build.activationOverride.type).toBe("none");
+    expect(restore.overrides.noConsumeTargets).toBeUndefined();
+    expect(restore.overrides.data.consumption.targets.map((t: any) => [t.target, t.value])).toEqual([["", "-1"], ["moxie", "3"]]);
   });
 });
 
