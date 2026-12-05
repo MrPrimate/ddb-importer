@@ -32,18 +32,138 @@ export function shippedItemSpellNames(enricher: DDBEnricherData): string[] {
   const itemSpells = parser?.raw?.itemSpells ?? [];
   return itemSpells
     .filter((spell) => spell.flags?.ddbimporter?.dndbeyond?.lookup === "item"
-      && spell.flags?.ddbimporter?.dndbeyond?.lookupId === definitionId)
+      && spell.flags?.ddbimporter?.dndbeyond?.lookupId === definitionId
+      // a spell read from the description gives way to the enricher's own cast of it
+      && !foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell"))
     .map((spell) => spell.flags?.ddbimporter?.originalName ?? spell.name);
 }
 
 /**
+ * A cantrip an item casts at a printed tier, as an attack: "ray of frost (no charges, or 1 charge to
+ * cast at 5th level)". A cast cantrip scales with whoever holds the item, so a tier the item fixes is
+ * an attack with that tier's dice. `bonus` is the item's printed attack bonus; without one the attack
+ * uses the wielder's spellcasting ability. `charges` is the item charge cost; 0 attacks for free.
+ */
+export function itemCantripAttack(
+  name: string,
+  { dice, denomination, damageType, charges = 0, range, bonus }: {
+    dice: number; denomination: number; damageType: string; charges?: number; range: string; bonus?: number;
+  },
+): IDDBAdditionalActivity {
+  const parts = [DDBEnricherData.basicDamagePart({ number: dice, denomination, type: damageType })];
+  const attack: I5eActivityAttack = bonus === undefined
+    ? { ability: "spellcasting", bonus: "", flat: false, type: { value: "ranged", classification: "spell" } }
+    : { ability: "none", bonus: `${bonus}`, flat: true, type: { value: "ranged", classification: "spell" } };
+  return {
+    init: { name, type: DDBEnricherData.ACTIVITY_TYPES.ATTACK, id: utils.namedIDStub(name, { prefix: "ddbItem" }) },
+    build: {
+      generateAttack: true,
+      generateDamage: true,
+      generateActivation: true,
+      generateConsumption: false,
+      generateRange: true,
+      generateTarget: true,
+      includeBaseDamage: false,
+      damageParts: parts,
+      activationOverride: { type: "action", value: 1, condition: "" },
+      rangeOverride: { override: true, value: range, units: "ft", special: "" },
+      targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
+    },
+    overrides: {
+      noConsumeTargets: charges === 0,
+      addItemConsume: charges > 0,
+      ...(charges > 0 ? { itemConsumeValue: `${charges}` } : {}),
+      allowCritical: true,
+      data: {
+        attack,
+        damage: { includeBase: false, parts },
+        duration: { value: "", units: "inst", special: "", override: true },
+        // the item works only for someone attuned to it; dnd5e leaves attack activities visible
+        // unless requireMagic is set, from which it derives the attunement gate
+        visibility: { requireMagic: true },
+      },
+    },
+  };
+}
+
+/**
+ * The 2014 Chill Touch rider for an item's fixed-tier Chill Touch attacks: the target can't regain
+ * Hit Points until the start of the attacker's next turn (an undead one also has Disadvantage on
+ * attacks against the attacker until the end of that turn, left to the description).
+ */
+export function chillTouchAttackEffect(activitiesMatch: string[]): IDDBEffectHint {
+  return {
+    name: "Chill Touch",
+    activitiesMatch,
+    options: {
+      transfer: false,
+      expiry: "sourceStart",
+      description: "Can't regain Hit Points until the start of the attacker's next turn. An Undead target also has Disadvantage on attack rolls against the attacker until the end of the attacker's next turn.",
+    },
+    changes: [DDBEnricherData.ChangeHelper.damageImmunityChange("healing", 30)],
+  };
+}
+
+/** Removes the cast activities of the listed spells, for a cantrip an enricher builds as attacks. */
+export function removeItemCasts(data: { system?: { activities?: Record<string, I5eActivity> } }, spells: string[]): void {
+  const activities = data.system?.activities ?? {};
+  for (const [id, activity] of Object.entries(activities)) {
+    if (activity.type === "cast" && spells.includes(itemCastSpellName(activity))) delete activities[id];
+  }
+}
+
+/**
+ * This item's DDB spells on the character's item spell list, matched by name; all of them without
+ * `spells`.
+ */
+function itemSpellListEntries(enricher: DDBEnricherData, spells?: string[]): I5eSpellItem[] {
+  const definitionId = enricher.ddbParser?.ddbDefinition?.id;
+  // only the item parser carries the character's item spells; the parser union has no `raw`
+  const parser = enricher.ddbParser as { raw?: { itemSpells?: I5eSpellItem[] } } | undefined;
+  return (parser?.raw?.itemSpells ?? []).filter((spell) => spell.flags?.ddbimporter?.dndbeyond?.lookup === "item"
+    && spell.flags?.ddbimporter?.dndbeyond?.lookupId === definitionId
+    && (!spells || spells.includes(String(spell.flags?.ddbimporter?.originalName ?? spell.name).replace(/[\u2018\u2019]/g, "'"))));
+}
+
+/**
+ * Takes this item's DDB spells off the character's spell list, for a spell the item does not cast
+ * (DDB's wrong spell): one the compendium lacks would otherwise stay there as its own document.
+ */
+export function removeItemSpellListEntries(enricher: DDBEnricherData, spells: string[]): void {
+  for (const spell of itemSpellListEntries(enricher, spells)) {
+    foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", true);
+  }
+}
+
+/**
+ * Makes this item's DDB spells on the character's spell list at will. A spell the compendium lacks
+ * gets no cast activity and stays on the spell list as its own document, carrying DDB's limited use;
+ * run from `cleanup` beside `setItemCastUses` so that copy matches the cast. Linked spells are
+ * cleared too, harmlessly: they leave the list once the inventory is parsed.
+ */
+export function setItemSpellListAtWill(enricher: DDBEnricherData, spells: string[]): void {
+  for (const spell of itemSpellListEntries(enricher, spells)) {
+    spell.system.uses = { spent: null, max: "", recovery: [] };
+    for (const activity of Object.values((spell.system.activities ?? {}) as Record<string, I5eActivity>)) {
+      const targets = activity.consumption?.targets ?? [];
+      const kept = targets.filter((target) => !["itemUses", "activityUses"].includes(target.type));
+      if (kept.length !== targets.length) foundry.utils.setProperty(activity, "consumption.targets", kept);
+    }
+  }
+}
+
+/**
  * Remove the cast activities the parser built from DDB's item spells, for an item whose official
- * copy has none (its own activity already applies the spell's benefit).
+ * copy has none (its own activity already applies the spell's benefit), and take those spells off
+ * the character's spell list, where one the compendium lacks would otherwise stay.
  */
 export function removeItemSpellCasts(enricher: DDBEnricherData): void {
   const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
   for (const [id, activity] of Object.entries(activities)) {
     if (activity.type === "cast") delete activities[id];
+  }
+  for (const spell of itemSpellListEntries(enricher)) {
+    foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", true);
   }
 }
 
@@ -298,6 +418,8 @@ export function itemCast(
     },
     overrides: {
       addSpellUuid: spell,
+      // as the item-spell path does: the item's ruleset first, else the only printing there is
+      addSpellUuidAnyRules: true,
       noSpellslot: true,
       noConsumeTargets: charges === 0 && !perPeriod,
       addItemConsume: charges > 0,
@@ -494,7 +616,8 @@ export function retributiveStrike(text: string): IDDBAdditionalActivity {
 
 /** A cast activity's spell name without the "(Drown) (Legacy)" DDB adds to an item spell. */
 export function itemCastSpellName(activity: I5eActivity): string {
-  return (activity.name ?? "").replace(/\s*\(.*\)\s*$/, "");
+  // straight apostrophes, so a curly one in DDB's spell name still matches the enricher's list
+  return (activity.name ?? "").replace(/\s*\(.*\)\s*$/, "").replace(/[\u2018\u2019]/g, "'");
 }
 
 interface IItemCastCharge {
@@ -548,11 +671,18 @@ function setItemCastDC(activity: I5eActivity, dc: number): void {
   foundry.utils.setProperty(activity, "spell.challenge", { save: `${dc}`, attack: attack ?? null, override: true });
 }
 
+function setItemCastAttack(activity: I5eActivity, attack: number): void {
+  const save = foundry.utils.getProperty(activity, "spell.challenge.save") as string | null | undefined;
+  foundry.utils.setProperty(activity, "spell.challenge", { attack: `${attack}`, save: save ?? null, override: true });
+}
+
 interface IItemCastDetails {
   activation?: Omit<I5eActivityActivation, "override">;
   range?: { value: string; units: TDistanceUnit; special?: string };
   /** the item's printed save DC */
   dc?: number;
+  /** the item's printed fixed spell attack bonus ("spell attack bonus +8") */
+  attack?: number;
   /** the spell level the item casts it at ("as a 4th-level spell") */
   level?: number;
   /** spell properties the item's casting ignores ("does not require concentration") */
@@ -561,6 +691,8 @@ interface IItemCastDetails {
   duration?: Omit<I5eActivityDuration, "override">;
   /** the cast spell's target ("the target is any other speaking stone") */
   target?: Omit<I5eActivityTarget, "override">;
+  /** false keeps the cast out of the spellbook, for a cast that is only a result of another activity */
+  spellbook?: boolean;
 }
 
 /**
@@ -584,6 +716,7 @@ export function setItemCastDetails(
       foundry.utils.setProperty(activity, "range", { special: "", ...details.range, override: true });
     }
     if (details.dc !== undefined) setItemCastDC(activity, details.dc);
+    if (details.attack !== undefined) setItemCastAttack(activity, details.attack);
     if (details.level !== undefined) foundry.utils.setProperty(activity, "spell.level", details.level);
     if (details.ignoreProperties?.length) {
       // a cast with no list yet ignores the components, as itemCast and the item-spell path set
@@ -592,17 +725,66 @@ export function setItemCastDetails(
     }
     if (details.duration) foundry.utils.setProperty(activity, "duration", { ...details.duration, override: true });
     if (details.target) foundry.utils.setProperty(activity, "target", { ...details.target, override: true });
+    if (details.spellbook !== undefined) foundry.utils.setProperty(activity, "spell.spellbook", details.spellbook);
+  }
+}
+
+/**
+ * Makes the listed casts spend a resource feature of the wearer's own instead of anything of the item's
+ * ("spend 2 sorcery points to cast guiding bolt"). `resource` is the feature's type-qualified
+ * identifier ("feat:sorcery-points"), which the consumption linking pass resolves on import
+ * (`replaceActivityUses`) and dnd5e resolves on an item dropped from a compendium. Run from `cleanup`.
+ */
+export function setItemCastResource(
+  enricher: DDBEnricherData,
+  spells: Record<string, { resource: string; value: number }>,
+): void {
+  let linked = false;
+  for (const activity of Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {
+    if (activity.type !== "cast") continue;
+    const cost = spells[itemCastSpellName(activity)];
+    if (!cost) continue;
+    activity.uses = { spent: 0, max: "", recovery: [] };
+    foundry.utils.setProperty(activity, "consumption.targets", [
+      { type: "itemUses", target: cost.resource, value: `${cost.value}`, scaling: { mode: "", formula: "" } },
+    ]);
+    linked = true;
+  }
+  if (linked) foundry.utils.setProperty(enricher.data, "flags.ddbimporter.replaceActivityUses", true);
+}
+
+/**
+ * Makes the listed casts spend one of the wielder's spell slots of the given level, or a higher
+ * one, instead of anything of the item's ("expend a ranger spell slot to cast hunter's mark", "cast
+ * these spells as if you had them prepared"). The cached spell a cast makes spends its cast's
+ * consumption, never a slot of its own, so the slot is the cast's target. Run from `cleanup`.
+ */
+export function setItemCastSpellSlot(
+  data: { system?: { activities?: Record<string, I5eActivity> } },
+  spells: Record<string, number>,
+): void {
+  for (const activity of Object.values(data.system?.activities ?? {})) {
+    if (activity.type !== "cast") continue;
+    const level = spells[itemCastSpellName(activity)];
+    if (level === undefined) continue;
+    activity.uses = { spent: 0, max: "", recovery: [] };
+    foundry.utils.setProperty(activity, "consumption.targets", [
+      { type: "spellSlots", target: `${level}`, value: "1", scaling: { mode: "level", formula: "" } },
+    ]);
+    // a cast spell scales only as its cast allows; a blank max offers every slot from the spell's level up
+    foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "" });
   }
 }
 
 /**
  * Sets the uses of the cast activities the item parse built for its spells (named "Spell (Item)"):
- * a listed spell is cast once per `period` from the activity's own use, and `unlimited` spells
- * (a cantrip) spend nothing. Run from an enricher's `cleanup`, after the casts exist.
+ * a listed spell is cast `max` times (once by default, or a formula such as "@prof") per `period`
+ * from the activity's own uses, and `unlimited` spells (a cantrip) spend nothing. Run from an
+ * enricher's `cleanup`, after the casts exist.
  */
 export function setItemCastUses(
   data: { system?: { activities?: Record<string, I5eActivity> } },
-  { limited = [], unlimited = [], period = "dawn" }: { limited?: string[]; unlimited?: string[]; period?: TLimitedUsePeriod },
+  { limited = [], unlimited = [], period = "dawn", max = "1" }: { limited?: string[]; unlimited?: string[]; period?: TLimitedUsePeriod; max?: string },
 ): void {
   for (const activity of Object.values(data.system?.activities ?? {})) {
     if (activity.type !== "cast") continue;
@@ -611,11 +793,29 @@ export function setItemCastUses(
       activity.uses = { spent: 0, max: "", recovery: [] };
       foundry.utils.setProperty(activity, "consumption.targets", []);
     } else if (limited.includes(name)) {
-      activity.uses = { spent: 0, max: "1", recovery: [{ period, type: "recoverAll" }] };
+      activity.uses = { spent: 0, max, recovery: [{ period, type: "recoverAll" }] };
       foundry.utils.setProperty(activity, "consumption.targets", [
         { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
       ]);
     }
+  }
+}
+
+/**
+ * Gives the listed casts one use of their own that nothing restores ("can't be used again until 10
+ * days have passed", a period dnd5e lacks), restored by hand. Pair it with `retainActivityUseSpent`
+ * so a re-import keeps the spent use. Run from `cleanup`.
+ */
+export function setItemCastManualUse(
+  data: { system?: { activities?: Record<string, I5eActivity> } },
+  spells: string[],
+): void {
+  for (const activity of Object.values(data.system?.activities ?? {})) {
+    if (activity.type !== "cast" || !spells.includes(itemCastSpellName(activity))) continue;
+    activity.uses = { spent: 0, max: "1", recovery: [] };
+    foundry.utils.setProperty(activity, "consumption.targets", [
+      { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+    ]);
   }
 }
 
@@ -635,11 +835,14 @@ export function moveItemUseToCast(enricher: DDBEnricherData, spell: string, spen
   if (data.system) data.system.uses = { spent: 0, max: "", recovery: [] };
 }
 
-/** The item's spent uses, or DDB's count when the item-spell path already cleared the item's own. */
-function itemSpentCount(enricher: DDBEnricherData): number {
+/**
+ * The item's spent uses, or DDB's count when the parse already cleared the item's uses:
+ * limitedUse.numberUsed on a character's item, chargesUsed on a party inventory item.
+ */
+export function itemSpentCount(enricher: DDBEnricherData): number {
   const uses = (enricher.data.system as { uses?: Partial<I5eSystemLimitedUses> } | undefined)?.uses;
   const parser = enricher.ddbParser as DDBItem | undefined;
-  return Number(uses?.spent || parser?.ddbItem?.limitedUse?.numberUsed || 0);
+  return Number(uses?.spent || parser?.ddbItem?.limitedUse?.numberUsed || parser?.ddbItem?.chargesUsed || 0);
 }
 
 interface IOwnUseCast extends IItemCastDetails {
