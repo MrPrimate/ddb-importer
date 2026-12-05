@@ -915,6 +915,7 @@ export { default as RuinsWake } from "./RuinsWake";
 export { default as SaddleOfTheCavalier } from "./SaddleOfTheCavalier";
 export { default as SagesSignet } from "./SagesSignet";
 export { default as SaintVitruviosPhylactery } from "./SaintVitruviosPhylactery";
+export { default as SaltingStick } from "./SaltingStick";
 export { default as SalubriousArmor } from "./SalubriousArmor";
 export { default as SanctumAmulet } from "./SanctumAmulet";
 export { default as SandsOfWar } from "./SandsOfWar";
