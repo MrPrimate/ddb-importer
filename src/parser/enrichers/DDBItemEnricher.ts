@@ -97,6 +97,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Wand of Wonder": "Wand of Wonder",
     "Wand of Wonder (Legacy)": "Wand of Wonder",
     "Wand of the Alicorn": "Wand of the Alicorn",
+    "Fell-Rider Chariot": "Fell-Rider Chariot",
+    "Foxfire Charm": "Foxfire Charm",
     // the "Hellfire " include hint would otherwise send it to the Hellfire Weapon family
     "Hellfire Pitchfork": "Hellfire Pitchfork",
     // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint

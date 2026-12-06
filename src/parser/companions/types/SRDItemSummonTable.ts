@@ -246,6 +246,35 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
       condition: "Speak the command word again: dismiss the scorpion's token, and the hat appears in a space it occupied",
     },
   },
+  {
+    // The Griffon's Saddlebag: Book Two; item/FellRiderChariot.ts extends the table's enricher for the
+    // nightmares' +1 AC and the Ethereal shift
+    match: "Fell-Rider Chariot",
+    activityName: "Summon the Nightmares",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Standing in the chariot, crack the flaming reins downward: two armored nightmares appear hitched to its front, friendly to you; they fight only to protect themselves and can't be ridden or unhitched. A nightmare that drops to 0 hit points can't be summoned again until 1d4 + 1 days have passed (the second returns with the first). With a good alignment, a 20 percent chance each turn you move the chariot that they ignore your command",
+    range: { value: 5, units: "ft" },
+    duration: { value: "", units: "spec", special: "Until they drop to 0 hit points or are dismissed" },
+    profiles: [{ creature: "Nightmare", count: "2" }],
+    revert: {
+      name: "Dismiss the Nightmares",
+      activationType: "action",
+      condition: "Only while standing on the chariot: dismiss the nightmares' tokens. Dismissed for 24 hours, they regain all lost hit points",
+    },
+  },
+  {
+    // The Griffon's Saddlebag: Book Two; item/FoxfireCharm.ts extends the table's enricher to make the
+    // fox an elemental
+    match: "Foxfire Charm",
+    activityName: "Kindle the Fox",
+    placement: "primary",
+    activationCondition: "Place the charm in a sufficiently hot fire (a campfire, forge or oven filling up to a 10-foot cube): a harmless fire elemental fox with cat statistics appears within 5 feet of the fire. It is an elemental, immune to fire and poison damage, understands Common and Ignan but can't speak, has Advantage on checks to find fuel, sheds bright light in a 10-foot radius and dim light for an additional 10 feet, and can't move more than 100 feet from the fire, which it keeps fed",
+    rangeSpecial: "An unoccupied space within 5 feet of the fire",
+    duration: { units: "spec", special: "Until it drops to 0 hit points, touches fire, or its fire goes out" },
+    free: true,
+    profiles: [{ creature: "Cat" }],
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   // the creature result of the effects table; item/WandOfWonder.ts extends the table's enricher and
   // builds this summon among its other results, which cost nothing once Use Wand spent the charge
