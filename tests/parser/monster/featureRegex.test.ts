@@ -169,6 +169,17 @@ describe("DDBMonsterFeature.prototype.getActionType", () => {
     expect(mock.getActionType()).toBe("bonus");
   });
 
+  it("keeps the section's activation when the Bonus Action only ends the effect", () => {
+    const ends = makeFeatureMock({ type: "action", strippedHtml: "One humanoid must succeed on a DC 13 Charisma saving throw or be possessed until the lurker ends it as a Bonus Action." });
+    expect(ends.getActionType()).toBe("action");
+    const leaves = makeFeatureMock({ type: "action", strippedHtml: "The target is controlled until the lurker leaves it as a Bonus Action." });
+    expect(leaves.getActionType()).toBe("action");
+    const dismisses = makeFeatureMock({ type: "action", strippedHtml: "The lurker summons 2d4 rats. They act as allies of the lurker until it dismisses them as a bonus action." });
+    expect(dismisses.getActionType()).toBe("action");
+    const reverts = makeFeatureMock({ type: "special", strippedHtml: "The lurker can magically polymorph into a toad, or back into its true form. It can revert to its true form as a bonus action." });
+    expect(reverts.getActionType()).toBe("special");
+  });
+
   it("detects 'as a reaction'", () => {
     const mock = makeFeatureMock({ type: "action", strippedHtml: "The creature can use this as a reaction when hit." });
     expect(mock.getActionType()).toBe("reaction");
@@ -250,6 +261,42 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     expect([geyser.getTarget().template.type, geyser.getTarget().template.size]).toEqual(["cylinder", "5"]);
     const around = makeFeatureMock({ strippedHtml: "Each creature within 10 feet of it must succeed on a DC 15 Constitution saving throw." });
     expect(around.getTarget().template.type).toBe("radius");
+  });
+
+  it("reads the distance to a chosen target as a range, not an area, with the number chosen", () => {
+    const one = makeFeatureMock({ strippedHtml: "The lurker targets one humanoid it can see within 30 feet of it. The target must succeed on a DC 14 Wisdom saving throw or have the Charmed condition." });
+    expect(one.getTarget()).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "1" } });
+    const two = makeFeatureMock({ strippedHtml: "The lurker targets one or two creatures that it can see within 60 feet of it. Each target must succeed on a DC 15 Wisdom saving throw." });
+    expect(two.getTarget()).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "2" } });
+    const save2024 = makeFeatureMock({ strippedHtml: "Charisma Saving Throw: DC 13, one Humanoid the lurker can see within 5 feet. Failure: The target has the Incapacitated condition. When this ends, the lurker reappears within 5 feet of the body." });
+    expect(save2024.getTarget()).toMatchObject({ template: { type: "" }, affects: { count: "1" } });
+    const many = makeFeatureMock({ strippedHtml: "The lurker targets one or more creatures within 60 feet of it. Each target must succeed on a DC 15 Constitution saving throw." });
+    expect(many.getTarget()).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "" } });
+    const touch = makeFeatureMock({ strippedHtml: "The lurker touches one willing creature within 5 feet of it. The target regains 10 hit points." });
+    expect(touch.getTarget()).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "1" } });
+    const sized = makeFeatureMock({ strippedHtml: "The lurker targets one Medium or smaller creature it can see within 10 feet of it. The target must succeed on a DC 14 Strength saving throw." });
+    expect(sized.getTarget()).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "1" } });
+    const chooses = makeFeatureMock({ strippedHtml: "The lurker chooses one humanoid it can see within 150 feet of it. The target must succeed on a DC 12 Wisdom saving throw." });
+    expect(chooses.getTarget()).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "1" } });
+    const options = makeFeatureMock({ strippedHtml: "The lurker chooses one of the following effects. Each creature within 20 feet of it must succeed on a DC 12 Wisdom saving throw." });
+    expect([options.getTarget().template.type, options.getTarget().template.size]).toEqual(["radius", "20"]);
+    const three = makeFeatureMock({ strippedHtml: "The lurker targets up to three creatures it can see within 60 feet of it. Each target must succeed on a DC 15 Wisdom saving throw." });
+    expect(three.getTarget()).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "3" } });
+  });
+
+  it("lets a healing save target the creatures it chooses", () => {
+    const mock = makeFeatureMock({ healingAction: true, strippedHtml: "The lurker targets up to three creatures it can see within 60 feet of itself. Each target must make a DC 19 Constitution saving throw, taking 26 (4d12) necrotic damage on a failed save. The lurker then regains 30 hit points." });
+    expect(mock.getTarget().affects).toMatchObject({ type: "creature", count: "3" });
+  });
+
+  it("does not read the noun 'target' as a chosen target", () => {
+    const mock = makeFeatureMock({ strippedHtml: "If the lurker hits the target three times in one turn, the target bursts. Creatures within 30 feet of it take 7 (2d6) acid damage." });
+    expect([mock.getTarget().template.type, mock.getTarget().template.size]).toEqual(["radius", "30"]);
+  });
+
+  it("keeps an area when the chosen target is in another sentence", () => {
+    const mock = makeFeatureMock({ strippedHtml: "Burst Totem. The lurker causes its totem to burst. All creatures within 30 feet of it must make a DC 15 Dexterity saving throw. Recall Totem. The lurker targets one totem it can see within 120 feet and pulls it back." });
+    expect([mock.getTarget().template.type, mock.getTarget().template.size]).toEqual(["radius", "30"]);
   });
 
   it("reads a line spanned between two surfaces with its width and length", () => {

@@ -170,6 +170,29 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   }
 
   /**
+   * Targets a text chooses ("targets one humanoid", "touches one willing creature", "chooses one
+   * humanoid", "targets up to three creatures", the 2024 "DC 13, one Humanoid"): the most it can
+   * pick, and whether they are creatures. "One or more" is a choice with no maximum, so its count
+   * stays open.
+   */
+  static chosenTargets(text: string): { count: string; creature: boolean } | null {
+    const words = DICTIONARY.numbers.filter((entry) => !entry.natural.includes(" ") && entry.natural !== "a");
+    const word = words.map((entry) => entry.natural).join("|");
+    const match = new RegExp(`\\b(targets|can target|touches|chooses|DC \\d+,) (?:up to )?(${word})(?: or (${word}|more))?\\b((?: [\\w-]+){1,5})`, "i").exec(text);
+    if (!match) return null;
+    const most = (match[3] ?? match[2]).toLowerCase();
+    const count = words.find((entry) => entry.natural === most)?.num;
+    // the noun can follow a size or a condition: "one Large or smaller creature", "one incapacitated
+    // creature"
+    const creatureTypes = Object.keys(CONFIG.DND5E?.creatureTypes ?? {});
+    const nouns = ["creature", "target", "humanoid", ...creatureTypes];
+    const creature = match[4].trim().split(/\s+/).some((noun) => nouns.includes(noun.toLowerCase().replace(/s$/, "")));
+    // "chooses one of the following" is not a target
+    if (match[1].toLowerCase() === "chooses" && !creature) return null;
+    return { count: count ? `${count}` : "", creature };
+  }
+
+  /**
    * A parsed part as a weapon roll part, without the ability modifier, which dnd5e adds to a
    * weapon's base roll itself. The parsed parts keep it, as they also serve activities that do not
    * include the base (a save, an ongoing grapple's damage) and would otherwise roll without it.
@@ -615,7 +638,12 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // villain is not a real activation cost; the villain case is rewritten below
     action = `${this.type}` as TActivationCost;
     const actionAction = this.strippedHtml.toLowerCase().match(/as (a|an) action/);
-    const bonusAction = this.strippedHtml.toLowerCase().match(/as a bonus action/);
+    // "the ghost ends it as a Bonus Action", "until the necrichor leaves it as a Bonus Action", "until
+    // the vampire dismisses them as a bonus action", "can revert to its true form as a bonus action":
+    // the Bonus Action ends the effect, and the feature keeps its own activation
+    const bonusAction = this.strippedHtml.toLowerCase()
+      .replace(/\b(?:ends?|leaves?|dismiss(?:es)?|reverts?)\b[^.]{0,30}?\bas a bonus action/g, "")
+      .match(/as a bonus action/);
     const reAction = this.strippedHtml.toLowerCase().match(/as a reaction/);
     // e.g. mephit death. Only a trait is reclassified: an action with a kill rider ("if the target
     // dies", "until it dies") keeps its section's activation.
@@ -1084,6 +1112,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     const creatureTargetCount = (/(each|one|a|the) creature(?: or object)?/ig).exec(matchText);
     const creatureCountWord = creatureTargetCount?.[1]?.toLowerCase() ?? "";
     const singleCreatureWord = ["one", "a", "the"].includes(creatureCountWord);
+    let chosenTargets: { count: string; creature: boolean } | null = null;
 
     if (spannedLineMatch) {
       target.template.size = spannedLineMatch[2];
@@ -1133,7 +1162,13 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       // gain an area template from a loose positional match like "control while
       // within 60 feet of it". Emanations ("each creature within X feet of it")
       // and real named shapes are unaffected.
-      const singleCreatureTarget = singleCreatureWord && !(/each creature/i).test(matchText);
+      // "The vampire targets one humanoid it can see within 30 feet of it", "targets one or two
+      // creatures", the 2024 "Saving Throw: DC 13, one Humanoid the ghost can see within 5 feet":
+      // chosen targets, so a distance is a range ("one or more" too, with no count). Only a choice
+      // made before the distance counts: a later "targets one Arcane Rift" option folded into the
+      // same text must not remove an earlier option's real area.
+      chosenTargets = DDBMonsterFeature.chosenTargets(aoeSizeMatch ? matchText.slice(0, aoeSizeMatch.index + aoeSizeMatch[0].length) : matchText);
+      const singleCreatureTarget = (singleCreatureWord || !!chosenTargets) && !(/each creature/i).test(matchText);
 
       // "each creature within 30 feet that can hear the wail", "Each creature of Baphomet's choice
       // within 120 feet of him": an emanation with no "of it" the area reader needs
@@ -1173,7 +1208,8 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       }
     }
 
-    if (target.template.type === "" && this.healingAction) {
+    // "targets up to three creatures ... then regains 30 hit points": the heal is its own self activity
+    if (target.template.type === "" && this.healingAction && !chosenTargets?.creature) {
       target.affects.type = "self";
     }
 
@@ -1181,6 +1217,11 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     if (targetsCreature || creatureTargetCount) {
       target.affects.count = singleCreatureWord ? "1" : "";
       target.affects.type = creatureTargetCount && creatureTargetCount[2] ? "creatureOrObject" : "creature";
+    }
+
+    if (chosenTargets && target.template.type === "") {
+      if (chosenTargets.count) target.affects.count = chosenTargets.count;
+      if (chosenTargets.creature && target.affects.type === "") target.affects.type = "creature";
     }
 
     if (target.affects.type === "" && this.meleeAttack) {
