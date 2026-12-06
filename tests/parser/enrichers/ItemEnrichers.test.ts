@@ -9931,6 +9931,363 @@ describe("The Griffon's Saddlebag: Book Two item pass, F (2026-12-06)", () => {
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, G (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, any> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("passes the gauntlets' stored condition until the end of your next turn", () => {
+    const gauntlets = named(ItemEnrichers.GauntletsOfDeliverance, "Gauntlets of Deliverance");
+    expect(gauntlets.activity).toMatchObject({ name: "Release the Stored Condition", activationType: "bonus" });
+    expect(gauntlets.clearAutoStatusEffect).toBe(true);
+    expect(gauntlets.effects.map((hint: any) => hint.statuses)).toEqual([["Blinded"], ["Deafened"], ["Poisoned"], []]);
+    expect(gauntlets.effects.every((hint: any) => hint.options.durationSeconds === 6 && hint.options.expiry === "sourceEnd")).toBe(true);
+  });
+
+  it("keeps the eldritch gauntlets' ignore rules and adds the backlash and its hit point maximum loss", () => {
+    const gauntlets = named(ItemEnrichers.GauntletsOfEldritchFerocity, "Gauntlets of Eldritch Ferocity");
+    expect(gauntlets).toBeInstanceOf(ItemEnrichers.IgnoreDamageReduction);
+    expect(gauntlets.activity).toMatchObject({ name: "Extra Beam Backlash", targetType: "self" });
+    expect(names(gauntlets)).toEqual(["Extra Beam", "Backlash: Hit Point Maximum"]);
+    expect(gauntlets.additionalActivities[1].overrides.data.damage.parts[0]).toMatchObject({ types: ["maximum"], custom: { formula: "0" } });
+    const min2 = effect(gauntlets, "Gauntlets of Eldritch Ferocity");
+    expect(min2.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.damage.modifier", value: "modifier=min2; item.identifier === 'eldritch-blast'" });
+  });
+
+  it("marks whip hits with acidic residue and reaches 15 feet", () => {
+    const whip = named(ItemEnrichers.GelatinousWhip, "Gelatinous Whip", "weapon");
+    expect(whip.activity).toEqual({ noeffect: false });
+    expect(whip.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, types: ["acid"] });
+    // held to the end of the wielder's next turn, so it is still there for the start-of-turn damage
+    expect(effect(whip, "Gelatinous Whip: Acidic Residue")).toMatchObject({ activityTypesMatch: ["attack"], options: { durationSeconds: 6, expiry: "sourceEnd" } });
+    const data = { system: { range: { value: 10, reach: null } } };
+    whip.override.func({ enricher: { data } });
+    expect(data.system.range.reach).toBe(15);
+  });
+
+  it("raises the saber's spectral barrier as one effect per d6 result, against ranged attacks only with AC5e", () => {
+    const saber = named(ItemEnrichers.GentlemansSaber, "Gentleman's Saber (Longsword)", "weapon");
+    expect(names(saber)).toEqual(["Opportunity Attack Damage", "Spectral Barrier"]);
+    expect(saber.additionalActivities[1].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", data: { roll: { formula: "1d6" } } });
+    const barriers = saber.effects.filter((hint: any) => hint.ac5eOnly);
+    expect(barriers.map((hint: any) => hint.ac5eChanges[0].value.split(";")[0])).toEqual(["bonus=1", "bonus=2", "bonus=3", "bonus=4", "bonus=5", "bonus=6"]);
+    expect(barriers[0].ac5eChanges[0].key).toBe("flags.automated-conditions-5e.modifyAC");
+    expect(saber.effects.filter((hint: any) => hint.ac5eNever).map((hint: any) => hint.changes[0].value)).toEqual(["1", "2", "3", "4", "5", "6"]);
+  });
+
+  it("lets the saber's +1 work unattuned while its barrier still needs attunement", async () => {
+    const name = "Gentleman's Saber (Scimitar)";
+    const data = {
+      name,
+      type: "weapon",
+      system: {
+        attunement: "required",
+        activities: {
+          attack: { type: "attack", name: "", visibility: {} },
+          barrier: { type: "utility", name: "Spectral Barrier", visibility: { requireMagic: true } },
+        },
+      },
+    };
+    await build(ItemEnrichers.GentlemansSaber, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType: "weapon", originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
+    }).cleanup();
+    expect(data.system.attunement).toBe("optional");
+    expect(data.system.activities.barrier.visibility).toEqual({ requireMagic: true, requireAttunement: true });
+    expect(data.system.activities.attack.visibility).toEqual({});
+  });
+
+  it("changes the gi's season by meditation or by spending focus, one effect per season", () => {
+    const gi = named(ItemEnrichers.GiOfShiftingSeasons, "Gi of Shifting Seasons");
+    expect(gi.activity).toMatchObject({ name: "Change Season", activationType: "minute", activationValue: 1 });
+    expect(names(gi)).toEqual(["Shift Season", "Winter: Chilling Flurry", "Spring: Renewal"]);
+    expect(gi.additionalActivities[2].overrides.data.healing).toMatchObject({ number: 1, denomination: 4, bonus: "4", types: ["temphp"] });
+    const summer = effect(gi, "Gi of Shifting Seasons: Summer");
+    expect(summer.activitiesMatch).toEqual(["Change Season", "Shift Season"]);
+    expect(summer.changes[0]).toMatchObject({ key: "damage", type: "dnd5e.bonus", value: "2[fire]" });
+    expect(effect(gi, "Gi of Shifting Seasons: Autumn").changes[0]).toMatchObject({ key: "system.abilities.con.save.roll.mode", value: "1" });
+    expect(effect(gi, "Gi of Shifting Seasons: Winter Chill").changes[0]).toMatchObject({ key: "system.attributes.movement.speeds.walk", value: "-5" });
+  });
+
+  it("enlarges the ambusher once a dawn for reach and 2d12, and drops DDB's standing reach", () => {
+    const axe = named(ItemEnrichers.GiantcraftAmbusher, "Giantcraft Ambusher", "weapon");
+    expect(axe.additionalActivities[0].overrides).toMatchObject({ activationType: "bonus", addItemConsume: true, data: { enchant: { self: true } } });
+    const enlarged = effect(axe, "Giantcraft Ambusher: Enlarged");
+    expect(enlarged.changes.map((change: any) => change.key)).toEqual(["name", "system.properties", "activities[attack].damage.parts", "activities[enchant].name", "activities[enchant].consumption.targets"]);
+    expect(JSON.parse(enlarged.changes[2].value)).toMatchObject({ number: 2, denomination: 12, types: ["slashing"] });
+    expect(axe.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    const data = { system: { properties: ["hvy", "rch", "two", "mgc"], range: { value: 10 } } };
+    axe.override.func({ enricher: { data } });
+    expect(data.system).toMatchObject({ properties: ["hvy", "two", "mgc"], range: { value: 5 } });
+  });
+
+  const srdWeapon = (_id: string, name: string, value: string, system: Record<string, any>) => ({
+    _id, name, type: "weapon",
+    toObject: () => ({ name, type: "weapon", system: { type: { value, baseItem: name.toLowerCase().replace(/ /g, "") }, mastery: "", ...system } }),
+  });
+  /** Builds the gladius against a stub SRD pack, runs Mutable Form's build and returns its form hints. */
+  const gladiusForms = async (is2014: boolean, weapons: ReturnType<typeof srdWeapon>[]) => {
+    const requested: string[] = [];
+    const pack = {
+      // a translated name still matches on the identifier
+      getIndex: async () => weapons.map(({ _id, name, type }) => ({
+        _id, name: `${name} (fr)`, type, system: { identifier: name.toLowerCase().replace(/[ +]+/g, "-").replace(/-$/, "") },
+      })),
+      getDocuments: async ({ _id__in }: { _id__in: string[] }) => weapons.filter((entry) => _id__in.includes(entry._id)),
+    };
+    const packs = (globalThis as any).game.packs;
+    const originalGet = packs.get;
+    packs.get = (id: string) => {
+      requested.push(id);
+      return pack;
+    };
+    try {
+      const name = "Gladius of the Everfighter";
+      const data = { name, type: "weapon", system: { properties: ["fin", "lgt", "mgc"] } };
+      const gladius = build(ItemEnrichers.GladiusOfTheEverfighter, {
+        name,
+        is2014,
+        data,
+        ddbParser: { ...parser, data, parsingType: "weapon", originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
+      });
+      const mutable = gladius.additionalActivities[1];
+      await mutable.overrides.func({ activity: {} });
+      const forms = gladius.effects.filter((hint: any) => hint.activityMatch === "Mutable Form");
+      const form = (label: string) => forms.find((hint: any) => hint.name === `Mutable Form: ${label}`);
+      const changes = (label: string) => Object.fromEntries(
+        form(label).changes.filter((change: any) => change.key !== "system.properties").map((change: any) => [change.key, change.value]),
+      );
+      const properties = (label: string) => form(label).changes
+        .filter((change: any) => change.key === "system.properties").map((change: any) => change.value);
+      return { gladius, mutable, requested, forms, form, changes, properties };
+    } finally {
+      packs.get = originalGet;
+    }
+  };
+
+  it("turns the gladius into the SRD pack's simple and martial melee weapons with a self enchantment", async () => {
+    const { gladius, mutable, requested, forms, form, changes, properties } = await gladiusForms(true, [
+      srdWeapon("a", "Longsword", "martialM", { damage: { base: { number: 1, denomination: 8, types: ["slashing"] }, versatile: { number: 1, denomination: 10 } }, properties: ["ver"], range: { value: null, long: null } }),
+      srdWeapon("b", "Javelin", "simpleM", { damage: { base: { number: 1, denomination: 6, types: ["piercing"] }, versatile: { denomination: 0 } }, properties: ["thr"], range: { value: 30, long: 120 } }),
+      srdWeapon("c", "Glaive", "martialM", { damage: { base: { number: 1, denomination: 10, types: ["slashing"] }, versatile: { denomination: 0 } }, properties: ["hvy", "rch", "two"], range: { value: null, long: null } }),
+      srdWeapon("f", "Lance", "martialM", {
+        damage: { base: { number: 1, denomination: 12, types: ["piercing"] } }, properties: ["rch", "spc"], range: { value: 5, long: null },
+        description: { value: "<p>A lance.</p>\n<p><strong>Special</strong>. Disadvantage within 5 feet.</p>" },
+      }),
+      // a ranged martial weapon, and a magic variant that is not a base weapon
+      srdWeapon("d", "Net", "martialR", { damage: { base: { number: 0, denomination: 0, types: [] } }, properties: ["spc", "thr"], range: { value: 5, long: 15 } }),
+      srdWeapon("e", "Longsword +1", "martialM", { damage: { base: { number: 1, denomination: 8, types: ["slashing"] } }, properties: ["mgc", "ver"], range: {} }),
+    ]);
+    expect(mutable.init).toMatchObject({ name: "Mutable Form", type: "enchant" });
+    expect(mutable.overrides).toMatchObject({ activationType: "action", data: { enchant: { self: true }, restrictions: { type: "weapon", allowMagical: true }, duration: { value: "1", units: "minute" } } });
+    expect(requested).toEqual(["dnd5e.items"]);
+    expect(forms.map((hint: any) => hint.name)).toEqual(["Mutable Form: Glaive", "Mutable Form: Javelin", "Mutable Form: Lance", "Mutable Form: Longsword"]);
+    expect(new Set(forms.map((hint: any) => hint.data._id)).size).toBe(4);
+    const activity = `system.activities.${mutable.init.id}`;
+    expect(changes("Longsword")).toMatchObject({
+      "name": "{} (Longsword)",
+      [`${activity}.name`]: "Change Form or Revert",
+      [`${activity}.activation.type`]: "bonus",
+      "system.type.value": "martialM",
+      "system.type.baseItem": "longsword",
+      "system.damage.base.denomination": "8",
+      "system.damage.base.types": "slashing",
+      // a 2014 form clears the gladius's mastery, which dnd5e would otherwise offer
+      "system.mastery": "",
+    });
+    expect(changes("Longsword")["system.damage.versatile"]).toBeUndefined();
+    // a melee form keeps no range
+    expect(changes("Longsword")["system.range.value"]).toBeUndefined();
+    expect(properties("Longsword")).toEqual(["ver", "-fin", "-lgt"]);
+    expect(changes("Javelin")).toMatchObject({ "system.range.value": "30", "system.range.long": "120" });
+    expect(properties("Glaive")).toEqual(["hvy", "rch", "two", "-fin", "-lgt"]);
+    expect(form("Lance").options.description).toContain("Special. Disadvantage within 5 feet.");
+    expect(form("Longsword").options.description).not.toContain("Special");
+    expect(gladius.override.data.system).toEqual({ proficient: null });
+  });
+
+  it("reads a 2024 gladius's forms, with their masteries, from the 2024 SRD pack", async () => {
+    const { requested, changes } = await gladiusForms(false, [
+      srdWeapon("a", "Longsword", "martialM", { damage: { base: { number: 1, denomination: 8, types: ["slashing"] } }, properties: ["ver"], mastery: "sap", range: { value: null, long: null } }),
+    ]);
+    expect(requested).toEqual(["dnd5e.equipment24"]);
+    expect(changes("Longsword")).toMatchObject({ "system.mastery": "sap", "system.type.baseItem": "longsword" });
+  });
+
+  it("leaves the gladius without forms when the SRD pack fails to load", async () => {
+    const packs = (globalThis as any).game.packs;
+    const originalGet = packs.get;
+    packs.get = () => ({ getIndex: async () => {
+      throw new Error("pack unavailable");
+    } });
+    try {
+      const gladius = named(ItemEnrichers.GladiusOfTheEverfighter, "Gladius of the Everfighter", "weapon");
+      await gladius.additionalActivities[1].overrides.func({ activity: {} });
+      expect(gladius.effects.map((hint: any) => hint.name)).toEqual(["Everfighter's Vigor"]);
+    } finally {
+      packs.get = originalGet;
+    }
+  });
+
+  it("adds a use to the fighter's Second Wind and Action Surge through an imported enchantment", () => {
+    const gladius = named(ItemEnrichers.GladiusOfTheEverfighter, "Gladius of the Everfighter", "weapon");
+    expect(names(gladius)).toEqual(["Everfighter's Vigor", "Mutable Form"]);
+    // no forms without the system's SRD pack
+    expect(gladius.effects.map((hint: any) => hint.name)).toEqual(["Everfighter's Vigor"]);
+    expect(gladius.additionalActivities[0].overrides.data.restrictions).toMatchObject({ type: "feat" });
+    expect(effect(gladius, "Everfighter's Vigor")).toMatchObject({ type: "enchant", changes: [{ key: "system.uses.max", type: "add" }] });
+    const transfer = gladius.override.data.flags.ddbimporter.transferEnchantment;
+    expect(transfer.targetItemMatches).toEqual([{ field: "type", value: "feat" }, { field: "system.identifier", value: ["second-wind", "action-surge"] }]);
+    expect(transfer.activityId).toBe(gladius.additionalActivities[0].init.id);
+  });
+
+  it("strips cold and fire resistance and immunity on a glaive hit", () => {
+    const glaive = named(ItemEnrichers.GlaiveOfTheRevenantKing, "Glaive of the Revenant King", "weapon");
+    const nullify = effect(glaive, "Energy Nullification");
+    expect(nullify.changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.traits.dr.value", "-cold"], ["system.traits.dr.value", "-fire"], ["system.traits.di.value", "-cold"], ["system.traits.di.value", "-fire"],
+    ]);
+    expect(nullify.options).toMatchObject({ durationSeconds: 6, expiry: "sourceEnd" });
+  });
+
+  it("cuts glass under concentration and checks Sleight of Hand to remove the shape", () => {
+    const carver = named(ItemEnrichers.GlassCarver, "Glass Carver", "weapon");
+    expect(names(carver)).toEqual(["Cut Glass", "Cut Another Line", "Remove the Cutout", "Retrace the Cuts"]);
+    expect(carver.additionalActivities[0].overrides.data.duration).toMatchObject({ concentration: true });
+    // further lines keep the first cut's concentration rather than restarting it
+    expect(carver.additionalActivities[1].overrides.data.duration.concentration).toBeUndefined();
+    expect(carver.additionalActivities[2].build.checkOverride).toMatchObject({ ability: "dex", associated: ["slt"] });
+  });
+
+  it("limits the gloves' Athletics bonus to grapples and rolls the poison at the end of your turn", () => {
+    const gloves = named(ItemEnrichers.GlovesOfAmphibios, "Gloves of Amphibios");
+    expect(gloves.activity).toMatchObject({ name: "Toxic Grip", activationType: "special" });
+    const [optin, fallback] = gloves.effects;
+    expect(optin.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.skill.bonus" });
+    expect(optin.ac5eChanges[0].value).toContain("optin; skill.ath; bonus=1");
+    expect(fallback).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    const data = { name: "Gloves of Amphibios", effects: [{ name: "Gloves of Amphibios", system: { changes: [{ key: "system.attributes.movement.speeds.climb" }, { key: "system.skills.ath.roll.bonus" }] } }] };
+    gloves.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes).toEqual([{ key: "system.attributes.movement.speeds.climb" }]);
+  });
+
+  it("heals a proficiency bonus from the gloves of healing", () => {
+    const gloves = named(ItemEnrichers.GlovesOfHealing, "Gloves of Healing");
+    expect(gloves.type).toBe("heal");
+    expect(gloves.activity.data.healing).toMatchObject({ custom: { enabled: true, formula: "@prof" }, types: ["healing"] });
+  });
+
+  it("builds the mimicry gloves' four charge properties and casts mage hand at will", async () => {
+    const gloves = named(ItemEnrichers.GlovesOfMimicry, "Gloves of Mimicry");
+    expect(gloves.stopDefaultActivity).toBe(true);
+    expect(names(gloves)).toEqual(["Applaud", "Barrier", "Pinch", "Taunt"]);
+    const [, , pinch, taunt] = gloves.additionalActivities;
+    expect(pinch.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", data: { damage: { onSave: "half" } } });
+    expect(pinch.build.rangeOverride).toMatchObject({ value: "60", units: "ft" });
+    expect(taunt.build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "16" } });
+    expect(taunt.overrides).toMatchObject({ addItemConsume: true, data: { damage: { onSave: "half" } } });
+    const taunted = gloves.effects.find((hint: any) => hint.name === "Gloves of Mimicry: Taunted" && hint.ac5eOnly);
+    expect(taunted.ac5eChanges[0].value).toBe("opponentId && opponentId !== effectOriginTokenId");
+    // the concentration disadvantage comes with half damage too
+    expect(gloves.effects.filter((hint: any) => hint.name === "Gloves of Mimicry: Pinched Focus").map((hint: any) => hint.onSave)).toEqual([true, true]);
+    const casts = await parsedCasts(ItemEnrichers.GlovesOfMimicry, ["Mage Hand"], { name: "Gloves of Mimicry" });
+    expect(casts["Mage Hand"]).toMatchObject({ uses: { max: "" }, consumption: { targets: [] } });
+  });
+
+  it("enchants the unarmed strike with badger claws, and once a dawn with the giant badger's might", () => {
+    const gloves = named(ItemEnrichers.GlovesOfTheGreatBadger, "Gloves of the Great Badger");
+    expect(names(gloves)).toEqual(["Badger Claws", "Might of the Giant Badger"]);
+    expect(gloves.additionalActivities.map((activity: any) => activity.overrides.data.restrictions.categories)).toEqual([["natural"], ["natural"]]);
+    const claws = effect(gloves, "Badger Claws").changes;
+    expect(claws.find((change: any) => change.key === "system.damage.base.custom.formula").value).toBe("1d4 + @mod");
+    // a monk's Unarmed Strike carries the Martial Arts die in its own base damage: only the type changes
+    const monk = named(ItemEnrichers.GlovesOfTheGreatBadger, "Gloves of the Great Badger");
+    Object.defineProperty(monk, "keepsMartialArtsDie", { value: true });
+    expect(effect(monk, "Badger Claws").changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["name", "{} (Badger Claws)"], ["system.damage.base.types", "slashing"], ["system.damage.base.types", "-bludgeoning"],
+    ]);
+    expect(effect(gloves, "Might of the Giant Badger: Burrowing").changes[0]).toMatchObject({ key: "system.attributes.movement.speeds.burrow", type: "multiply", value: "2" });
+    const might = effect(gloves, "Might of the Giant Badger");
+    expect(might).toMatchObject({ magicalBonus: { bonus: "1", mode: "add" }, changes: [{ key: "activities[attack].attack.critical.threshold", value: "19" }] });
+    expect(might.data.flags.ddbimporter.effectRiders).toEqual([effect(gloves, "Might of the Giant Badger: Burrowing").data._id]);
+    expect(gloves.override.data.flags.ddbimporter.transferEnchantment.activityId).toBe(gloves.additionalActivities[0].init.id);
+    expect(gloves.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+  });
+
+  it("keeps the gnashing key, rolling the break chance", () => {
+    const key = named(ItemEnrichers.GnashingKey, "Gnashing Key");
+    expect(key.activity).toMatchObject({ noConsumeTargets: true, data: { roll: { formula: "1d100" } } });
+    expect(key.override.uses).toEqual({ spent: 0, max: "", recovery: [] });
+  });
+
+  it("grants the warplate's 50 temporary hit points on a long rest, and its resistance only while they last", () => {
+    const plate = named(ItemEnrichers.GodsteelWarplate, "Godsteel Warplate");
+    expect(plate.additionalActivities[0].build.activationOverride.type).toBe("longRest");
+    expect(plate.additionalActivities[0].overrides.data.healing).toMatchObject({ bonus: "50", types: ["temphp"] });
+    const resilience = effect(plate, "Godsteel Warplate: Resilience");
+    expect(JSON.parse(resilience.data.system.conditions)).toEqual({ k: "attributes.hp.temp", o: "gt", v: 0 });
+    expect(resilience.changes.map((change: any) => change.value)).toEqual(["bludgeoning", "piercing", "slashing", "mgc"]);
+  });
+
+  it("lowers the sapper's DC by 2 per repeated save, recovering a step a day", () => {
+    const sapper = named(ItemEnrichers.GolemSapper, "Golem Sapper");
+    expect(sapper.activity.data.save.dc.formula).toBe("max(10, 18 - (2 * @item.uses.spent))");
+    const [repeat] = sapper.additionalActivities;
+    expect(repeat.build.saveOverride.dc.formula).toBe("max(10, 16 - (2 * @item.uses.spent))");
+    expect(repeat.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(sapper.override.uses).toMatchObject({ max: "4", recovery: [{ period: "day", type: "formula", formula: "1" }] });
+    expect(effect(sapper, "Golem Sapper: Stunned")).toMatchObject({ statuses: ["Stunned"], activitiesMatch: ["Place the Sapper", "Repeat Save"], options: { expiry: "sourceStart" } });
+  });
+
+  it("makes the owl's feathers a +5 ranged spell attack and casts feather fall on yourself once a dawn", async () => {
+    const shroud = named(ItemEnrichers.GreatOwlsShroud, "Great Owl's Shroud");
+    expect(shroud.type).toBe("attack");
+    expect(shroud.activity.data.attack).toMatchObject({ bonus: "5", flat: true, type: { value: "ranged", classification: "spell" } });
+    expect(shroud.activity.data.damage.parts[0]).toMatchObject({ number: 2, denomination: 4, bonus: "3", types: ["force"] });
+    expect(shroud.activity.data.visibility).toEqual({ requireMagic: true });
+    expect(names(shroud)).toEqual(["Cast Feather Fall", "Feather Fall"]);
+    // the fallback has the cast's once-a-dawn use, not the cloak's charges
+    expect(shroud.additionalActivities[0].overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: false, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(effect(shroud, "Great Owl's Shroud: Feather Range").ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.range", value: "short=30; long=120; item.identifier === 'ddbimporter-self-identifier'" });
+    const casts = await parsedCasts(ItemEnrichers.GreatOwlsShroud, ["Feather Fall"], { name: "Great Owl's Shroud" });
+    expect(casts["Feather Fall"]).toMatchObject({ activation: { type: "reaction" }, range: { units: "self" }, target: { affects: { type: "self" } } });
+  });
+
+  it("scales the bracers' shields, allied attacks and hellish rebuke by the charges spent", async () => {
+    const vow = named(ItemEnrichers.GreenKnightsVow, "Green Knight's Vow");
+    expect(vow.activity).toMatchObject({ name: "Brace Yourselves!", itemConsumeValue: "2", addScalingMode: "amount", addConsumptionScalingMax: "6" });
+    expect(effect(vow, "Green Knight's Vow: Spectral Shield").statuses).toEqual(["coverHalf"]);
+    expect(vow.additionalActivities[0].overrides).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "7" });
+    const casts = await parsedCasts(ItemEnrichers.GreenKnightsVow, ["Hellish Rebuke"], { name: "Green Knight's Vow" });
+    // dnd5e scales a linked cast from the spell's own 1st level: 3rd level is a scaling of 2, so -1 + 2 = 1 charge
+    expect(casts["Hellish Rebuke"].consumption).toMatchObject({ targets: [{ type: "itemUses", value: "-1", scaling: { mode: "amount", formula: "1" } }], scaling: { allowed: true, max: "7" } });
+    expect(casts["Hellish Rebuke"].spell).toMatchObject({ level: 3, challenge: { save: "15", override: true } });
+  });
+
+  it("transfers the reliquary's +3 saves and gives its final sacrifice a single use", async () => {
+    const reliquary = named(ItemEnrichers.GuardiansReliquary, "Guardian's Reliquary");
+    expect(reliquary.activity).toMatchObject({ name: "Transfer the Blessing", activationType: "bonus" });
+    const blessing = effect(reliquary, "Guardian's Reliquary: Saint's Protection");
+    expect(blessing.changes).toHaveLength(6);
+    expect(blessing.changes[0]).toMatchObject({ key: "system.abilities.str.save.roll.bonus", value: "3" });
+    const casts = await parsedCasts(ItemEnrichers.GuardiansReliquary, ["Mass Heal", "True Resurrection", "Remove Curse"], { name: "Guardian's Reliquary" });
+    expect(casts["Mass Heal"]).toMatchObject({ uses: { max: "1", recovery: [] }, consumption: { targets: [{ type: "activityUses" }] }, activation: { type: "action" } });
+    expect(casts["True Resurrection"].uses.max).toBe("1");
+    expect(casts["Remove Curse"].uses).toBeUndefined();
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);

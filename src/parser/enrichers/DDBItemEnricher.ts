@@ -84,6 +84,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Eternal Slayer Rapier": "Eternal Slayer",
     "Eternal Slayer Scimitar": "Eternal Slayer",
     "Eternal Slayer Shortsword": "Eternal Slayer",
+    "Gentleman's Saber (Longsword)": "Gentleman's Saber",
+    "Gentleman's Saber (Scimitar)": "Gentleman's Saber",
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -164,7 +166,6 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // damage that ignores Resistance and Immunity (item/IgnoreDamageReduction.ts)
     "Dragon-Kindled Edge": "Ignore Damage Reduction",
     "Ear Cuff of the Vampire Bat": "Ignore Damage Reduction",
-    "Gauntlets of Eldritch Ferocity": "Ignore Damage Reduction",
     "Greaves of Dendallen": "Ignore Damage Reduction",
     "Half Plate of the Blind Martyr": "Ignore Damage Reduction",
     "Necrolace": "Ignore Damage Reduction",
@@ -902,6 +903,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Djinn and Tonic": ItemEnrichers.DjinnAndTonic,
     "Dusk Dagger": ItemEnrichers.DuskDagger,
     "Eternal Slayer": ItemEnrichers.EternalSlayer,
+    "Gentleman's Saber": ItemEnrichers.GentlemansSaber,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,
