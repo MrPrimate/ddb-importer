@@ -19,23 +19,37 @@ export default class _SaveAdvantageVsCondition extends DDBEnricherData {
     return [];
   }
 
+  /** save abilities the advantage is limited to (Sure-Footed: Strength and Dexterity); empty for all */
+  get saveAdvantageAbilities(): string[] {
+    return [];
+  }
+
+  /** what the advantage covers, for the effect description */
+  get saveAdvantageLabel(): string {
+    return this.saveAdvantageStatuses.join(", ");
+  }
+
   override get effects(): IDDBEffectHint[] {
     const conditions = [
       ...this.saveAdvantageStatuses.map((status) => `riderStatuses.${status}`),
       ...this.saveAdvantageExtraConditions,
     ];
     if (conditions.length === 0) return [];
+    const abilities = this.saveAdvantageAbilities.map((ability) => `ability.${ability}`);
+    const value = abilities.length > 0
+      ? `(${conditions.join(" || ")}) && (${abilities.join(" || ")})`
+      : conditions.join(" || ");
     return [
       {
         options: {
           transfer: true,
-          description: `Advantage on saving throws against: ${this.saveAdvantageStatuses.join(", ")}. Automated for the initial save only; repeat saves to end a condition are not detected.`,
+          description: `Advantage on saving throws against: ${this.saveAdvantageLabel}. Automated for the initial save only; repeat saves to end a condition are not detected.`,
         },
         name: this.name,
         ac5eOnly: true,
         ac5eChanges: [
           DDBEnricherData.ChangeHelper.ac5eChange(
-            conditions.join(" || "),
+            value,
             20,
             "flags.automated-conditions-5e.save.advantage",
           ),

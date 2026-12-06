@@ -51,6 +51,11 @@ import Camouflage from "../../../src/parser/enrichers/monster/Generic/Camouflage
 import ImprovedCritical from "../../../src/parser/enrichers/monster/Generic/ImprovedCritical";
 import BloodFrenzy from "../../../src/parser/enrichers/monster/Generic/BloodFrenzy";
 import Grappler from "../../../src/parser/enrichers/monster/Generic/Grappler";
+import Evasion from "../../../src/parser/enrichers/monster/Generic/Evasion";
+import SureFooted from "../../../src/parser/enrichers/monster/Generic/SureFooted";
+import DuergarResilience from "../../../src/parser/enrichers/monster/Generic/DuergarResilience";
+import TurnResistance from "../../../src/parser/enrichers/monster/Generic/TurnResistance";
+import Ambusher from "../../../src/parser/enrichers/monster/Generic/Ambusher";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -61,13 +66,16 @@ beforeAll(() => {
 
 type TEnricher = new (options: any) => any;
 
-function effectsFor(Enricher: TEnricher, name: string): any[] {
-  return makeEnricherData(Enricher, { name, actions: null }).effects;
+function effectsFor(Enricher: TEnricher, name: string, strippedHtml?: string): any[] {
+  const ddbParser = strippedHtml === undefined ? {} : { strippedHtml };
+  return makeEnricherData(Enricher, { name, actions: null, ddbParser }).effects;
 }
 
-function ac5eChangesFor(Enricher: TEnricher, name: string): any[] {
-  return effectsFor(Enricher, name).flatMap((hint: any) => hint.ac5eChanges ?? []);
+function ac5eChangesFor(Enricher: TEnricher, name: string, strippedHtml?: string): any[] {
+  return effectsFor(Enricher, name, strippedHtml).flatMap((hint: any) => hint.ac5eChanges ?? []);
 }
+
+const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
 
 describe("Monster generic AC5e trait enrichers", () => {
   it("Magic Resistance pairs a midi twin with an ac5e save advantage", () => {
@@ -100,23 +108,172 @@ describe("Monster generic AC5e trait enrichers", () => {
     expect(effectsFor(KeenSenses, "Keen Mind")).toHaveLength(0);
   });
 
-  it("Sunlight Sensitivity family emits disabled toggles on the core actor-level mode keys", () => {
-    for (const name of ["Sunlight Sensitivity", "Light Sensitivity", "Sunlight Hypersensitivity"]) {
-      const effects = effectsFor(SunlightSensitivity, name);
-      expect(effects[0].options.disabled).toBe(true);
-      expect(effects[0].ac5eOnly).toBeUndefined();
-      expect(effects[0].changes.map((c: any) => [c.key, c.value])).toEqual([
-        ["system.rolls.attack.mode", "-1"],
-        ["system.rolls.ability.check.mode", "-1"],
-      ]);
-    }
-    // Sunlight Weakness covers saves too
-    const weakness = effectsFor(SunlightSensitivity, "Sunlight Weakness");
-    expect(weakness[0].changes.map((c: any) => c.key)).toEqual([
-      "system.rolls.attack.mode",
-      "system.rolls.ability.check.mode",
-      "system.rolls.ability.save.mode",
+  it.each([
+    [
+      "Sunlight Sensitivity",
+      "While in sunlight, the gloomkin has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.",
+      ["system.rolls.attack.mode", "system.skills.prc.roll.mode"],
+    ],
+    [
+      "Sunlight Sensitivity",
+      "While in sunlight, the gloomkin has Disadvantage on ability checks and attack rolls.",
+      ["system.rolls.attack.mode", ...ABILITIES.map((a) => `system.abilities.${a}.check.roll.mode`)],
+    ],
+    [
+      "Light Sensitivity",
+      "While in Bright Light, the gloomkin has Disadvantage on attack rolls.",
+      ["system.rolls.attack.mode"],
+    ],
+    [
+      "Sunlight Weakness",
+      "While in sunlight, the gloomkin has disadvantage on attack rolls, ability checks, and saving throws.",
+      [
+        "system.rolls.attack.mode",
+        ...ABILITIES.map((a) => `system.abilities.${a}.check.roll.mode`),
+        ...ABILITIES.map((a) => `system.abilities.${a}.save.roll.mode`),
+        "system.attributes.death.roll.mode",
+      ],
+    ],
+    [
+      "Sun Sickness",
+      "While in sunlight, the gloomkin has Disadvantage on d20 test;D20 Tests. It wilts if it stays there too long.",
+      [
+        "system.rolls.attack.mode",
+        ...ABILITIES.map((a) => `system.abilities.${a}.check.roll.mode`),
+        ...ABILITIES.map((a) => `system.abilities.${a}.save.roll.mode`),
+        "system.attributes.death.roll.mode",
+      ],
+    ],
+  ] as [string, string, string[]][])("%s reads its Disadvantage scope from the text: %s", (name, text, keys) => {
+    const effects = effectsFor(SunlightSensitivity, name, text);
+    expect(effects).toHaveLength(1);
+    expect(effects[0].options.disabled).toBe(true);
+    expect(effects[0].ac5eOnly).toBeUndefined();
+    expect(effects[0].changes.map((c: any) => c.key)).toEqual(keys);
+    expect(effects[0].changes.every((c: any) => c.value === "-1")).toBe(true);
+  });
+
+  it("Sunlight Sensitivity names the light the text names and skips text with no Disadvantage", () => {
+    const bright = effectsFor(SunlightSensitivity, "Light Sensitivity", "While in Bright Light, the gloomkin has Disadvantage on attack rolls and checks.");
+    expect(bright[0].options.description).toContain("bright light");
+    expect(bright[0].changes).toHaveLength(7);
+    expect(effectsFor(SunlightSensitivity, "Sunlight Hypersensitivity", "The gloomkin takes 10 radiant damage when it starts its turn in sunlight.")).toEqual([]);
+  });
+
+  it.each([
+    [
+      "If the lurker is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, it instead takes no damage if it succeeds on the saving throw, and only half damage if it fails, provided it doesn't have the Incapacitated condition.",
+      "flags.midi-qol.superSaver.dex",
+      true,
+    ],
+    [
+      "If the lurker is subjected to an effect that allows it to make a saving throw to take only half damage, it instead takes no damage if it succeeds on the saving throw, and only half damage if it fails.",
+      "flags.midi-qol.superSaver.all",
+      false,
+    ],
+  ])("Evasion clears the text-read Incapacitated status and keeps the midi super saver: %s", (text, key, incapacitated) => {
+    const enricher = makeEnricherData(Evasion, { name: "Evasion", actions: null, ddbParser: { strippedHtml: text } });
+    expect(enricher.clearAutoEffects).toBe(true);
+    const [effect] = enricher.effects;
+    expect(effect.midiOnly).toBe(true);
+    expect(effect.options?.transfer).toBe(true);
+    expect(effect.midiChanges?.[0].key).toBe(key);
+    expect(effect.midiChanges?.[0].value).toBe(`workflow?.saveActivity?.damage?.onSave === "half"${incapacitated ? " && !target.statuses?.incapacitated" : ""}`);
+    expect(effect.options?.description?.includes("Incapacitated")).toBe(incapacitated);
+  });
+
+  it.each([
+    [
+      "The lurker has advantage on Strength and Dexterity saving throws made against effects that would knock it prone.",
+      ["(riderStatuses.prone) && (ability.str || ability.dex)"],
+    ],
+    [
+      "The lurker has advantage on ability checks and saving throws made against effects that would knock it prone.",
+      [
+        "riderStatuses.prone",
+        "optin; true; name=Sure-Footed; description=Check against being knocked prone",
+      ],
+    ],
+    [
+      "The lurker has advantage on saving throws against being moved against its will or knocked prone.",
+      [
+        "riderStatuses.prone",
+        "optin; true; name=Sure-Footed; description=Save against being moved against its will",
+      ],
+    ],
+  ])("Sure-Footed reads its Prone advantage scope from the text: %s", (text, values) => {
+    const changes = ac5eChangesFor(SureFooted, "Sure-Footed", text);
+    expect(changes.map((change: any) => change.value)).toEqual(values);
+    expect(changes[0].key).toBe("flags.automated-conditions-5e.save.advantage");
+  });
+
+  it.each([
+    [
+      "The stonefolk has advantage on saving throws against poison, spells, and illusions, as well as to resist being charmed or paralyzed.",
+      "riderStatuses.charmed || riderStatuses.paralyzed || riderStatuses.poisoned || damageTypes.poison || isSpell",
+    ],
+    [
+      "The stonefolk has Advantage on saving throws against spells and saving throws to avoid or end the Charmed, Paralyzed, or Poisoned condition.",
+      "riderStatuses.charmed || riderStatuses.paralyzed || riderStatuses.poisoned || isSpell",
+    ],
+    ["The stonefolk has advantage on saving throws against poison.", "riderStatuses.poisoned || damageTypes.poison"],
+  ])("Duergar Resilience reads its list from the text: %s", (text, value) => {
+    const changes = ac5eChangesFor(DuergarResilience, "Duergar Resilience", text);
+    expect(changes).toHaveLength(1);
+    expect(changes[0].value).toBe(value);
+  });
+
+  it("Turn Resistance matches turning items and activities by name", () => {
+    const [change] = ac5eChangesFor(TurnResistance, "Turn Resistance");
+    expect(change.key).toBe("flags.automated-conditions-5e.save.advantage");
+    // AC5e evaluates a condition as JavaScript against its sandbox
+    const evaluate = new Function("sandbox", `with (sandbox) { return (${change.value}); }`);
+    const result = (item: string, activity: string) => evaluate({ item: { name: item }, activity: { name: activity } });
+    expect(result("Channel Divinity", "Turn Undead")).toBe(true);
+    expect(result("Channel Divinity: Turn the Unholy", "")).toBe(true);
+    expect(result("Sacred Flame", "Cast")).toBe(false);
+  });
+
+  it.each([
+    [
+      "In the first round of a combat, the lurker has advantage on attack rolls against any creature that hasn't taken a turn yet.",
+      "combat.round === 1 && combat.turn < opponentActor.combatTurn",
+    ],
+    [
+      "During the first round of combat, the lurker has advantage on attack rolls against any creature that hasn’t had a turn yet.",
+      "combat.round === 1 && combat.turn < opponentActor.combatTurn",
+    ],
+    [
+      "In the first round of a combat, the lurker has Advantage on attack rolls against any creature it has surprised.",
+      "optin; combat.round === 1 && combat.turn < opponentActor.combatTurn; name=Ambusher; description=Attack against a creature surprised at the start of this combat",
+    ],
+    [
+      "In the first round of a combat, the lurker has Advantage on attack rolls against any creature that began the combat surprised.",
+      "optin; combat.round === 1; name=Ambusher; description=Attack against a creature that began this combat surprised",
+    ],
+  ])("Ambusher gates attack advantage on the first round: %s", (text, value) => {
+    const changes = ac5eChangesFor(Ambusher, "Ambusher", text);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.advantage", value });
+  });
+
+  it("Ambusher adds a critical hit opt-in and skips text with no Advantage", () => {
+    const changes = ac5eChangesFor(
+      Ambusher,
+      "Ambusher",
+      "In the first round of a combat, the lurker has Advantage on attack rolls against any creature that began the encounter surprised. Any hit the lurker scores against such a creature is a Critical Hit.",
+    );
+    expect(changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["flags.automated-conditions-5e.attack.advantage", "optin; combat.round === 1; name=Ambusher; description=Attack against a creature that began this combat surprised"],
+      ["flags.automated-conditions-5e.damage.critical", "optin; combat.round === 1; name=Ambusher; description=Hit against a creature that began this combat surprised"],
     ]);
+    expect(effectsFor(Ambusher, "Ambusher", "The lurker hides in the reeds before an ambush.")).toEqual([]);
+  });
+
+  it("Ambusher with Initiative wording uses the native initiative mode", () => {
+    const [effect] = effectsFor(Ambusher, "Ambusher", "The lurker has advantage on initiative rolls.");
+    expect(effect.ac5eOnly).toBeUndefined();
+    expect(effect.changes.map((c: any) => [c.key, c.value])).toEqual([["system.attributes.init.roll.mode", "1"]]);
   });
 
   it.each([
