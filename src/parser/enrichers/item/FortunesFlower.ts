@@ -1,0 +1,53 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+
+/**
+ * Fortune's Flower (The Griffon's Saddlebag: Book Two): five petals, the item's uses, never regained.
+ * An action pulls one off and drops it: a 5 percent chance (a d100 of 5 or lower) that it glimmers
+ * and recreates augury, a free cast whose condition says so. A glimmering petal grows 1d6 new flowers
+ * after 30 days in suitable ground; a picked flower withers after 7 days (text).
+ */
+export default class FortunesFlower extends DDBEnricherData {
+
+  static SPELL = "Augury";
+  static CONDITION = "Only when a dropped petal glimmers (a d100 of 5 or lower): a rune burns into it, recreating augury";
+
+  override get type(): IDDBActivityType {
+    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Drop a Petal",
+      activationType: "action",
+      activationCondition: "Pull off and drop one of the flower's petals: on a d100 of 5 or lower it glimmers and recreates augury, and 1d6 new fortune's flowers grow there after 30 days if the ground suits them",
+      overrideActivation: true,
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      data: {
+        roll: { prompt: false, visible: true, formula: "1d100", name: "Glimmer (5 or lower)" },
+        duration: { value: "", units: "inst", special: "", override: true },
+      },
+    };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      ...castFallbacks([{ spell: FortunesFlower.SPELL, activationType: "special", condition: FortunesFlower.CONDITION }]),
+      ...(shippedItemSpellNames(this).includes(FortunesFlower.SPELL) ? [] : [itemCast(FortunesFlower.SPELL)]),
+    ];
+  }
+
+  override get override(): IDDBOverrideData {
+    return itemUses(this, "5");
+  }
+
+  override async cleanup(): Promise<void> {
+    setItemCastUses(this.data, { unlimited: [FortunesFlower.SPELL] });
+    dropCastFallbacks(this, [FortunesFlower.SPELL]);
+    setItemCastDetails(this.data, {
+      [FortunesFlower.SPELL]: { activation: { type: "special", value: null, condition: FortunesFlower.CONDITION } },
+    });
+  }
+
+}

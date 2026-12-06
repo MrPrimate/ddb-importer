@@ -9739,6 +9739,198 @@ describe("The Griffon's Saddlebag: Book Two item pass, E (2026-12-06)", () => {
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, F (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, any> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("sets the pools DDB's payload has no limited use for", () => {
+    // five petals and a single book, never regained
+    expect(named(ItemEnrichers.FortunesFlower, "Fortune's Flower").override.uses).toMatchObject({ max: "5", recovery: [] });
+    // the glimmer is the petal's own action, so augury (or its fallback) takes none
+    expect(named(ItemEnrichers.FortunesFlower, "Fortune's Flower").additionalActivities[0].build.activationOverride.type).toBe("special");
+    expect(named(ItemEnrichers.FocusBreaker, "Focus Breaker", "weapon").override.uses).toMatchObject({ max: "1", recovery: [] });
+  });
+
+  it("lights the faeflame torch and rolls the faerie fire's 3d6 fire beside DDB's cast, without concentration", async () => {
+    const torch = named(ItemEnrichers.FaeflameTorch, "Faeflame Torch");
+    expect(torch.type).toBe("damage");
+    expect(torch.activity).toMatchObject({ name: "Faerie Fire: Fire Damage", noConsumeTargets: true, data: { uses: { max: "" } } });
+    expect(torch.activity.data.damage.parts[0]).toMatchObject({ number: 3, denomination: 6, types: ["fire"] });
+    expect(names(torch)).toEqual(["Blue Flames", "Outline Illusions"]);
+    expect(torch.additionalActivities[1].overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(effect(torch, "Faeflame Torch: Lit")).toMatchObject({ type: "enchant", activityMatch: "Blue Flames" });
+    const casts = await parsedCasts(ItemEnrichers.FaeflameTorch, ["Faerie Fire"], { name: "Faeflame Torch" });
+    expect(casts["Faerie Fire"].spell.properties).toContain("concentration");
+    expect(casts["Faerie Fire"].activation).toMatchObject({ type: "action", override: true });
+    expect(casts["Faerie Fire"].target.template).toMatchObject({ type: "sphere", size: "20" });
+  });
+
+  it("summons the chariot's two nightmares with +1 AC and the fox as an elemental cat", () => {
+    expect(findSRDItemSummon("Fell-Rider Chariot")).toMatchObject({ placement: "primary", profiles: [{ creature: "Nightmare", count: "2" }], revert: { activationType: "action" } });
+    const chariot = named(ItemEnrichers.FellRiderChariot, "Fell-Rider Chariot");
+    expect(chariot).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    expect(chariot.activity).toMatchObject({
+      name: "Summon the Nightmares",
+      profileKeys: [{ name: "SRDCreatureNightmare2014", count: "2" }],
+      summons: { bonuses: { ac: "1" } },
+      data: { duration: { value: "", units: "spec" } },
+    });
+    expect(names(chariot)).toEqual(["Dismiss the Nightmares", "Cross the Ethereal Boundary"]);
+    // DDB's always-on fire resistance becomes a toggle for riding in it
+    const chariotData = { name: "Fell-Rider Chariot", effects: [{ name: "Fell-Rider Chariot", disabled: false, system: { changes: [{ key: "system.traits.dr.value", value: "fire" }] } }] };
+    chariot.override.func({ enricher: { data: chariotData } });
+    expect(chariotData.effects[0].disabled).toBe(true);
+
+    expect(findSRDItemSummon("Foxfire Charm")).toMatchObject({ free: true, profiles: [{ creature: "Cat" }] });
+    const charm = named(ItemEnrichers.FoxfireCharm, "Foxfire Charm");
+    expect(charm.activity).toMatchObject({ name: "Kindle the Fox", noConsumeTargets: true, profileKeys: [{ name: "SRDCreatureCat2014" }], data: { creatureTypes: ["elemental"] } });
+  });
+
+  it("fells the greataxe's spectral tree as a line save knocking Prone, with Advantage to chop trees", () => {
+    const axe = named(ItemEnrichers.FellingGreataxe, "Felling Greataxe", "weapon");
+    const [tree] = axe.additionalActivities;
+    expect(tree).toMatchObject({
+      init: { name: "Fell a Spectral Tree", type: "save" },
+      build: { saveOverride: { ability: ["dex"], dc: { formula: "13" } }, targetOverride: { template: { type: "line", size: "60", width: "5" } } },
+      overrides: { addItemConsume: true, itemConsumeValue: "1", data: { damage: { onSave: "half" } } },
+    });
+    expect(effect(axe, "Prone")).toMatchObject({ activityMatch: "Fell a Spectral Tree", statuses: ["Prone"] });
+    const felling = axe.effects.filter((hint: any) => hint.name === "Felling Greataxe: Tree Felling");
+    expect(felling.map((hint: any) => [Boolean(hint.ac5eOnly), Boolean(hint.ac5eNever)])).toEqual([[true, false], [false, true]]);
+  });
+
+  it("gives the feywatch shield +5 opt-ins, or disabled bonuses without AC5e", () => {
+    const shield = named(ItemEnrichers.FeywatchShield, "Feywatch Shield");
+    const [withAc5e, illusions, charm] = shield.effects;
+    expect(withAc5e.ac5eChanges.map((change: any) => change.key)).toEqual(["flags.automated-conditions-5e.check.bonus", "flags.automated-conditions-5e.save.bonus"]);
+    expect(withAc5e.ac5eChanges.every((change: any) => change.value.startsWith("bonus=5; optin"))).toBe(true);
+    expect(illusions).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(illusions.changes.map((change: any) => change.key)).toContain("system.abilities.int.check.roll.bonus");
+    expect(charm).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(charm.changes).toHaveLength(6);
+    expect(charm.changes[0]).toMatchObject({ key: "system.abilities.str.save.roll.bonus", value: "5" });
+  });
+
+  it("lashes the ivy's vines as a bonus action at one creature within 5 feet", () => {
+    const ivy = named(ItemEnrichers.FeywoodIvy, "Feywood Ivy");
+    expect(ivy.type).toBe("save");
+    expect(ivy.activity).toMatchObject({ name: "Lashing Vines", activationType: "bonus", noTemplate: true, data: { range: { value: "5", units: "ft" }, target: { affects: { type: "creature", count: "1" } } } });
+    // the enricher's own activities replace DDB's parsed ones, so the escape check is rebuilt
+    expect(names(ivy)).toEqual(["Sprout the Vines", "Escape Check (Strength)", "Escape Check (Dexterity)"]);
+    const [, strength, dexterity] = ivy.additionalActivities;
+    expect(strength.build.checkOverride).toMatchObject({ ability: "str", dc: { formula: "13" } });
+    expect(dexterity.build.checkOverride).toMatchObject({ ability: "dex", dc: { formula: "13" } });
+    expect(strength.build.rangeOverride).toMatchObject({ units: "spec" });
+    // named ids are truncated, so the two checks must still differ
+    expect(strength.init.id).not.toBe(dexterity.init.id);
+  });
+
+  it("spends a focus point to guide an ally, with the monk's radiant die rolled from the wraps", () => {
+    const fists = named(ItemEnrichers.FistsOfTheGuidingStar, "Fists of the Guiding Star");
+    expect(fists.activity.additionalConsumptionTargets).toEqual([expect.objectContaining({ type: "itemUses", target: "feat:monks-focus", value: "1" })]);
+    expect(fists.additionalActivities[0].overrides.data.damage.critical).toEqual({ allow: true });
+    expect(fists.additionalActivities[0].overrides.data.damage.parts[0]).toMatchObject({ types: ["radiant"], custom: { enabled: true, formula: "@scale.monk.die + max(@abilities.wis.mod, 1)" } });
+    const [withAc5e, without] = fists.effects;
+    expect(withAc5e.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.advantage", value: "usesCount=1; 1" });
+    expect(without).toMatchObject({ ac5eNever: true, changes: [{ key: "attack", type: "dnd5e.advantage", value: "1" }], options: { durationSeconds: 6, expiry: "sourceEnd" } });
+  });
+
+  it("casts the flamebreather's burning hands at DC 13 on the item's dawn use", async () => {
+    const staff = named(ItemEnrichers.FlamebreatherStaff, "Flamebreather Staff", "weapon");
+    expect(staff.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Cast Burning Hands", "Burning Hands"]);
+    expect(staff.additionalActivities[1].overrides).toMatchObject({ addSpellUuid: "Burning Hands", addItemConsume: true, itemConsumeValue: "1" });
+    const casts = await parsedCasts(ItemEnrichers.FlamebreatherStaff, ["Burning Hands"], { name: "Flamebreather Staff" });
+    expect(casts["Burning Hands"].spell.challenge).toMatchObject({ save: "13", override: true });
+    expect(casts["Burning Hands"].consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+  });
+
+  it("floods a 10-foot cylinder around the pauldron's wearer with concentration", () => {
+    const pauldron = named(ItemEnrichers.FloodPauldron, "Flood Pauldron");
+    expect(pauldron.activity.data).toMatchObject({
+      damage: { onSave: "half" },
+      target: { template: { type: "cylinder", size: "10", height: "20" } },
+      duration: { value: "10", units: "minute", concentration: true },
+    });
+  });
+
+  it("breaks focus on a hit and dispels everything within 60 feet once", async () => {
+    const maul = named(ItemEnrichers.FocusBreaker, "Focus Breaker", "weapon");
+    // the attack carries the rider, which WeaponProperties would keep off it
+    expect(maul.activity).toEqual({ noeffect: false });
+    const [shakenAc5e, shaken] = maul.effects;
+    expect(shakenAc5e.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.concentration.disadvantage", value: "usesCount=1; 1" });
+    expect(shaken).toMatchObject({ ac5eNever: true, activityTypesMatch: ["attack"], changes: [{ key: "system.attributes.concentration.roll.mode", value: "-1" }] });
+    // the save the hit forces comes at once, so the rider lapses with the wielder's turn
+    expect(shaken.options).toMatchObject({ durationSeconds: 6, expiry: "sourceEnd" });
+    expect(maul.additionalActivities[1]).toMatchObject({ init: { name: "Dispel Magic" }, build: { spellOverride: { level: 5 } } });
+    const casts = await parsedCasts(ItemEnrichers.FocusBreaker, ["Dispel Magic"], { name: "Focus Breaker" });
+    expect(casts["Dispel Magic"]).toMatchObject({ range: { units: "self" }, target: { template: { type: "radius", size: "60" } }, spell: { level: 5 } });
+  });
+
+  it("adds the circlet's concentration bonus by the spell's level, up to +3", () => {
+    const circlet = named(ItemEnrichers.FocusCirclet, "Focus Circlet");
+    const [withAc5e, ...fallbacks] = circlet.effects;
+    expect(withAc5e.ac5eChanges.map((change: any) => change.value.split(";")[0])).toEqual(["bonus=1", "bonus=2", "bonus=3"]);
+    expect(withAc5e.ac5eChanges[2].value).toContain("rollingActor.concentrationItem.level >= 3");
+    expect(withAc5e.ac5eChanges.every((change: any) => change.key === "flags.automated-conditions-5e.concentration.bonus")).toBe(true);
+    expect(fallbacks.map((hint: any) => [hint.ac5eNever, hint.options.disabled, hint.changes[0].value])).toEqual([[true, true, "1"], [true, true, "2"], [true, true, "3"]]);
+  });
+
+  it("fixes the cloak's minute and the spark's tool Advantage", () => {
+    expect(named(ItemEnrichers.ForecastersCloak, "Forecaster's Cloak").activity.data.duration).toMatchObject({ value: "1", units: "minute" });
+    const spark = named(ItemEnrichers.ForgekeepersSpark, "Forgekeeper's Spark");
+    const [withAc5e, without] = spark.effects;
+    expect(withAc5e.ac5eChanges[0].value).toContain("tool.cook || tool.glassblower || tool.smith || tool.tinker");
+    expect(without.changes.map((change: any) => change.key)).toEqual(["system.tools.cook.roll.mode", "system.tools.glassblower.roll.mode", "system.tools.smith.roll.mode", "system.tools.tinker.roll.mode"]);
+  });
+
+  it("retaliates from the dragon shield, half on a save, and ignites the attacker", () => {
+    const shield = named(ItemEnrichers.ForgeworkDragonShield, "Forgework Dragon Shield");
+    expect(shield.activity).toMatchObject({ name: "Dragon's Retaliation", activationType: "reaction", data: { damage: { onSave: "half" }, range: { value: "5" } } });
+    expect(names(shield)).toEqual(["Ignited: Fire Damage"]);
+    expect(effect(shield, "Ignited")).toMatchObject({ activityMatch: "Dragon's Retaliation", options: { transfer: false } });
+    expect(effect(shield, "Ignited").midiChanges[0]).toMatchObject({ key: "flags.midi-qol.OverTime" });
+  });
+
+  it("swaps the frostburn spear between ice and flames as two transfer effects", async () => {
+    const spear = named(ItemEnrichers.FrostburnSpear, "Frostburn Spear", "weapon");
+    const data = { type: "weapon", system: { properties: ["thr", "ver"] } };
+    spear.override.func({ enricher: { data } });
+    expect(data.system.properties).toContain("ret");
+    const ice = effect(spear, "Frostburn Spear: Ice");
+    const flames = effect(spear, "Frostburn Spear: Flames");
+    expect(ice.options.disabled).toBe(false);
+    expect(flames.options.disabled).toBe(true);
+    expect(ice.changes.map((change: any) => [change.key, change.value])).toEqual([["system.traits.dr.value", "fire"], ["damage", "1d6[cold]"]]);
+    expect(flames.changes.map((change: any) => [change.key, change.value])).toEqual([["system.traits.dr.value", "cold"], ["damage", "1d6[fire]"]]);
+    const casts = await parsedCasts(ItemEnrichers.FrostburnSpear, ["Fire Shield"], { name: "Frostburn Spear" });
+    expect(casts["Fire Shield"]).toMatchObject({ range: { value: "30", units: "ft" }, target: { affects: { type: "creature", count: "1" } } });
+  });
+
+  it("gives the chimeric hide three once-a-day aspects and makes DDB's save the goat's charge", () => {
+    const hide = named(ItemEnrichers.FusedChimericHide, "Fused Chimeric Hide");
+    expect(hide.activity).toMatchObject({ name: "Goat Charge", activationType: "special", noConsumeTargets: true });
+    expect(names(hide)).toEqual(["Aspect of the Dragon", "Aspect of the Goat", "Aspect of the Lion"]);
+    const [dragon] = hide.additionalActivities;
+    expect(dragon.build.healingPart).toMatchObject({ bonus: "20", types: ["temphp"] });
+    expect(dragon.overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(effect(hide, "Aspect of the Dragon").changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "fire" });
+    const lion = hide.effects.find((hint: any) => hint.name === "Aspect of the Lion" && hint.ac5eOnly);
+    expect(lion.ac5eChanges[0].value).toContain("checkNearby(opponentId, 'different', 5");
+    expect(lion.ac5eChanges[0].value).not.toContain("optin");
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);
