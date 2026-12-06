@@ -42,6 +42,12 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Abjurer's Bangle (Uncommon)": "Abjurer's Bangle",
     "Abjurer's Bangle (Rare)": "Abjurer's Bangle",
     "Abjurer's Bangle (Very Rare)": "Abjurer's Bangle",
+    "Captain's Pride (Leather)": "Captain's Pride",
+    "Captain's Pride (Studded Leather)": "Captain's Pride",
+    "Celestial Sunrise (Common)": "Celestial Sunrise",
+    "Celestial Sunrise (Uncommon)": "Celestial Sunrise",
+    // one record per bow or crossbow, and the root; an include hint would also catch the Candleflame Helm
+    ...Object.fromEntries(["Bow", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((bow) => [`Candleflame ${bow}`, "Candleflame Weapon"])),
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -66,6 +72,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // the SRD summon table matches these too; their enrichers extend that one
     "Staff of Ruling": "Staff of Ruling",
     "Bracers of the Iron Octopus": "Bracers of the Iron Octopus",
+    "Conspirator's Coat": "Conspirator's Coat",
     "Wand of Wonder": "Wand of Wonder",
     "Wand of Wonder (Legacy)": "Wand of Wonder",
     "Wand of the Alicorn": "Wand of the Alicorn",
@@ -842,6 +849,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "True Name": ItemEnrichers.TrueName,
     "Bloodsbane": ItemEnrichers.Bloodsbane,
     "Abjurer's Bangle": ItemEnrichers.AbjurersBangle,
+    "Captain's Pride": ItemEnrichers.CaptainsPride,
+    "Celestial Sunrise": ItemEnrichers.CelestialSunrise,
+    "Candleflame Weapon": ItemEnrichers.CandleflameWeapon,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,

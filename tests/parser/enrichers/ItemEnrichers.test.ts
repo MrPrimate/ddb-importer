@@ -9048,6 +9048,284 @@ describe("The Griffon's Saddlebag: Book Two item pass, A and B (2026-12-03)", ()
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, C (2026-12-05)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, any> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("sets the pools DDB's payload has no limited use for", () => {
+    const pool = (Enricher: TEnricher, name: string, parsingType?: string) => {
+      const { uses } = named(Enricher, name, parsingType).override;
+      return [uses.max, uses.recovery];
+    };
+    const dawn = [{ period: "dawn", type: "recoverAll" }];
+    expect(pool(ItemEnrichers.CamillasQuicksilverMirror, "Camilla's Quicksilver Mirror")).toEqual(["3", dawn]);
+    expect(pool(ItemEnrichers.CampersCrutch, "Camper's Crutch", "weapon")).toEqual(["1", [{ period: "dusk", type: "recoverAll" }]]);
+    expect(pool(ItemEnrichers.CandleflameWeapon, "Candleflame Longbow", "weapon")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.CanisterOfVreyvalsSoothingTea, "Canister of Vreyval's Soothing Tea")).toEqual(["10", []]);
+    expect(pool(ItemEnrichers.CaptainsPride, "Captain's Pride (Leather)")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.CarrionShroud, "Carrion Shroud")).toEqual(["1", [{ period: "dusk", type: "recoverAll" }]]);
+    expect(pool(ItemEnrichers.ChimericCollar, "Chimeric Collar")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.ChronomancersEyepiece, "Chronomancer's Eyepiece")).toEqual(["5", [{ period: "dawn", type: "formula", formula: "1d4 + 1" }]]);
+    expect(pool(ItemEnrichers.ClaymoreOfTheGreatBadger, "Claymore of the Great Badger", "weapon")).toEqual(["3", dawn]);
+    expect(pool(ItemEnrichers.ClubOfDancing, "Club of Dancing", "weapon")).toEqual(["3", [{ period: "dusk", type: "formula", formula: "1d3" }]]);
+    expect(pool(ItemEnrichers.ClubOfTheForestDrake, "Club of the Forest Drake", "weapon")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.CometBallista, "Comet Ballista", "weapon")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.ConspiratorsCoat, "Conspirator's Coat")).toEqual(["5", [{ period: "dusk", type: "formula", formula: "1d4 + 1" }]]);
+    expect(pool(ItemEnrichers.CourtesansFanblade, "Courtesan's Fanblade", "weapon")).toEqual(["3", [{ period: "dawn", type: "formula", formula: "1d3" }]]);
+    expect(pool(ItemEnrichers.CrownOfStorms, "Crown of Storms")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.CubeOfTeleportation, "Cube of Teleportation")).toEqual(["3", [{ period: "dawn", type: "formula", formula: "1d3" }]]);
+    // a found band holds no potions
+    expect(named(ItemEnrichers.ContingencyBand, "Contingency Band").override.uses).toMatchObject({ max: "3", spent: 3, recovery: [] });
+  });
+
+  it("lights the candleflame weapons for 2 fire on ranged hits and keeps the conflagration on the daily use", () => {
+    const bow = named(ItemEnrichers.CandleflameWeapon, "Candleflame Shortbow", "weapon", { range: 80, longRange: 320 });
+    expect(names(bow)).toEqual(["Light the Candle", "Conflagration"]);
+    const [light, burst] = bow.additionalActivities;
+    expect(light).toMatchObject({ init: { type: "enchant" }, overrides: { data: { enchant: { self: true } } } });
+    expect(burst).toMatchObject({ overrides: { addItemConsume: true, itemConsumeValue: "1" }, build: { rangeOverride: { value: "320" } } });
+    const [lit, rider] = bow.effects;
+    // the root is DDB's ammunition, which a weapon restriction would refuse to enchant
+    const root = named(ItemEnrichers.CandleflameWeapon, "Candleflame Bow", "wondrous");
+    expect(root.additionalActivities[0].overrides.data.restrictions.type).toBe("");
+    expect(light.overrides.data.restrictions.type).toBe("weapon");
+    // the root's consumable stub has no attunement field to hide its magic behind
+    const rootData: any = { type: "consumable", system: {} };
+    root.override.func({ enricher: { data: rootData } });
+    expect(rootData.system.attunement).toBe("required");
+    const bowData: any = { type: "weapon", system: { attunement: "" } };
+    bow.override.func({ enricher: { data: bowData } });
+    expect(bowData.system.attunement).toBe("");
+    const bonus = lit.changes.find((change: any) => change.key === "damage");
+    expect(bonus.value).toBe("2[fire]");
+    expect(JSON.parse(bonus.conditions)).toContainEqual({ k: "roll.attack.type", o: "exact", v: "ranged" });
+    expect(lit.data.flags.ddbimporter.effectRiders).toEqual([rider.data._id]);
+  });
+
+  it("moves always-on modifiers DDB grants into the form or aspect they belong to", () => {
+    const strip = (enricher: any, name: string, changes: { key: string; value: string }[]) => {
+      const data: any = { name, effects: [{ name, system: { changes } }] };
+      enricher.override.func({ enricher: { data } });
+      return data.effects[0].system.changes.map((change: any) => change.key);
+    };
+    const pride = named(ItemEnrichers.CaptainsPride, "Captain's Pride (Leather)");
+    expect(strip(pride, "Captain's Pride (Leather)", [
+      { key: "system.traits.dr.value", value: "acid" },
+      { key: "system.traits.dr.bypasses", value: "mgc" },
+      { key: "system.attributes.movement.speeds.walk", value: "10" },
+    ])).toEqual([]);
+    const form = effect(pride, "Captain's Pride: Watery Form");
+    expect(form.activityMatch).toBe("Watery Form");
+    expect(form.changes.map((change: any) => change.value)).toEqual(["10", "bludgeoning", "piercing", "slashing", "mgc", "acid"]);
+    expect(pride.activity.data.duration).toMatchObject({ value: "1", units: "minute", concentration: true });
+
+    const shroud = named(ItemEnrichers.CarrionShroud, "Carrion Shroud");
+    expect(strip(shroud, "Carrion Shroud", [
+      { key: "system.traits.dr.value", value: "poison" },
+      { key: "system.attributes.movement.speeds.fly", value: "60" },
+    ])).toEqual(["system.traits.dr.value"]);
+    expect(effect(shroud, "Carrion Shroud: Vulture Wings").changes[0]).toMatchObject({ key: "system.attributes.movement.speeds.fly", value: "60" });
+
+    const crown = named(ItemEnrichers.CrownOfStorms, "Crown of Storms");
+    expect(strip(crown, "Crown of Storms", [
+      { key: "system.traits.dr.value", value: "lightning" },
+      { key: "system.attributes.movement.speeds.fly", value: "30" },
+    ])).toEqual(["system.traits.dr.value"]);
+    expect(effect(crown, "Crown of Storms: Stormbringer").changes.map((change: any) => change.key)).toEqual([
+      "system.attributes.movement.speeds.fly", "system.attributes.movement.hover",
+    ]);
+  });
+
+  it("casts the crown's thunderwave at 2nd level, and the first of each aspect at 4th, spending no charge", () => {
+    const crown = named(ItemEnrichers.CrownOfStorms, "Crown of Storms");
+    expect(names(crown)).toEqual(["Lightning Bolt", "Retaliating Bolt", "Thunderwave", "Thunderwave: First Cast"]);
+    const [, , second, first] = crown.additionalActivities;
+    expect([second.build.spellOverride.level, first.build.spellOverride.level]).toEqual([2, 4]);
+    expect([second.overrides.addItemConsume, first.overrides.addItemConsume]).toEqual([false, false]);
+    // the aspect comes once a dawn, so its 4th-level first cast does too
+    expect(first.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(first.overrides.addSpellUuid).toBe("Thunderwave");
+    expect(first.init.id).not.toBe(second.init.id);
+  });
+
+  it("makes the crown's aspect a self-enchantment whose riders are its flight, bolts and casts", () => {
+    const crown = named(ItemEnrichers.CrownOfStorms, "Crown of Storms");
+    expect(crown.activity).toMatchObject({ addItemConsume: true, data: { enchant: { self: true } } });
+    const flight = effect(crown, "Crown of Storms: Stormbringer");
+    expect(flight.options.transfer).toBe(true);
+    const aspect = crown.effects.find((hint: any) => hint.type === "enchant");
+    expect(aspect.data.flags.ddbimporter).toEqual({
+      activityRiders: crown.additionalActivities.map((activity: any) => activity.init.id),
+      effectRiders: [flight.data._id],
+    });
+    expect(new Set(aspect.data.flags.ddbimporter.activityRiders).size).toBe(4);
+  });
+
+  it("gives the quicksilver mirror its own stored reflection, and no time limit on the unattuned gaze", async () => {
+    const mirror = named(ItemEnrichers.CamillasQuicksilverMirror, "Camilla's Quicksilver Mirror");
+    expect(names(mirror)).toEqual(["Store Reflection", "Unattuned Gaze", "Take On a Stored Reflection"]);
+    const gaze = mirror.effects.find((hint: any) => hint.activityMatch === "Unattuned Gaze");
+    expect(gaze.options).toMatchObject({ durationSeconds: null, expiry: null });
+    // the gaze is the unattuned holder's
+    expect(mirror.additionalActivities[1].overrides.data.visibility.requireMagic).toBe(false);
+    expect(mirror.effects.find((hint: any) => hint.activityMatch === "Frighten").options.durationSeconds).toBe(60);
+    const casts = await parsedCasts(ItemEnrichers.CamillasQuicksilverMirror, ["Alter Self"], { ddbParser: { raw: { itemSpells: [] }, ddbDefinition: {} } });
+    // the alter self spell's other options and hour would apply, so the cast is dropped
+    expect(casts["Alter Self"]).toBeUndefined();
+  });
+
+  it("lets the forest drake's vines be escaped with either ability, and heals the caduceus pulse by its damage", () => {
+    const club = named(ItemEnrichers.ClubOfTheForestDrake, "Club of the Forest Drake", "weapon");
+    const escapes = club.additionalActivities.filter((activity: any) => activity.init.name.startsWith("Escape the Vines"));
+    expect(escapes).toHaveLength(2);
+    expect(new Set(escapes.map((activity: any) => activity.init.id)).size).toBe(2);
+    const flail = named(ItemEnrichers.CaduceusFlail, "Caduceus Flail", "weapon");
+    const heal = flail.additionalActivities.find((activity: any) => activity.init.name === "Healing Pulse");
+    expect(heal.overrides.data.healing.custom).toMatchObject({ enabled: true, formula: "0" });
+    expect(heal.overrides.noTemplate).toBe(false);
+  });
+
+  it("summons the conspirator's coat's three ravens for a charge", () => {
+    expect(findSRDItemSummon("Conspirator's Coat")).toMatchObject({ placement: "primary", charges: 1, profiles: [{ creature: "Raven", count: "3" }] });
+    const coat = named(ItemEnrichers.ConspiratorsCoat, "Conspirator's Coat");
+    expect(coat).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    expect(coat.activity).toMatchObject({
+      name: "Scatter into Ravens",
+      activationType: "bonus",
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      profileKeys: [{ name: "SRDCreatureRaven2014", count: "3" }],
+      data: { duration: { units: "spec" } },
+    });
+  });
+
+  it("gives each contingency band potion grade its own reaction heal and refunds a use when one is absorbed", () => {
+    const band = named(ItemEnrichers.ContingencyBand, "Contingency Band");
+    expect(band.activity.additionalConsumptionTargets).toEqual([{ type: "itemUses", target: "", value: "-1", scaling: { mode: "", formula: "" } }]);
+    const heals = band.additionalActivities;
+    expect(heals.map((heal: any) => heal.overrides.data.healing.bonus)).toEqual(["2", "4", "8", "20"]);
+    expect(new Set(heals.map((heal: any) => heal.init.id)).size).toBe(4);
+    expect(heals.every((heal: any) => heal.build.activationOverride.type === "reaction")).toBe(true);
+  });
+
+  it("scales the fanblade's charm person by the charges spent and keeps dancing lights free", async () => {
+    const fan = await parsedCasts(ItemEnrichers.CourtesansFanblade, ["Charm Person"], { name: "Courtesan's Fanblade" });
+    expect(fan["Charm Person"].consumption).toMatchObject({
+      targets: [{ type: "itemUses", value: "1", scaling: { mode: "amount", formula: "1" } }],
+      scaling: { allowed: true, max: "3" },
+    });
+    expect(fan["Charm Person"].spell).toMatchObject({ level: 1, challenge: { save: "13", override: true } });
+    const club = await parsedCasts(ItemEnrichers.ClubOfDancing, ["Dancing Lights"], { name: "Club of Dancing" });
+    expect(club["Dancing Lights"].consumption.targets).toEqual([]);
+    const crown = await parsedCasts(ItemEnrichers.CrownOfTheMindmasterMatriarch, ["Rary's Telepathic Bond", "Dominate Person"], { name: "Crown of the Mindmaster Matriarch" });
+    expect(crown["Rary's Telepathic Bond"].consumption.targets).toEqual([]);
+    expect(crown["Dominate Person"].uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    const cube = await parsedCasts(ItemEnrichers.CubeOfTeleportation, ["Teleportation Circle"], { name: "Cube of Teleportation" });
+    expect(cube["Teleportation Circle"].consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+  });
+
+  it("builds the weapons' on-hit riders and extra damage", () => {
+    const scythe = named(ItemEnrichers.CovoltScythe, "Covolt Scythe", "weapon", { range: 5, properties: [{ name: "Reach" }] });
+    expect(scythe.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 8, types: ["lightning"] });
+    // within 10 feet of the target the 10-foot reach hit
+    expect(scythe.additionalActivities[0].build.rangeOverride.value).toBe("20");
+
+    const ballista = named(ItemEnrichers.CometBallista, "Comet Ballista", "weapon", { range: 100, longRange: 400 });
+    expect(ballista.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 6, types: ["cold"] });
+    expect(names(ballista)).toEqual(["Comet Trail", "Hailing Comets"]);
+
+    const greataxe = named(ItemEnrichers.ChromaticObsidianGreataxe, "Chromatic Obsidian Greataxe", "weapon");
+    expect(greataxe.additionalActivities[0].build.damageParts.map((part: any) => part.types[0])).toEqual(["cold", "fire", "lightning", "radiant"]);
+    expect(greataxe.effects.every((hint: any) => hint.onSave && hint.activityMatch === "Chromatic Burst")).toBe(true);
+
+    const bow = named(ItemEnrichers.ChampionsGreatbow, "Champion's Greatbow", "weapon", { range: 150, longRange: 600 });
+    const javelin = bow.additionalActivities[0];
+    expect(javelin.overrides.data.range).toMatchObject({ value: "75", special: "Long range 300 feet" });
+    expect(javelin.overrides.data.damage).toMatchObject({ includeBase: true, parts: [{ custom: { formula: "@abilities.str.mod" } }] });
+    const data: any = { system: { activities: { a: { type: "attack", attack: { critical: { threshold: null } } }, b: { type: "attack", attack: { critical: { threshold: null } } }, c: { type: "utility" } } } };
+    bow.override.func({ enricher: { data } });
+    expect(data.system.damage.base.denomination).toBe(10);
+    expect(Object.values(data.system.activities).map((activity: any) => activity.attack?.critical.threshold)).toEqual([19, 19, undefined]);
+
+    const rapier = named(ItemEnrichers.ChargedRapier, "Charged Rapier", "weapon");
+    expect(rapier.additionalActivities[0].overrides.data.attack).toMatchObject({ bonus: "9", flat: true });
+    expect(rapier.effects[0].changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "lightning" });
+  });
+
+  it("enchants a weapon at the coldfire anvil with cold damage on its attacks", () => {
+    const anvil = named(ItemEnrichers.ColdfireAnvil, "Coldfire Anvil");
+    expect(anvil.type).toBe("enchant");
+    expect(anvil.activity.data).toMatchObject({ restrictions: { type: "weapon", allowMagical: false }, duration: { value: "7", units: "day" } });
+    const [coldfire] = anvil.effects;
+    const parts = coldfire.changes.find((change: any) => change.key === "activities[attack].damage.parts");
+    expect(JSON.parse(parts.value)).toMatchObject({ number: 1, denomination: 6, types: ["cold"] });
+  });
+
+  it("replaces DDB's always-on perception bonus with an opt-in and lights the potion's cone", () => {
+    const cuff = named(ItemEnrichers.CuffOfCaptions, "Cuff of Captions");
+    expect(cuff.clearAutoEffects).toBe(true);
+    expect(cuff.effects[0].ac5eChanges[0].value).toContain("bonus=2; optin; skill.prc");
+    expect(cuff.effects[1]).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+
+    const potion = (name: string) => named(ItemEnrichers.CelestialSunrise, name).effects;
+    expect(potion("Celestial Sunrise (Common)").map((hint: any) => hint.name)).toEqual(["Celestial Sunrise: Radiant Breath"]);
+    const uncommon = potion("Celestial Sunrise (Uncommon)");
+    expect(uncommon.map((hint: any) => hint.name)).toEqual(["Celestial Sunrise: Radiant Breath", "Celestial Sunrise: Night Eyes"]);
+    expect(uncommon[0].tokenChanges.slice(0, 3).map((change: any) => change.value)).toEqual(["40", "80", "53"]);
+  });
+
+  it("fixes the item data the attacks depend on: proficiency, ammunition and the coldfire weapon's shatter", () => {
+    const apply = (enricher: any, data: any) => {
+      enricher.override.func({ enricher: { data } });
+      return data;
+    };
+    const circlet = named(ItemEnrichers.CircletOfTheSharpenedMind, "Circlet of the Sharpened Mind");
+    expect(apply(circlet, { system: {} }).system.proficient).toBe(1);
+    const ballista = named(ItemEnrichers.CometBallista, "Comet Ballista", "weapon");
+    expect(apply(ballista, { system: { ammunition: { type: "crossbowBolt" } } }).system.ammunition.type).toBe("slingBullet");
+
+    const anvil = named(ItemEnrichers.ColdfireAnvil, "Coldfire Anvil");
+    const [shatter] = anvil.additionalActivities;
+    expect(shatter.init.id).toHaveLength(16);
+    expect(anvil.effects[0].data.flags.ddbimporter.activityRiders).toEqual([shatter.init.id]);
+  });
+
+  it("opens the fanblade into a fan that can't attack, lets the shroud's strike crit, and keeps the watery form on you", () => {
+    const fanblade = named(ItemEnrichers.CourtesansFanblade, "Courtesan's Fanblade", "weapon");
+    expect(names(fanblade)).toEqual(["Transform"]);
+    expect(fanblade.additionalActivities[0]).toMatchObject({ overrides: { activationType: "special", data: { enchant: { self: true } } } });
+    // hidden at every level (an NPC reads as level 0), and closing the fan is a bonus action
+    expect(fanblade.effects[0].changes.map((change: any) => change.value)).toEqual(["{} (Fan)", "improv", "Revert to Weapon", "1", "0", "bonus"]);
+
+    const strike = named(ItemEnrichers.CarrionShroud, "Carrion Shroud").additionalActivities[0];
+    expect(strike.overrides.data.damage.critical).toEqual({ allow: true });
+
+    const growth = effect(named(ItemEnrichers.ChimericCollar, "Chimeric Collar"), "Chimeric Growth");
+    expect(growth.changes[1]).toMatchObject({ key: "system.traits.languages.custom", value: ";Understands Draconic" });
+
+    const form = named(ItemEnrichers.CaptainsPride, "Captain's Pride").activity;
+    expect(form).toMatchObject({ rangeSelf: true, targetType: "self", data: { target: { affects: { type: "self" } } } });
+  });
+
+  it("offers Captain's Pride's escape Advantage as a disabled effect without AC5e", () => {
+    const fallback = effect(named(ItemEnrichers.CaptainsPride, "Captain's Pride"), "Captain's Pride: Watery Form (Escape)");
+    expect(fallback).toMatchObject({ ac5eNever: true, options: { transfer: true, disabled: true } });
+    expect(fallback.changes.map((change: any) => change.key)).toEqual([
+      "system.skills.acr.roll.mode", "system.skills.ath.roll.mode", "system.abilities.str.check.roll.mode", "system.abilities.dex.check.roll.mode",
+    ]);
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);

@@ -218,6 +218,17 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
       condition: "Speak the command word again: the bracers appear in a space the octopus occupied, and it regains all its hit points",
     },
   },
+  {
+    match: "Conspirator's Coat",
+    activityName: "Scatter into Ravens",
+    placement: "primary",
+    activationType: "bonus",
+    activationCondition: "You disappear, releasing up to three ravens under your control from your space; each can fly up to 40 feet as part of this bonus action without provoking opportunity attacks. At the start of your next turn they vanish and you reappear in one raven's space (your choice); if all are reduced to 0 hit points you reappear early in the last one's space, excess damage carrying over to you",
+    charges: 1,
+    selfRange: true,
+    duration: { units: "spec", special: "Until the start of your next turn" },
+    profiles: [{ creature: "Raven", count: "3" }],
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   // the creature result of the effects table; item/WandOfWonder.ts extends the table's enricher and
   // builds this summon among its other results, which cost nothing once Use Wand spent the charge
