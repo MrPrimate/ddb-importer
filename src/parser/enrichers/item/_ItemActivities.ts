@@ -371,6 +371,9 @@ export function objectFormTransform({ form, condition, activationType = "action"
       ],
       options: {
         showIcon: 2,
+        // otherwise the effect takes a duration parsed from the item's text ("until the end of its next turn")
+        durationSeconds: null,
+        expiry: null,
         description: `The weapon is in its ${form.toLowerCase()} form and can't be used to make attacks. Use the activity again to change it back.`,
       },
       // a fixed id keeps an enchantment applied before a re-import linked to the re-imported profile
