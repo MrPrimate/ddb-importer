@@ -479,3 +479,209 @@ describe("small partner books item pass, second set (2026-12-06)", () => {
   });
 
 });
+
+describe("small partner books item pass, third set (2026-12-06)", () => {
+
+  const attack = (name: string | null) => ({ type: "attack", name, damage: { parts: [] }, duration: { units: "spec" } });
+  const run = (enricher: any, activities: Record<string, any>) => {
+    enricher.data.system.activities = activities;
+    enricher.override.func({ enricher });
+    return enricher.data.system.activities;
+  };
+
+  it("reads each feather robe's benefit from its name and leaves the family record's activity alone", () => {
+    const robe = (feather: string) => named(ItemEnrichers.FeatherRobe, `${feather} Feather Robe`, 158, {}, "armor");
+    expect(["Gallus", "Luma", "Raptor", "Strig"].map((feather) => robe(feather).activity.name))
+      .toEqual(["Second Ally", "Repeat the Save", "Raptor's Dive", "Night's Vigor"]);
+    expect([robe("Raptor").type, robe("Strig").type, robe("Corvum").activity]).toEqual(["damage", "heal", null]);
+    expect(robe("Luma").activity.data.uses).toMatchObject({ max: "3", recovery: [{ period: "day" }] });
+    const root = named(ItemEnrichers.FeatherRobe, "Feather Robe", 158, {}, "armor");
+    expect(root.activity).toBeNull();
+    // the save bonus on every robe; the two score choices start disabled
+    expect(root.effects.map((e: any) => [e.name, e.options.disabled ?? false])).toEqual([
+      ["Feather Robe", false],
+      ["Feather Robe: Intelligence 22", true],
+      ["Feather Robe: Charisma 22", true],
+    ]);
+  });
+
+  it("summons the inks' tattoo up to the rarity's Challenge Rating and keeps the spent potion", () => {
+    const cr = (name: string) => named(ItemEnrichers.AnimatedInks, name, 228, {}, "potion").additionalActivities[0].overrides.data.profiles[0].cr;
+    expect(["Animated Inks (Uncommon)", "Animated Inks (Rare)", "Animated Inks (Very Rare)", "Animated Inks"].map(cr))
+      .toEqual(["1", "3", "7", "1"]);
+    const inks = named(ItemEnrichers.AnimatedInks, "Animated Inks (Rare)", 228, {}, "potion");
+    expect(inks.additionalActivities[0].overrides.data.summon).toEqual({ mode: "cr", prompt: true });
+    expect(inks.override).toEqual({ spendOwnQuantity: true, trackingEffect: false });
+  });
+
+  it("gates the jerkin's AC bonus on wearing no armor and gives each collar its bonus", () => {
+    const jerkin = () => named(ItemEnrichers.LeatherJerkin, "Leather Jerkin +2", 228, {}, "armor").effects[0].changes[0];
+    const original = (globalThis as any).game.system;
+    const spy = vi.spyOn(foundry.utils, "isNewerVersion").mockImplementation((next, current) =>
+      String(next).localeCompare(String(current), undefined, { numeric: true }) > 0);
+    try {
+      (globalThis as any).game.system = { ...(original ?? {}), version: "6.0.6" };
+      expect(jerkin()).toMatchObject({ key: "system.attributes.ac.bonus", value: "2" });
+      expect(jerkin().conditions).toBeUndefined();
+      (globalThis as any).game.system = { ...(original ?? {}), version: "6.1.0" };
+      expect(jerkin().conditions).toContain("equippedArmor");
+    } finally {
+      (globalThis as any).game.system = original;
+      spy.mockRestore();
+    }
+    const spiked = named(ItemEnrichers.SpikedCollar, "Spiked Collar +3", 228).effects[0].changes;
+    expect(spiked.map((change: any) => [change.key, change.value])).toEqual([
+      ["system.bonuses.mwak.attack", "+3"], ["system.bonuses.mwak.damage", "+3"],
+      ["system.bonuses.rwak.attack", "+3"], ["system.bonuses.rwak.damage", "+3"],
+    ]);
+    const studded = named(ItemEnrichers.StuddedCollar, "Studded Collar", 228).effects[0].changes;
+    expect(studded.every((change: any) => change.value === "+1")).toBe(true);
+    // a character carrying the collar for its companion gains nothing
+    for (const change of [...spiked, ...studded]) {
+      expect(JSON.parse(change.conditions)).toEqual({ k: "details.type.value", o: "exact", v: "beast" });
+    }
+  });
+
+  it("keeps your own Hit Points and creature type in the talons' Cat form", () => {
+    const talons = named(ItemEnrichers.FergusonsTalons, "Ferguson's Talons", 228, {}, "weapon");
+    const form = talons.additionalActivities.find((activity: any) => activity.init?.name === "Feline Form");
+    expect(form.overrides.data.settings.keep).toEqual(expect.arrayContaining(["hp", "type"]));
+    expect(form.overrides.data.profiles[0].name).toBe("Cat#4775808");
+  });
+
+  it("offers the Corvum robe's and the squall talons' conditional Advantage as AC5e opt-ins", () => {
+    const corvum = effect(named(ItemEnrichers.FeatherRobe, "Corvum Feather Robe", 158, {}, "armor"), "Feather Robe");
+    expect(corvum.ac5eChanges[0].value).toContain("combat.round === 1 && combat.turn < opponentActor.combatTurn");
+    expect(corvum.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.advantage" });
+    // spell attacks made from feature activities too, which AC5e's isSpell misses
+    expect(corvum.ac5eChanges[0].value).toMatch(/^optin; \(actionType\.msak \|\| actionType\.rsak\) && /);
+    expect(effect(named(ItemEnrichers.FeatherRobe, "Luma Feather Robe", 158, {}, "armor"), "Feather Robe").ac5eChanges).toEqual([]);
+    const talons = named(ItemEnrichers.TalonsOfTheSquall, "Talons of the Squall", 158).effects;
+    expect(talons.map((e: any) => [e.ac5eOnly ?? false, e.options.disabled ?? false])).toEqual([[true, false], [false, true], [true, false], [false, true]]);
+    expect(talons[2].ac5eChanges[0].value).toContain("ability.str || ability.dex");
+  });
+
+  it("scales the charge attacks' damage with the charges they spend", () => {
+    const fangs = named(ItemEnrichers.FangsOfGuile, "Fangs of Guile", 158);
+    const ring = named(ItemEnrichers.RingOfTheSkyHunter, "Ring of the Sky Hunter", 158);
+    for (const [enricher, max] of [[fangs, "3"], [ring, "3"]] as const) {
+      expect(enricher.activity).toMatchObject({
+        flatAttack: "7", addItemConsume: true, itemConsumeValue: "1", addScalingMode: "amount", addScalingFormula: "1", addConsumptionScalingMax: max,
+      });
+      expect(enricher.activity.data.attack.ability).toBe("none");
+    }
+    expect(fangs.activity.data.damage.parts[0]).toMatchObject({ number: 3, denomination: 6, scaling: { number: 3 } });
+    expect(ring.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] });
+    expect(effect(ring, "Ring of the Sky Hunter: Raised")).toMatchObject({ activityMatch: "Raising Talons", statuses: ["Grappled"] });
+  });
+
+  it("names or removes DDB's restricted attacks", () => {
+    const mashers = named(ItemEnrichers.MageMashers, "Mage Mashers", 228, {}, "weapon");
+    expect(mashers.activity.additionalDamageIncludeBase).toBe(true);
+    const left = run(mashers, { a: attack(null), b: attack("Restriction: to creatures that can cast at least one spell") });
+    expect([left.a.name, left.b.name, left.b.duration.units]).toEqual([null, "Against Spellcasters", "inst"]);
+    // any damaging hit can break Concentration, so the rider rides both attacks
+    expect(mashers.effects.map((e: any) => [e.activityTypesMatch, e.ac5eOnly ?? false])).toEqual([[["attack"], true], [["attack"], false]]);
+    const punters = named(ItemEnrichers.PunchdrunkPunters, "Punchdrunk Punters (Hand Claws)", 228, {}, "weapon");
+    expect(Object.keys(run(punters, { a: attack(null), b: attack("Restriction: Release Toxins") }))).toEqual(["a"]);
+    // the scaling counts Toxin Points, spending nothing
+    expect(punters.additionalActivities[0].overrides.data.consumption).toEqual({ targets: [], scaling: { allowed: true, max: "10" } });
+  });
+
+  it("rolls the Shroud's years in its failure effects and refuses the step once its dusk use is spent", () => {
+    const shroud = named(ItemEnrichers.ShroudOfEnding, "Shroud of Ending", 158);
+    expect(shroud.activity.data.roll).toBeUndefined();
+    expect(effect(shroud, "Shroud of Ending: Sudden Aging").options.description).toContain("[[/roll 5d10]]");
+    expect(effect(shroud, "Shroud of Ending: Hastened").options.description).toContain("[[/roll 6d10]]");
+    expect(names(shroud)).toEqual(["Hasten the Sunset", "Step of the Night's Shadow", "Night's Shadow"]);
+    const [, step, roll] = shroud.additionalActivities;
+    expect(step.overrides.data.consumption.targets[0]).toMatchObject({ type: "activityUses", value: "1 - min(1, @activity.uses.value)" });
+    expect(step.overrides.data.roll).toBeUndefined();
+    expect(roll.overrides.data.roll).toMatchObject({ formula: "1d6" });
+  });
+
+  it("fixes the saves, rolls and expiries dnd5e would mishandle", () => {
+    expect(named(ItemEnrichers.GlowingEmber, "Glowing Ember", 158).activity.data.damage).toEqual({ onSave: "half" });
+    // dnd5e keeps the larger temporary pool, so the medallion's d6 is added before applying
+    const medallion = named(ItemEnrichers.MedallionOfMettle, "Medallion of Mettle", 228);
+    expect([medallion.type, medallion.activity.data.roll.formula]).toEqual(["utility", "1d6"]);
+    expect(effect(named(ItemEnrichers.SlimeforgedBlade, "Slimeforged Blade", 158, {}, "weapon"), "Slimeforged Blade: Paralyzed").options)
+      .toMatchObject({ expiry: "targetEnd" });
+    // attacks skip the default attunement gate
+    for (const [Enricher, name] of [[ItemEnrichers.FangsOfGuile, "Fangs of Guile"], [ItemEnrichers.RingOfTheSkyHunter, "Ring of the Sky Hunter"]] as const) {
+      expect(named(Enricher, name, 158).activity.data.visibility).toEqual({ requireMagic: true });
+    }
+  });
+
+  it("lowers the lantern's hood without lighting an unlit lantern, and makes the whistles reusable opt-ins", () => {
+    const hood = effect(named(ItemEnrichers.TravelersLantern, "Lantern, Traveler's", 158), "Traveler's Lantern: Hood Lowered");
+    expect(hood.changes.map((change: any) => [change.key, change.type, change.value])).toEqual([
+      ["token.light.bright", "downgrade", "0"], ["token.light.dim", "downgrade", "5"],
+    ]);
+    const dimmed = effect(named(ItemEnrichers.FlameOfIngenuity, "Flame of Ingenuity", 158), "Flame of Ingenuity: Dimmed");
+    expect(dimmed.tokenChanges.map((change: any) => change.type)).toEqual(["downgrade", "downgrade"]);
+    const freedom = named(ItemEnrichers.WhistleOfFreedom, "Whistle of Freedom", 158).effects;
+    expect(freedom[0].ac5eChanges[0].value).toMatch(/^optin; usesCount=1;/);
+    expect(freedom[1]).toMatchObject({ ac5eNever: true, daeSpecialDurations: ["isSave"] });
+    const beast = named(ItemEnrichers.BeastWhistle, "Beast Whistle", 158).activity;
+    expect([beast.noConsumeTargets, beast.noTemplate, beast.data.duration.units, beast.data.range.units]).toEqual([true, true, "inst", "self"]);
+  });
+
+  it("casts the pebble's Commune with Nature as an action, recovering at dawn", async () => {
+    const pebble = named(ItemEnrichers.PathfindersPebble, "Pathfinder's Pebble", 158);
+    pebble.data.system.activities = {
+      a: { type: "cast", name: "Commune with Nature (Pathfinder's Pebble)", activation: {}, uses: { max: "1", recovery: [{ period: "day", type: "recoverAll" }] }, spell: {} },
+    };
+    await pebble.cleanup();
+    expect(pebble.data.system.activities.a.activation).toMatchObject({ type: "action", value: 1, override: true });
+    expect(pebble.data.system.activities.a.uses.recovery).toEqual([{ period: "dawn", type: "recoverAll", formula: "" }]);
+  });
+
+  it("spends the tap's chosen Hit Point Die, holds the talons' grapple a round per charge and fails the cursed checks", () => {
+    const tap = named(ItemEnrichers.YggdrasilsTap, "Yggdrasil's Tap", 228, {}, "weapon");
+    expect(names(tap)).toEqual(["Tap (Smallest Die)", "Tap (Largest Die)", "Tap: Regain Hit Points"]);
+    expect(tap.additionalActivities.slice(0, 2).map((activity: any) => activity.overrides.additionalConsumptionTargets[0].target)).toEqual(["smallest", "largest"]);
+    expect(tap.additionalActivities[0].build.damageParts[0].custom).toEqual({ enabled: true, formula: "@consumed.hd" });
+    // itemProperty makes the activity free unless told otherwise, which would drop the die
+    expect(tap.additionalActivities[0].overrides.noConsumeTargets).toBe(false);
+    expect(tap.additionalActivities[0].overrides.data.damage.critical).toEqual({ allow: false });
+    const raise = named(ItemEnrichers.RingOfTheSkyHunter, "Ring of the Sky Hunter", 158).additionalActivities[0];
+    expect(raise.overrides.data.duration).toMatchObject({ value: "@scaling", units: "round" });
+    const hastened = effect(named(ItemEnrichers.ShroudOfEnding, "Shroud of Ending", 158), "Shroud of Ending: Hastened");
+    expect(hastened.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.check.fail", value: "ability.str || ability.dex" });
+  });
+
+  it("forwards the potion's long rest to Wake Rested and offers one injury or feast at a time", () => {
+    const [wake, forward] = named(ItemEnrichers.PotionOfRest, "Potion of Rest", 158, {}, "potion").additionalActivities;
+    expect(forward.overrides.data.activity.id).toBe(wake.init.id);
+    const maim = named(ItemEnrichers.Bonebreakers, "Bonebreakers", 228, {}, "weapon");
+    expect(maim.additionalActivities[0].overrides.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(maim.effects.filter((e: any) => e.activityMatch === "Maim")).toHaveLength(4);
+    const band = named(ItemEnrichers.BandOfFruitfulness, "Band of Fruitfulness", 158);
+    expect(band.additionalActivities.find((activity: any) => activity.init?.name === "Feast Benefits").overrides.data.midiProperties).toEqual({ chooseEffects: true });
+  });
+
+  it("lets the boarding axe deal slashing or piercing", () => {
+    const axe = named(ItemEnrichers.BoardingAxe, "Boarding Axe", 158, {}, "weapon");
+    axe.override.func({ enricher: axe });
+    expect(axe.data.system.damage.base.types).toEqual(["slashing", "piercing"]);
+  });
+
+  it("lasts the vitae's drink a week and describes only the applied effect", () => {
+    const vitae = named(ItemEnrichers.KindredVitae, "Kindred Vitae", 284, {}, "potion");
+    expect(vitae.activity.data.duration).toMatchObject({ value: "7", units: "day" });
+    expect(vitae.additionalActivities[0].build.healingPart).toMatchObject({ number: 2, denomination: 6, types: ["temphp"] });
+    vitae.data.effects = [{ name: "Kindred Vitae", transfer: true }, { name: "Kindred Vitae", transfer: false }];
+    vitae.override.func({ enricher: vitae });
+    expect(vitae.data.effects.map((e: any) => Boolean(e.description))).toEqual([false, true]);
+    expect(vitae.override).toMatchObject({ spendOwnQuantity: true, trackingEffect: false });
+  });
+
+  it("knocks out on the club's critical hit until the target takes damage", () => {
+    const club = named(ItemEnrichers.ClubOfUnconsciousness, "Greatclub of Unconsciousness", 228, {}, "weapon");
+    expect(names(club)).toEqual(["Critical Hit: Knockout"]);
+    expect(effect(club, "Club of Unconsciousness: Unconscious"))
+      .toMatchObject({ activityMatch: "Critical Hit: Knockout", statuses: ["Unconscious"], daeSpecialDurations: ["isDamaged"] });
+  });
+
+});

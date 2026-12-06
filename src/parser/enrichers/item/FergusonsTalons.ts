@@ -1,0 +1,55 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { itemActivity, itemFeature, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
+
+/**
+ * Ferguson's Talons (The Pugilist Class): DDB's +2, Darkvision 60 feet and 9 charges. Feline Form is
+ * Polymorph on yourself into a Cat only: a transform with the Cat as its one form, under Polymorph's
+ * rules (Concentration up to an hour, the form's Hit Points as Temporary Hit Points), in place of DDB's
+ * Polymorph cast, which spent a charge. Nine Lives spends a charge to succeed on a failed Death Saving
+ * Throw; the charges never return.
+ */
+export default class FergusonsTalons extends DDBEnricherData {
+
+  // the 2024 Cat
+  static CAT = "Cat#4775808";
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      itemActivity("Feline Form", DDBEnricherData.ACTIVITY_TYPES.TRANSFORM, {
+        data: {
+          duration: { value: "1", units: "hour", special: "", concentration: true, override: true },
+          transform: { customize: true, mode: "", preset: "polymorph" },
+          settings: {
+            effects: ["origin", "otherOrigin", "spell"],
+            keep: ["bio", "type", "hp"],
+            tempFormula: "@source.attributes.hp.max",
+            preset: "polymorph",
+            transformTokens: true,
+          },
+          profiles: [{
+            _id: foundry.utils.randomID(),
+            name: FergusonsTalons.CAT,
+            uuid: "",
+            cr: "",
+            level: { min: null, max: null },
+            sizes: [],
+            types: [],
+            movement: [],
+          }],
+        } as Partial<I5eActivity>,
+      }, {
+        activationOverride: { type: "action", value: 1, condition: "While holding the weapon, cast Polymorph from it targeting only yourself: the only form you can take is a Cat" },
+      }),
+      itemFeature("Nine Lives", {
+        condition: "While holding the weapon, you fail a Death Saving Throw: succeed on it instead (no action required). The weapon loses this property when it has no charges",
+        charges: "1",
+      }),
+    ];
+  }
+
+  override async cleanup(): Promise<void> {
+    removeItemCasts(this.data as { system?: { activities?: Record<string, I5eActivity> } }, ["Polymorph"]);
+    removeItemSpellListEntries(this, ["Polymorph"]);
+  }
+
+}

@@ -64,6 +64,19 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // Abomination Vaults: the bomb sizes and the lash, which shares the blade's critical die
     ...Object.fromEntries(["Basic", "Moderate", "Greater", "Major"].map((size) => [`Necrotic Bomb, ${size}`, "Necrotic Bomb"])),
     "Shauth Lash": "Shauth Blade",
+    // Humblewood Tales: the feather robes and the sabers' weapon records
+    ...Object.fromEntries(["Corvum", "Gallus", "Luma", "Raptor", "Strig"].map((feather) => [`${feather} Feather Robe`, "Feather Robe"])),
+    "Rapier of Unity": "Saber of Unity",
+    "Scimitar of Unity": "Saber of Unity",
+    // The Pugilist Class: the rarity, bonus and weapon records
+    ...Object.fromEntries(["Uncommon", "Rare", "Very Rare"].map((rarity) => [`Animated Inks (${rarity})`, "Animated Inks"])),
+    "Greatclub of Unconsciousness": "Club of Unconsciousness",
+    ...Object.fromEntries([1, 2, 3].flatMap((bonus) => [
+      [`Leather Jerkin +${bonus}`, "Leather Jerkin"],
+      [`Spiked Collar +${bonus}`, "Spiked Collar"],
+      [`Studded Collar +${bonus}`, "Studded Collar"],
+    ])),
+    ...Object.fromEntries(["Brass Knuckles", "Hand Claws", "Punch Knife"].map((weapon) => [`Punchdrunk Punters (${weapon})`, "Punchdrunk Punters"])),
     // The Griffon's Saddlebag: Book Two rarity records
     "Abjurer's Bangle (Uncommon)": "Abjurer's Bangle",
     "Abjurer's Bangle (Rare)": "Abjurer's Bangle",
@@ -548,6 +561,14 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Necrotic Bomb": ItemEnrichers.NecroticBomb,
     "Shauth Blade": ItemEnrichers.ShauthBlade,
     "Jeweled Panther Figurine": ItemEnrichers.JeweledPantherFigurine,
+    "Feather Robe": ItemEnrichers.FeatherRobe,
+    "Saber of Unity": ItemEnrichers.SaberOfUnity,
+    "Animated Inks": ItemEnrichers.AnimatedInks,
+    "Club of Unconsciousness": ItemEnrichers.ClubOfUnconsciousness,
+    "Leather Jerkin": ItemEnrichers.LeatherJerkin,
+    "Spiked Collar": ItemEnrichers.SpikedCollar,
+    "Studded Collar": ItemEnrichers.StuddedCollar,
+    "Punchdrunk Punters": ItemEnrichers.PunchdrunkPunters,
     "Foresight Weapon": ItemEnrichers.ForesightWeapon,
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,
     "Sword of Vengeance": ItemEnrichers.SwordOfVengeance,
@@ -681,6 +702,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Keyholes Dagger": ItemEnrichers.KeyholesDagger,
     "Lantern, Bullseye": ItemEnrichers.BullseyeLantern,
     "Lantern, Hooded": ItemEnrichers.HoodedLantern,
+    "Lantern, Traveler's": ItemEnrichers.TravelersLantern,
     "Last Rites Rum": ItemEnrichers.UnarmedElementalPotion,
     "Dragonshard": ItemEnrichers.Dragonshard,
     "Living Armor": ItemEnrichers.LivingArmor,
