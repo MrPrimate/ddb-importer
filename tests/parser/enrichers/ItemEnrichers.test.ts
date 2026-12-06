@@ -6821,7 +6821,7 @@ describe("Arcana Unleashed: Deadfall item pass (2026-12-03)", () => {
       expect(effect).toMatchObject({ name: `${form} Form`, type: "enchant", activityMatch: "Transform" });
       expect(effect.data._id).toHaveLength(16);
       const changes = Object.fromEntries(effect.changes.map((change: any) => [change.key, change.value]));
-      expect(changes).toMatchObject({ "name": `{} (${form})`, "system.type.value": "improv", "activities[enchant].name": "Revert to Weapon", "activities[attack].visibility.level.max": "0" });
+      expect(changes).toMatchObject({ "name": `{} (${form})`, "system.type.value": "improv", "activities[enchant].name": "Revert to Weapon", "activities[attack].visibility.level.min": "1", "activities[attack].visibility.level.max": "0" });
     }
     // DDB's family root is ammunition, which the weapon-only enchant cannot apply to
     const root = named(ItemEnrichers.SnipersBracelet, "Sniper's Bracelet", { name: "Sniper's Bracelet", type: "consumable", system: {} });

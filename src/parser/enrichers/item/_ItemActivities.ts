@@ -240,6 +240,8 @@ interface IItemFeatureOptions {
   range?: { value: string; units: TDistanceUnit };
   /** one creature (or `targetCount`) rather than the user */
   targetCreature?: boolean;
+  /** the special range text of a `targetCreature` feature with no `range` ("the creature hit") */
+  rangeSpecial?: string;
   targetCount?: string;
   duration?: { value: string; units: string; special?: string; concentration?: boolean };
   roll?: { formula: string; name: string };
@@ -280,7 +282,7 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
     // a creature "you can see" with no stated distance is a special range, not the user's own space
     rangeOverride: options.range
       ? { override: true, value: options.range.value, units: options.range.units, special: "" }
-      : options.targetCreature ? { override: true, value: null, units: "spec", special: "" } : { units: "self" },
+      : options.targetCreature ? { override: true, value: null, units: "spec", special: options.rangeSpecial ?? "" } : { units: "self" },
     targetOverride: options.targetCreature
       ? { override: true, affects: { count: options.targetCount ?? "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"]
       : { affects: { type: "self", count: "", choice: false }, template: { type: "" } } as IDDBActivityBuild["targetOverride"],
@@ -361,7 +363,9 @@ export function objectFormTransform({ form, condition, activationType = "action"
         helper.overrideChange(`{} (${form})`, 20, "name"),
         helper.overrideChange("improv", 20, "system.type.value"),
         helper.overrideChange("Revert to Weapon", 20, "activities[enchant].name"),
-        // a level cap of 0 hides the attacks from any owner with a character level
+        // a level range of 1 to 0 hides the attacks at every level: an owner without a character
+        // level (an NPC) reads as level 0, which a cap of 0 alone still allows
+        helper.overrideChange("1", 20, "activities[attack].visibility.level.min"),
         helper.overrideChange("0", 20, "activities[attack].visibility.level.max"),
       ],
       options: {
@@ -464,7 +468,7 @@ interface IItemPropertyOptions {
   selfTarget?: boolean;
   /** spend more charges than `charges` by consumption scaling, up to this many scaling steps */
   scalingMax?: string;
-  range?: { value: string | null; units: TDistanceUnit };
+  range?: { value: string | null; units: TDistanceUnit; special?: string };
   /** item charges spent per use */
   charges?: string;
   /** the activity's own limited uses: max per recovery period */
@@ -520,7 +524,7 @@ export function itemProperty(
       targetOverride: target as IDDBActivityBuild["targetOverride"],
       rangeOverride: options.selfTarget
         ? { override: true, value: null, units: "self", special: "" }
-        : { override: true, value: options.range ? options.range.value : "5", units: options.range?.units ?? "ft", special: "" },
+        : { override: true, value: options.range ? options.range.value : "5", units: options.range?.units ?? "ft", special: options.range?.special ?? "" },
     },
     overrides: {
       noConsumeTargets: !options.charges && !options.uses,
