@@ -123,6 +123,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Crocodile", "Hawk", "Jackal", "Lion", "Mule"].map((mask) => [`Masks of the Sacred Beasts (${mask})`, "Masks of the Sacred Beasts"])),
     ...Object.fromEntries(["Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`Monster Tamer's ${sword}`, "Monster Tamer's Sword"])),
     ...Object.fromEntries(["Hide", "Leather", "Studded Leather"].map((armor) => [`Myceliaweave ${armor} Armor`, "Myceliaweave Armor"])),
+    ...Object.fromEntries(["Breastplate", "Chain Mail", "Chain Shirt", "Half Plate", "Plate", "Ring Mail", "Scale Mail", "Splint"].map((armor) => [`Novanite ${armor}`, "Novanite Armor"])),
+    "Orostead Iced Tea (Common)": "Orostead Iced Tea",
+    "Orostead Iced Tea (Very Rare)": "Orostead Iced Tea",
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -148,6 +151,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Staff of Ruling": "Staff of Ruling",
     "Bracers of the Iron Octopus": "Bracers of the Iron Octopus",
     "Mourningsteel Ghost Candle": "Mourningsteel Ghost Candle",
+    "Nimbus, First Staff of the Thunderbirds": "Nimbus, First Staff of the Thunderbirds",
     "Conspirator's Coat": "Conspirator's Coat",
     "Wand of Wonder": "Wand of Wonder",
     "Wand of Wonder (Legacy)": "Wand of Wonder",
@@ -1082,6 +1086,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Masks of the Sacred Beasts": ItemEnrichers.MasksOfTheSacredBeasts,
     "Monster Tamer's Sword": ItemEnrichers.MonsterTamersSword,
     "Myceliaweave Armor": ItemEnrichers.MyceliaweaveArmor,
+    "Novanite Armor": ItemEnrichers.NovaniteArmor,
+    "Orostead Iced Tea": ItemEnrichers.OrosteadIcedTea,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,

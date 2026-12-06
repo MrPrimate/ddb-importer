@@ -11611,3 +11611,155 @@ describe("Jack's item rulings, second round (2026-12-05)", () => {
     expect(build(ItemEnrichers.LightseersGaze).activity.data.range).toMatchObject({ units: "spec", override: true });
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two item pass, N and O (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous") => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("starts the nightmare flask empty and gains a nightmare as a negative spend", () => {
+    const flask = named(ItemEnrichers.NightmareFlask, "Nightmare Flask");
+    expect(names(flask)).toEqual(["Throw Flask", "Nightmare Torment", "Dream Ward", "Nightmare Check", "Collect Nightmare"]);
+    expect(flask.override.uses).toMatchObject({ max: "10", spent: 10 });
+    const [thrown, , ward, check, collect] = flask.additionalActivities;
+    // the d4 spends nothing: only a 1 calls for the gain
+    expect(check.overrides).toMatchObject({ noConsumeTargets: true, addItemConsume: false });
+    expect(check.overrides.data.roll).toMatchObject({ formula: "1d4" });
+    expect(check.build.activationOverride.type).toBe("longRest");
+    expect(thrown.build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "13" } });
+    expect(ward.build.damageParts[0].custom).toMatchObject({ enabled: true, formula: "(@item.uses.value)d10" });
+    expect(collect.overrides).toMatchObject({ noConsumeTargets: false, additionalConsumptionTargets: [{ type: "itemUses", value: "-min(1, @item.uses.spent)" }] });
+    expect(effect(flask, "Nightmare Flask: Asleep")).toMatchObject({ statuses: ["Unconscious"], activityMatch: "Throw Flask" });
+  });
+
+  it("enchants the nightstalker armor's unarmed strikes with cold", () => {
+    const armor = named(ItemEnrichers.NightstalkersArmorOfTheNortheasternWind, "Nightstalker's Armor of the Northeastern Wind");
+    expect(names(armor)).toContain("Freezing Fog Strikes");
+    const enchant = armor.effects.find((candidate: any) => candidate.type === "enchant");
+    expect(enchant.changes.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([
+      ["system.damage.base.custom.formula", "1d6 + @mod"],
+      ["system.damage.base.types", "cold"],
+      ["system.damage.base.types", "-bludgeoning"],
+    ]));
+  });
+
+  it("leaps the novanite armor 30 feet with its wake and blocked arrival", () => {
+    const armor = named(ItemEnrichers.NovaniteArmor, "Novanite Chain Mail");
+    expect(names(armor)).toEqual(["Astral Leap", "Planar Wake", "Occupied Arrival"]);
+    expect(armor.additionalActivities[0].overrides.data.teleport).toEqual({ override: true, units: "ft", value: "30" });
+    expect(armor.additionalActivities[1].build.saveOverride).toMatchObject({ ability: ["str"], dc: { formula: "15" } });
+    expect(armor.override.uses).toMatchObject({ max: "1", recovery: [] });
+  });
+
+  it("splits the iced tea's sips by table and gates the very rare spellcasting bonuses", () => {
+    const common = named(ItemEnrichers.OrosteadIcedTea, "Orostead Iced Tea (Common)", "consumable");
+    expect(names(common)).toEqual(["Sip (Common)"]);
+    expect(common.effects).toEqual([]);
+    const rare = named(ItemEnrichers.OrosteadIcedTea, "Orostead Iced Tea (Very Rare)", "consumable");
+    expect(names(rare)).toEqual(["Sip (Very Rare)", "Refreshing Vigor", "Spell Slot Recovery", "Fireball"]);
+    expect(rare.override).toMatchObject({ retainActivityUseSpent: true, uses: { max: "10", autoDestroy: false } });
+    expect(rare.additionalActivities[1].overrides.data.duration).toMatchObject({ units: "inst" });
+    expect(rare.additionalActivities[3].build.spellOverride).toMatchObject({ level: 6, challenge: { save: "16" } });
+    const wisdom = effect(rare, "Orostead Iced Tea: Wisdom (5)");
+    expect(wisdom.changes.find((change: any) => change.key === "system.bonuses.spell.dc")).toMatchObject({
+      value: "2",
+      conditions: JSON.stringify({ k: "attributes.spellcasting", o: "exact", v: "wis" }),
+    });
+    const strength = effect(rare, "Orostead Iced Tea: Strength (1)");
+    expect(strength.changes.map((change: any) => change.key)).toEqual(expect.arrayContaining([
+      "system.abilities.str.check.roll.bonus",
+      "system.abilities.str.save.roll.bonus",
+    ]));
+    expect(names(named(ItemEnrichers.OrosteadIcedTea, "Orostead Iced Tea", "consumable"))).toHaveLength(5);
+  });
+
+  it("scales the spade's excavation from its eight daily cubes", () => {
+    const spade = named(ItemEnrichers.OverseersSpade, "Overseer's Spade");
+    expect(spade.activity).toMatchObject({ addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "min(8, @item.uses.value)" });
+    expect(spade.activity.data.target.template).toMatchObject({ type: "cube", size: "5", count: "@scaling", contiguous: true });
+    expect(spade.override.uses).toMatchObject({ max: "8", recovery: [{ period: "day" }] });
+  });
+
+  it("spends the owlbear armor's dawn use on a failed Constitution save", () => {
+    const armor = named(ItemEnrichers.OwlbearLeatherArmor, "Owlbear Leather Armor");
+    expect(names(armor)).toEqual(["Owlbear Tenacity"]);
+    expect(armor.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("gates Nimbus's variant properties by level and summons its roc at 20th-level ranger", () => {
+    const staff = named(ItemEnrichers.NimbusFirstStaffOfTheThunderbirds, "Nimbus, First Staff of the Thunderbirds", "weapon");
+    expect(staff).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    expect(names(staff)).toEqual(["Gale Strike", "Gale Strike (d8)", "Gale Strike (d10)", "Storm Strike", "Wind Spirits", "Summon Roc"]);
+    // DDB parses the staff's own attack as a spell attack
+    expect(staff.activity.data).toMatchObject({ attack: { type: { value: "melee", classification: "weapon" } }, damage: { includeBase: true, parts: [] } });
+    const [gale, galeD8, galeD10] = staff.additionalActivities;
+    expect(gale.overrides.data.visibility).toEqual({ requireMagic: true });
+    // the staff's +1 reaches damage only on a base part
+    expect(gale.overrides.data.damage.parts[0].bonus).toBe("@mod + @item.magicalBonus");
+    expect(staff.override).toEqual({ retainActivityUseSpent: ["Summon Roc"] });
+    expect(galeD8.overrides.data).toMatchObject({ damage: { parts: [{ denomination: 8 }] }, visibility: { level: { min: 9, max: 16 } } });
+    expect(galeD10.overrides.data).toMatchObject({ damage: { parts: [{ denomination: 10 }] }, visibility: { level: { min: 17, max: null } } });
+    const roc = staff.additionalActivities[5];
+    expect(roc.build.activationOverride).toMatchObject({ type: "hour", value: 8 });
+    expect(roc.overrides).toMatchObject({
+      noConsumeTargets: true,
+      addActivityConsume: true,
+      data: { uses: { max: "1", recovery: [] }, visibility: { identifier: "ranger", level: { min: 20 } } },
+    });
+    expect(staff.additionalActivities[3].overrides.data.visibility.level).toEqual({ min: 9, max: null });
+    expect(findSRDItemSummon("Nimbus, First Staff of the Thunderbirds")).toMatchObject({ activationType: "hour", activationValue: 8, profiles: [{ creature: "Roc" }] });
+    // an additional summon takes the table's activation length
+    const plain = named(ItemEnrichers.SRDSummonItem, "Nimbus, First Staff of the Thunderbirds", "weapon");
+    expect(plain.additionalActivities[0].build.activationOverride).toMatchObject({ type: "hour", value: 8 });
+    const might = effect(staff, "Nimbus: Storm's Might");
+    expect(might.options).toMatchObject({ transfer: true, disabled: true });
+    // +1 over DDB's +1 at 9th to 16th level, +2 from 17th, none before
+    expect(might.changes[0].value).toBe("min(2, floor(max(0, @details.level - 1) / 8))");
+  });
+
+  it("puts Ol' Stumpy's extra poison on the maul's own attack and drops DDB's restricted copy", () => {
+    const maul = named(ItemEnrichers.OlStumpy, "Ol' Stumpy", "weapon");
+    expect(maul.activity.data.damage).toMatchObject({ includeBase: true, parts: [{ number: 1, denomination: 4, types: ["poison"] }] });
+    const data = { system: { activities: { a: { name: "Restriction: Fey" }, b: { name: "Maul" } } } };
+    maul.override.func({ enricher: { data } });
+    expect(Object.keys(data.system.activities)).toEqual(["b"]);
+  });
+
+  it("builds the remaining N and O items' activities", () => {
+    expect(names(named(ItemEnrichers.NightOwlsHalfMoonSpectacles, "Night Owl's Half-Moon Spectacles"))).toEqual(["Spectral Copy"]);
+    const mask = named(ItemEnrichers.NightstalkersMask, "Nightstalker's Mask");
+    expect(names(mask)).toEqual(["Shadow Veil", "Nightmare Strike"]);
+    expect(effect(mask, "Nightstalker's Mask: Shadow Veil")).toMatchObject({ statuses: ["Invisible"], daeSpecialDurations: ["1Attack", "1Spell"], options: { expiry: "sourceEnd" } });
+    const stones = named(ItemEnrichers.NoStones, "No-Stones");
+    expect(names(stones)).toEqual(["Project Map (First Half)", "Project Map (Second Half)", "Pry Loose"]);
+    // each half has its own dawn use
+    for (const half of stones.additionalActivities.slice(0, 2)) {
+      expect(half.overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    }
+    expect(stones.override).toMatchObject({ retainActivityUseSpent: true, uses: { max: "" } });
+    expect(effect(named(ItemEnrichers.OakenCandle, "Oaken Candle"), "Oaken Candle: Green Flame")).toBeDefined();
+    const resolve = named(ItemEnrichers.OathkeepersResolve, "Oathkeeper's Resolve");
+    expect(names(resolve)).toEqual(["Radiant Aura"]);
+    expect(effect(named(ItemEnrichers.OgramausGraveyard, "Ogramau's Graveyard"), "Ogramau's Graveyard: Ward Against Undead")).toMatchObject({ ac5eOnly: true });
+    expect(names(named(ItemEnrichers.OrbOfRemembrance, "Orb of Remembrance"))).toEqual(["Capture Diorama"]);
+    expect(names(named(ItemEnrichers.OreliasTomeOfBeastFamiliars, "Orelia's Tome of Beast Familiars"))).toEqual(["Find Familiar"]);
+    const crossbow = named(ItemEnrichers.OrnersVenomousCrossbow, "Orner's Venomous Crossbow", "weapon");
+    expect(names(crossbow)).toEqual(["Venomous Shot", "Venomous Bolt", "Last Charge Check", "Vessels Burst"]);
+    // the charge is spent on the attack, hit or miss; the save after a hit is free
+    const [shot, bolt] = crossbow.additionalActivities;
+    expect(shot.overrides).toMatchObject({ noConsumeTargets: false, addItemConsume: true, itemConsumeValue: "1" });
+    // not overridden, so dnd5e takes the crossbow's range
+    expect(shot.overrides.data.range.override).toBe(false);
+    expect(shot.overrides.data.damage).toMatchObject({ includeBase: true, parts: [{ number: 1, denomination: 6, types: ["poison"] }] });
+    expect(bolt.overrides).toMatchObject({ noConsumeTargets: true, addItemConsume: false });
+  });
+});

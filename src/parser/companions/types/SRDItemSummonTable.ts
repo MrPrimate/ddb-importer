@@ -249,6 +249,17 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     profiles: [{ creature: "Will-o'-Wisp" }],
   },
   {
+    // The Griffon's Saddlebag: Book Two; the ritual, its own use and the 20th-level ranger gate are
+    // item/NimbusFirstStaffOfTheThunderbirds.ts, which extends the table's enricher
+    match: "Nimbus, First Staff of the Thunderbirds",
+    activityName: "Summon Roc",
+    placement: "additional",
+    activationType: "hour",
+    activationValue: 8,
+    duration: { units: "spec", special: "Until you dismiss it as an action, or it dies" },
+    profiles: [{ creature: "Roc" }],
+  },
+  {
     // The Griffon's Saddlebag: Book Two; the heat tolerance and Sunlight Sensitivity immunity are text only
     match: "Dune Cowl",
     activityName: "Become Giant Scorpion",
