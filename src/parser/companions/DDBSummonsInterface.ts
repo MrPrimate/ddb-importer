@@ -34,7 +34,7 @@ import { getTentacleOfTheDeeps } from "./types/TentacleOfTheDeeps";
 import { getVengefulSummons } from "./types/VengefulSummons";
 import { getTitanSummons } from "./types/TitanSummons";
 import { getWonderSummons } from "./types/WonderSummons";
-import { getAwaken, getCreepingTouch, getFindGreaterSteed, getFindSteed2014, getFloatingDisk, getGiantInsect2014, getSecretChest, getSRDItemSummons } from "./types/SRDCreatures";
+import { getAwaken, getCreepingTouch, getFelinobelixDevils, getFindGreaterSteed, getFindSteed2014, getFloatingDisk, getGiantInsect2014, getSecretChest, getSRDItemSummons } from "./types/SRDCreatures";
 
 export default class DDBSummonsInterface {
 
@@ -43,6 +43,8 @@ export default class DDBSummonsInterface {
   static getAwaken = getAwaken;
 
   static getCreepingTouch = getCreepingTouch;
+
+  static getFelinobelixDevils = getFelinobelixDevils;
 
   static getFindGreaterSteed = getFindGreaterSteed;
 

@@ -21,9 +21,11 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Axe Beak": { "2014": "16793", "2024": "5194907" },
   "Baboon": { "2014": "16795", "2024": "5194910" },
   "Badger": { "2014": "16796", "2024": "4775802" },
+  "Barbed Devil": { "2014": "16800", "2024": "5194917" },
   "Berserker": { "2014": "16805", "2024": "4904621" },
   "Black Bear": { "2014": "16806", "2024": "4775804" },
   "Boar": { "2014": "16812", "2024": "4775805" },
+  "Bone Devil": { "2014": "16813", "2024": "5194930" },
   "Brown Bear": { "2014": "16816", "2024": "4775806" },
   "Cat": { "2014": "16820", "2024": "4775808" },
   "Clay Golem": { "2014": "16825", "2024": "5194945" },
@@ -56,6 +58,8 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Giant Weasel": { "2014": "16899", "2024": "4775822" },
   "Goat": { "2014": "16906", "2024": "4775823" },
   "Griffon": { "2014": "16913", "2024": "5195062" },
+  "Ice Devil": { "2014": "16931", "2024": "5195086" },
+  "Imp": { "2014": "16933", "2024": "4775825" },
   "Iron Golem": { "2014": "16935", "2024": "5195090" },
   "Jackal": { "2014": "16936", "2024": "5195091" },
   "Lion": { "2014": "16944", "2024": "4775826" },
@@ -65,6 +69,7 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Panther": { "2014": "16976", "2024": "4775832" },
   "Pegasus": { "2014": "16977", "2024": "5195153" },
   "Peryton": { "2014": "17190", "2024": "5195157" },
+  "Pit Fiend": { "2014": "16979", "2024": "5195162" },
   "Plesiosaurus": { "2014": "16981", "2024": "5195166" },
   "Pony": { "2014": "16984", "2024": "4775833" },
   "Pteranodon": { "2014": "17093", "2024": "5195173" },
@@ -136,6 +141,14 @@ export async function getFindSteed2014(_data: ICompanionData): Promise<ICompanio
 /** The six steeds Find Greater Steed (2014 only) names, from their 2014 stat blocks. */
 export async function getFindGreaterSteed(_data: ICompanionData): Promise<ICompanionResult> {
   return getSRDCreatures(["Griffon", "Pegasus", "Peryton", "Dire Wolf", "Rhinoceros", "Saber-Toothed Tiger"], true);
+}
+
+/**
+ * The devils the Felinobelix (Heliana's Guide to Monster Hunting: Part 2, which DDB files under the
+ * 2024 rules) summons by the attuner's level, from their 2024 stat blocks.
+ */
+export async function getFelinobelixDevils(_data: ICompanionData): Promise<ICompanionResult> {
+  return getSRDCreatures(["Imp", "Barbed Devil", "Bone Devil", "Ice Devil", "Pit Fiend"], false);
 }
 
 /** The giant forms the 2014 spell transforms vermin into; the 2024 spell has its own block. */
