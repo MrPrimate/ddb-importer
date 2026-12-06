@@ -54,11 +54,15 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
         activationType: "action",
         addItemConsume: true,
         itemConsumeValue: "-@item.uses.spent",
+        // otherwise a duration parsed from the gun's text (Pump Shotgun's round) lands on the reload
+        data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
       itemActivity("Reload (Bonus Action)", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "bonus",
         addItemConsume: true,
         itemConsumeValue: "-@item.uses.spent",
+        // otherwise a duration parsed from the gun's text (Pump Shotgun's round) lands on the reload
+        data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
     ];
     const source = (this.ddbParser as DDBItem).ddbDefinition;
