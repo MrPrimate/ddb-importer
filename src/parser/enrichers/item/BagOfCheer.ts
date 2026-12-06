@@ -1,0 +1,36 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { itemUses } from "./_ItemActivities";
+
+/**
+ * Bag of Cheer (Valda's Spire of Secrets: Player Pack 2): a Magic action pulls a present for another
+ * creature, tailored to it (the GM decides or rolls the d10 Gifts table, worth up to 100 GP). Three
+ * presents per dawn, the item's uses; DDB's parse gave it one.
+ */
+export default class BagOfCheer extends DDBEnricherData {
+
+  override get type(): IDDBActivityType {
+    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Pull a Present",
+      activationType: "action",
+      activationCondition: "Pull a present from the bag and give it to another creature: a gift tailored to it, worth up to 100 GP, chosen by the GM or rolled on the Gifts table. Presents pulled after the third are empty, well-decorated boxes",
+      overrideActivation: true,
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      data: {
+        roll: { prompt: false, visible: true, formula: "1d10", name: "Gift" },
+        range: { value: null, units: "touch", special: "", override: true },
+        duration: { value: "", units: "inst", special: "", override: true },
+        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+      },
+    };
+  }
+
+  override get override(): IDDBOverrideData {
+    return itemUses(this, "3", [{ period: "dawn", type: "recoverAll" }]);
+  }
+
+}

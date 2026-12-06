@@ -56,6 +56,11 @@ export default class UnstableCrumbler extends TrickWeapon {
     };
   }
 
+  // the cannon fires Steinhardt's Cannonballs (item/Cannonball.ts), not DDB's firearm bullets
+  override get systemData(): Record<string, unknown> {
+    return { ammunition: { type: "cannonballs" } };
+  }
+
   override get propertyActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Overheated Cannonball", DDBEnricherData.ACTIVITY_TYPES.SAVE, {

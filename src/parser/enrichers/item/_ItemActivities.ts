@@ -584,6 +584,17 @@ export function itemCheck(
   };
 }
 
+/**
+ * The check an item asks for before you can attune to it ("Requires attunement by a DC 20
+ * Intelligence (Arcana) check"): the bearer's own check, usable while the item is still unattuned,
+ * where an attunement item's activities otherwise default to requireMagic.
+ */
+export function attunementCheck(ability: string, skill: string, dc: string, condition: string): IDDBAdditionalActivity {
+  const check = itemCheck("Attunement Check", { ability, skill, dc, activationType: "special", self: true, condition });
+  foundry.utils.setProperty(check, "overrides.data.visibility.requireMagic", false);
+  return check;
+}
+
 /** The first "DC N" in a stretch of item text, or the fallback. */
 export function textDC(text: string, pattern: RegExp, fallback: string): string {
   return pattern.exec(text)?.[1] ?? fallback;

@@ -38,6 +38,17 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   }
 
   override NAME_HINTS: Record<string, string> = {
+    // Steinhardt's Guide to the Eldritch Hunt: fires its Cannonball (item/Cannon.ts)
+    "Cannon (Steinhardt's)": "Cannon",
+    // Steinhardt's Guide to the Eldritch Hunt: the carving's Drawn, Tattooed and Scarified records
+    ...Object.fromEntries(["Drawn", "Scarified", "Tattooed"].map((form) => [`${form} Sacrificial Brand`, "Sacrificial Brand"])),
+    // Valda's Spire of Secrets: Player Pack 2: one record per charm (item/WeaponCharm.ts)
+    ...Object.fromEntries([
+      "Arrowhead", "Blade", "Die", "Flame", "Hook", "Lance", "Lightning Bolt", "Quiver",
+    ].map((charm) => [`${charm} Weapon Charm`, "Weapon Charm"])),
+    ...Object.fromEntries([1, 2, 3].map((bonus) => [`Blade Weapon Charm, +${bonus}`, "Weapon Charm"])),
+    // Legends of Greyhawk: Elemental Evil Rising: the initiative bonus is lost while incapacitated
+    "Shield, +1 (Guardian)": "Guardian Shield",
     // The Griffon's Saddlebag: Book Two rarity records
     "Abjurer's Bangle (Uncommon)": "Abjurer's Bangle",
     "Abjurer's Bangle (Rare)": "Abjurer's Bangle",
@@ -509,6 +520,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
+    "Cannon": ItemEnrichers.Cannon,
+    "Sacrificial Brand": ItemEnrichers.SacrificialBrand,
+    "Weapon Charm": ItemEnrichers.WeaponCharm,
+    "Guardian Shield": ItemEnrichers.GuardianShield,
     "Foresight Weapon": ItemEnrichers.ForesightWeapon,
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,
     "Sword of Vengeance": ItemEnrichers.SwordOfVengeance,
