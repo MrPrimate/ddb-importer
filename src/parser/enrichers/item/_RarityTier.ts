@@ -13,10 +13,11 @@ export function recordRarity(name: string): TItemRarityTier | null {
 
 /**
  * A tiered item's value for the record's rarity. DDB's unsuffixed catalogue record ("Varies") prints
- * "determined by rarity" in place of the numbers, so it reads as the lowest tier the item has.
+ * "determined by rarity" in place of the numbers, so it reads as the lowest tier the item has, or as
+ * `root` when its text describes another tier as the base item and the others as variants.
  */
-export function rarityValue<T>(name: string, values: Partial<Record<TItemRarityTier, T>>): T {
-  const rarity = recordRarity(name);
+export function rarityValue<T>(name: string, values: Partial<Record<TItemRarityTier, T>>, root?: TItemRarityTier): T {
+  const rarity = recordRarity(name) ?? root;
   if (rarity && values[rarity] !== undefined) return values[rarity];
   const lowest = TIERS.find((tier) => values[tier] !== undefined);
   return values[lowest!] as T;

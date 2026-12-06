@@ -470,7 +470,10 @@ interface IItemPropertyOptions {
   targetCount?: string;
   /** the wielder is the one affected (a save the property forces on its own bearer) */
   selfTarget?: boolean;
-  /** spend more charges than `charges` by consumption scaling, up to this many scaling steps */
+  /**
+   * spend more charges than `charges` by consumption scaling: the highest scaling value dnd5e offers,
+   * which counts the base use, so the most charges one use can spend
+   */
   scalingMax?: string;
   range?: { value: string | null; units: TDistanceUnit; special?: string };
   /** item charges spent per use */
@@ -1145,6 +1148,29 @@ export function unrestrictedDamageParts(enricher: DDBEnricherData): I5eDamagePar
     const types = CONFIG.DND5E.damageTypes[mod.subType] ? [mod.subType] : [];
     return [DDBEnricherData.basicDamagePart({ number: mod.dice.diceCount, denomination: mod.dice.diceValue, types })];
   });
+}
+
+/**
+ * ". Disadvantage on the attack beyond N feet" for a ranged weapon record with a long range, for the
+ * activation condition of an activity that carries a shot out to the weapon's long range.
+ */
+export function longRangeNote(enricher: DDBEnricherData): string {
+  const definition = (enricher.ddbParser as DDBItem | undefined)?.ddbDefinition;
+  return definition?.range && definition.longRange && definition.longRange > definition.range
+    ? `. Disadvantage on the attack beyond ${definition.range} feet`
+    : "";
+}
+
+/**
+ * Sets an activity's range to the farthest a ranged weapon record's shot reaches (its long range,
+ * else its normal range): dnd5e's activity range has one value, so the normal range goes in the
+ * condition (longRangeNote). Records without a range keep the activity's own.
+ */
+export function setShotRange(enricher: DDBEnricherData, activity: IDDBAdditionalActivity): void {
+  const definition = (enricher.ddbParser as DDBItem | undefined)?.ddbDefinition;
+  const reach = definition?.longRange || definition?.range;
+  if (!reach) return;
+  foundry.utils.setProperty(activity, "overrides.data.range", { value: String(reach), units: "ft", special: "", override: true });
 }
 
 /**

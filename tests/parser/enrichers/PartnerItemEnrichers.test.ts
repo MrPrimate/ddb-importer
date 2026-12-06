@@ -795,3 +795,216 @@ describe("small partner books item pass, fourth set (2026-12-06)", () => {
   });
 
 });
+
+describe("small partner books item pass, fifth set (2026-12-06)", () => {
+
+  const tiers = (Enricher: TEnricher, names: string[], read: (enricher: any) => any, parsingType = "wondrous", definition: Record<string, any> = {}) =>
+    names.map((name) => read(named(Enricher, name, 224, definition, parsingType)));
+
+  it("reads a family whose text describes another tier as its base item at that tier", () => {
+    const bokken = ["Bonze's Bokken, Wind Ripper Rapier (Uncommon)", "Bonze's Bokken, Wind Ripper Rapier (Rare)",
+      "Bonze's Bokken, Wind Ripper Rapier (Very Rare)", "Bonze's Bokken, Wind Ripper Rapier (Legendary)", "Bonze's Bokken, Wind Ripper"];
+    expect(tiers(ItemEnrichers.BonzesBokkenWindRipper, bokken, (e) => {
+      const part = e.additionalActivities[0].build.damageParts[0];
+      return `${part.number}d${part.denomination}`;
+    }, "weapon")).toEqual(["1d8", "1d10", "1d12", "2d8", "1d10"]);
+    expect(tiers(ItemEnrichers.BonzesBokkenWindRipper, bokken, (e) => names(e).includes("Gust Rider"), "weapon"))
+      .toEqual([false, true, true, true, true]);
+    expect(tiers(ItemEnrichers.BonzesBokkenWindRipper, bokken, (e) => names(e).includes("Fly"), "weapon"))
+      .toEqual([false, false, false, true, false]);
+    const symbiote = ["Viscous Symbiote (Rare)", "Viscous Symbiote (Very Rare)", "Viscous Symbiote (Legendary)", "Viscous Symbiote"];
+    expect(tiers(ItemEnrichers.ViscousSymbiote, symbiote, names)).toEqual([[], ["Claws"], ["Claws", "Mask", "Reactive Tentacles"], []]);
+  });
+
+  it("keeps the bokken's own swing a weapon attack beside the spell-attack wind rip", () => {
+    const bokken = named(ItemEnrichers.BonzesBokkenWindRipper, "Bonze's Bokken, Wind Ripper Longsword (Rare)", 224, {}, "weapon");
+    expect(bokken.activity.data.attack.type).toEqual({ value: "melee", classification: "weapon" });
+    expect(bokken.activity.data.damage.parts).toEqual([]);
+    expect(bokken.additionalActivities[0].overrides.data.attack.type.classification).toBe("spell");
+  });
+
+  it("gives the sunwing bow's attunement activities only to the records that print them", () => {
+    const definition = {
+      damage: { diceCount: 1, diceValue: 8 },
+      range: 150,
+      longRange: 600,
+      grantedModifiers: [{ type: "bonus", subType: "magic", value: 3 }],
+      description: "<p>OA: Solar Beam. A DC 16 Dexterity saving throw, a failure taking 6d8 radiant damage.</p>",
+    };
+    const bow = named(ItemEnrichers.SunwingBow, "Sunwing Longbow (Very Rare)", 224, definition, "weapon");
+    expect(names(bow)).toEqual(["Sunshot", "Solar Beam", "Daylight"]);
+    expect(bow.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 1, denomination: 8, bonus: "@mod + 3", types: ["radiant"] });
+    expect(bow.additionalActivities[1].build.saveOverride.dc.formula).toBe("16");
+    expect(bow.additionalActivities.slice(1).map((activity: any) => activity.overrides.data.visibility?.requireAttunement)).toEqual([true, true]);
+    const uncommon = named(ItemEnrichers.SunwingBow, "Sunwing Longbow (Uncommon)", 224, { ...definition, description: "<p>Sunshot.</p>" }, "weapon");
+    expect(names(uncommon)).toEqual(["Sunshot"]);
+    expect(names(named(ItemEnrichers.SunwingBow, "Sunwing Bow", 224, { description: definition.description }))).toEqual(["Solar Beam"]);
+  });
+
+  it("grows the flaymefrower's breath area with extra charges and keeps its saves instantaneous", () => {
+    const thrower = named(ItemEnrichers.KobboldFlaymefrower, "Kobbold Flaymefrower (Uncommon)", 224);
+    expect(names(thrower)).toEqual(["Dragon's Breath (Cone)", "Dragon's Breath (Line)", "Backfire"]);
+    expect(thrower.additionalActivities[0].overrides).toMatchObject({ itemConsumeValue: "1", addConsumptionScalingMax: "4" });
+    expect(thrower.additionalActivities[0].build.damageParts[0].scaling.mode).toBe("none");
+    expect(thrower.additionalActivities[1].build.targetOverride.template.size).toBe("20 + 20 * @scaling.increase");
+    for (const activity of thrower.additionalActivities) {
+      expect(activity.overrides.data.duration).toMatchObject({ units: "inst", override: true });
+    }
+    expect(thrower.additionalActivities[2].overrides.addItemConsume).toBe(false);
+  });
+
+  it("sets the pools DDB's payload has no limited use for", () => {
+    const pool = (Enricher: TEnricher, name: string, parsingType = "wondrous") => {
+      const { uses } = named(Enricher, name, 224, {}, parsingType).override;
+      return [uses.max, uses.recovery.map((recovery: any) => recovery.period)];
+    };
+    expect(pool(ItemEnrichers.AmanitaRotgut, "Amanita Rotgut")).toEqual(["1", []]);
+    expect(pool(ItemEnrichers.PsilocybinKwikitrippiae, "Psilocybin Kwikitrippiae")).toEqual(["1", []]);
+    expect(pool(ItemEnrichers.RagingHenbane, "Raging Henbane")).toEqual(["1", []]);
+    expect(pool(ItemEnrichers.EyeOfTheTiger, "Eye of the Tiger (Very Rare)")).toEqual(["6", ["dawn"]]);
+    expect(pool(ItemEnrichers.EyeOfTheTiger, "Eye of the Tiger")).toEqual(["5", ["dawn"]]);
+    expect(pool(ItemEnrichers.Felinobelix, "Felinobelix (Legendary)")).toEqual(["6", ["dawn"]]);
+    expect(pool(ItemEnrichers.Felinobelix, "Felinobelix")).toEqual(["3", ["dawn"]]);
+    expect(pool(ItemEnrichers.KobboldFlaymefrower, "Kobbold Flaymefrower")).toEqual(["12", []]);
+  });
+
+  it("summons the attuner's devil by level from the SRD table", () => {
+    const felinobelix = named(ItemEnrichers.Felinobelix, "Felinobelix (Rare)", 224);
+    expect(felinobelix.type).toBe("summon");
+    expect(felinobelix.activity.profileKeys.map((profile: any) => [profile.level.min, profile.level.max])).toEqual([[1, 4], [5, 8], [9, 12], [13, 16], [17, 20]]);
+    expect(felinobelix.activity.summons.match.disposition).toBe(false);
+    // DDB files the book under the 2024 rules
+    expect(felinobelix.activity.profileKeys[4].name).toBe("SRDCreaturePitFiend2024");
+    expect(names(felinobelix)).toEqual(["Reroll"]);
+    expect(names(named(ItemEnrichers.Felinobelix, "Felinobelix (Legendary)", 224))).toEqual(["Reroll", "Reroll Another"]);
+  });
+
+  it("holds the splinterspray's own charges on its activity beside the magazine", () => {
+    const bow = (name: string) => named(ItemEnrichers.SplintersprayTommybow, name, 224, {}, "weapon").additionalActivities[0];
+    expect(["Splinterspray Hand Tommybow (Uncommon)", "Splinterspray Hand Tommybow (Rare)", "Splinterspray Hand Tommybow (Very Rare)"]
+      .map((name) => [bow(name).overrides.data.uses.max, bow(name).build.damageParts[0].number])).toEqual([["6", 2], ["9", 3], ["12", 4]]);
+    const rare = named(ItemEnrichers.SplintersprayTommybow, "Splinterspray Hand Tommybow (Rare)", 224, {}, "weapon").additionalActivities;
+    expect(rare[1].init.name).toBe("Splinterspray: Second Target");
+    expect(rare[1].build.damageParts[0].number).toBe(3);
+    expect(rare[1].overrides).toMatchObject({ noConsumeTargets: true, addItemConsume: false, addActivityConsume: false });
+    expect(rare.map((activity: any) => activity.overrides.data.range.override)).toEqual([false, false]);
+  });
+
+  it("keeps the first review's fixes: wind rip's ability, attunement gates and the tier dice", () => {
+    const bokken = (name: string) => named(ItemEnrichers.BonzesBokkenWindRipper, name, 224, {}, "weapon").additionalActivities[0].overrides.data;
+    expect(bokken("Bonze's Bokken, Wind Ripper Rapier (Rare)").attack.ability).toBe("dex");
+    expect(bokken("Bonze's Bokken, Wind Ripper Greatsword (Rare)").attack.ability).toBe("str");
+    expect(bokken("Bonze's Bokken, Wind Ripper Greatsword (Rare)").visibility.requireMagic).toBe(true);
+    const vines = named(ItemEnrichers.OvergrownBarkshield, "Overgrown Barkshield (Rare)", 224).additionalActivities[0];
+    expect(vines.overrides.data.visibility.requireMagic).toBe(true);
+    const tentacles = named(ItemEnrichers.ViscousSymbiote, "Viscous Symbiote (Legendary)", 224).additionalActivities[2];
+    expect(tentacles.overrides.data.visibility.requireMagic).toBe(true);
+    const claws = effect(named(ItemEnrichers.ViscousSymbiote, "Viscous Symbiote (Very Rare)", 224), "Claws");
+    expect(claws.changes.find((change: any) => change.key === "system.damage.base.custom.formula").value).toBe("2d4 + @mod");
+    expect(claws.changes.find((change: any) => change.key === "activities[attack].attack.ability").value).toBe("str");
+    const desiccated = (name: string) => effect(named(ItemEnrichers.TailsEnd, name, 224, {}, "weapon"), "Desiccated").ac5eChanges[0].value;
+    expect(desiccated("Tail's End Longsword (Rare)")).toMatch(/^bonus=1d4\[slashing\]/);
+    expect(desiccated("Tail's End Longsword (Very Rare)")).toMatch(/^bonus=1d8\[slashing\]/);
+    expect(desiccated("Tail's End Longsword (Rare)")).toContain("hasAttack && (damageTypes.bludgeoning || damageTypes.force || damageTypes.piercing || damageTypes.slashing || damageTypes.thunder)");
+    const tiger = named(ItemEnrichers.EyeOfTheTiger, "Eye of the Tiger (Very Rare)", 224).additionalActivities;
+    expect(tiger[1].build.damageParts[0]).toMatchObject({ number: 1, denomination: 6 });
+    expect(tiger[1].overrides.data.consumption.scaling.max).toBe("6");
+    expect(tiger[2].build.healingPart).toMatchObject({ number: 1, denomination: 6, types: ["temphp"] });
+  });
+
+  it("keeps the staff's attack, toggles the featherfrond and gives the shroud's d6 its own roll", () => {
+    const staff = named(ItemEnrichers.Suncatcher, "Suncatcher (Rare Staff)", 224, {}, "staff");
+    expect(staff.stopDefaultActivity).toBe(false);
+    expect(staff.activity.data.damage.parts).toEqual([]);
+    expect(named(ItemEnrichers.Suncatcher, "Suncatcher (Rare Wand)", 224).stopDefaultActivity).toBe(true);
+    expect(names(staff).slice(0, 2)).toEqual(["Radiant Absorption", "Radiant Deliverance"]);
+    expect(staff.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(staff.additionalActivities[1].overrides.addConsumptionScalingMax).toBe("3");
+    expect(staff.additionalActivities[0].overrides.data.roll.formula).toMatch(/^max\(1, \d+d8 \+ @attributes\.spell\.mod\)$/);
+    const torch = named(ItemEnrichers.SuneaterFeatherfrond, "Suneater Featherfrond", 224);
+    expect(torch.type).toBe("enchant");
+    expect(torch.effects.map((hint: any) => hint.name)).toEqual(["Suneater Featherfrond: Lit", "Suneater Featherfrond: Lit: Light"]);
+    expect(names(named(ItemEnrichers.SunfeatherShroud, "Sunfeather Shroud (Uncommon)", 224))).toEqual(["Sunstep Roll"]);
+    expect(names(named(ItemEnrichers.SunfeatherShroud, "Sunfeather Shroud (Very Rare)", 224))).toEqual(["Blinding Flash"]);
+    expect(named(ItemEnrichers.SunfeatherShroud, "Sunfeather Shroud (Rare)", 224).activity.data.roll).toBeUndefined();
+  });
+
+  it("sustains the mycaxe's spores a turn at a time, on melee hits only", () => {
+    const axe = named(ItemEnrichers.PainblinderMycaxe, "Painblinder Mycaxe (Rare Handaxe)", 224, {}, "weapon");
+    expect(names(axe)).toEqual(["Painblind Spores", "Inhale Again", "Spores Wear Off"]);
+    expect(axe.additionalActivities[1].overrides.noConsumeTargets).toBe(true);
+    const spores = effect(axe, "Painblind Spores");
+    expect(spores.activitiesMatch).toEqual(["Painblind Spores", "Inhale Again"]);
+    expect(spores.options.expiry).toBe("turnStart");
+    expect(JSON.parse(spores.changes[0].conditions)).toContainEqual({ k: "roll.attack.type", o: "exact", v: "melee" });
+  });
+
+  it("reloads the tommybow as an action only, spends a meal's one use and sockets the magik oil", () => {
+    const description = "<p>Reload (3). Reload it using an action.</p>";
+    const bow = named(ItemEnrichers.SplintersprayTommybow, "Splinterspray Hand Tommybow (Rare)", 224,
+      { description, properties: [{ name: "Reload", notes: "3" }] }, "weapon");
+    expect(names(bow)).toEqual(["Reload (Action)", "Splinterspray", "Splinterspray: Second Target"]);
+    const meal = named(ItemEnrichers.Rakoyaki, "Rakoyaki (Rare)", 224);
+    expect(meal.activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(meal.override.uses).toMatchObject({ max: "1", recovery: [] });
+    const oil = named(ItemEnrichers.MagikOil, "Magik Oil", 224);
+    expect([oil.activity.name, ...names(oil)]).toEqual(["Socket on a Weapon", "Socket on Armor"]);
+    expect(oil.effects.map((hint: any) => hint.changes[1])).toMatchObject([
+      { key: "system.properties", value: "mgc" },
+      { key: "system.properties", value: "stealthDisadvantage", type: "subtract" },
+    ]);
+    const turret = named(ItemEnrichers.CrawlyAndRollyTurrit, "Rolly Turrit", 224);
+    expect(turret.activity.data.range.value).toBe("5");
+  });
+
+  it("reaches a bow's long range, lets riders crit and offers both gloomshroom darkvisions", () => {
+    const definition = { range: 150, longRange: 600 };
+    const sunwing = named(ItemEnrichers.SunwingBow, "Sunwing Longbow (Very Rare)", 224,
+      { ...definition, damage: { diceCount: 1, diceValue: 8 }, description: "<p>Solar Beam. DC 15 Dexterity saving throw, taking 3d8 radiant damage.</p>" }, "weapon");
+    const daylight = sunwing.additionalActivities.find((activity: any) => activity.init?.name === "Daylight");
+    expect(daylight.overrides.data.range).toMatchObject({ value: "600", units: "ft" });
+    expect(daylight.overrides.data.activation.condition).toContain("beyond 150 feet");
+    expect(sunwing.additionalActivities[0].overrides.data.range.override).toBe(false);
+    const fury = named(ItemEnrichers.FelinesFury, "Feline's Fury Heavy Tommybow", 224, definition, "weapon");
+    expect(fury.additionalActivities.map((activity: any) => activity.overrides.data.range.value)).toEqual(["600", "600", "600", "600"]);
+    const staff = named(ItemEnrichers.Suncatcher, "Suncatcher (Rare Wand)", 224);
+    expect(staff.additionalActivities[1].overrides.data.damage.critical.allow).toBe(true);
+    const jaw = named(ItemEnrichers.JawBreakers, "Jaw Breakers", 224, {}, "weapon");
+    expect(jaw.additionalActivities[0].overrides.data.damage.critical.allow).toBe(true);
+    const ring = named(ItemEnrichers.RingOfFungalSymbiosis, "Ring of Fungal Symbiosis (Rare)", 224);
+    expect(ring.effects.filter((hint: any) => hint.activityMatch === "Gloomshroom").map((hint: any) => hint.changes[0]))
+      .toMatchObject([{ value: "60", type: "upgrade" }, { value: "30", type: "add" }]);
+  });
+
+  it("loads the wristbow once, casts the bokken's fly on yourself and fills the unsuffixed melange", () => {
+    const wristbow = named(ItemEnrichers.KoboldWristbow, "Kobold Wristbow", 224, {}, "weapon");
+    expect(wristbow.activity).toMatchObject({ addItemConsume: true, primaryOnly: true });
+    expect(wristbow.override.uses).toMatchObject({ max: "1" });
+    expect(wristbow.additionalActivities.map((activity: any) => activity.init?.name ?? activity.overrides.name))
+      .toEqual(["Quickshot", "Reload (Action)", "Reload (Bonus Action)"]);
+    expect(wristbow.additionalActivities[2].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-@item.uses.spent" });
+    expect(wristbow.additionalActivities[2].overrides.data.visibility.requireMagic).toBe(false);
+    expect(wristbow.additionalActivities[0].overrides.data.visibility.requireMagic).toBe(true);
+    const bokken = named(ItemEnrichers.BonzesBokkenWindRipper, "Bonze's Bokken, Wind Ripper Rapier (Legendary)", 224, {}, "weapon");
+    const fly = bokken.additionalActivities.find((activity: any) => activity.init?.name === "Fly");
+    expect(fly.overrides.data.range.units).toBe("self");
+    expect(fly.overrides.data.target.affects.type).toBe("self");
+    const description = "<p>You gain the following benefits:</p><p>Boss Meal. You sense corpses within a radius (varies by rarity) around you.</p>"
+      + "<p>Fat (Any). Damage of that type: roll a dice to lower it (varies by rarity).</p>";
+    const melange = effect(named(ItemEnrichers.MushroomMelange, "Mushroom Mélange", 224, { description }, "consumable"), "Mushroom Mélange: Meal");
+    expect(melange.options.description).toContain("a 60-foot radius");
+    expect(melange.options.description).toContain("roll a d4 to lower it.");
+    expect(melange.options.description).not.toContain("varies by rarity");
+  });
+
+  it("gives each meal its benefits by rarity", () => {
+    const meal = (Enricher: TEnricher, name: string, effectName: string) => effect(named(Enricher, name, 224, {}, "consumable"), effectName);
+    const rakoyaki = meal(ItemEnrichers.Rakoyaki, "Rakoyaki (Very Rare)", "Rakoyaki: Meal");
+    expect(rakoyaki.changes[0]).toMatchObject({ key: "system.abilities.cha.bonuses.check", value: "+3" });
+    expect(rakoyaki.ac5eChanges[0].value).toMatch(/^optin; bonus=1d8; oncePerTurn/);
+    expect(meal(ItemEnrichers.SkrapyardSosig, "Skrapyard Sosig", "Skrapyard Sosig: Meal").ac5eChanges[0].value).toMatch(/^bonus=1\[lightning\]/);
+    expect(meal(ItemEnrichers.TarRasqueMarrowBroth, "Tar-rasque Marrow Broth (Legendary)", "Tar-rasque Marrow Broth: Meal").ac5eChanges[0].value)
+      .toMatch(/^optin; bonus=4d4\[necrotic\]/);
+  });
+
+});
