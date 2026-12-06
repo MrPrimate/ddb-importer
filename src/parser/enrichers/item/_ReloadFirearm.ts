@@ -4,9 +4,9 @@ import { hasItemSource, itemActivity, itemText, itemUses } from "./_ItemActiviti
 
 /**
  * Magazine counts belong only to the firearm definitions with the Reload property: the DMG firearms
- * (3, 146), Mage Hand Press's The Gunslinger Class (TGC, 197) and Heliana's Guide to Monster Hunting:
- * Part 1's magitech firearms and tommybows (162), whose Reload property is the same rule (a limited
- * number of shots, then reload as an action or a Bonus Action).
+ * (3, 146), Mage Hand Press's The Gunslinger Class (TGC, 197) and Heliana's Guide to Monster Hunting's
+ * magitech firearms and tommybows (Part 1, 162; Part 2, 224), whose Reload property is the same rule
+ * (a limited number of shots, then reload as an action or a Bonus Action).
  */
 export default abstract class _ReloadFirearm extends DDBEnricherData {
 
@@ -31,10 +31,19 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
     // Oceanic) keeps those item uses; the magazine would take them over
     if (fallback && (/\b\d+ charges\b|until the next dawn|can[’']t be used again/i).test(itemText(this))) return false;
     return (
-      (fallback || hasItemSource(this, 3, 146, 162, 197)) &&
+      (fallback || hasItemSource(this, 3, 146, 162, 197, 224)) &&
       (/reload/i).test(itemText(this)) &&
       ((this.ddbParser as DDBItem).ddbDefinition.properties ?? []).some((p) => p.name === "Reload")
     );
+  }
+
+  /**
+   * The Reload property allows an action or a Bonus Action; a record whose own text restates it as
+   * an action alone ("you must reload it using an action", HGtMH2's tommybows) gets no Bonus Action
+   * reload.
+   */
+  get bonusActionReload(): boolean {
+    return !(/reload (?:it|the weapon) (?:using|as) an action(?! or a bonus action)/i).test(itemText(this));
   }
 
   override get activity(): IDDBActivityData | null {
@@ -58,14 +67,16 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
         // otherwise a duration parsed from the gun's text (Pump Shotgun's round) lands on the reload
         data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
-      itemActivity("Reload (Bonus Action)", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
+    ];
+    if (this.bonusActionReload) {
+      result.push(itemActivity("Reload (Bonus Action)", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "bonus",
         addItemConsume: true,
         itemConsumeValue: "-@item.uses.spent",
         // otherwise a duration parsed from the gun's text (Pump Shotgun's round) lands on the reload
         data: { duration: { value: "", units: "inst", special: "", override: true } },
-      }),
-    ];
+      }));
+    }
     const source = (this.ddbParser as DDBItem).ddbDefinition;
     if (source.properties?.some((p) => p.name === "Burst Fire") && source.damage) {
       result.push(
