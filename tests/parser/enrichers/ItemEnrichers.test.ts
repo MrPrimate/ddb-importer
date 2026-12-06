@@ -9595,6 +9595,150 @@ describe("The Griffon's Saddlebag: Book Two item pass, D (2026-12-05)", () => {
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, E (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, any> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("sets the pools DDB's payload has no limited use for", () => {
+    const uses = (Enricher: TEnricher, name: string, parsingType?: string) => named(Enricher, name, parsingType).override.uses;
+    expect(uses(ItemEnrichers.EhagansMovingLadder, "Ehagan's Moving Ladder")).toMatchObject({ max: "10", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(uses(ItemEnrichers.EverglacierProsthesis, "Everglacier Prosthesis")).toMatchObject({ max: "6", recovery: [{ period: "dawn", type: "formula", formula: "1d4 + 2" }] });
+    // spent consumables: dnd5e deletes the egg and the empty eyedropper
+    expect(uses(ItemEnrichers.EggOfPrimalWater, "Egg of Primal Water")).toMatchObject({ max: "1", autoDestroy: true });
+    // rolled doses at their maximum
+    expect(uses(ItemEnrichers.EyedropsOfClarity, "Eyedrops of Clarity")).toMatchObject({ max: "6", recovery: [], autoDestroy: true });
+  });
+
+  it("gives the ear cuff a climbing minimum roll as an AC5e opt-in or a disabled effect", () => {
+    const [withAc5e, without] = named(ItemEnrichers.EarCuffOfTheClimber, "Ear Cuff of the Climber").effects;
+    expect(withAc5e.ac5eOnly).toBe(true);
+    expect(withAc5e.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.skill.modifier" });
+    expect(withAc5e.ac5eChanges[0].value).toContain("modifier=min8; optin");
+    expect(without).toMatchObject({ ac5eNever: true, options: { transfer: true, disabled: true } });
+    expect(without.changes).toEqual([expect.objectContaining({ key: "system.skills.ath.roll.min", value: "8" })]);
+  });
+
+  it("offers the eclipse spear both damage types and a disabled moonlight", () => {
+    const spear = named(ItemEnrichers.EclipseSpear, "Eclipse Spear", "weapon");
+    const data = { type: "weapon", system: { damage: { base: { types: ["slashing"] } } } };
+    spear.override.func({ enricher: { data } });
+    expect(data.system.damage.base.types).toEqual(["piercing", "slashing"]);
+    const moonlight = effect(spear, "Eclipse Spear: Moonlight");
+    expect(moonlight.options).toMatchObject({ transfer: true, disabled: true });
+    expect(moonlight.tokenChanges.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([["token.light.bright", "15"], ["token.light.dim", "30"]]));
+  });
+
+  it("throws the egg at a point and moves the ladder a minute of use at a time", () => {
+    const egg = named(ItemEnrichers.EggOfPrimalWater, "Egg of Primal Water");
+    expect(egg.activity.data).toMatchObject({ range: { value: "30", units: "ft" }, target: { template: { type: "radius", size: "20" } }, duration: { value: "24", units: "hour" } });
+    const ladder = named(ItemEnrichers.EhagansMovingLadder, "Ehagan's Moving Ladder");
+    // a move is a bonus action; the dawn pool is spent a minute of use at a time
+    expect(ladder.activity).toMatchObject({ activationType: "bonus", noConsumeTargets: true });
+    expect(names(ladder)).toEqual(["Minute of Use"]);
+    expect(ladder.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("turns the sequoia mail's wearer into a tree with a Wild Shape use", () => {
+    const mail = named(ItemEnrichers.ElderSequoiaScaleMail, "Elder Sequoia Scale Mail", "armor");
+    expect(mail.activity.noConsumeTargets).toBe(true);
+    expect(mail.activity.data.duration).toMatchObject({ value: "floor(@classes.druid.levels / 2)", units: "hour" });
+    expect(mail.activity.additionalConsumptionTargets).toEqual([expect.objectContaining({ type: "itemUses", target: "feat:wild-shape", value: "1" })]);
+    const tree = effect(mail, "Elder Sequoia: Tree Form");
+    const changes = Object.fromEntries(tree.changes.map((change: any) => [change.key, change.value]));
+    expect(changes).toMatchObject({
+      "system.attributes.ac.calc": "flat",
+      "system.attributes.ac.flat": "20",
+      "system.traits.dv.value": "fire",
+      "system.attributes.senses.ranges.tremorsense": "30",
+      "system.attributes.movement.speeds.walk": "0",
+      "system.attributes.movement.speeds.fly": "0",
+    });
+  });
+
+  it("builds the gastrostaff's enlargement riders beside its attack", () => {
+    const staff = named(ItemEnrichers.EnzymaticGastrostaff, "Enzymatic Gastrostaff", "staff");
+    expect(names(staff)).toEqual(["Enlarged: Temporary Hit Points", "Enlargement Ends"]);
+    expect(staff.additionalActivities[0].build).toMatchObject({ generateHealing: true, healingPart: { number: 1, denomination: 6, bonus: "4", types: ["temphp"] } });
+    // dnd5e takes the Exhaustion level only from its own condition effect, so it is raised by hand
+    expect(staff.effects).toEqual([]);
+    expect(staff.additionalActivities[1].overrides.noeffect).toBe(true);
+  });
+
+  it("doubles the eternal slayer's extra dice against aberrations and fiends on the sword records only", () => {
+    const sword = named(ItemEnrichers.EternalSlayer, "Eternal Slayer Greatsword", "weapon");
+    expect(names(sword)).toEqual(["Against Aberrations and Fiends", "Calculate Maximum Damage"]);
+    // the macro maximises the sword's own cards
+    expect(JSON.parse(sword.additionalActivities[1].build.ddbMacroOverride.parameters)).toMatchObject({ thisItem: true });
+    expect(effect(sword, "Eternal Slayer: Wooden Target").ac5eChanges[0].value).toContain("optin");
+    expect(sword.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(sword.additionalActivities[0].overrides.data.damage).toMatchObject({
+      includeBase: true,
+      parts: [{ number: 2, denomination: 6, types: ["fire"] }, { number: 2, denomination: 6, types: ["slashing"] }],
+    });
+    expect(effect(sword, "Eternal Slayer: Flames").options).toMatchObject({ transfer: true, disabled: false });
+    expect(effect(sword, "Eternal Slayer: Flames (In Combat)").options).toMatchObject({ transfer: true, disabled: true });
+    const root = named(ItemEnrichers.EternalSlayer, "Eternal Slayer", "ammunition");
+    expect(names(root)).toEqual([]);
+    expect(root.effects.map((hint: any) => hint.name)).toEqual(["Eternal Slayer: Flames", "Eternal Slayer: Flames (In Combat)"]);
+  });
+
+  it("launches the prosthesis's spikes as flat spell attacks and enchants the Unarmed Strike", () => {
+    const limb = named(ItemEnrichers.EverglacierProsthesis, "Everglacier Prosthesis");
+    expect(limb.activity.data.attack).toMatchObject({ bonus: "7", flat: true, type: { value: "ranged", classification: "spell" } });
+    expect(limb.activity.data.visibility).toEqual({ requireMagic: true });
+    expect(names(limb)).toEqual(["Icy Limb"]);
+    const icy = effect(limb, "Everglacier Prosthesis: Icy Limb");
+    expect(icy).toMatchObject({ type: "enchant", activityMatch: "Icy Limb" });
+    expect(icy.changes).toEqual([expect.objectContaining({ key: "system.damage.base.types", value: "cold", priority: 30 })]);
+  });
+
+  it("converts the evoker's exchange damage only through AC5e opt-ins", () => {
+    const amulet = named(ItemEnrichers.EvokersExchange, "Evoker's Exchange");
+    expect(amulet.effects.map((hint: any) => hint.name)).toEqual(["Evoker's Exchange: Fire to Lightning", "Evoker's Exchange: Lightning to Fire"]);
+    for (const hint of amulet.effects) {
+      expect(hint.ac5eOnly).toBe(true);
+      expect(hint.ac5eChanges[0].key).toBe("flags.automated-conditions-5e.damage.typeOverride");
+      expect(hint.ac5eChanges[0].value).toContain("addTo=all");
+      expect(hint.ac5eChanges[0].value).toContain("optin");
+      expect(hint.ac5eChanges[0].value).toContain("!isCantrip && !itemProperties.concentration");
+    }
+    // only a spell dealing nothing but the converted type
+    expect(amulet.effects[0].ac5eChanges[0].value).toContain("damageTypes.fire && !damageTypes.");
+    expect(amulet.effects[0].ac5eChanges[0].value).toContain("!damageTypes.cold");
+    expect(amulet.effects[0].ac5eChanges[0].value).not.toContain("!damageTypes.fire");
+    expect(amulet.effects[1].ac5eChanges[0].value).toContain("damageTypes.lightning && !damageTypes.");
+  });
+
+  it("puts the eyedrops' darkvision and AC5e opt-in on the first effect, and the native Advantage on a second", () => {
+    const drops = named(ItemEnrichers.EyedropsOfClarity, "Eyedrops of Clarity");
+    const [withAc5e, clearSight, keenSight] = drops.effects;
+    const darkvision = expect.objectContaining({ key: "system.attributes.senses.ranges.darkvision", value: "30", type: "add" });
+    expect(withAc5e).toMatchObject({ name: "Eyedrops of Clarity: Clear Sight", ac5eOnly: true, activityMatch: "Apply a Dose", options: { transfer: false, durationSeconds: 3600 } });
+    expect(withAc5e.changes).toEqual([darkvision]);
+    expect(withAc5e.ac5eChanges[0].value).toContain("optin; skill.prc");
+    expect(clearSight).toMatchObject({ name: "Eyedrops of Clarity: Clear Sight", ac5eNever: true });
+    expect(clearSight.changes).toEqual([darkvision]);
+    expect(keenSight).toMatchObject({ name: "Eyedrops of Clarity: Keen Sight", ac5eNever: true, activityMatch: "Apply a Dose" });
+    expect(keenSight.changes.map((change: any) => change.key)).toEqual(["system.skills.prc.roll.mode"]);
+  });
+
+  it("places and opens the eyes of the beheld", () => {
+    const eyes = named(ItemEnrichers.EyesOfTheBeheld, "Eyes of the Beheld");
+    expect(eyes.activity.name).toBe("Place an Eye");
+    expect(names(eyes)).toEqual(["Open an Eye", "Join an Eye to the Set"]);
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);

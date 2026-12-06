@@ -53,6 +53,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Dusk Dagger (Uncommon)": "Dusk Dagger",
     "Dusk Dagger (Rare)": "Dusk Dagger",
     "Dusk Dagger (Very Rare)": "Dusk Dagger",
+    "Eternal Slayer Greatsword": "Eternal Slayer",
+    "Eternal Slayer Longsword": "Eternal Slayer",
+    "Eternal Slayer Rapier": "Eternal Slayer",
+    "Eternal Slayer Scimitar": "Eternal Slayer",
+    "Eternal Slayer Shortsword": "Eternal Slayer",
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -498,8 +503,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Feathered Helm": "Feathered Helm",
     "Red-Feather ": "Red-Feather Bow",
     "Ionbreaker": "Ionbreaker",
-    // the any-sword record and its "Eternal Slayer Greatsword" copies; the "(Maul)" and "(Warhammer)" records
-    "Eternal Slayer": "Ignore Damage Reduction",
+    // the "(Maul)" and "(Warhammer)" records
     "Forgemaster's Might": "Ignore Damage Reduction",
     "Forgemaster’s Might": "Ignore Damage Reduction",
   };
@@ -859,6 +863,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Candleflame Weapon": ItemEnrichers.CandleflameWeapon,
     "Djinn and Tonic": ItemEnrichers.DjinnAndTonic,
     "Dusk Dagger": ItemEnrichers.DuskDagger,
+    "Eternal Slayer": ItemEnrichers.EternalSlayer,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,

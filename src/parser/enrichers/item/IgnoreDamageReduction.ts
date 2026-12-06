@@ -23,8 +23,6 @@ export default class IgnoreDamageReduction extends DDBEnricherData {
     // the generated "Restriction: Haze ..." attack carries the breath weapon's extra damage
     "Dragon-Kindled Edge": { types: "ALL", immunity: true, activity: "Haze" },
     "Ear Cuff of the Vampire Bat": { types: "necrotic", immunity: true },
-    // only the extra fire damage: the weapon's own damage is slashing
-    "Eternal Slayer": { types: "fire", immunity: true },
     // the lit hammer's extra fire is the generated "Restriction: when lit ..." attack
     "Forgemaster's Might": { types: "fire", immunity: false, activity: "when lit" },
     "Gauntlets of Eldritch Ferocity": { types: "necrotic", immunity: true },
