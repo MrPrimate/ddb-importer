@@ -1,8 +1,46 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import SiegeArtillery from "./_SiegeArtillery";
+import { hasItemSource } from "./_ItemActivities";
 
+/**
+ * Siege Staff. Exploring Eberron's record (source 225) is the family's root: its models (Blast,
+ * Focus and Force Staff, the Long Rod) are separate records with their own enrichers, so it gets a
+ * description-only Release with arcane artillery's three Magic actions in place of DDB's quarterstaff
+ * swing. The other printing keeps the strike, fire pot and trebuchet activities below.
+ */
 export default class SiegeStaff extends DDBEnricherData {
 
+  get isExploringEberron(): boolean {
+    return hasItemSource(this, 225);
+  }
+
+  override get type(): IDDBActivityType | null {
+    return this.isExploringEberron ? DDBEnricherData.ACTIVITY_TYPES.UTILITY : null;
+  }
+
+  override get addAutoAdditionalActivities(): boolean {
+    return !this.isExploringEberron;
+  }
+
+  override get clearAutoEffects(): boolean {
+    return this.isExploringEberron;
+  }
+
   override get activity(): IDDBActivityData {
+    if (this.isExploringEberron) {
+      return {
+        name: "Release",
+        type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
+        activationType: "action",
+        activationCondition: `${SiegeArtillery.ACTIVATION}. The effect depends on the staff's model`,
+        overrideActivation: true,
+        noTemplate: true,
+        data: {
+          range: { value: null, units: "spec", special: "By the staff's model", override: true },
+          duration: { value: "", units: "inst", special: "", override: true },
+        } as Partial<I5eActivity>,
+      };
+    }
     return {
       addItemConsume: false,
       noeffect: true,
@@ -16,6 +54,7 @@ export default class SiegeStaff extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
+    if (this.isExploringEberron) return [];
     return [
       {
         init: {
@@ -125,6 +164,7 @@ export default class SiegeStaff extends DDBEnricherData {
 
   // AC5e cannot tell an object from a creature, so maximising the staff's dice is a tick box
   override get effects(): IDDBEffectHint[] {
+    if (this.isExploringEberron) return [];
     return [
       DDBEnricherData.maximumDamageEffect({
         name: "Siege Staff: Objects",

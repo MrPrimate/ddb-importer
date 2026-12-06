@@ -312,6 +312,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Club", "Greatclub", "Light Hammer", "Mace", "Quarterstaff", "Warhammer", "Weapon"].map((weapon) => [`Scepter ${weapon}`, "Scepter Weapon"])),
     // Tales from the Shadows: one record per colour
     ...Object.fromEntries(["Bone", "Indigo", "Juniper", "Mustard", "Puce", "Slate", "Umber", "Violet"].map((colour) => [`Painted ${colour} Stone`, "Painted Stones"])),
+    // Exploring Eberron weapon families, exact names: "Bane " also starts the Bane Shield
+    ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip"].map((weapon) => [`Bane ${weapon}`, "Bane Weapon"])),
+    ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip"].map((weapon) => [`Hungry ${weapon}`, "Hungry Weapon"])),
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -344,6 +347,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Viscous Symbiote": "Viscous Symbiote",
     "Mushroom Mélange": "Mushroom Mélange",
     "Mushroom Melange": "Mushroom Mélange",
+    // Exploring Eberron: one record per weapon, tool or rarity, and the roots
+    "Blast Disk": "Blast Disk",
+    "Coat of Many Eyes": "Coat of Many Eyes",
+    "Resistance Breaker": "Resistance Breaker",
+    "Tools of the Master": "Tools of the Master",
     // Faster, Purple Worm! Everybody Dies, Vol. 1: one record per weapon, and the roots
     "Weapon of Blasting": "Weapon of Blasting",
     "Weapon of Cruelty": "Weapon of Cruelty",
@@ -704,6 +712,12 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Tail's End": ItemEnrichers.TailsEnd,
     "Tar-rasque Marrow Broth": ItemEnrichers.TarRasqueMarrowBroth,
     "Viscous Symbiote": ItemEnrichers.ViscousSymbiote,
+    "Bane Weapon": ItemEnrichers.BaneWeapon,
+    "Blast Disk": ItemEnrichers.BlastDisk,
+    "Coat of Many Eyes": ItemEnrichers.CoatOfManyEyes,
+    "Hungry Weapon": ItemEnrichers.HungryWeapon,
+    "Resistance Breaker": ItemEnrichers.ResistanceBreaker,
+    "Tools of the Master": ItemEnrichers.ToolsOfTheMaster,
     "Foresight Weapon": ItemEnrichers.ForesightWeapon,
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,
     "Sword of Vengeance": ItemEnrichers.SwordOfVengeance,

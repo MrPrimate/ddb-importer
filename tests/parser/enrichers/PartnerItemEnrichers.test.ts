@@ -1008,3 +1008,114 @@ describe("small partner books item pass, fifth set (2026-12-06)", () => {
   });
 
 });
+
+describe("small partner books item pass, sixth set (2026-12-06)", () => {
+
+  it("gives bane weapons their own damage type and hungry weapons hit dice drains", () => {
+    const bane = named(ItemEnrichers.BaneWeapon, "Bane Longsword", 225, { damageType: "Slashing" }, "weapon");
+    expect(bane.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 2, denomination: 6, types: ["slashing"] });
+    expect(bane.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(named(ItemEnrichers.BaneWeapon, "Bane Weapon", 225).additionalActivities[0].build.damageParts[0].types)
+      .toEqual(["bludgeoning", "piercing", "slashing"]);
+    const hungry = named(ItemEnrichers.HungryWeapon, "Hungry Greatsword", 225, {}, "weapon");
+    expect(names(hungry)).toEqual(["Bond", "Drain Life (Smallest Hit Die)", "Drain Life (Largest Hit Die)", "Drain Life: Heal"]);
+    expect(hungry.additionalActivities.slice(1, 3).map((activity: any) => activity.build.consumptionOverride.targets[0]))
+      .toMatchObject([{ type: "hitDice", target: "smallest" }, { type: "hitDice", target: "largest" }]);
+    expect(hungry.additionalActivities[1].build.damageParts[0].custom.formula).toBe("@consumed.hd + @abilities.con.mod");
+  });
+
+  it("negates every resistance and gives each tool its own bonus by rarity", () => {
+    const breaker = effect(named(ItemEnrichers.ResistanceBreaker, "Resistance Breaker Longsword", 225, {}, "weapon"), "Resistances Broken");
+    expect(breaker.options.expiry).toBe("sourceEnd");
+    expect(breaker.changes.map((change: any) => change.value)).toContain("ALL");
+    expect(breaker.changes.every((change: any) => change.key === "system.traits.dr.value" && change.type === "subtract")).toBe(true);
+    const checks = (rarity: string) => named(ItemEnrichers.ToolsOfTheMaster, `Tools of the Master, Alchemist's Supplies (${rarity})`, 225)
+      .effects.filter((hint: any) => hint.name === "Tools of the Master: Tool Checks");
+    expect(["Uncommon", "Rare", "Very Rare"].map((rarity) => checks(rarity)[1].changes[0].value)).toEqual(["1", "2", "3"]);
+    const [optin, fallback] = checks("Rare");
+    expect(optin.ac5eChanges[0].value).toMatch(/^bonus=2; optin; tool\.alchemist; name=Tools of the Master \(Alchemist's Supplies\) \+2;/);
+    expect(fallback).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(fallback.changes[0].key).toBe("system.tools.alchemist.roll.bonus");
+  });
+
+  it("spends hit dice for the shadow shield and keeps the talons on Strength", () => {
+    const sibling = named(ItemEnrichers.ShadowSibling, "Shadow Sibling", 225);
+    expect(sibling.additionalActivities.map((activity: any) => activity.build.consumptionOverride.targets[0].target)).toEqual(["smallest", "largest"]);
+    expect(sibling.additionalActivities[0].overrides.data.roll.formula).toBe("@consumed.hd");
+    const talons = effect(named(ItemEnrichers.CrawlingGauntlet, "Crawling Gauntlet", 225), "Talons");
+    expect(talons.changes.find((change: any) => change.key === "system.damage.base.custom.formula").value).toBe("1d6 + @mod");
+    expect(talons.changes.find((change: any) => change.key === "activities[attack].attack.ability").value).toBe("str");
+  });
+
+  it("replaces DDB's breastplate effect, drops the coat's empty action and the doubled conditions", () => {
+    const plate = named(ItemEnrichers.BreastplateOfKamvuulNorek, "Breastplate of Kamvuul Norek", 225);
+    expect(plate.clearAutoEffects).toBe(true);
+    expect(plate.effects[0].midiChanges.map((change: any) => change.key)).toContain("flags.midi-qol.grants.noCritical.all");
+    const coat = (rarity: string) => named(ItemEnrichers.CoatOfManyEyes, `Coat of Many Eyes (${rarity})`, 225);
+    expect(coat("Rare").stopDefaultActivity).toBe(true);
+    expect(coat("Uncommon").effects.map((hint: any) => hint.name)).not.toContain("Coat of Many Eyes: See Invisibility");
+    expect(coat("Rare").effects.map((hint: any) => hint.name)).toContain("Coat of Many Eyes: See Invisibility");
+    expect(coat("Rare").override.uses).toMatchObject({ max: "" });
+    expect(coat("Very Rare").override).toEqual({});
+    const root = named(ItemEnrichers.CoatOfManyEyes, "Coat of Many Eyes", 225, {}, "equipment");
+    root.data.system = { armor: { magicalBonus: 1 } };
+    root.override.func({ enricher: root });
+    expect(root.data.system.armor.magicalBonus).toBeNull();
+    expect(named(ItemEnrichers.GrievingTree, "Grieving Tree", 225).clearAutoStatusEffect).toBe(true);
+    expect(named(ItemEnrichers.Tongueworm, "Tongueworm", 225).clearAutoStatusEffect).toBe(true);
+  });
+
+  it("limits the focus bonus, gates the blade's duty and widens the horn's reach", async () => {
+    const tools = named(ItemEnrichers.ToolsOfTheMaster, "Tools of the Master, Alchemist's Supplies (Rare)", 225);
+    expect(tools.clearAutoEffects).toBe(true);
+    const focus = tools.effects.filter((hint: any) => hint.name === "Tools of the Master: Spell Focus");
+    expect(focus[0].ac5eChanges[0].value).toMatch(/^bonus=2; optin; isSpell;/);
+    expect(focus[1]).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(focus[1].changes.map((change: any) => change.key)).toEqual(["system.rolls.attack.msak.bonus", "system.rolls.attack.rsak.bonus"]);
+    const blade = named(ItemEnrichers.ShaaratdoovolTheBladeOfTruth, "Shaarat'doovol, the Blade of Truth", 225, {}, "weapon");
+    blade.data.system = { activities: {} };
+    blade.data.effects = [{ name: "Shaarat'doovol, the Blade of Truth", transfer: true, disabled: false }];
+    await blade.cleanup();
+    expect(blade.data.effects[0]).toMatchObject({ name: "Unyielding Duty", disabled: true });
+    const horn = named(ItemEnrichers.GhaalduurTheMightyDirge, "Ghaal'duur, the Mighty Dirge", 225);
+    expect(horn.activity.data.target.affects).toMatchObject({ type: "ally", count: "" });
+    expect(horn.additionalActivities[0].build.saveOverride.dc).toEqual({ calculation: "cha", formula: "" });
+  });
+
+  it("aims the weapon riders at the creature hit and lets any rescuer free a prisoner", async () => {
+    expect(named(ItemEnrichers.BaneWeapon, "Bane Longsword", 225, { damageType: "Slashing" }, "weapon").additionalActivities[0].build.rangeOverride.units).toBe("spec");
+    expect(named(ItemEnrichers.HungryWeapon, "Hungry Longsword", 225, {}, "weapon").additionalActivities[1].build.rangeOverride.units).toBe("spec");
+    const tree = named(ItemEnrichers.GrievingTree, "Grieving Tree", 225).additionalActivities;
+    const free = tree.find((activity: any) => activity.init?.name === "Free a Prisoner");
+    const wounds = tree.find((activity: any) => activity.init?.name === "Freeing Wounds");
+    expect([free.overrides.data.visibility.requireMagic, wounds.overrides.data.visibility.requireMagic]).toEqual([false, false]);
+    expect(free.build.targetOverride.affects.special).toMatch(/^The rescuer/);
+    const helm = named(ItemEnrichers.HelmOfTheSentinel, "Helm of the Sentinel", 225).additionalActivities[0];
+    expect([helm.init.name, helm.build.spellOverride.spellbook]).toEqual(["Counterspell Ward: Trigger", false]);
+    const helmItem = named(ItemEnrichers.HelmOfTheSentinel, "Helm of the Sentinel", 225);
+    helmItem.data.system = { activities: { trigger: { type: "cast", name: "Counterspell Ward: Trigger", spell: {} } } };
+    await helmItem.cleanup();
+    expect(helmItem.data.system.activities.trigger.spell.ability).toBe("wis");
+    const force = named(ItemEnrichers.ForceStaff, "Force Staff", 225, {}, "weapon").activity;
+    expect(force.data.range).toMatchObject({ value: "2400", units: "ft" });
+    expect(force.activationCondition).toContain("Normal range 600 feet, long range 2,400 feet");
+    const cauldron = named(ItemEnrichers.GhallandaCauldron, "Ghallanda Cauldron", 225).effects;
+    expect(cauldron.map((hint: any) => [Boolean(hint.ac5eOnly), Boolean(hint.ac5eNever), hint.options.durationSeconds]))
+      .toEqual([[true, false, null], [false, true, null]]);
+    expect(named(ItemEnrichers.ForceStaff, "Force Staff", 225, {}, "weapon").activity.data.target.affects.type).toBe("creatureOrObject");
+    const messenger = named(ItemEnrichers.FinalMessenger, "Final Messenger", 225);
+    expect([messenger.activity.name, ...names(messenger)]).toEqual(["Release", "Integrate", "Review Data"]);
+    expect(messenger.activity.activationType).toBe("bonus");
+  });
+
+  it("gives Exploring Eberron's siege staff root a release in place of the strike", () => {
+    const root = named(ItemEnrichers.SiegeStaff, "Siege Staff", 225, {}, "weapon");
+    expect(root.type).toBe("utility");
+    expect(root.activity.name).toBe("Release");
+    expect(root.additionalActivities).toEqual([]);
+    const other = named(ItemEnrichers.SiegeStaff, "Siege Staff", 1, {}, "weapon");
+    expect(other.type).toBeNull();
+    expect(other.additionalActivities.length).toBeGreaterThan(0);
+  });
+
+});
