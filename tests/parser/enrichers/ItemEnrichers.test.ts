@@ -9326,6 +9326,275 @@ describe("The Griffon's Saddlebag: Book Two item pass, C (2026-12-05)", () => {
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, D (2026-12-05)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, any> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("sets the pools DDB's payload has no limited use for", () => {
+    const pool = (Enricher: TEnricher, name: string, parsingType?: string) => {
+      const { uses } = named(Enricher, name, parsingType).override;
+      return [uses.max, uses.recovery];
+    };
+    const dawn = [{ period: "dawn", type: "recoverAll" }];
+    expect(pool(ItemEnrichers.DarkMantle, "Dark Mantle")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.DeathloopWatch, "Deathloop Watch")).toEqual(["3", []]);
+    expect(pool(ItemEnrichers.DeathsShadow, "Death's Shadow")).toEqual(["7", [{ period: "day", type: "formula", formula: "1" }]]);
+    expect(pool(ItemEnrichers.DetectivesNotebook, "Detective's Notebook")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.DirestoneDwarvenKey, "Direstone Dwarven Key", "weapon")).toEqual(["1", []]);
+    expect(pool(ItemEnrichers.DirestoneRunicWand, "Direstone Runic Wand")).toEqual(["7", [{ period: "dawn", type: "formula", formula: "1d6 + 1" }]]);
+    expect(pool(ItemEnrichers.DoomBloom, "Doom Bloom")).toEqual(["1", [{ period: "day", type: "recoverAll" }]]);
+    expect(pool(ItemEnrichers.DressOfDefense, "Dress of Defense")).toEqual(["1", dawn]);
+    expect(pool(ItemEnrichers.DuskCleaver, "Dusk Cleaver", "weapon")).toEqual(["1", [{ period: "dusk", type: "recoverAll" }]]);
+    expect(pool(ItemEnrichers.DwarvenBoozehoundsBackpack, "Dwarven Boozehound's Backpack")).toEqual(["8", dawn]);
+    expect(named(ItemEnrichers.Dragonband, "Dragonband").override.uses).toMatchObject({ max: "1", autoDestroy: true });
+  });
+
+  it("records the diviner's dice as a pool that starts empty and refills from one roll a dawn", () => {
+    const dice = named(ItemEnrichers.DivinersDice, "Diviner's Dice");
+    expect(dice.override.uses).toMatchObject({ max: "3", spent: 3, recovery: [{ period: "dawn", type: "loseAll" }] });
+    expect(dice.override.retainActivityUseSpent).toBe(true);
+    expect(dice.activity).toMatchObject({ activationType: "reaction", addItemConsume: true, itemConsumeValue: "1" });
+    const [roll] = dice.additionalActivities;
+    expect(roll.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-3", addActivityConsume: true });
+    expect(roll.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(roll.overrides.data.roll).toMatchObject({ formula: "3d6" });
+  });
+
+  it("splits the djinn and tonic into the common drink and the rare gaseous form", async () => {
+    const common = named(ItemEnrichers.DjinnAndTonic, "Djinn and Tonic (Common)");
+    expect(common.type).toBe("utility");
+    expect(common.stopDefaultActivity).toBe(false);
+    expect(names(common)).toEqual([]);
+    for (const record of ["Djinn and Tonic (Rare)", "Djinn and Tonic"]) {
+      const rare = named(ItemEnrichers.DjinnAndTonic, record);
+      expect(rare.stopDefaultActivity).toBe(true);
+      expect(names(rare)).toEqual(["Rematerialize"]);
+      expect(rare.additionalActivities[0].build.targetOverride.template).toMatchObject({ type: "radius", size: "30" });
+      expect(effect(rare, "Djinn and Tonic: Pushed and Prone").statuses).toEqual(["Prone"]);
+    }
+    const casts = await parsedCasts(ItemEnrichers.DjinnAndTonic, ["Gaseous Form"], { name: "Djinn and Tonic (Rare)", ddbParser: { originalName: "Djinn and Tonic (Rare)" } });
+    expect(casts["Gaseous Form"].duration).toMatchObject({ value: "10", units: "minute", concentration: false });
+    expect(casts["Gaseous Form"].spell.properties).toContain("concentration");
+    expect(casts["Gaseous Form"].range).toMatchObject({ units: "self", override: true });
+    expect(casts["Gaseous Form"].target.affects.type).toBe("self");
+  });
+
+  it("gives each dusk dagger its own psychic die and the root all three", () => {
+    const die = (name: string) => named(ItemEnrichers.DuskDagger, name, "weapon").additionalActivities
+      .map((activity: any) => activity.build.damageParts[0].denomination);
+    expect(die("Dusk Dagger (Uncommon)")).toEqual([4]);
+    expect(die("Dusk Dagger (Rare)")).toEqual([8]);
+    expect(die("Dusk Dagger (Very Rare)")).toEqual([12]);
+    expect(die("Dusk Dagger")).toEqual([4, 8, 12]);
+    expect(names(named(ItemEnrichers.DuskDagger, "Dusk Dagger", "weapon"))).toEqual(["Dusk Strike (Uncommon)", "Dusk Strike (Rare)", "Dusk Strike (Very Rare)"]);
+  });
+
+  it("builds one breath per dragonbreath metal, each spending one of the stack", () => {
+    const ammo = named(ItemEnrichers.DragonbreathAmmunition, "Dragonbreath Ammunition", "ammunition");
+    expect(ammo.stopDefaultActivity).toBe(true);
+    expect(ammo.override.spendOwnQuantity).toBe(true);
+    const shapes = ammo.additionalActivities.map((activity: any) => [
+      activity.init.name,
+      activity.build.targetOverride.template.type,
+      activity.build.targetOverride.template.size,
+      activity.overrides.data.damage.parts[0].types[0],
+    ]);
+    expect(shapes).toEqual([
+      ["Brass Breath", "line", "60", "fire"],
+      ["Bronze Breath", "line", "90", "lightning"],
+      ["Copper Breath", "line", "60", "acid"],
+      ["Gold Breath", "cone", "60", "fire"],
+      ["Silver Breath", "cone", "60", "cold"],
+    ]);
+    expect(ammo.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("offers every dragon horn resistance disabled and keeps DDB's AC", () => {
+    const pauldron = named(ItemEnrichers.DragonHornPauldron, "Dragon Horn Pauldron");
+    expect(pauldron.effects.map((hint: any) => hint.changes[0].value)).toEqual(["acid", "cold", "fire", "lightning", "poison"]);
+    expect(pauldron.effects.every((hint: any) => hint.options.transfer && hint.options.disabled)).toBe(true);
+    expect(pauldron.activity.activationType).toBe("reaction");
+  });
+
+  it("makes the barding a trinket whose shell adds AC and a swimming speed", () => {
+    const barding = named(ItemEnrichers.DragonTurtleBarding, "Dragon Turtle Barding");
+    const data: any = { type: "equipment", system: { type: { value: "medium" }, armor: { value: 0 } } };
+    barding.override.func({ enricher: { data } });
+    expect(data.system.type.value).toBe("trinket");
+    expect(data.system.armor.value).toBeNull();
+    const shell = effect(barding, "Dragon Turtle Barding: Shell");
+    expect(shell.changes.map((change: any) => change.key)).toEqual(["system.attributes.ac.bonus", "system.attributes.movement.speeds.swim"]);
+    expect(shell.changes[1].value).toMatch(/^max\(.+walk, .+fly\)$/);
+  });
+
+  it("keeps the dancing shoes' dance Advantage working unattuned", () => {
+    const shoes = named(ItemEnrichers.DramussDancingShoes, "Dramus's Dancing Shoes");
+    const data: any = { system: { attunement: "required" } };
+    shoes.override.func({ enricher: { data } });
+    expect(data.system.attunement).toBe("optional");
+  });
+
+  it("casts the runic wand's runes at DC 15 and builds Algiz and the crumbling", async () => {
+    const wand = named(ItemEnrichers.DirestoneRunicWand, "Direstone Runic Wand");
+    expect(wand.type).toBe("save");
+    expect(wand.activity.data.save).toMatchObject({ ability: ["con"], dc: { formula: "20" } });
+    expect(effect(wand, "Direstone Runic Wand: Petrified")).toMatchObject({ statuses: ["Petrified"], options: { durationSeconds: null } });
+    expect(wand.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "3" });
+    const casts = await parsedCasts(ItemEnrichers.DirestoneRunicWand, ["Shatter", "Illusory Script"], { name: "Direstone Runic Wand" });
+    expect(casts.Shatter.spell.challenge).toMatchObject({ save: "15", override: true });
+    expect(casts["Illusory Script"].activation).toMatchObject({ type: "minute", value: 1 });
+  });
+
+  it("gives Doom Bloom's scrying the flower's daily use and its visions to the user", async () => {
+    const bloom = named(ItemEnrichers.DoomBloom, "Doom Bloom");
+    expect(bloom.activity).toMatchObject({ activationType: "special", noConsumeTargets: true, targetType: "self" });
+    const casts = await parsedCasts(ItemEnrichers.DoomBloom, ["Scrying"], { name: "Doom Bloom" });
+    expect(casts.Scrying.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+    expect(casts.Scrying.spell.challenge).toMatchObject({ save: "15" });
+  });
+
+  it("moves the goggles' darkvision underwater and keeps the opt-ins", () => {
+    const goggles = named(ItemEnrichers.DoubloonDiversGoggles, "Doubloon Diver's Goggles");
+    expect(effect(goggles, "Doubloon Diver's Goggles: Underwater").options).toMatchObject({ transfer: true, disabled: true });
+    const data: any = {
+      name: "Doubloon Diver's Goggles",
+      effects: [{ name: "Doubloon Diver's Goggles", system: { changes: [{ key: "system.attributes.senses.ranges.darkvision", value: "120" }] } }],
+    };
+    goggles.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes).toEqual([]);
+  });
+
+  it("splits the boozehound's backpack into a blast, a save, brewing and two drinks", () => {
+    const pack = named(ItemEnrichers.DwarvenBoozehoundsBackpack, "Dwarven Boozehound's Backpack");
+    expect(pack.clearAutoEffects).toBe(true);
+    expect(pack.type).toBe("attack");
+    expect(pack.activity.data.attack).toMatchObject({ bonus: "7", flat: true, type: { value: "ranged", classification: "spell" } });
+    expect(pack.activity.allowCritical).toBe(true);
+    expect(names(pack)).toEqual(["Ale Blast: Poisoned", "Ale Blast: Object", "Brew Elixirs", "Drink an Elixir", "Drink an Elixir (Dwarf)"]);
+    expect(pack.additionalActivities[1].build.targetOverride.affects.type).toBe("object");
+    expect(pack.additionalActivities[2].overrides).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "4" });
+    expect(effect(pack, "Dwarven Boozehound's Backpack: Poisoned").options).toMatchObject({ expiry: "sourceStart" });
+  });
+
+  it("turns the dune cowl into a giant scorpion from the SRD summon table", () => {
+    expect(findSRDItemSummon("Dune Cowl")).toMatchObject({
+      placement: "primary",
+      reuseDays: 7,
+      profiles: [{ creature: "Giant Scorpion" }],
+      revert: { activationType: "bonus" },
+    });
+  });
+
+  it("raises the dress's unarmored AC bonus to +3 for a minute", () => {
+    const dress = named(ItemEnrichers.DressOfDefense, "Dress of Defense");
+    expect(effect(dress, "Dress of Defense").changes[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "1" });
+    expect(effect(dress, "Dress of Defense: Protective Plates")).toMatchObject({ activityMatch: "Protective Plates", options: { durationSeconds: 60 } });
+    expect(effect(dress, "Dress of Defense: Protective Plates").changes[0].value).toBe("2");
+  });
+
+  it("keeps the rare tonic on the sheet after the drink and hides the ale blast unattuned", () => {
+    expect(named(ItemEnrichers.DjinnAndTonic, "Djinn and Tonic (Rare)").override).toEqual({ spendOwnQuantity: true, trackingEffect: false });
+    expect(named(ItemEnrichers.DjinnAndTonic, "Djinn and Tonic (Common)").override).toBeNull();
+    const pack = named(ItemEnrichers.DwarvenBoozehoundsBackpack, "Dwarven Boozehound's Backpack");
+    expect(pack.activity.data.visibility).toEqual({ requireMagic: true });
+    const fallback = pack.effects.find((hint: any) => hint.ac5eNever);
+    expect(fallback).toMatchObject({ activityMatch: "Drink an Elixir", options: { transfer: false, durationSeconds: 28800 } });
+    expect(fallback.options.disabled).toBeUndefined();
+    expect(fallback.changes).toHaveLength(6);
+  });
+
+  it("times Death's Shadow's 7-day wait as daily uses and spends them all", () => {
+    const shadow = named(ItemEnrichers.DeathsShadow, "Death's Shadow");
+    expect(shadow.override.uses).toMatchObject({ max: "7", recovery: [{ period: "day", type: "formula", formula: "1" }] });
+    expect(shadow.activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "@item.uses.max" });
+    expect(shadow.activity.data.healing.custom).toMatchObject({ enabled: true, formula: "100" });
+    // the pool and resistances go to the shadow form's token, not the unconscious wearer
+    expect(shadow.activity.data.target.affects).toMatchObject({ type: "creature", count: "1" });
+    const resisted = effect(shadow, "Death's Shadow: Shadow Form").changes.map((change: any) => change.value);
+    expect(resisted).not.toContain("force");
+    expect(resisted).not.toContain("psychic");
+    expect(resisted).not.toContain("radiant");
+    expect(resisted).toContain("necrotic");
+    expect(names(shadow)).toEqual(["Move the Veiled Body"]);
+  });
+
+  it("blasts every creature around the dragonband and spends the drowner's pearl's one use", () => {
+    const band = named(ItemEnrichers.Dragonband, "Dragonband");
+    // trinket consumables, so dnd5e deletes each when its one use is spent
+    const stub = { documentType: "consumable", parsingType: "consumable", systemType: { value: "trinket" } };
+    expect(band.documentStub).toEqual(stub);
+    expect(band.activity.data.target.affects.type).toBe("creature");
+    expect(band.activity.data.damage.parts[0].types).toEqual(["fire", "lightning", "acid", "cold"]);
+    const pearl = named(ItemEnrichers.DrownersPearl, "Drowner's Pearl");
+    expect(pearl.documentStub).toEqual(stub);
+    expect(pearl.override.uses).toMatchObject({ max: "1", recovery: [], autoDestroy: true });
+    expect(pearl.activity.activationCondition).not.toContain("delete the item");
+    expect(pearl.activity.data.duration).toMatchObject({ value: "1", units: "minute" });
+  });
+
+  it("builds the doorway key, the sleep saber and the darkness cleaver beside the weapon attack", () => {
+    const key = named(ItemEnrichers.DirestoneDwarvenKey, "Direstone Dwarven Key", "weapon");
+    expect(names(key)).toEqual(["Open a Doorway", "Doorway Closes"]);
+    expect(key.additionalActivities[1].overrides.data.target.affects).toMatchObject({ type: "creatureOrObject", count: "" });
+    const saber = named(ItemEnrichers.DreamSaber, "Dream Saber", "weapon");
+    expect(names(saber)).toEqual(["Lull to Sleep", "Read Dreams"]);
+    expect(effect(saber, "Dream Saber: Magical Sleep")).toMatchObject({ statuses: ["Unconscious"], options: { durationSeconds: 600 } });
+    const cleaver = named(ItemEnrichers.DuskCleaver, "Dusk Cleaver", "weapon");
+    expect(cleaver.additionalActivities[0]).toMatchObject({ init: { type: "attack" }, overrides: { addItemConsume: true, itemConsumeValue: "1" } });
+  });
+
+  it("lights the dagger of first light radiant and moves its speed into First Light", () => {
+    const dagger = named(ItemEnrichers.DaggerOfFirstLight, "Dagger of First Light", "weapon");
+    expect(names(dagger)).toEqual(["Glow", "First Light"]);
+    const glow = effect(dagger, "Dagger of First Light: Glowing");
+    expect(glow.changes.find((change: any) => change.key === "system.damage.base.types").value).toBe("radiant");
+    const data: any = { name: "Dagger of First Light", effects: [{ name: "Dagger of First Light", system: { changes: [{ key: "system.attributes.movement.speeds.walk", value: "15" }] } }] };
+    dagger.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes).toEqual([]);
+  });
+
+  it("gives the diadem tongues as a language and speak with dead at will", async () => {
+    const diadem = named(ItemEnrichers.DeathlyDiadem, "Deathly Diadem");
+    expect(effect(diadem, "Deathly Diadem: Tongues").changes[0]).toMatchObject({ key: "system.traits.languages.custom" });
+    expect(effect(diadem, "Deathly Diadem: Tongues").changes[0].value.startsWith(";")).toBe(true);
+    const data: any = {
+      name: "Deathly Diadem",
+      system: {
+        activities: {
+          a: { type: "cast", name: "Tongues (Deathly Diadem)", consumption: { targets: [] } },
+          b: { type: "cast", name: "Speak with Dead (Deathly Diadem)", consumption: { targets: [{ type: "itemUses", value: "1" }] }, uses: { max: "1" } },
+        },
+      },
+    };
+    await build(ItemEnrichers.DeathlyDiadem, { name: "Deathly Diadem", data, ddbParser: { data } }).cleanup();
+    expect(Object.values(data.system.activities).map((activity: any) => activity.name)).toEqual(["Speak with Dead (Deathly Diadem)"]);
+    expect(data.system.activities.b.consumption.targets).toEqual([]);
+  });
+
+  it("warns on the notebook's casts about tearing and reads the field guide for a day", async () => {
+    const casts = await parsedCasts(ItemEnrichers.DetectivesNotebook, ["Detect Thoughts"], { name: "Detective's Notebook" });
+    expect(casts["Detect Thoughts"].activation.condition).toMatch(/20 percent/);
+    expect(casts["Detect Thoughts"].spell.challenge).toMatchObject({ save: "13" });
+    const guide = named(ItemEnrichers.DominicsFieldGuideToLanguage, "Dominic's Field Guide to Language");
+    expect(guide.activity.data.uses).toMatchObject({ max: "1", recovery: [{ period: "day" }] });
+    expect(guide.override.retainActivityUseSpent).toBe(true);
+    expect(effect(guide, "Dominic's Field Guide: Language").options.durationSeconds).toBe(86400);
+    const mantle = named(ItemEnrichers.DarkMantle, "Dark Mantle");
+    expect(mantle.activity.data.target.affects.type).toBe("self");
+    expect(effect(mantle, "Dark Mantle: Darkness").tokenChanges[0]).toMatchObject({ key: "token.light.negative", value: "true" });
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);

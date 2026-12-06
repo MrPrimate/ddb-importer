@@ -229,6 +229,23 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { units: "spec", special: "Until the start of your next turn" },
     profiles: [{ creature: "Raven", count: "3" }],
   },
+  {
+    // The Griffon's Saddlebag: Book Two; the heat tolerance and Sunlight Sensitivity immunity are text only
+    match: "Dune Cowl",
+    activityName: "Become Giant Scorpion",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Speak the command word and throw the hat on the ground: it becomes a giant scorpion under your control that acts on its own initiative; command it mentally within 60 feet. At 0 hit points it dies and reverts to its hat form",
+    range: { value: 10, units: "ft" },
+    duration: { value: "8", units: "hour", special: "" },
+    reuseDays: 7,
+    profiles: [{ creature: "Giant Scorpion" }],
+    revert: {
+      name: "Return to Hat Form",
+      activationType: "bonus",
+      condition: "Speak the command word again: dismiss the scorpion's token, and the hat appears in a space it occupied",
+    },
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   // the creature result of the effects table; item/WandOfWonder.ts extends the table's enricher and
   // builds this summon among its other results, which cost nothing once Use Wand spent the charge

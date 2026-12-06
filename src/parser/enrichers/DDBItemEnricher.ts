@@ -48,6 +48,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Celestial Sunrise (Uncommon)": "Celestial Sunrise",
     // one record per bow or crossbow, and the root; an include hint would also catch the Candleflame Helm
     ...Object.fromEntries(["Bow", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((bow) => [`Candleflame ${bow}`, "Candleflame Weapon"])),
+    "Djinn and Tonic (Common)": "Djinn and Tonic",
+    "Djinn and Tonic (Rare)": "Djinn and Tonic",
+    "Dusk Dagger (Uncommon)": "Dusk Dagger",
+    "Dusk Dagger (Rare)": "Dusk Dagger",
+    "Dusk Dagger (Very Rare)": "Dusk Dagger",
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -852,6 +857,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Captain's Pride": ItemEnrichers.CaptainsPride,
     "Celestial Sunrise": ItemEnrichers.CelestialSunrise,
     "Candleflame Weapon": ItemEnrichers.CandleflameWeapon,
+    "Djinn and Tonic": ItemEnrichers.DjinnAndTonic,
+    "Dusk Dagger": ItemEnrichers.DuskDagger,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,
