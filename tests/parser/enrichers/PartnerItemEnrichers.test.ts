@@ -1119,3 +1119,160 @@ describe("small partner books item pass, sixth set (2026-12-06)", () => {
   });
 
 });
+
+describe("small partner books item pass, seventh set (2026-12-06)", () => {
+
+  it("reads razortooth bleed levels and attack bonus from the rarity, the root as uncommon", () => {
+    const sword = (name: string) => named(ItemEnrichers.RazortoothWeapon, name, 230, {}, "weapon");
+    expect(["Uncommon", "Rare", "Very Rare", "Legendary"].map((rarity) => sword(`Razortooth Rapier (${rarity})`).levels)).toEqual([1, 2, 3, 4]);
+    expect(sword("Razortooth Rapier (Uncommon)").activity.data).toBeUndefined();
+    expect(sword("Razortooth Rapier (Legendary)").activity.data.attack.bonus).toBe("3");
+    expect(named(ItemEnrichers.RazortoothWeapon, "Razortooth Sword", 230).levels).toBe(1);
+    const legendary = sword("Razortooth Greatsword (Legendary)");
+    expect(names(legendary)).toEqual(["Bleed", "Bleed Damage", "Treat Bleeding"]);
+    const bleed = effect(legendary, "Bleed Effect: 4 Levels");
+    expect(bleed.midiChanges[0].value).toContain("damageRoll=4 * @stackCount,damageType=slashing");
+    expect(bleed.daeStackable).toBe("count");
+    expect(legendary.additionalActivities[1].overrides.data.consumption.scaling).toEqual({ allowed: true, max: "30" });
+  });
+
+  it("gives each survey tool its own check, and each plant record its own benefit", () => {
+    const check = (name: string) => named(ItemEnrichers.DinosaurSurveyTool, name, 230).activity;
+    expect(check("Excavator's Tools")).toBeTruthy();
+    const khitania = (part: string) => effect(named(ItemEnrichers.KhitaniaColumnispicata, `Khitania columnispicata ${part}`, 230), `Hyper-thermo-genetic: Cold ${part === "Seed" ? "Immunity" : "Resistance"}`);
+    expect(khitania("Paste").changes[0].key).toBe("system.traits.dr.value");
+    expect(khitania("Seed").changes[0].key).toBe("system.traits.di.value");
+    expect(khitania("Seed").options.durationSeconds).toBe(60);
+    const marsilea = (name: string) => named(ItemEnrichers.MarsileaSpPotion, name, 230);
+    expect(marsilea("Marsilea sp. Potion").type).toBe("utility");
+    expect(marsilea("Marsilea sp. Potion (Incorrectly Harvested)").type).toBe("damage");
+    expect(marsilea("Marsilea sp. Potion (Incorrectly Harvested)").activity.data.damage.parts[0]).toMatchObject({ number: 2, denomination: 4, types: ["psychic"] });
+    const kriss = effect(named(ItemEnrichers.KrissOfHateg, "Kriss of Haţeg", 230, {}, "weapon"), "Shrunk by the Kriss");
+    expect(kriss.changes.map((change: any) => change.key)).toEqual(["system.traits.size", ...["mwak", "rwak", "msak", "rsak"].map((type) => `system.rolls.damage.${type}.bonus`)]);
+    expect(kriss.changes[0]).toMatchObject({ type: "subtract", value: "1" });
+  });
+
+  it("adds the staffs' bonus to spells and keeps DDB's own effects", () => {
+    const staff = named(ItemEnrichers.StaffOfUnsparedExpense, "Staff of Unspared Expense", 230, {}, "weapon");
+    expect(staff.clearAutoEffects).toBe(false);
+    expect(effect(staff, "Staff of Unspared Expense: Spellcasting Bonus").changes.map((change: any) => [change.key, change.value]))
+      .toEqual([["system.rolls.attack.msak.bonus", "+3"], ["system.rolls.attack.rsak.bonus", "+3"], ["system.bonuses.spell.dc", "+3"]]);
+    const kharash = named(ItemEnrichers.KharashsPromise, "Kharash's Promise", 300);
+    expect(kharash.clearAutoEffects).toBe(true);
+    const attack = effect(kharash, "Kharash's Promise").changes.find((change: any) => change.key === "attack");
+    expect(attack).toMatchObject({ type: "dnd5e.bonus", value: "3" });
+    expect(attack.conditions).toContain("bard");
+    expect(effect(kharash, "Kharash's Promise").changes.map((change: any) => change.key)).not.toContain("system.bonuses.spell.dc");
+    const [modifyDC, globalDC] = kharash.effects.filter((hint: any) => hint.name === "Kharash's Promise: Bard Spell DCs");
+    expect(modifyDC.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.modifyDC", value: "bonus=3; isSpell && item.classIdentifier === 'bard'" });
+    expect(globalDC).toMatchObject({ ac5eNever: true, changes: [{ key: "system.bonuses.spell.dc", value: "+3" }] });
+    const beggar = named(ItemEnrichers.BeggarsWisdom, "Beggar's Wisdom", 300).effects;
+    expect(beggar[0].ac5eChanges[0].value).toMatch(/^bonus=1d4; once;/);
+    expect(beggar[1].daeSpecialDurations).toEqual(["isCheck", "isSkill"]);
+    expect(names(kharash)).toEqual(["Surety of Dominance"]);
+  });
+
+  it("gives Quickstone's weapon families their critical, aberration and stone riders", () => {
+    const demonglass = named(ItemEnrichers.DemonglassWeapon, "Demonglass Longsword", 300, {}, "weapon");
+    expect(names(demonglass)).toEqual(["Terrify", "Fiendish Vigour"]);
+    expect(effect(demonglass, "Demonglass: Frightened").statuses).toEqual(["Frightened"]);
+    expect(effect(demonglass, "Fiendish Vigour").changes).toHaveLength(6);
+    const stonebane = named(ItemEnrichers.StonebaneWeapon, "Stonebane Longsword", 300, {}, "weapon");
+    stonebane.data.system = { damage: { base: { types: ["slashing"] } } };
+    expect(stonebane.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 1, denomination: 6, types: ["slashing"] });
+    expect(named(ItemEnrichers.StonebaneWeapon, "Stonebane Weapon", 300).additionalActivities[0].build.damageParts[0].types)
+      .toEqual(["bludgeoning", "piercing", "slashing"]);
+    expect(effect(stonebane, "Stonebane: Against Stone")).toBeUndefined();
+    setDnd5e61Features(true);
+    try {
+      const stone = effect(stonebane, "Stonebane: Against Stone");
+      expect(stone.options).toMatchObject({ transfer: true, disabled: true });
+      expect(stone.changes.every((change: any) => JSON.stringify(change.conditions).includes("item.identifier"))).toBe(true);
+    } finally {
+      setDnd5e61Features(false);
+    }
+    stonebane.data.system = { properties: ["vst", "mgc"] };
+    expect(stonebane.override.data.system.properties).toEqual(["vst"]);
+    expect(effect(demonglass, "Demonglass: Frightened").options.expiry).toBe("targetEnd");
+    expect(effect(demonglass, "Fiendish Vigour").options.expiry).toBe("sourceEnd");
+    const picks = named(ItemEnrichers.ShockAndOre, "Shock and Ore", 300, {}, "weapon");
+    picks.data.system = { properties: ["ver", "mgc"] };
+    expect(picks.override.data.system.properties).toEqual(["ver", "mgc", "lgt"]);
+  });
+
+  it("sets the Quickstone casts' DCs, uses and activations", async () => {
+    const cast = (name: string, extra: Record<string, any> = {}) => ({ type: "cast", name, spell: { properties: ["vocal", "somatic", "material"] }, ...extra });
+    const scroll = named(ItemEnrichers.DrySpell, "Dry Spell", 300);
+    scroll.data.system = { activities: { a: cast("Control Water (Dry Spell)") } };
+    await scroll.cleanup();
+    expect(scroll.data.system.activities.a.spell.challenge).toMatchObject({ save: "15", override: true });
+    const torc = named(ItemEnrichers.QuickstoneWhisperer, "Quickstone Whisperer", 300);
+    torc.data.system = { activities: { a: cast("Mold Earth (Quickstone Whisperer)"), b: cast("Meld into Stone (Quickstone Whisperer)") } };
+    await torc.cleanup();
+    expect(torc.data.system.activities.a.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(torc.data.system.activities.b.uses.recovery).toEqual([{ period: "dusk", type: "recoverAll" }]);
+    const picks = named(ItemEnrichers.ShockAndOre, "Shock and Ore", 300, {}, "weapon");
+    picks.data.system = { activities: { a: cast("Earth Tremor (Shock and Ore)") } };
+    await picks.cleanup();
+    expect(picks.data.system.activities.a.activation).toMatchObject({ type: "reaction", override: true });
+    expect(picks.data.system.activities.a.range).toMatchObject({ units: "spec", override: true });
+    expect(picks.data.system.activities.a.target.template).toMatchObject({ type: "radius", size: "10" });
+    const draught = named(ItemEnrichers.DaffsWonderfulDraught, "Daff's Wonderful Draught", 300);
+    expect(draught.override).toBeNull();
+    expect(draught.activity.noConsumeTargets).toBe(true);
+    expect(names(draught)).toEqual(["1-3: Regain Hit Points", "Detect Thoughts", "Haste", "Tasha's Hideous Laughter"]);
+    expect(draught.additionalActivities.map((activity: any) => activity.overrides.addItemConsume)).toEqual([true, true, true, true]);
+    draught.data.system = { activities: { a: { type: "cast", name: "Haste", spell: {} }, b: { type: "cast", name: "Tasha's Hideous Laughter", spell: {} } } };
+    await draught.cleanup();
+    expect(draught.data.system.activities.a.spell.spellbook).toBe(false);
+    expect(draught.data.system.activities.b.duration).toMatchObject({ value: "1", units: "minute", concentration: false, override: true });
+  });
+
+  it("composes the blunderbuss rifles with their magazine and spends a shot on scrap", () => {
+    const definition = { description: "Reload", properties: [{ name: "Reload", notes: "5" }] };
+    const Composed = ItemEnrichers.BarronsBlunderbuss.withFirearm(ItemEnrichers.HuntingRifle as any);
+    const rifle: any = named(Composed as any, "Barron's Blunderbuss (Rare Hunting Rifle)", 230, definition, "weapon");
+    rifle.ddbEnricher.firearmFallback = true;
+    expect(rifle).toBeInstanceOf(ItemEnrichers.HuntingRifle);
+    expect(names(rifle)).toEqual(["Reload (Action)", "Reload (Bonus Action)", undefined]);
+    expect(rifle.additionalActivities[2].overrides).toMatchObject({ name: "Scrap Shot", addItemConsume: true });
+    const musket = named(ItemEnrichers.BarronsBlunderbuss, "Barron's Blunderbuss (Rare Musket)", 230, {}, "weapon");
+    expect(musket.additionalActivities[0].overrides).toMatchObject({ name: "Scrap Shot", addItemConsume: false });
+    expect(named(ItemEnrichers.BarronsBlunderbuss, "Barron's Blunderbuss", 230, {}, "ammunition").additionalActivities).toEqual([]);
+  });
+
+  it("summons SRD worgs per figurine thrown and the dice's dinosaur after a free roll", () => {
+    const worgs = named(ItemEnrichers.FigurineOfWondrousPowerByeshkWorgPack, "Figurine of Wondrous Power, Byeshk Worg Pack", 300);
+    expect(worgs).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    expect(worgs.activity).toMatchObject({ name: "Throw Figurines", addScalingMode: "amount", addConsumptionScalingMax: "4" });
+    expect(worgs.activity.profileKeys).toEqual([{ count: "@scaling", name: expect.stringContaining("Worg") }]);
+    expect(effect(worgs, "Byeshk Worg").changes.map((change: any) => [change.key, change.value]))
+      .toEqual([["system.traits.di.value", "psychic"], ["system.traits.ci.value", "charmed"], ["system.traits.ci.value", "frightened"]]);
+    expect(effect(worgs, "Byeshk Worg").ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.damage.bonus",
+      value: expect.stringMatching(/^bonus=2d6\[piercing\]; item\.name === 'Bite' && opponentActor\.creatureType\.includes\('aberration'\)$/),
+    });
+    const dice = named(ItemEnrichers.DiceOfTheDinosaur, "Dice of the Dinosaur", 230);
+    expect(dice.type).toBe("utility");
+    expect(dice.activity).toMatchObject({ name: "Roll the Dice", noConsumeTargets: true });
+    const summon = dice.additionalActivities[0];
+    expect([summon.init.type, summon.overrides.addItemConsume, summon.overrides.data.profiles.length]).toEqual(["summon", true, 6]);
+    expect(summon.overrides.data.roll).toBeUndefined();
+    const staff = named(ItemEnrichers.StaffOfUnsparedExpense, "Staff of Unspared Expense", 230, {}, "weapon");
+    expect(staff.additionalActivities[1].overrides.data.match.disposition).toBe(false);
+  });
+
+  it("reads the ceratopsian plate root as rare plate and halves the femur's weight", () => {
+    const root = named(ItemEnrichers.CeratopsianArmor, "Ceratopsian Plate", 230, {}, "equipment");
+    expect(root.override.data.system).toMatchObject({ type: { value: "heavy", baseItem: "plate" }, armor: { value: 18, magicalBonus: 1, dex: 0 } });
+    expect(named(ItemEnrichers.CeratopsianArmor, "Ceratopsian Plate (Rare)", 230, {}, "equipment").override).toBeNull();
+    expect(effect(root, "Knocked Prone").activityMatch).toBe("Contested Strength");
+    const femur = named(ItemEnrichers.SauropodFemur, "Sauropod Femur (Maul)", 230, {}, "weapon");
+    femur.data.system = { weight: { value: 10, units: "lb" } };
+    expect(femur.override.data.system.weight).toEqual({ value: 5, units: "lb" });
+    const shard = named(ItemEnrichers.EvoluniteShard, "Evolunite Shard", 230);
+    expect(shard.additionalActivities[0].overrides.data.profiles).toEqual([{ name: "Crab#16833" }]);
+    expect(shard.additionalActivities[0].overrides.data.transform).toMatchObject({ customize: true, preset: "" });
+  });
+
+});

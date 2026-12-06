@@ -1378,7 +1378,7 @@ describe("SRDSummonItem", () => {
   });
 
   it("stands down for an item with no table entry", () => {
-    const e = item("Figurine of Wondrous Power, Byeshk Worg Pack");
+    const e = item("Figurine of Wondrous Power (Paper Crane)");
     expect(e.type).toBeNull();
     expect(e.activity).toBeNull();
     expect(e.additionalActivities).toBeNull();

@@ -322,6 +322,21 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // Exploring Eberron weapon families, exact names: "Bane " also starts the Bane Shield
     ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip"].map((weapon) => [`Bane ${weapon}`, "Bane Weapon"])),
     ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip"].map((weapon) => [`Hungry ${weapon}`, "Hungry Weapon"])),
+    // Dr Dhrolin's Dictionary of Dinosaurs: the four survey tools share one enricher, and names the
+    // pascal-case loader can't reach ("sp.", a variant suffix, "ţ")
+    ...Object.fromEntries(["Analysis Tools", "Excavator's Tools", "Research Scrolls", "Survivalist's Kit"].map((tool) => [tool, "Dinosaur Survey Tool"])),
+    "Araliaephyllum sp. Healing Balm": "Araliaephyllum Healing Balm",
+    "Cladophlebis Rhizome (Rhizome Grenade)": "Cladophlebis Rhizome",
+    "Equisetum sp. Potion (Incorrectly Harvested)": "Equisetum sp. Potion",
+    "Khitania columnispicata Paste": "Khitania columnispicata",
+    "Khitania columnispicata Seed": "Khitania columnispicata",
+    "Kriss of Haţeg": "Kriss of Hateg",
+    "Marsilea sp. Potion (Incorrectly Harvested)": "Marsilea sp. Potion",
+    // Frontiers of Eberron: Quickstone; the worg figurines' own enricher extends the summon table's
+    "Figurine of Wondrous Power, Byeshk Worg Pack": "Figurine of Wondrous Power, Byeshk Worg Pack",
+    // Frontiers of Eberron: Quickstone weapon families, exact names: "Demonglass " also starts the Orb
+    ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip", "Blowgun", "Dart", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Musket", "Pistol", "Shortbow", "Sling"].map((weapon) => [`Demonglass ${weapon}`, "Demonglass Weapon"])),
+    ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip"].map((weapon) => [`Stonebane ${weapon}`, "Stonebane Weapon"])),
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -359,6 +374,13 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Coat of Many Eyes": "Coat of Many Eyes",
     "Resistance Breaker": "Resistance Breaker",
     "Tools of the Master": "Tools of the Master",
+    // Dr Dhrolin's Dictionary of Dinosaurs: one record per weapon, armour or rarity, and the roots
+    "Barron's Blunderbuss": "Barron's Blunderbuss",
+    "Ceratopsian ": "Ceratopsian Armor",
+    "Protoceratops Quillbow": "Protoceratops Quillbow",
+    "Pterosaur Wingbow": "Pterosaur Wingbow",
+    "Razortooth ": "Razortooth Weapon",
+    "Sauropod Femur": "Sauropod Femur",
     // Faster, Purple Worm! Everybody Dies, Vol. 1: one record per weapon, and the roots
     "Weapon of Blasting": "Weapon of Blasting",
     "Weapon of Cruelty": "Weapon of Cruelty",
@@ -725,6 +747,22 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Hungry Weapon": ItemEnrichers.HungryWeapon,
     "Resistance Breaker": ItemEnrichers.ResistanceBreaker,
     "Tools of the Master": ItemEnrichers.ToolsOfTheMaster,
+    "Dinosaur Survey Tool": ItemEnrichers.DinosaurSurveyTool,
+    "Araliaephyllum Healing Balm": ItemEnrichers.AraliaephyllumHealingBalm,
+    "Cladophlebis Rhizome": ItemEnrichers.CladophlebisRhizome,
+    "Equisetum sp. Potion": ItemEnrichers.EquisetumSpPotion,
+    "Khitania columnispicata": ItemEnrichers.KhitaniaColumnispicata,
+    "Kriss of Hateg": ItemEnrichers.KrissOfHateg,
+    "Marsilea sp. Potion": ItemEnrichers.MarsileaSpPotion,
+    "Barron's Blunderbuss": ItemEnrichers.BarronsBlunderbuss,
+    "Ceratopsian Armor": ItemEnrichers.CeratopsianArmor,
+    "Protoceratops Quillbow": ItemEnrichers.ProtoceratopsQuillbow,
+    "Pterosaur Wingbow": ItemEnrichers.PterosaurWingbow,
+    "Razortooth Weapon": ItemEnrichers.RazortoothWeapon,
+    "Sauropod Femur": ItemEnrichers.SauropodFemur,
+    "Figurine of Wondrous Power, Byeshk Worg Pack": ItemEnrichers.FigurineOfWondrousPowerByeshkWorgPack,
+    "Demonglass Weapon": ItemEnrichers.DemonglassWeapon,
+    "Stonebane Weapon": ItemEnrichers.StonebaneWeapon,
     "Foresight Weapon": ItemEnrichers.ForesightWeapon,
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,
     "Sword of Vengeance": ItemEnrichers.SwordOfVengeance,
