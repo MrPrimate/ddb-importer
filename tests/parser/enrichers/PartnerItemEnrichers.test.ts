@@ -1415,3 +1415,272 @@ describe("small partner books item pass, eighth set (2026-12-06)", () => {
   });
 
 });
+
+describe("small partner books item pass, ninth set (2026-12-06)", () => {
+
+  const gh = (Enricher: TEnricher, name: string, parsingType = "wondrous") => named(Enricher, name, 207, {}, parsingType);
+  const mod = (Enricher: TEnricher, name: string, parsingType = "wondrous") => named(Enricher, name, 196, {}, parsingType);
+  const attackData = (...activities: any[]) => ({
+    type: "weapon",
+    system: { activities: Object.fromEntries(activities.map((activity, index) => [`act${index}`, activity])) },
+  });
+
+  it("gives typed Grim Hollow ammunition the weapon's dice in its own type, and incendiary an extra 1d4 fire", () => {
+    const damage = (name: string) => gh(ItemEnrichers.GrimHollowAdvancedAmmunition, name).override.data?.system.damage;
+    expect(damage("Arrow, Slashing")).toMatchObject({
+      replace: true,
+      base: { types: ["slashing"], custom: { enabled: true, formula: "(@item.damage.base.number)d(@item.damage.base.denomination)" } },
+    });
+    expect(damage("Sling Bullet, Whistling").base.types).toEqual(["bludgeoning"]);
+    expect(damage("Bolt, Desecrated (5)").base.types).toEqual(["necrotic"]);
+    expect(damage("Arrow, Incendiary (5)")).toMatchObject({ replace: false, base: { number: 1, denomination: 4, types: ["fire"] } });
+    expect(damage("Arrow, Ranging")).toBeUndefined();
+    const blessed = gh(ItemEnrichers.GrimHollowAdvancedAmmunition, "Arrow, Blessed");
+    expect(blessed.activity.name).toBe("Blessed Ammunition: Hit");
+    expect(blessed.activity.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(blessed.effects.map((hint: any) => [hint.name, hint.options.expiry])).toEqual([
+      ["Blessed Ammunition: Slowed", "targetEnd"], ["Blessed Ammunition: No Reactions", "targetStart"],
+    ]);
+  });
+
+  it("gives Champion's weapons a 19 critical range on every attack", () => {
+    const data = attackData({ type: "attack", attack: {} }, { type: "utility" });
+    mod(ItemEnrichers.DrakkenheimChampionsWeapon, "Champion's Longbow", "weapon").override.func({ enricher: { data } });
+    expect(data.system.activities.act0.attack).toEqual({ critical: { threshold: 19 } });
+    expect((data.system.activities.act1 as any).attack).toBeUndefined();
+  });
+
+  it("applies the Drakkenheim conditions as named, applied effects keyed by item family", () => {
+    const item = (name: string, parsingType = "wondrous") => mod(ItemEnrichers.DrakkenheimConditionItem, name, parsingType);
+    const ring = item("Electric Charge Ring");
+    expect(ring.type).toBe("utility");
+    expect(ring.activity).toMatchObject({ name: "Shock", activationType: "special", noeffect: false });
+    expect(ring.effects[0]).toMatchObject({ name: "Shocked", activityMatch: "Shock", options: { transfer: false, expiry: "sourceStart" } });
+    expect(item("Circlet of Valor").effects[0].options.expiry).toBe("targetEnd");
+    const armor = item("Frozen Studded Leather Armor");
+    expect([armor.type, armor.activity.name, armor.effects[0].name]).toEqual(["save", "Freeze the Attacker", "Frozen (DC 15)"]);
+    const maul = item("Dazing Maul", "weapon");
+    expect(maul.additionalActivities[0].overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect([maul.type, maul.activity, names(maul)]).toEqual([null, null, ["Daze"]]);
+    const charm = item("Charm of Swarms");
+    // the 5 feet limits who can be set burning, not the later damage
+    expect(charm.activity.data.range).toMatchObject({ value: null, units: "spec", special: "The burning creature" });
+    expect(charm.additionalActivities[0].overrides.data.range).toMatchObject({ value: "5", units: "ft" });
+    const swarm = effect(charm, "Burning (2d6 Necrotic)");
+    expect(swarm.ac5eChanges[0].key).toBe("flags.automated-conditions-5e.grants.attack.advantage");
+    const helm = item("Helm of Burning Rage");
+    expect(effect(helm, "Helm of Burning Rage: Raging").options).toMatchObject({ transfer: true, disabled: true });
+    // the condition goes on a utility so midi does not apply it with a later damage roll
+    expect([helm.type, helm.activity.name, helm.activity.noeffect, names(helm)])
+      .toEqual(["damage", "Burning Damage (2d4 Fire)", true, ["Burning (2d4 Fire)"]]);
+    expect(helm.additionalActivities[0].init.type).toBe("utility");
+    expect(effect(helm, "Burning (2d4 Fire)").activityMatch).toBe("Burning (2d4 Fire)");
+    const bracers = item("Bracers of Arc Lightning");
+    expect([bracers.activity.name, bracers.activity.noeffect, names(bracers)]).toEqual(["Arc Lightning", true, ["Shocked"]]);
+    expect(effect(bracers, "Shocked").activityMatch).toBe("Shocked");
+    const wand = item("Wand of the Precocious Apprentice");
+    expect([wand.activity.noeffect, wand.activity.removeDamageParts, wand.effects]).toEqual([true, true, []]);
+    expect(wand.activity.damageParts[0].types).toContain("psychic");
+    expect(item("Gloves of Ratling Agility").activity).toBeNull();
+  });
+
+  it("starts the charged gauntlets empty, gains charges by negative spend and enchants the unarmed strike", async () => {
+    const gauntlets = mod(ItemEnrichers.ChargedGauntlets, "Charged Gauntlets");
+    expect(gauntlets.override.uses).toEqual({ max: "10", spent: 10, recovery: [{ period: "lr", type: "loseAll", formula: undefined }] });
+    expect(gauntlets.activity.itemConsumeValue).toBe("-min(1, @item.uses.spent)");
+    expect(gauntlets.effects.map((hint: any) => hint.name)).toEqual(["Charged", "Overcharged"]);
+    expect(effect(gauntlets, "Overcharged").changes[2].key).toBe("activities[attack].damage.parts");
+    gauntlets.data.system.activities = {
+      wave: { type: "cast", name: "Destructive Wave (Charged Gauntlets)", spell: {} },
+      wall: { type: "cast", name: "Wall of Force (Charged Gauntlets)", spell: {} },
+    };
+    await gauntlets.cleanup();
+    expect(gauntlets.data.system.activities.wave.spell.challenge.save).toBe("8 + @prof + @abilities.wis.mod");
+    expect(gauntlets.data.system.activities.wall.spell.challenge).toBeUndefined();
+  });
+
+  it("merges the hammer of chaos's typed attacks into one damage activity and sets its thrown range", () => {
+    const data = attackData(
+      { type: "attack", name: "", damage: { parts: [] } },
+      { type: "attack", name: "Restriction: See description", damage: { parts: [{ types: ["acid"] }] } },
+    );
+    const hammer = mod(ItemEnrichers.HammerOfChaos, "Maul of Chaos", "weapon");
+    hammer.override.func({ enricher: { data } });
+    expect(Object.keys(data.system.activities)).toEqual(["act0"]);
+    expect((data.system.activities.act0 as any).damage.parts).toEqual([]);
+    expect((data.system as any).range).toEqual({ value: 30, long: 90 });
+    expect(names(hammer)).toEqual(["Chaos Damage"]);
+    const chaos = hammer.additionalActivities[0].build.damageParts[0];
+    expect([chaos.number, chaos.denomination, chaos.types.length]).toEqual([2, 8, 6]);
+    expect(mod(ItemEnrichers.HammerOfChaos, "Hammer of Chaos").override).toBeNull();
+  });
+
+  it("keeps the injector's parsed poison saves, gives them the once-per-turn trigger and drops Loading", async () => {
+    const crossbow = mod(ItemEnrichers.InjectorsCrossbow, "Injector's Hand Crossbow", "weapon");
+    expect(crossbow.keepParsedActivities).toBe(true);
+    const data = { type: "weapon", system: { properties: ["amm", "lgt", "lod", "mgc"], activities: { act0: { type: "attack", activation: { type: "action", value: 1 } } } } };
+    crossbow.override.func({ enricher: { data } });
+    expect(data.system.properties).toEqual(["amm", "lgt", "mgc"]);
+    expect((data.system.activities.act0.activation as any).condition).toContain("free hand");
+    expect(names(crossbow)).toEqual(["Virulent"]);
+    expect(crossbow.effects.map((hint: any) => [hint.name, hint.activityMatch, hint.options.transfer])).toEqual([
+      ["Weakened", "Weakening", false], ["Immobilized", "Immobilizing", false],
+    ]);
+    crossbow.data.system.activities = {
+      restricted: { type: "attack", name: "Restriction: Virulent option" },
+      weak: { type: "save", name: "Weakening" },
+    };
+    await crossbow.cleanup();
+    expect(Object.keys(crossbow.data.system.activities)).toEqual(["weak"]);
+    expect(crossbow.data.system.activities.weak.activation.type).toBe("special");
+    expect(crossbow.data.system.activities.weak.visibility.requireMagic).toBe(true);
+    expect(names(mod(ItemEnrichers.InjectorsCrossbow, "Injector's Crossbow"))).toEqual([]);
+  });
+
+  it("spends the troll armor's charges per hit point and the potion's regeneration on its riders", () => {
+    const armor = mod(ItemEnrichers.HagStitchedTrollArmor, "Hag-Stitched Troll Armor (Hide)");
+    expect(armor.activity).toMatchObject({ addConsumptionScalingMax: "10", addScalingMode: "amount" });
+    expect(armor.activity.data.healing.custom).toEqual({ enabled: true, formula: "@scaling" });
+    expect(armor.additionalActivities[0].overrides.addConsumptionScalingMax).toBe("@item.uses.value");
+    // the charges drain whether or not the wearer is attuned
+    expect(armor.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: false });
+    const potion = mod(ItemEnrichers.TrollbloodPotion, "Trollblood Potion");
+    expect(potion.type).toBe("enchant");
+    expect(potion.override.spendOwnQuantity).toBe(true);
+    expect(potion.additionalActivities[0].build.healingPart.custom.formula).toBe("5");
+    expect(potion.effects[0].midiChanges[0].value).toContain("damageRoll=5");
+  });
+
+  it("limits the between-worlds door to a short rest and opts in to the curse's disadvantage", async () => {
+    const sword = mod(ItemEnrichers.SwordBetweenWorlds, "Rapier Between Worlds", "weapon");
+    expect(names(sword)).toEqual(["Step Between Worlds", "Strike Between Worlds"]);
+    expect(sword.effects[0].ac5eChanges[0].key).toBe("flags.automated-conditions-5e.save.disadvantage");
+    expect(sword.effects[1].options).toMatchObject({ disabled: true });
+    sword.data.system.activities = { door: { type: "cast", name: "Dimension Door (Rapier Between Worlds)" } };
+    await sword.cleanup();
+    expect(sword.data.system.activities.door.uses).toEqual({ spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] });
+    expect(names(mod(ItemEnrichers.SwordBetweenWorlds, "Sword Between Worlds"))).toEqual([]);
+  });
+
+  it("gives the worn Drakkenheim items their missing, restricted benefits", () => {
+    const pendant = mod(ItemEnrichers.PendantOfPrismaticProtection, "Pendant of Prismatic Protection");
+    expect(pendant.effects.map((hint: any) => hint.changes[0].value)).toEqual(["acid", "cold", "fire", "lightning", "poison"]);
+    expect(pendant.effects.every((hint: any) => hint.options.transfer === false && hint.options.expiry === "sourceEnd")).toBe(true);
+    const necromancer = mod(ItemEnrichers.NecromancersArmor, "Necromancer's Padded Armor", "armor");
+    expect(effect(necromancer, "Necromancer's Armor: Proficiency").changes[0]).toMatchObject({ key: "system.traits.armorProf.value", value: "lgt" });
+    const ward = effect(necromancer, "Necromancer's Armor: Undead Ward");
+    expect(ward.options.disabled).toBe(true);
+    expect(ward.changes.map((change: any) => change.value)).not.toContain("radiant");
+    const club = mod(ItemEnrichers.GiantFemurClub, "Giant Femur Club (Storm Troll)", "weapon").effects[0];
+    expect(club.ac5eChanges[0].value).toBe("opponentActor.creatureType.includes('giant')");
+    const cape = mod(ItemEnrichers.HazewindCape, "Hazewind Cape").effects;
+    expect(cape.map((hint: any) => Boolean(hint.ac5eOnly))).toEqual([true, false]);
+    expect(cape[0].ac5eChanges[1].value).toMatch(/^optin; .*!riderStatuses\.charmed && !riderStatuses\.frightened$/);
+    const talons = effect(mod(ItemEnrichers.TalonGloves, "Talon Gloves"), "Talon Gloves");
+    expect(JSON.parse(talons.changes[1].value)).toMatchObject({ number: 1, denomination: 6, types: ["piercing"] });
+    const bow = mod(ItemEnrichers.GhostSightBow, "Ghost Sight Bow", "weapon");
+    expect(effect(bow, "Ghost Sight").options).toMatchObject({ transfer: false, expiry: "turnEnd", durationSeconds: null });
+    const bowData: any = { type: "weapon", system: { damage: { base: { types: ["force"] } } } };
+    bow.override.func({ enricher: { data: bowData } });
+    expect(bowData.system.damage.base.types).toEqual(["piercing"]);
+    expect(Object.values(bowData.flags.dnd5e.last)[0]).toEqual({ ammunition: "" });
+    expect(bow.additionalActivities[1].overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(names(bow)).toEqual(["Spectral Shot", "Ghost Sight"]);
+    expect(bow.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+  });
+
+  it("gives the Grim Hollow gear its throws, nets and shields", async () => {
+    const bomb = gh(ItemEnrichers.FireBomb, "Fire Bomb");
+    expect(bomb.override.spendOwnQuantity).toBe(true);
+    expect(bomb.additionalActivities ?? []).toEqual([]);
+    expect(bomb.activity.activationCondition).toContain("half the rolled damage");
+    const tower = gh(ItemEnrichers.TowerShieldGrimHollow, "Tower Shield (Grim Hollow)");
+    expect(effect(tower, "Tower Shield: Set").statuses).toEqual(["coverThreeQuarters"]);
+    expect(effect(tower, "Tower Shield").options).toMatchObject({ transfer: true, durationSeconds: null, expiry: null });
+    const net = gh(ItemEnrichers.IronNet, "Iron Net");
+    expect(net.override.data.system.uses).toEqual({ max: "", spent: 0, recovery: [] });
+    const entangling = gh(ItemEnrichers.GrimHollowEntanglingWeapon, "Gladiator Net", "weapon");
+    expect(entangling.keepParsedActivities).toBe(true);
+    expect(names(entangling)).toEqual(["Escape the Weapon"]);
+    entangling.data.system.activities = {
+      save: { type: "save", name: "Save" },
+      escape: { type: "check", name: "Escape the Weapon", check: { ability: "str", associated: ["ath"] } },
+    };
+    await entangling.cleanup();
+    expect(entangling.data.system.activities.save).toMatchObject({ name: "Entangle", activation: { type: "bonus" } });
+    expect(entangling.data.system.activities.escape.check).toEqual({ ability: "", associated: ["ath", "acr"] });
+    const buckler = gh(ItemEnrichers.BucklerGrimHollow, "Buckler (Grim Hollow)", "armor");
+    expect(buckler.additionalActivities[0].overrides.data.damage.parts[0].bonus).toBe("@mod");
+    expect(gh(ItemEnrichers.Noisemaker, "Noisemaker").override.data.system.uses).toEqual({ max: "", spent: 0, recovery: [] });
+    const concealed = gh(ItemEnrichers.ConcealedBlade, "Concealed Blade");
+    expect(concealed.effects[0].ac5eChanges[0].value).toContain("optin");
+    expect(names(concealed)).toEqual(["Concealed Blade Strike"]);
+    expect(concealed.additionalActivities[0].overrides.data.attack.bonus).toBe("@attributes.prof - @item.prof.flat");
+    expect(concealed.activity.data.midiProperties).toEqual({ otherActivityCompatible: false });
+  });
+
+  it("gates the attuned-only dice of the crimson blades and the giant femur club", async () => {
+    const club = named(ItemEnrichers.GiantFemurClub, "Giant Femur Club (Storm Troll)", 196, {
+      canAttune: true,
+      grantedModifiers: [{ type: "damage", subType: "lightning", restriction: "", dice: { diceCount: 2, diceValue: 6 } }],
+    }, "weapon");
+    expect(club.activity.data.damage).toEqual({ includeBase: true, parts: [] });
+    const dust = effect(club, "Giant Femur Club: Troll Dust");
+    expect(dust.type).toBe("enchant");
+    expect(dust.changes[0].value).toContain("2d6[lightning]");
+    expect(JSON.stringify(dust.changes[0])).toContain("item.attuned");
+    const blade = mod(ItemEnrichers.CrimsonBlade, "Crimson Rapier", "weapon");
+    blade.data.system.activities = {
+      base: { type: "attack", name: "" },
+      extra: { type: "attack", name: "Restriction: To non Construct or Undead creature hit with this weapon" },
+    };
+    await blade.cleanup();
+    expect(blade.data.system.activities.extra).toMatchObject({ name: "Crimson Strike", visibility: { requireMagic: true } });
+    expect(blade.data.system.activities.base.visibility).toBeUndefined();
+  });
+
+  it("rolls the cumbersome weapons with Strength and spends the fractal key once", () => {
+    const data = attackData({ type: "attack", attack: { ability: "" } }, { type: "utility" });
+    gh(ItemEnrichers.GrimHollowCumbersomeWeapon, "Flame Bellows", "weapon").override.func({ enricher: { data } });
+    expect(data.system.activities.act0.attack.ability).toBe("str");
+    expect((data.system.activities.act0 as any).activation.condition).toContain("without the feat, switch the attack ability to Dexterity");
+    const key = mod(ItemEnrichers.FractalKey, "Fractal Key");
+    expect(key.override.uses).toEqual({ spent: 0, max: "1", recovery: [] });
+    expect(key.activity.addItemConsume).toBe(true);
+  });
+
+  it("clears the stray use on the prosthetics and stitching needle, and stitches with telepathy", () => {
+    const prosthetics = gh(ItemEnrichers.Prosthetics, "Prosthetics");
+    expect([prosthetics.activity.name, prosthetics.activity.noConsumeTargets]).toEqual(["Wear Prosthetic", true]);
+    expect(prosthetics.override.data.system.uses).toEqual({ max: "", spent: 0, recovery: [] });
+    const needle = gh(ItemEnrichers.StitchingNeedle, "Stitching Needle");
+    expect([needle.activity.activationType, needle.activity.activationValue, needle.activity.noConsumeTargets]).toEqual(["minute", 10, true]);
+    expect(needle.override.data.system.uses).toEqual({ max: "", spent: 0, recovery: [] });
+    expect(effect(needle, "Mouth Stitched Shut").changes[0].key).toBe("system.traits.languages.communication.telepathy.value");
+  });
+
+  it("gives the later Drakkenheim items their activities and scoped bonuses", () => {
+    const potion = mod(ItemEnrichers.VampireBloodPotion, "Vampire Blood Potion", "potion");
+    expect(potion.activity.data.duration).toMatchObject({ value: "1", units: "minute" });
+    const vampire = effect(potion, "Vampire Blood");
+    expect([vampire.options.durationSeconds, vampire.changes.length]).toEqual([60, 9]);
+    expect(vampire.changes.map((change: any) => change.key)).toContain("system.abilities.dex.attack.roll.mode");
+    const manual = mod(ItemEnrichers.ManualOfOccultAnatomy, "Manual of Occult Anatomy (Very Rare)");
+    expect(manual.effects.map((hint: any) => hint.name)).toEqual([
+      "Manual of Occult Anatomy", "Manual of Occult Anatomy: Warlock Spell DCs", "Manual of Occult Anatomy: Warlock Spell DCs",
+    ]);
+    expect(manual.effects[1].ac5eChanges[0].value).toContain("bonus=2");
+    expect(manual.effects[2].options.disabled).toBe(true);
+    expect(mod(ItemEnrichers.ManualOfOccultAnatomy, "Manual of Occult Anatomy").effects).toEqual([]);
+    const armor = mod(ItemEnrichers.InexhaustibleArmor, "Inexhaustible Chain Mail", "armor");
+    expect([armor.type, armor.activity.activationType, armor.activity.data.visibility.requireMagic]).toEqual(["heal", "special", true]);
+    expect(mod(ItemEnrichers.ScrollOfSpellPower, "Scroll of Spell Power", "scroll").activity.addItemConsume).toBe(true);
+    expect(names(mod(ItemEnrichers.ScythedArmBlades, "Scythed Arm Blades", "weapon"))).toEqual(["Nick (Paired Blades)"]);
+    const stew = mod(ItemEnrichers.DrakkenheimConditionItem, "Everhot Stew Pot");
+    expect(stew.type).toBe("heal");
+    expect(stew.activity.data.healing).toMatchObject({ bonus: "10", types: ["temphp"] });
+    expect(stew.activity.data.target.affects.count).toBe("3");
+    expect(stew.effects[0].name).toBe("Valor (1d4)");
+  });
+
+});
