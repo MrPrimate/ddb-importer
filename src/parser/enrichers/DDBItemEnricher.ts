@@ -49,6 +49,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries([1, 2, 3].map((bonus) => [`Blade Weapon Charm, +${bonus}`, "Weapon Charm"])),
     // Legends of Greyhawk: Elemental Evil Rising: the initiative bonus is lost while incapacitated
     "Shield, +1 (Guardian)": "Guardian Shield",
+    // World of Warcraft: extends its SRD summon table entry, as the Swansong Staff below does
+    "Figurine of Wondrous Power (Jeweled Panther)": "Jeweled Panther Figurine",
+    // One-Shot Wonders: Holiday Adventure Pack: the staff extends its SRD summon table entry, whose
+    // include hint would otherwise send it to the table's own enricher
+    "Swansong Staff": "Swansong Staff",
     // The Griffon's Saddlebag: Book Two rarity records
     "Abjurer's Bangle (Uncommon)": "Abjurer's Bangle",
     "Abjurer's Bangle (Rare)": "Abjurer's Bangle",
@@ -526,6 +531,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Sacrificial Brand": ItemEnrichers.SacrificialBrand,
     "Weapon Charm": ItemEnrichers.WeaponCharm,
     "Guardian Shield": ItemEnrichers.GuardianShield,
+    "Jeweled Panther Figurine": ItemEnrichers.JeweledPantherFigurine,
     "Foresight Weapon": ItemEnrichers.ForesightWeapon,
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,
     "Sword of Vengeance": ItemEnrichers.SwordOfVengeance,

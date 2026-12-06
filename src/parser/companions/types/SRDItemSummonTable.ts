@@ -350,6 +350,24 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { units: "spec", special: "Until the sword has made four attacks while hovering" },
     profiles: [{ object: "SRDObjectDancingSword" }],
   })),
+  {
+    // D&D: World of Warcraft: a Large panther with a Fly Speed of 30 feet (by hand) for up to 12 hours,
+    // ridden as a mount; it can't be used again until 2 days have passed
+    ...ONE("(Jeweled Panther)", "Become Panther", "Panther"),
+    reuseDays: 2,
+    duration: { value: "12", units: "hour" },
+    range: { value: 60, units: "ft" },
+  },
+  // One-Shot Wonders: Holiday Adventure Pack: the staff animates as an animated broom to protect its
+  // fallen wielder; item/SwansongStaff.ts extends the table's enricher for its trigger and daily use
+  {
+    match: "Swansong Staff",
+    activityName: "Animate to Protect",
+    placement: "additional",
+    activationType: "special",
+    duration: { units: "spec", special: "Until it drops to 0 Hit Points or you regain consciousness" },
+    profiles: [{ creature: "Animated Broom" }],
+  },
 ];
 
 /** The summon an item's DDB name maps to, if any: the first table entry its name contains. */
