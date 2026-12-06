@@ -2539,13 +2539,14 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   /**
-   * Publisher specific ammunition types, currently Mage Hand Press only. These
+   * Publisher specific ammunition types (Mage Hand Press, Grim Hollow). These
    * are keyed off the DDB source category so nothing outside that publisher is
    * re-typed -- the DMG Shotgun keeps firearmBullet.
    */
   static getPublisherAmmunitionTypes(sourceCategoryId: number | null): IPublisherAmmunitionType[] {
-    if (sourceCategoryId !== DICTIONARY.sourceCategories.mageHandPress) return [];
-    return DICTIONARY.ammunition.mageHandPress;
+    if (sourceCategoryId === DICTIONARY.sourceCategories.mageHandPress) return DICTIONARY.ammunition.mageHandPress;
+    if (sourceCategoryId === DICTIONARY.sourceCategories.grimHollow) return DICTIONARY.ammunition.grimHollow;
+    return [];
   }
 
   /**

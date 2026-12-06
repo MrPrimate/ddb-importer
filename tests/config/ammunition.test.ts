@@ -52,6 +52,25 @@ describe("DICTIONARY.ammunition.mageHandPress", () => {
   });
 });
 
+describe("DICTIONARY.ammunition.grimHollow", () => {
+  const find = (key: string) => DICTIONARY.ammunition.grimHollow.find((a) => a.key === key);
+
+  it("defines the three Advanced Weapons types", () => {
+    expect(DICTIONARY.ammunition.grimHollow.map((a) => a.key).sort())
+      .toEqual(["bellowsCannister", "dragonShot", "magazine"]);
+  });
+
+  it("links the Dragon guns and Flame Bellows, and no weapon to the Magazine", () => {
+    expect(find("magazine")?.weaponTypes).toEqual([]);
+    expect(find("dragonShot")?.weaponTypes).toEqual(["Dragon Pistol", "Dragon Rifle"]);
+    expect(find("bellowsCannister")?.weaponTypes).toEqual(["Flame Bellows"]);
+  });
+
+  it("is DDB source category 18", () => {
+    expect(DICTIONARY.sourceCategories.grimHollow).toBe(18);
+  });
+});
+
 describe("SOURCE_CATEGORIES.mageHandPress", () => {
   it("is DDB source category 32", () => {
     expect(DICTIONARY.sourceCategories.mageHandPress).toBe(32);

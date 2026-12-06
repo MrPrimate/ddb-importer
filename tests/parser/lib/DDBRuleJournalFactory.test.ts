@@ -89,6 +89,18 @@ describe("DDBRuleJournalFactory.registerAmmunitionTypes", () => {
     expect(CONFIG.DND5E.consumableTypes["ammo"].subtypes?.["shells"]).toBe("Existing Shells");
   });
 
+  it("registers Grim Hollow ammunition from its own source category", async () => {
+    const gh = { flags: { ddbimporter: { dndbeyond: { sourceCategoryId: 18 } } } };
+    stubCompendium([ammoEntry("Dragon Shot", gh), ammoEntry("Magazine", gh), ammoEntry("Shells (10)", gh)]);
+    await DDBRuleJournalFactory.registerAmmunitionTypes();
+    const subtypes = CONFIG.DND5E.consumableTypes["ammo"].subtypes ?? {};
+    expect(subtypes["dragonShot"]).toBe("Dragon Shot");
+    expect(subtypes["magazine"]).toBe("Magazine");
+    expect(subtypes["bellowsCannister"]).toBeUndefined();
+    // a Mage Hand Press name in Grim Hollow's category registers nothing
+    expect(subtypes["shells"]).toBeUndefined();
+  });
+
   it("does not throw when the compendium is missing", async () => {
     stubCompendium(null);
     await expect(DDBRuleJournalFactory.registerAmmunitionTypes()).resolves.toBeUndefined();

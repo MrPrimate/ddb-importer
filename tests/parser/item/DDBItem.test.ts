@@ -40,7 +40,7 @@ import { JEWEL_OF_THREE_PRAYERS, NO_CHARGE_VESTIGE } from "../../_fixtures/ddb/v
 import { setMockModules, setMockSettings } from "../../_setup/foundryMocks";
 
 // =============================================================================
-// getPublisherAmmunitionType* - Mage Hand Press ammunition, gated on the DDB
+// getPublisherAmmunitionType* - Mage Hand Press and Grim Hollow ammunition, gated on the DDB
 // source category so nothing outside that publisher is re-typed
 // =============================================================================
 describe("DDBItem publisher ammunition", () => {
@@ -106,6 +106,46 @@ describe("DDBItem publisher ammunition", () => {
     it("does not re-type a non publisher weapon of the same name", () => {
       expect(DDBItem.getPublisherAmmunitionTypeByWeapon("Shotgun", MHP)).toBeNull();
       expect(DDBItem.getPublisherAmmunitionTypeByWeapon("Pump Shotgun", 2)).toBeNull();
+    });
+  });
+
+  describe("Grim Hollow", () => {
+    const GH = 18;
+
+    it.each([
+      ["Bellows Cannister", "bellowsCannister"],
+      ["Dragon Shot", "dragonShot"],
+      ["Magazine", "magazine"],
+    ])("matches %s as %s", (name, expected) => {
+      expect(DDBItem.getPublisherAmmunitionTypeByName(name, GH)).toBe(expected);
+    });
+
+    // the blackpowder guns' Paper Cartridge Bullets stay firearmBullet
+    it("leaves Paper Cartridge Bullets and the advanced arrows untyped", () => {
+      expect(DDBItem.getPublisherAmmunitionTypeByName("Paper Cartridge Bullet", GH)).toBeNull();
+      expect(DDBItem.getPublisherAmmunitionTypeByName("Arrow, Blessed", GH)).toBeNull();
+    });
+
+    it.each([
+      ["Flame Bellows", "bellowsCannister"],
+      ["Dragon Pistol", "dragonShot"],
+      ["Dragon Rifle", "dragonShot"],
+    ])("maps %s to %s", (weaponType, expected) => {
+      expect(DDBItem.getPublisherAmmunitionTypeByWeapon(weaponType, GH)).toBe(expected);
+    });
+
+    // DDB's Ammunition notes name Bolt, Blowgun Needle and Bullet; Magazine (N) is a capacity
+    it.each(["Repeater Crossbow", "Repeater Crossbow, Hand", "Repeater Crossbow, Heavy", "Repeater Needler", "Repeater Slinger"])(
+      "leaves %s to its name-inferred ammunition",
+      (weaponType) => {
+        expect(DDBItem.getPublisherAmmunitionTypeByWeapon(weaponType, GH)).toBeNull();
+      },
+    );
+
+    it("does not cross publishers", () => {
+      expect(DDBItem.getPublisherAmmunitionTypeByWeapon("Blackpowder Pistol", GH)).toBeNull();
+      expect(DDBItem.getPublisherAmmunitionTypeByName("Magazine", MHP)).toBeNull();
+      expect(DDBItem.getPublisherAmmunitionTypeByName("Shells (10)", GH)).toBeNull();
     });
   });
 });

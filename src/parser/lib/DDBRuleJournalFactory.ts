@@ -593,7 +593,8 @@ export default class DDBRuleJournalFactory {
 
   /**
    * dnd5e only ships six ammunition subtypes, so publisher specific ones (Mage
-   * Hand Press: Shells, Cannonballs, Flares, Shot) have no label and no entry in
+   * Hand Press: Shells, Cannonballs, Flares, Shot; Grim Hollow: Bellows Cannister,
+   * Dragon Shot, Magazine) have no label and no entry in
    * the weapon sheet's ammunition dropdown, which reads
    * CONFIG.DND5E.consumableTypes.ammo.subtypes directly.
    *
@@ -614,22 +615,28 @@ export default class DDBRuleJournalFactory {
       && foundry.utils.getProperty(i, "system.type.value") === "ammo",
     );
 
-    for (const ammunition of DICTIONARY.ammunition.mageHandPress) {
-      if (CONFIG.DND5E.consumableTypes["ammo"]?.subtypes?.[ammunition.key]) continue;
-      const hit = ammunitionEntries.find((entry) => {
-        // index entries carry the flag/source fields the source helpers read
-        const categoryId = DDBSources.getDocumentSourceCategoryId(entry as unknown as TAll5eDocuments);
-        if (categoryId !== DICTIONARY.sourceCategories.mageHandPress) return false;
-        const name = (foundry.utils.getProperty(entry, "name") as string | undefined)?.toLowerCase();
-        if (!name) return false;
-        return ammunition.itemNames.some((itemName) => new RegExp(`\\b${itemName}\\b`, "i").test(name));
-      });
-      if (!hit) {
-        logger.debug(`Not adding ammunition type ${ammunition.key}, no matching item in compendium`);
-        continue;
+    const publishers = [
+      { sourceCategoryId: DICTIONARY.sourceCategories.mageHandPress, types: DICTIONARY.ammunition.mageHandPress },
+      { sourceCategoryId: DICTIONARY.sourceCategories.grimHollow, types: DICTIONARY.ammunition.grimHollow },
+    ];
+    for (const { sourceCategoryId, types } of publishers) {
+      for (const ammunition of types) {
+        if (CONFIG.DND5E.consumableTypes["ammo"]?.subtypes?.[ammunition.key]) continue;
+        const hit = ammunitionEntries.find((entry) => {
+          // index entries carry the flag/source fields the source helpers read
+          const categoryId = DDBSources.getDocumentSourceCategoryId(entry as unknown as TAll5eDocuments);
+          if (categoryId !== sourceCategoryId) return false;
+          const name = (foundry.utils.getProperty(entry, "name") as string | undefined)?.toLowerCase();
+          if (!name) return false;
+          return ammunition.itemNames.some((itemName) => new RegExp(`\\b${itemName}\\b`, "i").test(name));
+        });
+        if (!hit) {
+          logger.debug(`Not adding ammunition type ${ammunition.key}, no matching item in compendium`);
+          continue;
+        }
+        logger.debug(`Adding ammunition type ${ammunition.key} from ${foundry.utils.getProperty(hit, "name")}`);
+        foundry.utils.setProperty(CONFIG.DND5E, `consumableTypes.ammo.subtypes.${ammunition.key}`, ammunition.label);
       }
-      logger.debug(`Adding ammunition type ${ammunition.key} from ${foundry.utils.getProperty(hit, "name")}`);
-      foundry.utils.setProperty(CONFIG.DND5E, `consumableTypes.ammo.subtypes.${ammunition.key}`, ammunition.label);
     }
   }
 

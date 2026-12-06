@@ -10,7 +10,7 @@ export interface IPublisherAmmunitionType {
   weaponTypes: string[];
 }
 
-export const AMMUNITION: { mageHandPress: IPublisherAmmunitionType[] } = {
+export const AMMUNITION: { mageHandPress: IPublisherAmmunitionType[]; grimHollow: IPublisherAmmunitionType[] } = {
   // Mage Hand Press (DDB source category 32) ammunition, injected into
   // CONFIG.DND5E.consumableTypes.ammo.subtypes when the items are in the
   // compendium.
@@ -40,6 +40,31 @@ export const AMMUNITION: { mageHandPress: IPublisherAmmunitionType[] } = {
       label: "Flares",
       itemNames: ["flares", "flare"],
       weaponTypes: ["Flare Gun"],
+    },
+  ],
+  // Grim Hollow (DDB source category 18) Advanced Weapons ammunition, registered the same way. The
+  // blackpowder guns take Paper Cartridge Bullets, which are the existing firearmBullet.
+  grimHollow: [
+    {
+      key: "bellowsCannister",
+      label: "Bellows Cannister",
+      itemNames: ["bellows cannister", "bellows canister"],
+      weaponTypes: ["Flame Bellows"],
+    },
+    {
+      key: "dragonShot",
+      label: "Dragon Shot",
+      itemNames: ["dragon shot"],
+      weaponTypes: ["Dragon Pistol", "Dragon Rifle"],
+    },
+    {
+      // The Magazine gear is typed so it is not left as a generic consumable, but no weapon links to
+      // it: DDB's Ammunition notes on the repeaters name Bolts, Blowgun Needles and Bullets (their
+      // "Magazine (N)" property is a capacity), so they keep those types from their names.
+      key: "magazine",
+      label: "Magazine",
+      itemNames: ["magazine", "magazines"],
+      weaponTypes: [],
     },
   ],
 };

@@ -12,6 +12,8 @@ export const SOURCE_CATEGORIES = {
   basicRules: [1, 148], // Basic rules and free-rules
   // Mage Hand Press: VSSPP (164), TGC (197), VSSPP2 (281)
   mageHandPress: 32,
+  // Grim Hollow: Player's Guide (207), Campaign Guide (208), Player Pack (150), Lairs of Etharis (130)
+  grimHollow: 18,
   // Wizards of the Coast published categories, the rest are partnered content. Critical Role is
   // counted here as most of its books (EGtW, Call of the Netherdeep, Frozen Sick) are WotC titles.
   firstParty: [
