@@ -129,6 +129,10 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Bow", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((bow) => [`Phasing ${bow}`, "Phasing Weapon"])),
     ...Object.fromEntries(["Leather", "Padded", "Studded Leather"].map((armor) => [`Poison ${armor} Armor of Amphibios`, "Poison Armor of Amphibios"])),
     ...Object.fromEntries(["Hide", "Leather", "Studded Leather"].map((armor) => [`Pollinator Carapace (${armor})`, "Pollinator Carapace"])),
+    ...Object.fromEntries(["Uncommon", "Rare", "Very Rare", "Legendary"].map((rarity) => [`Rejuvenating Draft (${rarity})`, "Rejuvenating Draft"])),
+    ...Object.fromEntries(["Uncommon", "Rare", "Very Rare", "Legendary"].map((rarity) => [`Reliquary of Holy Memories (${rarity})`, "Reliquary of Holy Memories"])),
+    "Rift Sheath (Quarterstaff)": "Rift Sheath",
+    "Rift Sheath (Shortsword)": "Rift Sheath",
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -1172,6 +1176,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Phasing Weapon": ItemEnrichers.PhasingWeapon,
     "Poison Armor of Amphibios": ItemEnrichers.PoisonArmorOfAmphibios,
     "Pollinator Carapace": ItemEnrichers.PollinatorCarapace,
+    "Rejuvenating Draft": ItemEnrichers.RejuvenatingDraft,
+    "Reliquary of Holy Memories": ItemEnrichers.ReliquaryOfHolyMemories,
+    "Rift Sheath": ItemEnrichers.RiftSheath,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,

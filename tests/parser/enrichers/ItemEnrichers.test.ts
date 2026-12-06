@@ -11893,3 +11893,178 @@ describe("The Griffon's Saddlebag: Book Two item pass, P and Q (2026-12-06)", ()
     expect(names(named(ItemEnrichers.PiscesShield, "Pisces Shield", "armor"))).toEqual(["Wake the Koi", "Lucky Koi"]);
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two item pass, R (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, unknown> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("restores spent hit dice by rarity with a negative hit dice spend", () => {
+    const rare = named(ItemEnrichers.RejuvenatingDraft, "Rejuvenating Draft (Rare)", "potion");
+    expect(names(rare)).toEqual(["Drink"]);
+    expect(rare.additionalActivities[0].overrides.additionalConsumptionTargets).toEqual([
+      expect.objectContaining({ type: "hitDice", target: "largest", value: "-(1d4 + 3)" }),
+    ]);
+    const root = named(ItemEnrichers.RejuvenatingDraft, "Rejuvenating Draft", "potion");
+    expect(names(root)).toEqual(["Drink (Uncommon)", "Drink (Rare)", "Drink (Very Rare)", "Drink (Legendary)"]);
+    expect(root.additionalActivities[3].overrides.additionalConsumptionTargets[0].value).toBe("-(@details.level)");
+  });
+
+  it("counts the reliquary's bones by rarity and strikes as a mace", () => {
+    const reliquary = named(ItemEnrichers.ReliquaryOfHolyMemories, "Reliquary of Holy Memories (Very Rare)", "rod");
+    expect(reliquary.type).toBe("attack");
+    expect(reliquary.activity).toMatchObject({ name: "Mace Strike", data: { attack: { bonus: "@prof" } } });
+    expect(names(reliquary)).toEqual(["Holy Memories"]);
+    expect(reliquary.additionalActivities[0].build.activationOverride.condition).toContain("4 additional spells");
+  });
+
+  it("splits the rift sheath's forms between the staff and the swords", () => {
+    const staff = named(ItemEnrichers.RiftSheath, "Rift Sheath (Quarterstaff)", "weapon");
+    expect(names(staff)).toEqual(["Sheathe or Unsheathe", "Spatial Rift"]);
+    const swords = named(ItemEnrichers.RiftSheath, "Rift Sheath (Shortsword)", "weapon");
+    expect(names(swords)).toEqual(["Sheathe or Unsheathe", "Rift Step"]);
+    expect(swords.additionalActivities[1].overrides.data).toMatchObject({ uses: { max: "1", recovery: [] }, teleport: { value: "35" } });
+    const data = { type: "weapon", system: { properties: ["thr"], range: { value: 5 } } };
+    swords.override.func({ enricher: { data } });
+    expect(data.system.properties).toContain("ret");
+    expect(data.system.range).toMatchObject({ value: 15, long: 30, units: "ft" });
+  });
+
+  it("gives the red queen's glaive its commands, pillar and missing +1", () => {
+    const glaive = named(ItemEnrichers.RedQueensBurden, "Red Queen's Burden", "weapon");
+    expect(names(glaive)).toEqual(["Cower", "Execute", "Survive", "Unyielding Pillar", "Pillar Strike", "Pillar Hold", "Hotheaded"]);
+    const pillar = glaive.additionalActivities[3];
+    // optional at the start of a turn, so not a turnStart activation
+    expect(pillar.build.activationOverride.type).toBe("special");
+    // applied to the actor: an item effect would be suppressed on unattuning, which does not end the curse
+    expect(effect(glaive, "Red Queen's Burden: Hotheaded")).toMatchObject({ activityMatch: "Hotheaded", options: { transfer: false } });
+    const data = { type: "weapon", system: {} };
+    glaive.override.func({ enricher: { data } });
+    expect(data.system).toMatchObject({ magicalBonus: 1 });
+  });
+
+  it("rolls the war pick's and glaive's extra dice only while attuned", () => {
+    const attuned = { canAttune: true };
+    const cases: [TEnricher, string, string, string][] = [
+      [ItemEnrichers.RadiantWarPick, "Radiant War Pick", "Radiant War Pick: Radiant Damage", "1d8[radiant]"],
+      [ItemEnrichers.RedQueensBurden, "Red Queen's Burden", "Red Queen's Burden: Fire Damage", "1d6[fire]"],
+    ];
+    for (const [Enricher, name, effectName, value] of cases) {
+      const weapon = named(Enricher, name, "weapon", attuned);
+      expect(weapon.activity.data.damage).toEqual({ includeBase: true, parts: [] });
+      const enchant = effect(weapon, effectName);
+      expect(enchant).toMatchObject({ type: "enchant", options: { transfer: true } });
+      expect(enchant.changes[0].value).toBe(value);
+      expect(JSON.parse(enchant.changes[0].conditions)).toContainEqual({ k: "item.attuned", o: "exact", v: true });
+    }
+    const pillar = named(ItemEnrichers.RedQueensBurden, "Red Queen's Burden", "weapon", attuned).additionalActivities[4];
+    expect(pillar.overrides.data).toMatchObject({ damage: { parts: [] }, visibility: { requireMagic: true } });
+  });
+
+  it("guards with the reverberation rod and saves against the backlash", () => {
+    const rod = named(ItemEnrichers.RodOfReverberation, "Rod of Reverberation", "rod");
+    expect(names(rod)).toEqual(["Reverberating Guard", "Reverberation"]);
+    const [guard, backlash] = rod.additionalActivities;
+    expect(guard.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(backlash.build.damageParts.map((part: any) => part.types[0])).toEqual(["lightning", "thunder"]);
+    expect(effect(rod, "Rod of Reverberation: Reeling").options.expiry).toBe("targetEnd");
+  });
+
+  it("redirects lightning without a charge", () => {
+    const rod = named(ItemEnrichers.RodOfStorms, "Rod of Storms", "rod");
+    expect(names(rod)).toEqual(["Redirect Lightning"]);
+    const [redirect] = rod.additionalActivities;
+    expect(redirect.overrides.noConsumeTargets).toBe(true);
+    expect(redirect.build.damageParts[0].custom).toMatchObject({ enabled: true, formula: "0" });
+  });
+
+  it("borrows senses through the thought projection rod, blind and deaf to your own", () => {
+    const rod = named(ItemEnrichers.RodOfThoughtProjection, "Rod of Thought Projection", "rod");
+    expect(names(rod)).toEqual(["Mental Connection", "Unwilling Connection", "Borrow Senses"]);
+    expect(rod.additionalActivities[0].overrides.data.duration).toMatchObject({ concentration: true });
+    expect(rod.additionalActivities[1].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(effect(rod, "Rod of Thought Projection: Borrowed Senses")).toMatchObject({ statuses: ["Blinded", "Deafened"], options: { expiry: "sourceStart" } });
+    // concentration starts on use, before the save, so the unwilling save does not start it
+    expect(rod.additionalActivities[1].overrides.data.duration.concentration).toBeUndefined();
+  });
+
+  it("scales the water rod's torrent by tens of gallons", () => {
+    const rod = named(ItemEnrichers.RodOfWaterAbsorption, "Rod of Water Absorption", "rod");
+    expect(names(rod)).toEqual(["Absorb Water", "Torrent"]);
+    const torrent = rod.additionalActivities[1];
+    expect(torrent.overrides).toMatchObject({ addConsumptionScalingMax: "4" });
+    expect(torrent.build.damageParts[0]).toMatchObject({ number: 2, denomination: 6, scaling: { mode: "whole", number: 2 } });
+  });
+
+  it("spends the refstophobia rod's minutes by scaling", () => {
+    const rod = named(ItemEnrichers.RodOfRefstophobia, "Rod of Refstophobia", "rod");
+    expect(rod.activity).toMatchObject({ name: "Repel Liquids", addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "60" });
+    expect(rod.override.uses).toMatchObject({ max: "60" });
+  });
+
+  it("lights the endless light rod for an hour", () => {
+    const rod = named(ItemEnrichers.RodOfEndlessLight, "Rod of Endless Light", "rod");
+    expect(rod.activity).toMatchObject({ name: "Endless Light", activationType: "action" });
+    expect(names(rod)).toEqual(["Shift Colour"]);
+    expect(effect(rod, "Rod of Endless Light: Light").options).toMatchObject({ durationSeconds: 3600 });
+  });
+
+  it("splits concentration with the ring, which cancels its own advantage", () => {
+    const ring = named(ItemEnrichers.RingOfTheSplitMind, "Ring of the Split Mind", "ring");
+    const [focused, split] = ring.effects;
+    expect(focused.options?.transfer ?? true).toBe(true);
+    expect(split.activityMatch).toBe("Split Concentration");
+    expect(split.changes.map((change: any) => change.key)).toEqual([
+      "system.traits.dv.value",
+      "system.attributes.concentration.limit",
+      "system.attributes.concentration.roll.mode",
+    ]);
+    // a subtract removes only the ring's Advantage, not other sources
+    expect(split.changes[2].type).toBe("subtract");
+  });
+
+  it("keeps the rope caster's escape check and drops its ammunition", () => {
+    const caster = named(ItemEnrichers.RopeCaster, "Rope Caster", "weapon");
+    expect(caster.activity.name).toBe("Fire Rope");
+    expect(names(caster)).toEqual(["Load Rope", "Escape Check"]);
+    expect(caster.additionalActivities[1].build.checkOverride).toMatchObject({ ability: "str", dc: { formula: "10" } });
+    expect(caster.additionalActivities[1].overrides.data.range).toMatchObject({ units: "spec", override: true });
+    const data = { type: "weapon", system: { properties: ["amm", "lgt", "lod"] } };
+    caster.override.func({ enricher: { data } });
+    expect(data.system.properties).toEqual(["lgt", "lod"]);
+  });
+
+  it("lets unattuned true companions hold on and scales the vigor by charges", () => {
+    const ring = named(ItemEnrichers.RingsOfTheTrueCompanions, "Rings of the True Companions", "ring");
+    expect(ring.activity.data.visibility).toEqual({ requireMagic: false });
+    const [vigor] = ring.additionalActivities;
+    expect(vigor.build.healingPart.custom).toMatchObject({ enabled: true, formula: "(@scaling)d4 + @scaling" });
+    expect(vigor.overrides).toMatchObject({ addConsumptionScalingMax: "4" });
+  });
+
+  it("applies the assassin lord's fifty marks to the actor and gates the berserker's concentration on rage", () => {
+    const ring = named(ItemEnrichers.RingOfTheAssassinLord, "Ring of the Assassin Lord", "ring");
+    expect(names(ring)).toEqual(["Second Sneak Attack", "Fifty Marks"]);
+    expect(effect(ring, "Ring of the Assassin Lord: Fifty Marks")).toMatchObject({ activityMatch: "Fifty Marks", options: { transfer: false } });
+    const berserker = named(ItemEnrichers.RingOfTheArcaneBerserker, "Ring of the Arcane Berserker", "ring");
+    expect(JSON.parse(berserker.effects[0].changes[0].conditions)).toEqual({ k: "statuses.raging", o: "gte", v: 1 });
+  });
+
+  it("names the remaining R items' activities", () => {
+    expect(names(named(ItemEnrichers.RodOfTheMagicycle, "Rod of the Magicycle", "rod"))).toEqual(["Form the Magicycle", "Rod Form", "Evasive Ride", "Magicycle Repair"]);
+    expect(names(named(ItemEnrichers.RiffsDimensionalRipper, "Riff's Dimensional Ripper", "weapon"))).toEqual(["Planar Tear", "Tear Strike", "Shunted"]);
+    expect(names(named(ItemEnrichers.RoyalBladeOfAmphibios, "Royal Blade of Amphibios", "weapon"))).toEqual(["Frog Tongue", "Tongue Lash", "Tongue Pull"]);
+    expect(names(named(ItemEnrichers.RingsOfTheTrueCompanions, "Rings of the True Companions", "ring"))).toEqual(["Companion's Vigor"]);
+    expect(names(named(ItemEnrichers.RingOfChangingShapes, "Ring of Changing Shapes", "ring"))).toEqual(["Shift Spell", "Spell Surge"]);
+    expect(names(named(ItemEnrichers.RedsmithCrucibleSet, "Redsmith Crucible Set"))).toEqual(["Reforge Weapon"]);
+  });
+});
