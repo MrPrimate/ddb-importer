@@ -1327,3 +1327,57 @@ export async function srdWeaponForms({ is2014, typeValues }: { is2014: boolean; 
     return [];
   }
 }
+
+/**
+ * A curse's saving throw whose DC starts at `base` and rises by `step` ("a DC 0 Charisma saving
+ * throw ... the save DC increases by 2"). The activity's own uses count the rises: the DC is
+ * `base + spent * step`, and dnd5e builds the card from the item as it was before the use is spent,
+ * so the first save is at `base`. With `spendOnSave` each save spends a use; otherwise the rise
+ * comes from using another property, and the use is marked spent by hand. Nothing restores the
+ * uses, and they run out where the DC would pass 30. Pair it with `retainActivityUseSpent`.
+ */
+export function escalatingCurseSave(
+  name: string,
+  { ability, step, base = 0, condition, spendOnSave = false, itemCounter = false, selfTarget = true, activationType, damageParts, onSave, range, noeffect, data }: {
+    ability: string; step: number; base?: number; condition: string; spendOnSave?: boolean;
+    /** count on the item's own uses (see `escalatingCurseMax`) instead of the save's, for a DC that
+     * many creatures save against but only one event raises */
+    itemCounter?: boolean;
+    selfTarget?: boolean; activationType?: TActivationCost; damageParts?: I5eDamagePart[];
+    onSave?: "half" | "none" | "full"; range?: IItemPropertyOptions["range"]; noeffect?: boolean;
+    data?: Partial<I5eActivity>;
+  },
+): IDDBAdditionalActivity {
+  const counter = itemCounter ? "@item.uses.spent" : "@activity.uses.spent";
+  const save = itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
+    save: { ability: [ability], formula: `${base} + ${counter} * ${step}` },
+    condition,
+    selfTarget,
+    activationType,
+    damageParts,
+    onSave,
+    range,
+    noeffect,
+    data: { duration: { value: "", units: "inst", special: "", override: true }, ...(data ?? {}) } as Partial<I5eActivity>,
+  });
+  if (!itemCounter) {
+    foundry.utils.setProperty(save, "overrides.data.uses", {
+      spent: 0,
+      max: escalatingCurseMax(step, base),
+      recovery: [],
+    });
+  }
+  return {
+    ...save,
+    overrides: {
+      ...save.overrides,
+      noConsumeTargets: itemCounter || !spendOnSave,
+      addActivityConsume: !itemCounter && spendOnSave,
+    },
+  };
+}
+
+/** The counter's maximum for `escalatingCurseSave`: enough steps to take the DC to 30. */
+export function escalatingCurseMax(step: number, base = 0): string {
+  return `${Math.max(1, Math.ceil((30 - base) / step))}`;
+}

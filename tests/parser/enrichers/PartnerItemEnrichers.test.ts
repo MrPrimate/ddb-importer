@@ -1276,3 +1276,142 @@ describe("small partner books item pass, seventh set (2026-12-06)", () => {
   });
 
 });
+
+describe("small partner books item pass, eighth set (2026-12-06)", () => {
+
+  const relic = (Enricher: TEnricher, name: string, parsingType = "wondrous") => named(Enricher, name, 193, {}, parsingType);
+
+  it("reads each relic's tier and save DC from its record name, the root as Rare with a note", () => {
+    const hide = (suffix: string) => relic(ItemEnrichers.HideOfTheBrimstoneBehemoth, `Hide of the Brimstone Behemoth${suffix}`);
+    expect(["", ", +1", ", +2", ", +3"].map((suffix) => [hide(suffix).bonus, hide(suffix).dc])).toEqual([[1, 17], [1, 17], [2, 18], [3, 19]]);
+    expect(hide("").isRoot).toBe(true);
+    expect(hide("").override.descriptionSuffix).toContain("Rare tier");
+    expect(hide(", +1").override.descriptionSuffix).toBeUndefined();
+    expect(names(hide(", +1"))).toEqual(["Deep-Dweller"]);
+    expect(names(hide(", +2"))).toEqual(["Deep-Dweller", "Hellfire Maw"]);
+    const maw = hide(", +3").additionalActivities[1];
+    expect(maw.build.saveOverride.dc.formula).toBe("19");
+    expect(maw.build.damageParts.map((part: any) => part.types[0])).toEqual(["fire", "necrotic"]);
+  });
+
+  it("routes the Legendary cane's and the Very Rare+ lanterns' summons to the SRD table", () => {
+    const cane = findSRDItemSummon("Cane of Phillip Druskenvald, +3");
+    expect(cane?.activityName).toBe("Sin-Binder's Call");
+    expect(cane?.profiles.map((profile) => profile.creature)).toEqual(["Hell Hound", "Incubus", "Succubus"]);
+    expect(findSRDItemSummon("Cane of Phillip Druskenvald, +2")).toBeNull();
+    expect(findSRDItemSummon("Lantern of the Chained Reaper, +2")?.profiles).toEqual([{ creature: "Ghost" }]);
+    expect(findSRDItemSummon("Lantern of the Chained Reaper, +1")).toBeNull();
+  });
+
+  it("raises the curses' save DCs from their own uses", () => {
+    const witchlight = named(ItemEnrichers.BlackCandle, "Black Candle", 193).additionalActivities[1];
+    expect(witchlight.build.saveOverride.dc.formula).toBe("0 + @activity.uses.spent * 2");
+    expect(witchlight.overrides.data.uses).toEqual({ spent: 0, max: "15", recovery: [] });
+    expect(witchlight.overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: false });
+    expect(witchlight.overrides.data.consumption.scaling).toEqual({ allowed: true, max: "2" });
+    expect(witchlight.build.damageParts[0].custom).toEqual({ enabled: true, formula: "(2d6) * @scaling" });
+    const coin = named(ItemEnrichers.JinxedPokerChip, "Jinxed Poker Chip", 193).additionalActivities[1];
+    expect(coin.build.saveOverride.dc.formula).toBe("0 + @activity.uses.spent * 1");
+    expect(coin.overrides).toMatchObject({ addActivityConsume: false, noConsumeTargets: true });
+    expect(coin.overrides.data.uses.max).toBe("30");
+    const dance = named(ItemEnrichers.RevelrySuit, "Revelry Suit", 193);
+    expect(effect(dance, "Dancing Curse: Folk Dance").options.expiry).toBe("sourceStart");
+    expect(dance.override.data.system.armor.magicalBonus).toBe(2);
+  });
+
+  it("spends the potions' quantity on drinking and leaves their follow-ups free", () => {
+    for (const Enricher of [ItemEnrichers.DraughtOfTheRedHunger, ItemEnrichers.SightOfSin, ItemEnrichers.WytchwoodSap]) {
+      expect(named(Enricher, "Potion", 193).override.spendOwnQuantity).toBe(true);
+    }
+    const reaper = named(ItemEnrichers.ReapersRevenge, "Reaper's Revenge", 193);
+    expect(reaper.type).toBe("heal");
+    expect(reaper.activity.data.healing).toMatchObject({ number: 3, denomination: 8, types: ["temphp"] });
+    expect(reaper.activity.addItemConsume).toBe(true);
+    const nectar = named(ItemEnrichers.NectarOfTheGreenMan, "Nectar of the Green Man", 193);
+    expect(nectar.activity.data.save.dc.formula).toBe("15");
+    const night = named(ItemEnrichers.NightwatcherPotion, "Nightwatcher Potion", 193).effects;
+    expect(night.map((hint: any) => hint.options.durationSeconds)).toEqual([86400, 259200]);
+  });
+
+  it("transforms the tonic's drinker into the Frog by its DDB id", () => {
+    const drink = named(ItemEnrichers.LilypadTonic, "Lilypad Tonic", 193).activity;
+    expect(drink.data.profiles[0].name).toBe("Frog#4775816");
+    expect(drink.data.settings.keep).toEqual(["hp", "type"]);
+  });
+
+  it("fixes the gaps in DDB's records: the staff's ward, the tooth's critical range and the worn items' bonuses", () => {
+    const staff = (suffix: string) => relic(ItemEnrichers.StaffOfFarrynOfTheGreenwood, `Staff of Farryn of the Greenwood${suffix}`, "weapon");
+    expect(["", ", +1", ", +2", ", +3"].map((suffix) => Boolean(effect(staff(suffix), "Living Ward")))).toEqual([true, false, true, true]);
+    const tooth = (suffix: string) => relic(ItemEnrichers.ToothOfTheJinxedLeviathan, `Tooth of the Jinxed Leviathan${suffix}`, "weapon").activity;
+    expect(tooth(", +1").data).toBeUndefined();
+    expect(tooth(", +2").data.attack.critical.threshold).toBe(19);
+    expect(effect(named(ItemEnrichers.GreenRibbon, "Green Ribbon", 193), "Green Ribbon").changes[0])
+      .toMatchObject({ key: "system.attributes.death.roll.bonus", value: "+5" });
+    expect(effect(named(ItemEnrichers.DevilboneButton, "Devilbone Button", 193), "Protective Bone").changes[0].value).toBe("5 + @abilities.con.mod");
+    const grasp = effect(named(ItemEnrichers.WitheredHand, "Withered Hand", 193), "Withering Grasp");
+    expect(grasp.changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["name", "{} (Withering Grasp)"], ["system.range.reach", "30"], ["system.damage.base.types", "necrotic"],
+    ]);
+  });
+
+  it("gives the relic roots the Rare properties DDB leaves off them, and nothing above Rare", () => {
+    const hide = relic(ItemEnrichers.HideOfTheBrimstoneBehemoth, "Hide of the Brimstone Behemoth");
+    expect(effect(hide, "Deep-Dweller: Fire Resistance and Burrow").changes.map((change: any) => change.key))
+      .toEqual(["system.traits.dr.value", "system.attributes.movement.speeds.burrow"]);
+    expect(effect(relic(ItemEnrichers.HideOfTheBrimstoneBehemoth, "Hide of the Brimstone Behemoth, +1"), "Deep-Dweller: Fire Resistance and Burrow")).toBeUndefined();
+    expect(effect(relic(ItemEnrichers.PlanchetteOfAdelaDruskenvald, "Planchette of Adela Druskenvald"), "Starlight Ward: Radiant Resistance")).toBeDefined();
+    expect(relic(ItemEnrichers.WhistleOfTheVagrant, "Whistle of the Vagrant").clearAutoEffects).toBe(true);
+    expect(relic(ItemEnrichers.WhistleOfTheVagrant, "Whistle of the Vagrant, +2").clearAutoEffects).toBe(false);
+  });
+
+  it("keeps the curse counters apart from the saves they set", () => {
+    const boat = named(ItemEnrichers.ToyRiverboat, "Toy Riverboat", 193);
+    const [, curse, raise] = boat.additionalActivities;
+    expect(curse.build.saveOverride.dc.formula).toBe("0 + @item.uses.spent * 2");
+    expect(curse.overrides).toMatchObject({ noConsumeTargets: true, addActivityConsume: false });
+    expect(curse.overrides.data.uses).toBeUndefined();
+    expect(raise.init.name).toBe("Haunting Curse: Raise the DC");
+    expect(raise.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(boat.override.uses).toMatchObject({ max: "15", recovery: [] });
+    const hand = named(ItemEnrichers.WitheredHand, "Withered Hand", 193);
+    expect(hand.override.uses).toMatchObject({ max: "99", recovery: [] });
+    const [, loss, afterRest] = hand.additionalActivities;
+    expect(loss.overrides).toMatchObject({ addItemConsume: true, addActivityConsume: true });
+    expect(afterRest.build.activationOverride.type).toBe("longRest");
+    expect(afterRest.build.damageParts[0]).toMatchObject({ custom: { enabled: true, formula: "@item.uses.spent" }, types: ["maximum"] });
+  });
+
+  it("offers Rotting Touch with Strength, Dexterity or Wisdom, and lights the lantern's skill bonus", () => {
+    const idol = relic(ItemEnrichers.IdolOfTheBeastOfBlight, "Idol of the Beast of Blight, +2");
+    expect(effect(idol, "Rotting Touch").changes.map((change: any) => change.key)).toEqual(["name", "activities[attack].damage.parts"]);
+    expect(effect(idol, "Rotting Touch (Wisdom)").changes[1]).toMatchObject({ key: "activities[attack].attack.ability", value: "wis" });
+    expect(effect(idol, "Rotting Touch (Dexterity)").changes[1]).toMatchObject({ key: "activities[attack].attack.ability", value: "dex" });
+    expect(named(ItemEnrichers.JinxedPokerChip, "Jinxed Poker Chip", 193).override.uses)
+      .toMatchObject({ max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] });
+    const lantern = relic(ItemEnrichers.LanternOfTheChainedReaper, "Lantern of the Chained Reaper, +3");
+    expect(lantern.clearAutoEffects).toBe(true);
+    expect(effect(lantern, "Ghostly Flame").changes.slice(0, 2).map((change: any) => [change.key, change.value]))
+      .toEqual([["system.skills.inv.roll.bonus", "3"], ["system.skills.prc.roll.bonus", "3"]]);
+  });
+
+  it("keeps the alternative and conditional effects off midi-qol's apply-all path", () => {
+    expect(named(ItemEnrichers.NightwatcherPotion, "Nightwatcher Potion", 193).activity.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(named(ItemEnrichers.SightOfSin, "Sight of Sin", 193).activity.data.midiProperties).toBeUndefined();
+    const cauldron = relic(ItemEnrichers.CauldronOfTheVermintollCoven, "Cauldron of the Vermintoll Coven, +3");
+    const abomination = cauldron.additionalActivities.find((activity: any) => activity.init?.name === "Coven Abomination");
+    expect(abomination.overrides.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(effect(cauldron, "Coven Abomination: Agony").activityMatch).toBe("Coven Abomination: Agony");
+    const fungus = named(ItemEnrichers.ChunkOfOozingFungus, "Chunk of Oozing Fungus", 193);
+    expect(effect(fungus, "Spore Cloud: Incapacitated").activityMatch).toBe("Spore Cloud: Failed by 5 or More");
+  });
+
+  it("gives The Bag a Bag of Holding's capacity", async () => {
+    const bag = named(ItemEnrichers.TheBag, "The Bag", 193);
+    bag.data.system.uses = { max: "3" };
+    await bag.cleanup();
+    expect(bag.data.system.capacity.weight).toEqual({ value: 500, units: "lb" });
+    expect(bag.data.system.properties).toContain("weightlessContents");
+    expect(bag.data.system.uses).toBeUndefined();
+  });
+
+});

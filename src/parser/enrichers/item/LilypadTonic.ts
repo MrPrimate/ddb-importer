@@ -1,0 +1,61 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { removeItemCasts } from "./_ItemActivities";
+
+/**
+ * Lilypad Tonic (The Crooked Moon Part One): drinking gives the effect of Polymorph without
+ * Concentration, turning you into a Frog. DDB's Polymorph cast becomes a transform activity with the
+ * Frog as its one form, named by its DDB id so the profile resolver finds it, and Polymorph's
+ * settings (your Hit Points kept, Temporary Hit Points equal to the Frog's). Heightened Potency's six
+ * doses are a quantity set by hand.
+ */
+export default class LilypadTonic extends DDBEnricherData {
+
+  override get type(): IDDBActivityType {
+    return DDBEnricherData.ACTIVITY_TYPES.TRANSFORM;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      type: DDBEnricherData.ACTIVITY_TYPES.TRANSFORM,
+      name: "Drink",
+      activationType: "bonus",
+      activationCondition: "No Concentration; you revert when the Frog's Temporary Hit Points are gone, or after 1 hour",
+      overrideActivation: true,
+      targetType: "self",
+      rangeSelf: true,
+      noTemplate: true,
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      data: {
+        duration: { value: "1", units: "hour", special: "", override: true },
+        transform: { customize: true, mode: "", preset: "" },
+        settings: {
+          preset: "",
+          effects: ["otherOrigin", "origin", "spell"],
+          keep: ["hp", "type"],
+          merge: [],
+          other: [],
+          spellLists: [],
+          transformTokens: true,
+          minimumAC: "",
+          tempFormula: "@source.attributes.hp.max",
+        },
+        profiles: [{
+          _id: foundry.utils.randomID(),
+          name: `Frog#${this.is2014 ? 16866 : 4775816}`,
+          uuid: "",
+          cr: "",
+          level: { min: null, max: null },
+          sizes: [],
+          types: [],
+          movement: [],
+        }],
+      },
+    };
+  }
+
+  override async cleanup(): Promise<void> {
+    removeItemCasts(this.data, ["Polymorph"]);
+  }
+
+}
