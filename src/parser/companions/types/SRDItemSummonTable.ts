@@ -97,6 +97,20 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
       }
       : {}),
   })),
+  {
+    // Frontiers of Eberron: Quickstone; four figurines, one or several thrown at once, each idle for
+    // 7 days after it reverts (restored by hand), and the worgs' byeshk traits are
+    // item/FigurineOfWondrousPowerByeshkWorgPack.ts, which extends the table's enricher
+    match: "Byeshk Worg Pack",
+    activityName: "Throw Figurines",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Speak the command word and throw one or more figurines to points on the ground within 60 feet. Speak it again while touching a worg to revert it early; a figurine can't be used again until 7 days after it reverts",
+    chargesPerCreature: { max: "4" },
+    duration: { value: "1", units: "hour" },
+    range: { value: 60, units: "ft" },
+    profiles: [{ creature: "Worg", count: "@scaling" }],
+  },
   BAG("Gray Bag of Tricks", ["Weasel", "Giant Rat", "Badger", "Boar", "Panther", "Giant Badger", "Dire Wolf", "Giant Elk"]),
   BAG("Rust Bag of Tricks", ["Rat", "Owl", "Mastiff", "Goat", "Giant Goat", "Giant Boar", "Lion", "Brown Bear"]),
   BAG("Tan Bag of Tricks", ["Jackal", "Ape", "Baboon", "Axe Beak", "Black Bear", "Giant Weasel", "Giant Hyena", "Tiger"]),
