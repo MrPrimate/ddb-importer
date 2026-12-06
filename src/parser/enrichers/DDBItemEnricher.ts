@@ -126,6 +126,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Breastplate", "Chain Mail", "Chain Shirt", "Half Plate", "Plate", "Ring Mail", "Scale Mail", "Splint"].map((armor) => [`Novanite ${armor}`, "Novanite Armor"])),
     "Orostead Iced Tea (Common)": "Orostead Iced Tea",
     "Orostead Iced Tea (Very Rare)": "Orostead Iced Tea",
+    ...Object.fromEntries(["Bow", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((bow) => [`Phasing ${bow}`, "Phasing Weapon"])),
+    ...Object.fromEntries(["Leather", "Padded", "Studded Leather"].map((armor) => [`Poison ${armor} Armor of Amphibios`, "Poison Armor of Amphibios"])),
+    ...Object.fromEntries(["Hide", "Leather", "Studded Leather"].map((armor) => [`Pollinator Carapace (${armor})`, "Pollinator Carapace"])),
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -1088,6 +1091,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Myceliaweave Armor": ItemEnrichers.MyceliaweaveArmor,
     "Novanite Armor": ItemEnrichers.NovaniteArmor,
     "Orostead Iced Tea": ItemEnrichers.OrosteadIcedTea,
+    "Phasing Weapon": ItemEnrichers.PhasingWeapon,
+    "Poison Armor of Amphibios": ItemEnrichers.PoisonArmorOfAmphibios,
+    "Pollinator Carapace": ItemEnrichers.PollinatorCarapace,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,

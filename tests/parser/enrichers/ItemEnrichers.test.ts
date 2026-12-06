@@ -11763,3 +11763,133 @@ describe("The Griffon's Saddlebag: Book Two item pass, N and O (2026-12-06)", ()
     expect(bolt.overrides).toMatchObject({ noConsumeTargets: true, addItemConsume: false });
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two item pass, P and Q (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, unknown> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("throws six revisibility bombs that reveal the invisible", () => {
+    const pack = named(ItemEnrichers.PackOfRevisibilityBombs, "Pack of Revisibility Bombs");
+    expect(names(pack)).toEqual(["Throw Bomb"]);
+    // equipment has no autoDestroy in dnd5e, so the pack is deleted by hand
+    expect(pack.override.uses).toMatchObject({ max: "6", autoDestroy: false });
+    expect(pack.additionalActivities[0].build.saveOverride).toMatchObject({ ability: ["dex"], dc: { formula: "20" } });
+    expect(effect(pack, "Revisibility Bomb: Revealed").changes).toEqual([
+      expect.objectContaining({ key: "system.traits.ci.value", value: "invisible" }),
+    ]);
+  });
+
+  it("shoots coins from the slingshot with no ammunition of the sling's own", async () => {
+    const slingshot = named(ItemEnrichers.PennypuncherSlingshot, "Pennypuncher Slingshot", "weapon");
+    expect(names(slingshot)).toEqual(["Coin Shot (1 cp)", "Coin Shot (1 sp)", "Coin Shot (1 ep)", "Coin Shot (1 gp)", "Coin Shot (1 pp)"]);
+    const gold = slingshot.additionalActivities[3];
+    expect(gold.overrides.data.damage).toMatchObject({ includeBase: true, parts: [{ number: 1, denomination: 8, types: ["bludgeoning"] }] });
+    expect(gold.overrides).toMatchObject({ noConsumeTargets: false, additionalConsumptionTargets: [{ type: "attribute", target: "currency.gp", value: "1" }] });
+    await slingshot.cleanup();
+    const last = foundry.utils.getProperty(slingshot.data, "flags.dnd5e.last") as Record<string, { ammunition: string }>;
+    expect(Object.values(last).map((entry) => entry.ammunition)).toEqual(["", "", "", "", ""]);
+    const data = { type: "weapon", system: { properties: ["amm"] } };
+    slingshot.override.func({ enricher: { data } });
+    expect(data.system.properties).toEqual(["amm", "two"]);
+  });
+
+  it("scales the peregrine spear's soaring throw to 12 steps", () => {
+    const spear = named(ItemEnrichers.PeregrineSpear, "Peregrine Spear", "weapon");
+    const [soar] = spear.additionalActivities;
+    expect(soar.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", addConsumptionScalingMax: "12" });
+    expect(soar.overrides.data.damage.parts).toEqual([expect.objectContaining({ number: 1, denomination: 4, types: ["piercing"] })]);
+  });
+
+  it("phase steps within each weapon's normal range", () => {
+    const crossbow = named(ItemEnrichers.PhasingWeapon, "Phasing Heavy Crossbow", "weapon", { range: 100 });
+    expect(names(crossbow)).toEqual(["Phasing Shot", "Phase Step"]);
+    const [shot, step] = crossbow.additionalActivities;
+    expect(shot.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(step.overrides).toMatchObject({ itemConsumeValue: "3", data: { teleport: { value: "100" } } });
+    expect(shot.overrides.data.damage.parts.map((part: any) => part.number)).toEqual([1, 3]);
+    // DDB's root is ammunition whose base damage is the 1d4 force, with no range of its own: it takes
+    // the longest normal range of the family
+    const root = named(ItemEnrichers.PhasingWeapon, "Phasing Bow", "ammunition");
+    const [rootShot, rootStep] = root.additionalActivities;
+    expect(rootShot.overrides.data.damage.parts.map((part: any) => part.number)).toEqual([3]);
+    expect(rootShot.overrides.data.range).toMatchObject({ value: "150", long: "600", override: true });
+    expect(rootStep.overrides.data.teleport.value).toBe("150");
+  });
+
+  it("bursts the phoenix breastplate once with a level-free heal", () => {
+    const breastplate = named(ItemEnrichers.PhoenixBreastplate, "Phoenix Breastplate", "armor");
+    expect(names(breastplate)).toEqual(["Phoenix Burst", "Phoenix Renewal"]);
+    expect(breastplate.override.uses).toMatchObject({ max: "1" });
+    expect(breastplate.additionalActivities[1].build.healingPart.custom).toMatchObject({ enabled: true, formula: "0" });
+  });
+
+  it("gives pick and pocket a thieves' tools opt-in in place of DDB's dexterity bonus", () => {
+    const dagger = named(ItemEnrichers.PickAndPocket, "Pick and Pocket", "weapon");
+    expect(dagger.clearAutoEffects).toBe(true);
+    expect(names(dagger)).toEqual(["Pocket Object", "Retrieve Object"]);
+    const [optin, native] = dagger.effects;
+    expect(optin.ac5eChanges[0].value).toContain("tool.thief");
+    expect(native).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(native.changes[0].key).toBe("system.tools.thief.roll.bonus");
+  });
+
+  it("sprays poison from the amphibios armor and poisons on a failed save", () => {
+    const armor = named(ItemEnrichers.PoisonArmorOfAmphibios, "Poison Studded Leather Armor of Amphibios", "armor");
+    expect(armor.activity).toMatchObject({ name: "Toxic Spray", activationType: "reaction" });
+    expect(effect(armor, "Poison Armor of Amphibios: Poisoned")).toMatchObject({ statuses: ["Poisoned"], activityMatch: "Toxic Spray" });
+  });
+
+  it("flies on the carapace's wings for an hour only", () => {
+    const carapace = named(ItemEnrichers.PollinatorCarapace, "Pollinator Carapace (Hide)", "armor");
+    expect(carapace.clearAutoEffects).toBe(true);
+    expect(names(carapace)).toEqual(["Pollinator Wings", "Enchanting Pollen"]);
+    const wings = effect(carapace, "Pollinator Carapace: Wings");
+    expect(wings.options).toMatchObject({ transfer: false, durationSeconds: 3600 });
+    expect(wings.changes.map((change: any) => change.key)).toEqual(["system.attributes.movement.speeds.fly", "system.attributes.movement.hover"]);
+  });
+
+  it("stings through the pants' unarmed strike rider with a venom save on a 20", async () => {
+    const pants = named(ItemEnrichers.PollinatorPants, "Pollinator Pants");
+    expect(names(pants)).toEqual(["Beekeeper's Stinger", "Sting", "Sting Venom"]);
+    const enchant = effect(pants, "Pollinator Pants: Sting");
+    expect(enchant.type).toBe("enchant");
+    expect(enchant.data.flags.ddbimporter.activityRiders).toHaveLength(2);
+    const venom = pants.additionalActivities[2];
+    expect(venom.build.damageParts[0]).toMatchObject({ bonus: "10", types: ["poison"] });
+    expect(effect(pants, "Pollinator Pants: Poisoned").options.expiry).toBe("sourceEnd");
+  });
+
+  it("raises and lowers the visor with a perception opt-in and the bug property", () => {
+    const visor = named(ItemEnrichers.PollinatorVisor, "Pollinator Visor");
+    expect(visor.activity.name).toBe("Raise or Lower the Mask");
+    expect(names(visor)).toEqual(["Bug"]);
+    expect(visor.effects[0].ac5eChanges[0].value).toContain("skill.prc");
+  });
+
+  it("enlarges the collar's bonded creature once per manual reset", () => {
+    const collar = named(ItemEnrichers.PowerCollar, "Power Collar");
+    expect(collar.activity).toMatchObject({ name: "Bond", activationType: "action" });
+    expect(names(collar)).toEqual(["Enlarge/Reduce"]);
+    expect(collar.override).toMatchObject({ retainActivityUseSpent: true });
+  });
+
+  it("splits the quick change ring into binding, storing and donning", () => {
+    const ring = named(ItemEnrichers.QuickChangeRing, "Quick Change Ring");
+    expect(names(ring)).toEqual(["Bind Armor", "Store Armor", "Don Stored Armor"]);
+    expect(ring.additionalActivities[0].build.activationOverride.type).toBe("hour");
+    expect(ring.additionalActivities[1].build.targetOverride.affects).toMatchObject({ type: "object", count: "1" });
+    expect(names(named(ItemEnrichers.PryingMace, "Prying Mace", "weapon"))).toEqual(["Pry the Lie"]);
+    expect(names(named(ItemEnrichers.PhantomWalkers, "Phantom Walkers"))).toEqual(["Spot the False Trail"]);
+    expect(names(named(ItemEnrichers.PiscesShield, "Pisces Shield", "armor"))).toEqual(["Wake the Koi", "Lucky Koi"]);
+  });
+});
