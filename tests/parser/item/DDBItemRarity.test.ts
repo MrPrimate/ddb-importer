@@ -31,6 +31,11 @@ const WANTED = [
   "Spell Scroll of Fireball",
   "Longsword, Silver",
   "Dart, Wooden",
+  "Arrows, Silver",
+  "Bullets, Silver (Firearm)",
+  "Arrows, Wooden",
+  "Basilisk Crystal",
+  "Steppe Rations",
   "Dragongleam",
   "Potion of Healing (Normal)",
   "Horn of Valhalla",
@@ -162,6 +167,15 @@ describe.skipIf(!fixturesPresent())("DDBItem rarity, base items and Net damage o
     const wooden = docs.get("Dart, Wooden");
     expect(wooden?.system.type.baseItem).toBe("dart");
     expect(wooden?.system.properties).not.toContain("sil");
+    // silver ammunition records of their own carry it too
+    expect(docs.get("Arrows, Silver")?.system.properties).toContain("sil");
+    expect(docs.get("Bullets, Silver (Firearm)")?.system.properties).toContain("sil");
+    expect(docs.get("Arrows, Wooden")?.system.properties).not.toContain("sil");
+  });
+
+  it("reads an \"arcane spell focus\" as a focus and spends a ration bar from the stack", () => {
+    expect(docs.get("Basilisk Crystal")?.system.properties).toContain("foc");
+    expect(docs.get("Steppe Rations")?.system.uses?.autoDestroy).toBe(true);
   });
 
   it("takes armour base items from dnd5e's armorIds keys", () => {

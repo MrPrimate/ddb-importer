@@ -235,6 +235,8 @@ export const EQUIPMENT: Equipment = {
     "Insect Repellent-Incense",
     "Insect Repellent-Salve",
     "Tej",
+    // Humblewood Tales: a bar eaten from the stack
+    "Steppe Rations",
     // Where Evil Lives: a dose of balm, and a sphere the ritual destroys
     "Balm of Shifting Form",
     "Spell Form of Erasure",

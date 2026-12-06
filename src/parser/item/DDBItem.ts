@@ -2452,10 +2452,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       this.data.system.properties = utils.addToProperties(this.data.system.properties, "ada");
     }
     // the 2024 Silvered Weapon family ("Silvered Longsword") is the catalogue weapon with DDB's magic
-    // flag but no Silvered property; ammunition takes it too
-    const silverable = this.data.type === "weapon"
-      || (this.data.type === "consumable" && this.systemType.value === "ammo");
-    if (silverable && this.ddbName.startsWith("Silvered ")) {
+    // flag but no Silvered property; ammunition takes it too. Silver ammunition records of their own
+    // ("Arrows, Silver", "Bullets, Silver (Firearm)") lack it as well.
+    const isAmmo = this.data.type === "consumable" && this.systemType.value === "ammo";
+    const silverable = this.data.type === "weapon" || isAmmo;
+    const silverAmmo = isAmmo && (/, Silver\b/).test(this.ddbName);
+    if (silverable && (this.ddbName.startsWith("Silvered ") || silverAmmo)) {
       this.data.system.properties = utils.addToProperties(this.data.system.properties, "sil");
     }
   }
@@ -4988,7 +4990,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   async #basicMagicItem() {
-    if ((/arcane focus|spellcasting focus/i).test(this.ddbDefinition.description ?? "")) {
+    if ((/arcane (?:spell )?focus|spellcasting focus/i).test(this.ddbDefinition.description ?? "")) {
       this.data.system.properties = utils.addToProperties(this.data.system.properties, "foc");
     }
     if (!this.ddbDefinition.magic) return;
