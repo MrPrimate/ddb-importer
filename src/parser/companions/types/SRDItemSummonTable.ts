@@ -98,6 +98,28 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
       : {}),
   })),
   {
+    // The Crooked Moon Part One: the Legendary cane's Sin-Binder's Call, once per dusk; the rest of
+    // the relic is item/CaneOfPhillipDruskenvald.ts, which extends the table's enricher
+    match: "Cane of Phillip Druskenvald, +3",
+    activityName: "Sin-Binder's Call",
+    placement: "additional",
+    activationType: "action",
+    duration: { value: "10", units: "minute" },
+    range: { value: 30, units: "ft" },
+    profiles: [{ creature: "Hell Hound", count: "3" }, { creature: "Incubus" }, { creature: "Succubus" }],
+  },
+  // The Crooked Moon Part One: the Very Rare and Legendary lanterns' Summon Spirit (the rest of the
+  // relic is item/LanternOfTheChainedReaper.ts, which extends the table's enricher)
+  ...["Lantern of the Chained Reaper, +2", "Lantern of the Chained Reaper, +3"].map((match): ISRDItemSummon => ({
+    match,
+    activityName: "Summon Spirit",
+    placement: "additional",
+    activationType: "action",
+    duration: { value: "1", units: "minute" },
+    range: { value: 30, units: "ft" },
+    profiles: [{ creature: "Ghost" }],
+  })),
+  {
     // Frontiers of Eberron: Quickstone; four figurines, one or several thrown at once, each idle for
     // 7 days after it reverts (restored by hand), and the worgs' byeshk traits are
     // item/FigurineOfWondrousPowerByeshkWorgPack.ts, which extends the table's enricher
