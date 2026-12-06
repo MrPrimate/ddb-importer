@@ -10718,6 +10718,120 @@ describe("The Griffon's Saddlebag: Book Two item pass, I to K (2026-12-06)", () 
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, L (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous") => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("calls the ghost ship without DDB's template and sends it back by command phrase", () => {
+    const anchor = named(ItemEnrichers.LadyPhantasmasMaterialAnchor, "Lady Phantasma's Material Anchor");
+    expect(anchor.activity).toMatchObject({ name: "Call the Lady Phantasma", activationType: "action", noTemplate: true });
+    expect(names(anchor)).toEqual(["Until the Tides Call Once More"]);
+  });
+
+  it("steals a face with a disguise self cast and a Wisdom save against every check", () => {
+    const dagger = named(ItemEnrichers.LamianFacestealer, "Lamian Facestealer", "weapon");
+    expect(dagger.addAutoAdditionalActivities).toBe(false);
+    expect(names(dagger)).toEqual(["Cast Disguise Self", "Disguise Self", "Stolen Face", "See Through the Stolen Face"]);
+    expect(dagger.additionalActivities[3].build.checkOverride).toMatchObject({ ability: "int", associated: ["inv"], dc: { formula: "15" } });
+    // the dagger's check carries the DC 15, so the cast sets none
+    expect(dagger.additionalActivities[1].build.spellOverride.challenge).toMatchObject({ override: false });
+    const stolen = dagger.additionalActivities[2];
+    expect(stolen.build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "15" } });
+    const face = effect(dagger, "Lamian Facestealer: Stolen Face");
+    expect(face.activityMatch).toBe("Stolen Face");
+    // six ability check modes and the Wisdom save mode
+    expect(face.changes).toHaveLength(7);
+    expect(face.changes.map((change: any) => change.key)).toContain("system.abilities.wis.save.roll.mode");
+  });
+
+  it("lashes a caster as a reaction and recovers a spell slot of up to 3rd level from the dusk use", () => {
+    const whip = named(ItemEnrichers.LashOfTheSpelldrinker, "Lash of the Spelldrinker", "weapon");
+    expect(whip.clearAutoEffects).toBe(true);
+    expect(effect(whip, "Lash of the Spelldrinker: Proficiency").changes).toMatchObject([{ key: "system.traits.weaponProf.value", value: "whip" }]);
+    expect(names(whip)).toEqual(["Spellcasting Attack", "Spelldrinker Lash", "Spelldrinker Lash (Spellcasting)", "Drink the Spell", "Recover a Spell Slot"]);
+    const [spellcasting, lash, lashSpellcasting, drink, recover] = whip.additionalActivities;
+    expect(spellcasting.build.attackData).toEqual({ ability: "spellcasting" });
+    expect(spellcasting.overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(lash.build.activationOverride.type).toBe("reaction");
+    expect(lashSpellcasting.build).toMatchObject({ attackData: { ability: "spellcasting" }, activationOverride: { type: "reaction" } });
+    expect(drink.build.saveOverride).toMatchObject({ ability: ["int", "wis", "cha"], dc: { calculation: "spellcasting" } });
+    expect(recover.overrides).toMatchObject({
+      addItemConsume: true,
+      addConsumptionScalingMax: "3",
+      additionalConsumptionTargets: [{ type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level" } }],
+    });
+  });
+
+  it("spends the ankh once and destroys it", () => {
+    const ankh = named(ItemEnrichers.LifeTetherAnkh, "Life Tether Ankh");
+    expect(ankh.activity).toMatchObject({ activationType: "special", addItemConsume: true });
+    expect(ankh.override.uses).toMatchObject({ max: "1", recovery: [], autoDestroy: true });
+  });
+
+  it("turns a life once with a heal of the user's current hit points", () => {
+    const hourglass = named(ItemEnrichers.LifeTurner, "Life Turner");
+    expect(hourglass.activity).toMatchObject({ activationType: "reaction", rangeValue: 120, addItemConsume: true });
+    expect(hourglass.override.uses).toMatchObject({ max: "1", recovery: [] });
+    const [life] = hourglass.additionalActivities;
+    expect(life.build.healingPart).toMatchObject({ custom: { enabled: true, formula: "@attributes.hp.value" } });
+  });
+
+  it("heals 5 per flower spent and blooms once per dawn for 3 flowers", () => {
+    const branch = named(ItemEnrichers.LifesFlowerRestorative, "Life's Flower Restorative");
+    expect(branch.override.uses).toMatchObject({ max: "10", recovery: [{ period: "dawn", type: "formula", formula: "1d6 + 4" }] });
+    const [flowering, bloom] = branch.additionalActivities;
+    expect(flowering.build.healingPart.custom.formula).toBe("min(5 * @scaling, max(0, floor(@attributes.hp.max / 2) - @attributes.hp.value))");
+    expect(flowering.overrides).toMatchObject({ itemConsumeValue: "1", addConsumptionScalingMax: "10" });
+    expect(bloom.overrides).toMatchObject({ itemConsumeValue: "3", addActivityConsume: true });
+  });
+
+  it("sticks a ball of light to the target on a hit or a failed save", async () => {
+    const sling = named(ItemEnrichers.LightSling, "Light Sling", "weapon");
+    await sling.cleanup();
+    // the ball is no ammunition: dnd5e would preselect the first stack
+    expect(sling.data.flags.dnd5e.last[sling.additionalActivities[0].init.id].ammunition).toBe("");
+    expect(names(sling)).toEqual(["Ball of Light", "Ball of Light: Unwilling Target"]);
+    const light = effect(sling, "Light Sling: Ball of Light");
+    expect(light.activitiesMatch).toEqual(["Ball of Light", "Ball of Light: Unwilling Target"]);
+    expect(light.tokenChanges.map((change: any) => [change.key, change.value])).toEqual([["token.light.bright", "20"], ["token.light.dim", "40"]]);
+  });
+
+  it("hovers with a small light and spends the boots' single use on the lightscreen dash", () => {
+    const boots = named(ItemEnrichers.LightscreenHoverBoots, "Lightscreen Hover Boots");
+    expect(boots.activity).toMatchObject({ name: "Hover", activationType: "bonus" });
+    expect(boots.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(effect(boots, "Lightscreen Hover Boots: Lightscreen").options).toMatchObject({ durationSeconds: null, expiry: "turnEnd" });
+    expect(effect(boots, "Lightscreen Hover Boots: Hover").options).toMatchObject({ durationSeconds: null, expiry: null });
+    expect(boots.additionalActivities[0].overrides.data.duration).toMatchObject({ units: "spec", special: "Until the end of your turn" });
+  });
+
+  it("makes the locket's curse save the wearer's own, visible unattuned", () => {
+    const locket = named(ItemEnrichers.LocketOfTheStolenHeart, "Locket of the Stolen Heart");
+    expect(locket.activity).toMatchObject({ targetType: "self", data: { visibility: { requireMagic: false } } });
+  });
+
+  it("spends up to five leaves for the luckleaf's bonus and destroys the stem", () => {
+    const leaf = named(ItemEnrichers.Luckleaf, "Luckleaf");
+    expect(leaf.activity).toMatchObject({ addItemConsume: true, addConsumptionScalingMax: "5", data: { roll: { formula: "@scaling" } } });
+    expect(leaf.override.uses).toMatchObject({ max: "5", autoDestroy: true });
+  });
+
+  it("gives the lupine mask AC5e opt-in Advantage on Perception and Animal Handling", () => {
+    const mask = named(ItemEnrichers.LupineMask, "Lupine Mask");
+    expect(effect(mask, "Lupine Mask").ac5eChanges.map((change: any) => change.value.split(";")[0])).toEqual(["skill.prc", "skill.ani"]);
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);
