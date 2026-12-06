@@ -2,6 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
+import logger from "../../../lib/Logger";
 
 /** An item's unmodified source text, including property rules kept outside its description. */
 export function itemText(enricher: DDBEnricherData): string {
@@ -1241,4 +1242,59 @@ export function itemHeal(name: string, part: I5eDamagePart, options: IItemProper
     ...heal,
     build: { ...heal.build, generateDamage: false, generateHealing: true, healingPart: part },
   };
+}
+
+/**
+ * The base weapons of the system's own SRD item pack for a ruleset (`dnd5e.items` for 2014,
+ * `dnd5e.equipment24` for 2024) whose weapon type is one of `typeValues` ("simpleM", "martialM"),
+ * as forms a weapon can turn into. The pack ships with dnd5e, so it is always there in Foundry;
+ * outside it (tests), or if it fails to load, there are no forms. Base weapons are found by the
+ * identifiers of their DICTIONARY proficiency names ("war-pick"), which survive translated pack
+ * names; magic variants have other identifiers ("longsword-1").
+ */
+export async function srdWeaponForms({ is2014, typeValues }: { is2014: boolean; typeValues: string[] }): Promise<ITrickWeaponForm[]> {
+  const packId = is2014 ? "dnd5e.items" : "dnd5e.equipment24";
+  const pack = game.packs?.get(packId);
+  if (!pack) return [];
+  const identifiers = new Set(DICTIONARY.actor.proficiencies
+    .filter((proficiency) => proficiency.type === "Weapon" && proficiency.foundryValue)
+    .map((proficiency) => utils.referenceNameString(proficiency.name)));
+  try {
+    // dnd5e adds system.identifier to every Item index; the cast is because an index entry's type
+    // is only declared for packs of documents with subtypes
+    const entries = [...(await pack.getIndex())] as { _id: string; type?: string; system?: { identifier?: string } }[];
+    const ids = entries
+      .filter((entry) => entry.type === "weapon" && identifiers.has(entry.system?.identifier ?? ""))
+      .map((entry) => entry._id);
+    if (ids.length === 0) return [];
+    const documents = await pack.getDocuments({ _id__in: ids }) as Item.Implementation[];
+    return documents
+      .map((document) => document.toObject() as unknown as I5eWeaponItem)
+      .filter((weapon) => typeValues.includes(weapon.system.type?.value ?? ""))
+      .map((weapon): ITrickWeaponForm => {
+        const base = weapon.system.damage.base;
+        const properties = weapon.system.properties ?? [];
+        const special = properties.includes("spc")
+          ? (weapon.system.description?.value ?? "").split("</p>").find((paragraph) => paragraph.includes("Special"))
+          : undefined;
+        return {
+          label: weapon.name,
+          typeValue: weapon.system.type.value,
+          baseItem: weapon.system.type.baseItem ?? "",
+          number: base?.number ?? 1,
+          denomination: base?.denomination ?? 4,
+          damageType: base?.types?.[0] ?? "",
+          properties: properties.filter((property) => property !== "mgc"),
+          mastery: weapon.system.mastery ?? "",
+          range: { value: weapon.system.range?.value ?? 5, long: weapon.system.range?.long ?? null, reach: weapon.system.range?.reach ?? null },
+          attackType: weapon.system.type.value.endsWith("R") ? "ranged" : "melee",
+          special: special?.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(),
+        };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label));
+  } catch (error) {
+    // a throw here would escape the activity's build and drop the item's later activities
+    logger.warn(`Unable to load weapon forms from ${packId}`, { error });
+    return [];
+  }
 }

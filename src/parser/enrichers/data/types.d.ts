@@ -205,6 +205,8 @@ global {
     mastery: string;
     range: { value: number; long?: number | null; reach?: number | null };
     attackType: "melee" | "ranged";
+    /** the rules of a weapon with the Special property, which live in its description */
+    special?: string;
   }
 
   // -- Macro Change Inputs ----------------------------------------------------
