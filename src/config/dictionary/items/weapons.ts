@@ -54,7 +54,8 @@ export const WEAPONS = {
   ammunitionTypes: [
     { pattern: /laser|antimatter|blaster|plasma|energy cell|power cell/i, value: "energyCell" },
     { pattern: /blowgun|needler|needle/i, value: "blowgunNeedle" },
-    { pattern: /crossbow|bolt/i, value: "crossbowBolt" },
+    // tommybows (Heliana's Guide to Monster Hunting) are repeating crossbows
+    { pattern: /crossbow|bolt|tommybow/i, value: "crossbowBolt" },
     { pattern: /sling|hoopak/i, value: "slingBullet" },
     { pattern: /bow|arrow/i, value: "arrow" },
     {

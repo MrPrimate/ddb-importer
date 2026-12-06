@@ -41,6 +41,10 @@ describe("DICTIONARY.weapon.ammunitionTypes ordering", () => {
     expect(crossbow).toBeLessThan(bow);
   });
 
+  it("gives the repeating tommybows crossbow bolts, not arrows", () => {
+    expect(DICTIONARY.weapon.ammunitionTypes[indexOfMatch("Tommybow, heavy")].value).toBe("crossbowBolt");
+  });
+
   it("matches sling before the firearm patterns", () => {
     const sling = indexOfMatch("Sling");
     const firearm = indexOfMatch("Gatling Gun");
