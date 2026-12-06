@@ -1,0 +1,81 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { itemFeature } from "./_ItemActivities";
+import { rarityAtLeast } from "./_RarityTier";
+
+/**
+ * Heliana's Guide to Monster Hunting (the item, Heliana's Guide to Monster Hunting: Part 1): Weapon of
+ * the Learned is a simple melee weapon attack for 1d6 bludgeoning, proficient if you are proficient in
+ * Arcana, History, Nature or Religion (the attack bonus adds the Proficiency Bonus then). Fantastic
+ * Phalanges names a corpse's harvestable parts; Know Thy Enemy tells one fact (Very Rare two) about a
+ * creature a minute after an object of its is placed in the book; Very Rare's Anatomiser gives
+ * proficiency in a chosen skill for 24 hours after an hour's reading, once in 24 hours. DDB's parse
+ * rolled the book's damage with no attack. Its unsuffixed record reads as Uncommon.
+ */
+export default class HelianasGuideToMonsterHunting extends DDBEnricherData {
+
+  get recordName(): string {
+    return this.ddbParser?.originalName ?? this.name;
+  }
+
+  override get type(): IDDBActivityType {
+    return DDBEnricherData.ACTIVITY_TYPES.ATTACK;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Weapon of the Learned",
+      activationType: "action",
+      activationCondition: "You are proficient with it if you are proficient in Arcana, History, Nature or Religion (added to the attack bonus)",
+      overrideActivation: true,
+      noConsumeTargets: true,
+      targetType: "creature",
+      targetCount: "1",
+      noTemplate: true,
+      data: {
+        // equipment has no weapon proficiency, so the bonus adds it when any of the four skills is proficient
+        attack: {
+          ability: "str",
+          bonus: "min(1, floor(max(@skills.arc.value, @skills.his.value, @skills.nat.value, @skills.rel.value))) * @prof",
+          type: { value: "melee", classification: "weapon" },
+        },
+        range: { value: "5", units: "ft", special: "", override: true },
+        duration: { value: "", units: "inst", special: "", override: true },
+        damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", types: ["bludgeoning"] })] },
+      } as Partial<I5eActivity>,
+    };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    const veryRare = rarityAtLeast(this.recordName, "very rare", "uncommon");
+    const result = [
+      itemFeature("Fantastic Phalanges", {
+        activationType: "action",
+        condition: "The book opens to the corpse nearest to it: you learn all its harvestable parts and their Component DCs",
+      }),
+      itemFeature("Know Thy Enemy", {
+        activationType: "action",
+        condition: `Place an object that belonged to a creature in the book: a minute later it tells you ${veryRare ? "two pieces" : "one piece"} of information about the creature (GM's choice). More objects from the same creature tell nothing more`,
+      }),
+    ];
+    if (veryRare) {
+      result.push(itemFeature("Anatomiser", {
+        activationType: "hour",
+        condition: "Read the book for an hour: you gain proficiency in Arcana, Investigation, Nature, Medicine, Religion or Survival (your choice) for 24 hours",
+        period: "day",
+        duration: { value: "24", units: "hour" },
+      }));
+    }
+    return result;
+  }
+
+  // dnd5e counts NPCs proficient with any equipment, which would add a second Proficiency Bonus to
+  // the attack's own skill-based term
+  override get override(): IDDBOverrideData {
+    return {
+      func: ({ enricher }) => {
+        foundry.utils.setProperty(enricher.data, "system.proficient", 0);
+      },
+    };
+  }
+
+}

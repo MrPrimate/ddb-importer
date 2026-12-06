@@ -685,3 +685,113 @@ describe("small partner books item pass, third set (2026-12-06)", () => {
   });
 
 });
+
+describe("small partner books item pass, fourth set (2026-12-06)", () => {
+
+  const tiers = (Enricher: TEnricher, names: string[], read: (enricher: any) => any, parsingType = "wondrous") =>
+    names.map((name) => read(named(Enricher, name, 162, {}, parsingType)));
+
+  it("reads each tiered record's numbers from its rarity, the unsuffixed record as the lowest tier", () => {
+    const crown = ["Shard Crown (Rare)", "Shard Crown (Very Rare)", "Shard Crown (Legendary)", "Shard Crown"];
+    expect(tiers(ItemEnrichers.ShardCrown, crown, (e) => e.override.uses.max)).toEqual(["5", "8", "12", "5"]);
+    expect(tiers(ItemEnrichers.ShardCrown, crown, (e) => e.activity.data.save.dc.formula)).toEqual(["15", "16", "17", "15"]);
+    expect(tiers(ItemEnrichers.ShardCrown, crown, (e) => names(e).includes("Crown of Shards"))).toEqual([false, false, true, false]);
+    // the Legendary crown's shard damage stays off Bloodbend
+    expect(named(ItemEnrichers.ShardCrown, "Shard Crown (Legendary)", 162).activity.data.damage).toEqual({ onSave: "none", parts: [] });
+    const embrace = ["Broodmother's Embrace (Rare)", "Broodmother's Embrace (Very Rare)", "Broodmother's Embrace (Legendary)", "Broodmother's Embrace"];
+    expect(tiers(ItemEnrichers.BroodmothersEmbrace, embrace, (e) => e.activity.flatAttack)).toEqual(["7", "8", "9", "7"]);
+    const hammer = ["Hammer Time (Uncommon Club)", "Hammer Time (Very Rare Maul)", "Hammer Time"];
+    expect(tiers(ItemEnrichers.HammerTime, hammer, (e) => e.override.uses.max, "weapon")).toEqual(["3", "7", "3"]);
+  });
+
+  it("gives each meal its AC5e damage bonus by rarity and feeds up to four creatures for 8 hours", () => {
+    const ramen = (name: string) => effect(named(ItemEnrichers.AbolethRamen, name, 162, {}, "consumable"), "Aboleth Ramen: Meal");
+    expect(ramen("Aboleth Ramen (Legendary)").ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.damage.bonus", value: "bonus=4[psychic]; oncePerTurn; hasAttack; name=Aboleth Ramen",
+    });
+    expect(ramen("Aboleth Ramen").ac5eChanges[0].value).toMatch(/^bonus=1\[psychic\]/);
+    expect(ramen("Aboleth Ramen (Rare)").options.transfer).toBe(false);
+    const eat = named(ItemEnrichers.JelloShot, "Jello Shot (Rare)", 162, {}, "consumable").activity;
+    expect([eat.name, eat.activationType, eat.activationValue, eat.targetCount, eat.data.duration.value]).toEqual(["Eat", "minute", 10, "4", "8"]);
+    const jello = effect(named(ItemEnrichers.JelloShot, "Jello Shot (Rare)", 162, {}, "consumable"), "Jello Shot: Meal");
+    expect(jello.ac5eChanges[0].value).toContain("opponentActor.details.type.value === 'ooze'");
+    expect(effect(named(ItemEnrichers.Dumpleyengs, "Dumpleyengs (Uncommon)", 162, {}, "consumable"), "Dumpleyengs: Meal").ac5eChanges[0].value)
+      .toMatch(/^optin; /);
+  });
+
+  it("transforms the cowl into its wolf and summons the skull's ooze by name", () => {
+    const wolf = (name: string) => named(ItemEnrichers.SnowWolfCowl, name, 162).additionalActivities[0].overrides.data;
+    expect(["Snow Wolf Cowl (Uncommon)", "Snow Wolf Cowl (Rare)", "Snow Wolf Cowl (Very Rare)", "Snow Wolf Cowl"].map((name) => wolf(name).profiles[0].name))
+      .toEqual(["Dire Wolf#16841", "Winter Wolf#17061", "Winter Wolf#17061", "Winter Wolf#17061"]);
+    expect(wolf("Snow Wolf Cowl (Rare)").uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    const ooze = (name: string) => named(ItemEnrichers.SlimeInASkull, name, 162).activity.data.profiles[0].name;
+    expect(["Slime-in-a-Skull (Uncommon)", "Slime-in-a-Skull (Very Rare)", "Slime-in-a-Skull"].map(ooze))
+      .toEqual(["Saddle Slime", "Wyrmskull Ooze", "Saddle Slime"]);
+  });
+
+  it("keeps the family weapons' attacks, hides the attunement activities and drops the root's stray primary", () => {
+    const cruel = named(ItemEnrichers.WeaponOfCruelty, "Weapon of Cruelty (Dagger)", 227, {}, "weapon");
+    expect(cruel.stopDefaultActivity).toBe(false);
+    expect(named(ItemEnrichers.WeaponOfCruelty, "Weapon of Cruelty", 227).stopDefaultActivity).toBe(true);
+    expect(effect(cruel, "Insulted").ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.d20.disadvantage" });
+    expect(effect(cruel, "Insulted").ac5eChanges[0].value).toContain("usesCount=1");
+    const haem = named(ItemEnrichers.Haemstrike, "Haemstrike Maul (Very Rare)", 162, {}, "weapon");
+    expect(names(haem)).toEqual(expect.arrayContaining(["Attraction", "Magnetic Shockwave", "Dragon's Roar"]));
+    expect(names(named(ItemEnrichers.Haemstrike, "Haemstrike Maul (Uncommon)", 162, {}, "weapon"))).not.toContain("Magnetic Shockwave");
+    const gated = haem.additionalActivities.filter((activity: any) => activity.overrides?.data?.visibility?.requireAttunement);
+    expect(gated.length).toBeGreaterThan(0);
+    // the roar's Frightened exists only where the roar does
+    expect(effect(haem, "Frightened")).toMatchObject({ activityMatch: "Dragon's Roar", statuses: ["Frightened"] });
+    expect(effect(named(ItemEnrichers.Haemstrike, "Haemstrike Maul (Rare)", 162, {}, "weapon"), "Frightened")).toBeUndefined();
+  });
+
+  it("sets the pools DDB's payload has no limited use for", () => {
+    const pool = (Enricher: TEnricher, name: string, sourceId: number, parsingType = "wondrous") => {
+      const { uses } = named(Enricher, name, sourceId, {}, parsingType).override;
+      return [uses.max, uses.recovery.map((recovery: any) => recovery.period)];
+    };
+    expect(pool(ItemEnrichers.WeaponOfFloating, "Weapon of Floating (Longsword)", 227, "weapon")).toEqual(["1", ["lr"]]);
+    expect(pool(ItemEnrichers.BarbarianInABox, "Barbarian in a Box", 227)).toEqual(["2", ["day"]]);
+    expect(pool(ItemEnrichers.TimeSplitter, "Time Splitter (Rare Greataxe)", 162, "weapon")).toEqual(["9", ["dawn"]]);
+    expect(pool(ItemEnrichers.RobesOfBeaureve, "Robes of Beaurêve (Legendary)", 162)).toEqual(["9", ["dawn"]]);
+  });
+
+  it("fixes the per-tier numbers and expiries the first review caught", () => {
+    expect(tiers(ItemEnrichers.Breastplank, ["Breastplank (Uncommon Plate)", "Breastplank (Rare Plate)", "Breastplank (Very Rare Plate)"],
+      (e) => e.additionalActivities[0].build.damageParts[0].denomination, "armor")).toEqual([10, 12, 12]);
+    const ferrous = (name: string) => effect(named(ItemEnrichers.Haemstrike, name, 162, {}, "weapon"), "Haemstrike: Ferrous Target");
+    expect(["Haemstrike Mace (Uncommon)", "Haemstrike Mace (Rare)", "Haemstrike Mace (Very Rare)"].map((name) => ferrous(name).ac5eChanges[0].value.match(/bonus=(\d)/)[1]))
+      .toEqual(["2", "2", "1"]);
+    expect(ferrous("Haemstrike Mace (Rare)").ac5eChanges[1].value).toContain("&& hasAttack");
+    expect(ferrous("Haemstrike Mace (Rare)").options).toMatchObject({ durationSeconds: null, expiry: null });
+    expect(effect(named(ItemEnrichers.MagnetiteCurry, "Magnetite Curry (Rare)", 162, {}, "consumable"), "Magnetite Curry: Meal").options.expiry).toBeNull();
+    const tome = (name: string) => named(ItemEnrichers.SpelleaterTome, name, 162).additionalActivities[0].overrides.addConsumptionScalingMax;
+    expect(["Spelleater Tome (Uncommon)", "Spelleater Tome (Rare)", "Spelleater Tome"].map(tome)).toEqual(["2", "5", "2"]);
+  });
+
+  it("places the luggage's black tentacles as a region that fires the save", () => {
+    const luggage = named(ItemEnrichers.AstralLuggage, "Astral Luggage (Very Rare)", 162);
+    expect(luggage.type).toBe("utility");
+    expect(luggage.activity.data.behaviors.map((behavior: any) => behavior.type)).toHaveLength(2);
+    expect(luggage.activity.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(names(luggage).slice(0, 3)).toEqual(["Ebony Clasp: Tentacles", "Ebony Clasp: Crushed", "Escape Check"]);
+    expect(effect(luggage, "Restrained")).toMatchObject({ activityMatch: "Ebony Clasp: Tentacles" });
+    expect(names(named(ItemEnrichers.AstralLuggage, "Astral Luggage (Uncommon)", 162))).toHaveLength(3);
+  });
+
+  it("keeps the second review's fixes: the GM's secret roll, the proficiency terms and the robe's resistances", () => {
+    const dilation = named(ItemEnrichers.TimeSplitter, "Time Splitter (Rare Handaxe)", 162, {}, "weapon").additionalActivities[1];
+    expect(dilation.overrides.data.roll).toBeUndefined();
+    expect(dilation.build.activationOverride.condition).toContain("1d4 + 1");
+    const guide = named(ItemEnrichers.HelianasGuideToMonsterHunting, "Heliana's Guide to Monster Hunting", 162);
+    guide.override.func({ enricher: guide });
+    expect(guide.data.system.proficient).toBe(0);
+    for (const [Enricher, name] of [[ItemEnrichers.Nunchaku, "Nunchaku"], [ItemEnrichers.Twinblade, "Twinblade"]] as const) {
+      expect(named(Enricher, name, 162, {}, "weapon").additionalActivities[0].build.checkOverride.bonus).toBe("@item.prof.flat");
+    }
+    const incorporeal = effect(named(ItemEnrichers.RobesOfBeaureve, "Robes of Beaurêve (Rare)", 162), "Incorporeal");
+    expect(incorporeal.changes.map((change: any) => change.key)).not.toContain("system.traits.dr.bypasses");
+    expect(effect(named(ItemEnrichers.AstralLuggage, "Astral Luggage", 162), "Restrained").options).toMatchObject({ durationSeconds: null, expiry: null });
+  });
+
+});

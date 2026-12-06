@@ -4,8 +4,9 @@ import { hasItemSource, itemActivity, itemText, itemUses } from "./_ItemActiviti
 
 /**
  * Magazine counts belong only to the firearm definitions with the Reload property: the DMG firearms
- * (3, 146) and Mage Hand Press's The Gunslinger Class (TGC, 197), whose Reload property is the same
- * rule (a limited number of shots, then reload as an action or a Bonus Action).
+ * (3, 146), Mage Hand Press's The Gunslinger Class (TGC, 197) and Heliana's Guide to Monster Hunting:
+ * Part 1's magitech firearms and tommybows (162), whose Reload property is the same rule (a limited
+ * number of shots, then reload as an action or a Bonus Action).
  */
 export default abstract class _ReloadFirearm extends DDBEnricherData {
 
@@ -30,7 +31,7 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
     // Oceanic) keeps those item uses; the magazine would take them over
     if (fallback && (/\b\d+ charges\b|until the next dawn|can[’']t be used again/i).test(itemText(this))) return false;
     return (
-      (fallback || hasItemSource(this, 3, 146, 197)) &&
+      (fallback || hasItemSource(this, 3, 146, 162, 197)) &&
       (/reload/i).test(itemText(this)) &&
       ((this.ddbParser as DDBItem).ddbDefinition.properties ?? []).some((p) => p.name === "Reload")
     );

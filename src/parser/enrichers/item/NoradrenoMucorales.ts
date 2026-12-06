@@ -1,0 +1,77 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { itemProperty, itemUses } from "./_ItemActivities";
+
+/**
+ * Noradreno Mucorales (Heliana's Guide to Monster Hunting: Part 1): eating the mushroom (an action,
+ * its one use) gives you haste for 1 minute, a Hasted effect with the spell's benefits. At the start
+ * of each of your turns while hasted, a DC 15 Constitution save (Wave of Lethargy) or you can't move
+ * or take actions until the start of your next turn. It loses its potency an hour after picking (by
+ * hand). DDB's parse made the save the eating.
+ */
+export default class NoradrenoMucorales extends DDBEnricherData {
+
+  static EAT = "Eat";
+
+  static LETHARGY = "Wave of Lethargy";
+
+  override get type(): IDDBActivityType {
+    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: NoradrenoMucorales.EAT,
+      activationType: "action",
+      activationCondition: "Within an hour of the mushroom being picked",
+      overrideActivation: true,
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      targetType: "self",
+      rangeSelf: true,
+      noTemplate: true,
+      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+    };
+  }
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return [
+      itemProperty(NoradrenoMucorales.LETHARGY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
+        save: { ability: ["con"], formula: "15" },
+        condition: "The start of each of your turns while the mushroom's haste lasts",
+        selfTarget: true,
+        data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } },
+      }),
+    ];
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    const helper = DDBEnricherData.ChangeHelper;
+    return [
+      {
+        name: "Hasted",
+        activityMatch: NoradrenoMucorales.EAT,
+        options: {
+          transfer: false,
+          description: "As the haste spell: +2 AC, Advantage on Dexterity saving throws, doubled speed and an additional action each turn. At the start of each of your turns, make the Wave of Lethargy save.",
+        },
+        changes: [
+          helper.signedAddChange("2", 20, "system.attributes.ac.bonus"),
+          helper.movementMultiplierChange("2", 30),
+          helper.advantageAbilitySaveChange("dex"),
+        ],
+      },
+      {
+        name: "Lethargic",
+        activityMatch: NoradrenoMucorales.LETHARGY,
+        statuses: ["Incapacitated"],
+        options: { transfer: false, durationSeconds: null, expiry: "turnStart", description: "You can't move or take actions until the start of your next turn." },
+        changes: [helper.movementMultiplierChange("0", 20)],
+      },
+    ];
+  }
+
+  override get override(): IDDBOverrideData {
+    return itemUses(this, "1");
+  }
+
+}
