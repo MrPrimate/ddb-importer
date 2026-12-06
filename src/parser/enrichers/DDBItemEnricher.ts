@@ -49,11 +49,21 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries([1, 2, 3].map((bonus) => [`Blade Weapon Charm, +${bonus}`, "Weapon Charm"])),
     // Legends of Greyhawk: Elemental Evil Rising: the initiative bonus is lost while incapacitated
     "Shield, +1 (Guardian)": "Guardian Shield",
+    // World of Warcraft: Icecrown Citadel: the True State and Corrupted State records
+    "Ashbringer (True State)": "Ashbringer",
+    "Corrupted Ashbringer": "Ashbringer",
+    // World of Warcraft: the staff's Anathema and Benediction records
+    "Staff of Light and Shadow (Anathema)": "Staff of Light and Shadow",
+    "Staff of Light and Shadow (Benediction)": "Staff of Light and Shadow",
     // World of Warcraft: extends its SRD summon table entry, as the Swansong Staff below does
     "Figurine of Wondrous Power (Jeweled Panther)": "Jeweled Panther Figurine",
-    // One-Shot Wonders: Holiday Adventure Pack: the staff extends its SRD summon table entry, whose
-    // include hint would otherwise send it to the table's own enricher
+    // One-Shot Wonders: Holiday Adventure Pack: the armor records; the staff extends its SRD summon
+    // table entry, whose include hint would otherwise send it to the table's own enricher
+    ...Object.fromEntries(["Leather", "Padded", "Studded Leather"].map((armor) => [`Partridge Armor (${armor})`, "Partridge Armor"])),
     "Swansong Staff": "Swansong Staff",
+    // Abomination Vaults: the bomb sizes and the lash, which shares the blade's critical die
+    ...Object.fromEntries(["Basic", "Moderate", "Greater", "Major"].map((size) => [`Necrotic Bomb, ${size}`, "Necrotic Bomb"])),
+    "Shauth Lash": "Shauth Blade",
     // The Griffon's Saddlebag: Book Two rarity records
     "Abjurer's Bangle (Uncommon)": "Abjurer's Bangle",
     "Abjurer's Bangle (Rare)": "Abjurer's Bangle",
@@ -531,6 +541,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Sacrificial Brand": ItemEnrichers.SacrificialBrand,
     "Weapon Charm": ItemEnrichers.WeaponCharm,
     "Guardian Shield": ItemEnrichers.GuardianShield,
+    "Ashbringer": ItemEnrichers.Ashbringer,
+    "Staff of Light and Shadow": ItemEnrichers.StaffOfLightAndShadow,
+    "Partridge Armor": ItemEnrichers.PartridgeArmor,
+    "Necrotic Bomb": ItemEnrichers.NecroticBomb,
+    "Shauth Blade": ItemEnrichers.ShauthBlade,
     "Jeweled Panther Figurine": ItemEnrichers.JeweledPantherFigurine,
     "Foresight Weapon": ItemEnrichers.ForesightWeapon,
     "Sword of Sharpness": ItemEnrichers.SwordOfSharpness,

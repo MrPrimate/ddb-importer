@@ -31,8 +31,9 @@ vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
 
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
-import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
+import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import { itemActivityId } from "../../../src/parser/enrichers/item/_ItemActivities";
+import { findSRDItemSummon } from "../../../src/parser/companions/types/SRDItemSummonTable";
 
 type TEnricher = new (options: any) => any;
 
@@ -251,6 +252,230 @@ describe("small partner books item pass, first set (2026-12-06)", () => {
     expect(kit.additionalActivities[0].overrides.data.check).toMatchObject({ ability: "int", dc: { formula: "15" } });
     const board = named(ItemEnrichers.Witchboard, "Witchboard", 200, { description: "Utilize: ..." }, "tool");
     expect(board.activity.data.check).toMatchObject({ ability: "cha", dc: { formula: "15" } });
+  });
+
+});
+
+describe("small partner books item pass, second set (2026-12-06)", () => {
+
+  const attack = (name: string | null, parts: any[] = []) => ({ type: "attack", name, damage: { parts }, duration: { units: "spec" } });
+  const save = () => ({ type: "save", name: null, activation: {}, range: {}, target: {}, duration: {} });
+  const run = (enricher: any, activities: Record<string, any>) => {
+    enricher.data.system.activities = activities;
+    enricher.override.func({ enricher });
+    return enricher.data.system.activities;
+  };
+
+  it("names DDB's restricted attacks and keeps the weapon's damage beside them", () => {
+    const ash = named(ItemEnrichers.Ashbringer, "Ashbringer (True State)", 285, {}, "weapon");
+    expect(ash.activity.additionalDamageIncludeBase).toBe(true);
+    expect(ash.keepParsedActivities).toBe(true);
+    const { a, b, c } = run(ash, { a: attack(null), b: attack("Restriction: if the target is Undead"), c: save() });
+    expect([a.name, b.name, c.name]).toEqual([null, "Against Undead", "Wake of Ashes"]);
+    expect(b.duration.units).toBe("inst");
+    expect(c.target.template).toMatchObject({ type: "radius", size: "10" });
+    // the Repel Undead save rolls its own damage, so DDB's attack for it goes
+    const vengeance = named(ItemEnrichers.LightsVengeance, "Light's Vengeance", 285, {}, "weapon");
+    const left = run(vengeance, { a: attack(null), b: attack("Restriction: against Undead"), c: attack("Restriction: Repel Undead"), d: save() });
+    expect(Object.values(left).map((activity: any) => activity.name)).toEqual([null, "Against Undead", "Repel Undead"]);
+  });
+
+  it("adds Steal Life only to the Ashbringer records that name it", () => {
+    expect(names(named(ItemEnrichers.Ashbringer, "Ashbringer (True State)", 285, {}, "weapon"))).toEqual([]);
+    const corrupted = named(ItemEnrichers.Ashbringer, "Corrupted Ashbringer", 285, { description: "<p>Steal Life.</p>" }, "weapon");
+    expect(names(corrupted)).toEqual(["Steal Life"]);
+    expect(corrupted.additionalActivities[0].build).toMatchObject({ generateHealing: true, generateDamage: false });
+  });
+
+  it("folds Sulfuras's unconditional extra fire onto the attack and makes the save Eruption", () => {
+    const sulfuras = named(ItemEnrichers.SulfurasHandOfRagnaros, "Sulfuras, Hand of Ragnaros", 313, {}, "weapon");
+    const fire = { number: 1, denomination: 10, types: ["fire"] };
+    const left = run(sulfuras, { a: attack(null, [{ number: 2, denomination: 6 }]), b: attack("Restriction: an extra 1d10 Fire damage", [fire]), c: save() });
+    expect(Object.keys(left)).toEqual(["a", "c"]);
+    expect(left.a.damage.parts).toEqual([{ number: 2, denomination: 6 }, fire]);
+    expect(left.c).toMatchObject({ name: "Eruption", range: { value: "120" }, target: { template: { type: "cylinder", size: "10", height: "60" } } });
+    expect(left.c.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+  });
+
+  it("scopes the warglaives' resistance-piercing psychic to the Fiend attack", () => {
+    const blades = named(ItemEnrichers.TwinBladesOfAzzinoth, "Twin Blades of Azzinoth", 313, {}, "weapon");
+    setDnd5e61Features(true);
+    try {
+      const changes = blades.effects[0].changes;
+      expect(changes.map((change: any) => change.type)).toEqual(["dnd5e.damage.ignore.resistance", "dnd5e.damage.ignore.immunity"]);
+      expect(JSON.stringify(changes)).toContain("Fiends");
+    } finally {
+      setDnd5e61Features(false);
+    }
+    const left = run(blades, { a: attack(null), b: attack("Restriction: against a Fiend"), c: save() });
+    expect([left.b.name, left.c.name]).toEqual(["Against Fiends", "Fel Synchronization"]);
+  });
+
+  it("throws each Necrotic Bomb size for its own dice and leaves the family record alone", () => {
+    const bomb = (size: string) => named(ItemEnrichers.NecroticBomb, `Necrotic Bomb, ${size}`, 202, {}, "consumable");
+    expect(bomb("Basic").activity.data.damage.parts[0]).toMatchObject({ number: 2, denomination: 6, types: ["necrotic"] });
+    expect(bomb("Major").activity.data.damage.parts[0]).toMatchObject({ number: 8, denomination: 6 });
+    expect(bomb("Basic").activity.data.save.dc.formula).toBe("8 + @abilities.dex.mod + @prof");
+    expect(bomb("Moderate").additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 1, denomination: 4 });
+    expect(bomb("Greater").override).toMatchObject({ spendOwnQuantity: true });
+    const root = named(ItemEnrichers.NecroticBomb, "Necrotic Bomb (Varies)", 202, {}, "consumable");
+    expect([root.type, root.activity, root.additionalActivities, root.override]).toEqual([null, null, [], null]);
+  });
+
+  it("gives each Staff of Light and Shadow state its own resistance", () => {
+    const staff = (name: string) => named(ItemEnrichers.StaffOfLightAndShadow, name, 313, {}, "staff");
+    const anathema = staff("Staff of Light and Shadow (Anathema)");
+    expect(anathema.effects[0].changes[0].value).toBe("necrotic");
+    expect(names(anathema)).toEqual(["Shadow Mana"]);
+    const benediction = staff("Staff of Light and Shadow (Benediction)");
+    expect(benediction.effects[0].changes[0].value).toBe("radiant");
+    expect(names(benediction)).toEqual([]);
+    expect(staff("Staff of Light and Shadow").effects).toEqual([]);
+  });
+
+  it("moves the always-on Fly Speed onto the activity's effect and drops the emptied modifier effect", () => {
+    const feather = named(ItemEnrichers.AvianasFeather, "Aviana's Feather", 313);
+    expect(effect(feather, "Aviana's Feather: Golden Wings")).toMatchObject({ activityMatch: "Sprout Wings", options: { transfer: false } });
+    feather.data.effects = [
+      { name: "Aviana's Feather", system: { changes: [{ key: "system.attributes.movement.speeds.fly", value: "80", type: "upgrade" }] } },
+      { name: "Aviana's Feather: Golden Wings", system: { changes: [{ key: "system.attributes.movement.speeds.fly", value: "80", type: "upgrade" }] } },
+    ];
+    feather.override.func({ enricher: feather });
+    expect(feather.data.effects.map((e: any) => e.name)).toEqual(["Aviana's Feather: Golden Wings"]);
+  });
+
+  it("rolls the Phial's damage reduction and keeps the Mutagen's riders after the last dose", () => {
+    const phial = named(ItemEnrichers.PhialOfStoutmilk, "Phial of Stoutmilk", 223, {}, "potion");
+    phial.data.effects = [{ name: "Drink", transfer: false, system: { changes: [{ key: "system.abilities.str.value", value: "2", type: "add" }] } }];
+    phial.override.func({ enricher: phial });
+    // dnd5e evaluates damage modification amounts deterministically, so dice would be 0
+    expect(phial.data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.abilities.str.value"]);
+    expect(phial.data.effects[0].description).toContain("[[/roll 1d4]]");
+    const mutagen = named(ItemEnrichers.IchthyosisMutagen, "Ichthyosis Mutagen", 202, {}, "potion");
+    expect(mutagen.type).toBe("enchant");
+    expect(mutagen.override).toMatchObject({ spendOwnQuantity: true });
+    const rider = mutagen.effects[0];
+    expect(rider.changes.map((change: any) => change.key)).toEqual(["system.abilities.dex.save.roll.mode", "system.attributes.ac.min"]);
+    // an upgrade keeps a higher floor from another effect
+    expect(rider.changes[1]).toMatchObject({ value: "11 + @abilities.dex.mod", type: "upgrade" });
+    expect(mutagen.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId("Renewing Skin")]);
+  });
+
+  it("casts the Rod's Dominate Monster for 8 hours and ties the Trident's Polymorph to its attack", async () => {
+    const cast = (spell: string, item: string) => ({ type: "cast", name: `${spell} (${item})`, activation: { type: "action" }, duration: {}, spell: { uuid: "Compendium.test.spells.Item.x" } });
+    const rod = named(ItemEnrichers.RodOfTheSleepwalker, "Rod of the Sleepwalker", 313, {}, "rod");
+    rod.data.system.activities = { a: cast("Dominate Monster", "Rod of the Sleepwalker") };
+    await rod.cleanup();
+    expect(rod.data.system.activities.a.duration).toMatchObject({ value: "8", units: "hour", concentration: true, override: true });
+    const trident = named(ItemEnrichers.TridentOfHenchantment, "Trident of Henchantment", 223, {}, "weapon");
+    trident.data.system.activities = { a: cast("Polymorph", "Trident of Henchantment") };
+    await trident.cleanup();
+    expect(trident.data.system.activities.a.activation).toMatchObject({ type: "special", override: true });
+  });
+
+  it("caps the Bauble's casts at level 9 and its Replenish at the charges spent, on both rest cards", async () => {
+    const bauble = named(ItemEnrichers.BaubleOfTrueBlood, "Bauble of True Blood", 285);
+    expect(bauble.activity).toMatchObject({ activationType: "shortRest", data: { consumption: { scaling: { max: "@item.uses.spent" } } } });
+    // no Hit Point Die with every charge left
+    expect(bauble.activity.data.consumption.targets[0]).toMatchObject({ value: "min(1, @item.uses.spent)", scaling: { mode: "amount", formula: "1" } });
+    const [forward] = bauble.additionalActivities;
+    expect(forward.init.type).toBe("forward");
+    // a forward spends its own consumption, not its target's
+    expect(forward.overrides).toMatchObject({ activationType: "longRest", data: { activity: { id: "utilityBauOfTrBl" } } });
+    expect(forward.overrides.data.consumption.targets.map((target: any) => target.type)).toEqual(["hitDice", "itemUses"]);
+    expect(forward.overrides.noConsumeTargets).toBeUndefined();
+    bauble.data.system.activities = { a: { type: "cast", name: "Cure Wounds (Bauble of True Blood)", spell: {} } };
+    await bauble.cleanup();
+    // a linked spell's highest level is its level plus the maximum, less one
+    expect(bauble.data.system.activities.a.consumption.scaling).toEqual({ allowed: true, max: "min(@item.uses.value,9)" });
+  });
+
+  it("keeps the rider's Ghostly Stride damage free and drops the bombs' tracking effect", () => {
+    const reins = named(ItemEnrichers.InvinciblesReins, "Invincible's Reins", 285);
+    expect(reins.activity).toMatchObject({ noConsumeTargets: true, activationType: "special", data: { damage: { parts: [{ number: 1, denomination: 10 }] } } });
+    expect(named(ItemEnrichers.NecroticBomb, "Necrotic Bomb, Basic", 202, {}, "consumable").override).toEqual({ spendOwnQuantity: true, trackingEffect: false });
+  });
+
+  it("only gives Sulfuras's target the Burning status without AC5e", () => {
+    const sulfuras = named(ItemEnrichers.SulfurasHandOfRagnaros, "Sulfuras, Hand of Ragnaros", 313, {}, "weapon");
+    expect(sulfuras.effects.map((e: any) => [e.statuses ?? [], e.ac5eOnly ?? false, e.ac5eNever ?? false]))
+      .toEqual([[["Burning"], false, true], [[], true, false]]);
+  });
+
+  it("keeps the Ebon lens's Constitution loss for the whole attunement", () => {
+    const lens = named(ItemEnrichers.EbonFulcrumLens, "Ebon Fulcrum Lens", 202);
+    expect(effect(lens, "Ebon Fulcrum Lens: Sapped Life Force").options).toMatchObject({ transfer: true, durationSeconds: null, expiry: null });
+    expect(lens.override.uses).toMatchObject({ max: "3", recovery: [] });
+  });
+
+  it("has the user make the revival check, and applies Stupor's Unconscious from its own activity", () => {
+    const cables = named(ItemEnrichers.GoblinJumperCables, "Goblin Jumper Cables", 285);
+    expect(cables.additionalActivities[0].build.targetOverride.affects.type).toBe("self");
+    const poison = named(ItemEnrichers.StuporPoison, "Stupor Poison", 202, {}, "consumable");
+    expect(names(poison)).toEqual(["Stupor (Failed by 5 or More)"]);
+    // linked to the save, Midi-QOL would apply it on any failure
+    expect(effect(poison, "Stupor Poison: Stupor (Failed by 5 or More)")).toMatchObject({ activityMatch: "Stupor (Failed by 5 or More)", statuses: ["Unconscious"], daeSpecialDurations: ["isDamaged"] });
+    expect(effect(poison, "Stupor Poison: Poisoned").activityTypesMatch).toEqual(["save"]);
+    // the follow-up activities outlive the last dose
+    expect(poison.override).toEqual({ spendOwnQuantity: true, trackingEffect: false });
+    expect(named(ItemEnrichers.SloughingToxin, "Sloughing Toxin", 202, {}, "consumable").override).toEqual({ spendOwnQuantity: true, trackingEffect: false });
+  });
+
+  it("spends the shadowed tools' dawn use only on a failure", () => {
+    const tools = named(ItemEnrichers.ShadowedThievesTools, "Shadowed Thieves' Tools", 202);
+    expect(tools.activity.name).toBe("Shadow Manipulation");
+    // free while the use is there, refused once it is spent
+    expect(tools.activity.data.consumption.targets[0]).toMatchObject({ type: "itemUses", value: "1 - min(1, @item.uses.value)" });
+    expect(tools.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("floors the Ebon lens's Constitution at 1, keeps Summon Fiend's Concentration and the armor's protection", async () => {
+    const lens = named(ItemEnrichers.EbonFulcrumLens, "Ebon Fulcrum Lens", 202);
+    expect(effect(lens, "Ebon Fulcrum Lens: Sapped Life Force").changes[0]).toMatchObject({ value: "4>=1", type: "subtract" });
+    const blades = named(ItemEnrichers.TwinBladesOfAzzinoth, "Twin Blades of Azzinoth", 313, {}, "weapon");
+    blades.data.system.activities = { a: { type: "cast", name: "Summon Fiend (Twin Blades of Azzinoth)", spell: {} } };
+    await blades.cleanup();
+    expect(blades.data.system.activities.a.duration).toMatchObject({ value: "1", units: "minute", concentration: true });
+    const armor = named(ItemEnrichers.JudgmentArmor, "Judgment Armor", 313, {}, "armor");
+    expect(armor.effects[0]).toMatchObject({ options: { transfer: true } });
+    expect(armor.effects[0].ac5eChanges[0].key).toBe("flags.automated-conditions-5e.grants.attack.disadvantage");
+  });
+
+  it("retimes the lantern's, the reeds' and the band's parsed saves", () => {
+    const save = (name: string | null, extra: Record<string, any> = {}) => ({ type: "save", name, activation: {}, range: {}, target: {}, duration: {}, effects: [{ _id: "x" }], ...extra });
+    const lantern = run(named(ItemEnrichers.LanternOfEmptyLight, "Lantern of Empty Light", 202), {
+      a: save("Empty Light of Reverie"), b: save("Empty Light of Death"),
+    });
+    expect([lantern.a.duration.concentration, lantern.b.duration.concentration]).toEqual([true, false]);
+    // Death's DDB link to Reverie's Charmed effect goes
+    expect([lantern.a.effects.length, lantern.b.effects]).toEqual([1, []]);
+    expect(lantern.b.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    const reeds = run(named(ItemEnrichers.TheWhisperingReeds, "The Whispering Reeds", 202), { a: save("Mists of Despair") });
+    expect(reeds.a.target.template).toMatchObject({ type: "radius", size: "20" });
+    expect(reeds.a.uses).toMatchObject({ max: "1", recovery: [{ period: "dusk" }] });
+    const band = run(named(ItemEnrichers.DroversBand, "Drover's Band", 202), {
+      a: save(null, { save: { dc: { formula: "13" } } }), b: save(null, { save: { dc: { formula: "18" } } }),
+    });
+    expect([band.a.name, band.b.name]).toEqual(["Exert Your Will", "Exert Your Will (Devil)"]);
+  });
+
+  it("rolls the lash's larger critical die", () => {
+    const crit = (name: string) => named(ItemEnrichers.ShauthBlade, name, 202, {}, "weapon").activity.data.damage.critical.bonus;
+    expect([crit("Shauth Blade"), crit("Shauth Lash")]).toEqual(["1d4[slashing]", "1d6[slashing]"]);
+  });
+
+  it("summons the panther and the staff's broom from the SRD table", () => {
+    expect(findSRDItemSummon("Figurine of Wondrous Power (Jeweled Panther)"))
+      .toMatchObject({ activityName: "Become Panther", reuseDays: 2, profiles: [{ creature: "Panther" }] });
+    const panther = named(ItemEnrichers.JeweledPantherFigurine, "Figurine of Wondrous Power (Jeweled Panther)", 313);
+    expect(panther.activity).toMatchObject({ name: "Become Panther", data: { creatureSizes: ["lg"] } });
+    expect(findSRDItemSummon("Swansong Staff")).toMatchObject({ placement: "additional", profiles: [{ creature: "Animated Broom" }] });
+    const [animate] = named(ItemEnrichers.SwansongStaff, "Swansong Staff", 223, {}, "weapon").additionalActivities;
+    expect(animate.build.activationOverride.type).toBe("special");
+    expect(animate.overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "day" }] } } });
+    const armor = named(ItemEnrichers.PartridgeArmor, "Partridge Armor (Leather)", 223, {}, "armor");
+    expect(armor.override.uses).toMatchObject({ max: "2", recovery: [{ period: "day", type: "recoverAll" }] });
+    expect(armor.activity).toMatchObject({ activationType: "reaction", addItemConsume: true });
   });
 
 });

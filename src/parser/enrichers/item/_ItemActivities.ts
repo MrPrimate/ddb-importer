@@ -1227,3 +1227,18 @@ export function optinSkillAdvantage(name: string, skill: string, when: string, d
     },
   ];
 }
+
+/**
+ * A heal of an item's own as `itemProperty` builds its other properties: the user by default
+ * (`selfTarget`), healing `part` rather than damage. A heal equal to damage dealt is a "0" part,
+ * the amount entered as the situational bonus.
+ */
+export function itemHeal(name: string, part: I5eDamagePart, options: IItemPropertyOptions): IDDBAdditionalActivity {
+  const heal = itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.HEAL, { noeffect: true, ...options });
+  // a heal has no damage; itemProperty always sets one
+  delete (heal.overrides?.data as Record<string, unknown> | undefined)?.damage;
+  return {
+    ...heal,
+    build: { ...heal.build, generateDamage: false, generateHealing: true, healingPart: part },
+  };
+}
