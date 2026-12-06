@@ -95,6 +95,32 @@ describe("monster standard action offers", () => {
     expect(e.additionalActivities[0].build?.activationOverride?.type).toBe("bonus");
   });
 
+  it("reads the looser offer wordings", () => {
+    expect(BasicActions.offeredActionNames("On each of its turns, the imp can use a bonus action to take a Dash, Disengage, or Hide action.", "special"))
+      .toEqual(["Dash", "Disengage", "Hide"]);
+    expect(BasicActions.offeredActionNames("The imp can use the Disengage or Hide action.", "bonus")).toEqual(["Disengage", "Hide"]);
+    // a follow-up to an attack action spends nothing more; a bonus action feature keeps its own
+    expect(BasicActions.offeredActions("Hit: 5 (1d6 + 2) Piercing damage. Hit or Miss: Immediately after making this attack, the imp can use the Hide action.", "action"))
+      .toEqual([{ name: "Hide", opening: false, activationType: "special" }]);
+    expect(BasicActions.offeredActions("Immediately after the imp makes a Claw attack, it takes the Disengage action.", "bonus"))
+      .toEqual([{ name: "Disengage", opening: true, activationType: "bonus" }]);
+    expect(BasicActions.offeredActionNames("The imp can take the Disengage or Hide actions as a bonus action on each of its turns.", "special"))
+      .toEqual(["Disengage", "Hide"]);
+  });
+
+  it("reads an offer that continues a bonus action sentence as the feature's opening", () => {
+    const e = feature(
+      "Cunning Action",
+      "The imp can take a bonus action on each of its turns in combat. This action can be used only to take the Dash, Disengage, or Hide action.",
+      { activation: "special" },
+    );
+    expect(e.activity).toMatchObject({ name: "Dash", activationType: "bonus" });
+    expect(e.additionalActivities.map((activity) => [activity.init?.name, activity.build?.activationOverride?.type, activity.build?.generateConsumption]))
+      .toEqual([["Disengage", "bonus", true], ["Hide", "bonus", true]]);
+    // without the bonus action sentence the trait offers nothing it spends an action on
+    expect(BasicActions.offeredActionNames("This action can be used only to take the Dash action.", "special")).toEqual([]);
+  });
+
   it("makes a lone Hide the primary check", () => {
     const e = feature("Shadow Stealth", "While in Dim Light or Darkness, the mangler takes the Hide action.");
     expect(e.type).toBe("check");

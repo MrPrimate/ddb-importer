@@ -84,8 +84,11 @@ export default class BasicActions extends _MonsterFeatureSupport {
 
   static #offerRegex(names: string[]): RegExp {
     const alt = names.map((name) => utils.regexSanitizeString(name)).join("|");
-    const list = `(?:${alt})(?:\\s*,\\s*(?:or\\s+)?(?:the\\s+)?(?:${alt})|\\s+or\\s+(?:the\\s+)?(?:${alt}))*`;
-    return new RegExp(`\\b(?:either\\s+)?takes?\\s+(?:either\\s+)?the\\s+(${list})\\s+action\\b`, "gi");
+    // "take the Dash action", and a few printings' "take a Dash, Disengage, or Hide action", "use the
+    // Disengage or Hide action" and "the Disengage or Hide actions"
+    const article = "(?:the|an?)\\s+";
+    const list = `(?:${alt})(?:\\s*,\\s*(?:or\\s+)?(?:${article})?(?:${alt})|\\s+or\\s+(?:${article})?(?:${alt}))*`;
+    return new RegExp(`\\b(?:either\\s+)?(?:takes?|use)\\s+(?:either\\s+)?${article}(${list})\\s+actions?\\b`, "gi");
   }
 
   /** Words before the offer, anywhere in its sentence, that make it someone else's or a prohibition. */
@@ -105,6 +108,8 @@ export default class BasicActions extends _MonsterFeatureSupport {
     "(?:[\\w' ()-]{1,60}?\\s+)?",
     "(?:(?:and|then|or)\\s+)?",
     "(?:(?:can|may)\\s+(?:then\\s+)?)?",
+    // "This action can be used only to take the X action", after a sentence granting a bonus action
+    "(?:be\\s+used\\s+(?:only\\s+)?to\\s+)?",
     "(?:(?:use|spend)\\s+(?:a|an|its|her|his|their)\\s+bonus\\s+action\\s+(?:on\\s+each\\s+of\\s+\\w+\\s+turns?\\s+)?to\\s+)?",
     "(?:either\\s+)?$",
   ].join(""), "i");
@@ -117,6 +122,9 @@ export default class BasicActions extends _MonsterFeatureSupport {
   static #activationFor(sentence: string, featureActivation: string | undefined): TActivationCost | null {
     if ((/\bbonus action\b/i).test(sentence)) return "bonus";
     if ((/\breaction\b/i).test(sentence)) return "reaction";
+    // "Immediately after making this attack, the harengon can use the Hide action": a follow-up
+    // to the attack, not a second action
+    if (featureActivation === "action" && (/\bafter\b/i).test(sentence)) return "special";
     if (!PASSIVE_ACTIVATIONS.includes(featureActivation ?? "")) return featureActivation as TActivationCost;
     return null;
   }
@@ -142,10 +150,18 @@ export default class BasicActions extends _MonsterFeatureSupport {
 
       const after = text.slice(match.index + match[0].length);
       const sentenceEnd = after.search(/[.!?](?:\s|$)/);
-      const sentence = `${prefix}${match[0]}${sentenceEnd >= 0 ? after.slice(0, sentenceEnd) : after}`;
+      const ownSentence = `${prefix}${match[0]}${sentenceEnd >= 0 ? after.slice(0, sentenceEnd) : after}`;
+      // "The duskcap can take a bonus action on each of its turns. This action can be used only to
+      // take the Dash ... action": the offer continues the sentence before it
+      const earlier = before.slice(0, sentenceStart);
+      const continues = (/^\s*this\s+(?:bonus\s+)?action\b/i).test(prefix);
+      const previousStart = continues
+        ? Math.max(...[".", "!", "?"].map((mark) => earlier.slice(0, -1).lastIndexOf(mark))) + 1
+        : sentenceStart;
+      const sentence = `${before.slice(previousStart, sentenceStart)}${ownSentence}`;
       const activationType = BasicActions.#activationFor(sentence, featureActivation);
       if (!activationType) continue;
-      const opening = before.slice(0, sentenceStart).trim() === "";
+      const opening = before.slice(0, previousStart).trim() === "";
 
       const listed = match[1].toLowerCase();
       const ordered = names.filter((name) => new RegExp(`\\b${utils.regexSanitizeString(name)}\\b`, "i").test(listed))
