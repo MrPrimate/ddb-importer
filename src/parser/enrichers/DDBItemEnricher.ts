@@ -99,6 +99,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Eternal Slayer Shortsword": "Eternal Slayer",
     "Gentleman's Saber (Longsword)": "Gentleman's Saber",
     "Gentleman's Saber (Scimitar)": "Gentleman's Saber",
+    "Hoarder's Haul (Uncommon)": "Hoarder's Haul",
+    "Hoarder's Haul (Rare)": "Hoarder's Haul",
+    "Hoarder's Haul (Very Rare)": "Hoarder's Haul",
+    "Hour and Minute (Dagger)": "Hour and Minute",
+    "Hour and Minute (Shortsword)": "Hour and Minute",
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -129,6 +134,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Wand of the Alicorn": "Wand of the Alicorn",
     "Fell-Rider Chariot": "Fell-Rider Chariot",
     "Foxfire Charm": "Foxfire Charm",
+    "Heartless Cage Pendant": "Heartless Cage Pendant",
+    "Horn of the Wild Hunt": "Horn of the Wild Hunt",
     // the "Hellfire " include hint would otherwise send it to the Hellfire Weapon family
     "Hellfire Pitchfork": "Hellfire Pitchfork",
     // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint
@@ -180,7 +187,6 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Dragon-Kindled Edge": "Ignore Damage Reduction",
     "Ear Cuff of the Vampire Bat": "Ignore Damage Reduction",
     "Greaves of Dendallen": "Ignore Damage Reduction",
-    "Half Plate of the Blind Martyr": "Ignore Damage Reduction",
     "Necrolace": "Ignore Damage Reduction",
     // DDB ships the Energy Bow as per-bow copies
     "Energy Longbow": "Energy Bow",
@@ -926,6 +932,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Dusk Dagger": ItemEnrichers.DuskDagger,
     "Eternal Slayer": ItemEnrichers.EternalSlayer,
     "Gentleman's Saber": ItemEnrichers.GentlemansSaber,
+    "Hoarder's Haul": ItemEnrichers.HoardersHaul,
+    "Hour and Minute": ItemEnrichers.HourAndMinute,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,

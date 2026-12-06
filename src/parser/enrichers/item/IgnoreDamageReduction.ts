@@ -27,7 +27,8 @@ export default class IgnoreDamageReduction extends DDBEnricherData {
     "Forgemaster's Might": { types: "fire", immunity: false, activity: "when lit" },
     "Gauntlets of Eldritch Ferocity": { types: "necrotic", immunity: true },
     "Greaves of Dendallen": { types: "necrotic", immunity: true },
-    "Half Plate of the Blind Martyr": { types: "psychic", immunity: true },
+    // the curse's self damage, not the armor's spells
+    "Half Plate of the Blind Martyr": { types: "psychic", immunity: true, activity: "Curse Backlash" },
     "Necrolace": { types: "necrotic", immunity: true },
   };
 

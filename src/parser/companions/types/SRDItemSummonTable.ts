@@ -275,6 +275,31 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     free: true,
     profiles: [{ creature: "Cat" }],
   },
+  {
+    // The Griffon's Saddlebag: Book Two; item/HeartlessCagePendant.ts extends the table's enricher
+    // for the reaction that spends the charges
+    match: "Heartless Cage Pendant",
+    activityName: "Release the Skeletons",
+    placement: "primary",
+    activationCondition: "When you expend the pendant's last charge, the ribcage shatters and its ruby summons 12 skeletons friendly to you and your companions in unoccupied spaces you can see within 60 feet; they act on their own initiative as a group and obey your verbal commands (no action required), otherwise only defending themselves. Each disappears at 0 hit points or after 24 hours. The pendant and ruby then crumble to ashes: delete the pendant",
+    free: true,
+    range: { value: 60, units: "ft" },
+    duration: { value: "24", units: "hour", special: "" },
+    profiles: [{ creature: "Skeleton", count: "12" }],
+  },
+  {
+    // The Griffon's Saddlebag: Book Two copy only; item/HornOfTheWildHunt.ts gates the entry on the
+    // book, as another book's horn of the same name casts conjure animals and conjure fey
+    match: "Horn of the Wild Hunt",
+    activityName: "Summon War Elk",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Blow the horn: a war elk appears as if you had cast find steed. It is a giant elk that is Large, has AC 14 (hide barding) and 37 hit points, and disappears if your attunement to the horn ends",
+    charges: 1,
+    range: { value: 30, units: "ft" },
+    duration: { value: "", units: "spec", special: "Until it drops to 0 hit points, you dismiss it, or your attunement to the horn ends" },
+    profiles: [{ creature: "Giant Elk" }],
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   // the creature result of the effects table; item/WandOfWonder.ts extends the table's enricher and
   // builds this summon among its other results, which cost nothing once Use Wand spent the charge

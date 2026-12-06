@@ -10288,6 +10288,311 @@ describe("The Griffon's Saddlebag: Book Two item pass, G (2026-12-06)", () => {
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, H (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", sourceId = 156) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("splatters the quill's ink to blind until the end of the target's next turn", () => {
+    const quill = named(ItemEnrichers.HadiyasHandyQuill, "Hadiya's Handy Quill", "weapon");
+    expect(names(quill)).toEqual(["Ink Splatter", "Change Ink Color", "Transform"]);
+    expect(effect(quill, "Ink Splatter: Blinded")).toMatchObject({ statuses: ["Blinded"], options: { transfer: false, durationSeconds: 6 } });
+  });
+
+  it("attacks fiends and undead with the dagger's own range and banishes a fiend on a 20", () => {
+    const dagger = named(ItemEnrichers.HeavensEdge, "Heaven's Edge", "weapon");
+    dagger.ddbParser.ddbDefinition = { ...dagger.ddbParser.ddbDefinition, range: 20, longRange: 60 };
+    const [fiend, banish, resisted] = dagger.additionalActivities;
+    expect(fiend.build).toMatchObject({ generateAttack: true, generateRange: false, generateTarget: false });
+    expect(fiend.overrides.data.damage).toMatchObject({ includeBase: true, parts: [{ number: 4, denomination: 4, types: ["radiant"] }] });
+    // the rider reaches whatever the thrown dagger hit
+    expect(banish.build.rangeOverride).toMatchObject({ value: "60", units: "ft" });
+    // dnd5e's onSave would also blind a fiend that failed, so a success has its own utility
+    expect(resisted.init.name).toBe("Banishment Resisted");
+    expect(effect(dagger, "Heaven's Edge: Blinded")).toMatchObject({ activityMatch: "Banishment Resisted", options: { transfer: false, expiry: "sourceStart" } });
+    expect(effect(dagger, "Heaven's Edge: Blinded").onSave).toBeUndefined();
+  });
+
+  it("keeps the martyr's ignore rules, blinds the wearer beyond the armor and makes the backlash free", () => {
+    const plate = named(ItemEnrichers.HalfPlateOfTheBlindMartyr, "Half Plate of the Blind Martyr", "armor");
+    expect(plate).toBeInstanceOf(ItemEnrichers.IgnoreDamageReduction);
+    expect(plate.activity).toMatchObject({ name: "Curse Backlash", noConsumeTargets: true, targetSelf: true });
+    expect(plate.itemRule).toMatchObject({ types: "psychic", activity: "Curse Backlash" });
+    // applied to the wearer, so unequipping the armor does not suppress the blindness
+    expect(names(plate)).toEqual(["Blind Martyr's Curse"]);
+    expect(effect(plate, "Blind Martyr's Curse")).toMatchObject({ statuses: ["Blinded"], options: { transfer: false } });
+    // the ignore rule rides on the curse rather than on a passive armor effect
+    expect(plate.effects.map((hint: any) => hint.name)).toEqual(["Blind Martyr's Curse"]);
+    setDnd5e61Features(true);
+    try {
+      const curse = effect(plate, "Blind Martyr's Curse");
+      expect(curse.changes.map((change: any) => change.type)).toEqual(["dnd5e.damage.ignore.resistance", "dnd5e.damage.ignore.immunity"]);
+      expect(curse.changes[0]).toMatchObject({ value: "psychic" });
+      // scoped to the armor's own backlash: the item identifier (resolved when the item is built) and the activity
+      const scope = JSON.stringify(curse.changes[0]);
+      expect(scope).toContain("item.identifier");
+      expect(scope).toContain("ddbimporter-self-identifier");
+      expect(scope).toContain("Curse Backlash");
+    } finally {
+      setDnd5e61Features(false);
+    }
+  });
+
+  it("scales the hat's spat-out spell damage by spell level", () => {
+    const hat = named(ItemEnrichers.HatOfOsnomnosis, "Hat of Osnomnosis");
+    expect(hat.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 6, types: ["psychic"], scaling: { mode: "whole", number: 1 } });
+    expect(hat.activity.data.consumption).toEqual({ targets: [], scaling: { allowed: true, max: "9" } });
+  });
+
+  it("casts the coven hat's death-save chill touch at +5, out of the spellbook", async () => {
+    const hat = named(ItemEnrichers.HatOfTheSanguineCoven, "Hat of the Sanguine Coven");
+    const [atWill, cast] = hat.additionalActivities;
+    // the item parse drops DDB's cast once an enricher casts the spell, so the at-will one is built too
+    expect(atWill.init.name).toBe("Chill Touch");
+    expect(atWill.overrides.noConsumeTargets).toBe(true);
+    expect(cast.init.id).not.toBe(atWill.init.id);
+    expect(cast.init.name).toBe("Chill Touch (Death Save)");
+    expect(cast.build.spellOverride.challenge).toMatchObject({ attack: "5", override: true });
+    expect(cast.overrides.data).toMatchObject({ activation: { type: "special" }, range: { value: "30", units: "ft" } });
+    const id = itemActivityId("Chill Touch (Death Save)");
+    const data = { name: "Hat of the Sanguine Coven", system: { activities: { [id]: { type: "cast", name: "Chill Touch (Death Save)", spell: {} } } } };
+    await build(ItemEnrichers.HatOfTheSanguineCoven, { name: data.name, data, ddbParser: { data } }).cleanup();
+    expect(data.system.activities[id].spell).toEqual({ spellbook: false });
+  });
+
+  it("rolls the axe's extra damage as fire or lightning and its rage burst once a short rest", () => {
+    const axe = named(ItemEnrichers.HatredTheWrathfulEdge, "Hatred, the Wrathful Edge", "weapon");
+    expect(axe.addAutoAdditionalActivities).toBe(false);
+    expect(names(axe)).toEqual(["Wrathful Vigor", "Explosive Rage", "Raging Retribution"]);
+    const rage = axe.additionalActivities[1];
+    expect(rage.build.damageParts[0]).toMatchObject({ number: 4, denomination: 6, types: ["fire", "lightning"] });
+    expect(rage.overrides.data).toMatchObject({ uses: { max: "1", recovery: [{ period: "sr" }] }, duration: { units: "inst" } });
+  });
+
+  it("drops the headband's standing Constitution bonus for a once-a-dawn d4", () => {
+    const headband = named(ItemEnrichers.HeadbandOfTheSweatless, "Headband of the Sweatless");
+    expect(headband.clearAutoEffects).toBe(true);
+    expect(headband.activity.data.roll).toMatchObject({ formula: "1d4" });
+  });
+
+  it("reduces poison damage by the Constitution modifier and limits animal messenger to snakes", async () => {
+    const headdress = named(ItemEnrichers.HeaddressOfTheSerpentKing, "Headdress of the Serpent King");
+    expect(headdress.effects[0].changes[0]).toMatchObject({ key: "system.traits.dm.amount.poison", value: "-@abilities.con.mod" });
+    const casts = await parsedCasts(ItemEnrichers.HeaddressOfTheSerpentKing, ["Animal Messenger"], { name: "Headdress of the Serpent King" });
+    expect(casts["Animal Messenger"].activation).toMatchObject({ type: "action", condition: "Can only target snakes", override: true });
+  });
+
+  it("lights the lantern without a duration and marks failed savers with dim light for a minute", () => {
+    const lantern = named(ItemEnrichers.HeadhuntersBullseyeLantern, "Headhunter's Bullseye Lantern");
+    expect(lantern.activity.data.target).toMatchObject({ affects: { type: "enemy" }, template: { type: "cone", size: "60" } });
+    expect(effect(lantern, "Headhunter's Lantern Light").options).toMatchObject({ transfer: false, durationSeconds: null, expiry: null });
+    expect(effect(lantern, "Marked")).toMatchObject({ activityMatch: "Marking Burst", options: { transfer: false, durationSeconds: 60 } });
+    expect(effect(lantern, "Marked").ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.info", value: "enforceMode=normal; hasTransitDisadvantage; canSee; name=Marked" });
+  });
+
+  it("curses on attunement, channels damnation as a spell DC save and summons a devil by challenge rating", () => {
+    const heart = named(ItemEnrichers.HeartOfDamnedIntervention, "Heart of Damned Intervention");
+    // a cleric: only the cleric's pool is spent by identifier, so the paladin's missing pool raises no warning
+    heart.hasClassFeature = ({ className }: { className: string }) => className === "Cleric";
+    expect(heart.activity.data.damage.parts[0]).toMatchObject({ number: 15, denomination: 6, types: ["necrotic"] });
+    expect(names(heart)).toEqual([
+      "Channel Damnation (Cleric)", "Break the Chains (Cleric)",
+      "Channel Damnation (Paladin)", "Break the Chains (Paladin)",
+      "Searing Chains", "Summon Devil",
+    ]);
+    const [cleric, clericRepeat, paladin, , , devil] = heart.additionalActivities;
+    expect(clericRepeat.build.saveOverride).toMatchObject({ ability: ["cha"], dc: { calculation: "wis" } });
+    expect(clericRepeat.overrides).toMatchObject({ noeffect: true, data: { visibility: { identifier: "cleric", level: { min: 2 } } } });
+    expect(cleric.build).toMatchObject({ saveOverride: { ability: ["cha"], dc: { calculation: "wis" } }, targetOverride: { template: { type: "radius", size: "10" } } });
+    expect(cleric.overrides.data.damage.onSave).toBe("half");
+    expect(cleric.build.damageParts[0].custom).toMatchObject({ enabled: true, formula: "1d12 + @classes.cleric.levels" });
+    expect(cleric.overrides).toMatchObject({
+      noConsumeTargets: false,
+      additionalConsumptionTargets: [{ type: "itemUses", target: "feat:channel-divinity-cleric", value: "1" }],
+      data: { visibility: { identifier: "cleric", level: { min: 2 } } },
+    });
+    expect(paladin.build).toMatchObject({ saveOverride: { dc: { calculation: "cha" } } });
+    expect(paladin.build.damageParts[0].custom.formula).toBe("1d12 + @classes.paladin.levels");
+    expect(paladin.overrides.additionalConsumptionTargets).toBeUndefined();
+    expect(paladin.build.activationOverride.condition).toContain("spend one use of Channel Divinity");
+    expect(cleric.build.activationOverride.condition).not.toContain("spend one use");
+    expect(effect(heart, "Bound by Hellish Chains").activitiesMatch).toEqual(["Channel Damnation (Cleric)", "Channel Damnation (Paladin)"]);
+    expect(devil.overrides.data).toMatchObject({ summon: { mode: "cr" }, profiles: [{ cr: "6", types: ["fiend"] }], uses: { max: "1", recovery: [{ period: "dawn" }] } });
+    expect(effect(heart, "Bound by Hellish Chains").changes[0]).toMatchObject({ key: "system.attributes.movement.multiplier", value: "0.5" });
+  });
+
+  it("summons the pendant's twelve skeletons and claims souls for temporary hit points", () => {
+    const pendant = named(ItemEnrichers.HeartlessCagePendant, "Heartless Cage Pendant");
+    expect(pendant).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    expect(pendant.activity).toMatchObject({ name: "Release the Skeletons", noConsumeTargets: true });
+    expect(pendant.profileKeys).toEqual([{ count: "12", name: "SRDCreatureSkeleton2014" }]);
+    expect(names(pendant)).toEqual(["Claim the Soul"]);
+    expect(pendant.additionalActivities[0].build.healingPart).toMatchObject({ number: 2, denomination: 6, bonus: "25", types: ["temphp"] });
+    expect(pendant.override.uses).toMatchObject({ max: "12", recovery: [] });
+  });
+
+  it("makes the chalice and the vase wondrous items with their own activities", () => {
+    const chalice = named(ItemEnrichers.HeavenlyChalice, "Heavenly Chalice");
+    expect(chalice.documentStub).toMatchObject({ documentType: "equipment", systemType: { value: "wondrous" } });
+    expect(chalice.additionalActivities[0].overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "day" }] });
+    const vase = named(ItemEnrichers.HideawayVase, "Hideaway Vase");
+    expect(names(vase)).toEqual(["Remove the Lid", "Leave the Vase", "Hold the Lid Shut", "Change Style"]);
+    expect(vase.additionalActivities[2].build.checkOverride).toMatchObject({ ability: "str", dc: { formula: "25" } });
+    expect(effect(vase, "Inside the Vase")).toMatchObject({ statuses: ["Blinded"], options: { durationSeconds: 28800 } });
+  });
+
+  it("makes the golem armor's haste a bonus action without concentration, with an overheat roll", async () => {
+    const armor = named(ItemEnrichers.HeavyGolemArmor, "Heavy Golem Armor");
+    expect(armor.additionalActivities[0].overrides.data.roll).toMatchObject({ formula: "1d100" });
+    expect(names(armor)).toEqual(["Overheat Chance", "Overheat"]);
+    expect(armor.effects[0].changes[0]).toMatchObject({ key: "system.traits.size", value: "med" });
+    const casts = await parsedCasts(ItemEnrichers.HeavyGolemArmor, ["Haste"], { name: "Heavy Golem Armor" });
+    expect(casts.Haste.activation).toMatchObject({ type: "bonus", override: true });
+    expect(casts.Haste.target).toMatchObject({ affects: { type: "self" }, override: true });
+    expect(casts.Haste.spell.properties).toContain("concentration");
+  });
+
+  it("applies the broken dragon's bane to every save, per ability", () => {
+    const helm = named(ItemEnrichers.HelmOfTheBrokenDragon, "Helm of the Broken Dragon");
+    expect(helm.stopDefaultActivity).toBe(true);
+    // the failed save is the breath weapon's own, so the whispers apply without a second one
+    expect(helm.additionalActivities.map((activity: any) => activity.init.type)).toEqual(["utility", "save"]);
+    expect(helm.additionalActivities[1].build.saveOverride).toMatchObject({ ability: ["wis"], dc: { calculation: "con" } });
+    const whispers = effect(helm, "Maddening Whispers");
+    expect(whispers.changes).toHaveLength(11);
+    expect(whispers.changes.map((change: any) => change.key)).toContain("system.attributes.death.roll.bonus");
+    expect(whispers.changes.map((change: any) => change.key)).toContain("system.abilities.wis.save.roll.bonus");
+    expect(helm.effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.check.disadvantage", value: "skill.ins" });
+  });
+
+  it("rolls one chromatic d6 of the chosen type and scales the Justicars' reaction by charges", () => {
+    const chromatic = named(ItemEnrichers.HelmOfTheChromaticDragon, "Helm of the Chromatic Dragon");
+    expect(chromatic.activity.data.damage.parts).toHaveLength(1);
+    expect(chromatic.activity.data.damage.parts[0].types).toEqual(["acid", "cold", "fire", "lightning", "poison"]);
+    const justicars = named(ItemEnrichers.HelmOfTheJusticars, "Helm of the Justicars");
+    expect(justicars.activity).toMatchObject({ activationType: "reaction", addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "12" });
+    // DDB's effect carries the save Advantage, so only the spell attack Disadvantage is added
+    expect(justicars.effects[0].ac5eChanges.map((change: any) => change.value)).toEqual(["actionType.msak || actionType.rsak"]);
+    expect(justicars.effects[0].midiChanges.map((change: any) => change.key)).not.toContain("flags.midi-qol.magicResistance.all");
+  });
+
+  it("moves the platinum helm's save bonus onto each ability", () => {
+    const helm = named(ItemEnrichers.HelmOfThePlatinumDragon, "Helm of the Platinum Dragon");
+    expect(helm.effects[0].changes.map((change: any) => change.key)).toContain("system.abilities.con.save.roll.bonus");
+    expect(helm.effects[0].changes.map((change: any) => change.key)).toContain("system.attributes.death.roll.bonus");
+    const data = {
+      name: "Helm of the Platinum Dragon",
+      effects: [{ name: "Helm of the Platinum Dragon", system: { changes: [{ key: "system.rolls.ability.save.bonus", value: "1" }, { key: "system.attributes.ac.bonus", value: "1" }] } }],
+    };
+    helm.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.attributes.ac.bonus"]);
+  });
+
+  it("motivates one roll through AC5e and midi opt-ins rather than standing bonuses", () => {
+    const whip = named(ItemEnrichers.HedonicMotivator, "Hedonic Motivator", "weapon");
+    const motivation = effect(whip, "Hedonic Motivation");
+    expect(motivation.changes ?? []).toEqual([]);
+    expect(motivation.ac5eChanges.map((change: any) => change.key)).toEqual([
+      "flags.automated-conditions-5e.attack.bonus",
+      "flags.automated-conditions-5e.check.bonus",
+      "flags.automated-conditions-5e.save.bonus",
+    ]);
+    expect(motivation.ac5eChanges[0].value).toContain("once; optin");
+    expect(motivation.midiOptionalChanges[0].data).toMatchObject({ count: "1", "save.all": "1d4 + 2" });
+  });
+
+  it("drops the haul's frightened and flying effects", () => {
+    expect(named(ItemEnrichers.HoardersHaul, "Hoarder's Haul (Very Rare)").clearAutoEffects).toBe(true);
+  });
+
+  it("gives the Book Two horn a war elk and a stampede, and leaves the other book's horn alone", async () => {
+    const horn = named(ItemEnrichers.HornOfTheWildHunt, "Horn of the Wild Hunt");
+    expect(horn.activity).toMatchObject({ name: "Summon War Elk", itemConsumeValue: "1", data: { creatureSizes: ["lg"], creatureTypes: ["celestial", "fey", "fiend"] } });
+    expect(horn.summons.bonuses.hp).toBe("-5");
+    expect(horn.profileKeys).toEqual([{ count: "1", name: "SRDCreatureGiantElk2014" }]);
+    const stampede = horn.additionalActivities.find((activity: any) => activity.init.name === "Spectral Stampede");
+    expect(stampede.build).toMatchObject({ saveOverride: { ability: ["dex"], dc: { formula: "15" } }, targetOverride: { template: { type: "line", size: "60", width: "15" } } });
+    expect(effect(horn, "Trampled").statuses).toEqual(["Prone"]);
+    const casts = await parsedCasts(ItemEnrichers.HornOfTheWildHunt, ["Find Steed"], { name: "Horn of the Wild Hunt", ddbParser: { ddbDefinition: { sources: [{ sourceId: 156, sourceType: 1 }] } } });
+    expect(casts["Find Steed"]).toBeUndefined();
+
+    const other = named(ItemEnrichers.HornOfTheWildHunt, "Horn of the Wild Hunt", "wondrous", 238);
+    expect(other.activity).toBeNull();
+    expect(other.additionalActivities).toBeNull();
+    expect(other.effects).toEqual([]);
+  });
+
+  it("splits Hour's slow and Minute's haste between the records, with both on the group record", async () => {
+    const hour = named(ItemEnrichers.HourAndMinute, "Hour and Minute (Dagger)", "weapon");
+    expect(names(hour)).toEqual(["Hour's Slow", "Locate the Pair", "Tell the Time"]);
+    expect(effect(hour, "Hour: Slowed")).toMatchObject({ options: { transfer: false, expiry: "sourceEnd" } });
+    const minute = named(ItemEnrichers.HourAndMinute, "Hour and Minute (Shortsword)", "weapon");
+    expect(names(minute)).toEqual(["Minute's Haste", "Locate the Pair", "Tell the Time"]);
+    expect(effect(minute, "Minute: Hasted")).toMatchObject({ options: { transfer: false, expiry: "sourceStart" } });
+    const minuteData = {
+      name: "Hour and Minute (Shortsword)",
+      effects: [{ name: "Hour and Minute (Shortsword)", system: { changes: [{ key: "system.attributes.ac.bonus", value: "1" }] } }],
+    };
+    // the pair's +1 AC is one bonus, kept on the dagger
+    minute.override.func({ enricher: { data: minuteData } });
+    expect(minuteData.effects).toEqual([]);
+    const group = named(ItemEnrichers.HourAndMinute, "Hour and Minute");
+    expect(group.stopDefaultActivity).toBe(true);
+    expect(group.additionalActivities[0].build.rangeOverride).toMatchObject({ value: "60", units: "ft" });
+    expect(hour.stopDefaultActivity).toBe(false);
+    expect(group.effects.map((hint: any) => hint.name)).toEqual(["Hour: Slowed", "Minute: Hasted"]);
+    const casts = await parsedCasts(ItemEnrichers.HourAndMinute, ["Haste"], { name: "Hour and Minute (Dagger)" });
+    expect(casts.Haste).toBeUndefined();
+  });
+
+  it("casts the hourglass's sleep at 3rd level for 1 charge, scaling to 3, and drops the other activities", async () => {
+    const activities: Record<string, { type: string; name: string; consumption?: unknown; spell?: unknown }> = {
+      utility: { type: "utility", name: "" },
+      cast: { type: "cast", name: "Sleep (Hourglass of Slumber)", consumption: { targets: [] }, spell: { level: 3 } },
+    };
+    const data = { name: "Hourglass of Slumber", system: { activities } };
+    await build(ItemEnrichers.HourglassOfSlumber, { name: data.name, data, ddbParser: { data } }).cleanup();
+    expect(Object.keys(data.system.activities)).toEqual(["cast"]);
+    expect(activities.cast.consumption).toEqual({
+      targets: [{ type: "itemUses", target: "", value: "-1", scaling: { mode: "amount", formula: "1" } }],
+      scaling: { allowed: true, max: "3" },
+    });
+  });
+
+  it("spends the ring's use on the aura and silences failed savers until their next turn", () => {
+    const ring = named(ItemEnrichers.HushedRing, "Hushed Ring");
+    expect(ring.activity).toMatchObject({ name: "Hushed Save", noConsumeTargets: true });
+    expect(ring.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, data: { duration: { value: "1", units: "minute", concentration: true } } });
+    expect(effect(ring, "Hushed")).toMatchObject({ statuses: ["Silenced"], options: { expiry: "targetStart" } });
+  });
+
+  it("gives each hydra charm benefit its own long rest use", () => {
+    const charm = named(ItemEnrichers.HydraCharm, "Hydra Charm");
+    expect(charm.activity).toMatchObject({ noConsumeTargets: true, addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "lr" }] } } });
+    expect(charm.additionalActivities).toHaveLength(4);
+    expect(charm.additionalActivities.every((activity: any) => activity.overrides.data.uses.recovery[0].period === "lr")).toBe(true);
+    expect(charm.override.uses).toEqual({ spent: 0, max: "", recovery: [] });
+  });
+
+  it("starts the flail at +2 damage and grows heads to +4 and +6", () => {
+    const flail = named(ItemEnrichers.HydraFlail, "Hydra Flail", "weapon");
+    expect(flail.addAutoAdditionalActivities).toBe(false);
+    expect(flail.effects.map((hint: any) => hint.changes[1].value)).toEqual(["4", "6"]);
+    const data = { type: "weapon", system: { damage: { base: {} } } };
+    flail.override.func({ enricher: { data } });
+    expect(data.system.damage.base).toEqual({ bonus: "2" });
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);

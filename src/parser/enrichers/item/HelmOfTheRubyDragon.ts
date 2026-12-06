@@ -1,0 +1,30 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/**
+ * Helm of the Ruby Dragon (The Griffon's Saddlebag: Book Two): Advantage on Investigation and
+ * telepathy 30 feet (DDB's effect). Once per dawn your breath weapon can be a concussive blast (DDB's
+ * damage activity and Stunned effect, renamed and aimed at the creatures that fail the breath
+ * weapon's save): force damage instead of its type, and a creature that fails takes an extra 2d6
+ * psychic damage and is stunned until the end of your next turn.
+ */
+export default class HelmOfTheRubyDragon extends DDBEnricherData {
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Concussive Breath",
+      activationType: "special",
+      activationCondition: "When you use your breath weapon: it deals force damage instead of its normal type, and each creature that fails its saving throw takes this extra psychic damage and is stunned until the end of your next turn",
+      overrideActivation: true,
+      noTemplate: true,
+      data: {
+        range: { value: null, units: "spec", special: "Your breath weapon's area", override: true },
+        target: {
+          override: true,
+          affects: { type: "creature", count: "", choice: false, special: "Each creature that fails the save against your breath weapon" },
+          template: { type: "", size: "", units: "ft", count: "", contiguous: false },
+        },
+      } as Partial<I5eActivity>,
+    };
+  }
+
+}
