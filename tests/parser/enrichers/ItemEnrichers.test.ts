@@ -10832,6 +10832,232 @@ describe("The Griffon's Saddlebag: Book Two item pass, L (2026-12-06)", () => {
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, M (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous") => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("telescopes the priest's mace into a quarterstaff", () => {
+    const mace = named(ItemEnrichers.MaceOfThePriest, "Mace of the Priest", "weapon");
+    expect(names(mace)).toEqual(["Telescoping Haft"]);
+    const staff = effect(mace, "Mace of the Priest: Quarterstaff");
+    expect(staff).toMatchObject({ type: "enchant", activityMatch: "Telescoping Haft" });
+    expect(staff.changes.map((change: any) => [change.key, change.value])).toEqual(expect.arrayContaining([
+      ["system.type.baseItem", "quarterstaff"],
+      ["system.properties", "ver"],
+    ]));
+  });
+
+  it("lights the pumpkin king's mace for 1d4 fire and frightens on a 20", () => {
+    const mace = named(ItemEnrichers.MaceOfThePumpkinKing, "Mace of the Pumpkin King", "weapon");
+    expect(names(mace)).toEqual(["Pumpkin Flame", "Frightful Flame"]);
+    expect(mace.additionalActivities[1].build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "13" } });
+    expect(effect(mace, "Mace of the Pumpkin King: Lit").changes[0].value).toBe("1d4[fire]");
+    expect(effect(mace, "Mace of the Pumpkin King: Frightened")).toMatchObject({ statuses: ["Frightened"], options: { expiry: "sourceStart" } });
+  });
+
+  it("spends 2 to 4 Hit Dice for the mage eater's extra dice and 5 for its barrier", () => {
+    const scythe = named(ItemEnrichers.MageEaterScythe, "Mage Eater Scythe", "weapon");
+    expect(names(scythe)).toEqual(["Devour", "Devour Magic", "Spell Barrier"]);
+    const [devour, magic, barrier] = scythe.additionalActivities;
+    expect(devour.overrides).toMatchObject({
+      addConsumptionScalingMax: "3",
+      additionalConsumptionTargets: [{ type: "hitDice", value: "2", scaling: { mode: "amount", formula: "1" } }],
+    });
+    expect(devour.build.damageParts[0]).toMatchObject({ number: 2, denomination: 6, scaling: { mode: "whole", number: 1 } });
+    expect(magic.build.damageParts[0]).toMatchObject({ number: 2, denomination: 10 });
+    expect(barrier.overrides.additionalConsumptionTargets).toMatchObject([{ type: "hitDice", value: "5" }]);
+  });
+
+  it("splits the magebane poison into a plain and a spellcaster dose", () => {
+    const poison = named(ItemEnrichers.MagebanePoison, "Magebane Poison", "consumable");
+    expect(names(poison)).toEqual(["Ingest", "Ingest (Spellcaster)"]);
+    const [plain, caster] = poison.additionalActivities;
+    expect(plain.build.damageParts.map((part: any) => part.types[0])).toEqual(["poison"]);
+    expect(caster.build.damageParts.map((part: any) => part.types[0])).toEqual(["poison", "psychic"]);
+    expect(caster.overrides.data.damage.onSave).toBe("half");
+  });
+
+  it("gives the mageplate ring one armor per charge count", () => {
+    const ring = named(ItemEnrichers.MageplateRing, "Mageplate Ring");
+    expect(names(ring)).toEqual(["Illusory Armor (AC 16)", "Illusory Armor (AC 17)", "Illusory Armor (AC 18)"]);
+    expect(ring.additionalActivities.map((activity: any) => activity.overrides.itemConsumeValue)).toEqual(["1", "2", "3"]);
+    expect(effect(ring, "Mageplate Ring: Illusory Armor (AC 18)").changes).toMatchObject([{ key: "system.attributes.ac.formulas", value: "18" }]);
+  });
+
+  it("disguises with the vanity's 3 uses and carries its own DC 13 check", () => {
+    const vanity = named(ItemEnrichers.MagnificentPocketVanity, "Magnificent Pocket Vanity");
+    expect(names(vanity)).toEqual(["Cast Disguise Self", "Disguise Self", "Random Appearance", "See Through the Disguise"]);
+    expect(vanity.override.uses).toMatchObject({ max: "3", recovery: [] });
+    expect(vanity.additionalActivities[3].build.checkOverride).toMatchObject({ ability: "int", associated: ["inv"], dc: { formula: "13" } });
+  });
+
+  it("grips with the mandible bident and clamps down on the held creature", () => {
+    const bident = named(ItemEnrichers.MandibleBident, "Mandible Bident", "weapon");
+    expect(names(bident)).toEqual(["Mandible Grip", "Pry Free", "Clamp Down"]);
+    expect(bident.additionalActivities[0].build.saveOverride).toMatchObject({ ability: ["str", "dex"], dc: { formula: "13" } });
+    expect(effect(bident, "Mandible Bident: Grappled").statuses).toEqual(["Grappled"]);
+  });
+
+  it("adds a disabled blanket effect for the mantle's passive Perception", () => {
+    const mantle = named(ItemEnrichers.MantleOfSecurity, "Mantle of Security");
+    expect(effect(mantle, "Mantle of Security: Blanket")).toMatchObject({
+      changes: [{ key: "system.skills.prc.bonuses.passive", value: "3" }],
+      options: { disabled: true },
+    });
+  });
+
+  it("restores a spell slot from the mug by spending Hit Dice equal to its level", () => {
+    const mug = named(ItemEnrichers.MatronsMug, "Matron's Mug");
+    expect(names(mug)).toEqual(["Fill the Mug", "Recover a Spell Slot"]);
+    expect(mug.additionalActivities[1].overrides).toMatchObject({
+      addConsumptionScalingMax: "5",
+      additionalConsumptionTargets: [
+        { type: "spellSlots", value: "-1", scaling: { mode: "level" } },
+        { type: "hitDice", value: "1", scaling: { mode: "amount", formula: "1" } },
+      ],
+    });
+  });
+
+  it("builds each mask of the sacred beasts from its own record", async () => {
+    const lion = named(ItemEnrichers.MasksOfTheSacredBeasts, "Masks of the Sacred Beasts (Lion)");
+    expect(lion.masks).toEqual(["Lion"]);
+    expect(names(lion)).toEqual(["Change Masks", "Lion Claws"]);
+    expect(lion.additionalActivities[1].overrides.data.restrictions).toMatchObject({ type: "weapon", categories: ["natural"] });
+    // above Martial Arts' custom die (priority 10), as Amulet of the Lycanthrope
+    expect(effect(lion, "Lion Claws").changes.slice(0, 2).map((change: any) => [change.key, change.value, change.priority])).toEqual([
+      ["system.damage.base.custom.enabled", "true", 30],
+      ["system.damage.base.custom.formula", "1d6 + @mod", 30],
+    ]);
+    const mule = named(ItemEnrichers.MasksOfTheSacredBeasts, "Masks of the Sacred Beasts (Mule)");
+    expect(names(mule)).toEqual(["Change Masks", "Knock Prone"]);
+    expect(effect(mule, "Mule Mask: Powerful Build").changes[0].key).toBe("flags.dnd5e.powerfulBuild");
+    const jackal = named(ItemEnrichers.MasksOfTheSacredBeasts, "Masks of the Sacred Beasts (Jackal)");
+    expect(names(jackal)).toEqual(["Change Masks", "Deathly Beam", "Raise Mummy", "Dismiss Mummy"]);
+    expect(jackal.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dusk" }] });
+    expect(findSRDItemSummon("Masks of the Sacred Beasts (Jackal)")?.profiles).toEqual([{ creature: "Mummy" }]);
+    const root = named(ItemEnrichers.MasksOfTheSacredBeasts, "Masks of the Sacred Beasts");
+    expect(root.masks).toHaveLength(5);
+    expect(names(root)).toContain("Raise Mummy");
+    // the summon actors are looked up under the jackal mask's name, which the root does not carry
+    vi.stubGlobal("DDBImporter", { lib: { DDBSummonsInterface: { getSRDItemSummons: async ({ ddbParser }: any) => [ddbParser.originalName, ddbParser.is2014] } } });
+    try {
+      expect(jackal.summonsFunction).toBe(DDBImporter.lib.DDBSummonsInterface.getSRDItemSummons);
+      const data = { ddbParser: { originalName: "Masks of the Sacred Beasts", is2014: true }, document: {}, raw: "", text: { value: "", chat: "" } };
+      await expect(root.summonsFunction(data)).resolves.toEqual(["Masks of the Sacred Beasts (Jackal)", true]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    const hawk = named(ItemEnrichers.MasksOfTheSacredBeasts, "Masks of the Sacred Beasts (Hawk)");
+    expect(effect(hawk, "Hawk Mask: Long Range").ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.range", value: "noLongDisadvantage" });
+  });
+
+  it("caps the stone form at three uses without destroying the signet before it wakes you", () => {
+    const signet = named(ItemEnrichers.MedusanSignet, "Medusan Signet");
+    expect(signet.override.uses).toMatchObject({ max: "3" });
+    expect(signet.override.uses.autoDestroy).toBeFalsy();
+    expect(effect(signet, "Medusan Signet: Stone Form").statuses).toEqual(["Petrified"]);
+  });
+
+  it("deals 3d4 from Medzo's crossbow without critical dice", () => {
+    const crossbow = named(ItemEnrichers.MedzosCrossbow, "Medzo's Crossbow", "weapon");
+    expect(effect(crossbow, "Medzo's Crossbow: No Critical Dice").ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.damage.noCritical",
+      value: "item.identifier === 'ddbimporter-self-identifier'",
+    });
+    expect(crossbow.additionalActivities[0].overrides.noeffect).toBe(false);
+    crossbow.override.func({ enricher: crossbow });
+    expect(crossbow.data.system.damage.base).toMatchObject({ number: 3, denomination: 4 });
+    expect(names(crossbow)).toEqual(["Matching Dice", "Jammed"]);
+  });
+
+  it("spends the wearer's sorcery points on the meta mantle's options", () => {
+    const mantle = named(ItemEnrichers.MetaMantle, "Meta Mantle");
+    expect(names(mantle)).toEqual(["Delayed Spell", "Emergency Spell", "Expanded Spell"]);
+    expect(mantle.additionalActivities.map((activity: any) => activity.overrides.additionalConsumptionTargets[0].value)).toEqual(["3", "6", "2"]);
+    expect(mantle.override.replaceActivityUses).toBe(true);
+  });
+
+  it("replaces the monocle's utility with a 3-charge mental assault check", () => {
+    const cloak = named(ItemEnrichers.Mimicloak, "Mimicloak");
+    expect(cloak.additionalActivities[1].build.targetOverride.affects.type).toBe("creatureOrObject");
+    const monocle = named(ItemEnrichers.MindmastersMonocle, "Mindmaster's Monocle");
+    expect(monocle.additionalActivities[0].overrides.data.range).toMatchObject({ value: "60", units: "ft" });
+    expect(monocle.additionalActivities[0]).toMatchObject({ init: { name: "Mental Assault" }, overrides: { itemConsumeValue: "3" } });
+  });
+
+  it("flies the monarch mantle until the end of the turn without a charge", () => {
+    const mantle = named(ItemEnrichers.MonarchMantle, "Monarch Mantle");
+    expect(mantle.clearAutoEffects).toBe(true);
+    const [wings, flourish] = mantle.additionalActivities;
+    expect(wings.overrides.addItemConsume).toBe(false);
+    expect(flourish.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(effect(mantle, "Monarch Mantle: Butterfly Wings").options).toMatchObject({ durationSeconds: null, expiry: "turnEnd" });
+
+    expect(effect(mantle, "Monarch Mantle: Butterfly Flourish").options).toMatchObject({ durationSeconds: null, expiry: "turnEnd" });
+  });
+
+  it("teleports the mistwalker's fog step up to the walking speed", () => {
+    const armor = named(ItemEnrichers.MistwalkerArmor, "Mistwalker Armor");
+    expect(armor.additionalActivities[0].overrides.data.teleport).toEqual({ override: true, units: "ft", value: "@attributes.movement.walk" });
+  });
+
+  it("captures, releases and heals a creature with the monster tamer's sword", () => {
+    const sword = named(ItemEnrichers.MonsterTamersSword, "Monster Tamer's Longsword", "weapon");
+    expect(names(sword)).toEqual(["Capture", "Release Creature", "Recall Creature", "Restore Captive"]);
+    expect(sword.override.uses).toMatchObject({ max: "6", recovery: [{ period: "dawn", formula: "1d4 + 2" }] });
+    const restore = sword.additionalActivities[3];
+    expect(restore.build.healingPart.custom.formula).toBe("10 * @scaling");
+    expect(restore.overrides.addConsumptionScalingMax).toBe("6");
+  });
+
+  it("protects a captured creature with the monster tamer's shield", () => {
+    const shield = named(ItemEnrichers.MonsterTamersShield, "Monster Tamer's Shield");
+    expect(effect(shield, "Monster Tamer's Shield: Tamer's Protection").changes.map((change: any) => change.key))
+      .toEqual(["system.attributes.ac.bonus", "system.traits.ci.value"]);
+  });
+
+  it("turns the moonstone bracers' polymorph into a wolf transform once per dusk", () => {
+    const bracers = named(ItemEnrichers.MoonstoneBracers, "Moonstone Bracers");
+    const [wolf] = bracers.additionalActivities;
+    expect(wolf.overrides.data.profiles[0].name).toBe("Wolf#17062");
+    expect(wolf.overrides.data.settings.keep).toContain("mental");
+    expect(wolf.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dusk" }] });
+  });
+
+  it("summons a will-o'-wisp beside the ghost candle's blink", () => {
+    const candle = named(ItemEnrichers.MourningsteelGhostCandle, "Mourningsteel Ghost Candle");
+    expect(names(candle)).toEqual(["Ghostly Stand-In"]);
+    expect(findSRDItemSummon("Mourningsteel Ghost Candle")?.profiles).toEqual([{ creature: "Will-o'-Wisp" }]);
+  });
+
+  it("poisons and incapacitates with the murk blowgun and swings it as a club", () => {
+    const blowgun = named(ItemEnrichers.MurkBlowgun, "Murk Blowgun", "weapon");
+    expect(names(blowgun)).toEqual(["Murk Venom", "Club Strike"]);
+    expect(effect(blowgun, "Murk Blowgun: Murk Venom").statuses).toEqual(["Poisoned", "Incapacitated"]);
+    expect(effect(blowgun, "Murk Blowgun: Murk Venom").data.system.conditions).toBeDefined();
+    blowgun.data.system = { activities: {} };
+    blowgun.cleanup();
+    expect(blowgun.data.flags.dnd5e.last[itemActivityId("Club Strike")]).toEqual({ ammunition: "" });
+  });
+
+  it("blooms temporary hit points and withdraws Constitution from myceliaweave", () => {
+    const armor = named(ItemEnrichers.MyceliaweaveArmor, "Myceliaweave Leather Armor");
+    expect(names(armor)).toEqual(["Fungal Bloom", "Fungal Withdrawal"]);
+    expect(armor.additionalActivities[1].overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(effect(armor, "Myceliaweave Armor: Fungal Withdrawal").changes[0]).toMatchObject({ key: "system.abilities.con.value", type: "subtract", value: "2>=1" });
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);

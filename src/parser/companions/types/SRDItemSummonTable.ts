@@ -230,6 +230,25 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     profiles: [{ creature: "Raven", count: "3" }],
   },
   {
+    // The Griffon's Saddlebag: Book Two; the mask's other properties are item/MasksOfTheSacredBeasts.ts,
+    // which extends the table's enricher and words the trigger
+    match: "Masks of the Sacred Beasts (Jackal)",
+    activityName: "Raise Mummy",
+    placement: "additional",
+    activationType: "special",
+    duration: { units: "spec", special: "Until you dismiss it as a bonus action, it drops to 0 hit points, or you are no longer attuned to any mask of the sacred beast" },
+    profiles: [{ creature: "Mummy" }],
+  },
+  {
+    // The Griffon's Saddlebag: Book Two; the blink cast that calls it is item/MourningsteelGhostCandle.ts
+    match: "Mourningsteel Ghost Candle",
+    activityName: "Ghostly Stand-In",
+    placement: "additional",
+    activationType: "special",
+    duration: { units: "spec", special: "Until you return from the Ethereal Plane, or it drops to 0 hit points" },
+    profiles: [{ creature: "Will-o'-Wisp" }],
+  },
+  {
     // The Griffon's Saddlebag: Book Two; the heat tolerance and Sunlight Sensitivity immunity are text only
     match: "Dune Cowl",
     activityName: "Become Giant Scorpion",

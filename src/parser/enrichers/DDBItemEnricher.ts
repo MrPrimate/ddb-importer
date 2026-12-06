@@ -120,6 +120,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Jo'Catian Denier (Longsword)": "Jo'Catian Denier",
     "Jo'Catian Denier (Scimitar)": "Jo'Catian Denier",
     "Jo'Catian Denier (Shortsword)": "Jo'Catian Denier",
+    ...Object.fromEntries(["Crocodile", "Hawk", "Jackal", "Lion", "Mule"].map((mask) => [`Masks of the Sacred Beasts (${mask})`, "Masks of the Sacred Beasts"])),
+    ...Object.fromEntries(["Greatsword", "Longsword", "Rapier", "Scimitar", "Shortsword"].map((sword) => [`Monster Tamer's ${sword}`, "Monster Tamer's Sword"])),
+    ...Object.fromEntries(["Hide", "Leather", "Studded Leather"].map((armor) => [`Myceliaweave ${armor} Armor`, "Myceliaweave Armor"])),
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -144,6 +147,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // the SRD summon table matches these too; their enrichers extend that one
     "Staff of Ruling": "Staff of Ruling",
     "Bracers of the Iron Octopus": "Bracers of the Iron Octopus",
+    "Mourningsteel Ghost Candle": "Mourningsteel Ghost Candle",
     "Conspirator's Coat": "Conspirator's Coat",
     "Wand of Wonder": "Wand of Wonder",
     "Wand of Wonder (Legacy)": "Wand of Wonder",
@@ -1061,6 +1065,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Hour and Minute": ItemEnrichers.HourAndMinute,
     "Ironleaf Impaler": ItemEnrichers.IronleafImpaler,
     "Jo'Catian Denier": ItemEnrichers.JoCatianDenier,
+    "Masks of the Sacred Beasts": ItemEnrichers.MasksOfTheSacredBeasts,
+    "Monster Tamer's Sword": ItemEnrichers.MonsterTamersSword,
+    "Myceliaweave Armor": ItemEnrichers.MyceliaweaveArmor,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,
