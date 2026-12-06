@@ -10593,6 +10593,131 @@ describe("The Griffon's Saddlebag: Book Two item pass, H (2026-12-06)", () => {
   });
 });
 
+describe("The Griffon's Saddlebag: Book Two item pass, I to K (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous") => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("spends one of the silverware's three charges per poisoned dish, with no recovery period", () => {
+    const silverware = named(ItemEnrichers.InspectorsSilverware, "Inspector's Silverware");
+    expect(silverware.activity).toMatchObject({ name: "Detect Poison", addItemConsume: true });
+    expect(silverware.override.uses).toMatchObject({ max: "3", recovery: [] });
+  });
+
+  it("enervates at the bard's spell save DC and rolls the inspiration die as the reaction", () => {
+    const instrument = named(ItemEnrichers.InstrumentOfRosesAndThorns, "Instrument of Roses and Thorns");
+    expect(instrument.stopDefaultActivity).toBe(true);
+    expect(names(instrument)).toEqual(["Enervate", "Roll Enervation Dice", "Enervation Backlash", "Unattuned Play"]);
+    const [enervate, roll, backlash, unattuned] = instrument.additionalActivities;
+    expect(enervate.build.saveOverride).toMatchObject({ ability: ["cha"], dc: { calculation: "cha" } });
+    expect(roll.overrides.data.roll.formula).toMatch(/^@scale\.[a-z-]+\.inspiration$/);
+    expect(backlash.build.damageParts[0]).toMatchObject({ number: 6, denomination: 6, types: ["necrotic"] });
+    expect(unattuned.build).toMatchObject({ saveOverride: { ability: ["con"], dc: { formula: "16" } }, targetOverride: { affects: { type: "self" } } });
+    // shown to the unattuned creatures it applies to
+    expect(unattuned.overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(effect(instrument, "Enervation Die")).toMatchObject({ activityMatch: "Enervate", options: { transfer: false, durationSeconds: 60 } });
+  });
+
+  it("bursts the impaler at the weapon's range, or the attack's target on the parent record", () => {
+    const javelin = named(ItemEnrichers.IronleafImpaler, "Ironleaf Impaler (Javelin)", "weapon");
+    javelin.ddbParser.ddbDefinition = { ...javelin.ddbParser.ddbDefinition, range: 30, longRange: 120 };
+    const [shrapnel] = javelin.additionalActivities;
+    expect(shrapnel.build).toMatchObject({
+      saveOverride: { ability: ["dex"], dc: { formula: "15" } },
+      targetOverride: { template: { type: "sphere", size: "10" } },
+      rangeOverride: { value: "120", units: "ft" },
+    });
+    expect(shrapnel.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", data: { damage: { onSave: "half" } } });
+    const parent = named(ItemEnrichers.IronleafImpaler, "Ironleaf Impaler", "ammunition");
+    expect(parent.stopDefaultActivity).toBe(true);
+    expect(parent.additionalActivities[0].build.rangeOverride).toMatchObject({ units: "spec" });
+  });
+
+  it("offers the denier's save of the wielder's choice, one per ability", () => {
+    const sword = named(ItemEnrichers.JoCatianDenier, "Jo'Catian Denier (Longsword)", "weapon");
+    expect(names(sword)).toEqual(["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"].map((label) => `Debilitating Strike (${label})`));
+    const [strength, , constitution] = sword.additionalActivities;
+    expect(strength.build.saveOverride).toMatchObject({ ability: ["str"], dc: { formula: "13" } });
+    expect(strength.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", noeffect: false });
+    // the push has no effect to apply
+    expect(constitution.overrides.noeffect).toBe(true);
+    expect(sword.effects.map((hint: any) => hint.name)).toEqual(["Strength", "Dexterity", "Intelligence", "Wisdom", "Charisma"].map((label) => `Jo'Catian Denier: ${label}`));
+    expect(effect(sword, "Jo'Catian Denier: Strength").changes).toHaveLength(4);
+    expect(effect(sword, "Jo'Catian Denier: Strength").options).toMatchObject({ transfer: false, expiry: "targetEnd" });
+    expect(effect(sword, "Jo'Catian Denier: Intelligence").ac5eChanges[0].value).toContain("once;");
+    expect(effect(sword, "Jo'Catian Denier: Intelligence").daeSpecialDurations).toEqual(["1Attack:msak", "1Attack:rsak"]);
+    expect(effect(sword, "Jo'Catian Denier: Wisdom").midiChanges).toHaveLength(1);
+    expect(effect(sword, "Jo'Catian Denier: Wisdom").ac5eChanges).toHaveLength(1);
+    expect(effect(sword, "Jo'Catian Denier: Charisma").ac5eChanges[0].value).toContain("opponentActorUuid !== effectOriginActor.actorUuid");
+  });
+
+  it("rebukes with a 1d6 reduction and one save Disadvantage effect per ability", () => {
+    const shield = named(ItemEnrichers.JoCatianRebuker, "Jo'Catian Rebuker", "armor");
+    const [rebuke] = shield.additionalActivities;
+    expect(rebuke.init.name).toBe("Rebuke");
+    expect(rebuke.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", noeffect: false, data: { roll: { formula: "1d6" }, midiProperties: { chooseEffects: true } } });
+    expect(shield.effects).toHaveLength(6);
+    expect(effect(shield, "Rebuked: Dexterity")).toMatchObject({
+      changes: [{ key: "system.abilities.dex.save.roll.mode", value: "-1" }],
+      options: { transfer: false, expiry: "targetEnd" },
+    });
+  });
+
+  it("spends the spoon's dawn use on Seera and gives Tox its own utility", () => {
+    const spoon = named(ItemEnrichers.KestrasBentSpoon, "Kestra's Bent Spoon");
+    expect(spoon.activity).toMatchObject({ name: "Seera", addItemConsume: true });
+    expect(names(spoon)).toEqual(["Tox"]);
+  });
+
+  it("spends the monk's pool for a second deflection only when the character has it", () => {
+    const blade = named(ItemEnrichers.KiBlade, "Ki Blade", "weapon");
+    expect(names(blade)).toEqual(["Strike the Missile", "Deflect Again"]);
+    expect(blade.additionalActivities[0].overrides.data.roll).toMatchObject({ formula: "1d10" });
+    blade.hasClassFeature = () => false;
+    expect(blade.additionalActivities[1].overrides.additionalConsumptionTargets).toBeUndefined();
+    expect(blade.additionalActivities[1].build.activationOverride.condition).toContain("spend 1 ki (Focus) point");
+    blade.hasClassFeature = ({ featureName }: { featureName: string }) => featureName === "Ki";
+    expect(blade.additionalActivities[1].overrides).toMatchObject({
+      noConsumeTargets: false,
+      additionalConsumptionTargets: [{ type: "itemUses", target: "feat:monks-focus", value: "1" }],
+    });
+  });
+
+  it("strings a nonmagical ranged weapon and adds a weapon-die rider", () => {
+    const string = named(ItemEnrichers.KineticBowstring, "Kinetic Bowstring");
+    expect(string.type).toBe("enchant");
+    expect(string.activity.data.restrictions).toEqual({ type: "weapon", categories: ["simpleR", "martialR"], allowMagical: false });
+    const [shot] = string.additionalActivities;
+    expect(shot.overrides.data.damage.parts).toMatchObject([{ custom: { enabled: true, formula: "1d@item.damage.base.denomination" }, types: ["piercing", "bludgeoning"] }]);
+    expect(shot.overrides.allowCritical).toBe(true);
+    const enchant = effect(string, "Kinetic Bowstring");
+    expect(enchant.data.flags.ddbimporter.activityRiders).toEqual([shot.init.id]);
+  });
+
+  it("enchants the unarmed strike with the band's tentacle lash rider", () => {
+    const band = named(ItemEnrichers.KrakenBand, "Kraken Band");
+    expect(band.type).toBe("enchant");
+    expect(band.activity.data.restrictions).toMatchObject({ type: "weapon", categories: ["natural"] });
+    expect(names(band)).toEqual(["Tentacle Lash", "Tentacle Grapple"]);
+    const [lash, grapple] = band.additionalActivities;
+    expect(lash.init.type).toBe("attack");
+    expect(lash.overrides.data.attack.type).toEqual({ value: "melee", classification: "unarmed" });
+    expect(lash.overrides.data).toMatchObject({ range: { value: "15", units: "ft" }, damage: { includeBase: true, parts: [{ number: 1, denomination: 6, types: ["acid"] }] } });
+    expect(grapple.build.rangeOverride).toMatchObject({ value: "15", units: "ft" });
+    expect(effect(band, "Kraken Band").data.flags.ddbimporter.activityRiders).toEqual([lash.init.id]);
+    expect(effect(band, "Kraken Band: Tentacle Reach").ac5eChanges[0].value).toBe("reach=15; activity.name === 'Tentacle Lash'");
+  });
+});
+
 describe("casts spending the wielder's spell slots", () => {
   it("MonsterHuntersWeapon: hunter's mark on a hit spends a slot of 1st level or higher", async () => {
     const casts = await parsedCasts(ItemEnrichers.MonsterHuntersWeapon, ["Hunter's Mark"]);
