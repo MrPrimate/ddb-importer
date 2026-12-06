@@ -88,7 +88,8 @@ export default class PlayStateReview {
           if (Array.isArray(activityFlag) && activityFlag.includes(activity.name ?? "")) continue;
           const original = existingSystem.activities[activity._id ?? ""]
             ?? existingActivities.find((candidate) => Boolean(activity.name) && candidate.name === activity.name);
-          if (!original?.uses) continue;
+          // an existing activity without a max of its own has no spent count to keep (restoreActivityUseSpent)
+          if (!original?.uses || !hasUsesMax(original.uses.max)) continue;
           const foundrySpent = spentNumber(original.uses.spent);
           const ddbSpent = spentNumber(activity.uses.spent);
           if (foundrySpent === ddbSpent) continue;

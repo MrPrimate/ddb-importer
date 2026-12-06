@@ -126,6 +126,15 @@ describe("DDBItemImporter.restoreActivityUseSpent", () => {
     expect(item.system.activities.ddbConcoctElixir.uses.spent).toBe(0);
   });
 
+  it("keeps the new default when the existing activity had no max of its own", () => {
+    const existing = makeItem({ activities: { ddbConcoctElixir: makeActivity({ id: "ddbConcoctElixir", name: "Concoct Elixir", max: "", spent: 0 }) } });
+    const item = makeItem({ activities: { ddbConcoctElixir: makeActivity({ id: "ddbConcoctElixir", name: "Concoct Elixir", max: "1", spent: 1 }) } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, true);
+
+    expect(item.system.activities.ddbConcoctElixir.uses.spent).toBe(1);
+  });
+
   it("clamps a retained value to a max that shrank between imports", () => {
     const existing = makeItem({ activities: { ddbConcoctElixir: makeActivity({ id: "ddbConcoctElixir", name: "Concoct Elixir", max: "5", spent: 5 }) } });
     const item = makeItem({ activities: { ddbConcoctElixir: makeActivity({ id: "ddbConcoctElixir", name: "Concoct Elixir", max: "2", spent: 0 }) } });

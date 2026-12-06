@@ -135,6 +135,19 @@ describe("PlayStateReview", () => {
       ]);
     });
 
+    it("leaves out an activity whose existing copy had no maximum of its own", () => {
+      const existing = liveItem({
+        spent: 0,
+        activities: { castAAAAAAAAAAAA: activity("castAAAAAAAAAAAA", "Call Deity", "", 0) },
+      });
+      const item = parsedItem({
+        spent: 0,
+        activities: { castAAAAAAAAAAAA: activity("castAAAAAAAAAAAA", "Call Deity", "1", 1) },
+      });
+
+      expect(PlayStateReview.itemRows([{ item, existing }], NO_DEFAULTS)).toEqual([]);
+    });
+
     it("lists a quantity difference under inventory", () => {
       const rows = PlayStateReview.itemRows([{
         item: parsedItem({ name: "Arrows", type: "consumable", quantity: 20, spent: 0, max: "" }),

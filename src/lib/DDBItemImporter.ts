@@ -305,6 +305,9 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
       if (ids && !ids.includes(activity._id ?? "") && !ids.includes(original?._id ?? "")) continue;
       const spent = original?.uses?.spent;
       if (typeof spent !== "number") continue;
+      // nor does one on an existing activity without a max (a cast that spent the item's uses)
+      const originalMax = original?.uses?.max;
+      if (originalMax === undefined || originalMax === null || `${originalMax}`.trim() === "") continue;
 
       const literalMax = (/^\d+$/).test(`${max}`.trim())
         ? Number.parseInt(`${max}`.trim())
