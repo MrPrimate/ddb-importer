@@ -161,7 +161,11 @@ export default class SystemHelpers {
 
   static parseBasicDamageFormula(data: I5eDamagePart, formula: string | number, { stripMod = false } = {}) {
     const basicMatchRegex = /^\s*(\d+)d(\d+)(?:\s*([+|-])\s*(@?[\w\d.-]+))?\s*$/i;
-    const damageMatch = `${formula}`.match(basicMatchRegex);
+    // "1d6 + @mod + 1" (a monster weapon whose damage bonus differs from its ability modifier)
+    // drops the @mod term first, so the die stays on the part instead of the whole string landing
+    // in the bonus
+    const basicFormula = stripMod ? `${formula}`.replace(/\s*\+\s*@mod\b(?=\s*(?:[+-]|$))/i, "") : `${formula}`;
+    const damageMatch = basicFormula.match(basicMatchRegex);
 
     if (damageMatch && CONFIG.DND5E.dieSteps.includes(Number(damageMatch[2]))) {
       data.number = Number(damageMatch[1]);

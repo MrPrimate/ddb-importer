@@ -53,6 +53,16 @@ describe("parseBasicDamageFormula", () => {
     expect(data.bonus).toBe("");
   });
 
+  it("keeps the die when stripMod drops @mod from a dice + @mod + flat formula", () => {
+    const plus = makePart();
+    SystemHelpers.parseBasicDamageFormula(plus, "1d6 + @mod  + 1", { stripMod: true });
+    expect(plus).toMatchObject({ number: 1, denomination: 6, bonus: "1" });
+    const minus = makePart();
+    SystemHelpers.parseBasicDamageFormula(minus, "2d8 + @mod   -3", { stripMod: true });
+    expect(minus).toMatchObject({ number: 2, denomination: 8, bonus: "-3" });
+    expect(minus.custom).toBeUndefined();
+  });
+
   it("treats a plain integer formula as a bonus", () => {
     const data = makePart();
     SystemHelpers.parseBasicDamageFormula(data, "5");
