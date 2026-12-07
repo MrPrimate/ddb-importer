@@ -2344,6 +2344,7 @@ ${this.data.system.description.value}
     }
     const followUp = ridesOnPrimary ? this.#followUpHealActivation : null;
     const selfTarget = this.#healsItself ? this.#selfTarget : null;
+    const chosen = selfTarget ? null : this.#healChosenCreature;
     // a heal already built for the same roll (an enricher's "Temporary Hit Points", a lair
     // option's) is not built twice
     const roll = (part: Partial<I5eDamagePart>) => `${part.number ?? ""}d${part.denomination ?? ""}${part.bonus ?? ""}:${[...(part.types ?? [])].join()}`;
@@ -2364,6 +2365,8 @@ ${this.data.system.description.value}
           ...(followUp ? { activationOverride: followUp } : {}),
           // a heal of the monster itself has no reach, whatever the attack it rides on has
           ...(selfTarget ? { targetOverride: selfTarget, rangeOverride: { value: null, units: "self", special: "" } } : {}),
+          // nor does a heal of one chosen creature take the area of the save it follows
+          ...(chosen ? { targetOverride: chosen.target, ...(chosen.range ? { rangeOverride: chosen.range } : {}) } : {}),
         },
       } as IAdditionalActivityOutline;
       this.additionalActivities.push(data);
@@ -2377,6 +2380,34 @@ ${this.data.system.description.value}
       affects: { count: "", type: "self", choice: false, special: "" },
       prompt: false,
       override: false,
+    };
+  }
+
+  /**
+   * A heal of one creature the monster picks, beside an area it has already hit: "Alustriel or one
+   * creature of her choice within 60 feet of her then regains 10 (3d6) hit points", "One ally within
+   * 30 feet of the chaplain regains". The heal targets that one creature at the range the sentence
+   * gives, never the cone or sphere of the save it follows.
+   */
+  get #healChosenCreature(): { target: I5eActivityTarget; range: I5eActivityRange | null } | null {
+    const sentence = this.strippedHtml.split(/(?<=[.!?])\s+/).find((part) => DDBMonsterDamage.REGAIN_EXPRESSION.test(part));
+    if (!sentence) return null;
+    // the clause that ends at "regains" names who regains: "if it has at least one creature
+    // swallowed, the scion deals ... and regains" is the monster's own heal
+    const clause = (sentence.split(/\bregains?\b/i)[0].split(/[,;]|\band\b/i).map((part) => part.trim()).filter(Boolean).at(-1) ?? "")
+      .replace(/^(?:additionally|then)\s+/i, "");
+    if (!(/^(?:[\w'’-]+(?: [\w'’-]+)? or )?one (?:creature|ally|target)\b/i).test(clause)) return null;
+    // "one ally of the priest within 20 feet of the target" is measured from the target, so the
+    // activity keeps its own range
+    const distance = (/\bwithin (\d+) (?:feet|foot|ft)\b(?! of the target\b)/i).exec(clause)?.[1];
+    return {
+      target: {
+        template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        affects: { count: "1", type: "creature", choice: false, special: "" },
+        prompt: false,
+        override: false,
+      },
+      range: distance ? { value: distance, units: "ft", special: "" } : null,
     };
   }
 
@@ -2397,13 +2428,19 @@ ${this.data.system.description.value}
     const before = regain
       ? sentence.split(/\bregains?\b/i)[0]
       : sentence.slice(0, DDBMonsterDamage.TEMP_HP_EXPRESSION.exec(sentence)?.index ?? 0);
-    const subject = before.split(/,|;|\band\b/i).pop()?.trim().toLowerCase() ?? "";
+    const pieces = before.split(/,|;|\band\b/i).map((piece) => piece.trim().toLowerCase());
+    let subject = pieces.pop() ?? "";
+    // "the scion deals 10 (3d6) force damage to each swallowed creature and regains 10 hit points":
+    // nothing between "and" and "regains", so the clause before names the subject at its start
+    const shared = !subject && pieces.length > 0;
+    if (shared) subject = pieces.pop() ?? "";
     if (!subject || (/\bor\b/).test(subject)) return false;
     const stop = new Set(["the", "of", "and", "young", "adult", "ancient", "elder", "greater", "lesser", "giant", "swarm"]);
     const words = (this.ddbMonster.name ?? "").toLowerCase().split(/[\s,()'’-]+/)
       .filter((word) => word.length > 3 && !stop.has(word));
     const namesMonster = (text: string) => words.some((word) => new RegExp(`\\b${word}\\b`).test(text));
     const bare = subject.replace(/^(?:then\s+)?(?:the\s+)?/, "");
+    if (shared) return namesMonster(bare.split(/\s+/).slice(0, 2).join(" "));
     if (namesMonster(bare) && bare.split(/\s+/).length <= 3) return true;
     return (/^(?:it|he|she|they)$/).test(bare) && namesMonster(before.toLowerCase().slice(0, before.toLowerCase().lastIndexOf(bare)));
   }
