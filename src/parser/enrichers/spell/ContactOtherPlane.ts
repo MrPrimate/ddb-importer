@@ -1,7 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
- * Contact Other Plane: the DC 15 Intelligence save against the entity, with 6d6 psychic damage and insanity until a long rest on a failure.
+ * Contact Other Plane: the DC 15 Intelligence save against the entity, with 6d6 psychic damage and,
+ * until a long rest, insanity (2014) or the Incapacitated condition (2024) on a failure. Nothing
+ * happens on a success.
  */
 export default class ContactOtherPlane extends DDBEnricherData {
 
@@ -16,15 +18,18 @@ export default class ContactOtherPlane extends DDBEnricherData {
       data: {
         save: {
           ability: ["int"],
-          dc: { calculation: "custom", formula: "15" },
+          // dnd5e reads the formula only when the calculation is empty
+          dc: { calculation: "", formula: "15" },
         },
         damage: {
-          onSave: "half",
+          onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 6,
               denomination: 6,
               types: ["psychic"],
+              // the damage does not grow with a higher slot
+              scalingMode: "none",
             }),
           ],
         },
@@ -34,12 +39,25 @@ export default class ContactOtherPlane extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     return [
-      {
-        name: "Contact Other Plane: Insanity",
-        options: {
-          description: "On a failed save you can't cast spells or take actions until you finish a Long Rest, unless cured by Greater Restoration.",
+      this.is2014
+        ? {
+          // no Incapacitated status: under 2024 rules it would add Initiative Disadvantage
+          name: "Contact Other Plane: Insanity",
+          options: {
+            durationSeconds: null,
+            expiry: "longRest",
+            description: "On a failed save only. Insane until you finish a Long Rest: you can't take actions, can't understand what other creatures say, can't read, and speak only in gibberish. Greater Restoration ends this effect.",
+          },
+        }
+        : {
+          name: "Contact Other Plane: Incapacitated",
+          statuses: ["Incapacitated"],
+          options: {
+            durationSeconds: null,
+            expiry: "longRest",
+            description: "On a failed save only. Incapacitated until you finish a Long Rest. Greater Restoration ends this effect.",
+          },
         },
-      },
     ];
   }
 

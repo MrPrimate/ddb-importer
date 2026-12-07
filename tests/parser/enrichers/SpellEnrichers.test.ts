@@ -233,6 +233,27 @@ describe("BanishingSmite", () => {
   });
 });
 
+describe("ContactOtherPlane", () => {
+  const Enricher = SpellEnrichers.ContactOtherPlane;
+
+  it("saves against a fixed DC 15, with no damage on a success", () => {
+    const e = build(Enricher);
+    expect(e.activity.data.save.dc).toEqual({ calculation: "", formula: "15" });
+    expect(e.activity.data.damage.onSave).toBe("none");
+    expect(e.activity.data.damage.parts[0].scaling.mode).toBe("none");
+  });
+
+  it("lasts until a Long Rest: Incapacitated in 2024, insanity in 2014", () => {
+    const modern = build(Enricher).effects[0];
+    expect(modern).toMatchObject({ statuses: ["Incapacitated"], options: { durationSeconds: null, expiry: "longRest" } });
+    const legacy = build(Enricher, { is2014: true }).effects[0];
+    expect(legacy.name).toBe("Contact Other Plane: Insanity");
+    expect(legacy.statuses).toBeUndefined();
+    expect(legacy.options.description).toMatch(/^On a failed save only/);
+    expect(legacy.options).toMatchObject({ durationSeconds: null, expiry: "longRest" });
+  });
+});
+
 describe("BrandingSmite", () => {
   const Enricher = SpellEnrichers.BrandingSmite;
 
