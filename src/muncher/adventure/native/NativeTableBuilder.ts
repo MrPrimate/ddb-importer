@@ -31,6 +31,7 @@ export async function buildTables(
 ): Promise<{ tables: I5eTableData[]; folders: I5eFolderData[]; updatedContentById: Map<number, string> }> {
   const tables: I5eTableData[] = [];
   const updatedContentById = new Map<number, string>();
+  const usedKeys = new Set<string>();
 
   // chapter title lookup (chapter rows carry a cobaltId)
   const titleByCobalt = new Map<number, string>();
@@ -114,14 +115,22 @@ export async function buildTables(
 
         // Assign deterministic id, folder, sort, ownership + ddb flags in place.
         const finalizeTable = (table: I5eTableData): string => {
-          table._id = idFactory.getId(NativeIdFactory.makeKey({
+          const baseKey = NativeIdFactory.makeKey({
             docType: "RollTable",
             ddbId: row.id,
             cobaltId: row.cobaltId,
             parentId: row.parentId,
             contentChunkId,
             name: table.name,
-          }));
+          });
+          // Two tables on one key (same page, chunk and name) would share an id, and Foundry
+          // rejects the whole create batch over a duplicate _id. The first keeps the plain key so
+          // its id is stable across re-imports; later ones get a numbered key.
+          let key = baseKey;
+          for (let n = 2; usedKeys.has(key); n++) key = `${baseKey}|dup:${n}`;
+          if (key !== baseKey) logger.warn(`NativeTableBuilder: duplicate table "${table.name}" in "${row.title}", using a numbered id`);
+          usedKeys.add(key);
+          table._id = idFactory.getId(key);
           table.folder = tableFolderId;
           table.sort = TABLE_SORT + row.id;
           table.ownership = { default: 0 };

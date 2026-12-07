@@ -148,7 +148,10 @@ export function buildTable({ parsedTable, keys, diceKeys, tableName, parentName,
   const generatedTables: I5eTableData[] = [];
 
   diceKeys.forEach((diceKey) => {
-    const nameExtension = parseInt(diceKey) > 1 ? ` [${diceKey}]` : "";
+    // One table per dice column: with several columns (a d6 and a d100 over the same results)
+    // every table is suffixed, as `parseInt("d6")` is NaN and would leave them sharing a name,
+    // and the name keys the table's id and compendium match.
+    const nameExtension = (diceKeys.length > 1 || parseInt(diceKey) > 1) ? ` [${diceKey}]` : "";
     const realName = ((tableName && tableName !== "") ? tableName : "Unnamed Table") + nameExtension;
     logger.debug(`Generating table ${realName}`);
 

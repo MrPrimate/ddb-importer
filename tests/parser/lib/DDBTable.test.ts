@@ -183,6 +183,38 @@ describe("buildTable - joined columns", () => {
 // Non-roll table (must not become a RollTable)
 // =============================================================================
 
+// Two dice columns over the same results (a d6 and a d100 alternative), the shape of the
+// table--moot-two-dice-cols omen tables.
+const TWO_DICE_COLUMNS_TABLE = `
+<table class="table-compendium table--generic-dice table--left-col3" data-content-chunk-id="5b21c0aa">
+<thead><tr><th>d6</th><th>d100</th><th>Harbor Sign</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>01</td><td>A gull drops a silver ring at your feet.</td></tr>
+<tr><td>2</td><td>02</td><td>Every lantern on the quay gutters at once.</td></tr>
+<tr><td>3</td><td>03</td><td>The tide goes out and does not come back for an hour.</td></tr>
+<tr><td>4</td><td>04</td><td>A ship's bell rings from an empty berth.</td></tr>
+<tr><td>5</td><td>05</td><td>Fish leap onto the pier in a perfect circle.</td></tr>
+<tr><td>6</td><td>06</td><td>The harbor water turns briefly warm.</td></tr>
+</tbody>
+</table>`;
+
+describe("buildTable - two dice columns", () => {
+  it("names each column's table with its die so the two never share a name", () => {
+    const tables = build(TWO_DICE_COLUMNS_TABLE, "Harbor Signs");
+    expect(tables.map((t) => [t.name, t.formula])).toEqual([
+      ["Harbor Signs [d6]", "d6"],
+      ["Harbor Signs [d100]", "d100"],
+    ]);
+    expect(tables[1].results!.map((r) => r.range)).toEqual([
+      [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6],
+    ]);
+  });
+
+  it("leaves a single-column table unsuffixed", () => {
+    expect(build(REGULAR_TABLE, "Lighthouse Rumor")[0].name).toBe("Lighthouse Rumor");
+  });
+});
+
 describe("buildTable - non-roll table", () => {
   it("has no dice columns and is therefore skipped", () => {
     expect(findDiceColumns(tableNode(NON_ROLL_TABLE))).toEqual([]);
