@@ -14284,3 +14284,165 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 4 (2026-12-07)", ()
     expect(pearl.effects[1].options.disabled).toBeUndefined();
   });
 });
+
+describe("The Griffon's Saddlebag: Book One item pass, batch 5 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment", canAttune = false) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: false,
+      data,
+      ddbParser: {
+        ...parser,
+        data,
+        parsingType,
+        originalName: name,
+        ddbName: name,
+        ddbDefinition: { description: "", canAttune, sources: [{ sourceId: 229, sourceType: 1 }] },
+      },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("gates attuned weapons' strikes on magic and keeps side activities off midi's hit path", () => {
+    for (const [Enricher, name, strike] of [
+      [ItemEnrichers.PlanarRapier, "Planar Rapier", "Extended Strike"],
+      [ItemEnrichers.PuritySpear, "Purity Spear", "Charge"],
+      [ItemEnrichers.RadiantDefender, "Radiant Defender", "Retaliating Strike"],
+      [ItemEnrichers.ShadowDrinker, "Shadow Drinker", "Shrouded Strike"],
+      [ItemEnrichers.SlingOfTheTinyGiant, "Sling of the Tiny Giant", "Two Sizes Larger"],
+    ] as const) {
+      const weapon = named(Enricher, name, "weapon", "weapon", true);
+      expect(activity(weapon, strike).overrides.data.visibility, name).toEqual({ requireMagic: true });
+      for (const side of weapon.additionalActivities.filter((candidate: any) => candidate.init.type !== "attack")) {
+        expect(side.overrides.data.midiProperties?.otherActivityCompatible, `${name}: ${side.init.name}`).toBe(false);
+      }
+    }
+    expect(activity(named(ItemEnrichers.RadiantDefender, "Radiant Defender", "weapon", "weapon", true), "Retaliating Strike").build.activationOverride.type).toBe("reaction");
+    expect(activity(named(ItemEnrichers.PlanarRapier, "Planar Rapier", "weapon", "weapon", true), "Extended Strike").overrides.data.range).toMatchObject({ value: "10", units: "ft" });
+  });
+
+  it("gives the tiny giant's size strikes distinct ids and dice", () => {
+    const sling = named(ItemEnrichers.SlingOfTheTinyGiant, "Sling of the Tiny Giant", "weapon", "weapon", true);
+    const strikes = ["One Size Larger", "Two Sizes Larger", "Three Sizes Larger"].map((name) => activity(sling, name));
+    expect(new Set(strikes.map((strike) => strike.init.id)).size).toBe(3);
+    expect(strikes.map((strike) => strike.overrides.data.damage.parts[0].number)).toEqual([1, 2, 3]);
+    expect(effect(sling, "Sling of the Tiny Giant: Prone").statuses).toEqual(["Prone"]);
+  });
+
+  it("moves every-hit dice on attuned weapons into attunement-gated enchantments", () => {
+    for (const [Enricher, name, effectName] of [
+      [ItemEnrichers.RocborneHandBallista, "Rocborne Hand Ballista", "Rocborne Hand Ballista: Roc's Screech"],
+      [ItemEnrichers.ScreamingLongbow, "Screaming Longbow", "Screaming Longbow: Howling Arrows"],
+    ] as const) {
+      const weapon = named(Enricher, name, "weapon", "weapon", true);
+      expect(weapon.activity.data.damage.parts, name).toEqual([]);
+      expect(effect(weapon, effectName), name).toBeDefined();
+    }
+    const ballista = named(ItemEnrichers.RocborneHandBallista, "Rocborne Hand Ballista", "weapon", "weapon", true);
+    expect(effect(ballista, "Rocborne Hand Ballista: Pinned").options.expiry).toBe("targetStart");
+  });
+
+  it("drops the bound crossbow's Loading property and builds the tether pair", () => {
+    const crossbow = named(ItemEnrichers.ReapAndSew, "Reap and Sew", "weapon", "weapon", true);
+    const weapon = { system: { properties: ["amm", "lod", "two", "mgc"] } };
+    crossbow.override.func({ enricher: { data: weapon } });
+    expect(weapon.system.properties).toEqual(["amm", "two", "mgc"]);
+    expect(names(crossbow)).toEqual(["Tether", "Strain Against the Tether", "Curse: Urge to Craft", "Cast Mending"]);
+    expect(activity(crossbow, "Tether").overrides.itemConsumeValue).toBe("1");
+  });
+
+  it("pools signet charges per record and splits the fey court's reactions", () => {
+    const single = named(ItemEnrichers.SignetRingsOfBlindnessDeafnessAndSilence, "Signet Ring of Deafness", "wondrous", "equipment");
+    expect(single.activity.name).toBe("End Deafness");
+    expect(single.additionalActivities).toEqual([]);
+    expect(single.override.uses).toMatchObject({ max: "1" });
+    const set = named(ItemEnrichers.SignetRingsOfBlindnessDeafnessAndSilence, "Signet Rings of Blindness, Deafness, and Silence (Set)");
+    expect(set.override.uses).toMatchObject({ max: "3" });
+    expect(names(set)).toEqual(["End Deafness", "Speak Through Silence"]);
+    const court = named(ItemEnrichers.SignetRingsOfTheFeyCourt, "Signet Rings of the Fey Court", "wondrous", "equipment", true);
+    expect(court.override.uses).toMatchObject({ max: "8", recovery: [{ period: "lr", type: "recoverAll" }] });
+    expect(court.activity).toMatchObject({ name: "Magic Resistance", itemConsumeValue: "2" });
+    expect(names(court)).toHaveLength(4);
+    expect(effect(court, "Signet Rings of the Fey Court: Winter").changes[0].value).toBe("cold");
+  });
+
+  it("spends food from the stack and enchants the unarmed strike for smash potatoes", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.ShieldingTurtleSugarbombs, "Shielding Turtle Sugarbombs"],
+      [ItemEnrichers.SmashPotatoes, "Smash Potatoes"],
+    ] as const) {
+      expect(named(Enricher, name).override.spendOwnQuantity, name).toBe(true);
+    }
+    const potato = named(ItemEnrichers.SmashPotatoes, "Smash Potatoes");
+    expect(potato.stopDefaultActivity).toBe(true);
+    expect(activity(potato, "Eat a Smash Potato").init.type).toBe("enchant");
+    expect(effect(potato, "Eat a Smash Potato").changes.map((change: any) => change.value)).toContain("1d4 + @mod");
+    const turtle = named(ItemEnrichers.ShieldingTurtleSugarbombs, "Shielding Turtle Sugarbombs");
+    expect(effect(turtle, "Shielding Turtle Sugarbomb: Sluggish").changes[0]).toMatchObject({ key: "system.attributes.movement.bonus", value: "-10" });
+  });
+
+  it("uses dnd5e 6 movement and roll-mode keys", () => {
+    const rod = named(ItemEnrichers.RocborneRod, "Rocborne Rod", "wondrous", "equipment", true);
+    expect(effect(rod, "Rocborne Rod: Roc Wings").changes[0].key).toBe("system.attributes.movement.speeds.fly");
+    expect(rod.activity.data.target.template).toMatchObject({ type: "cylinder", size: "20", height: "60" });
+    const ring = named(ItemEnrichers.RingOfSeething, "Ring of Seething", "wondrous", "equipment", true);
+    expect(effect(ring, "Ring of Seething: Curse: Seething").changes[0].key).toBe("system.rolls.attack.mode");
+    const ward = named(ItemEnrichers.ShadowWard, "Shadow Ward", "wondrous", "equipment", true);
+    expect(effect(ward, "Shadow Ward: Stealth").changes[0].key).toBe("system.skills.ste.roll.mode");
+    expect(ward.type).toBe("teleport");
+  });
+
+  it("replaces the silver eagle weapons' dice with 2d6 and doubles the minotaur's carrying capacity", () => {
+    const greataxe = named(ItemEnrichers.SilverEagleWeapons, "Silver Eagle Greataxe", "weapon", "weapon");
+    expect(greataxe.override.data.system.damage.base).toEqual({ number: 2, denomination: 6, types: ["slashing"] });
+    expect(greataxe.activity.data.damage.parts).toEqual([]);
+    expect(named(ItemEnrichers.SilverEagleWeapons, "Silver Eagle Weapons", "ammunition", "consumable").override).toEqual({});
+    const septum = named(ItemEnrichers.SeptumRingOfTheGreatMinotaur, "Septum Ring of the Great Minotaur", "wondrous", "equipment", true);
+    expect(septum.effects[0].changes[0]).toMatchObject({ key: "system.attributes.encumbrance.multipliers.overall", value: "2", type: "multiply" });
+  });
+
+  it("gives the retaliating shields their saves and pools", () => {
+    const bloom = named(ItemEnrichers.RetaliatingBloomShield, "Retaliating Bloom Shield");
+    expect(bloom.activity.data.damage.onSave).toBe("half");
+    expect(bloom.clearAutoStatusEffect).toBe(true);
+    const ink = named(ItemEnrichers.RetaliatingShieldOfInk, "Retaliating Shield of Ink");
+    expect(ink.override.uses).toMatchObject({ max: "3" });
+    expect(ink.activity.data.save.dc.formula).toBe("13");
+    expect(activity(ink, "Spray Ink: Common Ink").build.saveOverride.dc.formula).toBe("10");
+    expect(effect(ink, "Retaliating Shield of Ink: Blinded").activitiesMatch).toHaveLength(2);
+  });
+
+  it("makes reviewed activations, uses and fallbacks match the text", () => {
+    const pierce = activity(named(ItemEnrichers.PlanarRapier, "Planar Rapier", "weapon", "weapon", true), "Pierce Through");
+    expect(pierce.build.activationOverride).toMatchObject({ type: "special", value: null });
+    expect(pierce.overrides.data.range).toMatchObject({ value: "10", units: "ft" });
+    const choker = named(ItemEnrichers.ServitudeChoker, "Servitude Choker", "wondrous", "equipment", true);
+    expect(choker.activity.data.uses).toEqual({ spent: 0, max: "1", recovery: [] });
+    expect(choker.override.retainActivityUseSpent).toBe(true);
+    expect(activity(choker, "Command the Servant").build.targetOverride.affects.type).toBe("creature");
+    const sentinel = named(ItemEnrichers.RingOfTheFowlSentinel, "Ring of the Fowl Sentinel", "wondrous", "equipment", true);
+    expect(effect(sentinel, "Ring of the Fowl Sentinel: Sentinel").changes.map((change: any) => change.key))
+      .toEqual(expect.arrayContaining(["system.attributes.movement.multiplier", "system.skills.prc.roll.bonus"]));
+    const pipe = named(ItemEnrichers.ShadowsmokeDragonPipe, "Shadowsmoke Dragon Pipe", "wondrous", "equipment", true);
+    expect(activity(pipe, "Use the Smoke Ring").build.activationOverride.type).toBe("bonus");
+    expect(effect(pipe, "Shadowsmoke Dragon Pipe: Vanished").activitiesMatch).toEqual(["Blow a Smoke Ring", "Use the Smoke Ring"]);
+    expect(names(named(ItemEnrichers.RingsOfFireIceStoneAndWind, "Ring of Ice", "wondrous", "equipment", true))).toEqual(["Cast Wall of Ice"]);
+    expect(names(named(ItemEnrichers.RingsOfFireIceStoneAndWind, "Rings of Fire, Ice, Stone, and Wind", "wondrous", "equipment", true))).toHaveLength(4);
+    const seething = named(ItemEnrichers.RingOfSeething, "Ring of Seething", "wondrous", "equipment", true);
+    expect(seething.effects.filter((candidate: any) => candidate.name === "Ring of Seething: Curse: Wary")).toHaveLength(2);
+  });
+
+  it("gives the quickdraw one shot shared by both firing modes and a reload", () => {
+    const quickdraw = named(ItemEnrichers.Quickdraw, "Quickdraw", "weapon", "weapon");
+    expect(quickdraw.override.uses).toMatchObject({ max: "1" });
+    expect(quickdraw.activity.addItemConsume).toBe(true);
+    expect(activity(quickdraw, "Quick Shot").build.activationOverride.type).toBe("reaction");
+    expect(activity(quickdraw, "Reload and Reset the Rings").overrides.itemConsumeValue).toBe("-@item.uses.spent");
+    expect(activity(quickdraw, "Quick Shot").build.generateRange).toBe(false);
+    expect(names(named(ItemEnrichers.RingOfGestures, "Ring of Gestures"))).toEqual(["Cast Minor Illusion"]);
+  });
+});
