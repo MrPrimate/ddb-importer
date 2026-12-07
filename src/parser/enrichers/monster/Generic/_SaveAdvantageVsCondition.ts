@@ -43,7 +43,7 @@ export default class _SaveAdvantageVsCondition extends DDBEnricherData {
       {
         options: {
           transfer: true,
-          description: `Advantage on saving throws against: ${this.saveAdvantageLabel}. Automated for the initial save only; repeat saves to end a condition are not detected.`,
+          description: `Advantage on saving throws against: ${this.saveAdvantageLabel}.${this.saveAdvantageStatuses.length > 0 ? " Automated for the initial save only; repeat saves to end a condition are not detected." : ""}`,
         },
         name: this.name,
         ac5eOnly: true,

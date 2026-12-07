@@ -297,3 +297,39 @@ describe("teleports that also hide", () => {
     expect(e.effects).toEqual([]);
   });
 });
+
+describe("Skulker", () => {
+  function skulker(text: string): any {
+    const e = makeEnricherData(MonsterEnrichers.Generic.Skulker, {
+      name: "Skulker",
+      actions: null,
+      ddbParser: {
+        strippedHtml: text,
+        actionData: { damageParts: [], healingParts: [], activation: { type: "special", value: null, condition: "" } },
+      },
+    });
+    e.document = { system: { activities: {} }, effects: [] };
+    return e;
+  }
+
+  it("keeps the Hide offer of the bonus action wording", () => {
+    const e = skulker("The lurker can take the Hide action as a bonus action on each of its turns.");
+    expect(e.offers.map((offer: any) => offer.name)).toEqual(["Hide"]);
+    expect(e.effects.some((effect: any) => effect.ac5eOnly)).toBe(false);
+  });
+
+  it.each([
+    "The lurker has advantage on Stealth checks made in dim light or total darkness.",
+    "The lurker has advantage on Dexterity (Stealth) checks made in dim light or darkness.",
+  ])("reads dim light Stealth advantage from the light level: %s", (text) => {
+    const e = skulker(text);
+    expect(e.offers).toEqual([]);
+    const changes = e.effects.flatMap((effect: any) => effect.ac5eChanges ?? []);
+    expect(changes).toEqual([
+      expect.objectContaining({
+        key: "flags.automated-conditions-5e.skill.advantage",
+        value: "skill.ste && (rollingActor.lightLevel.dim || rollingActor.lightLevel.darkness)",
+      }),
+    ]);
+  });
+});

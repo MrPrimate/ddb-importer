@@ -56,6 +56,10 @@ import SureFooted from "../../../src/parser/enrichers/monster/Generic/SureFooted
 import DuergarResilience from "../../../src/parser/enrichers/monster/Generic/DuergarResilience";
 import TurnResistance from "../../../src/parser/enrichers/monster/Generic/TurnResistance";
 import Ambusher from "../../../src/parser/enrichers/monster/Generic/Ambusher";
+import GnomeCunning from "../../../src/parser/enrichers/monster/Generic/GnomeCunning";
+import Resilience from "../../../src/parser/enrichers/monster/Generic/Resilience";
+import Lance from "../../../src/parser/enrichers/monster/Generic/Lance";
+import SurpriseAttack from "../../../src/parser/enrichers/monster/Generic/SurpriseAttack";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -379,4 +383,104 @@ describe("Monster generic AC5e trait enrichers", () => {
       value: "opponentActor.statuses.grappled",
     });
   });
+
+  it("Limited Magic Immunity limits the save advantage to spells above its cutoff", () => {
+    const changes = ac5eChangesFor(MagicResistance, "Limited Magic Immunity", "The lurker can't be affected by spells of 3rd level or lower unless it wishes to be. It has advantage on saving throws against all other spells and magical effects.");
+    expect(changes).toEqual([
+      expect.objectContaining({
+        key: "flags.automated-conditions-5e.save.advantage",
+        value: "(isSpell && castingLevel > 3) || (!isSpell && isMagical)",
+      }),
+    ]);
+  });
+
+  it("Limited Magic Immunity and Avoidance name their effects after the feature", () => {
+    const magic = effectsFor(MagicResistance, "Limited Magic Immunity");
+    expect(magic.map((effect: any) => effect.name)).toEqual(["Limited Magic Immunity", "Limited Magic Immunity"]);
+    // with a level cutoff there is no unscoped midi twin, and the AC5e effect stays when midi is active
+    const scopedEffects = effectsFor(MagicResistance, "Limited Magic Immunity", "The lurker can't be affected by spells of 3rd level or lower unless it wishes to be.");
+    expect(scopedEffects).toHaveLength(1);
+    expect(scopedEffects[0].midiNever).toBe(false);
+    const [avoidance] = effectsFor(Evasion, "Avoidance", "If the lurker is subjected to an effect that allows it to make a saving throw to take only half damage, it instead takes no damage if it succeeds.");
+    expect(avoidance.name).toBe("Avoidance");
+    expect(avoidance.midiChanges[0].key).toBe("flags.midi-qol.superSaver.all");
+  });
+
+  it("Turn Immunity succeeds on saves against turning, Turn Resistance has advantage", () => {
+    const [immune] = ac5eChangesFor(TurnResistance, "Turn Immunity", "The lurker is immune to effects that turn Undead.");
+    expect(immune.key).toBe("flags.automated-conditions-5e.save.success");
+    expect(immune.value).toBe(TurnResistance.condition);
+    const [resistant] = ac5eChangesFor(TurnResistance, "Turn Resistance", "The lurker has advantage on saving throws against any effect that turns undead.");
+    expect(resistant.key).toBe("flags.automated-conditions-5e.save.advantage");
+  });
+
+  it("Gnome Cunning limits magic save advantage to the mental saves", () => {
+    const changes = ac5eChangesFor(GnomeCunning, "Gnome Cunning", "The lurker has advantage on Intelligence, Wisdom, and Charisma saving throws against magic.");
+    expect(changes).toEqual([
+      expect.objectContaining({
+        key: "flags.automated-conditions-5e.save.advantage",
+        value: "(isSpell || isMagical) && (ability.int || ability.wis || ability.cha)",
+      }),
+    ]);
+    const [effect] = effectsFor(GnomeCunning, "Gnome Cunning", "The lurker has advantage on Intelligence, Wisdom, and Charisma saving throws against magic.");
+    expect(effect.options.description).not.toContain("repeat saves");
+    const [fey] = effectsFor(FeyAncestry, "Fey Ancestry");
+    expect(fey.options.description).toContain("repeat saves");
+  });
+
+  it.each([
+    ["The lurker has advantage on saving throws against being poisoned.", "riderStatuses.poisoned"],
+    ["The lurker has advantage on saving throws made to resist being poisoned.", "riderStatuses.poisoned"],
+    ["The lurker has advantage on saving throws against poison.", "riderStatuses.poisoned || damageTypes.poison"],
+    ["The lurker has advantage on saving throws against being frightened.", null],
+  ])("Resilience reads the poison it resists: %s", (text, value) => {
+    const changes = ac5eChangesFor(Resilience, "Resilience", text);
+    if (value === null) {
+      expect(changes).toEqual([]);
+    } else {
+      expect(changes).toEqual([expect.objectContaining({ key: "flags.automated-conditions-5e.save.advantage", value })]);
+    }
+  });
+
+  it.each([
+    ["Melee Weapon Attack: +6 to hit (with disadvantage if the target is within 5 ft.), reach 10 ft., one target.", true],
+    ["Melee Weapon Attack: +6 to hit (with disadvantage against a target within 5 ft.), reach 10 ft., one target.", true],
+    ["Melee Weapon Attack: +6 to hit, reach 10 ft., one target. The rider has disadvantage on this attack roll if the target is within 5 feet of it.", true],
+    ["Melee Weapon Attack: +6 to hit, reach 10 ft., one target.", false],
+  ])("Lance gives its own attacks disadvantage on close targets: %s", (text, expected) => {
+    const changes = ac5eChangesFor(Lance, "Lance", text);
+    if (!expected) {
+      expect(changes).toEqual([]);
+      return;
+    }
+    expect(changes).toEqual([
+      expect.objectContaining({
+        key: "flags.automated-conditions-5e.attack.disadvantage",
+        value: "item.identifier === 'ddbimporter-self-identifier' && distance <= 5",
+      }),
+    ]);
+  });
+
+  it("Surprise Attack offers the first-round dice as an opt-in, scoped to a named weapon", () => {
+    const firstRound = "combat.round === 1 && rollingActor.combatTurn >= 0 && opponentActor.combatTurn >= 0";
+    const yetToAct = `${firstRound} && combat.turn < opponentActor.combatTurn`;
+    const plain = ac5eChangesFor(SurpriseAttack, "Surprise Attack", "When the lurker surprises a foe, a hit from it in the first round of combat deals an extra 9 (2d8) damage.");
+    expect(plain).toEqual([
+      expect.objectContaining({
+        key: "flags.automated-conditions-5e.damage.bonus",
+        value: `bonus=2d8; optin; name=Surprise Attack; description=Hit against a creature surprised at the start of this combat; hasAttack && ${yetToAct}`,
+      }),
+    ]);
+    const scoped = ac5eChangesFor(SurpriseAttack, "Surprise Attack", "If the lurker surprises a foe and hits it with a horn attack in the first round of combat, the foe takes an extra 9 (2d8) damage.");
+    const generic = ac5eChangesFor(SurpriseAttack, "Surprise Attack", "If the lurker surprises a foe and hits it with a melee attack in the first round of combat, the foe takes an extra 9 (2d8) damage.");
+    expect(generic[0].value).not.toContain("item.name");
+    expect(scoped[0].value).toBe(`bonus=2d8; optin; name=Surprise Attack; description=Hit against a creature surprised at the start of this combat; hasAttack && ${yetToAct} && ['horn', 'horns'].includes(String(item.name ?? '').toLowerCase().split(' (')[0].trim())`);
+    const advantage = ac5eChangesFor(SurpriseAttack, "Surprise Attack", "During the first round of combat the lurker is deadly to the unready: it has advantage on attack rolls against any creature that is surprised, and its hits on one add an extra 7 (2d6) damage.");
+    expect(advantage.map((change: any) => [change.key, change.value])).toEqual([
+      ["flags.automated-conditions-5e.damage.bonus", `bonus=2d6; optin; name=Surprise Attack; description=Hit against a creature that began this combat surprised; hasAttack && ${firstRound}`],
+      ["flags.automated-conditions-5e.attack.advantage", `optin; name=Surprise Attack; description=Attack against a creature that began this combat surprised; ${firstRound}`],
+    ]);
+    expect(ac5eChangesFor(SurpriseAttack, "Surprise Attack", "The lurker attacks from hiding.")).toEqual([]);
+  });
+
 });

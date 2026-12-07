@@ -26,7 +26,8 @@ export default class Evasion extends DDBEnricherData {
           transfer: true,
           description: `Midi-QOL's superSaver on saves that deal half damage on a success: no damage on a successful save and half on a failed one${incapacitated ? ", unless the creature has the Incapacitated condition" : ""}.`,
         },
-        name: "Evasion",
+        // Avoidance shares the rule
+        name: this.name,
         midiOnly: true,
         midiChanges: [
           DDBEnricherData.ChangeHelper.customChange(condition, 20, `flags.midi-qol.superSaver.${ability}`),
