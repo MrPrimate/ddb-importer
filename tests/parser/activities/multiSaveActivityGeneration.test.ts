@@ -200,6 +200,14 @@ describe("_multiSaveActivityGeneration - flat text", () => {
     expect(outlines.map((outline) => [outline.name, outline.options.onSave])).toEqual([["Str Save", "half"]]);
   });
 
+  it("keeps another save's half damage off a save whose own text has none", () => {
+    const text = "<p>Each creature within 10 feet of the test pane must make a DC 14 Dexterity saving throw, taking 7 (2d6)"
+      + " slashing damage on a failed save, or half as much damage on a successful one. A creature near the vortex must"
+      + " succeed on a DC 14 Strength saving throw or be pulled in, taking 5 (2d4) necrotic damage.</p>";
+    const outlines = generate(text, { primarySave: { ability: ["dex"], dc: { calculation: "", formula: "14" } } });
+    expect(outlines.map((outline) => [outline.name, outline.options.onSave])).toEqual([["Str Save", "none"]]);
+  });
+
   it("joins the halves of an either/or save", () => {
     const text = "a DC 15 Dexterity saving throw. Later, a DC 15 Strength or Dexterity saving throw.";
 

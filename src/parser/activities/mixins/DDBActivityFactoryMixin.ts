@@ -912,8 +912,9 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
           const damageSection = damageTexts.get(key) ?? null;
           outlines.push(DDBActivityFactoryMixin.#multiSaveOutline({
             name: DDBActivityFactoryMixin.multiSaveFallbackName(save),
-            // a later save's own "On a successful save, a creature takes half as much damage"
-            save: damageSection && DDBDescriptions.halfOnSuccess(damageSection) ? { ...save, half: true } : save,
+            // half on a success is the save's own ("On a successful save, a creature takes half as
+            // much damage"), never another save's in the same text
+            save: damageSection === null ? save : { ...save, half: DDBDescriptions.halfOnSuccess(damageSection) },
             section: null,
             damageSection,
             flatTarget: scopes && flatTargetFor
