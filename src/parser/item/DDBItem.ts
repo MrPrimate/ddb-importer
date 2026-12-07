@@ -508,14 +508,37 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * "instantly" are none), not a rate or a recurrence ("once per day", "3 times a day", "60 feet
    * per round", "for each hour", "every 10 minutes", "twice in 24 hours") or a requirement ("for 24
    * consecutive hours"), and a month or year only with its count ("After one year" in a weapon's
-   * lore is none), so those are skipped for the next match. "For a minute" or "an hour"
-   * still reads as the unit with no value.
+   * lore is none), so those are skipped for the next match. "For the next hour", "for a minute" or
+   * "lasts an hour" is one of the unit; another uncounted unit ("each hour" aside, "within an hour")
+   * reads as the unit with no value. An uncounted "turn" is a duration only after a word like "your",
+   * "next", "following" or a possessive ("the target's turn"); otherwise it is the verb ("your hands
+   * turn into claws", "a creature that turns invisible"). Time a thing takes or needs ("must spend
+   * 80 hours studying it", "it takes 1d4 days", "boil it for 10 minutes or longer"), with any other
+   * time in that sentence ("48 hours over a period of 6 days") but a "for" one ("after spending 1
+   * minute applying it, you gain resistance for 1 hour"), a window ("immune to it for 24 hours",
+   * "within the span of 10 days", "can't again until 7 days have passed") and how long food
+   * sustains ("sustain four creatures for one day") are not durations either.
    */
   static firstDurationMatch(text: string, units: string): { value: string; unit: string } | null {
     const expression = new RegExp(`(\\d*)(?:\\s)(${units})\\b`, "g");
     const counted = /^(?:months?|years?)$/;
+    // the end of a sentence giving time a thing takes, whose other times are part of that need
+    let skipUntil = -1;
     for (const match of text.matchAll(expression)) {
       const before = text.slice(0, match.index);
+      if (match.index < skipUntil && !(/\bfor(?:\s+(?:the\s+next|an?|one))?\s*$/i).test(before)) continue;
+      if (!match[1] && (/^turns?$/).test(match[2])
+        && !(/(?:\b(?:your|its|their|his|her|my|our|the|next|following|current|same|each|every|whose|a|one)|\w['’]s?)\s*$/i).test(before)
+        && !(match[2] === "turn" && (/\b(?:this|that)\s*$/i).test(before))) {
+        continue;
+      }
+      const after = text.slice(match.index + match[0].length);
+      if ((/^\s*or\s+(?:longer|more)\b/i).test(after)) continue;
+      // a reuse wait ("can't do so again until 7 days have passed"), not a lasting effect ("is
+      // weakened until 2d6 + 6 days have passed")
+      if ((/^\s*have\s+(?:passed|elapsed)\b/i).test(after) && (/\b(?:again|can['’]?t|cannot)\b[^.]*$/i).test(before)) continue;
+      if ((/\bimmune\s+to\s+(?:it|this|that)\b[^.]*?\bfor(?:\s+(?:the\s+next|an?|one))?\s*$/i).test(before)) continue;
+      if ((/\bsustains?\s+(?:\S+\s+){0,2}for(?:\s+(?:an?|one))?\s*$/i).test(before)) continue;
       // "24 consecutive hours" or "7 consecutive days" is a requirement to meet, unless something
       // lasts for them ("the ward lasts for 3 consecutive rounds")
       if ((/\bconsecutive\s*$/i).test(before)) {
@@ -527,12 +550,19 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       // a recurrence, with any rolled count ("every 1d4 hours") taken off first
       const lead = match[1] ? before.replace(/(?:\d*d\d+\s*[+-]\s*|\d*d|\d+\s*[+-]\s*)$/i, "") : before;
       if ((/\b(?:per|each|every)\s*$/i).test(lead)) continue;
+      if ((/\b(?:spends?|spending|takes?|taking)\s*$/i).test(lead)) {
+        const end = text.indexOf(".", match.index);
+        skipUntil = end === -1 ? text.length : end;
+        continue;
+      }
+      if ((/\bspan\s+of\s*$/i).test(lead)) continue;
       // a frequency ("once a day", "3 times a day", "twice an hour") is a rate too, and so is the
       // window one is counted over ("activated twice in 24 hours")
       if ((/\b(?:once|twice|thrice|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|several|many|multiple) times)\s+(?:(?:during\s+)?an?|in|within)\s*$/i).test(lead)) continue;
       // a rolled duration ("for 1d12 hours", "1d6 + 1 days") keeps its unit but no count: the
       // digits are the die or the modifier
-      if (match[1] && (/(?:\dd|[+-]\s*)$/i).test(before)) return { value: "", unit: match[2] };
+      if (match[1] && (/(?:\dd\s*|[+-]\s*)$/i).test(before)) return { value: "", unit: match[2] };
+      if (!match[1] && (/\b(?:for|lasts?|lasting)\s+(?:the\s+next|an?|one)\s*$/i).test(before)) return { value: "1", unit: match[2] };
       return { value: match[1], unit: match[2] };
     }
     return null;

@@ -1867,7 +1867,8 @@ describe("DDBItem.firstDurationMatch", () => {
     expect(first("It holds a daylight spell and is turned into ash instantly.")).toBeNull();
     expect(first("Once per day, you fall 60 feet per round.")).toBeNull();
     expect(first("After one year it wakes. The light lasts for 1 hour.")).toEqual({ value: "1", unit: "hour" });
-    expect(first("It glows for an hour.")).toEqual({ value: "", unit: "hour" });
+    expect(first("It glows for an hour.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("It answers within an hour.")).toEqual({ value: "", unit: "hour" });
     expect(first("It costs a charge for each hour, once each turn, every 10 minutes; it lasts 8 hours.")).toEqual({ value: "8", unit: "hours" });
     expect(first("It hums per 10 minutes.")).toBeNull();
     expect(first("You can use it 3 times a day, once a day at dusk, or twice an hour; the song lasts 1 minute.")).toEqual({ value: "1", unit: "minute" });
@@ -1880,6 +1881,40 @@ describe("DDBItem.firstDurationMatch", () => {
     expect(first("The limb regrows over 1d6 + 1 days.")).toEqual({ value: "", unit: "days" });
     expect(first("It flares every 1d4 hours and fades after 2 days.")).toEqual({ value: "2", unit: "days" });
     expect(first("It wakes every 1d6 + 1 days and sleeps for 8 hours.")).toEqual({ value: "8", unit: "hours" });
+  });
+
+  it("reads one of an uncounted unit after for the next, for a or lasts an", () => {
+    expect(first("For the next hour, you gain a +3 bonus.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("The spell lasts for one minute.")).toEqual({ value: "1", unit: "minute" });
+    expect(first("The glow lasts an hour.")).toEqual({ value: "1", unit: "hour" });
+  });
+
+  it("reads an uncounted turn only after a word like your or next, not the verb", () => {
+    expect(first("Your hands turn into claws. For 1 minute, you grapple well.")).toEqual({ value: "1", unit: "minute" });
+    expect(first("Your eyes turn a sickly crimson, and it turns the liquid invisible.")).toBeNull();
+    expect(first("until the start of its next turn")).toEqual({ value: "", unit: "turn" });
+    expect(first("at the end of each of your turns")).toEqual({ value: "", unit: "turns" });
+    expect(first("A creature that turns invisible, or this turns the cloak to wings.")).toBeNull();
+    expect(first("It ends at the end of that turn.")).toEqual({ value: "", unit: "turn" });
+    expect(first("until the start of the target's turn")).toEqual({ value: "", unit: "turn" });
+    expect(first("The ward ends at the end of your following turn.")).toEqual({ value: "", unit: "turn" });
+    expect(first("at the start of each of the wounded creature's turns")).toEqual({ value: "", unit: "turns" });
+  });
+
+  it("skips time a thing takes or needs and a window of immunity", () => {
+    expect(first("A reader must spend 80 hours studying it. The curse lasts 1 minute.")).toEqual({ value: "1", unit: "minute" });
+    expect(first("The target is immune to it for 24 hours.")).toBeNull();
+    expect(first("It takes 1d4 days to leave the body.")).toBeNull();
+    expect(first("Boil the stew for 10 minutes or longer; it then lasts 1 hour.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("If you spend 48 hours over a period of 6 days studying it, you learn. The ward lasts 1 minute.")).toEqual({ value: "1", unit: "minute" });
+    expect(first("It can't do so again until 7 days have passed, or within the span of 10 days.")).toBeNull();
+    expect(first("The stew can sustain four creatures for one day.")).toBeNull();
+    expect(first("After spending 1 minute applying the balm, you gain resistance for 1 hour.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("It takes 10 minutes to prepare; the ward lasts for 1 hour.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("The draught nourishes you and protects you from fire for one hour.")).toEqual({ value: "1", unit: "hour" });
+    expect(first("The target remains weakened until 2 days have passed.")).toEqual({ value: "2", unit: "days" });
+    expect(first("It can't be used again until 8 hours have elapsed.")).toBeNull();
+    expect(first("The book is powerless for 1d 100 years.")).toEqual({ value: "", unit: "years" });
   });
 });
 
