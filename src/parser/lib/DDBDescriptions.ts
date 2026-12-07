@@ -428,6 +428,48 @@ export default class DDBDescriptions {
 
   static #HALF_ON_SAVE_REGEX = /or half as much damage on a successful one|Success:\s*Half damage/i;
 
+  /**
+   * Half damage on a success in wordings `halfOnSave` does not read: a success sentence of its own
+   * ("On a successful save, a creature takes half as much damage only", "On a success the creature
+   * takes half the damage", "If the saving throw is successful, the target takes half the bludgeoning
+   * damage"), the inline "or half as much on a success", "and half as much damage and isn't knocked
+   * prone on a successful one", and the spaced or partial 2024 "Success : Half damage", "Success: Half
+   * the initial damage only". The inline form needs its "or"/"and": "would normally take half damage
+   * on a successful save" is Evasion, not this save.
+   */
+  static #HALF_ON_SUCCESS_SENTENCE = new RegExp([
+    "\\bOn a success(?:ful (?:save|saving throw|one))?[,;]? (?:[\\w'’-]+ ){1,3}?takes? (?:only )?half (?:as much |the |that )?(?:[a-z]+ )?damage\\b",
+    "\\b(?:or|and) half (?:as much )?(?:damage )?(?:and [^.]{0,40}? )?on a success(?:ful (?:save|saving throw|one))?\\b",
+    "\\bIf the saving throw (?:is successful|succeeds), (?:[\\w'’-]+ ){1,3}?takes? (?:only )?half\\b",
+    "\\bSuccess\\s*:\\s*Half (?:the )?(?:initial )?damage\\b",
+  ].join("|"), "i");
+
+  /**
+   * Whether the text up to the save after this one halves the damage on a success.
+   * A later save's success sentence ("At the end of the next turn, ... must make a DC 16 Strength
+   * saving throw. ... On a successful save, a creature takes half as much damage") is that save's.
+   */
+  static #halfOnSuccessFor(text: string, save: RegExpMatchArray | null): boolean {
+    if (save?.index === undefined) return DDBDescriptions.#HALF_ON_SUCCESS_SENTENCE.test(text);
+    const saveIndex = save.index;
+    const nextSave = new RegExp(`DC \\d+ (?:${DDBDescriptions.SAVE_ABILITY_NAMES})(?: or (?:${DDBDescriptions.SAVE_ABILITY_NAMES}))? saving throw|(?:${DDBDescriptions.SAVE_ABILITY_NAMES}) Saving Throw[^:]{0,40}:\\s*DC \\d+`, "gi");
+    // past the whole save, so "Strength or Dexterity Saving Throw: DC 16" does not end at its own
+    // second ability
+    nextSave.lastIndex = saveIndex + save[0].length;
+    const end = nextSave.exec(text)?.index ?? text.length;
+    // from the start: a save printed without its DC ("must make a 16 Dexterity saving throw ... On a
+    // success, a creature takes half the damage") leaves a later restated DC save as the match
+    return DDBDescriptions.#HALF_ON_SUCCESS_SENTENCE.test(text.slice(0, end));
+  }
+
+  /**
+   * Does one save's own text halve the damage on a success, in any wording `featureBasics` reads
+   * ("On a successful save, a creature takes half as much damage")?
+   */
+  static halfOnSuccess(text: string): boolean {
+    return DDBDescriptions.halfOnSave(text) || DDBDescriptions.#HALF_ON_SUCCESS_SENTENCE.test(text ?? "");
+  }
+
   /** Does this text say a successful save halves the damage? */
   static halfOnSave(text: string): boolean {
     return DDBDescriptions.#HALF_ON_SAVE_REGEX.test(text ?? "");
@@ -1981,7 +2023,9 @@ export default class DDBDescriptions {
     // Strength check, bursting the webbing on a success") is the escape, not a save the feature calls for
     // so is the roll a swallowing monster makes to keep its meal down ("the worm must succeed on a DC 21
     // Constitution saving throw at the end of that turn or regurgitate all swallowed creatures")
-    const saveSearch = /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)/gi;
+    // "DC 16 Strength or Dexterity saving throw (target's choice)" offers both abilities; a
+    // two-ability check is left to parseChecks, as it is usually the escape
+    const saveSearch = new RegExp(`DC (?<dc>\\d+) (?<ability>\\w+)(?: or (?<secondAbility>${DDBDescriptions.SAVE_ABILITY_NAMES})(?= saving throw))? (?<type>saving throw|check)`, "gi");
     const saveSearchMatch = [...text.matchAll(saveSearch)]
       .find((match) => !DDBDescriptions.isSwallowerRollAt(text, match.index ?? 0)
         && (match.groups?.type.toLowerCase() !== "check" || !DDBDescriptions.isReleaseCheckAt(text, match.index ?? 0))) ?? null;
@@ -1993,16 +2037,16 @@ export default class DDBDescriptions {
 
     // earliest wins, NOT 2014-first: see firstMatch
     const savingThrow = DDBDescriptions.firstMatch(saveSearchMatch, saveSearchNewMatch);
-    const halfSaveSearch = /or half as much damage on a successful one|Success:\s*Half damage/i;
-    const halfMatch = halfSaveSearch.test(text);
+    const halfMatch = DDBDescriptions.halfOnSave(text) || DDBDescriptions.#halfOnSuccessFor(text, savingThrow);
     if (halfMatch) save.half = true;
 
     if (savingThrow?.groups) {
       save.dc.formula = savingThrow.groups.dc;
       save.dc.calculation = "";
-      save.ability = savingThrow.groups.orAbility
-        ? DDBDescriptions.saveAbilityKeys(savingThrow.groups.orAbility, savingThrow.groups.ability)
-        : [savingThrow.groups.ability.toLowerCase().substring(0, 3)];
+      const { orAbility, ability, secondAbility } = savingThrow.groups;
+      save.ability = orAbility || secondAbility
+        ? DDBDescriptions.saveAbilityKeys(orAbility ?? ability, orAbility ? ability : secondAbility)
+        : [ability.toLowerCase().substring(0, 3)];
     } else if (spellSave?.groups) {
       // save.dc = 10;
       save.ability = [spellSave.groups.ability.toLowerCase().substring(0, 3)];

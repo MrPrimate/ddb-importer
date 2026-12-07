@@ -541,6 +541,69 @@ describe("DDBDescriptions.featureBasics", () => {
       expect(check.release).toBe(true);
     });
 
+    it("reads a 2014 save that offers two abilities", () => {
+      const result = DDBDescriptions.featureBasics({ text: "Each creature in the test beast's space must succeed on a "
+        + "DC 15 Strength or Dexterity saving throw (target's choice) or take 9 (2d8) bludgeoning damage and be knocked prone." });
+      expect(result.properties.isSave).toBe(true);
+      expect(result.save.ability).toEqual(["str", "dex"]);
+      expect(result.save.dc.formula).toBe("15");
+    });
+
+    it.each([
+      "Each creature in the test beast's space must succeed on a DC 15 Strength or Dexterity saving throw or take 9 (2d8) bludgeoning damage. On a successful save, the creature takes only half the damage and is pushed 5 feet.",
+      "Each creature within 10 feet must make a DC 12 Constitution saving throw, taking 7 (2d6) cold damage on a failed save. On a success, a creature takes half the damage and isn't slowed.",
+      "Each creature in the line must make a DC 13 Dexterity saving throw. On a failed save, a creature takes 10 (3d6) fire damage. On a successful one, it takes half as much fire damage.",
+    ])("reads half damage from a success sentence of its own: %s", (text) => {
+      const result = DDBDescriptions.featureBasics({ text });
+      expect(result.properties.halfDamage).toBe(true);
+      expect(result.save.half).toBe(true);
+    });
+
+    it.each([
+      "The test golem fires a bolt. The target must make a DC 14 Dexterity saving throw, taking 9 (2d8) lightning damage on a failed save, or half as much damage on a successful save.",
+      "The test witch flings ice. The target must make a DC 13 Dexterity saving throw, taking 5 (2d4) cold damage on a failed save and half as much damage on a successful one.",
+    ])("reads inline half damage worded with a successful save: %s", (text) => {
+      expect(DDBDescriptions.featureBasics({ text }).properties.halfDamage).toBe(true);
+    });
+
+    it.each([
+      "The test wyrm spits. The target must make a DC 14 Dexterity saving throw, taking 11 (2d10) fire damage on a failed save, or half as much on a success.",
+      "Each creature in the test bog must make a DC 12 Dexterity saving throw, taking 5 (2d4) cold damage and being slowed on a failed save, or half as much damage and not being slowed on a successful one.",
+      "The target must succeed on a DC 13 Strength saving throw or take 10 (3d6) bludgeoning damage. If the saving throw is successful, the target takes half the bludgeoning damage and is not lifted.",
+      "Each creature that can hear the test bird must make a DC 12 Wisdom saving throw or take 7 (2d6) psychic damage. On a success the creature takes half as much damage.",
+      "Wisdom Saving Throw: DC 11, each creature in a 10-foot Emanation originating from the test owl. Failure : 4 (1d8) Psychic damage. Success : Half damage.",
+      "Dexterity Saving Throw: DC 12, one creature. Failure: 7 (2d6) Fire damage, and 3 (1d6) Fire damage at the start of its next turn. Success: Half the initial damage only.",
+      "Strength or Dexterity Saving Throw (target's choice): DC 16, each creature in the line. Failure: 9 (2d8) Bludgeoning damage. On a success, a creature takes half as much damage.",
+    ])("reads half damage from other success wordings: %s", (text) => {
+      expect(DDBDescriptions.featureBasics({ text }).save.half).toBe(true);
+    });
+
+    it("reads half damage stated before a later DC save of another creature", () => {
+      const text = "Each creature within 20 feet of the test giant must make a 14 Dexterity saving throw, taking 10 (3d6) force damage on a failure. On a success, a creature takes half the damage. A creature standing in the crater must also succeed on a DC 14 Dexterity saving throw or be knocked prone.";
+      expect(DDBDescriptions.featureBasics({ text }).save.half).toBe(true);
+    });
+
+    it("reads no half damage from an Evasion-style 'would normally take half damage'", () => {
+      const text = "The test duelist must make a DC 15 Dexterity saving throw or take 10 (3d6) fire damage. A creature that would normally take half damage on a successful save takes none instead.";
+      expect(DDBDescriptions.featureBasics({ text }).save.half).toBe(false);
+    });
+
+    it("leaves a later save's half damage to that save", () => {
+      const result = DDBDescriptions.featureBasics({ text: "Each creature within 10 feet of the test drake must succeed on a DC 13 Dexterity saving throw or take 7 (2d6) fire damage. The drake then flies up. At the end of its next turn, it lands, and each creature beneath it must make a DC 13 Strength saving throw. On a failed save, a creature takes 9 (2d8) bludgeoning damage. On a successful save, a creature takes half as much damage." });
+      expect(result.save.ability).toEqual(["dex"]);
+      expect(result.properties.halfDamage).toBe(false);
+    });
+
+    it("reads no half damage when a success avoids the damage", () => {
+      const result = DDBDescriptions.featureBasics({ text: "Each creature must succeed on a DC 12 Dexterity saving throw or take 7 (2d6) fire damage. On a successful save, the creature takes no damage." });
+      expect(result.properties.halfDamage).toBe(false);
+    });
+
+    it("leaves a two-ability escape check out of the save", () => {
+      const result = DDBDescriptions.featureBasics({ text: "A grappled creature can use its action to make a DC 13 Strength or Dexterity check (its choice), freeing itself on a success." });
+      expect(result.properties.isSave).toBe(false);
+    });
+
     it("reads a 2024 save that offers two abilities", () => {
       const result = DDBDescriptions.featureBasics({ text: "Strength or Dexterity Saving Throw (target's choice): DC 14, "
         + "one creature within 5 feet. Failure: The creature has the Restrained condition (escape DC 15 Strength Check)." });

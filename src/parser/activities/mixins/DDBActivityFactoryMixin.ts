@@ -909,11 +909,13 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
           // with no labelled sections, a save's damage is what its own sentences name: "must make
           // a DC 25 Dexterity saving throw. On a failed save, the creature takes 17 (5d6)
           // bludgeoning damage"
+          const damageSection = damageTexts.get(key) ?? null;
           outlines.push(DDBActivityFactoryMixin.#multiSaveOutline({
             name: DDBActivityFactoryMixin.multiSaveFallbackName(save),
-            save,
+            // a later save's own "On a successful save, a creature takes half as much damage"
+            save: damageSection && DDBDescriptions.halfOnSuccess(damageSection) ? { ...save, half: true } : save,
             section: null,
-            damageSection: damageTexts.get(key) ?? null,
+            damageSection,
             flatTarget: scopes && flatTargetFor
               ? DDBActivityFactoryMixin.flatSaveTarget(scopes.get(key), flatTargetFor)
               : null,

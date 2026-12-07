@@ -1982,17 +1982,18 @@ ${this.data.system.description.value}
   /**
    * The damage the feature's own save names: its first section's on a multi-mode feature (or a
    * lair's one save option's, as River's Fury's cold is no part of Phantasmal Mist), or, for
-   * text that describes several different saves with no labelled sections and gave the save no
-   * damage parts of its own, the damage its own sentences name. Null when neither applies. Without
-   * it the save falls back to every damage figure in the feature, which then belongs to the other
-   * saves: Zaratan's concentration save would deal the rubble's 5d6.
+   * text that describes several different saves with no labelled sections, the damage its own
+   * sentences name. Null when neither applies. Without it the save falls back to every damage
+   * figure in the feature, which then belongs to the other saves: Zaratan's concentration save
+   * would deal the rubble's 5d6, and a save before an "At the end of the next turn" landing save
+   * would deal the landing's damage, as the save parts are read from after that boundary.
    */
   get #ownSaveDamage(): I5eDamagePart[] | null {
     // the primary of a multi-mode feature IS its first section, as its siblings are theirs; the
     // feature's save parts run on through every later section's damage
     const first = this.multiSaveSections[0]?.slice ?? this.#lairLoneSave;
     if (first && this.isSave && !this.isAttack) return DDBDescriptions.parseDamageParts(first.section).parts;
-    if (this.actionData.saveParts.length > 0 || !this.descriptionSave) return null;
+    if (!this.descriptionSave) return null;
     if (this.multiSaveSections.length > 0) return null;
     const html = this.#saveHtml;
     // a swallower's own roll to keep its meal down is no save of the target's
