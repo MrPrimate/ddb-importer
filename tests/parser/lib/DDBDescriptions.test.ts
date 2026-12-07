@@ -984,10 +984,21 @@ describe("DDBDescriptions.extraConditionClauses", () => {
     ["a 2014 'fails by 5 or more' with riders", "The target must make a DC 12 Constitution saving throw. If the target fails the saving throw by 5 or more, it is also poisoned for 1 minute, and it is paralyzed while poisoned in this way.", "poisoned", "fails by 5 or more"],
     ["a condition 'instead of' the first", "On a failed save, the target has the restrained condition. On a failed save, the target has the petrified condition instead of the restrained condition.", "petrified", "second failure"],
     ["a later save 'or become' a condition", "The target begins to turn to stone and is restrained. It must succeed on a DC 20 Constitution saving throw at the end of its next turn or become petrified.", "petrified", "second failure"],
+    ["a 'Second Failure' stage that takes damage first", "Wisdom Saving Throw: DC 11. First Failure: The target has the Charmed condition. Second Failure: The target takes 3 (1d6) Psychic damage and has the Stunned condition.", "stunned", "second failure"],
   ])("reads %s", (_label, text, condition, qualifier) => {
     const [clause] = DDBDescriptions.extraConditionClauses(text);
     expect(clause?.status.condition).toBe(condition);
     expect(clause?.qualifier).toBe(qualifier);
+  });
+
+  it("gives each later stage its own clause, skipping a stage with no condition", () => {
+    const clauses = DDBDescriptions.extraConditionClauses("Dexterity Saving Throw: DC 11. Failure: The target's Speed is halved. Second Failure: The target is stuck fast. Third Failure: The target has the Restrained condition.");
+    expect(clauses.map((clause) => [clause.status.condition, clause.qualifier])).toEqual([["restrained", "third failure"]]);
+  });
+
+  it("marks a 'fails by' condition that lasts as long as the first", () => {
+    const [clause] = DDBDescriptions.extraConditionClauses("Wisdom Saving Throw: DC 11. Failure: The target has the Charmed condition until the end of its next turn. If the save fails by 5 or more, the target also has the Stunned condition for the same duration.");
+    expect(clause).toMatchObject({ qualifier: "fails by 5 or more", sameDuration: true });
   });
 
   it("carries the riders of a 'fails by' clause", () => {
@@ -1287,8 +1298,29 @@ describe("DDBDescriptions.parseStatusCondition death saving throws", () => {
 
 describe("DDBDescriptions.parseStatusCondition staged failures", () => {
   it("reads the first failure's condition, not the second's", () => {
-    const result = DDBDescriptions.parseStatusCondition({ text: "Constitution Saving Throw: DC 13, each creature in a 30-foot Cone. First Failure: The target has the Restrained condition and repeats the save at the end of its next turn. Second Failure: The target has the Petrified condition instead of the Restrained condition.", fallbacks: true });
+    const result = DDBDescriptions.parseStatusCondition({ text: "Wisdom Saving Throw: DC 11, one creature. First Failure: The target has the Charmed condition. Second Failure: The target has the Stunned condition in place of being Charmed.", fallbacks: true });
+    expect(result.condition).toBe("charmed");
+  });
+
+  it("does not read a later stage's condition that follows its damage", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Wisdom Saving Throw: DC 11, one creature. First Failure: The target's Speed is halved. Second Failure: The target takes 3 (1d6) Psychic damage and has the Stunned condition.", fallbacks: true });
+    expect(result.condition).toBeNull();
+  });
+
+  it("reads a failure that says the target gains the condition", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "The test wight stares at one creature. Wisdom Saving Throw: DC 12. Failure: The target gains the Frightened condition until the end of the wight's next turn.", fallbacks: true });
+    expect(result.condition).toBe("frightened");
+  });
+
+  it("keeps a later stage's duration off the first failure's condition", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Constitution Saving Throw: DC 13. First Failure: The creature has the Restrained condition. The target repeats the save at the end of its next turn. Second Failure: The target has the Stunned condition for 1 hour.", fallbacks: true });
     expect(result.condition).toBe("restrained");
+    expect(result.duration.value).toBeNull();
+  });
+
+  it.each(["gains", "has"])("does not read a later stage's condition as the first failure's ('%s the')", (verb) => {
+    const result = DDBDescriptions.parseStatusCondition({ text: `Constitution Saving Throw: DC 13, one creature. First Failure: The target's Speed is halved until the end of its next turn. Second Failure: The target ${verb} the Petrified condition.`, fallbacks: true });
+    expect(result.condition).toBeNull();
   });
 });
 

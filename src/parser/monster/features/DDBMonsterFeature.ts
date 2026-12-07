@@ -2566,12 +2566,14 @@ ${this.data.system.description.value}
    * A condition the save adds only for some targets or at a later stage ("fails by 5 or more",
    * "instead of the Restrained condition") gets an effect of its own beside the feature's, named
    * for when it applies, so the GM applies it then. Statuses the feature already carries are left
-   * out, and the effect links like the feature's own condition.
+   * out, and the effect links like the feature's own condition. One that lasts "for the same
+   * duration" takes the feature's own condition's duration.
    */
   #generateExtraConditionEffects() {
     this.data.effects ??= [];
     const carried = new Set(this.data.effects.flatMap((effect) => Array.from(effect.statuses ?? [])));
-    for (const { status, qualifier } of DDBDescriptions.extraConditionClauses(this.strippedHtml)) {
+    const primary = this.data.effects.find((effect) => Array.from(effect.statuses ?? []).length > 0);
+    for (const { status, qualifier, sameDuration } of DDBDescriptions.extraConditionClauses(this.strippedHtml)) {
       const generator = new Effects.MidiOverTimeEffect({
         document: this.data,
         actor: this.ddbMonster.npc,
@@ -2587,6 +2589,7 @@ ${this.data.system.description.value}
       effect.statuses = statuses;
       statuses.forEach((entry) => carried.add(entry));
       effect.name = `${status.conditionName} (${qualifier})`;
+      if (sameDuration && primary?.duration) effect.duration = foundry.utils.deepClone(primary.duration);
       effect._id ??= foundry.utils.randomID();
       this.data.effects.push(effect);
     }

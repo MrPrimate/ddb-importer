@@ -1390,11 +1390,13 @@ export default class DDBDescriptions {
    * Conditions a save adds only for some targets or later on, which the parsed condition does not
    * cover: "If the saving throw fails by 5 or more, the target also has the Unconscious
    * condition", and a second stage ("has the Petrified condition instead of the Restrained
-   * condition", "must succeed on ... at the end of its next turn or become petrified"). Each comes
-   * with the qualifier its effect is named for, so the GM applies it when it happens.
+   * condition", "must succeed on ... at the end of its next turn or become petrified", each of a
+   * "Second Failure:" / "Third Failure:" stage). Each comes with the qualifier its effect is named
+   * for, so the GM applies it when it happens, and whether it lasts "for the same duration" as the
+   * primary condition.
    */
-  static extraConditionClauses(text: string): { status: IParseStatusConditionResult; qualifier: string }[] {
-    const results: { status: IParseStatusConditionResult; qualifier: string }[] = [];
+  static extraConditionClauses(text: string): { status: IParseStatusConditionResult; qualifier: string; sameDuration: boolean }[] {
+    const results: { status: IParseStatusConditionResult; qualifier: string; sameDuration: boolean }[] = [];
     const plain = utils.nameString(text);
     const firstCondition = (clause: string, regex: RegExp): string | null => {
       for (const match of clause.matchAll(regex)) {
@@ -1409,12 +1411,21 @@ export default class DDBDescriptions {
         const rest = sentence.slice(failsBy.index + failsBy[0].length);
         const word = firstCondition(rest, /\b(?:has|have) the (\w+) condition|\b(?:is|be|becomes?) (?:also |instantly |knocked )?(\w+)/gi);
         const status = word ? DDBDescriptions.conditionStatusFor(word, rest) : null;
-        if (status) results.push({ status, qualifier: `fails by ${failsBy[1]} or more` });
+        if (status) results.push({ status, qualifier: `fails by ${failsBy[1]} or more`, sameDuration: (/\bfor the same duration\b/i).test(rest) });
         continue;
       }
-      const later = firstCondition(sentence, /\bhas the (\w+) condition instead of the \w+ condition|\bSecond Failure:\s*The target has the (\w+) condition|\b(?:at the end of (?:its|their|the target's) next turn|repeats? the saving throw)\b[^.]*?\bor (?:be|become) (?:instantly )?(\w+)/gi);
+      // "Second Failure: The target has the Immobilized condition. Third Failure: The target has the
+      // Paralyzed condition": each stage is its own sentence and its own effect
+      const stage = (/\b(Second|Third|Fourth) Failure:([^.]*)/i).exec(sentence);
+      if (stage) {
+        const word = firstCondition(stage[2], /\b(?:has|gains?) the (\w+) condition/gi);
+        const status = word ? DDBDescriptions.conditionStatusFor(word, stage[2]) : null;
+        if (status) results.push({ status, qualifier: `${stage[1].toLowerCase()} failure`, sameDuration: false });
+        continue;
+      }
+      const later = firstCondition(sentence, /\bhas the (\w+) condition instead of the \w+ condition|\b(?:at the end of (?:its|their|the target's) next turn|repeats? the saving throw)\b[^.]*?\bor (?:be|become) (?:instantly )?(\w+)/gi);
       const status = later ? DDBDescriptions.conditionStatusFor(later, sentence) : null;
-      if (status) results.push({ status, qualifier: "second failure" });
+      if (status) results.push({ status, qualifier: "second failure", sameDuration: false });
     }
     return results;
   }
@@ -1484,6 +1495,8 @@ export default class DDBDescriptions {
     const PREREQUISITE_GUARD = "(?<!\\b(?:if|while|unless|when|whenever) )";
     // the same guard where the subject sits between the clause word and "has": "if it has the"
     const RIDER_GUARD = `(?<!\\b(?:While (?:${CONDITION_WORDS})(?: in this way)?|Until (?:the|this) (?:curse|grapple) ends), )`;
+    // anywhere in a later stage's sentence: "Second Failure: The target takes damage and has the Paralyzed condition"
+    const STAGE_GUARD = "(?<!\\b(?:Second|Third|Fourth) Failure:[^.]*)";
     const PREREQUISITE_SUBJECT_GUARD = "(?<!\\b(?:if|while|unless|when|whenever) (?:it|they|the target|the creature|that creature) )";
     const patterns: { name: string; regex: RegExp; damage?: boolean; strict?: boolean }[] = [
       { name: "conditionSearch", regex: /\[\[\/save (?<ability>\w+) (?<dc>\d\d) format=long\]\](?:,)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?:&(?:amp;)?Reference\[(?<condition>\w+)\]{\w+})?\s?(?:for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
@@ -1492,8 +1505,11 @@ export default class DDBDescriptions {
       // "fails a death saving throw or dies" is the trigger, not a save the feature calls for
       { name: "rawNoDC", regex: /(?<ability>\w+)? (?<!\bdeath )(?<type>saving throw|check)(?:,| against this magic)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?<condition>\w+)?\s?(?:for (\d+)\s?(?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
       { name: "rawDamageConditionSearch", regex: /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)(?:,| against this magic)? or take (?<fixed>\d+) \((?<damageValue>\d+d\d+(?:\s*[-+]\s*\d+)?)\) (?<damageType>\w+) damage and (?<hint>have the|then be|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?<condition>\w+)?\s?(?:for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?(.*)?(?:.|$)/ig, damage: true },
-      // lazy up to the first "Failure:", so "First Failure: ... Restrained" wins over "Second Failure: ... Petrified"
-      { name: "rawConditionSearch2", regex: /(?<ability>\w+) (?<type>saving throw|check):\s*DC (?<dc>\d+)(?:[ .,])(.*?)Failure:\s*The target has the (?<condition>\w+)(?: for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?/ig },
+      // lazy up to the first "Failure:", so "First Failure: ... Restrained" wins over "Second Failure: ... Petrified";
+      // "Failure: The target gains the Frightened condition" (Chafkhem's Dreadful Glare) reads the same.
+      // The skip never crosses a later stage's "Second/Third/Fourth Failure:", so its condition is not read
+      // as the first one's when the first stage imposes none.
+      { name: "rawConditionSearch2", regex: /(?<ability>\w+) (?<type>saving throw|check):\s*DC (?<dc>\d+)(?:[ .,])((?:(?!(?:Second|Third|Fourth) Failure:).)*?)Failure:\s*The target (?:has|gains) the (?<condition>\w+)(?: for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?/ig },
       // "and has the" covers a rider on a hit ("takes an extra 3 (1d6) Piercing damage and has the Prone condition"),
       // "but has the" a condition beside a reprieve ("becomes Stable but has the Poisoned condition").
       // A prerequisite clause ("It can't use this trait if it has the Incapacitated condition") names a
@@ -1502,7 +1518,8 @@ export default class DDBDescriptions {
       // "While cursed, the target has the Blinded condition" and "Until the curse ends, ..." ride on
       // the condition they name, so a condition there is never the primary one; "While trapped, the
       // target has ..." still is.
-      { name: "monsterAndCondition", regex: new RegExp(`${PREREQUISITE_GUARD}${RIDER_GUARD}(the target has the|subject that creature to the|it has the|and has the|but has the) (?<condition>\\w+)(?: and \\w+)? conditions?`, "ig") },
+      // A later stage's condition ("Second Failure: The target has the Petrified condition") is never the primary one.
+      { name: "monsterAndCondition", regex: new RegExp(`${PREREQUISITE_GUARD}${RIDER_GUARD}${STAGE_GUARD}(the target has the|subject that creature to the|it has the|and has the|but has the) (?<condition>\\w+)(?: and \\w+)? conditions?`, "ig") },
       { name: "onHitSearch", regex: /On a hit, the target is (?<condition>\w+)? until/ig },
       { name: "saveSearch", regex: /On a failed save, a creature takes (\d+)?d(\d+) (\w+) damage and is (?<condition>\w+)(?: for (?<durationUnits>\d+) (?<durationType>minute|round|hour))?/ig },
       { name: "saveSearch", regex: /On a failed save, (?:a|the) creature takes (\d+)?d(\d+) (\w+) damage and has the (?<condition>\w+) condition until the (?<specialDuration>\w+) of your next turn/ig },
@@ -1544,12 +1561,13 @@ export default class DDBDescriptions {
     // text, so for them a later sentence is another option's (Raging Storm's Tundra took the Sea's
     // Prone), and they keep the first-match reading.
     if (fallbacks) {
+      // the failure-clause fallbacks start at a first "Failure:", never a "Second Failure:" stage
       patterns.push(
         // the condition after the damage in a failure clause: "On a failed save, the creature takes
         // 71 (11d12) force damage and is knocked prone", "is pushed up to 15 feet away and knocked prone"
-        { name: "failureClauseIs", regex: new RegExp(`(?:On a (?:failed save|failure)|(?:First )?Failure:)[^.]*?\\b(?:(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|knocked )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
+        { name: "failureClauseIs", regex: new RegExp(`(?:On a (?:failed save|failure)|(?<!\\b(?:Second|Third|Fourth) )(?:First )?Failure:)[^.]*?\\b(?:(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|knocked )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
         // "On a failed save, the target takes 13 (3d8) poison damage and has the blinded and deafened conditions"
-        { name: "failureClauseHas", regex: new RegExp(`(?:On a (?:failed save|failure)|(?:First )?Failure:)[^.]*?\\b(?:has|have) the (?<condition>${CONDITION_WORDS})(?: and \\w+)? conditions?`, "ig"), strict: true },
+        { name: "failureClauseHas", regex: new RegExp(`(?:On a (?:failed save|failure)|(?<!\\b(?:Second|Third|Fourth) )(?:First )?Failure:)[^.]*?\\b(?:has|have) the (?<condition>${CONDITION_WORDS})(?: and \\w+)? conditions?`, "ig"), strict: true },
         // the last resort: a condition the save's own sentence imposes ("saving throw, or it takes 16
         // (3d10) psychic damage and is frightened", "Creatures who fail this saving throw are pushed 10
         // feet and knocked prone", "must succeed on ... saving throw or have the stunned condition",
@@ -1559,7 +1577,7 @@ export default class DDBDescriptions {
         { name: "saveSentence", regex: new RegExp(`(?:saving throw(?!:\\s*DC)|fails? (?:the|its|this) save)\\b[^.]*?\\b(?:(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|knocked |${PREREQUISITE_SUBJECT_GUARD}(?:has|have) the )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: condition)?(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
         // one Exhaustion level from the save: "saving throw or gain 1 level of exhaustion", "Failure:
         // 14 (4d6) Psychic damage, and the target gains 1 Exhaustion level", "suffers 1 level of exhaustion"
-        { name: "exhaustionLevel", regex: /(?:saving throw|fails? (?:the|its|this) save|On a (?:failed save|failure)|(?:First )?Failure:)[^.]*?\b(?:gains?|suffers?) (?:1|one|an?) (?:level of )?(?<condition>exhaustion)\b/ig, strict: true },
+        { name: "exhaustionLevel", regex: /(?:saving throw|fails? (?:the|its|this) save|On a (?:failed save|failure)|(?<!\b(?:Second|Third|Fourth) )(?:First )?Failure:)[^.]*?\b(?:gains?|suffers?) (?:1|one|an?) (?:level of )?(?<condition>exhaustion)\b/ig, strict: true },
       );
     }
 
@@ -1777,8 +1795,12 @@ export default class DDBDescriptions {
       result.success = true;
       // "Success: The target is immune to this werewolf's curse for 24 hours" times the immunity, not
       // the condition
-      // the clause alone goes: "paralyzed for 1 minute, unless it is immune to cold damage" keeps its minute
-      const duration = DDBDescriptions.getDuration(parserText.replace(/\bimmune to\b[^.]*?\bfor \d+ \w+/gi, ""));
+      // the clause alone goes: "paralyzed for 1 minute, unless it is immune to cold damage" keeps its minute.
+      // A later stage's time ("Second Failure: The target has the Paralyzed condition for 1 hour") is that
+      // stage's, never the primary condition's.
+      const duration = DDBDescriptions.getDuration(parserText
+        .replace(/\bimmune to\b[^.]*?\bfor \d+ \w+/gi, "")
+        .replace(/\b(?:Second|Third|Fourth) Failure:[^.]*\.?/gi, ""));
 
       if (duration.type && duration.value !== null) {
         const normalised = AutoEffects.toEffectDuration(duration.value, duration.units);
