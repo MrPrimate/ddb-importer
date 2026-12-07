@@ -87,6 +87,14 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
       return;
     }
 
+    // a monster's own enricher for a feature beats the generic feature-name maps ("Lair Actions")
+    const name = this.name ?? "";
+    const ownGroup = (MonsterEnrichers as TEnricherGroupMap)[utils.pascalCase(this.monsterName)];
+    if (ownGroup?.[utils.pascalCase(name)] || ownGroup?.[utils.pascalCase(name.split("(")[0].trim())]) {
+      this.monsterHintName = this.monsterName;
+      return;
+    }
+
     // no monster or monster partial match, check generic options
     const genericHint = this._genericFeatureHint(this.name ?? "");
     if (genericHint) {
