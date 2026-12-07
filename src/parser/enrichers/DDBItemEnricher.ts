@@ -414,6 +414,18 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // Frontiers of Eberron: Quickstone weapon families, exact names: "Demonglass " also starts the Orb
     ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip", "Blowgun", "Dart", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Musket", "Pistol", "Shortbow", "Sling"].map((weapon) => [`Demonglass ${weapon}`, "Demonglass Weapon"])),
     ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip"].map((weapon) => [`Stonebane ${weapon}`, "Stonebane Weapon"])),
+    // The Griffon's Saddlebag: Book Two weapon families and variants, exact names: "Webgrip " and
+    // "Whirling " would also reach the Webgrip Rucksack and the Whirling Bonesaw, and the bows and the
+    // wristlet are in the SRD summon table, whose include hints route to the shared enricher their own
+    // extend
+    ...Object.fromEntries(["Bow", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((bow) => [`Webgrip ${bow}`, "Webgrip Bow"])),
+    ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Handaxe", "Javelin", "Light Hammer", "Longsword", "Mace", "Morningstar", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip"]
+      .map((weapon) => [`Whirling ${weapon}`, "Whirling Weapons"])),
+    "Wildfire Arrow": "Wildfire Ammunition",
+    "Wildfire Bolt": "Wildfire Ammunition",
+    "Wispy Sour (Common)": "Wispy Sour",
+    "Wispy Sour (Uncommon)": "Wispy Sour",
+    "Wyrmling Wristlet": "Wyrmling Wristlet",
   };
 
   override NAME_HINT_INCLUDES: Record<string, string> = {
@@ -676,6 +688,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Wave-Swept": "Wave-Swept Weapon",
     // The Griffon's Saddlebag: Book Two: one record per axe ("Wavecutter Battleaxe"), and the root
     "Wavecutter": "Wavecutter",
+    // The Griffon's Saddlebag: Book Two: one record per color or armor, and the roots
+    "Wyrmshide Bow": "Wyrmshide Bow",
+    "Yellow Harbinger's Path": "Yellow Harbinger's Path",
     // the DM play-along reprints carry a "(DMLS)" or "(DMAU)" suffix
     "Tarnished Idol of Good Fortunes": "Tarnished Idol of Good Fortunes",
     "Golden Idol of Good Fortunes": "Golden Idol of Good Fortunes",
@@ -1404,6 +1419,22 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Wavecutter": ItemEnrichers.Wavecutter,
     "Wayfinder Sphere": ItemEnrichers.WayfinderSphere,
     "Weaving Wasp Needles": ItemEnrichers.WeavingWaspNeedles,
+    "Webgrip Bow": ItemEnrichers.WebgripBow,
+    "Whirling Weapons": ItemEnrichers.WhirlingWeapons,
+    "Whispergust Mote": ItemEnrichers.WhispergustMote,
+    "Widow's Tea": ItemEnrichers.WidowsTea,
+    "Wildfire Ammunition": ItemEnrichers.WildfireAmmunition,
+    "Wildskin Armor": ItemEnrichers.WildskinArmor,
+    "Wind and Whirl": ItemEnrichers.WindAndWhirl,
+    "Wind Riders": ItemEnrichers.WindRiders,
+    "Wind-Up Merchant": ItemEnrichers.WindUpMerchant,
+    "Wisp Cloak": ItemEnrichers.WispCloak,
+    "Wispy Sour": ItemEnrichers.WispySour,
+    "Wraps of the Restless": ItemEnrichers.WrapsOfTheRestless,
+    "Wyrmling Wristlet": ItemEnrichers.WyrmlingWristlet,
+    "Wyrmshide Bow": ItemEnrichers.WyrmshideBow,
+    "Xibalban Blade": ItemEnrichers.XibalbanBlade,
+    "Yellow Harbinger's Path": ItemEnrichers.YellowHarbingersPath,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,

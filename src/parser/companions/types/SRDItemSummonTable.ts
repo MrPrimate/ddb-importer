@@ -366,6 +366,31 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { value: "", units: "spec", special: "Until it drops to 0 hit points, you dismiss it, or your attunement to the horn ends" },
     profiles: [{ creature: "Giant Elk" }],
   },
+  // The Griffon's Saddlebag: Book Two, every bow record by exact name ("Webgrip " would also reach the
+  // Webgrip Rucksack); item/WebgripBow.ts extends the table's enricher for the web shot and the
+  // summon's own daily use
+  ...["Bow", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((bow): ISRDItemSummon => ({
+    match: `Webgrip ${bow}`,
+    activityName: "Summon Spiders",
+    placement: "additional",
+    activationType: "action",
+    range: { value: 10, units: "ft" },
+    duration: { value: "1", units: "hour", special: "" },
+    profiles: [{ creature: "Swarm of Insects (Spiders)", count: "2" }, { creature: "Giant Spider" }],
+  })),
+  {
+    // The Griffon's Saddlebag: Book Two; item/WyrmlingWristlet.ts extends the table's enricher for the
+    // beads, one spent per wyrmling
+    match: "Wyrmling Wristlet",
+    activityName: "Throw a Bead",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Detach a bead and throw it into an unoccupied space you can see: it cracks open and summons a wyrmling of its color (the GM decides, or roll 1d10: black, blue, brass, bronze, copper, gold, green, red, silver, white). It shares your initiative count, taking its turn immediately after yours, is friendly to you and your companions until you threaten or harm it, and obeys your verbal commands (no action required); otherwise it only defends itself. It disappears when you summon another wyrmling: dismiss the previous one by hand",
+    charges: 1,
+    range: { value: 30, units: "ft" },
+    duration: { value: "1", units: "hour", special: "Or until it drops to 0 hit points, or you summon another wyrmling" },
+    profiles: ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"].map((color) => ({ creature: `${color} Dragon Wyrmling` })),
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   // the creature result of the effects table; item/WandOfWonder.ts extends the table's enricher and
   // builds this summon among its other results, which cost nothing once Use Wand spent the charge

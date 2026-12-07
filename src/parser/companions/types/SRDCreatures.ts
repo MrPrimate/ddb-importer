@@ -95,6 +95,8 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Succubus": { "2014": "17027", "2024": "4904865" },
   "Swarm of Poisonous Snakes": { "2014": "17030", "2024": "5195231" },
   "Swarm of Rats": { "2014": "17032", "2024": "5195228" },
+  // the 2024 Monster Manual has one swarm of insects, without the 2014 variants
+  "Swarm of Insects (Spiders)": { "2014": "301414", "2024": "5195224" },
   "Tiger": { "2014": "17036", "2024": "4775846" },
   "Triceratops": { "2014": "17039", "2024": "5195238" },
   "Tyrannosaurus Rex": { "2014": "17041", "2024": "5195243" },
@@ -105,6 +107,16 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Weasel": { "2014": "17052", "2024": "4775849" },
   "Will-o'-Wisp": { "2014": "17060", "2024": "5195270" },
   "Worg": { "2014": "17063", "2024": "4831031" },
+  "Black Dragon Wyrmling": { "2014": "16807", "2024": "5198095" },
+  "Blue Dragon Wyrmling": { "2014": "16811", "2024": "5194928" },
+  "Brass Dragon Wyrmling": { "2014": "16814", "2024": "5194931" },
+  "Bronze Dragon Wyrmling": { "2014": "16815", "2024": "5194933" },
+  "Copper Dragon Wyrmling": { "2014": "16831", "2024": "5194952" },
+  "Gold Dragon Wyrmling": { "2014": "17098", "2024": "5195051" },
+  "Green Dragon Wyrmling": { "2014": "16910", "2024": "5195056" },
+  "Red Dragon Wyrmling": { "2014": "16993", "2024": "5195179" },
+  "Silver Dragon Wyrmling": { "2014": "17014", "2024": "5195206" },
+  "White Dragon Wyrmling": { "2014": "17058", "2024": "5195268" },
 };
 
 /**

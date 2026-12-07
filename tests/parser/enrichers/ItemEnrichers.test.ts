@@ -13043,3 +13043,165 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
     expect(names(sphere)).toEqual(["Display Map", "Hover", "Guide"]);
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two item pass, W part 2 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment") => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+  const midiOff = (enricher: any) => enricher.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false);
+
+  it("gives every webgrip bow a web shot and a spider summon on its own daily use", () => {
+    const bow = named(ItemEnrichers.WebgripBow, "Webgrip Longbow", "weapon");
+    expect(bow.stopDefaultActivity).toBe(false);
+    expect(names(bow)).toEqual(["Lace Arrow", "Web Shot", "Summon Spiders"]);
+    // the charge goes when the arrow is fired, hit or miss, not on the save
+    expect(activity(bow, "Lace Arrow").overrides).toMatchObject({ itemConsumeValue: "1", addItemConsume: true });
+    expect(activity(bow, "Web Shot").overrides.noConsumeTargets).toBe(true);
+    const summon = activity(bow, "Summon Spiders");
+    // the summon spends its own use, not a charge
+    expect(summon.overrides).toMatchObject({ noConsumeTargets: true, addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(summon.overrides.profileKeys.map((profile: any) => profile.count)).toEqual(["2", "1"]);
+    expect(midiOff(bow)).toBe(true);
+    expect(effect(bow, "Webgrip Bow: Webbed")).toMatchObject({ statuses: ["Restrained"], options: { expiry: "sourceEnd" } });
+
+    const root = named(ItemEnrichers.WebgripBow, "Webgrip Bow", "ammunition", "consumable");
+    expect(root.stopDefaultActivity).toBe(true);
+    expect(activity(root, "Web Shot").build.rangeOverride.units).toBe("spec");
+    expect(root.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] });
+  });
+
+  it("gives whirling weapons a bonus attack with the modifier only when negative", async () => {
+    const sword = named(ItemEnrichers.WhirlingWeapons, "Whirling Longsword", "weapon");
+    expect(names(sword)).toEqual(["Bonus Attack"]);
+    expect(activity(sword, "Bonus Attack").build).toMatchObject({ generateRange: false, activationOverride: { type: "bonus" } });
+    sword.data.system = {
+      damage: { base: { number: 1, denomination: 8, bonus: "", types: ["slashing"] } },
+      activities: { bonus: { name: "Bonus Attack", type: "attack", damage: { includeBase: false, parts: [] } } },
+    };
+    await sword.cleanup();
+    expect(sword.data.system.activities.bonus.damage).toMatchObject({ includeBase: false, parts: [{ number: 1, denomination: 8, bonus: "min(@mod, 0)", types: ["slashing"] }] });
+    const root = named(ItemEnrichers.WhirlingWeapons, "Whirling Weapons", "ammunition", "consumable");
+    expect(names(root)).toEqual([]);
+    expect(root.stopDefaultActivity).toBe(false);
+  });
+
+  it("builds the tea, the wildfire detonation and the wildskin floor", () => {
+    const tea = named(ItemEnrichers.WidowsTea, "Widow's Tea");
+    expect(tea.activity).toMatchObject({ itemConsumeValue: "@item.uses.max", data: { damage: { onSave: "half" } } });
+    expect(tea.override.uses).toMatchObject({ max: "5", recovery: [{ period: "day", type: "formula", formula: "1" }] });
+    expect(effect(tea, "Widow's Tea: Paralyzed").midiChanges[0].key).toBe("flags.midi-qol.OverTime");
+
+    const arrow = named(ItemEnrichers.WildfireAmmunition, "Wildfire Arrow", "ammunition", "consumable");
+    expect(arrow.activity).toMatchObject({ activationType: "bonus", noConsumeTargets: true, addConsumptionScalingMax: "4" });
+    expect(arrow.activity.data.target.template).toMatchObject({ type: "cylinder", size: "20", height: "40" });
+    expect(arrow.activity.data.damage.parts[0]).toMatchObject({ number: 4, denomination: 8, scaling: { mode: "whole", number: 2 } });
+
+    const armor = named(ItemEnrichers.WildskinArmor, "Wildskin Armor");
+    expect(armor.activity).toMatchObject({ addItemConsume: true, targetType: "creature" });
+    expect(armor.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(effect(armor, "Wildskin Armor: Reinforced Form").changes[0]).toMatchObject({ key: "system.attributes.ac.min", value: "14 + min(@abilities.dex.mod, 2)" });
+  });
+
+  it("builds the wind and whirl throws and its thrown range", () => {
+    const blades = named(ItemEnrichers.WindAndWhirl, "Wind and Whirl", "weapon");
+    expect(names(blades)).toEqual(["Whirlwind", "Flung Into an Object", "Flung Into a Creature"]);
+    expect(activity(blades, "Whirlwind").build.targetOverride.template).toMatchObject({ type: "cylinder", size: "15", height: "30" });
+    expect(activity(blades, "Whirlwind").overrides.data.damage.onSave).toBe("half");
+    expect(activity(blades, "Flung Into a Creature").overrides.addConsumptionScalingMax).toBe("2");
+    expect(midiOff(blades)).toBe(true);
+    expect(blades.effects[0].activitiesMatch).toEqual(["Whirlwind", "Flung Into a Creature"]);
+    expect(blades.override.data.system.range).toEqual({ value: 20, long: 60, units: "ft" });
+    expect(blades.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    const weapon = { type: "weapon", system: { properties: ["fin", "lgt", "thr"] } };
+    blades.override.func({ enricher: { data: weapon } });
+    expect(weapon.system.properties).toContain("ret");
+  });
+
+  it("builds the wraps' lash and sand blast and drops DDB's stray attack bonus", () => {
+    const wraps = named(ItemEnrichers.WrapsOfTheRestless, "Wraps of the Restless");
+    expect(activity(wraps, "Lash Out").overrides.data).toMatchObject({ attack: { bonus: "7", flat: true, type: { classification: "spell" } }, visibility: { requireMagic: true } });
+    expect(activity(wraps, "Sand Blast").overrides).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value" });
+    const curse = effect(wraps, "Wraps of the Restless: Curse").ac5eChanges;
+    expect(curse).toHaveLength(2);
+    // a save with no originating activity would read the user's target as the opponent
+    expect(curse.find((change: any) => change.key.endsWith("save.disadvantage")).value).toMatch(/^hasSave && /);
+    expect(wraps.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] });
+    const data = { name: "Wraps of the Restless", effects: [{ name: "Wraps of the Restless", system: { changes: [{ key: "system.traits.dr.value", value: "necrotic" }, { key: "system.rolls.attack.msak.bonus", value: "7" }] } }] };
+    wraps.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.traits.dr.value"]);
+  });
+
+  it("gives each wyrmshide bow its own cowl and the root one per energy", () => {
+    const red = named(ItemEnrichers.WyrmshideBow, "Wyrmshide Bow (Red)", "weapon");
+    expect(names(red)).toEqual(["Draconic Cowl", "Cowl Temporary Hit Points"]);
+    expect(midiOff(red)).toBe(true);
+    const cowl = effect(red, "Wyrmshide Bow: Draconic Cowl");
+    expect(cowl.type).toBe("enchant");
+    expect(cowl.changes[0]).toMatchObject({ key: "damage", value: "1d8[fire]" });
+    const rider = effect(red, "Wyrmshide Bow: Draconic Cowl: Resistance");
+    expect(cowl.data.flags.ddbimporter.effectRiders).toEqual([rider.data._id]);
+    expect(cowl.data.flags.ddbimporter.activityRiders).toEqual([activity(red, "Cowl Temporary Hit Points").init.id]);
+    // the second use ends the cowl and must not spend the spent dawn use
+    expect(cowl.changes.find((change: any) => change.key === "activities[enchant].consumption.targets")).toMatchObject({ value: "[]" });
+    expect(cowl.changes.find((change: any) => change.key === "activities[enchant].name")).toMatchObject({ value: "End Draconic Cowl" });
+    expect(red.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    // granted once per cowl, not on every use of the rider copy
+    expect(activity(red, "Cowl Temporary Hit Points").overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] } } });
+    expect(rider.changes[0].value).toBe("fire");
+
+    const root = named(ItemEnrichers.WyrmshideBow, "Wyrmshide Bow", "weapon");
+    expect(root.effects.filter((hint: any) => hint.type === "enchant").map((hint: any) => hint.name)).toEqual(
+      ["Acid", "Cold", "Fire", "Lightning", "Poison"].map((energy) => `Wyrmshide Bow: Draconic Cowl (${energy})`),
+    );
+    const data = { name: "Wyrmshide Bow", effects: [{ name: "Wyrmshide Bow", system: { changes: [{ key: "system.traits.dr.value", value: "fire" }] } }] };
+    root.override.func({ enricher: { data } });
+    expect(data.effects).toEqual([]);
+  });
+
+  it("casts the harbinger's hunter's mark at three levels and leads the hunt on hit dice", () => {
+    const armor = named(ItemEnrichers.YellowHarbingersPath, "Yellow Harbinger's Path (Hide)");
+    const casts = armor.additionalActivities.filter((candidate: any) => candidate.init?.type === "cast");
+    expect(activity(armor, "Cast Hunter's Mark").overrides).toMatchObject({ itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "3" });
+    expect(casts.map((cast: any) => [cast.init.name, cast.overrides.itemConsumeValue, cast.build.spellOverride.level, cast.build.spellOverride.spellbook])).toEqual([
+      ["Hunter's Mark", "1", null, true],
+      ["Hunter's Mark (3rd Level)", "2", 3, false],
+      ["Hunter's Mark (5th Level)", "3", 5, false],
+    ]);
+    expect(new Set(casts.map((cast: any) => cast.init.id)).size).toBe(3);
+    expect(activity(armor, "Lead the Hunt").overrides.additionalConsumptionTargets).toEqual([{ type: "hitDice", target: "smallest", value: "2", scaling: { mode: "", formula: "" } }]);
+    expect(activity(armor, "From Sky to Earth!").overrides.itemConsumeValue).toBe("4");
+    expect(effect(armor, "Yellow Harbinger's Path: Lead the Hunt").changes[0].key).toBe("system.attributes.init.roll.mode");
+    expect(effect(armor, "Yellow Harbinger's Path: Lead the Hunt (Stealth)")).toMatchObject({ activityMatch: "Lead the Hunt", changes: [{ key: "system.skills.ste.roll.bonus", value: "5" }] });
+    expect(armor.override.uses).toMatchObject({ max: "7", recovery: [{ period: "dawn" }] });
+  });
+
+  it("builds the sour's drink, the blade's blood drinker and the smaller items", () => {
+    const uncommon = named(ItemEnrichers.WispySour, "Wispy Sour (Uncommon)", "potion", "consumable");
+    expect(names(uncommon)).toEqual(["Wisp Fragment"]);
+    expect(uncommon.override).toMatchObject({ spendOwnQuantity: true });
+    expect(names(named(ItemEnrichers.WispySour, "Wispy Sour (Common)", "potion", "consumable"))).toEqual([]);
+
+    const blade = named(ItemEnrichers.XibalbanBlade, "Xibalban Blade", "weapon");
+    expect(activity(blade, "Blood Drinker").overrides).toMatchObject({ allowCritical: true, data: { midiProperties: { otherActivityCompatible: false } } });
+    expect(names(blade)).toEqual(["Blood Drinker", "Cast Conjure Elemental"]);
+
+    expect(named(ItemEnrichers.WyrmlingWristlet, "Wyrmling Wristlet").override.uses).toMatchObject({ max: "9", recovery: [] });
+    const boots = named(ItemEnrichers.WindRiders, "Wind Riders");
+    expect(boots.stopDefaultActivity).toBe(true);
+    expect(boots.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(activity(boots, "Cast Gaseous Form").overrides.data.duration).toMatchObject({ value: "1", units: "minute", concentration: true });
+    expect(named(ItemEnrichers.WindUpMerchant, "Wind-Up Merchant").activity.data.roll.formula).toBe("3d12");
+    expect(named(ItemEnrichers.WispCloak, "Wisp Cloak").activity.data.range).toMatchObject({ value: "10", units: "ft" });
+    expect(named(ItemEnrichers.WhispergustMote, "Whispergust Mote").activity.targetType).toBe("self");
+  });
+});
