@@ -500,7 +500,16 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     if (this.#keepsDamageModeActivities && this.ddbMonsterDamage.replacesVersatile) this.#queueDamageModes();
 
     if (this.actionData.damageParts.length > 0 && this.templateType === "weapon") {
-      this.actionData.damage.base = DDBMonsterFeature.weaponDamagePart(this.actionData.damageParts[0]);
+      // dnd5e adds the ability modifier to a weapon's base roll except for a spell attack made
+      // with a natural weapon (Arcane Burst, Nightmare Touch), so that base keeps its parsed @mod
+      const spellNaturalWeapon = this.spellAttack && this.weaponLookup?.weaponType === "natural";
+      const basePart = this.actionData.damageParts[0];
+      const base = DDBMonsterFeature.weaponDamagePart(basePart);
+      if (spellNaturalWeapon && basePart.damageHasMod && !base.custom?.enabled) {
+        const bonus = `${base.bonus ?? ""}`.trim();
+        base.bonus = bonus === "" ? "@mod" : bonus.startsWith("-") ? `@mod - ${bonus.slice(1).trim()}` : `@mod + ${bonus}`;
+      }
+      this.actionData.damage.base = base;
     }
     if (this.#keepsDamageModeActivities && this.actionData.versatileParts.length > 0 && !this.enricher.noVersatile) {
       // dnd5e offers every attack mode of the weapon on each activity, so a thrown weapon's
