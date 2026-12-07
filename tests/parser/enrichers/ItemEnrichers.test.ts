@@ -12068,3 +12068,242 @@ describe("The Griffon's Saddlebag: Book Two item pass, R (2026-12-06)", () => {
     expect(names(named(ItemEnrichers.RedsmithCrucibleSet, "Redsmith Crucible Set"))).toEqual(["Reforge Weapon"]);
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two item pass, S part 1 (2026-12-06)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", extra: Record<string, unknown> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] }, ...extra },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("keeps the sagittarian vestments' touch unattuned and curses the wearer on attuning", async () => {
+    const vestments = named(ItemEnrichers.SagittarianVestments, "Sagittarian Vestments (Plate)", "armor");
+    expect(vestments.activity).toMatchObject({ name: "Stabilize", activationType: "bonus", data: { roll: { formula: "1d20" } } });
+    expect(names(vestments)).toEqual(["Stabilize: Natural 20", "Curse"]);
+    expect(vestments.clearAutoEffects).toBe(true);
+    expect(effect(vestments, "Sagittarian Vestments").changes.map((change: any) => change.key)).toEqual(["system.skills.med.roll.mode"]);
+    // applied to the actor: the curse lasts until remove curse, armor or no armor
+    expect(effect(vestments, "Sagittarian Vestments: Curse")).toMatchObject({ activityMatch: "Curse", options: { transfer: false } });
+    const activities: Record<string, any> = {
+      cast: { type: "cast", name: "Spiritual Weapon (Sagittarian Vestments)", spell: { challenge: {} } },
+      touch: { type: "utility", name: "Stabilize", visibility: { requireMagic: true } },
+      curse: { type: "utility", name: "Curse", visibility: { requireMagic: true } },
+    };
+    const data = { name: "Sagittarian Vestments", system: { attunement: "required", activities } };
+    await build(ItemEnrichers.SagittarianVestments, { data, ddbParser: { data } }).cleanup();
+    expect(data.system.attunement).toBe("optional");
+    expect(activities.cast).toMatchObject({ activation: { type: "bonus" }, visibility: { requireAttunement: true } });
+    expect(activities.cast.spell.challenge).toMatchObject({ attack: "5", override: true });
+    expect(activities.touch.visibility).toEqual({ requireMagic: false, requireAttunement: false });
+    expect(activities.curse.visibility).toEqual({ requireMagic: false, requireAttunement: true });
+  });
+
+  it("burns unarmed strikes and throws the salamander's fiery spear", async () => {
+    const gauntlets = named(ItemEnrichers.SalamanderFlameGauntlets, "Salamander Flame Gauntlets");
+    expect(gauntlets.stopDefaultActivity).toBe(true);
+    expect(names(gauntlets)).toEqual(["Fiery Spear"]);
+    expect(gauntlets.additionalActivities[0].overrides.data).toMatchObject({
+      attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
+      range: { value: "30" },
+    });
+    const rule = effect(gauntlets, "Salamander Flame Gauntlets").changes[0];
+    expect(rule.value).toBe("1d4[fire]");
+    // hands only: natural weapons (bites, horns) share UNARMED_FILTER
+    expect(JSON.parse(rule.conditions)).toEqual({ k: "roll.attack.classification", o: "exact", v: "unarmed" });
+    expect(gauntlets.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    const item = { name: "Salamander Flame Gauntlets", type: "equipment", system: { activities: {} } };
+    await build(ItemEnrichers.SalamanderFlameGauntlets, { data: item, ddbParser: { data: item } }).cleanup();
+    expect(item.system).toMatchObject({ proficient: 1 });
+    const casts = await parsedCasts(ItemEnrichers.SalamanderFlameGauntlets, ["Flame Blade"]);
+    expect(casts["Flame Blade"]).toMatchObject({ activation: { type: "bonus" }, spell: { level: 4 } });
+    expect(casts["Flame Blade"].spell.properties).toContain("concentration");
+  });
+
+  it("spends the sash's charges as sorcery points for an ally's metamagic", () => {
+    const sash = named(ItemEnrichers.SashOfSorcerousSynergy, "Sash of Sorcerous Synergy");
+    expect(sash.activity).toMatchObject({
+      name: "Shared Metamagic",
+      activationType: "reaction",
+      targetType: "ally",
+      noTemplate: true,
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      addScalingMode: "amount",
+      addConsumptionScalingMax: "5",
+      data: { range: { value: "60", units: "ft" } },
+    });
+  });
+
+  it("feeds beast chow from ten servings, charming for an hour", () => {
+    const satchel = named(ItemEnrichers.SatchelOfBeastChow, "Satchel of Beast Chow");
+    expect(satchel.override.uses).toMatchObject({ max: "10", recovery: [], autoDestroy: false });
+    expect(satchel.activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", targetType: "creature" });
+    expect(satchel.clearAutoStatusEffect).toBe(true);
+    // only damage from the feeder's side ends it, so no isDamaged
+    expect(effect(satchel, "Satchel of Beast Chow: Charmed")).toMatchObject({ statuses: ["Charmed"], options: { durationSeconds: 3600 } });
+    expect(effect(satchel, "Satchel of Beast Chow: Charmed").daeSpecialDurations).toBeUndefined();
+  });
+
+  it("fills the scarlet scourge with blood charges and spends them all to heal", () => {
+    const scourge = named(ItemEnrichers.ScarletScourge, "Scarlet Scourge", "weapon");
+    expect(names(scourge)).toEqual(["Siphon Blood", "Blood Heal"]);
+    const [siphon, heal] = scourge.additionalActivities;
+    expect(siphon.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-1" });
+    // scaled to every charge: dnd5e 6.1 rolls the heal from the item after the spend, the scaling survives
+    expect(heal.build.healingPart.custom).toMatchObject({ enabled: true, formula: "2 * @scaling" });
+    expect(heal.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", addConsumptionScalingMax: "@item.uses.value" });
+    // found without charges: a munch and a character import both start empty
+    expect(scourge.override).toMatchObject({ retainUseSpent: true, uses: { max: "10", spent: 10, recovery: [{ period: "sr", type: "loseAll" }] } });
+    const munched = named(ItemEnrichers.ScarletScourge, "Scarlet Scourge", "weapon", { isMuncher: true });
+    expect(munched.override.uses.spent).toBe(10);
+  });
+
+  it("casts the scepter's spells at their printed speeds and shields allies by reaction", async () => {
+    const scepter = named(ItemEnrichers.ScepterOfFaith, "Scepter of Faith", "rod");
+    expect(scepter.stopDefaultActivity).toBe(true);
+    expect(names(scepter)).toEqual(["Spectral Shield"]);
+    const casts = await parsedCasts(ItemEnrichers.ScepterOfFaith, ["Shield of Faith", "Guardian of Faith", "Find the Path"]);
+    expect(casts["Shield of Faith"].activation).toMatchObject({ type: "bonus" });
+    expect(casts["Find the Path"].activation).toMatchObject({ type: "action", condition: expect.stringContaining("holy site") });
+  });
+
+  it("raises the scorned heart's AC with allies, rebukes at DC 15 and curses on attuning", async () => {
+    const plate = named(ItemEnrichers.ScornedHeartBreastplate, "Scorned Heart Breastplate", "armor");
+    expect(plate.stopDefaultActivity).toBe(true);
+    expect(names(plate)).toEqual(["Curse"]);
+    const bonuses = plate.effects.filter((hint: any) => hint.options.disabled).map((hint: any) => hint.changes[0].value);
+    expect(bonuses).toEqual(["1", "2"]);
+    const curses = plate.effects.filter((hint: any) => hint.name === "Scorned Heart Breastplate: Curse");
+    expect(curses.map((hint: any) => [hint.activityMatch, hint.options.transfer, Boolean(hint.ac5eOnly)])).toEqual([["Curse", false, true], ["Curse", false, false]]);
+    expect(curses[0].ac5eChanges.map((change: any) => change.key)).toEqual([
+      "flags.automated-conditions-5e.save.disadvantage",
+      "flags.automated-conditions-5e.check.disadvantage",
+    ]);
+    const casts = await parsedCasts(ItemEnrichers.ScornedHeartBreastplate, ["Hellish Rebuke"]);
+    expect(casts["Hellish Rebuke"]).toMatchObject({ activation: { type: "reaction" }, spell: { level: 3, challenge: { save: "15", override: true } } });
+  });
+
+  it("gives scorpio armor its unattuned sunlight penalty and an attuned pulse", async () => {
+    const armor = named(ItemEnrichers.ScorpioArmor, "Scorpio Plate Armor", "armor");
+    expect(armor.activity).toMatchObject({ name: "Pulse of Awareness", activationType: "bonus", targetType: "self" });
+    expect(effect(armor, "Scorpio Armor: In Sunlight")).toMatchObject({ options: { transfer: true, disabled: true } });
+    expect(armor.effects.filter((hint: any) => hint.name === "Scorpio Armor: Poison Resilience")).toHaveLength(2);
+    expect(effect(armor, "Scorpio Armor: Shadowed Stealth")).toMatchObject({
+      type: "enchant",
+      options: { transfer: true, disabled: true },
+      changes: [{ key: "system.properties", type: "subtract", value: "stealthDisadvantage" }],
+    });
+    const activities: Record<string, any> = { pulse: { type: "utility", name: "Pulse of Awareness" } };
+    const data = { name: "Scorpio Plate Armor", system: { attunement: "required", activities } };
+    await build(ItemEnrichers.ScorpioArmor, { data, ddbParser: { data } }).cleanup();
+    expect(data.system.attunement).toBe("optional");
+    expect(activities.pulse.visibility).toEqual({ requireMagic: false, requireAttunement: true });
+  });
+
+  it("keeps the mapping scroll and locates on the very rare map once per 12 hours", () => {
+    const uncommon = named(ItemEnrichers.ScrollOfMapping, "Scroll of Mapping (Uncommon)", "scroll");
+    expect(names(uncommon)).toEqual(["Read the Scroll"]);
+    expect(names(named(ItemEnrichers.ScrollOfMapping, "Scroll of Mapping", "scroll"))).toEqual(["Read the Scroll"]);
+    const veryRare = named(ItemEnrichers.ScrollOfMapping, "Scroll of Mapping (Very Rare)", "scroll");
+    expect(names(veryRare)).toEqual(["Read the Scroll", "Locate on Map"]);
+    expect(veryRare.additionalActivities[1].overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: false, data: { uses: { max: "1", recovery: [] } } });
+    expect(veryRare.override).toMatchObject({ uses: { max: "1", autoDestroy: false }, retainActivityUseSpent: ["Locate on Map"] });
+  });
+
+  it("frightens up to ten with the nightmare scroll until they take damage", () => {
+    const scroll = named(ItemEnrichers.ScrollOfNightmares, "Scroll of Nightmares", "scroll");
+    expect(scroll.activity).toMatchObject({ targetCount: "10", data: { range: { value: "60" }, damage: { onSave: "half" } } });
+    expect(effect(scroll, "Scroll of Nightmares: Frightened")).toMatchObject({ statuses: ["Frightened"], daeSpecialDurations: ["isDamaged"] });
+  });
+
+  it("pools the stiletto's 20 hit points for healing and radiant damage", () => {
+    const stiletto = named(ItemEnrichers.SeraphimsStiletto, "Seraphim's Stiletto", "weapon");
+    expect(names(stiletto)).toEqual(["Healing Touch", "Radiant Purge"]);
+    const [touch, purge] = stiletto.additionalActivities;
+    expect(touch.overrides).toMatchObject({ addConsumptionScalingMax: "20" });
+    expect(purge.build.damageParts[0].custom.formula).toBe("2 * @scaling");
+    expect(stiletto.override.uses).toMatchObject({ max: "20", recovery: [{ period: "dawn" }] });
+  });
+
+  it("tags a shadow, then steps to it or pulls it in", () => {
+    const tag = named(ItemEnrichers.ShadowTag, "Shadow Tag");
+    expect(tag.stopDefaultActivity).toBe(true);
+    expect(names(tag)).toEqual(["Tag Shadow", "Shadow Step", "Shadow Pull"]);
+    expect(tag.additionalActivities[1].init.type).toBe("teleport");
+    expect(tag.additionalActivities[2].build.saveOverride).toMatchObject({ ability: ["cha"], dc: { formula: "15" } });
+    // tossing the coin spends its one use; destroying the dark copy deletes the item by hand
+    expect(tag.additionalActivities.map((activity: any) => Boolean(activity.overrides.addItemConsume))).toEqual([true, false, false]);
+    expect(tag.override.uses).toMatchObject({ max: "1", autoDestroy: false });
+  });
+
+  it("shifts the shadowscale wearer into resistant invisibility, at a cost before dusk", () => {
+    const shroud = named(ItemEnrichers.ShadowscaleShroud, "Shadowscale Shroud", "armor");
+    expect(shroud.activity).toMatchObject({ name: "Shadow Shift", addActivityConsume: true, data: { uses: { recovery: [{ period: "dusk" }] } } });
+    expect(names(shroud)).toEqual(["Strained Shadow Shift", "Shadow Step"]);
+    expect(shroud.additionalActivities[0].overrides.data.roll).toMatchObject({ formula: "@consumed.hd" });
+    expect(shroud.additionalActivities[0].overrides.additionalConsumptionTargets).toEqual([
+      expect.objectContaining({ type: "hitDice", target: "largest", value: "6" }),
+    ]);
+    const shift = effect(shroud, "Shadowscale Shroud: Shadow Shift");
+    const types = shift.changes.map((change: any) => change.value);
+    expect(types).not.toContain("force");
+    expect(types).not.toContain("radiant");
+    expect(types).toContain("necrotic");
+    expect(shift.activitiesMatch).toEqual(["Shadow Shift", "Strained Shadow Shift"]);
+    const data = {
+      name: "Shadowscale Shroud",
+      effects: [{ name: "Shadowscale Shroud", system: { changes: [{ key: "system.traits.dr.value", value: "necrotic" }, { key: "system.skills.ste.roll.bonus", value: "5" }] } }],
+    };
+    shroud.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change) => change.key)).toEqual(["system.traits.dr.value"]);
+  });
+
+  it("weakens a caster's spells for the turn with the justicars' pulse", () => {
+    const shield = named(ItemEnrichers.ShieldOfTheJusticars, "Shield of the Justicars", "armor");
+    expect(shield.activity).toMatchObject({ name: "Discordant Pulse", activationType: "reaction", data: { range: { value: "30" } } });
+    const [ac5e, native] = shield.effects;
+    expect(ac5e).toMatchObject({ ac5eOnly: true, activityMatch: "Discordant Pulse", options: { expiry: "turnEnd" } });
+    expect(ac5e.changes.map((change: any) => change.key)).toEqual(["system.rolls.attack.msak.bonus", "system.rolls.attack.rsak.bonus"]);
+    // spells only with AC5e; dnd5e's spell DC bonus also reaches non-spell DCs
+    expect(ac5e.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.modifyDC", value: "bonus=-2; isSpell" });
+    expect(native).toMatchObject({ ac5eNever: true, activityMatch: "Discordant Pulse" });
+    expect(native.changes.map((change: any) => change.key)).toContain("system.bonuses.spell.dc");
+  });
+
+  it("spends a common shine on drinking and an uncommon one on its alter self", async () => {
+    const common = named(ItemEnrichers.ShiftersShine, "Shifter's Shine (Common)", "potion");
+    expect(common.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    for (const name of ["Shifter's Shine (Uncommon)", "Shifter's Shine"]) {
+      const uncommon = named(ItemEnrichers.ShiftersShine, name, "potion");
+      expect(uncommon.additionalActivities[0].overrides).toMatchObject({ addItemConsume: false, noConsumeTargets: true });
+      expect(uncommon.additionalActivities[0].build.activationOverride.type).toBe("special");
+    }
+    const casts = await parsedCasts(ItemEnrichers.ShiftersShine, ["Alter Self"]);
+    expect(casts["Alter Self"].spell.properties).toContain("concentration");
+    expect(casts["Alter Self"].duration).toMatchObject({ value: "1", units: "hour" });
+  });
+
+  it("names the remaining S activities and lights the spectacles", async () => {
+    const spectacles = named(ItemEnrichers.ShimmeringSpectacles, "Shimmering Spectacles");
+    expect(spectacles.activity).toMatchObject({ name: "Shine", activationType: "bonus", noTemplate: true });
+    expect(effect(spectacles, "Shimmering Spectacles: Shine")).toMatchObject({ options: { expiry: "turnEnd" } });
+    const fiddle = named(ItemEnrichers.SecondFiddle, "Second Fiddle");
+    expect(fiddle.activity).toMatchObject({ name: "Encore Note", activationType: "reaction" });
+    expect(fiddle.effects.map((hint: any) => Boolean(hint.ac5eOnly))).toEqual([true, false]);
+    expect(fiddle.clearAutoEffects).toBe(true);
+    expect(named(ItemEnrichers.ShadowWeaversGuise, "Shadow Weaver's Guise").activity.activationCondition).toContain("necrotic");
+    const compass = await parsedCasts(ItemEnrichers.SeekersCompass, ["Locate Object"]);
+    expect(compass["Locate Object"]).toMatchObject({ duration: { value: "1", units: "hour" } });
+    expect(compass["Locate Object"].spell.properties).toContain("concentration");
+    const cloak = await parsedCasts(ItemEnrichers.SeersStarlightCloak, ["Guidance", "Augury"]);
+    expect(cloak.Guidance.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(cloak.Augury.activation.condition).toContain("night sky");
+  });
+});
