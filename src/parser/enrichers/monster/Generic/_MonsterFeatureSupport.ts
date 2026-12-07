@@ -27,27 +27,35 @@ export default abstract class _MonsterFeatureSupport extends DDBEnricherData {
     return Object.values(this.document.system.activities ?? {});
   }
 
-  /** Retain the parser's ability formula when the source damage token already has a parsed part. */
-  damage(formula: string, type: string): I5eDamagePart {
+  /**
+   * Retain the parser's part when the source damage token already has one: the hit's own part, with
+   * its `@mod`, or the later-turn part the parser split off the hit. A `recurring` token (one rolled
+   * by the Ongoing Damage activity, which has no ability for `@mod` to read) looks for the later-turn
+   * part, with its printed bonus, first, and never takes the hit's `@mod` part.
+   */
+  damage(formula: string, type: string, { recurring = false }: { recurring?: boolean } = {}): I5eDamagePart {
     const normalize = (value: string) => value.replace(/\s/g, "");
-    // later-turn damage written in the hit is parsed apart from the hit's own parts
-    const parsed = [...(this.parser.actionData?.damageParts ?? []), ...(this.parser.ddbMonsterDamage?.recurringParts ?? [])];
-    const existing = parsed.find(
+    const hitParts = this.parser.actionData?.damageParts ?? [];
+    const laterParts = this.parser.ddbMonsterDamage?.recurringParts ?? [];
+    const exact = (parts: typeof hitParts) => parts.find(
       (p) => normalize(p.damageString) === normalize(formula) && p.damageTypes.includes(type as I5eDamageType),
     );
-    if (existing) return foundry.utils.deepClone(existing.part);
     const ability = this.parser.actionData?.baseAbility;
     const score = ability ? this.parser.ddbMonster?.npc.system.abilities?.[ability]?.value : undefined;
-    if (score !== undefined) {
+    const withMod = (parts: typeof hitParts) => {
+      if (score === undefined) return undefined;
       const mod = Math.floor((score - 10) / 2);
-      const dynamic = parsed.find(
+      return parts.find(
         (p) =>
           p.damageHasMod &&
           normalize(p.damageString.replace("@mod", String(mod))) === normalize(formula) &&
           p.damageTypes.includes(type as I5eDamageType),
       );
-      if (dynamic) return foundry.utils.deepClone(dynamic.part);
-    }
+    };
+    const existing = recurring
+      ? exact(laterParts) ?? exact(hitParts)
+      : exact(hitParts) ?? withMod(hitParts) ?? exact(laterParts);
+    if (existing) return foundry.utils.deepClone(existing.part);
     const dice = formula.match(/^(\d+)d(\d+)(?:\s*([+-])\s*(\d+))?$/i);
     return _MonsterFeatureSupport.basicDamagePart(
       dice
@@ -64,12 +72,18 @@ export default abstract class _MonsterFeatureSupport extends DDBEnricherData {
   }
 
   /** Damage clauses use a fixed average optionally followed by a dice formula. */
-  damageTokens(text: string): { index: number; end: number; part: I5eDamagePart }[] {
+  damageTokens(text: string): { index: number; end: number; formula: string; type: string; part: I5eDamagePart }[] {
     return [
       ...text.matchAll(
         /\b(\d+)(?:\s*\((\d+d\d+(?:\s*[+-]\s*\d+)?)\))?\s+(acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder) damage/gi,
       ),
-    ].map((m) => ({ index: m.index, end: m.index + m[0].length, part: this.damage(m[2] ?? m[1], m[3].toLowerCase()) }));
+    ].map((m) => ({
+      index: m.index,
+      end: m.index + m[0].length,
+      formula: m[2] ?? m[1],
+      type: m[3].toLowerCase(),
+      part: this.damage(m[2] ?? m[1], m[3].toLowerCase()),
+    }));
   }
 
   check(text = this.text): I5eActivityCheck | null {

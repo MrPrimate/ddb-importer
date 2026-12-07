@@ -157,6 +157,34 @@ describe("ongoing damage separation", () => {
     });
     expect(e.split?.initial[0].bonus).toBe("@mod");
   });
+  it("keeps @mod on the hit and the printed bonus on the same roll repeated on later turns", () => {
+    const e = feature(OngoingDamage, "Smother", text, {
+      actionData: {
+        baseAbility: "str",
+        damageParts: [
+          {
+            damageString: "2d6 + @mod",
+            damageTypes: ["bludgeoning"],
+            damageHasMod: true,
+            part: { number: 2, denomination: 6, bonus: "@mod", types: ["bludgeoning"] },
+          },
+        ],
+      },
+      ddbMonsterDamage: {
+        recurringParts: [
+          {
+            damageString: "2d6 + 1",
+            damageTypes: ["bludgeoning"],
+            damageHasMod: false,
+            part: { number: 2, denomination: 6, bonus: "1", types: ["bludgeoning"] },
+          },
+        ],
+      },
+      ddbMonster: { npc: { system: { abilities: { str: { value: 12 } } } } },
+    });
+    expect(e.split?.initial[0].bonus).toBe("@mod");
+    expect(e.split?.ongoing[0].bonus).toBe("1");
+  });
   it("retains the source monster's regurgitation save without spending another use", () => {
     const e = feature(
       OngoingDamage,
@@ -170,6 +198,26 @@ describe("ongoing damage separation", () => {
       generateConsumption: false,
     });
     expect(e.split?.initial).toEqual([]);
+  });
+  it("reads the regurgitation from its own sentence, not an earlier Constitution save", () => {
+    const e = feature(
+      OngoingDamage,
+      "Swallow",
+      "If the target is grappled, it must succeed on a DC 19 Constitution saving throw or be swallowed. A swallowed creature takes 7 (2d6) acid damage at the start of each of the test worm's turns. If the worm takes 20 damage on a single turn, it must succeed on a DC 14 Constitution saving throw at the end of that turn or regurgitate the creature.",
+    );
+    const save = e.additionalActivities.find((a) => a.init?.id === "ddbRegurgitate01");
+    expect(save?.build).toMatchObject({ saveOverride: { ability: ["con"], dc: { formula: "14" } } });
+  });
+  it("builds a regurgitation printed as a Constitution check as a check that carries the Prone", () => {
+    const e = feature(
+      OngoingDamage,
+      "Swallow",
+      "A swallowed creature is blinded and restrained and takes 7 (2d6) acid damage at the start of each of the test worm's turns. If the worm takes 20 damage on a single turn, it must succeed on a DC 14 Constitution check at the end of that turn or regurgitate all swallowed creatures, which fall prone in a space within 10 feet of it.",
+    );
+    const check = e.additionalActivities.find((a) => a.init?.id === "ddbRegurgitate01");
+    expect(check?.init).toMatchObject({ name: "Regurgitate Check", type: "check" });
+    expect(check?.build).toMatchObject({ checkOverride: { ability: "con", dc: { formula: "14" } }, generateConsumption: false });
+    expect(e.effects.find((effect) => effect.name === "Prone (regurgitated)")?.activityMatch).toBe("Regurgitate Check");
   });
   it("does not split an unrelated Vortex variant", () => {
     const e = feature(

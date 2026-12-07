@@ -181,7 +181,10 @@ describe("DDBMonsterDamage._getDamageTypes", () => {
 // shape DDBEffectHelper.getMonsterFeatureDamage / over-time effects consume)
 // =============================================================================
 describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
-  function makeDamage(hit: string, { isAttack = false }: { isAttack?: boolean } = {}) {
+  function makeDamage(hit: string, { isAttack = false, damageModReplace = (s: string) => s }: {
+    isAttack?: boolean;
+    damageModReplace?: (s: string) => string;
+  } = {}) {
     // DAMAGE_EXPRESSION is a shared static regex with the /g flag; earlier tests in
     // this file leave its lastIndex advanced, which matchAll would seed from.
     DDBMonsterDamage.DAMAGE_EXPRESSION.lastIndex = 0;
@@ -190,7 +193,7 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
       isAttack,
       templateType: "monster",
       actionData: {},
-      damageModReplace: (s: string) => s,
+      damageModReplace,
     };
     const dmg = new DDBMonsterDamage(hit, { ddbMonsterFeature: feature as any });
     dmg.generateDamage();
@@ -275,6 +278,63 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["4d4"]);
     expect(dmg.recurringParts.map((p) => p.damageString)).toEqual(["2d4"]);
     expect(dmg.recurringTiming).toBe("turnEnd");
+  });
+
+  it("splits the damage taken on escaping a hit's grapple out of the hit", () => {
+    const dmg = makeDamage("Hit: 8 (1d8 + 4) piercing damage, and the target is grappled (escape DC 13). The hooked target takes 4 (1d8) slashing damage if it tries to escape the hooks.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["1d8 + 4"]);
+    expect(dmg.recurringParts.map((p) => [p.damageString, p.damageTypes[0]])).toEqual([["1d8", "slashing"]]);
+    expect(dmg.recurringTiming).toBe("special");
+    expect(dmg.recurringCondition).toBe("The hooked target takes 4 (1d8) slashing damage if it tries to escape the hooks.");
+  });
+
+  it("splits a later-turn roll whose sentence names the turn before the roll", () => {
+    const dmg = makeDamage("Hit: The test leech grips the target. Rather than biting again, at the start of each of the leech's turns, the gripped target takes 3 (1d6) necrotic damage.", { isAttack: true });
+    expect(dmg.damageParts).toEqual([]);
+    expect(dmg.recurringParts.map((p) => [p.damageString, p.damageTypes[0]])).toEqual([["1d6", "necrotic"]]);
+    expect(dmg.recurringTiming).toBe("turnStart");
+  });
+
+  it("splits a later-turn roll named mid-sentence after the hit's own roll", () => {
+    const dmg = makeDamage("Hit: 6 (1d8 + 2) piercing damage, and the test burr sticks to its foe. The burr then makes no attacks of its own, and at the start of each of the burr's turns, that foe takes 5 (1d6 + 2) piercing damage.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["1d8 + 2"]);
+    expect(dmg.recurringParts.map((p) => p.damageString)).toEqual(["1d6 + 2"]);
+    expect(dmg.recurringTiming).toBe("turnStart");
+  });
+
+  it("keeps the printed bonus on a later-turn roll, which rolls with no ability for @mod", () => {
+    const dmg = makeDamage("Hit: 6 (1d8 + 2) piercing damage, and the test burr sticks to its foe. The burr then makes no attacks of its own, and at the start of each of the burr's turns, that foe takes 5 (1d6 + 2) piercing damage.", {
+      isAttack: true,
+      damageModReplace: (s: string) => s.replace(/\s*\+\s*2$/, " + @mod"),
+    });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["1d8 + @mod"]);
+    expect(dmg.recurringParts.map((p) => p.damageString.replace(/\s/g, ""))).toEqual(["1d6+2"]);
+    expect(dmg.recurringParts[0].damageHasMod).toBe(false);
+  });
+
+  it("leaves a later-turn roll its save owns to the save", () => {
+    const dmg = makeDamage("Hit: 6 (1d8 + 2) piercing damage. At the start of each of its turns, the target must make a DC 12 Constitution saving throw, and it takes 7 (2d6) poison damage if it fails.", { isAttack: true });
+    expect(dmg.recurringParts).toEqual([]);
+    expect(dmg.saveParts).toEqual([expect.objectContaining({ number: 2, denomination: 6 })]);
+  });
+
+  it("does not give a later-turn roll to the save that follows it as well", () => {
+    const dmg = makeDamage("Hit: 5 (1d4 + 3) piercing damage. At the start of each of the target's turns, it takes 2 (1d4) necrotic damage, and it can then make a DC 10 Constitution saving throw, ending the effect on itself on a success.", { isAttack: true });
+    expect(dmg.recurringParts.map((p) => p.damageString)).toEqual(["1d4"]);
+    expect(dmg.saveParts).toEqual([]);
+  });
+
+  it("does not give an escape roll after a save to the save as well", () => {
+    const dmg = makeDamage("Hit: 8 (1d8 + 4) piercing damage, and the target is grappled (escape DC 13). The target must succeed on a DC 12 Wisdom saving throw or be blinded while grappled. Caught on the test thorns, the target takes 3 (1d6) slashing damage if it escapes.", { isAttack: true });
+    expect(dmg.recurringParts.map((p) => p.damageString)).toEqual(["1d6"]);
+    expect(dmg.saveParts).toEqual([]);
+  });
+
+  it("keeps a hit's turn damage over an escape roll beside it", () => {
+    const dmg = makeDamage("Hit: 8 (1d8 + 4) piercing damage, and the target is grappled (escape DC 13). Until the grapple ends, the target takes 7 (2d6) fire damage at the start of each of its turns, and 3 (1d6) piercing damage if it tries to escape.", { isAttack: true });
+    expect(dmg.recurringParts.map((p) => p.damageString)).toEqual(["2d6"]);
+    expect(dmg.recurringTiming).toBe("turnStart");
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["1d8 + 4"]);
   });
 
   it("leaves a rider in its own sentence, a save's damage and non-attacks alone", () => {

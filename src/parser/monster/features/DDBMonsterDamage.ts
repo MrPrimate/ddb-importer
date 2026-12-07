@@ -38,6 +38,16 @@ export class DDBMonsterDamage {
   // hit points at the start of each of its turns" is a lasting effect, not a roll
   static TEMP_HP_EXPRESSION = /\bgains?\s+(?:\d+\s*)?\((\d+d\d+(?:\s*[-+]\s*\d+)?)\)\s+temporary hit points/i;
 
+  /** "if it escapes from the grapple", "if the target tries to escape": damage that waits on the escape. */
+  static ESCAPE_DAMAGE_CLAUSE = /\bif (?:it|the target|the creature|that creature) (?:escapes|tries to escape)\b/i;
+
+  /**
+   * The text before a roll, from its sentence's start, naming its turn boundary first: "At the start
+   * of each of its turns, the target takes", "Instead, at the end of each of the creature's turns, the
+   * held target takes", "..., and at the start of each of its turns, the target takes".
+   */
+  static LEADING_TURN_BOUNDARY = /(?:^\s*|,\s*(?:and |then )?)at the (?<point>start|end) of each of\b[^.]*$/i;
+
   static REGAIN_EXPRESSION = new RegExp(/(regains|regain)\s+?(?:([0-9]+))?(?: *\(?([0-9]*d[0-9]+(?:\s*[-+]\s*[0-9]+)??)\)?)?\s+hit\s+points/i);
   hit: string;
   splitSaves: boolean;
@@ -61,6 +71,9 @@ export class DDBMonsterDamage {
   recurringCondition = "";
   recurringTiming: "turnStart" | "turnEnd" | "special" = "turnStart";
   #recurringMatches = new Set<TDamageMatch>();
+
+  /** Where `saves.hit` starts in `hit`, when the save text is the part after a turn boundary. */
+  #savesOffset: number | null = null;
 
   constructor(hit: string, { ddbMonsterFeature, splitSaves = false } : { ddbMonsterFeature: DDBMonsterFeature; splitSaves?: boolean }) {
     // DDB sometimes prints "Hit:1d6 + 4" with no space (Summon Dragon's Rend); the damage expression
@@ -134,13 +147,29 @@ export class DDBMonsterDamage {
 
     logger.debug(`${this.ddbMonsterFeature.name} Damage matches`, { hit: this.hit, matches, hitsMatch: this.hitsMatch });
 
+    // an attack's later-turn roll after the split ("Hit: The creature clings to the target. ... at the
+    // start of each of the creature's turns, the target takes N damage") joins the hit's rolls, for
+    // _findRecurringHitMatches to split off; a save's roll there is the save's
+    if (this.ddbMonsterFeature.isAttack && this.hitsMatch.length > 1) {
+      const sentenceBefore = (dmg: TDamageMatch) => this.hit.slice(this.hit.lastIndexOf(".", dmg.index ?? 0) + 1, dmg.index ?? 0);
+      const leading = ([...this.hit.matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[])
+        .filter((dmg) => (dmg.index ?? 0) >= this.hitsMatch[0].length
+          && DDBMonsterDamage.damageMatchSave(dmg) === null
+          && DDBMonsterDamage.LEADING_TURN_BOUNDARY.test(sentenceBefore(dmg))
+          && !(/\bsav(?:e|ing throw)\b/i).test(sentenceBefore(dmg)));
+      matches.push(...leading);
+    }
     this.hitMatches = matches;
     if (this.hitsMatch.length > 1) {
       this.saves.type = this.hitsMatch[1];
       this.saves.hit = this.hitsMatch[2];
+      // where saves.hit starts in the hit: after "At the <start|end> of"
+      this.#savesOffset = this.hitsMatch[0].length + `At the ${this.hitsMatch[1]} of`.length;
     } else {
       const saveRegex = /(saving throw)/ig;
       this.hitsMatch = this.hit.split(saveRegex);
+      // where saves.hit starts in the hit: after the first "saving throw"
+      if (this.hitsMatch.length > 1) this.#savesOffset = this.hitsMatch[0].length + this.hitsMatch[1].length;
       const saveMatches = [...this.hitsMatch[0].matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[];
       logger.debug(`${this.ddbMonsterFeature.name} Damage matches`, { hit: this.hit, saveMatches, hitsMatch: this.hitsMatch });
       if (this.splitSaves) this.hitMatches = saveMatches;
@@ -149,7 +178,12 @@ export class DDBMonsterDamage {
     }
   }
 
-  _getHitMatchDamage(dmg: TDamageMatch) {
+  /**
+   * The formula of a damage match. Attack and save rolls swap a bonus equal to the action's ability
+   * modifier for `@mod`; `printedBonus` keeps the printed number, for a standalone damage activity,
+   * which has no ability for `@mod` to read.
+   */
+  _getHitMatchDamage(dmg: TDamageMatch, { printedBonus = false } = {}) {
     let damage;
 
     const hasProfBonus = dmg.groups.dice?.includes(" + PB") || dmg.groups.dice?.includes(" plus PB");
@@ -172,7 +206,9 @@ export class DDBMonsterDamage {
     const includesDiceRegExp = /[0-9]*d[0-9]+/;
     const includesDice = includesDiceRegExp.test(damage);
     const parsedDiceDamage = (this.ddbMonsterFeature.actionData && includesDice)
-      ? this.ddbMonsterFeature.damageModReplace(damage.replace("plus", "+"))
+      ? (printedBonus
+        ? utils.parseDiceString(damage.replace("plus", "+")).diceString
+        : this.ddbMonsterFeature.damageModReplace(damage.replace("plus", "+")))
       : damage.replace("plus", "+");
 
     const finalDamage = [parsedDiceDamage, profBonus].filter((t) => t !== "").join(" + ");
@@ -293,8 +329,13 @@ export class DDBMonsterDamage {
     const later = this.ddbMonsterFeature.isAttack || this.recurringParts.length === 0
       ? new Set<TDamageMatch>()
       : new Set(DDBMonsterDamage.laterRolls(this.saves.hit, matches));
+    // the save's text is a slice of the hit: a roll there already taken as the Ongoing Damage
+    // ("At the start of each of the target's turns, it takes 2 (1d4) necrotic damage; it can then make
+    // a DC 10 Constitution saving throw") is not the failure's too
+    const recurringAt = new Set([...this.#recurringMatches].map((dmg) => dmg.index ?? 0));
+    const taken = (dmg: TDamageMatch) => this.#savesOffset !== null && recurringAt.has(this.#savesOffset + (dmg.index ?? 0));
     for (const dmg of matches) {
-      if (later.has(dmg)) continue;
+      if (later.has(dmg) || taken(dmg)) continue;
       if (DDBDescriptions.damagesObjectsOnly(dmg)) continue;
       const { finalDamage } = this._getHitMatchDamage(dmg);
       if (!finalDamage) continue;
@@ -417,13 +458,23 @@ export class DDBMonsterDamage {
     }
     const joined = (left: TDamageMatch, right: TDamageMatch) =>
       (/^\s*,?\s*(?:and|plus)\s*$/i).test(this.hit.slice((left.index ?? 0) + left[0].length, right.index) + right.groups.prefix);
+    const after = (dmg: TDamageMatch) => this.hit.slice((dmg.index ?? 0) + dmg[0].length);
+    // "Instead, at the start of each of the creature's turns, the held target takes N damage" names
+    // the turn before the roll, in the roll's own sentence
+    const before = (dmg: TDamageMatch) => this.hit.slice(this.hit.lastIndexOf(".", dmg.index ?? 0) + 1, dmg.index ?? 0);
+    const turnBound = (dmg: TDamageMatch) => (dmg.groups.suffix ?? "").trim().toLowerCase() === "at the start of"
+      || (/^\s*at the (?:start|end) of\b/i).test(after(dmg))
+      || DDBMonsterDamage.LEADING_TURN_BOUNDARY.test(before(dmg));
+    // "A creature takes 5 (1d10) slashing damage if it escapes from the grapple or if it tries and
+    // fails" is rolled when the grapple is tested, never on the hit. The later rolls share one
+    // activity and one timing, so beside a turn-bound roll it stays on the hit.
+    const escapeNext = new RegExp(`^\\s*${DDBMonsterDamage.ESCAPE_DAMAGE_CLAUSE.source}`, "i");
+    const escapes = (dmg: TDamageMatch) => escapeNext.test(after(dmg));
+    const anyTurnBound = matches.some((dmg) => DDBMonsterDamage.damageMatchSave(dmg) === null && turnBound(dmg));
     for (let i = 0; i < matches.length; i++) {
       const dmg = matches[i];
       if (DDBMonsterDamage.damageMatchSave(dmg) !== null) continue;
-      const end = (dmg.index ?? 0) + dmg[0].length;
-      const startsTurn = (dmg.groups.suffix ?? "").trim().toLowerCase() === "at the start of"
-        || (/^\s*at the (?:start|end) of\b/i).test(this.hit.slice(end));
-      if (!startsTurn) continue;
+      if (!turnBound(dmg) && (anyTurnBound || !escapes(dmg))) continue;
       recurring.add(dmg);
       // "takes X damage and Y damage at the start of ..." is one later-turn clause; "Hit: X damage
       // and Y damage at the end of its next turn" keeps X on the hit
@@ -439,7 +490,7 @@ export class DDBMonsterDamage {
   _generateRecurringParts() {
     for (const dmg of this.hitMatches) {
       if (!this.#recurringMatches.has(dmg)) continue;
-      const { finalDamage, includesDice } = this._getHitMatchDamage(dmg);
+      const { finalDamage, includesDice } = this._getHitMatchDamage(dmg, { printedBonus: true });
       if (!finalDamage) continue;
       const damageTypes = DDBMonsterDamage._getDamageTypes(this.hit, dmg.groups.type) as I5eDamageType[];
       const part = SystemHelpers.buildDamagePart({ damageString: finalDamage, types: damageTypes, stripMod: false });
@@ -455,9 +506,10 @@ export class DDBMonsterDamage {
     const sentenceStart = Math.max(this.hit.lastIndexOf(".", index), this.hit.lastIndexOf(":", index)) + 1;
     const sentenceEnd = this.hit.indexOf(".", index + last[0].length);
     this.recurringCondition = this.hit.slice(sentenceStart, sentenceEnd < 0 ? undefined : sentenceEnd + 1).trim();
-    const boundary = this.hit.slice(index).match(/^[^.]*?at the (start|end) of/i);
+    const point = this.hit.slice(index).match(/^[^.]*?at the (start|end) of/i)?.[1]
+      ?? this.hit.slice(sentenceStart, index).match(DDBMonsterDamage.LEADING_TURN_BOUNDARY)?.groups?.point;
     // a roll behind a trigger ("whenever the target takes the Magic action") waits on no turn boundary
-    this.recurringTiming = !boundary ? "special" : boundary[1].toLowerCase() === "end" ? "turnEnd" : "turnStart";
+    this.recurringTiming = !point ? "special" : point.toLowerCase() === "end" ? "turnEnd" : "turnStart";
   }
 
   generateDamage() {

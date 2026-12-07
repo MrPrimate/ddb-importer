@@ -17,7 +17,7 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
     const condition = this.text.slice(start, end < 0 ? undefined : end).trim();
     return {
       initial: tokens.filter((t) => !ongoing.includes(t)).map((t) => t.part),
-      ongoing: ongoing.map((t) => t.part),
+      ongoing: ongoing.map((t) => this.damage(t.formula, t.type, { recurring: true })),
       condition,
     };
   }
@@ -41,6 +41,22 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
 
   override get clearAutoEffects(): boolean {
     return this.split !== null;
+  }
+
+  /**
+   * The sentence holding the swallower's roll to keep its meal down ("If the worm takes 30 damage or
+   * more ..., the worm must succeed on a DC 21 Constitution saving throw ... or regurgitate"), not
+   * an earlier save its target makes.
+   */
+  get regurgitateClause(): string {
+    // stripped markup can join paragraphs with no space ("each of its turns.If the kraken takes")
+    return this.text.split(/(?<=[.!?])\s+|(?<=[a-z][.!?])(?=[A-Z])/).find((sentence) => (/\bDC\s*\d+[^.]*\bregurgitat/i).test(sentence)) ?? "";
+  }
+
+  /** The swallower's roll: a save in most printings, a Constitution check in some. */
+  get regurgitateName(): string {
+    const clause = this.regurgitateClause;
+    return !this.save(clause) && this.check(clause) ? "Regurgitate Check" : "Regurgitate Save";
   }
 
   /** "... or regurgitate the creature, which falls in a space within 10 feet ... and has the Prone condition" */
@@ -76,13 +92,16 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
       activities.push(grapple);
     }
     if (this.key === "Swallow" && (/regurgitat/i).test(this.text)) {
-      const clauseStart = this.text.indexOf("If ");
-      const clause = clauseStart < 0 ? "" : this.text.slice(clauseStart);
-      const save = clauseStart < 0 ? null : this.save(clause);
-      if (save && save.ability?.[0] === "con") {
-        const regurgitate = this.extra("Regurgitate Save", "ddbRegurgitate01", "save", {
-          generateSave: true,
-          saveOverride: save,
+      const clause = this.regurgitateClause;
+      const save = clause ? this.save(clause) : null;
+      // some printings make it a Constitution check instead ("must succeed on a DC 21 Constitution check")
+      const check = !clause || save ? null : this.check(clause);
+      const roll: IDDBActivityBuild | null = save?.ability?.[0] === "con"
+        ? { generateSave: true, saveOverride: save }
+        : check?.ability === "con" ? { generateCheck: true, checkOverride: check } : null;
+      if (roll) {
+        const regurgitate = this.extra(this.regurgitateName, "ddbRegurgitate01", save ? "save" : "check", {
+          ...roll,
           targetOverride: { affects: { type: "self", count: "1" } },
           rangeOverride: { units: "self" },
           activationOverride: { type: "turnEnd", value: null, condition: clause },
@@ -135,9 +154,9 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
         },
       ]
       : [];
-    // the monster's failed save puts the swallowed creatures out prone
+    // the monster's failed roll puts the swallowed creatures out prone
     const regurgitated: IDDBEffectHint[] = this.regurgitatedProne
-      ? [{ name: "Prone (regurgitated)", statuses: ["Prone"], activityMatch: "Regurgitate Save", options: { expiry: null, durationSeconds: null } }]
+      ? [{ name: "Prone (regurgitated)", statuses: ["Prone"], activityMatch: this.regurgitateName, options: { expiry: null, durationSeconds: null } }]
       : [];
     return [...held, ...regurgitated];
   }
