@@ -1553,8 +1553,10 @@ export default class DDBDescriptions {
         // the last resort: a condition the save's own sentence imposes ("saving throw, or it takes 16
         // (3d10) psychic damage and is frightened", "Creatures who fail this saving throw are pushed 10
         // feet and knocked prone", "must succeed on ... saving throw or have the stunned condition",
-        // "A creature that fails its save takes 4 (1d8) acid damage and is knocked prone")
-        { name: "saveSentence", regex: new RegExp(`(?:saving throw|fails? (?:the|its|this) save)\\b[^.]*?\\b(?:(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|knocked |${PREREQUISITE_SUBJECT_GUARD}(?:has|have) the )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: condition)?(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
+        // "A creature that fails its save takes 4 (1d8) acid damage and is knocked prone"). A 2024
+        // "Saving Throw: DC 15, one creature that is Grappled by ..." or "... that has the Prone
+        // condition" names the targets it may choose, so that sentence imposes nothing.
+        { name: "saveSentence", regex: new RegExp(`(?:saving throw(?!:\\s*DC)|fails? (?:the|its|this) save)\\b[^.]*?\\b(?:(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|knocked |${PREREQUISITE_SUBJECT_GUARD}(?:has|have) the )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: condition)?(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
         // one Exhaustion level from the save: "saving throw or gain 1 level of exhaustion", "Failure:
         // 14 (4d6) Psychic damage, and the target gains 1 Exhaustion level", "suffers 1 level of exhaustion"
         { name: "exhaustionLevel", regex: /(?:saving throw|fails? (?:the|its|this) save|On a (?:failed save|failure)|(?:First )?Failure:)[^.]*?\b(?:gains?|suffers?) (?:1|one|an?) (?:level of )?(?<condition>exhaustion)\b/ig, strict: true },

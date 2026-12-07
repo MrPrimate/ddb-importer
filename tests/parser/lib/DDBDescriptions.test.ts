@@ -1049,6 +1049,8 @@ describe("DDBDescriptions.dcParser prerequisite clauses", () => {
     ["an 'even if it has the' clause after a save", "Wisdom Saving Throw: DC 13, one creature the inquisitive can see within 60 feet. Failure: 10 (3d6) Psychic damage, and the target is marked. The inquisitive has Advantage on attack rolls against a target it has marked. While marked, the target can't become hidden from the inquisitive, and if it has the Invisible condition, it gains no benefit from that condition against the inquisitive."],
     ["an 'unless it has the' clause in the save sentence", "Each creature in the area must succeed on a DC 15 Wisdom saving throw unless it has the Incapacitated condition."],
     ["an 'unless the target has the' clause", "The target must succeed on a DC 14 Constitution saving throw, and unless the target has the Poisoned condition, it takes 7 (2d6) poison damage."],
+    ["a 2024 target clause naming a grappled creature", "Constitution Saving Throw: DC 14, one creature that is Grappled by the lurker. Failure: 33 (6d10) Piercing damage. Success: Half damage."],
+    ["a 2024 target clause naming a prone creature", "Dexterity Saving Throw: DC 13, one creature within 5 feet that has the Prone condition. Failure: 16 (3d10) Bludgeoning damage. Success: Half damage."],
   ])("imposes nothing from %s", (_label, text) => {
     for (const fallbacks of [false, true]) {
       const result = DDBDescriptions.parseStatusCondition({ text, fallbacks });
@@ -1066,6 +1068,12 @@ describe("DDBDescriptions.dcParser prerequisite clauses", () => {
     const result = DDBDescriptions.parseStatusCondition({ text: "Hit: 5 (1d4 + 3) Piercing damage plus 7 (3d4) Necrotic damage. If the target is reduced to 0 Hit Points by this attack, the target becomes Stable but has the Poisoned condition for 1 hour. While it has the Poisoned condition, the target has the Paralyzed condition.", fallbacks: true });
     expect(result.success).toBe(true);
     expect(result.condition).toBe("poisoned");
+  });
+
+  it("reads a 2024 failure's condition past a target clause that names another", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Strength Saving Throw: DC 15, one creature that is Grappled by the lurker. Failure: 9 (2d8) Bludgeoning damage, and the target has the Prone condition.", fallbacks: true });
+    expect(result.success).toBe(true);
+    expect(result.condition).toBe("prone");
   });
 
   it("still reads a 'while X' rider's condition", () => {
