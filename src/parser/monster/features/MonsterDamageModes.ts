@@ -47,7 +47,18 @@ function criticalAlternativeDice(normal: IMonsterDamageToken, alternative: IMons
   return extra === 0 ? "" : `${extra}d${critical[2]}`;
 }
 
-const DAMAGE_TYPE_CHOICE = /^\s*\((?:the |its |their )?[^()]*\bchoice\)/i;
+// "(the son's choice)", or after a parenthetical "(included in the attack), the pillar's choice"
+const DAMAGE_TYPE_CHOICE = /^\s*(?:\((?:the |its |their )?[^()]*\bchoice\)|(?:\([^()]*\))?,\s*(?:the |its |their )?[^,.;()]*?\bchoice\b)/i;
+
+/**
+ * A damage token's roll. A roll printed without its average ("an extra 2d8 necrotic damage") is
+ * split across the count and the die.
+ */
+export function tokenDice(token: IMonsterDamageToken): string {
+  const { dice, diceminor } = token.groups;
+  if (dice?.startsWith("d") && diceminor) return `${diceminor}${dice}`;
+  return dice ?? diceminor ?? "";
+}
 
 /**
  * "10 (3d6) necrotic damage or (3d6) radiant damage (the son's choice)" is one roll of either
@@ -58,8 +69,8 @@ const DAMAGE_TYPE_CHOICE = /^\s*\((?:the |its |their )?[^()]*\bchoice\)/i;
 export function isDamageTypeChoice(text: string, token: IMonsterDamageToken, previousDice: string | undefined): boolean {
   if (token.groups.prefix.trim().toLowerCase() !== "or") return false;
   if (!DAMAGE_TYPE_CHOICE.test(text.slice(token.index + token[0].length))) return false;
-  const dice = (token.groups.dice ?? token.groups.diceminor ?? "").replace(/\s+/g, "");
-  return dice !== "" && (previousDice ?? "").replace(/\s+/g, "").startsWith(dice);
+  const dice = tokenDice(token).replace(/\s+/g, "");
+  return dice !== "" && (previousDice ?? "").replace(/\s+/g, "") === dice;
 }
 
 /**
@@ -231,7 +242,7 @@ export function parseMonsterDamageModes(text: string, tokens: IMonsterDamageToke
       continue;
     }
     if (!replacement && !additive) continue;
-    if (isDamageTypeChoice(text, token, previous.groups.dice ?? previous.groups.diceminor)) continue;
+    if (isDamageTypeChoice(text, token, tokenDice(previous))) continue;
     // "or 8 (1d8 + 4) piercing damage if used with two hands": the rider after it is not its own
     if (replacement && twoHanded.test(token[0])) {
       weaponAlternative.selected.push(i);

@@ -519,29 +519,41 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     }
   }
 
-  /** "Versatile" unless the alternative names a condition a damage mode would ("Bloodied Attack"). */
-  get #versatileName(): string {
-    const condition = this.ddbMonsterDamage?.versatileCondition;
-    return (condition ? monsterDamageModeName(condition) : null) ?? "Versatile";
+  /** The roll an "or ... damage" alternative makes: the feature's own when it makes no attack. */
+  get #versatileType(): "attack" | "save" | "damage" {
+    return this.isAttack ? "attack" : this.isSave ? "save" : "damage";
   }
 
   /**
-   * The alternative damage of an "or ... damage" hit as its own attack. A named alternative keeps
-   * the id a Versatile activity would have, so links to it keep resolving.
+   * "Versatile" unless the alternative names a condition a damage mode would ("Bloodied Attack", or
+   * "Bloodied" on a feature that makes no attack).
+   */
+  get #versatileName(): string {
+    const condition = this.ddbMonsterDamage?.versatileCondition;
+    const name = (condition ? monsterDamageModeName(condition) : null) ?? "Versatile";
+    return this.#versatileType === "attack" ? name : name.replace(/ Attack$/, "");
+  }
+
+  /**
+   * The alternative damage of an "or ... damage" hit as its own activity. A named alternative keeps
+   * the id a Versatile activity of the same type would have, so links to it keep resolving. An
+   * alternative on a feature that makes no attack ("deals 10 (2d6 + 3) necrotic damage ..., or 17
+   * (4d6 + 3) necrotic damage if the creature is a Giant") keeps the feature's own roll.
    */
   #versatileOutline(defaultCondition = ""): IAdditionalActivityOutline {
     const name = this.#versatileName;
+    const type = this.#versatileType;
     const condition = this.ddbMonsterDamage.versatileCondition || defaultCondition;
     return {
       name,
-      type: "attack",
+      type,
       options: {
         generateDamage: true,
         damageParts: this.actionData.versatileParts,
         includeBaseDamage: false,
         ...(condition ? { activationCondition: condition } : {}),
         ...(name !== "Versatile"
-          ? { data: { _id: utils.namedIDStub("Versatile", { prefix: "attack", postfix: this.additionalActivities.length }) } }
+          ? { data: { _id: utils.namedIDStub("Versatile", { prefix: type, postfix: this.additionalActivities.length }) } }
           : {}),
       },
     };

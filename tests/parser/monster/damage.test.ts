@@ -208,6 +208,51 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     expect(dmg.damageParts[0].part).toBeDefined(); // I5eDamagePart object
   });
 
+  it("reads no alternative from an amount-less list of damage types", () => {
+    const dmg = makeDamage("Trigger: The test beast takes Cold, Fire, or Thunder damage. Response: The test beast lashes out. "
+      + "Dexterity Saving Throw: DC 13, one creature within 10 feet. Failure: 7 (2d6) Force damage.");
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["2d6"]);
+    expect(dmg.versatileParts).toEqual([]);
+  });
+
+  it("reads a type choice whose first roll names no damage as one roll of either type", () => {
+    const dmg = makeDamage("Each creature must make a DC 14 Dexterity saving throw, taking 11 (2d10) cold or 11 (2d10) thunder damage (the test beast's choice) on a failed save, or half as much damage on a successful one.");
+    expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["2d10", ["cold", "thunder"]]]);
+    expect(dmg.versatileParts).toEqual([]);
+    expect(dmg.saveParts.map((p) => p.types)).toEqual([["cold", "thunder"]]);
+  });
+
+  it("gives a type choice to the roll just before it, not to an earlier roll", () => {
+    const dmg = makeDamage("Hit: 7 (2d6) slashing damage plus 7 (2d6) fire or 7 (2d6) cold damage (the test beast's choice).", { isAttack: true });
+    expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["2d6", ["slashing"]], ["2d6", ["fire", "cold"]]]);
+  });
+
+  it("keeps a different roll after 'or' as an alternative", () => {
+    const dmg = makeDamage("Hit: 10 (2d6 + 3) fire damage or 7 (2d6) cold damage (the test beast's choice) if the beast is bloodied.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageTypes)).toEqual([["fire"]]);
+  });
+
+  it("reads a type choice printed without averages as one roll of either type", () => {
+    const dmg = makeDamage("The test brute's fists burn or freeze: each punch adds 1d10 fire damage or 1d10 cold damage (included in the attack), the brute's choice.");
+    expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["1d10", ["fire", "cold"]]]);
+    expect(dmg.versatileParts).toEqual([]);
+  });
+
+  it("reads a type choice whose rolls add a modifier as one roll of either type", () => {
+    const dmg = makeDamage("Hit: 9 (2d4 + 4) cold damage or (2d4 + 4) acid damage, the test toad's choice.", {
+      isAttack: true,
+      damageModReplace: (s: string) => s.replace(/\s*\+\s*4$/, " + @mod"),
+    });
+    expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["2d4 + @mod", ["cold", "acid"]]]);
+    expect(dmg.versatileParts).toEqual([]);
+  });
+
+  it("reads a type choice named after a parenthetical as one roll of either type", () => {
+    const dmg = makeDamage("Hit: 6 (1d6 + 3) slashing damage plus 5 (2d4) fire damage or 5 (2d4) cold damage (included in the attack), the test beast's choice.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["1d6 + 3", ["slashing"]], ["2d4", ["fire", "cold"]]]);
+    expect(dmg.versatileParts).toEqual([]);
+  });
+
   it("reads hit damage printed with no space after Hit:", () => {
     const dmg = makeDamage("Hit:1d6 + 4 + the spell's level Piercing damage.");
     expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["1d6 + 4", ["piercing"]]]);

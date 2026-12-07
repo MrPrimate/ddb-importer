@@ -1,7 +1,7 @@
 import { logger, utils } from "../../../lib/_module";
 import { DDBDescriptions, SystemHelpers } from "../../lib/_module";
 import DDBMonsterFeature from "./DDBMonsterFeature";
-import { SAVE_OR_RECURRING_DAMAGE_CONTEXT, isDamageTypeChoice, parseMonsterDamageModes } from "./MonsterDamageModes";
+import { SAVE_OR_RECURRING_DAMAGE_CONTEXT, isDamageTypeChoice, parseMonsterDamageModes, tokenDice } from "./MonsterDamageModes";
 
 // a DAMAGE_EXPRESSION match; the regex uses named groups so `groups` is always present
 type TDamageMatch = RegExpExecArray & { groups: NonNullable<RegExpExecArray["groups"]> };
@@ -74,6 +74,12 @@ export class DDBMonsterDamage {
 
   /** Where `saves.hit` starts in `hit`, when the save text is the part after a turn boundary. */
   #savesOffset: number | null = null;
+
+  /**
+   * The printed dice of each hit part, before the modifier became "@mod": a type choice repeats the
+   * printed dice ("(4d6 + 4) necrotic damage or (4d6 + 4) radiant damage").
+   */
+  #partDice = new WeakMap<IDDBMonsterActionDataDamagePart, string>();
 
   constructor(hit: string, { ddbMonsterFeature, splitSaves = false } : { ddbMonsterFeature: DDBMonsterFeature; splitSaves?: boolean }) {
     // DDB sometimes prints "Hit:1d6 + 4" with no space (Summon Dragon's Rend); the damage expression
@@ -226,8 +232,10 @@ export class DDBMonsterDamage {
     if (DDBDescriptions.damagesObjectsOnly(dmg)) return;
     const after = this.hit.slice((dmg.index ?? 0) + dmg[0].length);
     if (this._mergeDamageTypeChoice(dmg)) return;
-    // check for versatile
-    if (dmg.groups.prefix == "or " || dmg.groups.suffix == "two hands") {
+    const leadingChoice = DDBMonsterDamage.leadingTypeChoice(this.hit, dmg);
+    // check for versatile; an amount-less type list ("takes Bludgeoning, Piercing, or Slashing
+    // damage from it") offers no alternative roll
+    if ((dmg.groups.prefix == "or " && (/\d/).test(dmg[0]) && !leadingChoice) || dmg.groups.suffix == "two hands") {
       this.versatile = true;
       const condition = dmg.groups.prefix == "or "
         ? after.match(/^\s*(?:if|while|when)\s+(.+?)(?=[.;]|,\s*(?:plus|and)\b|$)/i)
@@ -245,7 +253,10 @@ export class DDBMonsterDamage {
 
     if (!finalDamage) return;
     const damageHasMod = finalDamage.includes("@mod");
-    const damageTypes = DDBMonsterDamage._getDamageTypes(this.hit, dmg.groups.type);
+    const damageTypes = [...new Set([
+      ...(leadingChoice ? [leadingChoice] : []),
+      ...DDBMonsterDamage._getDamageTypes(this.hit, dmg.groups.type),
+    ])];
 
     // console.warn("MODS", {
     //   parsedDiceDamage,
@@ -263,6 +274,10 @@ export class DDBMonsterDamage {
     }
     const part = SystemHelpers.buildDamagePart({ damageString: finalDamage, types: damageTypes, stripMod: false });
     // assumption here is that there is just one field added to versatile. this is going to be rare.
+    const pushPart = (damagePart: IDDBMonsterActionDataDamagePart) => {
+      this.#partDice.set(damagePart, tokenDice(dmg));
+      this.damageParts.push(damagePart);
+    };
     if (other) {
       this.additionalActivities.push({
         name: save ? "Save vs" : "Damage",
@@ -281,7 +296,7 @@ export class DDBMonsterDamage {
       // }
       if (dmg.groups.prefix.trim() == "plus") {
         this.versatileParts.push(part);
-        this.damageParts.push({
+        pushPart({
           damageString: finalDamage,
           damageTypes,
           profBonus,
@@ -295,7 +310,7 @@ export class DDBMonsterDamage {
         });
       }
     } else {
-      this.damageParts.push({
+      pushPart({
         damageString: finalDamage,
         damageTypes,
         profBonus,
@@ -311,12 +326,34 @@ export class DDBMonsterDamage {
   }
 
   /**
-   * "10 (3d6) necrotic damage or (3d6) radiant damage (the son's choice)" is one roll of either
-   * type, not an alternative attack: the choice adds its type to the part before it.
+   * The first type of a choice whose first roll names no damage ("22 (4d10) fire or 22 (4d10)
+   * lightning damage (the beast's choice)"): that roll is not a damage match of its own, so the "or"
+   * roll carries both types rather than being an alternative.
    */
+  static leadingTypeChoice(text: string, dmg: TDamageMatch): string | null {
+    const index = dmg.index ?? 0;
+    const types = Object.keys(CONFIG.DND5E.damageTypes).join("|");
+    const lead = new RegExp(`(?:\\d+ )?\\((\\d+d\\d+(?:\\s*[+-]\\s*\\d+)?)\\) (${types}) $`, "i")
+      .exec(text.slice(0, index));
+    if (!lead || !isDamageTypeChoice(text, { ...dmg, index }, lead[1])) return null;
+    return lead[2].toLowerCase();
+  }
+
+  /**
+   * Whether this "or" roll is a type choice of the damage roll printed just before it ("10 (3d6)
+   * necrotic damage or (3d6) radiant damage (the son's choice)"). The earlier roll must end at the
+   * "or": in "2d6 slashing damage plus 7 (2d6) fire or (2d6) cold damage (choice)" the choice is the
+   * fire roll's, not the slashing one's.
+   */
+  static isTypeChoiceOf(text: string, dmg: TDamageMatch, previousDice: string | undefined): boolean {
+    const index = dmg.index ?? 0;
+    return (/\bdamage\s*$/i).test(text.slice(0, index)) && isDamageTypeChoice(text, { ...dmg, index }, previousDice);
+  }
+
+  /** A type choice adds its type to the part before it rather than being an alternative attack. */
   _mergeDamageTypeChoice(dmg: TDamageMatch): boolean {
     const previous = this.damageParts.at(-1);
-    if (!previous || !isDamageTypeChoice(this.hit, { ...dmg, index: dmg.index ?? 0 }, previous.damageString)) return false;
+    if (!previous || !DDBMonsterDamage.isTypeChoiceOf(this.hit, dmg, this.#partDice.get(previous))) return false;
     const types = DDBMonsterDamage._getDamageTypes(this.hit, dmg.groups.type) as I5eDamageType[];
     if (types.length === 0) return false;
     previous.damageTypes = [...new Set([...previous.damageTypes, ...types])];
@@ -334,18 +371,26 @@ export class DDBMonsterDamage {
     // a DC 10 Constitution saving throw") is not the failure's too
     const recurringAt = new Set([...this.#recurringMatches].map((dmg) => dmg.index ?? 0));
     const taken = (dmg: TDamageMatch) => this.#savesOffset !== null && recurringAt.has(this.#savesOffset + (dmg.index ?? 0));
+    let last: { dice: string; part: I5eDamagePart } | null = null;
     for (const dmg of matches) {
       if (later.has(dmg) || taken(dmg)) continue;
       if (DDBDescriptions.damagesObjectsOnly(dmg)) continue;
       const { finalDamage } = this._getHitMatchDamage(dmg);
       if (!finalDamage) continue;
       const damageTypes = DDBMonsterDamage._getDamageTypes(this.saves.hit, dmg.groups.type);
+      // a type choice is one roll of either type, as on the hit
+      if (last && DDBMonsterDamage.isTypeChoiceOf(this.saves.hit, dmg, last.dice)) {
+        last.part.types = [...new Set([...(last.part.types ?? []), ...damageTypes])] as I5eDamageType[];
+        continue;
+      }
+      const leading = DDBMonsterDamage.leadingTypeChoice(this.saves.hit, dmg);
       const part = SystemHelpers.buildDamagePart({
         damageString: finalDamage,
-        types: damageTypes,
+        types: [...new Set([...(leading ? [leading] : []), ...damageTypes])],
         stripMod: false,
       });
       this.saveParts.push(part);
+      last = { dice: tokenDice(dmg), part };
     }
   }
 
@@ -538,11 +583,20 @@ export class DDBMonsterDamage {
     // own here, and their dice must never move onto a newly generated attack. A type choice ("or
     // (3d6) radiant damage (the son's choice)") was merged into the part before it. A match starts
     // at its prefix, so "saving throw or take 10 (3d6)" carries its save in the prefix.
-    const tokens = this.hitMatches.filter((match, i) => (match.groups.dice || match.groups.diceminor)
-      && !this.#recurringMatches.has(match)
-      && !SAVE_OR_RECURRING_DAMAGE_CONTEXT.test(this.hit.slice(0, match.index) + (match.groups.prefix ?? ""))
-      && !isDamageTypeChoice(this.hit, { ...match, index: match.index ?? 0 },
-        this.hitMatches[i - 1]?.groups.dice ?? this.hitMatches[i - 1]?.groups.diceminor));
+    // the types a choice adds to the roll before it, which the rebuilt parts keep
+    const choiceTypes = new Map<TDamageMatch, string[]>();
+    const tokens = this.hitMatches.filter((match, i) => {
+      if (!(match.groups.dice || match.groups.diceminor) || this.#recurringMatches.has(match)) return false;
+      if (SAVE_OR_RECURRING_DAMAGE_CONTEXT.test(this.hit.slice(0, match.index) + (match.groups.prefix ?? ""))) return false;
+      const previous = this.hitMatches[i - 1];
+      if (previous && DDBMonsterDamage.isTypeChoiceOf(this.hit, match, tokenDice(previous))) {
+        choiceTypes.set(previous, [...(choiceTypes.get(previous) ?? []), ...DDBMonsterDamage._getDamageTypes(this.hit, match.groups.type)]);
+        return false;
+      }
+      const leading = DDBMonsterDamage.leadingTypeChoice(this.hit, match);
+      if (leading) choiceTypes.set(match, [...(choiceTypes.get(match) ?? []), leading]);
+      return true;
+    });
     const result = parseMonsterDamageModes(this.hit, tokens);
     this.damageModeWarnings = result.warnings;
     if (result.modes.length === 0 && result.normal.length === tokens.length) return;
@@ -551,7 +605,7 @@ export class DDBMonsterDamage {
       const { finalDamage, includesDice } = this._getHitMatchDamage(match);
       if (!finalDamage) return null;
       const damageString = finalDamage.replace(/\s+/g, " ").trim();
-      const damageTypes = DDBMonsterDamage._getDamageTypes(this.hit, match.groups.type);
+      const damageTypes = [...new Set([...DDBMonsterDamage._getDamageTypes(this.hit, match.groups.type), ...(choiceTypes.get(match) ?? [])])];
       const part = SystemHelpers.buildDamagePart({ damageString, types: damageTypes,
         stripMod: false });
       return {
