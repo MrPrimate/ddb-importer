@@ -28,9 +28,11 @@ export class DDBMonsterDamage {
   // removed space in damage detection this might be a problem, for 2024 Summon Construct
   // the trailing "plus ..." is lazy: unbracketed companion text such as "2d4 + 2 plus your
   // Constitution modifier Piercing damage" would otherwise swallow the damage type, and "damage
-  // bonus" ("plus your Rage Damage bonus") is part of that text, not the end of the damage
+  // bonus" ("plus your Rage Damage bonus") is part of that text, not the end of the damage.
+  // A dice-less sum after a flat amount ("2 (1 + 1) Slashing damage") is skipped, so the flat
+  // amount is the damage
   // eslint-disable-next-line no-useless-escape
-  static DAMAGE_EXPRESSION = new RegExp(/(?<prefix>(?:takes|saving throw or take\s+)|(?:[\w]*\s+))(?:(?<diceminor>[0-9]+))?(?:\s*\(?(?<dice>[0-9]*d[0-9]+(?:\s*(?:[-+]|plus)\s*(?:[0-9]+|PB|(?:the|this) spell[’']s level))*(?:\s+plus [^\)]+?)?)\)?)?\s*(?<type>[\w]*?|[\w]* or [\w]*?)\s*damage(?!\s+bonus)(?: when used with | if (?:used|wielded) with )?(?<suffix>\s?two hands|\s?at the start of|\son a failed save)?/gi);
+  static DAMAGE_EXPRESSION = new RegExp(/(?<prefix>(?:takes|saving throw or take\s+)|(?:[\w]*\s+))(?:(?<diceminor>[0-9]+))?(?:\s*\([0-9]+(?:\s*[-+]\s*[0-9]+)+\))?(?:\s*\(?(?<dice>[0-9]*d[0-9]+(?:\s*(?:[-+]|plus)\s*(?:[0-9]+|PB|(?:the|this) spell[’']s level))*(?:\s+plus [^\)]+?)?)\)?)?\s*(?<type>[\w]*?|[\w]* or [\w]*?)\s*damage(?!\s+bonus)(?: when used with | if (?:used|wielded) with )?(?<suffix>\s?two hands|\s?at the start of|\son a failed save)?/gi);
 
   // "The target gains 10 (3d6) Temporary Hit Points": rolled dice only, as a flat "gains 5 temporary
   // hit points at the start of each of its turns" is a lasting effect, not a roll

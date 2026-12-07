@@ -69,6 +69,14 @@ describe("DDBMonsterDamage.DAMAGE_EXPRESSION", () => {
     expect(match!.groups!.type).toBe("bludgeoning");
   });
 
+  it("reads a flat amount before a dice-less sum: '2 (1 + 1) Slashing damage'", () => {
+    const match = firstMatch("Hit: 2 (1 + 1) Slashing damage.");
+    expect(match).not.toBeNull();
+    expect(match!.groups!.diceminor).toBe("2");
+    expect(match!.groups!.dice).toBeUndefined();
+    expect(match!.groups!.type).toBe("Slashing");
+  });
+
   it("matches 'fire or cold' compound damage type", () => {
     const match = firstMatch("10 (3d6) fire or cold damage");
     expect(match).not.toBeNull();
