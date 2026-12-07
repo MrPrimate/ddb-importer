@@ -1168,7 +1168,14 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       // made before the distance counts: a later "targets one Arcane Rift" option folded into the
       // same text must not remove an earlier option's real area.
       chosenTargets = DDBMonsterFeature.chosenTargets(aoeSizeMatch ? matchText.slice(0, aoeSizeMatch.index + aoeSizeMatch[0].length) : matchText);
-      const singleCreatureTarget = (singleCreatureWord || !!chosenTargets) && !(/each creature/i).test(matchText);
+      // a 2014 attack's "reach 5 ft., one target" is a single target too: "the item lands in a space
+      // ... within 5 feet of the target" places something, while "creatures within 5 feet of the
+      // target take 1 thunder damage", "each enemy within 5 feet of the target" and "all other
+      // enemies within" are still a splash area
+      const oneTargetAttack = (this.meleeAttack || this.rangedAttack) && (/\bone target\b/i).test(matchText)
+        && !(/\b(?:creatures|enemies|foes) (?:\w+ ){0,3}?within\b|\b(?:each|all|every|any) (?:[\w-]+ ){0,3}?(?:creatures?|enem(?:y|ies)|foes?|all(?:y|ies)|targets?)\b[^.,]{0,40}?\bwithin\b/i).test(matchText);
+      const singleCreatureTarget = (singleCreatureWord || !!chosenTargets || oneTargetAttack)
+        && !(/each creature/i).test(matchText);
 
       // "each creature within 30 feet that can hear the wail", "Each creature of Baphomet's choice
       // within 120 feet of him": an emanation with no "of it" the area reader needs

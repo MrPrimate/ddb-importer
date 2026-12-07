@@ -294,6 +294,30 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     expect([mock.getTarget().template.type, mock.getTarget().template.size]).toEqual(["radius", "30"]);
   });
 
+  it("reads a 2014 attack's 'one target' as a single target, not a placement area", () => {
+    const placed = makeFeatureMock({ meleeAttack: true, strippedHtml: "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage, and the lurker can teleport to an unoccupied space within 5 feet of the target." });
+    expect(placed.getTarget()).toMatchObject({ template: { type: "" }, affects: { type: "creatureOrObject", count: "1" } });
+    const other = makeFeatureMock({ rangedAttack: true, strippedHtml: "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 6 (1d8 + 2) piercing damage, and another target within 10 feet of the first takes 3 (1d6) cold damage." });
+    expect(other.getTarget().template.type).toBe("");
+  });
+
+  it("keeps the splash area of 'all other enemies within' a 2014 attack's one target", () => {
+    const all = makeFeatureMock({ meleeAttack: true, strippedHtml: "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage. All other enemies within 5 feet of the target take 3 thunder damage." });
+    expect([all.getTarget().template.type, all.getTarget().template.size]).toEqual(["radius", "5"]);
+    // an ally's position and a swallowed creature's landing space are not the attack's area
+    const ally = makeFeatureMock({ meleeAttack: true, strippedHtml: "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage. If at least one of the lurker's allies is within 5 feet of the target, the lurker can push the target 5 feet." });
+    expect(ally.getTarget().template.type).toBe("");
+    const swallowed = makeFeatureMock({ meleeAttack: true, strippedHtml: "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 12 (2d6 + 5) piercing damage. If the lurker dies, it releases all swallowed creatures, which fall prone in a space within 10 feet of it." });
+    expect(swallowed.getTarget().template.type).toBe("");
+  });
+
+  it("keeps the splash area around a 2014 attack's one target", () => {
+    const creatures = makeFeatureMock({ meleeAttack: true, strippedHtml: "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage. Creatures within 5 feet of the target take 2 thunder damage." });
+    expect([creatures.getTarget().template.type, creatures.getTarget().template.size]).toEqual(["radius", "5"]);
+    const each = makeFeatureMock({ meleeAttack: true, strippedHtml: "Melee Weapon Attack: +4 to hit, reach 15 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage. Each enemy within 5 feet of the target must succeed on a DC 13 Dexterity saving throw or take 4 (1d8) bludgeoning damage." });
+    expect([each.getTarget().template.type, each.getTarget().template.size]).toEqual(["radius", "5"]);
+  });
+
   it("keeps an area when the chosen target is in another sentence", () => {
     const mock = makeFeatureMock({ strippedHtml: "Burst Totem. The lurker causes its totem to burst. All creatures within 30 feet of it must make a DC 15 Dexterity saving throw. Recall Totem. The lurker targets one totem it can see within 120 feet and pulls it back." });
     expect([mock.getTarget().template.type, mock.getTarget().template.size]).toEqual(["radius", "30"]);
