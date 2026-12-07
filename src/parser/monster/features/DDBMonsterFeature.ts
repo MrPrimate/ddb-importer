@@ -561,6 +561,9 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // a primaryOnly override (a placed zone's area) never reaches the extra activities
     const overridesExtras = !!override && override.primaryOnly !== true && Object.keys(override).length > 0;
     if ((this.enricher.additionalActivities ?? []).length > 0 || overridesExtras || this.enricher.type) return;
+    // each creature still affected by an area takes it wherever it now stands, so the area the save
+    // was made in is not placed again; a hit's own target is kept
+    const area = !!this.getTarget({ mutateRange: false }).template?.type;
     this.additionalActivities.push({
       name: "Ongoing Damage",
       type: "damage",
@@ -572,6 +575,16 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
         includeBaseDamage: false,
         generateConsumption: false,
         activationOverride: { type: damage.recurringTiming, value: null, condition: damage.recurringCondition },
+        ...(area
+          ? {
+            targetOverride: {
+              template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+              affects: { count: "1", type: "creature", choice: false, special: "" },
+              prompt: false,
+              override: false,
+            },
+          }
+          : {}),
       },
     });
   }
