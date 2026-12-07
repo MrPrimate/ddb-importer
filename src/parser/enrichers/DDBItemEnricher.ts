@@ -414,6 +414,20 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // Frontiers of Eberron: Quickstone weapon families, exact names: "Demonglass " also starts the Orb
     ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip", "Blowgun", "Dart", "Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Musket", "Pistol", "Shortbow", "Sling"].map((weapon) => [`Demonglass ${weapon}`, "Demonglass Weapon"])),
     ...Object.fromEntries(["Battleaxe", "Club", "Dagger", "Flail", "Glaive", "Greataxe", "Greatclub", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Light Hammer", "Longsword", "Mace", "Maul", "Morningstar", "Pike", "Quarterstaff", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick", "Warhammer", "Whip"].map((weapon) => [`Stonebane ${weapon}`, "Stonebane Weapon"])),
+    // Northlands Worldbook: weapon and armor families named by their own base items, exact names
+    // where an include would be too wide; the Tireless Rower is not Tireless Armor, and the SRD
+    // summon table's include would otherwise route the Titancall Dagger to the shared enricher, which
+    // its own extends
+    "Tireless Rower": "Tireless Rower",
+    "Titancall Dagger": "Titancall Dagger",
+    ...Object.fromEntries(["Axe", "Battleaxe", "Greataxe"].map((axe) => [`Icebreaker ${axe}`, "Icebreaker Axe"])),
+    ...Object.fromEntries(["Ammunition", "Arrows", "Blowgun Needles", "Crossbow Bolts", "Firearm Bullets", "Sling Bullets"]
+      .map((ammo) => [`Prismatic ${ammo}`, "Prismatic Ammunition"])),
+    ...Object.fromEntries(["Hammer", "Maul", "Warhammer"].map((hammer) => [`Rage ${hammer}`, "Rage Hammer"])),
+    ...Object.fromEntries(["Hammer", "Maul", "Warhammer"].map((hammer) => [`Rumbling ${hammer}`, "Rumbling Hammer"])),
+    ...Object.fromEntries(["Armor", "Leather Armor", "Padded Armor", "Studded Leather Armor"].map((armor) => [`Sealskin ${armor}`, "Sealskin Armor"])),
+    ...Object.fromEntries(["", " (Longsword)", " (Rapier)", " (Scimitar)", " (Shortsword)"].map((sword) => [`Shadow Blade${sword}`, "Shadow Blade"])),
+    ...Object.fromEntries(["Cragtop", "Forgefire", "Glacial", "Tempest"].map((jarl) => [`Ring of the ${jarl} Jarl (Jarlpact)`, `Ring of the ${jarl} Jarl`])),
     // The Griffon's Saddlebag: Book Two weapon families and variants, exact names: "Webgrip " and
     // "Whirling " would also reach the Webgrip Rucksack and the Whirling Bonesaw, and the bows and the
     // wristlet are in the SRD summon table, whose include hints route to the shared enricher their own
@@ -785,6 +799,16 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // the "(Maul)" and "(Warhammer)" records
     "Forgemaster's Might": "Ignore Damage Reduction",
     "Forgemaster’s Might": "Ignore Damage Reduction",
+    // Northlands Worldbook: one record per base weapon or armor, and the family roots
+    "Ashbraid": "Ashbraid",
+    "Blade of Insults": "Blade of Insults",
+    "Iced Steel ": "Iced Steel",
+    "Kempdomr ": "Kempdomr Axe",
+    "Prismatic Steel ": "Prismatic Steel",
+    "Rostungr ": "Rostungr Armor",
+    "Songsteel ": "Songsteel",
+    "Stormhook": "Stormhook",
+    "Tireless ": "Tireless Armor",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -1447,6 +1471,27 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Bow of the Cobra": ItemEnrichers.BowOfTheCobra,
     "Bow of the Spelldrinker": ItemEnrichers.BowOfTheSpelldrinker,
     "Bow of the Twilight Valkyrie": ItemEnrichers.BowOfTheTwilightValkyrie,
+    // Northlands Worldbook
+    "Ashbraid": ItemEnrichers.Ashbraid,
+    "Blade of Insults": ItemEnrichers.BladeOfInsults,
+    "Icebreaker Axe": ItemEnrichers.IcebreakerAxe,
+    "Iced Steel": ItemEnrichers.IcedSteel,
+    "Kempdomr Axe": ItemEnrichers.KempdomrAxe,
+    "Prismatic Ammunition": ItemEnrichers.PrismaticAmmunition,
+    "Prismatic Steel": ItemEnrichers.PrismaticSteel,
+    "Rage Hammer": ItemEnrichers.RageHammer,
+    "Ring of the Cragtop Jarl": ItemEnrichers.RingOfTheCragtopJarl,
+    "Ring of the Forgefire Jarl": ItemEnrichers.RingOfTheForgefireJarl,
+    "Ring of the Glacial Jarl": ItemEnrichers.RingOfTheGlacialJarl,
+    "Ring of the Tempest Jarl": ItemEnrichers.RingOfTheTempestJarl,
+    "Rostungr Armor": ItemEnrichers.RostungrArmor,
+    "Rumbling Hammer": ItemEnrichers.RumblingHammer,
+    "Sealskin Armor": ItemEnrichers.SealskinArmor,
+    "Shadow Blade": ItemEnrichers.ShadowBlade,
+    "Songsteel": ItemEnrichers.Songsteel,
+    "Stormhook": ItemEnrichers.Stormhook,
+    "Tireless Armor": ItemEnrichers.TirelessArmor,
+    "Titancall Dagger": ItemEnrichers.TitancallDagger,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};

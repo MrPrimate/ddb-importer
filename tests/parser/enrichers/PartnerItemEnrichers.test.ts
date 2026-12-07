@@ -1939,3 +1939,135 @@ describe("small partner books item pass, tenth set (2026-12-07)", () => {
   });
 
 });
+
+describe("small partner books item pass, eleventh set (2026-12-07)", () => {
+
+  const nl = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, any> = {}) =>
+    named(Enricher, name, 238, definition, parsingType);
+  const cast = (name: string) => ({ type: "cast", name, spell: { properties: ["vocal", "somatic", "material"] } });
+
+  it("eats a honey as a self-enchantment whose cast keeps one use of its own", async () => {
+    const bear = nl(ItemEnrichers.HoneyOfTheSacredBear, "Honey of the Sacred Bear", "consumable");
+    expect(bear.type).toBe("enchant");
+    expect(bear.activity).toMatchObject({ name: "Eat", activationType: "bonus" });
+    const [benefit, enchant] = bear.effects;
+    expect(benefit.data._id).toBe("ddbHoneySacrdBer");
+    expect(benefit.options).toMatchObject({ transfer: true, durationSeconds: null });
+    expect(benefit.changes[0].key).toMatch(/abilities\.str\.check/);
+    expect(enchant).toMatchObject({ type: "enchant", activityMatch: "Eat" });
+    expect(enchant.data.flags.ddbimporter.effectRiders).toEqual(["ddbHoneySacrdBer"]);
+    // the cast spends the honey's own use: no maximum until the enchantment raises it, restored by each Eat
+    expect(bear.override).toMatchObject({ spendOwnQuantity: true, retainUseSpent: true, data: { system: { uses: { spent: 0, max: "0" } } } });
+    expect(enchant.changes.at(-1)).toMatchObject({ key: "system.uses.max", value: "1", type: "override" });
+    bear.data.system = { activities: { e: { type: "enchant", name: "Eat", consumption: { targets: [{ type: "material", value: "1" }] } }, a: cast("Heroism (Honey of the Sacred Bear)") } };
+    bear.data.effects = [{ system: { changes: [{ key: "system.activities.e.consumption.targets.0.value", type: "override", value: "0" }] } }];
+    await bear.cleanup();
+    // End Honey restores nothing
+    expect(bear.data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.activities.e.consumption.targets.0.value", "system.activities.e.consumption.targets.1.value"]);
+    const heroism = bear.data.system.activities.a;
+    expect(heroism.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(heroism.consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+    expect(bear.data.system.activities.e.consumption.targets.map((target: any) => [target.type, target.value])).toEqual([["material", "1"], ["itemUses", "-1"]]);
+    expect(heroism.spell.properties).toContain("concentration");
+    expect(heroism.target.affects.type).toBe("self");
+    const defender = nl(ItemEnrichers.DefenderHoney, "Defender Honey", "consumable");
+    expect(names(defender)).toEqual(["Interpose"]);
+    expect(defender.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId("Interpose")]);
+    const portent = nl(ItemEnrichers.PotionOfNearDeathPortent, "Potion of Near-Death Portent", "consumable").additionalActivities[0];
+    expect(portent.overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] } } });
+  });
+
+  it("disables the Jarlpact Benefit and sets the rings' charges and cast levels", async () => {
+    const tempest = nl(ItemEnrichers.RingOfTheTempestJarl, "Ring of the Tempest Jarl");
+    expect(effect(tempest, "Jarlpact Benefit").options).toMatchObject({ transfer: true, disabled: true });
+    expect(tempest.activity).toMatchObject({ name: "Storm Strike", addItemConsume: true, itemConsumeValue: "2" });
+    expect(effect(tempest, "Storm Strike: Blinded")).toMatchObject({ activityMatch: "Storm Strike", options: { expiry: "sourceStart" } });
+    const glacial = nl(ItemEnrichers.RingOfTheGlacialJarl, "Ring of the Glacial Jarl");
+    expect(effect(glacial, "War Cry").ac5eChanges[0].value).toMatch(/^optin; effectOriginTokenId !== tokenId;/);
+    const cragtop = nl(ItemEnrichers.RingOfTheCragtopJarl, "Ring of the Cragtop Jarl");
+    expect(effect(cragtop, "Ring of the Cragtop Jarl").ac5eChanges[0].value).toContain("item.identifier !== 'unarmed-strike'");
+    const forge = nl(ItemEnrichers.RingOfTheForgefireJarl, "Ring of the Forgefire Jarl");
+    forge.data.system = { activities: { a: cast("Burning Hands (Ring of the Forgefire Jarl)"), b: cast("Heat Metal (Ring of the Forgefire Jarl)") } };
+    await forge.cleanup();
+    expect([forge.data.system.activities.a.spell.level, forge.data.system.activities.b.spell.level]).toEqual([4, 4]);
+  });
+
+  it("gives the dagger's frost giant a dawn use and drops its restricted attack", async () => {
+    expect(findSRDItemSummon("Titancall Dagger")).toMatchObject({ placement: "additional", profiles: [{ creature: "Frost Giant" }] });
+    expect(findSRDItemSummon("Feather Token (Raven)")).toMatchObject({ placement: "primary", profiles: [{ creature: "Raven" }] });
+    const dagger = nl(ItemEnrichers.TitancallDagger, "Titancall Dagger", "weapon");
+    expect(dagger).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    const [summon] = dagger.additionalActivities;
+    expect(summon.init.name).toBe("Summon Frost Giant");
+    expect(summon.build.activationOverride).toMatchObject({ type: "bonus", condition: expect.stringMatching(/^You hit a creature with this Dagger/) });
+    expect(summon.overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: false });
+    expect(summon.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    dagger.data.system = { activities: { a: { type: "attack", name: "Restriction: +2 to damage rolls" }, b: { type: "attack", name: "Attack" } } };
+    await dagger.cleanup();
+    expect(Object.keys(dagger.data.system.activities)).toEqual(["b"]);
+  });
+
+  it("keeps the ravens' cone and spends hit dice on the hollow eye's casts", async () => {
+    const swarm = nl(ItemEnrichers.RavenflightAxe, "Ravenflight Axe", "weapon").additionalActivities[1];
+    expect(swarm.init.name).toBe("Swarm Attack");
+    expect(swarm.overrides).toMatchObject({ noTemplate: false, addItemConsume: true });
+    expect(swarm.build.targetOverride.template).toMatchObject({ type: "cone", size: "60" });
+    const eye = nl(ItemEnrichers.HollowEye, "Hollow Eye");
+    expect(eye.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    eye.data.system = { activities: { a: cast("Arcane Eye (Hollow Eye)") } };
+    await eye.cleanup();
+    expect(eye.data.system.activities.a.uses.max).toBe("");
+    expect(eye.data.system.activities.a.consumption.targets.map((target: any) => [target.type, target.target]))
+      .toEqual([["itemUses", ""], ["hitDice", "smallest"]]);
+  });
+
+  it("throws the snaerispear for its own die and keeps the vial's effects on Apply's card", async () => {
+    const thrown = { properties: [{ name: "Finesse", notes: "" }, { name: "Thrown", notes: "Does 1d8 damage when thrown" }], damageType: "Piercing", range: 30, longRange: 90 };
+    const [spear] = nl(ItemEnrichers.Snaerispear, "Snaerispear", "weapon", thrown).additionalActivities;
+    expect(spear.init.name).toBe("Thrown");
+    expect(spear.build).toMatchObject({ generateAttack: true, generateRange: false });
+    const thrownSpear = nl(ItemEnrichers.Snaerispear, "Snaerispear", "weapon", thrown);
+    await thrownSpear.cleanup();
+    expect(thrownSpear.data.flags.dnd5e.last[itemActivityId("Thrown")].attackMode).toBe("thrown");
+    expect(names(nl(ItemEnrichers.TordalfrsRebuttal, "Tordalfr's Rebuttal", "weapon", thrown))).toContain("Thrown");
+    // Returning from 5th level, as a level-gated enchantment change
+    const tordalfr = nl(ItemEnrichers.TordalfrsRebuttal, "Tordalfr's Rebuttal", "weapon", thrown);
+    const returning = tordalfr.effects[0].changes.find((change: any) => change.key === "system.properties");
+    expect(returning).toMatchObject({ value: "ret", conditions: expect.stringContaining("details.level") });
+    expect(tordalfr.override.data.system).toBeUndefined();
+    // DDB's Lv. 1 record is built on the Atgeir: it takes the Snaerispear's data and Thrown attack
+    const atgeir = nl(ItemEnrichers.TordalfrsRebuttal, "Tordalfr's Rebuttal (Lv. 1)", "weapon", { type: "Atgeir", damageType: "Piercing", properties: [] });
+    expect(atgeir.override.data.system).toMatchObject({ type: { baseItem: "snaerispear" }, properties: ["fin", "thr", "mgc"], range: { value: 30, long: 90 } });
+    expect(names(atgeir)).toContain("Thrown");
+    await atgeir.cleanup();
+    expect(atgeir.data.flags.dnd5e.last[itemActivityId("Thrown")].attackMode).toBe("thrown");
+    expect(spear.overrides.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 8, bonus: "@mod", types: ["piercing"] });
+    const iced = nl(ItemEnrichers.IcedSteel, "Iced Steel Snaerispear", "weapon", thrown);
+    iced.data.type = "weapon";
+    expect(iced.additionalActivities[0].overrides.data.damage.parts[0].types).toEqual(["piercing", "cold"]);
+    expect(nl(ItemEnrichers.IcedSteel, "Iced Steel Seax", "weapon", { damageType: "Slashing", properties: [] }).additionalActivities).toBeNull();
+    const unguent = nl(ItemEnrichers.TrollkinUnguent, "Trollkin Unguent", "consumable");
+    expect(unguent.additionalActivities ?? []).toEqual([]);
+    expect(unguent.effects.map((candidate: any) => candidate.activityMatch)).toEqual(["Apply", "Apply"]);
+    expect(unguent.activity).toMatchObject({ targetType: "creature", data: { range: { units: "touch" } } });
+    const horn = nl(ItemEnrichers.EinherjarsDrinkingHorn, "Einherjar's Drinking Horn");
+    expect(names(horn)).toEqual(["Feast", "Remove Exhaustion"]);
+    expect(horn.additionalActivities[0].overrides.additionalConsumptionTargets).toBeUndefined();
+    expect(horn.additionalActivities[1].overrides.additionalConsumptionTargets).toMatchObject([{ type: "attribute", target: "attributes.exhaustion", value: "1" }]);
+    const mug = nl(ItemEnrichers.MugOfFriendship, "Mug of Friendship");
+    expect(names(mug)).toEqual(["Drunk"]);
+    expect(mug.effects.map((candidate: any) => candidate.activityMatch)).toEqual(["Drunk", undefined]);
+    expect(mug.effects[1]).toMatchObject({ ac5eNever: true, options: { transfer: true, disabled: true } });
+    expect(nl(ItemEnrichers.RingOfSurtr, "Ring of Surtr").activity.data.target.affects.type).toBe("object");
+    expect(nl(ItemEnrichers.SaltOfThawing, "Salt of Thawing").activity.data.target.template).toMatchObject({ type: "square", size: "5" });
+  });
+
+  it("files the talharpa as a musical instrument and gives the bracelet six claws", () => {
+    expect(nl(ItemEnrichers.Talharpa, "Talharpa", "gear").documentStub)
+      .toEqual({ documentType: "tool", parsingType: "tool", systemType: { value: "music" } });
+    const bracelet = nl(ItemEnrichers.SlipBaneBracelet, "Slip-Bane Bracelet");
+    expect(bracelet.activity).toMatchObject({ name: "Break Fall", activationType: "reaction", addItemConsume: true });
+    expect(bracelet.override.uses.max).toBe("6");
+  });
+
+});
