@@ -437,6 +437,18 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { value: "", units: "spec", special: "Until it drops to 0 Hit Points, or goes 10 minutes without attacking a creature" },
     profiles: [{ creature: "Swarm of Insects (Wasps)" }],
   },
+  {
+    // The Griffon's Saddlebag: Book One; item/OmenbringersMantle.ts extends the table's enricher with
+    // the necrotic resistance
+    match: "Omenbringer's Mantle",
+    activityName: "Raven Familiar",
+    placement: "additional",
+    activationType: "action",
+    activationCondition: "Cast find familiar from the mantle as a Magic action: the familiar is a Raven. If it drops to 0 Hit Points it can't be summoned again until the next dusk",
+    range: { value: 10, units: "ft" },
+    duration: { value: "", units: "spec", special: "As long as you stay attuned to the mantle, or until it drops to 0 Hit Points" },
+    profiles: [{ creature: "Raven" }],
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   // the creature result of the effects table; item/WandOfWonder.ts extends the table's enricher and
   // builds this summon among its other results, which cost nothing once Use Wand spent the charge

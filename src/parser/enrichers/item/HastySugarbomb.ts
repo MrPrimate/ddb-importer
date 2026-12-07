@@ -19,7 +19,8 @@ export default class HastySugarbomb extends DDBEnricherData {
       name: HastySugarbomb.EAT,
       activationType: "action",
       overrideActivation: true,
-      noConsumeTargets: true,
+      addItemConsume: true,
+      itemConsumeValue: "1",
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
@@ -47,6 +48,11 @@ export default class HastySugarbomb extends DDBEnricherData {
   // DDB's only effect is the always-on Speed bonus the eaten sugarbomb applies instead
   override get clearAutoEffects(): boolean {
     return true;
+  }
+
+  // eating takes one from the stack rather than an item use
+  override get override(): IDDBOverrideData {
+    return { spendOwnQuantity: true };
   }
 
 }

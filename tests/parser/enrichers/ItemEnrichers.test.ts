@@ -14071,3 +14071,216 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", ()
     expect((await container(ItemEnrichers.EvericeBox, "Everice Box")).capacity).toEqual({ count: 24 });
   });
 });
+
+describe("The Griffon's Saddlebag: Book One item pass, batch 4 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment", canAttune = false) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: false,
+      data,
+      ddbParser: {
+        ...parser,
+        data,
+        parsingType,
+        originalName: name,
+        ddbName: name,
+        ddbDefinition: { description: "", canAttune, sources: [{ sourceId: 229, sourceType: 1 }] },
+      },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("gates attuned weapons' strikes on magic and keeps side activities off midi's hit path", () => {
+    for (const [Enricher, name, strike] of [
+      [ItemEnrichers.KillskullLongbowOfDread, "Killskull Longbow of Dread", "Dread Shot"],
+      [ItemEnrichers.LanceOfTheHungeringDead, "Lance of the Hungering Dead", "Hungering Strike"],
+      [ItemEnrichers.LeechingQuarterstaff, "Leeching Quarterstaff", "Siphon Life"],
+      [ItemEnrichers.MagmaWarPick, "Magma War Pick", "Molten Strike"],
+      [ItemEnrichers.MirrorlightEdge, "Mirrorlight Edge", "Razor Projections"],
+      [ItemEnrichers.NightstalkersKanabo, "Nightstalker's Kanabo", "Strike the Sleeper"],
+    ] as const) {
+      const weapon = named(Enricher, name, "weapon", "weapon", true);
+      expect(activity(weapon, strike).overrides.data.visibility, name).toEqual({ requireMagic: true });
+      for (const side of weapon.additionalActivities.filter((candidate: any) => candidate.init.type !== "attack")) {
+        expect(side.overrides.data.midiProperties?.otherActivityCompatible, `${name}: ${side.init.name}`).toBe(false);
+      }
+    }
+    // a weapon without attunement keeps its strike visible
+    expect(activity(named(ItemEnrichers.IceSickle, "Ice Sickle", "weapon"), "Icy Strike").overrides.data.visibility).toBeUndefined();
+  });
+
+  it("moves the magma pick's every-hit fire onto an attunement-gated enchantment", () => {
+    const pick = named(ItemEnrichers.MagmaWarPick, "Magma War Pick", "weapon", "weapon", true);
+    expect(pick.activity.data.damage.parts).toEqual([]);
+    const molten = effect(pick, "Magma War Pick: Molten Edge");
+    expect(molten.type).toBe("enchant");
+    expect(molten.changes[0]).toMatchObject({ value: "1d4[fire]" });
+    expect(JSON.parse(molten.changes[0].conditions)).toContainEqual({ k: "item.attuned", o: "exact", v: true });
+  });
+
+  it("enters damage-equal healing as the situational bonus", () => {
+    const lance = named(ItemEnrichers.LanceOfTheHungeringDead, "Lance of the Hungering Dead", "weapon", "weapon", true);
+    expect(activity(lance, "Drain Life").build.healingPart).toMatchObject({ custom: { enabled: true, formula: "0" }, types: ["temphp"] });
+    const necrolace = named(ItemEnrichers.Necrolace, "Necrolace", "wondrous", "equipment", true);
+    expect(necrolace.activity).toMatchObject({ name: "Death into Life", addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "3" });
+    expect(necrolace.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 8, types: ["necrotic"], scaling: { mode: "whole", number: 1 } });
+    expect(activity(necrolace, "Life from Death").build.healingPart).toMatchObject({ custom: { formula: "0" }, types: ["healing"] });
+    expect(activity(necrolace, "Absorb Life Energy").overrides.itemConsumeValue).toBe("-1");
+    // the shared damage rule still covers the necklace
+    setDnd5e61Features(true);
+    try {
+      expect(effect(necrolace, "Necrolace: Ignore Damage Reduction")).toBeDefined();
+    } finally {
+      setDnd5e61Features(false);
+    }
+  });
+
+  it("turns always-on bonuses into toggles and applied effects", () => {
+    const pick = named(ItemEnrichers.LocksmithsBane, "Locksmith's Bane");
+    expect(pick.clearAutoEffects).toBe(true);
+    expect(effect(pick, "Locksmith's Bane: Picking a Lock")).toMatchObject({ options: { transfer: true, disabled: true }, changes: [{ key: "system.skills.slt.roll.bonus", value: "3" }] });
+    const armor = named(ItemEnrichers.MoonswaddledArmor, "Moonswaddled Leather Armor", "armor");
+    expect(armor.override.data.system.armor.magicalBonus).toBeNull();
+    expect(effect(armor, "Moonswaddled Armor: Night").options.disabled).toBe(true);
+    const monocle = named(ItemEnrichers.MonocleOfClarity, "Monocle of Clarity");
+    expect(monocle.clearAutoEffects).toBe(true);
+    expect(names(monocle)).toHaveLength(3);
+    expect(effect(monocle, "Monocle of Clarity: Filter of Darkvision")).toMatchObject({ activityMatch: "Filter of Darkvision", options: { durationSeconds: 3600 } });
+    const shield = named(ItemEnrichers.Overshield, "Overshield", "armor");
+    expect(JSON.parse(effect(shield, "Overshield: Heroic Glow").changes[0].conditions)).toEqual([{ k: "attributes.hp.temp", o: "gt", v: 0 }]);
+  });
+
+  it("builds the memento's grapples and its once-per-12-hours pseudopod on the weapon forms only", () => {
+    expect(named(ItemEnrichers.MementoOfTheShapeless, "Memento of the Shapeless", "ammunition", "consumable", true).additionalActivities).toEqual([]);
+    const memento = named(ItemEnrichers.MementoOfTheShapeless, "Memento of the Shapeless (Longsword)", "weapon", "weapon", true);
+    expect(names(memento)).toEqual(["Pseudopod Grapple", "Pseuperpod", "Pseuperpod Grapple", "Pseuperpod: Failed by 5"]);
+    const pod = activity(memento, "Pseuperpod");
+    expect(pod.overrides.data).toMatchObject({ damage: { includeBase: false }, range: { value: "30", units: "ft" }, uses: { max: "1", recovery: [] } });
+    // without the base part dnd5e adds no magic bonus, so the 6d8 carries the +2
+    expect(pod.overrides.data.damage.parts[0]).toMatchObject({ number: 6, denomination: 8, bonus: "2" });
+    // the pull-and-hold effect is only for a failure by 5 or more
+    expect(activity(memento, "Pseuperpod Grapple").overrides.noeffect).toBe(true);
+    expect(effect(memento, "Memento of the Shapeless: Pulled and Grappled").activityMatch).toBe("Pseuperpod: Failed by 5");
+    expect(activity(memento, "Pseuperpod Grapple").build.saveOverride.dc.formula).toBe("15");
+    expect(memento.override.retainActivityUseSpent).toBe(true);
+  });
+
+  it("gives every lasher rune its own daily use", () => {
+    const lasher = named(ItemEnrichers.MonsterbaneLasher, "Monsterbane Lasher", "weapon");
+    expect(names(lasher)).toHaveLength(7);
+    const thunder = activity(lasher, "Thunder Rune");
+    expect(thunder.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(thunder.build.damageParts[0]).toMatchObject({ number: 2, denomination: 4, types: ["thunder"] });
+  });
+
+  it("sets cast details on the shipped casts", async () => {
+    const mask = await parsedCasts(ItemEnrichers.MaskOfDendallen, ["Fear", "Tongues"]);
+    expect(mask.Fear.spell.challenge).toMatchObject({ save: "16", override: true });
+    const pike = await parsedCasts(ItemEnrichers.PikeOfTheForgottenLegion, ["Spirit Guardians"]);
+    expect(pike["Spirit Guardians"].spell.challenge).toMatchObject({ save: "17", override: true });
+    const bubble = await parsedCasts(ItemEnrichers.PackOfLevibubbleSugarbombs, ["Levitate"]);
+    expect(bubble.Levitate.spell.properties).toContain("concentration");
+    expect(bubble.Levitate.duration).toMatchObject({ value: "10", units: "minute", override: true });
+    const kanabo = await parsedCasts(ItemEnrichers.NightstalkersKanabo, ["Invisibility"]);
+    expect(kanabo.Invisibility.activation).toMatchObject({ type: "bonus", override: true });
+    expect(kanabo.Invisibility.range).toMatchObject({ units: "self", override: true });
+  });
+
+  it("clears the phoenix ammunition's always-on die for an activity and sets the phase axe's thrown range", () => {
+    const arrow = named(ItemEnrichers.PhoenixAmmunition, "Phoenix Arrow", "ammunition", "consumable");
+    expect(arrow.override.removeDamage).toBe(true);
+    const ammo = { system: { properties: ["mgc"] } };
+    arrow.override.func({ enricher: { data: ammo } });
+    expect(ammo.system.properties).toEqual(["mgc", "ret"]);
+    expect(arrow.activity.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 6, types: ["fire"] });
+    expect(names(arrow)).toEqual(["Set Ablaze"]);
+    const axe = named(ItemEnrichers.PhaseAxe, "Phase Axe", "weapon", "weapon", true);
+    expect(axe.override.data.system.range).toEqual({ value: 20, long: 60, units: "ft" });
+  });
+
+  it("enchants the unarmed strike with fire and reduces damage when unarmored", () => {
+    const pendant = named(ItemEnrichers.PendantOfTheTemperedFury, "Pendant of the Tempered Fury", "wondrous", "equipment", true);
+    expect(pendant.stopDefaultActivity).toBe(true);
+    expect(activity(pendant, "Ignite Your Hands").init.type).toBe("enchant");
+    const ignite = effect(pendant, "Ignite Your Hands");
+    expect(ignite.changes.map((change: any) => change.key)).toEqual(["name", "system.damage.base.types", "activities[attack].damage.parts"]);
+    expect(JSON.parse(ignite.changes[2].value)).toMatchObject({ number: 1, denomination: 4, types: ["fire"] });
+    const light = effect(pendant, "Pendant of the Tempered Fury: Burning Hands");
+    expect(ignite.data.flags.ddbimporter.effectRiders).toEqual([light.data._id]);
+    expect(light.options.disabled).toBeUndefined();
+    expect(effect(pendant, "Pendant of the Tempered Fury: Tempered").changes.map((change: any) => change.value)).toEqual(["-3", "-3", "-3"]);
+  });
+
+  it("keeps curse activities usable before attunement", () => {
+    const mask = named(ItemEnrichers.MaskOfDendallen, "Mask of Dendallen", "wondrous", "equipment", true);
+    expect(mask.activity.data.visibility).toEqual({ requireMagic: false });
+    for (const name of ["Curse: Rolled a 1", "Changed Voice"]) {
+      expect(activity(mask, name).overrides.data.visibility.requireMagic, name).toBe(false);
+    }
+    expect(activity(mask, "Cast Fear").overrides.data?.visibility?.requireMagic).not.toBe(false);
+    const periapt = named(ItemEnrichers.PeriaptOfReflection, "Periapt of Reflection", "wondrous", "equipment", true);
+    expect(activity(periapt, "Curse: Insecurity").overrides.data.visibility.requireMagic).toBe(false);
+  });
+
+  it("skips the kanabo's sleep for exhaustion-immune creatures and sets the kraken escape at 5 feet", () => {
+    const kanabo = named(ItemEnrichers.NightstalkersKanabo, "Nightstalker's Kanabo", "weapon", "weapon", true);
+    expect(JSON.parse(effect(kanabo, "Nightstalker's Kanabo: Unconscious").data.system.conditions))
+      .toEqual({ o: "NOT", v: { k: "traits.ci.value", o: "has", v: "exhaustion" } });
+    const whip = named(ItemEnrichers.KrakensWhip, "Kraken's Whip", "weapon", "weapon", true);
+    expect(activity(whip, "Escape the Grasp").overrides.data.range).toMatchObject({ value: "5", units: "ft" });
+  });
+
+  it("spends one piece of the stack when eaten, and stays at quantity 0", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.HastySugarbomb, "Hasty Sugarbomb"],
+      [ItemEnrichers.KindleEggSugarbomb, "Kindle Egg Sugarbomb"],
+      [ItemEnrichers.PepperminceSugarbomb, "Peppermince Sugarbomb"],
+      [ItemEnrichers.MerryBerry, "Merry Berry"],
+    ] as const) {
+      const food = named(Enricher, name);
+      expect(food.override.spendOwnQuantity, name).toBe(true);
+      expect(food.activity, name).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    }
+    expect(named(ItemEnrichers.MerryBerry, "Merry Berry").activity.data.range).toMatchObject({ units: "touch" });
+    const conditions = effect(named(ItemEnrichers.PepperminceSugarbomb, "Peppermince Sugarbomb"), "Peppermince Sugarbomb: Sharpened").changes[0].conditions;
+    expect(JSON.parse(conditions)).toContainEqual({ k: "roll.damage.type", o: "in", v: ["piercing", "slashing"] });
+  });
+
+  it("starts the mirrorlight edge without projections and toggles its light per projection", () => {
+    const edge = named(ItemEnrichers.MirrorlightEdge, "Mirrorlight Edge", "weapon", "weapon", true);
+    expect(edge.override.uses).toMatchObject({ max: "2", spent: 2 });
+    expect(edge.override.retainUseSpent).toBe(true);
+    expect(effect(edge, "Mirrorlight Edge: One Projection").options.disabled).toBe(true);
+    expect(effect(edge, "Mirrorlight Edge: Two Projections").tokenChanges[0]).toMatchObject({ value: "20" });
+  });
+
+  it("transforms into a riding horse, summons a raven familiar and kicks open locks", async () => {
+    const boots = named(ItemEnrichers.IronshodTrotters, "Ironshod Trotters");
+    const horse = activity(boots, "Become a Horse");
+    expect(horse.init.type).toBe("transform");
+    expect(horse.overrides.data.profiles[0].name).toBe("Riding Horse#4775839");
+    expect(horse.overrides.data.settings.keep).toEqual(expect.arrayContaining(["mental", "saves", "skills", "hp", "type"]));
+    expect(horse.overrides.data.uses.recovery).toEqual([{ period: "dawn", type: "recoverAll", formula: "" }]);
+    const mantle = named(ItemEnrichers.OmenbringersMantle, "Omenbringer's Mantle");
+    expect(activity(mantle, "Raven Familiar").init.type).toBe("summon");
+    const kick = await parsedCasts(ItemEnrichers.KnockingBoots, ["Knock"]);
+    expect(kick.Knock.range).toMatchObject({ units: "touch", override: true });
+  });
+
+  it("douses the infernal aegis with the same command and haunts with Disadvantage against the wielder", () => {
+    const aegis = named(ItemEnrichers.InfernalAegis, "Infernal Aegis", "armor", "equipment", true);
+    expect(aegis.type).toBe("enchant");
+    expect(effect(aegis, "Infernal Aegis: Ablaze").changes).toContainEqual(expect.objectContaining({ key: "activities[enchant].name", value: "Douse the Shield" }));
+    const pike = named(ItemEnrichers.PikeOfTheForgottenLegion, "Pike of the Forgotten Legion", "weapon", "weapon", true);
+    const haunted = effect(pike, "Pike of the Forgotten Legion: Haunted");
+    expect(haunted.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.disadvantage", value: "opponentId === effectOriginTokenId" });
+    expect(JSON.parse(haunted.data.system.conditions)).toEqual({ o: "NOT", v: { k: "details.type.value", o: "exact", v: "undead" } });
+    const pearl = named(ItemEnrichers.PearlOfWisdomQuiver, "Pearl of Wisdom Quiver", "wondrous", "equipment", true);
+    expect(pearl.effects[0].ac5eChanges[0].value).toContain("once");
+    expect(pearl.effects[1].options.disabled).toBeUndefined();
+  });
+});
