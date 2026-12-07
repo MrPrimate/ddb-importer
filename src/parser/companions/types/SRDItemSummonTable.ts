@@ -551,6 +551,17 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   // Grim Hollow Campaign Guide: left planted for 1 minute, the sprout becomes a roper hostile to you;
   // item/PharazorthokSprout.ts extends the table's enricher
   { match: "Pharazorthok Sprout", activityName: "Growth Surge", placement: "additional", activationType: "special", uncontrolled: true, profiles: [{ creature: "Roper" }] },
+  // Obojima: Tales from the Tall Grass: shaken and pointed, the potion shoots out and becomes a
+  // poisonous snake (a venomous snake in 2024) within 10 feet, which the text never puts under your control
+  {
+    match: "Carbonated Snake",
+    activityName: "Shake and Point",
+    placement: "primary",
+    activationType: "action",
+    uncontrolled: true,
+    range: { value: 10, units: "ft" },
+    profiles: [{ creature: "Poisonous Snake" }],
+  },
   // The Griffon's Saddlebag: Book One: the grown spire tree's dryad guards its door, loyal to you, and once
   // per dawn an attacked tree creates a treant to defend it; neither is under your control
   {

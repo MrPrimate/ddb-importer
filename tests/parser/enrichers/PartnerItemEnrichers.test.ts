@@ -2071,3 +2071,120 @@ describe("small partner books item pass, eleventh set (2026-12-07)", () => {
   });
 
 });
+
+describe("Obojima: Tales from the Tall Grass item pass, batch 1 (2026-12-07)", () => {
+
+  const ob = (Enricher: TEnricher, name: string, parsingType = "consumable") => named(Enricher, name, 160, {}, parsingType);
+
+  it("drinks the lasting potions as self-enchantments revealing their follow-ups", () => {
+    const blessing = ob(ItemEnrichers.BlessingOfTheMoonSpirit, "Blessing of the Moon Spirit");
+    expect(blessing.type).toBe("enchant");
+    expect(blessing.activity).toMatchObject({ name: "Drink", data: { enchant: { self: true }, duration: { units: "perm" } } });
+    expect(names(blessing)).toEqual(["Hit Point Increase", "Moonlight Renewal"]);
+    const [benefit, enchant] = blessing.effects;
+    expect(benefit.changes).toEqual([expect.objectContaining({ key: "system.attributes.hp.bonuses.overall", value: "0" })]);
+    expect(enchant.data.flags.ddbimporter.activityRiders).toEqual([itemActivityId("Hit Point Increase"), itemActivityId("Moonlight Renewal")]);
+    const renewal = blessing.additionalActivities[1].overrides;
+    expect(renewal.additionalConsumptionTargets).toEqual([expect.objectContaining({ type: "hitDice", value: "3" })]);
+    expect(renewal.data.uses).toMatchObject({ max: "1", recovery: [{ period: "lr" }] });
+
+    const torch = ob(ItemEnrichers.BottledTorch, "Bottled Torch");
+    expect(torch.activity.name).toBe("Uncork");
+    expect(torch.additionalActivities[0].init).toMatchObject({ name: "Fiery Blade", type: "attack" });
+    const chicken = ob(ItemEnrichers.ChickenChaser, "Chicken Chaser").additionalActivities[0].overrides;
+    expect(chicken.data).toMatchObject({ uses: { max: "1", recovery: [] }, damage: { onSave: "half" }, target: { template: { type: "radius", size: "20" } } });
+    expect(ob(ItemEnrichers.BowarksBombasticBeer, "Bowark's Bombastic Beer").additionalActivities[0].overrides.data.uses.max).toBe("7");
+    expect(names(ob(ItemEnrichers.Candlecap, "Candlecap"))).toEqual(["Flaming Headbutt", "Flare Up"]);
+    expect(ob(ItemEnrichers.Durability, "Durability").additionalActivities[0].overrides.data.healing).toMatchObject({ bonus: "10", types: ["temphp"] });
+  });
+
+  it("summons the book's creatures as blank profiles, the snake from the SRD table and the frog by id", () => {
+    expect(ob(ItemEnrichers.BottledSlime, "Bottled Slime").activity.data.profiles).toEqual([{ name: "Soda Slime", count: "1" }]);
+    expect(ob(ItemEnrichers.CarlaCackletoothsCorruptionCocktail, "Carla Cackletooth's Corruption Cocktail").activity.data.profiles)
+      .toEqual([{ name: "Corrupted Muk", count: "10" }]);
+    expect(findSRDItemSummon("Carbonated Snake")).toMatchObject({ placement: "primary", uncontrolled: true, profiles: [{ creature: "Poisonous Snake" }] });
+    const frog = ob(ItemEnrichers.DragonFrogTransmutation, "Dragon Frog Transmutation").activity.data;
+    expect(frog.profiles[0].name).toBe("Elder Dragon Frog#5321998");
+    expect(frog.settings.keep).toEqual(["hp"]);
+  });
+
+  it("throws the bombs and juices at range", () => {
+    const bomb = ob(ItemEnrichers.BottledBomb, "Bottled Bomb").activity.data;
+    expect(bomb).toMatchObject({ range: { value: "60" }, target: { template: { type: "sphere", size: "5" } }, damage: { onSave: "half" } });
+    expect(ob(ItemEnrichers.DontHitMeJuice, "Don't Hit Me Juice").activity.data).toMatchObject({ range: { value: "30" }, save: { ability: ["wis"] } });
+    const juice = ob(ItemEnrichers.DancingJuice, "Dancing Juice");
+    expect(juice.activity.name).toBe("Coat Weapon");
+    expect(juice.activity.data.enchant).toEqual({ self: true });
+    expect(juice.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId("Dancing Juice")]);
+    // the coating takes the drink's hour, never the Convulsing sentence's turn-end expiry
+    expect(juice.effects[0].options).toMatchObject({ durationSeconds: null, expiry: null });
+    expect(juice.effects[1].options).toMatchObject({ expiry: null });
+    expect(effect(juice, "Convulsing")).toMatchObject({ activityMatch: "Dancing Juice", options: { durationSeconds: null, expiry: "targetEnd" } });
+    const bell = ob(ItemEnrichers.BellOfResonance, "Bell of Resonance", "wondrous").activity.data;
+    expect(bell).toMatchObject({ range: { units: "self" }, target: { affects: { count: "" }, template: { type: "radius", size: "30" } } });
+  });
+
+  it("limits the one-off riders and the spent uses to what the text allows", () => {
+    const flare = ob(ItemEnrichers.Candlecap, "Candlecap").additionalActivities[1].overrides;
+    expect(flare).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] } } });
+    const catspeed = ob(ItemEnrichers.Catspeed, "Catspeed");
+    expect(catspeed.activity.data.duration).toMatchObject({ value: "24", units: "hour" });
+    expect(catspeed.additionalActivities[0].overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1" } } });
+
+    const breakfast = ob(ItemEnrichers.BreakfastInABottle, "Breakfast in a Bottle");
+    expect(breakfast.override.data.system.uses).toEqual({ max: "4", recovery: [] });
+    const exhausted = breakfast.additionalActivities[0];
+    expect(exhausted.init.name).toBe("Eat a Serving: Exhausted");
+    expect(exhausted.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(exhausted.overrides.additionalConsumptionTargets).toEqual([expect.objectContaining({ type: "attribute", target: "attributes.exhaustion", value: "1" })]);
+
+    const pendant = ob(ItemEnrichers.CorruptedPendant, "Corrupted Pendant", "wondrous");
+    expect(pendant.override.data.system.uses.recovery).toEqual([]);
+    expect(pendant.activity.data.healing.custom.formula).toBe("floor(@attributes.hp.max / 3)");
+    expect(pendant.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-1" });
+    expect(pendant.additionalActivities[0].build.activationOverride).toMatchObject({ type: "hour", value: 1 });
+  });
+
+  it("grants the drunk benefits as timed effects", () => {
+    const vigor = ob(ItemEnrichers.AstoundingVigor, "Astounding Vigor");
+    expect(vigor.activity.data.healing).toMatchObject({ custom: { formula: "@attributes.hp.max" }, types: ["temphp"] });
+    expect(effect(vigor, "Astounding Vigor").options.durationSeconds).toBe(86400);
+    const demon = effect(ob(ItemEnrichers.Demonskin, "Demonskin"), "Demonskin").changes.map((change: any) => `${change.key}=${change.value}`);
+    expect(demon).toEqual(expect.arrayContaining(["system.traits.dr.bypasses=mgc", "system.details.type.value=fiend"]));
+    expect(effect(ob(ItemEnrichers.DisplacementField, "Displacement Field"), "Displacement Field").options).toMatchObject({ durationSeconds: null, expiry: "targetStart" });
+    const claws = effect(ob(ItemEnrichers.ClawsOfTheCrabKing, "Claws of the Crab King"), "Claws of the Crab King");
+    expect(claws.options.durationSeconds).toBe(60);
+    expect(claws.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.skill.advantage", value: expect.stringContaining("skill.ath") });
+    const feet = effect(ob(ItemEnrichers.DancingFeet, "Dancing Feet"), "Dancing Feet");
+    expect(feet.changes.map((change: any) => change.key)).not.toContain("system.skills.prf.roll.bonus");
+    expect(feet.ac5eChanges[0].value).toContain("bonus=5; optin; skill.prf");
+  });
+
+  it("flips Coin's Edge into a mundane dagger for good", () => {
+    const coin = ob(ItemEnrichers.CoinsEdge, "Coin's Edge", "wondrous");
+    expect(coin.documentStub).toMatchObject({ documentType: "weapon", systemType: { value: "improv" } });
+    const changes = Object.fromEntries(effect(coin, "Dagger Form").changes.map((change: any) => [`${change.key}=${change.value}`, change.type]));
+    expect(changes).toMatchObject({
+      "system.type.baseItem=dagger": "override",
+      "system.properties=-mgc": "add",
+      "activities[enchant].visibility.level.max=0": "override",
+    });
+  });
+
+  it("casts the Cube of Cubes spells at its DC and attack bonus, and sets the other fixed values", () => {
+    const cube = ob(ItemEnrichers.CubeOfCubes, "Cube of Cubes", "wondrous");
+    expect(names(cube)).toHaveLength(6);
+    expect(cube.additionalActivities.every((cast: any) => cast.build.spellOverride.challenge.save === "15" && cast.build.spellOverride.challenge.attack === "7")).toBe(true);
+    expect(ob(ItemEnrichers.DiversArmor, "Divers Armor", "armor").override.data.system.strength).toBe(18);
+    expect(effect(ob(ItemEnrichers.DancingFeet, "Dancing Feet"), "Dancing Feet").changes)
+      .toContainEqual(expect.objectContaining({ key: "system.abilities.dex.proficient", value: "1", type: "upgrade" }));
+    const bat = ob(ItemEnrichers.CansecoBat, "Canseco Bat", "weapon");
+    expect(bat.activity.data.attack.type).toEqual({ value: "melee", classification: "weapon" });
+    const redirect = bat.additionalActivities[0];
+    expect(redirect.overrides).toMatchObject({ activationType: "reaction", addItemConsume: true, itemConsumeValue: "1" });
+    expect(redirect.overrides.data.attack.type).toEqual({ value: "melee", classification: "weapon" });
+    expect(effect(bat, "Canseco Bat: Redirect Reach").ac5eChanges[0].value).toBe("reach=30; activity.name === 'Redirect Spell'");
+    expect(ob(ItemEnrichers.CenserOfArguingSpirits, "Censer of Arguing Spirits", "wondrous").override.uses).toMatchObject({ max: "3", recovery: [] });
+  });
+
+});
