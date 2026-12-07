@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import type DDBItem from "../../item/DDBItem";
 import { itemCast, itemCastSpellName, itemProperty, setItemCastDetails, setItemCastSpellSlot, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
@@ -105,11 +106,15 @@ export default class TomeOfLivingMemories extends DDBEnricherData {
         foundry.utils.setProperty(activity, "visibility.level", { min: 1, max: null });
       }
     }
+    // the Rare and Very Rare records name who answers the tome's divinations
+    const answers = (this.ddbParser as DDBItem | undefined)?.ddbDefinition?.description?.includes("Slkvol")
+      ? ". The disembodied voice of Slkvol the broodmother answers"
+      : "";
     setItemCastDetails(this.data, Object.fromEntries(shrouded.map((spell) => [spell, {
       activation: {
         type: "minute" as const,
         value: 10,
-        condition: "Succeed on an Intelligence check (DC 10 + the spell's level); on a failure the spell is not cast and you take psychic damage equal to twice its level",
+        condition: `Succeed on an Intelligence check (DC 10 + the spell's level); on a failure the spell is not cast and you take psychic damage equal to twice its level${answers}`,
       },
     }])));
     // the three spells all take an action, so the override only adds the condition

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemProperty, setItemCastCharges } from "./_ItemActivities";
+import { itemProperty, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Diamond Staff: a +3 quarterstaff. DDB writes the +3 as a bonus to all of the wielder's melee
@@ -75,6 +75,13 @@ export default class DiamondStaff extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: "True Seeing", charges: 3 }]);
+    // the table casts Tongues "self only"; the spell itself touches a creature
+    setItemCastDetails(this.data, {
+      "Tongues": {
+        range: { value: "", units: "self" },
+        target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+      },
+    });
   }
 
   override get effects(): IDDBEffectHint[] {

@@ -11096,6 +11096,22 @@ describe("casts spending the wielder's spell slots", () => {
     await build(ItemEnrichers.TomeOfLivingMemories, { data, ddbParser: { data } }).cleanup();
     expect(data.system.attunement).toBe("optional");
   });
+
+  it("TomeOfLivingMemories: the records naming Slkvol say who answers a shrouded spell", async () => {
+    const definition = { description: "<p>it is the disembodied voice of Slkvol the broodmother that answers.</p>" };
+    const voiced = await parsedCasts(ItemEnrichers.TomeOfLivingMemories, ["Divination"], { ddbParser: { ddbDefinition: definition } });
+    expect(voiced.Divination.activation.condition).toMatch(/Slkvol the broodmother answers$/);
+    const plain = await parsedCasts(ItemEnrichers.TomeOfLivingMemories, ["Identify"]);
+    expect(plain.Identify.activation.condition).not.toMatch(/Slkvol/);
+  });
+
+  it("DiamondStaff: tongues is cast on yourself only", async () => {
+    const casts = await parsedCasts(ItemEnrichers.DiamondStaff, ["Tongues", "Knock"]);
+    expect(casts.Tongues.range).toMatchObject({ units: "self", override: true });
+    expect(casts.Tongues.target).toMatchObject({ affects: { type: "self" }, override: true });
+    expect(casts.Tongues.activation).toBeUndefined();
+    expect(casts.Knock.target).toBeUndefined();
+  });
 });
 
 describe("item spell pools and rarity casts", () => {
