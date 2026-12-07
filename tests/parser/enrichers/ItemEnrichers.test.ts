@@ -12317,3 +12317,249 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 1 (2026-12-06)", (
     expect(cloak.Augury.activation.condition).toContain("night sky");
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two item pass, S part 2 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, unknown> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+  const runFunc = (enricher: any, activities: Record<string, any>, system: Record<string, any> = {}): any => {
+    const data = { name: enricher.name, system: { ...system, activities } };
+    enricher.override.func({ enricher: { data } });
+    return data;
+  };
+
+  it("turns critical hits on the cuirass into normal hits and rolls the wings' damage reduction", () => {
+    const cuirass = named(ItemEnrichers.SilverEagleStuddedCuirass, "Silver Eagle Studded Cuirass", "armor");
+    expect(cuirass.activity).toMatchObject({ name: "Eagle Wings", activationType: "reaction", data: { roll: { formula: "2d6" } } });
+    const crits = effect(cuirass, "Silver Eagle Studded Cuirass");
+    expect(crits.midiChanges[0].key).toBe("flags.midi-qol.grants.noCritical.all");
+    expect(crits.ac5eChanges[0].key).toBe("flags.automated-conditions-5e.grants.attack.noCritical");
+  });
+
+  it("offers silverwind's variant properties, its cantrips at will, and renames its parsed saves", async () => {
+    const sword = named(ItemEnrichers.SilverwindTheCleansingBreeze, "Silverwind, the Cleansing Breeze", "weapon");
+    expect(sword.keepParsedActivities).toBe(true);
+    expect(names(sword)).toEqual(["Illusory Copy"]);
+    // the parser's restricted attack shares its activation with the primary attack
+    const activation = { type: "action", value: 1, condition: "" };
+    const activities: Record<string, any> = {
+      attack: { type: "attack", name: "", activation },
+      fiend: { type: "attack", name: "Restriction: When you hit a fiend", activation, visibility: {} },
+      cha: { type: "save", name: "Cha Save" },
+      con: { type: "save", name: "Con Save" },
+    };
+    runFunc(sword, activities);
+    expect(activities.attack.activation.condition).toBe("");
+    expect(activities.fiend).toMatchObject({ name: "Against Fiends", visibility: { requireMagic: true } });
+    expect(activities.cha).toMatchObject({ name: "Read Emotions", range: { units: "touch" }, target: { affects: { type: "creature", count: "1" } } });
+    expect(activities.cha.visibility.requireMagic).toBe(true);
+    expect(activities.con).toMatchObject({ name: "Natural 20", activation: { type: "special" }, visibility: { requireMagic: true }, midiProperties: { chooseEffects: true } });
+    // the conditions link by the parser's name, before the rename
+    expect(effect(sword, "Silverwind: Petrified")).toMatchObject({ activityMatch: "Con Save", statuses: ["Petrified"], options: { expiry: "sourceEnd" } });
+    expect(effect(sword, "Silverwind: Immune to Disease").options.disabled).toBe(true);
+    const casts = await parsedCasts(ItemEnrichers.SilverwindTheCleansingBreeze, ["Dancing Lights", "True Strike", "Disguise Self"]);
+    expect(casts["Dancing Lights"]).toMatchObject({ uses: { max: "" }, consumption: { targets: [] }, spell: { challenge: { save: "13" } } });
+    expect(casts["True Strike"].activation.type).toBe("bonus");
+    expect(casts["Disguise Self"]).toMatchObject({ uses: { max: "" }, spell: { challenge: { save: "16" } } });
+  });
+
+  it("summons sir varion's giant toad in place of the find steed cast", async () => {
+    const mantle = named(ItemEnrichers.SirVarionsMantle, "Sir Varion's Mantle");
+    expect(mantle.stopDefaultActivity).toBe(true);
+    const [summon] = mantle.additionalActivities;
+    expect(summon.init).toMatchObject({ name: "Find Steed (Giant Toad)", type: "summon" });
+    expect(summon.build.activationOverride).toMatchObject({ type: "minute", value: 10 });
+    expect(summon.overrides).toMatchObject({ noConsumeTargets: true, data: { creatureTypes: ["celestial", "fey", "fiend"] } });
+    expect(mantle.effects[0].ac5eChanges[0].value).toContain("skill.per");
+    const casts = await parsedCasts(ItemEnrichers.SirVarionsMantle, ["Find Steed"], { name: "Sir Varion's Mantle" });
+    expect(casts["Find Steed"]).toBeUndefined();
+  });
+
+  it("pours the oasis, shelters friends in it and calls a snake swarm when the alarm goes off", () => {
+    const oasis = named(ItemEnrichers.SreamsStopperedOasis, "Sream's Stoppered Oasis", "potion");
+    expect(oasis.activity).toMatchObject({ name: "Pour Out the Oasis", activationType: "action", data: { duration: { value: "24", units: "hour" } } });
+    const [shelter, summon] = oasis.additionalActivities;
+    expect(shelter.init.name).toBe("Oasis Shelter");
+    expect(shelter.build.targetOverride.affects.type).toBe("creature");
+    expect(summon.init).toMatchObject({ name: "Oasis Guardians", type: "summon" });
+    expect(summon.overrides).toMatchObject({ noConsumeTargets: true, data: { range: { units: "spec" } } });
+    expect(effect(oasis, "Sream's Oasis")).toMatchObject({ activityMatch: "Oasis Shelter", options: { durationSeconds: 86400 } });
+    // the spent decanter stays at quantity 0 so the summon can still be used
+    expect(oasis.override.spendOwnQuantity).toBe(true);
+  });
+
+  it("lodges the sky anchor, dislodges it for damage and keeps the parsed strength check", () => {
+    const spear = named(ItemEnrichers.SkyAnchor, "Sky Anchor", "weapon");
+    expect(spear.keepParsedActivities).toBe(true);
+    expect(names(spear)).toEqual(["Anchor Chain", "Spear Dislodged"]);
+    expect(spear.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    const activities: Record<string, any> = {
+      lodged: { type: "attack", name: "Restriction: When the spear is dislodged" },
+      check: { type: "check", name: "Strength Check" },
+    };
+    const data = runFunc(spear, activities, { range: { value: 20, long: 60 } });
+    expect(activities.lodged).toBeUndefined();
+    expect(activities.check.name).toBe("Pull Out the Spear");
+    expect(data.system.range.value).toBe(40);
+  });
+
+  it("splinters at 3d8 unattuned and 5d8 attuned, once a day", async () => {
+    const armor = named(ItemEnrichers.Splinterguard, "Splinterguard", "armor");
+    expect(armor.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(armor.activity).toMatchObject({ name: "Splinter", addItemConsume: true, data: { damage: { onSave: "half" }, target: { template: { type: "radius", size: "10" } } } });
+    expect(armor.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 5, denomination: 8 });
+    expect(armor.activity.data.target.affects.choice).toBe(false);
+    expect(armor.additionalActivities[0].overrides.data.target.affects.choice).toBe(true);
+    const panels = effect(armor, "Splinterguard: Cracked Panels");
+    expect(panels).toMatchObject({ type: "enchant", options: { transfer: true, disabled: true } });
+    expect(panels.activitiesMatch).toBeUndefined();
+    expect(panels.changes[0]).toMatchObject({ key: "system.armor.value", value: "-2" });
+    expect(effect(armor, "Splinterguard: Attuned")).toMatchObject({ type: "enchant", options: { disabled: true } });
+    expect(effect(armor, "Splinterguard: Attuned").changes.map((change: any) => change.key)).toEqual(["system.proficient", "system.properties"]);
+    const activities: Record<string, any> = {
+      splinter: { type: "save", name: "Splinter" },
+      attuned: { type: "save", name: "Splinter: Attuned" },
+    };
+    const data = { name: "Splinterguard", system: { attunement: "required", activities } };
+    await build(ItemEnrichers.Splinterguard, { data, ddbParser: { data } }).cleanup();
+    expect(data.system.attunement).toBe("optional");
+    expect(activities.splinter.visibility).toEqual({ requireMagic: false, requireAttunement: false });
+    expect(activities.attuned.visibility).toEqual({ requireMagic: false, requireAttunement: true });
+  });
+
+  it("starts the stormbrewer bracers empty and spends all five charges in a burst", () => {
+    const bracers = named(ItemEnrichers.StormbrewerBracers, "Stormbrewer Bracers");
+    expect(bracers.override.uses).toMatchObject({ max: "5", spent: 5, recovery: [{ period: "sr", type: "loseAll" }] });
+    expect(bracers.override.retainUseSpent).toBe(true);
+    expect(bracers.activity).toMatchObject({ name: "Lightning Burst", itemConsumeValue: "5", targetCount: "3" });
+    expect(names(bracers)).toEqual(["Gather Charge", "Absorb Lightning"]);
+    expect(bracers.additionalActivities.map((activity: any) => activity.overrides.itemConsumeValue)).toEqual(["-1", "-1"]);
+  });
+
+  it("spends the vineyard staff's grapes from the item, not from a per-spell use", async () => {
+    const staff = named(ItemEnrichers.StaffOfTheVineyard, "Staff of the Vineyard", "weapon");
+    expect(staff.override.uses).toMatchObject({ max: "10", recovery: [{ period: "dawn", type: "formula", formula: "1d10" }] });
+    const activities: Record<string, any> = {
+      grape: { type: "heal", name: "Eat a Grape", uses: { max: "1" }, consumption: { targets: [{ type: "activityUses", value: "1" }] } },
+    };
+    const data = { name: "Staff of the Vineyard", system: { activities } };
+    await build(ItemEnrichers.StaffOfTheVineyard, { data, ddbParser: { data } }).cleanup();
+    expect(activities.grape.uses.max).toBe("");
+    expect(activities.grape.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+  });
+
+  it("gives every starmetal nova part the burst and repulsion, and donning only where the text has it", () => {
+    const half = named(ItemEnrichers.StarmetalNovaArmor, "Starmetal Nova Half Plate Armor", "armor", { description: "<p>you can don or doff the half plate</p>" });
+    expect(half.activity).toMatchObject({ name: "Supernova Burst", activationType: "action", data: { damage: { onSave: "half" }, target: { template: { size: "30" } } } });
+    expect(names(half)).toEqual(["Polarity Repulsion", "Don or Doff Half Plate"]);
+    const shirt = named(ItemEnrichers.StarmetalNovaArmor, "Starmetal Nova Chain Shirt", "armor");
+    expect(names(shirt)).toEqual(["Polarity Repulsion"]);
+  });
+
+  it("recalls up to three shards and grows the geode's damage die", async () => {
+    const spear = named(ItemEnrichers.StarmetalShardSpear, "Starmetal Shard Spear", "weapon");
+    const [recall, all] = spear.additionalActivities;
+    expect(recall.build.damageParts[0].custom).toMatchObject({ enabled: true, formula: "(@scaling)d6" });
+    expect(recall.overrides.noeffect).toBe(true);
+    expect(all.init.name).toBe("Recall Shards: All 3");
+    expect(all.build.damageParts[0]).toMatchObject({ number: 3, denomination: 6 });
+    expect([recall, all].map((activity: any) => activity.overrides.data.damage.critical.allow)).toEqual([false, false]);
+    // the slowing effect only on the all-3 recall, or midi would apply it to every recall
+    expect(effect(spear, "Starmetal Shards: Slowed")).toMatchObject({ activityMatch: "Recall Shards: All 3", options: { durationSeconds: 6, expiry: "sourceEnd" } });
+    const activities: Record<string, any> = {
+      recall: { type: "damage", name: "Recall Shards" },
+      all: { type: "damage", name: "Recall Shards: All 3" },
+    };
+    const data = { name: "Starmetal Shard Spear", system: { activities } };
+    await build(ItemEnrichers.StarmetalShardSpear, { data, ddbParser: { data } }).cleanup();
+    expect(activities.recall.consumption.scaling).toEqual({ allowed: true, max: "3" });
+    expect(activities.all.consumption).toBeUndefined();
+
+    const geode = named(ItemEnrichers.StalagmightGeode, "Stalagmight Geode", "weapon");
+    expect(geode.keepParsedActivities).toBe(true);
+    expect(geode.effects.map((hint: any) => hint.changes[0].value)).toEqual(["10", "12"]);
+    expect(geode.effects.every((hint: any) => hint.type === "enchant" && hint.activityMatch === "Crystal Growth")).toBe(true);
+    const saves: Record<string, any> = { save: { type: "save", name: "Save" } };
+    runFunc(geode, saves);
+    expect(saves.save).toMatchObject({ name: "Crystal Shrapnel", range: { units: "self" } });
+  });
+
+  it("adds the dexterity harpoon shot, the wisdom strike and the orbiting strike as their own attacks", () => {
+    const harpoon = named(ItemEnrichers.SteamHarpoon, "Steam Harpoon", "weapon");
+    expect(harpoon.additionalActivities[0].overrides.data).toMatchObject({ attack: { ability: "dex", type: { value: "ranged" } }, range: { value: "20", long: null } });
+    const saves: Record<string, any> = { save: { type: "save", name: "Save" } };
+    runFunc(harpoon, saves);
+    expect(saves.save.name).toBe("Harpoon Pull");
+    const sheath = named(ItemEnrichers.SpiritSheath, "Spirit Sheath", "weapon");
+    expect(sheath.additionalActivities[0].overrides.data).toMatchObject({ attack: { ability: "wis" }, visibility: { requireMagic: true } });
+    const sliver = named(ItemEnrichers.StarmetalSliver, "Starmetal Sliver", "weapon");
+    expect(names(sliver)).toEqual(["Toss into Orbit", "Orbiting Strike", "Gravitational Ward"]);
+    expect(sliver.additionalActivities[1].build.activationOverride.type).toBe("bonus");
+    expect(sliver.additionalActivities[1].overrides.data.range).toMatchObject({ value: "10", long: null });
+    expect(sliver.additionalActivities[2].overrides.data).toMatchObject({ roll: { formula: "1d10 + 4" }, visibility: { requireMagic: true } });
+  });
+
+  it("moves the stonemason's bonus onto its tools and the soul pendant's onto a trapped soul", async () => {
+    const tools = named(ItemEnrichers.StonemasonsCompanion, "Stonemason's Companion");
+    expect(tools.clearAutoEffects).toBe(true);
+    // the +1 is for this set only, so it rides on the item's own tool check, not on the actor
+    expect(tools.effects).toEqual([]);
+    expect(names(tools)).toEqual(["Use the Tools", "Find Familiar"]);
+    expect(tools.additionalActivities[0].build.checkOverride).toMatchObject({ associated: ["mason"], bonus: "1" });
+    const staff = named(ItemEnrichers.StalwartStaff, "Stalwart Staff", "weapon");
+    expect(staff.effects[0].ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.advantage" });
+    expect(staff.effects[0].ac5eChanges[0].value).toContain("ability.con");
+    expect(staff.effects[1]).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+    expect(staff.effects[1].changes.map((change: any) => change.key)).toEqual(["system.abilities.con.save.roll.mode"]);
+    const casts = await parsedCasts(ItemEnrichers.StonemasonsCompanion, ["Find Familiar"]);
+    expect(casts["Find Familiar"].activation).toMatchObject({ type: "hour", value: 8 });
+    const pendant = named(ItemEnrichers.SoulPendant, "Soul Pendant");
+    expect(pendant.clearAutoEffects).toBe(true);
+    expect(effect(pendant, "Soul Pendant: Trapped Soul")).toMatchObject({ activityMatch: "Trap Soul", options: { transfer: false, durationSeconds: 86400 } });
+    expect(effect(pendant, "Soul Pendant: Trapped Soul").changes.map((change: any) => change.key))
+      .toEqual(["system.abilities.wis.check.roll.bonus", "system.abilities.wis.save.roll.bonus"]);
+  });
+
+  it("names the remaining S part 2 activities", async () => {
+    const bow = named(ItemEnrichers.SpellfireBow, "Spellfire Bow", "weapon");
+    const bowActivities: Record<string, any> = { attack: { type: "attack", attack: { type: { value: "ranged", classification: "spell" } } } };
+    const bowData = runFunc(bow, bowActivities, { properties: ["amm", "hvy", "two", "mgc", "foc"] });
+    expect(bowData.system.properties).toEqual(["hvy", "two", "mgc"]);
+    expect(bowActivities.attack.attack.type.classification).toBe("weapon");
+    expect(bow.clearAutoEffects).toBe(true);
+    expect(effect(bow, "Spellfire Bow: Attuned")).toMatchObject({ options: { transfer: true, disabled: true } });
+    expect(effect(bow, "Spellfire Bow: Attuned (Bow)")).toMatchObject({ type: "enchant", options: { disabled: true } });
+    expect(effect(bow, "Spellfire Bow: Attuned (Bow)").changes.map((change: any) => [change.key, change.value]))
+      .toEqual([["system.proficient", "1"], ["system.properties", "foc"]]);
+    const bowItem = { name: "Spellfire Bow", system: { attunement: "required", activities: {} } };
+    await build(ItemEnrichers.SpellfireBow, { name: bowItem.name, data: bowItem, ddbParser: { data: bowItem } }).cleanup();
+    expect(bowItem.system.attunement).toBe("optional");
+    expect(effect(named(ItemEnrichers.SirVarionsShield, "Sir Varion's Shield", "armor"), "Sir Varion's Shield").changes[0])
+      .toMatchObject({ key: "system.attributes.movement.ignoredDifficultTerrain", value: "nonmagical" });
+    expect(named(ItemEnrichers.SirVarionsHelm, "Sir Varion's Helm").activity).toMatchObject({ name: "Fearless", data: { roll: { formula: "1d6" } } });
+    const shield = named(ItemEnrichers.SkygliderShield, "Skyglider Shield", "armor");
+    expect(effect(shield, "Skyglider Shield").changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "poison" });
+    expect(effect(shield, "Skyglider Shield: Wyvern Wings")).toMatchObject({ activityMatch: "Wyvern Wings", changes: [{ key: "system.attributes.movement.speeds.fly", value: "30", type: "override", priority: 100 }] });
+    const stuffy = named(ItemEnrichers.SleepytimeSheepStuffy, "Sleepytime Sheep Stuffy");
+    expect(stuffy.activity).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] } } });
+    expect(stuffy.override.retainActivityUseSpent).toBe(true);
+    expect(names(named(ItemEnrichers.SnakeCharmersFlute, "Snake Charmer's Flute"))).toEqual(["Charm Snake"]);
+    const breastplate = named(ItemEnrichers.SpiritwalkerBreastplate, "Spiritwalker Breastplate", "armor");
+    expect(names(breastplate)).toEqual(["Spirit Walk"]);
+    expect(effect(breastplate, "Spiritwalker Breastplate: Spirit Walk").changes).toEqual([]);
+    const lamp = named(ItemEnrichers.StormSeerLamp, "Storm Seer Lamp");
+    expect(lamp.activity).toMatchObject({ name: "Glow", data: { uses: { recovery: [{ period: "dusk" }] } } });
+    expect(effect(lamp, "Storm Seer Lamp: Glow").options.durationSeconds).toBe(28800);
+    const cleaver = await parsedCasts(ItemEnrichers.SpiritCleaver, ["Etherealness"]);
+    expect(cleaver.Etherealness.duration).toMatchObject({ value: "1", units: "minute" });
+  });
+});

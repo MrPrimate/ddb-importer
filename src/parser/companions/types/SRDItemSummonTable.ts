@@ -459,6 +459,12 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { units: "spec", special: "Until it drops to 0 Hit Points or you regain consciousness" },
     profiles: [{ creature: "Animated Broom" }],
   },
+  // The Griffon's Saddlebag: Book Two: the mantle's find steed always calls a giant toad, which the
+  // spell's own mounts do not include; item/SirVarionsMantle.ts extends the table's enricher
+  { match: "Sir Varion's Mantle", activityName: "Find Steed (Giant Toad)", placement: "additional", activationType: "minute", activationValue: 10, profiles: [{ creature: "Giant Toad" }] },
+  // The Griffon's Saddlebag: Book Two: a swarm for each creature that sets off the oasis's alarm;
+  // item/SreamsStopperedOasis.ts extends the table's enricher
+  { match: "Sream's Stoppered Oasis", activityName: "Oasis Guardians", placement: "additional", activationType: "special", profiles: [{ creature: "Swarm of Poisonous Snakes" }] },
 ];
 
 /** The summon an item's DDB name maps to, if any: the first table entry its name contains. */
