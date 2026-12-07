@@ -600,6 +600,20 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     this.additionalActivities.push(this.#versatileOutline());
   }
 
+  /**
+   * The attack bonus of a mode whose to-hit the stat block prints apart ("+2 to hit (+4 to hit with
+   * shillelagh)"): the attack's own bonus plus the difference, since the mode keeps the attack's
+   * ability. Null when the text gives the mode no to-hit of its own.
+   */
+  #modeAttackBonus(condition: string): string | null {
+    if (!condition) return null;
+    const escaped = condition.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = new RegExp(`\\(\\s*([+-]\\d+) to hit ${escaped}\\s*\\)`, "i").exec(this.strippedHtml.replace(/[−–]/g, "-"));
+    if (!match) return null;
+    const bonus = Number(this.actionData.extraAttackBonus ?? 0) + Number(match[1]) - this.toHit;
+    return bonus === 0 ? "" : `${bonus}`;
+  }
+
   /** New modes append after existing outlines; replacements are queued in the old versatile slot. */
   #queueDamageModes() {
     if (this.#damageModeQueued || !this.enricher.addAutoAdditionalActivities || this.enricher.noVersatile) return;
@@ -614,18 +628,31 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       // a creature-only critical extra (Durnan's) is not rolled against an object
       const sharedCritical = damage.criticalCreatureOnly && mode.name === "Attack against Object" ? "" : damage.criticalDamage;
       const criticalDamage = [sharedCritical, mode.criticalDamage].filter((formula) => formula !== "").join(" + ");
+      const attackBonus = this.#modeAttackBonus(mode.condition);
+      const data = {
+        ...(mode === versatileMode
+          ? { _id: utils.namedIDStub("Versatile", { prefix: "attack", postfix: this.additionalActivities.length }) }
+          : {}),
+        ...(attackBonus !== null ? { attack: { bonus: attackBonus } } : {}),
+      };
+      // A weapon's extra damage on top of its own hit ("plus 3 (1d6) force damage if the reigar is
+      // wearing its talarith") keeps the weapon's base damage, so dnd5e's two-handed mode still
+      // steps its die; only the extras are parts
+      const base = this.actionData.damageParts[0];
+      const keepsBase = this.templateType === "weapon" && mode.operation === "add"
+        && !!base?.damageHasMod && base.includesDice
+        && mode.damageParts[0]?.damageString === base.damageString;
+      const parts = keepsBase ? mode.damageParts.slice(1) : mode.damageParts;
       this.additionalActivities.push({
         name: mode.name,
         type: "attack",
         options: {
           generateDamage: true,
-          includeBaseDamage: false,
+          includeBaseDamage: keepsBase,
           activationCondition: mode.condition,
           criticalDamage,
-          ...(mode === versatileMode ? {
-            data: { _id: utils.namedIDStub("Versatile", { prefix: "attack", postfix: this.additionalActivities.length }) },
-          } : {}),
-          damageParts: mode.damageParts.map((part) => SystemHelpers.buildDamagePart({
+          ...(Object.keys(data).length > 0 ? { data } : {}),
+          damageParts: parts.map((part) => SystemHelpers.buildDamagePart({
             damageString: part.damageString, types: part.damageTypes,
           })),
         },

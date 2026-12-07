@@ -97,6 +97,8 @@ function damageConditionFamilyName(condition: string): string | null {
   if ((/\b(?:moved|moves|move|flew|swam)\b.*\b(?:feet|ft|toward|straight)\b/i).test(condition)) return "Moving Attack";
   if ((/\bmounted\b/i).test(condition)) return "Mounted Attack";
   if ((/\b(?:can[’']?t|cannot) see\b/i).test(condition)) return "Unseen Attack";
+  // "if Hrabbaz has more than half his hit points remaining" is the opposite of Bloodied
+  if ((/\b(?:more than|over|above|at least) half\b/i).test(condition)) return null;
   if ((/\bhalf\b.*\b(?:hit points|hp)\b|\b(?:hit points|hp)\b.*\bhalf\b/i).test(condition)) return "Bloodied Attack";
   if ((/\bbloodied\b/i).test(condition) && !(/\btarget\b/i).test(condition)) return "Bloodied Attack";
   if ((/\benlarged?\b/i).test(condition)) return "Enlarged Attack";
@@ -218,7 +220,10 @@ export function parseMonsterDamageModes(text: string, tokens: IMonsterDamageToke
       || leadingReplacement !== null;
     const leading = before.match(/\bIf\s+(.+?)(?:,?\s+(?:(?:the |that |this )?[\w'-]+\s+)?(?:instead\s+)?(?:takes?|deals?)\s+(?:an?\s+)?(?:extra|additional))\s*$/i)
       ?? leadingInstead;
-    const additive = token.groups.prefix.trim().toLowerCase() === "plus" || (leading !== null && !leadingReplacement);
+    // "plus an extra 14 (4d6) Slashing damage if the target is within 5 feet of a Beast"
+    const additive = token.groups.prefix.trim().toLowerCase() === "plus"
+      || (/\bplus\s+(?:an?\s+)?(?:extra|additional)\s*$/i).test(bridge)
+      || (leading !== null && !leadingReplacement);
     // "4 (1d8) bludgeoning damage if wielded with two hands" with no "or" before it
     if (!replacement && twoHanded.test(token.groups.suffix ?? "")) {
       weaponAlternative.selected.push(i);

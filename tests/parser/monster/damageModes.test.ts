@@ -86,6 +86,7 @@ describe("monster conditional damage clauses", () => {
     ["the target is a fiend or an undead", "Attack against Fiend or Undead"],
     ["the beast is on the ground or floor", "Grounded Attack"],
     ["the beast has half its hit points or fewer", "Bloodied Attack"],
+    ["the beast has more than half its hit points remaining", "Conditional Attack"],
     ["the target is Small or smaller and the beast moved 10 feet", "Moving Attack"],
   ])("names the whole condition: %s", (condition, name) => {
     const result = parse(`Hit: 4 (1d6 + 1) Slashing damage, or 6 (1d6 + 3) Slashing damage if ${condition}.`);
@@ -106,6 +107,12 @@ describe("monster conditional damage clauses", () => {
     "Hit: 4 (1d6 + 1) Piercing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or take an extra 3 (1d6) Piercing damage.",
   ])("does not create modes for %s", (text) => {
     expect(parse(text).modes).toEqual([]);
+  });
+
+  it("reads 'plus an extra' with a condition as an additive mode", () => {
+    const result = parse("Hit: 8 (1d6 + 5) Slashing damage plus an extra 14 (4d6) Slashing damage if the target is within 5 feet of a Beast.");
+    expect(result.normal).toEqual([0]);
+    expect(result.modes).toMatchObject([{ name: "Conditional Attack", condition: "the target is within 5 feet of a Beast", operation: "add", parts: [0, 1] }]);
   });
 
   it("names an unrecognized condition as a conditional attack", () => {
