@@ -76,10 +76,11 @@ export class DDBMonsterDamage {
   #savesOffset: number | null = null;
 
   /**
-   * The printed dice of each hit part, before the modifier became "@mod": a type choice repeats the
-   * printed dice ("(4d6 + 4) necrotic damage or (4d6 + 4) radiant damage").
+   * The roll read last, wherever it went, with its printed dice from before the modifier became
+   * "@mod": a type choice repeats them ("(4d6 + 4) necrotic damage or (4d6 + 4) radiant damage") and
+   * is that roll's, even when it went to a "Save vs" activity rather than the hit.
    */
-  #partDice = new WeakMap<IDDBMonsterActionDataDamagePart, string>();
+  #lastRoll: { dice: string; part: I5eDamagePart; entry: IDDBMonsterActionDataDamagePart | null } | null = null;
 
   constructor(hit: string, { ddbMonsterFeature, splitSaves = false } : { ddbMonsterFeature: DDBMonsterFeature; splitSaves?: boolean }) {
     // DDB sometimes prints "Hit:1d6 + 4" with no space (Summon Dragon's Rend); the damage expression
@@ -275,9 +276,10 @@ export class DDBMonsterDamage {
     const part = SystemHelpers.buildDamagePart({ damageString: finalDamage, types: damageTypes, stripMod: false });
     // assumption here is that there is just one field added to versatile. this is going to be rare.
     const pushPart = (damagePart: IDDBMonsterActionDataDamagePart) => {
-      this.#partDice.set(damagePart, tokenDice(dmg));
       this.damageParts.push(damagePart);
+      this.#lastRoll = { dice: tokenDice(dmg), part: damagePart.part, entry: damagePart };
     };
+    this.#lastRoll = { dice: tokenDice(dmg), part, entry: null };
     if (other) {
       this.additionalActivities.push({
         name: save ? "Save vs" : "Damage",
@@ -352,11 +354,11 @@ export class DDBMonsterDamage {
 
   /** A type choice adds its type to the part before it rather than being an alternative attack. */
   _mergeDamageTypeChoice(dmg: TDamageMatch): boolean {
-    const previous = this.damageParts.at(-1);
-    if (!previous || !DDBMonsterDamage.isTypeChoiceOf(this.hit, dmg, this.#partDice.get(previous))) return false;
+    const previous = this.#lastRoll;
+    if (!previous || !DDBMonsterDamage.isTypeChoiceOf(this.hit, dmg, previous.dice)) return false;
     const types = DDBMonsterDamage._getDamageTypes(this.hit, dmg.groups.type) as I5eDamageType[];
     if (types.length === 0) return false;
-    previous.damageTypes = [...new Set([...previous.damageTypes, ...types])];
+    if (previous.entry) previous.entry.damageTypes = [...new Set([...previous.entry.damageTypes, ...types])];
     previous.part.types = [...new Set([...(previous.part.types ?? []), ...types])];
     return true;
   }

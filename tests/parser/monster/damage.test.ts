@@ -227,6 +227,14 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["2d6", ["slashing"]], ["2d6", ["fire", "cold"]]]);
   });
 
+  it("gives a type choice to the save roll before it, not to the hit", () => {
+    const dmg = makeDamage("Hit: 7 (2d6) piercing damage, and the target must succeed on a DC 13 Constitution saving throw or take 7 (2d6) fire damage or 7 (2d6) cold damage (the test beast's choice).", { isAttack: true });
+    expect(dmg.damageParts.map((p) => [p.damageString, p.damageTypes])).toEqual([["2d6", ["piercing"]]]);
+    expect(dmg.additionalActivities.map((a) => [a.name, a.options?.damageParts?.map((p) => p.types)])).toEqual([
+      ["Save vs", [["fire", "cold"]]],
+    ]);
+  });
+
   it("keeps a different roll after 'or' as an alternative", () => {
     const dmg = makeDamage("Hit: 10 (2d6 + 3) fire damage or 7 (2d6) cold damage (the test beast's choice) if the beast is bloodied.", { isAttack: true });
     expect(dmg.damageParts.map((p) => p.damageTypes)).toEqual([["fire"]]);
