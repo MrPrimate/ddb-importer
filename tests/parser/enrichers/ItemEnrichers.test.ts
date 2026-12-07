@@ -12872,3 +12872,174 @@ describe("The Griffon's Saddlebag: Book Two item pass, U and V (2026-12-07)", ()
     }
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment") => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("builds the wands' casts the description has lost, and their own properties", () => {
+    const gilding = named(ItemEnrichers.WandOfGilding, "Wand of Gilding");
+    expect(gilding.noDescriptionSpells).toBe(true);
+    const casts = gilding.additionalActivities.filter((candidate: any) => candidate.init?.type === "cast");
+    expect(casts.map((cast: any) => cast.init.name)).toEqual(["Alter Self", "Charm Person", "Enthrall", "Hypnotic Pattern"]);
+    expect(casts[1].build.spellOverride).toMatchObject({ level: 2, challenge: { save: "15", override: true } });
+    expect(casts.every((cast: any) => cast.overrides.itemConsumeValue === "1")).toBe(true);
+    expect(activity(gilding, "Gild").overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    expect(activity(gilding, "Gild").build.targetOverride.affects.type).toBe("creatureOrObject");
+    expect(gilding.override.retainActivityUseSpent).toEqual(["Gild"]);
+    expect(activity(gilding, "Silver Tongue").build.activationOverride.type).toBe("reaction");
+    const tongue = gilding.effects.filter((hint: any) => hint.name === "Wand of Gilding: Silver Tongue");
+    expect(tongue).toHaveLength(2);
+    expect(tongue[0].ac5eChanges.map((change: any) => change.value)).toEqual(["once; ability.cha", "once; ability.cha"]);
+    expect(tongue[1].changes.map((change: any) => change.key)).toEqual(["system.abilities.cha.check.roll.mode", "system.abilities.cha.save.roll.mode"]);
+    expect(names(gilding)).toContain("Last Charge Check");
+
+    const merriment = named(ItemEnrichers.WandOfMerriment, "Wand of Merriment");
+    expect(merriment.override.uses).toMatchObject({ max: "10", recovery: [{ period: "dawn", formula: "1d6 + 4" }] });
+    const merrimentCasts = merriment.additionalActivities.filter((candidate: any) => candidate.init?.type === "cast");
+    expect(merrimentCasts.map((cast: any) => [cast.init.name, cast.overrides.itemConsumeValue])).toEqual([
+      ["Create Food and Water", "3"],
+      ["Goodberry", "1"],
+      ["Tasha's Hideous Laughter", "1"],
+      ["Otto's Irresistible Dance", "6"],
+    ]);
+    expect(activity(merriment, "Dashing through the Snow").overrides.itemConsumeValue).toBe("2");
+    // DDB's +2 to the Charisma score is the +2 to Charisma checks
+    const data: any = {
+      name: "Wand of Merriment",
+      effects: [{ name: "Wand of Merriment", system: { changes: [{ key: "system.abilities.cha.value", value: "2" }, { key: "system.abilities.cha.save.roll.bonus", value: "2" }] } }],
+    };
+    merriment.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.abilities.cha.check.roll.bonus", "system.abilities.cha.save.roll.bonus"]);
+
+    const dowsing = named(ItemEnrichers.WandOfDowsing, "Wand of Dowsing");
+    expect(dowsing.override.uses).toMatchObject({ max: "3", recovery: [{ formula: "1d3" }] });
+  });
+
+  it("gives the necrosis wand charge-gated resistance and both inflict wounds casts", () => {
+    const wand = named(ItemEnrichers.WandOfNecrosis, "Wand of Necrosis");
+    // DDB's flat 1-charge cast gives way to the built one, which scales a charge per level
+    const touch = activity(wand, "Inflict Wounds");
+    expect(touch.overrides).toMatchObject({ addSpellUuid: "Inflict Wounds", itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value" });
+    expect(touch.build.spellOverride.spellbook).toBe(true);
+    const ranged = activity(wand, "Inflict Wounds (30 Feet)");
+    expect(ranged.init.type).toBe("cast");
+    expect(ranged.init.id).not.toBe(touch.init.id);
+    expect(ranged.build.spellOverride.spellbook).toBe(false);
+    expect(ranged.overrides).toMatchObject({ addSpellUuid: "Inflict Wounds", itemConsumeValue: "2", addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value - 1" });
+    expect(ranged.overrides.data.range).toMatchObject({ value: "30", units: "ft" });
+    // the fallback, kept when the spell does not link, scales its charges the same way
+    expect(activity(wand, "Cast Inflict Wounds").overrides).toMatchObject({ itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value" });
+    const resistance = effect(wand, "Wand of Necrosis: Necrotic Resistance");
+    expect(resistance.options.transfer).toBe(true);
+    expect(JSON.parse(resistance.data.system.conditions)).toEqual({ k: "item.uses.spent", o: "lt", v: 7 });
+  });
+
+  it("strings a puppet with one charge per string and an effect per strung place", () => {
+    const wand = named(ItemEnrichers.WandOfPuppetry, "Wand of Puppetry");
+    expect(wand.activity.name).toBe("Break Free");
+    expect(names(wand)).toEqual(["Attach Strings", "Strung Arm", "Drop Items", "Force Speech", "Cast Dominate Person", "Last Charge Check"]);
+    const attach = activity(wand, "Attach Strings");
+    // as many strings as the target has limbs and charges allow; midi asks which effect to apply
+    expect(attach.overrides).toMatchObject({ itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value", noeffect: false });
+    expect(attach.overrides.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(activity(wand, "Strung Arm").overrides.data.duration).toMatchObject({ units: "inst" });
+    expect(activity(wand, "Drop Items").build.saveOverride).toMatchObject({ ability: ["str"], dc: { formula: "16" } });
+    expect(wand.effects.map((hint: any) => hint.name)).toEqual([
+      "Wand of Puppetry: Strung Head",
+      "Wand of Puppetry: Strung Leg",
+      "Wand of Puppetry: Strung Legs",
+      "Wand of Puppetry: Strung Arm",
+    ]);
+    expect(effect(wand, "Wand of Puppetry: Strung Head").changes.map((change: any) => change.key)).toContain("system.attributes.concentration.roll.mode");
+    expect(effect(wand, "Wand of Puppetry: Strung Legs").changes[0]).toMatchObject({ key: "system.attributes.movement.bonus", value: "-30" });
+  });
+
+  it("adds the wager roll, the spear's bonus attack and the staff's orb", () => {
+    const wager = named(ItemEnrichers.WarsWager, "War's Wager", "weapon");
+    expect(names(wager)).toEqual(["Wager", "Ricochet"]);
+    expect(activity(wager, "Wager").overrides.data.roll).toMatchObject({ formula: "1d20" });
+    for (const name of ["Wager", "Ricochet"]) {
+      expect(activity(wager, name).overrides.data.midiProperties, name).toEqual({ otherActivityCompatible: false });
+    }
+
+    const spear = named(ItemEnrichers.WardancersSpear, "Wardancer's Spear", "weapon");
+    const bonus = activity(spear, "Bonus Attack");
+    expect(bonus.build.activationOverride.type).toBe("bonus");
+    // no ability modifier unless it is negative
+    expect(bonus.overrides.data.damage).toMatchObject({ includeBase: false, parts: [{ number: 1, denomination: 6, bonus: "min(@mod, 0)" }] });
+
+    const staff = named(ItemEnrichers.WardingStaff, "Warding Staff", "weapon");
+    expect(names(staff)).toEqual(["Take the Orb", "Orb Teleport"]);
+    expect(activity(staff, "Orb Teleport").init.type).toBe("teleport");
+    expect(staff.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false)).toBe(true);
+    const bond = effect(staff, "Warding Staff: Warding Bond");
+    expect(bond.changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "ALL" });
+    expect(bond.changes).toHaveLength(8);
+    expect(effect(staff, "Warding Staff: Brazier Light").options.transfer).toBe(true);
+    expect(effect(staff, "Warding Staff: Brazier Light").tokenChanges).toHaveLength(2);
+    // the radiant die moves from the attack to an enchantment gated on attunement
+    expect(staff.activity.data.damage).toEqual({ includeBase: true, parts: [] });
+    expect(effect(staff, "Warding Staff: Radiant Damage").type).toBe("enchant");
+  });
+
+  it("gives the anchor's teleport a use restored by hand and the waterskin its servings", async () => {
+    const anchor = named(ItemEnrichers.WarpAnchor, "Warp Anchor");
+    expect(anchor.activity.name).toBe("Split or Recombine");
+    expect(anchor.override.retainActivityUseSpent).toBe(true);
+    expect(activity(anchor, "Cast Teleport").overrides.data.uses).toEqual({ spent: 0, max: "1", recovery: [] });
+    // the fallback left when the spell is missing keeps the id a linked cast would have
+    const anchorData: any = {
+      name: "Warp Anchor",
+      type: "equipment",
+      system: { activities: { fallback0000000: { _id: "fallback0000000", type: "utility", name: "Cast Teleport", uses: { spent: 1, max: "1", recovery: [] } } } },
+    };
+    const unlinked = build(ItemEnrichers.WarpAnchor, { name: "Warp Anchor", is2014: true, data: anchorData, ddbParser: { ...parser, data: anchorData, originalName: "Warp Anchor" } });
+    await unlinked.cleanup();
+    const [stableId, survivor] = Object.entries(anchorData.system.activities)[0] as [string, any];
+    expect(Object.keys(anchorData.system.activities)).toHaveLength(1);
+    expect(survivor).toMatchObject({ _id: stableId, name: "Cast Teleport", uses: { spent: 1 } });
+    expect(stableId).not.toBe("fallback0000000");
+
+    const skin = named(ItemEnrichers.WaterskinOfVoices, "Waterskin of Voices");
+    expect(skin.override.uses).toMatchObject({ max: "10", recovery: [] });
+    expect(skin.activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("crashes the wavecutter's wave from every record, and binds with the wasp needles", () => {
+    for (const [name, type] of [["Wavecutter Greataxe", "weapon"], ["Wavecutter", "consumable"]]) {
+      const axe = named(ItemEnrichers.Wavecutter, name, type === "weapon" ? "weapon" : "ammunition", type);
+      const wave = activity(axe, "Crashing Wave");
+      expect(wave.build.saveOverride).toMatchObject({ ability: ["dex"], dc: { formula: "15" } });
+      expect(wave.build.targetOverride.template).toMatchObject({ type: "cone", size: "30" });
+      expect(wave.overrides).toMatchObject({ itemConsumeValue: "1" });
+      expect(wave.overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+      expect(effect(axe, "Status: Prone").activityMatch).toBe("Crashing Wave");
+      expect(axe.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    }
+
+    const needles = named(ItemEnrichers.WeavingWaspNeedles, "Weaving Wasp Needles", "weapon");
+    expect(names(needles)).toEqual(["Bind", "Release", "Escape Check", "Sew"]);
+    expect(activity(needles, "Escape Check").build.checkOverride).toMatchObject({ ability: "str", dc: { formula: "13" } });
+    expect(effect(needles, "Weaving Wasp Needles: Bound")).toMatchObject({ statuses: ["Restrained"], options: { durationSeconds: null } });
+    expect(needles.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false)).toBe(true);
+    const thrown = { type: "weapon", system: { properties: ["fin", "thr", "amm", "mgc"], ammunition: { type: "blowgunNeedle" } } };
+    needles.override.func({ enricher: { data: thrown } });
+    expect(thrown.system).toEqual({ properties: ["fin", "thr", "mgc"], ammunition: { type: "" } });
+
+    const sphere = named(ItemEnrichers.WayfinderSphere, "Wayfinder Sphere");
+    expect(sphere.activity.name).toBe("Activate or Deactivate");
+    expect(names(sphere)).toEqual(["Display Map", "Hover", "Guide"]);
+  });
+});
