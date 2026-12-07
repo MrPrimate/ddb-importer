@@ -11,15 +11,21 @@ export default abstract class _MonsterArmorClass extends _MonsterFeatureSupport 
     return "turnEnd";
   }
 
+  /** A sentence added to the effect's description, for what the GM must do by hand. */
+  protected get effectNote(): string | null {
+    return null;
+  }
+
   /** DAE special durations that end the benefit early. */
   protected get daeSpecialDurations(): TDAEOnlySpecialDuration[] | undefined {
     return undefined;
   }
 
   get benefit(): { changes: IActiveEffectChangeData[]; expiry: T5eEffectExpiry } | null {
-    // "adds 2 to its AC", "add 2 to their AC", "adds 2 to his Armor Class", "increases his AC by 6"
+    // "adds 2 to its AC", "add 2 to their AC", "adds 2 to his Armor Class", "increases his AC by 6",
+    // "gains a +2 bonus to AC", "has a +5 bonus to AC", "grants a +2 bonus to the wearer's AC"
     const amount = this.text.match(
-      /adds? (\d+) to (?:its|his|her|their) (?:AC|armor class)|increases (?:its|his|her|their) (?:AC|armor class) by (\d+)|gains a \+(\d+) bonus to AC/i,
+      /adds? (\d+) to (?:its|his|her|their) (?:AC|armor class)|increases (?:its|his|her|their) (?:AC|armor class) by (\d+)|(?:gains|has|grants) a \+(\d+) bonus to (?:the wearer's )?(?:AC|armor class)/i,
     );
     if (!amount) return null;
     // A melee-only stance needs attack-context filtering that a flat AC effect cannot express.
@@ -54,7 +60,7 @@ export default abstract class _MonsterArmorClass extends _MonsterFeatureSupport 
           name: `${this.key}: Benefit`,
           changes: benefit.changes,
           activityMatch: this.key,
-          options: { expiry: benefit.expiry, description: this.text },
+          options: { expiry: benefit.expiry, description: this.effectNote ? `${this.text} ${this.effectNote}` : this.text },
           ...(this.daeSpecialDurations ? { daeSpecialDurations: this.daeSpecialDurations } : {}),
         },
       ]

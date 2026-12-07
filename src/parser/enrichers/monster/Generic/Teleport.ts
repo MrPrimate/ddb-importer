@@ -31,7 +31,26 @@ interface IMonsterTeleport {
 export default class Teleport extends _MonsterFeatureSupport {
   static UNSUPPORTED = /\bplanes?\b|demiplane|\bmiles?\b|resting place|familiar with|has (?:seen|visited)|\bmount\b|\bsteed\b|\btrees?\b/i;
 
+  /**
+   * "teleports", or "disappears into the darkness and reappears in an unoccupied space" (Shadow
+   * Traveler), where the subject that vanishes is the one that moves.
+   */
+  static MOVE = /\bteleport|\bdisappears\b[^.]*?\breappears in an unoccupied space\b/i;
+
   static NOT_SELF = /\b(?:is|be|are) teleported\b|\bteleports? (?:the|a|one) (?:target|creature)\b/i;
+
+  /**
+   * Whether the subject of "disappears" is someone else: the clause before it names a target,
+   * creature or ally, or opens with a relative pronoun ("touches an ally, who then disappears"). A
+   * clause earlier in the sentence ("If the creature is in shadow, the sprite disappears") does not
+   * count, nor does "the fey and anything that it carries disappears".
+   */
+  static otherDisappears(sentence: string): boolean {
+    const at = sentence.search(/\bdisappears\b/i);
+    if (at < 0) return false;
+    const clause = sentence.slice(0, at).split(/[,;]/).at(-1) ?? "";
+    return (/^\s*(?:who|which)\b/i).test(clause) || (/\b(?:target|creature|ally|allies|willing)\b/i).test(clause);
+  }
 
   _teleport: IMonsterTeleport | null | undefined;
 
@@ -41,11 +60,12 @@ export default class Teleport extends _MonsterFeatureSupport {
    * (SelfResistance's Blessing of the Raven Queen).
    */
   static selfTeleportDistance(text: string): string | null {
-    const sentence = text.split(/(?<=\.)\s+/).find((s) => (/\bteleport/i).test(s));
+    const sentence = text.split(/(?<=\.)\s+/).find((s) => Teleport.MOVE.test(s));
     if (!sentence || Teleport.NOT_SELF.test(sentence) || Teleport.UNSUPPORTED.test(sentence)) return null;
+    if (!(/\bteleport/i).test(sentence) && Teleport.otherDisappears(sentence)) return null;
 
     // "up to" wins over "within": "teleports itself or a willing demon within 10 feet of itself up to 60 feet"
-    const afterTeleport = sentence.slice(sentence.search(/\bteleport/i));
+    const afterTeleport = sentence.slice(sentence.search(Teleport.MOVE));
     const match = afterTeleport.match(/up to (\d+) (?:feet|foot|ft)/i)
       ?? afterTeleport.match(/within (\d+) (?:feet|foot|ft)/i)
       ?? afterTeleport.match(/^teleports? (\d+) (?:feet|foot|ft)/i);

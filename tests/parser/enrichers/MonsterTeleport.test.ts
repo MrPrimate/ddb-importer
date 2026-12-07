@@ -49,6 +49,36 @@ describe("generic monster teleport", () => {
     expect(e.activity?.data?.range).toMatchObject({ value: "60" });
   });
 
+  it("reads a disappear-and-reappear move as a teleport", () => {
+    const e = feature(
+      "Shadow Traveler",
+      "While in dim light or darkness, the test sprite disappears into the darkness and reappears in an unoccupied space it can see within 30 feet.",
+    );
+    expect(e.type).toBe("teleport");
+    expect(e.activity?.data?.range).toMatchObject({ value: "30" });
+  });
+
+  it("leaves another creature's disappearance alone", () => {
+    const e = feature(
+      "Shadow Traveler",
+      "The test sprite touches one creature. The target disappears and reappears in an unoccupied space within 30 feet of the sprite.",
+    );
+    expect(e.type).not.toBe("teleport");
+    const ally = feature("Shadow Traveler", "The test sprite touches an ally, who then disappears and reappears in an unoccupied space within 30 feet.");
+    expect(ally.type).not.toBe("teleport");
+  });
+
+  it("reads a self move that carries its gear along", () => {
+    const e = feature("Shadow Traveler", "The test sprite and anything that it carries disappears and reappears in an unoccupied space within 30 feet.");
+    expect(e.type).toBe("teleport");
+  });
+
+  it("reads a self move behind a condition that names a creature", () => {
+    const e = feature("Shadow Traveler", "If the creature is in shadow, the test sprite disappears and reappears in an unoccupied space within 20 feet.");
+    expect(e.type).toBe("teleport");
+    expect(e.activity?.data?.range).toMatchObject({ value: "20" });
+  });
+
   it("reads a bare distance", () => {
     const e = feature("Jaunt", "The test psion teleports 30 feet to an unoccupied space they can see.");
     expect(e.activity?.data?.range).toMatchObject({ value: "30" });

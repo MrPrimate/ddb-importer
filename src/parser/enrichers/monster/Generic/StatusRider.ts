@@ -34,10 +34,24 @@ export default class StatusRider extends _MonsterFeatureSupport {
       { name: "Chaos: 3 Poisoned", statuses: ["Poisoned"], durationSeconds: 60, description: "Roll a d4: on a 3 the target is Poisoned." },
       { name: "Chaos: 4 Incapacitated", statuses: ["Incapacitated"], durationSeconds: 60, description: "Roll a d4: on a 4 the target is Incapacitated." },
     ];
+    // "is Burning (2d4 Acid)" and "has the Burning condition (2d4 Acid)" burn for other damage than
+    // the condition's 1d4 Fire, which the status's automation would roll, so those wordings get a
+    // described rider without the status
+    const burning = (): IStatusRider[] => [
+      { name: "Burning", statuses: ["Burning"], requires: /starts burning|\bBurning condition\b(?! \(\d)|\bis Burning\b(?! \(\d)/i },
+      {
+        name: "Burning",
+        durationSeconds: null,
+        description: "Burning, but taking the damage the feature names in parentheses at the start of each turn in place of 1d4 Fire. It ends as the Burning condition does.",
+        requires: /\b(?:is Burning|Burning condition) \(\d+d\d+(?:\s*[+-]\s*\d+)? \w+\)/i,
+      },
+    ];
     return {
       "Baleful Command": [{ name: "Frightened and Incapacitated", statuses: ["Frightened", "Incapacitated"] }],
       "Brutal Gore": [{ name: "Prone", statuses: ["Prone"] }],
-      "Burn": [{ name: "Burning", statuses: ["Burning"], requires: /starts burning|Burning condition/i }],
+      // "Failure: ... the target starts burning", "and is Burning (2d4 Acid)" (Drakkenheim)
+      "Acid Spray": burning(),
+      "Burn": burning(),
       "Chaos Blade": chaos(),
       "Chaos Claw": chaos(),
       "Chaos Staff": chaos(),
@@ -99,6 +113,7 @@ export default class StatusRider extends _MonsterFeatureSupport {
       "Shimmering Shield": [{ name: "Shielded", changes: [C.unsignedAddChange("2", 20, "system.attributes.ac.bonus")], durationSeconds: 6 }],
       "Spiteful Escape": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null, description: "Disadvantage on ability checks and saving throws until the curse ends." }],
       "Stake to the Heart": [{ name: "Paralyzed", statuses: ["Paralyzed"], durationSeconds: null }],
+      "Steam Breath": burning(),
       "Steal Body": [{ name: "Total Cover", statuses: ["coverTotal"], durationSeconds: null }],
       "Crackling Wave": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: 6 }],
       "Injecting Claw": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null }],
