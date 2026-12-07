@@ -4551,8 +4551,18 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     // a description spell cast "at will" stays free on an item whose other property is once a day
     // (Eye of Dendallen's See Invisibility beside its familiar's dusk limit)
     const freeDescriptionSpell = descriptionSpell && Boolean(foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpellFree"));
+    // DDB's spell spends an item use the item doesn't have (Night Caller's "can't do so again until
+    // 7 days have passed"), and dnd5e refuses a spend from an empty pool, so the cast gets one use
+    // of its own, recovered by hand: no rest period matches a weekly recharge
+    const charges = DDBItem.itemSpellChargeCost(spellData.limitedUse, this.actionData.consumptionValue);
+    const enricherOverride = this.enricher.override;
+    const enricherPool = Boolean(enricherOverride?.uses)
+      || Boolean(foundry.utils.getProperty(foundry.utils.expandObject(enricherOverride?.data ?? {}), "system.uses.max"));
+    const poollessSpend = !cantrip && !descriptionSpell && !this.perSpell.isPerSpell && ownLimit === null
+      && Boolean(spellData.limitedUse) && !Number(spellData.limitedUse?.maxUses) && charges.cost > 0
+      && ["", "0"].includes(itemUsesMax) && !enricherPool;
     const generateActivityUses = !cantrip && !freeDescriptionSpell && !perSpellFree
-      && ((this.perSpell.isPerSpell && !spendsPool) || ownLimit !== null);
+      && ((this.perSpell.isPerSpell && !spendsPool) || ownLimit !== null || poollessSpend);
     const consumptionOverride = {
       spellSlot: false,
       targets: [] as I5eConsumptionTarget[],
@@ -4562,22 +4572,23 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       },
     } satisfies I5eActivityConsumption;
 
-    if (generateActivityUses && !ownLimit && "uses" in this.data.system && !this.#keepChargePool) {
+    // a cast without a pool leaves the item's uses alone: an enricher may still build a pool and read
+    // the spent count from them
+    if (generateActivityUses && !ownLimit && !poollessSpend && "uses" in this.data.system && !this.#keepChargePool) {
       this.data.system.uses = foundry.utils.deepClone(usesOverride);
     }
 
     const reset = this.#getSpellReset();
 
-    const charges = DDBItem.itemSpellChargeCost(spellData.limitedUse, this.actionData.consumptionValue);
     if (generateActivityUses) {
-      // spells manage charges
-      usesOverride.max = `${ownCount ?? charges.max ?? 1}`;
+      // spells manage charges; a cast without a pool gets enough for one cast, not a guess at DDB's range
+      usesOverride.max = poollessSpend ? `${charges.min ?? charges.max ?? 1}` : `${ownCount ?? charges.max ?? 1}`;
       // a one-off cast ("can't be used to cast that spell again") never recovers, so its spent use
       // has to survive a re-import
-      if (ownLimit === "never" && foundry.utils.getProperty(this.data, "flags.ddbimporter.retainActivityUseSpent") === undefined) {
+      if ((ownLimit === "never" || poollessSpend) && foundry.utils.getProperty(this.data, "flags.ddbimporter.retainActivityUseSpent") === undefined) {
         foundry.utils.setProperty(this.data, "flags.ddbimporter.retainActivityUseSpent", true);
       }
-      if (ownLimit !== "never") {
+      if (ownLimit !== "never" && !poollessSpend) {
         usesOverride.recovery.push({
           // the per-spell sentence's reset wins over the item's own (Crown of Deep Winter's spell is once
           // per dawn, its other property once per rest)
