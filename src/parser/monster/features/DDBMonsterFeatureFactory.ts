@@ -54,6 +54,8 @@ export default class DDBMonsterFeatureFactory {
   features: Record<TDDBMonsterActionType, DDBMonsterFeature[]>;
   featureBlocks: Record<TDDBMonsterActionType, IFeatureBlock[]>;
   gear: string[] = [];
+  /** Legendary copies waiting for finishLegendaryCopies. */
+  #legendaryCopies: { copy: DDBMonsterFeature; original: DDBMonsterFeature; optionHtml: string | null }[] = [];
 
   // some monsters now have [rollable] tags - if these exist we need to parse them out
   // in the future we may be able to use them, but not consistent yet
@@ -435,6 +437,9 @@ export default class DDBMonsterFeatureFactory {
     return (/Legendary Resistance \(\d+\/Day, or \d+\/Day in (?:its )?(?:Lair|Domain)\)|Legendary Action Uses:\s*\d+\s*\(\d+ in (?:its )?(?:Lair|Domain)\)/i).test(text);
   }
 
+  /** A legendary option's cost at the end of its heading: "(Costs 2 Actions)", "(Cost 3 Uses)", "(2 Actions)". */
+  static LEGENDARY_COST = /\s*\((?:costs? \d+ (?:actions?|uses?)|\d+ actions?)\)$/i;
+
   /**
    * The cost printed right after a legendary action's bold heading, outside it: "Psychic Drain
    * (Costs 2 Actions)." or "Paralyzing Touch. (Costs 2 Actions)". Null when the heading has none.
@@ -446,6 +451,110 @@ export default class DDBMonsterFeatureFactory {
     if (heading.trim() === "" || start < 0) return null;
     const after = paragraph.slice(start + heading.length);
     return after.match(/^\s*\.?\s*(\((?:costs? \d+ (?:actions?|uses?)|\d+ actions?)\))/i)?.[1] ?? null;
+  }
+
+  /**
+   * The legendary option's text as a plain paragraph, "<p><strong>Wave (Costs 2 Actions).</strong>
+   * Gar makes one attack with Wave with advantage.</p>": everything after its heading up to the next
+   * heading in the same paragraph or list item (options split by "<br>" share one paragraph), or the
+   * end of it. A heading is bold text opening the container or a line after a "<br>"; bold inside
+   * the prose is kept. Null when nothing follows the heading.
+   */
+  static legendaryOptionHtml(node: Element): string | null {
+    const container = node.closest("p, li");
+    const normalize = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
+    const heading = normalize(node.textContent);
+    if (!container || heading === "") return null;
+    // the outermost wrapper holding only the heading, "<em><strong>Claw.</strong></em>"
+    const wrapper = (strong: Element): Element => {
+      let current = strong;
+      while (current.parentElement && current.parentElement !== container
+        && normalize(current.parentElement.textContent) === normalize(strong.textContent)) {
+        current = current.parentElement;
+      }
+      return current;
+    };
+    const opensLine = (element: Element) => {
+      let previous = element.previousSibling;
+      while (previous && previous.nodeType === 3 && normalize(previous.textContent) === "") previous = previous.previousSibling;
+      return !previous || previous.nodeName === "BR";
+    };
+    const start = wrapper(node);
+    const next = [...container.querySelectorAll("strong")]
+      .map((strong) => wrapper(strong))
+      .find((candidate) => candidate !== start
+        && (start.compareDocumentPosition(candidate) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+        && candidate.parentElement === container
+        && normalize(candidate.textContent) !== ""
+        && opensLine(candidate));
+    const range = container.ownerDocument.createRange();
+    range.setStartAfter(start);
+    if (next) range.setEndBefore(next);
+    else range.setEnd(container, container.childNodes.length);
+    let rest = normalize(range.toString());
+    // "<strong>Claw Attack</strong>. Isperia ..." prints the heading's period outside it
+    const punctuation = rest.match(/^[.:]/)?.[0] ?? "";
+    rest = rest.slice(punctuation.length).trim();
+    if (rest === "") return null;
+    const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    return `<p><strong>${escape(heading)}${punctuation}</strong> ${escape(rest)}</p>`;
+  }
+
+  /**
+   * Finish a parsed legendary copy of an action. The copy carries the action's own description, so
+   * the legendary option's wording ("with advantage", "if available", "changes into hybrid form and
+   * then makes one Bite attack") heads it. An action spending its own uses (a recharge, "3/Day")
+   * shares them with the copy: the copy drops its duplicated pool and spends the action's through
+   * a `type:identifier` target, which dnd5e re-links to the item and which survives the item id
+   * changes of a re-import. The copy takes a distinct identifier so the target can't resolve to it;
+   * when another item already shares the action's type and identifier the copy is left alone. An
+   * option that recharges the action before using it spends nothing of the action's.
+   */
+  static finishLegendaryCopy(
+    copy: I5eWeaponItem | I5eFeatItem,
+    original: I5eWeaponItem | I5eFeatItem,
+    optionHtml: string | null,
+    { identifierShared = false }: { identifierShared?: boolean } = {},
+  ) {
+    if (optionHtml) {
+      // a hidden description keeps the stat block text in its secret section
+      const description = copy.system.description.value ?? "";
+      const anchor = [`<section class="secret">`, `<div class="ddb">`].find((tag) => description.includes(tag));
+      copy.system.description.value = anchor
+        ? description.replace(anchor, () => `${anchor}\n${optionHtml}`)
+        : `${optionHtml}\n${description}`;
+    }
+
+    const identifier = original.system.identifier;
+    if (!identifier || !original.system.uses?.max) return;
+    // "Illmarrow recharges her Poison Breath and uses it" works whether or not the action is spent,
+    // so the copy only loses the duplicated pool it never spends
+    const actionName = (copy.name ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (actionName !== "" && new RegExp(`\\brecharges? (?:(?:its|his|her|their|the) )?${actionName}\\b`, "i").test(optionHtml ?? "")) {
+      copy.system.uses = { max: "", spent: 0, recovery: [] };
+      for (const activity of Object.values(copy.system.activities)) {
+        if (!activity.consumption?.targets) continue;
+        activity.consumption.targets = activity.consumption.targets.filter((target) => !(target.type === "itemUses" && !target.target));
+      }
+      return;
+    }
+    // another item of the same type and identifier could take the target
+    if (identifierShared) return;
+    let shared = false;
+    for (const [id, activity] of Object.entries(copy.system.activities)) {
+      const ownUses = (original.system.activities[id]?.consumption?.targets ?? [])
+        .filter((target) => target.type === "itemUses" && !target.target);
+      if (ownUses.length === 0 || !activity.consumption) continue;
+      const targets = (activity.consumption.targets ?? []).filter((target) => !(target.type === "itemUses" && !target.target));
+      activity.consumption.targets = [
+        ...targets,
+        ...ownUses.map((target) => ({ ...foundry.utils.deepClone(target), target: `${original.type}:${identifier}` })),
+      ];
+      shared = true;
+    }
+    if (!shared) return;
+    copy.system.identifier = `${identifier}-legendary`;
+    copy.system.uses = { max: "", spent: 0, recovery: [] };
   }
 
   #generateLegendaryActions(type: TDDBMonsterActionType) {
@@ -461,17 +570,20 @@ export default class DDBMonsterFeatureFactory {
     dom.querySelectorAll("strong").forEach((node, i) => {
       const name = node.textContent.trim().replace(/\.$/, "").trim();
       const action = { name, options: { html: "", ddbMonster: this.ddbMonster, type, actionCopy: false, sort: i + 1 } };
+      // "<strong>Extract Brain (Costs 2 Actions).</strong> The lich uses Extract Brain." names the
+      // action without its cost
+      const baseName = name.replace(DDBMonsterFeatureFactory.LEGENDARY_COST, "").trim();
 
       const actionMatch = this.features["action"].concat(
         this.features.reaction,
         this.features.reaction,
         this.features.bonus,
-      ).find((mstAction) =>
-        name == mstAction.name
-        || name == `${mstAction.name} Attack`
-        || name == `${mstAction.name}`.split("(", 1)[0].trim()
-        || name == `${mstAction.name} Attack`.split("(", 1)[0].trim(),
-      );
+      ).find((mstAction) => [name, baseName].some((candidate) =>
+        candidate == mstAction.name
+        || candidate == `${mstAction.name} Attack`
+        || candidate == `${mstAction.name}`.split("(", 1)[0].trim()
+        || candidate == `${mstAction.name} Attack`.split("(", 1)[0].trim(),
+      ));
 
       if (actionMatch) {
         // a copy parses the action's own text, so a cost printed after the legendary heading
@@ -486,7 +598,8 @@ export default class DDBMonsterFeatureFactory {
         });
         dupFeature.data = foundry.utils.duplicate(actionMatch.data) as any;
         dupFeature.data._id = foundry.utils.randomID();
-        dupFeature.data.name = action.name; // fix up name to make sure things like Attack are included
+        dupFeature.data.name = baseName; // the heading's name without its cost
+        this.#legendaryCopies.push({ copy: dupFeature, original: actionMatch, optionHtml: DDBMonsterFeatureFactory.legendaryOptionHtml(node) });
         const legendaryIds = DDBMonsterFeature.legendaryCopyActivityIds(dupFeature.data.system.activities);
         for (const id of legendaryIds) {
           const activation = dupFeature.data.system.activities[id].activation;
@@ -520,7 +633,7 @@ export default class DDBMonsterFeatureFactory {
         const nodeName = nodeText.split(".")[0].trim();
         // "<strong>Psychic Drain</strong> (Costs 2 Actions). One creature ..." prints its cost
         // outside the heading, before the period
-        const headingName = nodeName.replace(/\s*\((?:costs? \d+ (?:actions?|uses?)|\d+ actions?)\)$/i, "");
+        const headingName = nodeName.replace(DDBMonsterFeatureFactory.LEGENDARY_COST, "");
         const switchAction = this.featureBlocks[type].find((act) => nodeName === act.name || headingName === act.name);
         if (action.name !== "Legendary Actions" || switchAction) {
 
@@ -781,6 +894,24 @@ export default class DDBMonsterFeatureFactory {
   // this.ddbMonster.source.reactionsDescription
   // this.ddbMonster.source.bonusActionsDescription
   // this.ddbMonster.source.mythicActionsDescription
+
+  /**
+   * Finish the parsed legendary copies (see finishLegendaryCopy), once every block is parsed so a
+   * later block's item sharing an action's identifier is seen. Copies of one action don't count
+   * against each other: they all spend that action's uses.
+   */
+  finishLegendaryCopies() {
+    const copies = new Set(this.#legendaryCopies.map(({ copy }) => copy));
+    const features = Object.values(this.features).flat().filter((feature) => !copies.has(feature));
+    for (const { copy, original, optionHtml } of this.#legendaryCopies) {
+      const identifierShared = features.some((feature) =>
+        feature !== original
+        && feature.data?.type === original.data.type
+        && feature.data?.system?.identifier === original.data.system.identifier);
+      DDBMonsterFeatureFactory.finishLegendaryCopy(copy.data, original.data, optionHtml, { identifierShared });
+    }
+    this.#legendaryCopies = [];
+  }
 
   async generateActions(html: string, type: TDDBMonsterActionType = "action") {
     if (!html || html.trim() == "") return;

@@ -47,6 +47,7 @@ DDBMonster.prototype._generateFeatures = async function (this: DDBMonster) {
   // special MCDM actions, a solo villain's or this member's share of a villain party's
   this.featureFactory.generatePartyVillainActions(this.source.characteristicsDescription ?? "");
   await this.featureFactory.generateActions(`${this.featureFactory.html.villain}`, "villain");
+  this.featureFactory.finishLegendaryCopies();
 
   this.items.push(
     ...this.featureFactory.actions,

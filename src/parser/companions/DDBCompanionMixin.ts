@@ -288,6 +288,7 @@ export default class DDBCompanionMixin {
       updateExisting: false,
     });
     await featureFactory.generateActions(text, type);
+    featureFactory.finishLegendaryCopies();
     // console.warn("Generating companion feature", { text, type, featureFactory });
     const toHitRegex = /(your spell attack modifier to hit|equals your spell attack modifier)/i;
     if (toHitRegex.test(text)) {
