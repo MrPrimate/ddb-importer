@@ -1161,15 +1161,21 @@ export function weaponDamageBonus(
 }
 
 /**
- * The weapon's own proficiency, only while attuned ("while attuned, you are proficient with this
- * weapon"): a change for a `weaponDamageEnchantment`, which no other weapon of its kind shares, unlike
- * an actor weapon proficiency. Enchantments are never suppressed, so the attunement is a change condition.
+ * A change for a passive self-enchantment (`weaponDamageEnchantment`) that applies only while the item
+ * is attuned. Enchantments are never suppressed by attunement, unlike transfer effects, so the
+ * attunement is a change condition, checked against the item's own roll data.
+ */
+export function attunedChange(change: IActiveEffectChangeData): IActiveEffectChangeData {
+  return { ...change, conditions: DDBEnricherData.ChangeHelper.conditions({ k: "item.attuned", o: "exact", v: true }) };
+}
+
+/**
+ * The item's own proficiency, only while attuned ("while attuned, you are proficient with this
+ * weapon"): an `attunedChange`, which no other item of its kind shares, unlike an actor weapon or
+ * armor proficiency.
  */
 export function attunedProficiencyChange(): IActiveEffectChangeData {
-  return {
-    ...DDBEnricherData.ChangeHelper.overrideChange("1", 20, "system.proficient"),
-    conditions: DDBEnricherData.ChangeHelper.conditions({ k: "item.attuned", o: "exact", v: true }),
-  };
+  return attunedChange(DDBEnricherData.ChangeHelper.overrideChange("1", 20, "system.proficient"));
 }
 
 /**

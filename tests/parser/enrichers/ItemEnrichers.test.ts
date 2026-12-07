@@ -14631,3 +14631,164 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 6 (2026-12-07)", ()
     expect(activity(timber, "Lose the Charges").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
   });
 });
+
+describe("The Griffon's Saddlebag: Book One item pass, batch 7 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment", canAttune = false) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: false,
+      data,
+      ddbParser: {
+        ...parser,
+        data,
+        parsingType,
+        originalName: name,
+        ddbName: name,
+        ddbDefinition: { description: "", canAttune, sources: [{ sourceId: 229, sourceType: 1 }] },
+      },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+  const offMidi = (enricher: any, name: string) => activity(enricher, name).overrides.data.midiProperties.otherActivityCompatible;
+
+  it("moves voltedge's extra die onto an attunement-gated enchantment and builds its beam", () => {
+    const sword = named(ItemEnrichers.Voltedge, "Voltedge (Longsword)", "weapon", "weapon", true);
+    expect(sword.activity.data.damage.parts).toEqual([]);
+    const dice = JSON.stringify(effect(sword, "Voltedge: Arcing Blade").changes[0]);
+    expect(dice).toContain("1d6[lightning]");
+    expect(dice).toContain("item.attuned");
+    const beam = activity(sword, "Lightning Beam");
+    expect(beam.build.saveOverride.dc.formula).toBe("15");
+    expect(beam.overrides.data.damage.onSave).toBe("half");
+    expect(offMidi(sword, "Lightning Beam")).toBe(false);
+    expect(sword.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+  });
+
+  it("lashes with Strength or Wisdom and throws the hydra trident's spears", () => {
+    const taiaha = named(ItemEnrichers.TorrentTaiaha, "Torrent Taiaha", "weapon", "weapon", true);
+    expect(["Water Lash", "Water Lash (Wisdom)"].map((name: string) => activity(taiaha, name).overrides.data.attack.ability)).toEqual(["str", "wis"]);
+    expect(activity(taiaha, "Water Lash").overrides.data.attack.bonus).toBe("@attributes.prof - @item.prof.flat");
+    const trident = named(ItemEnrichers.TridentOfTheHydra, "Trident of the Hydra", "weapon", "weapon");
+    expect(activity(trident, "Hydra Throw").overrides.data.attack.type.value).toBe("ranged");
+    const weapon = { system: { properties: ["ver", "thr", "mgc"] } };
+    trident.override.func({ enricher: { data: weapon } });
+    expect(weapon.system.properties).toEqual(["thr", "mgc"]);
+  });
+
+  it("makes void ammunition psychic and leaves a non-ammunition record alone", () => {
+    const arrow = build(ItemEnrichers.VoidAmmunition, { name: "Void Arrow", data: { name: "Void Arrow", type: "consumable", system: {} } });
+    expect(arrow.override.data.system.damage).toMatchObject({ replace: true, base: { types: ["psychic"] } });
+    expect(arrow.activity.name).toBe("Shadow Shot");
+    const root = build(ItemEnrichers.VoidAmmunition, { name: "Void Ammunition", data: { name: "Void Ammunition", type: "weapon", system: {} } });
+    expect(root.activity).toBeNull();
+    expect(root.override).toEqual({});
+  });
+
+  it("links the mask's, the standard's and the mantle's effects to their activities", () => {
+    const visage = named(ItemEnrichers.VisageOfDelightAndDisaster, "Visage of Delight and Disaster");
+    expect(activity(visage, "Delight").overrides.noeffect).toBe(false);
+    expect(effect(visage, "Visage of Delight and Disaster: Disaster").activityMatch).toBe("Disaster");
+    const standard = named(ItemEnrichers.WarStandardOfBattlecries, "War Standard of Battlecries");
+    expect(activity(standard, "Battlecry").overrides.noeffect).toBe(false);
+    expect(activity(standard, "Charge!").overrides.noeffect).toBe(false);
+    expect(effect(standard, "War Standard of Battlecries: Battlecry").activityMatch).toBe("Battlecry");
+    const mantle = named(ItemEnrichers.TimeshiftersMantle, "Timeshifter's Mantle");
+    expect(effect(mantle, "Timeshifter's Mantle: Time Warped")).toMatchObject({ activityMatch: "Warp Time", options: { expiry: "targetStart" } });
+  });
+
+  it("caps the wooden chain's Wisdom bonus and aims the lantern's features", () => {
+    const chain = named(ItemEnrichers.WoodenChainOfTheUnbrokenCircle, "Wooden Chain of the Unbroken Circle", "armor");
+    expect(effect(chain, "Wooden Chain of the Unbroken Circle: Reverent Bond").changes[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "min(2, @abilities.wis.mod)" });
+    const lantern = named(ItemEnrichers.WisplightLantern, "Wisplight Lantern");
+    expect(lantern.activity.data.target.template).toMatchObject({ type: "radius", size: "60" });
+    expect(activity(lantern, "Reveal Last Moments").build.targetOverride.affects).toMatchObject({ count: "1", type: "object" });
+  });
+
+  it("keeps windrazor's reactions off midi's hit path and falls back for its casts", () => {
+    const sword = named(ItemEnrichers.Windrazor, "Windrazor", "weapon", "weapon", true);
+    expect(names(sword)).toEqual(expect.arrayContaining(["Air Rend", "Sudden Storm", "Cast Heroism", "Cast Wind Wall"]));
+    expect(offMidi(sword, "Deflect the Projectile")).toBe(false);
+    expect(activity(sword, "Sudden Storm").build.activationOverride.type).toBe("reaction");
+    expect(activity(sword, "Heroism: Temporary Hit Points").build.activationOverride.type).toBe("special");
+    const venombane = named(ItemEnrichers.VenombaneArmor, "Venombane Leather Armor", "armor");
+    expect(venombane.activity.data.roll.formula).toBe("1d8 + @abilities.con.mod");
+  });
+
+  it("keeps the standard's emanation and ends its effects with combat or the next turn", () => {
+    const standard = named(ItemEnrichers.WarStandardOfBattlecries, "War Standard of Battlecries");
+    expect(activity(standard, "Battlecry").build.activationOverride.condition).toContain("before they roll Initiative");
+    for (const name of ["Battlecry", "Charge!"]) {
+      expect(activity(standard, name).overrides.noTemplate).toBe(false);
+      expect(activity(standard, name).build.targetOverride.template).toMatchObject({ type: "radius", size: "15" });
+    }
+    expect(effect(standard, "War Standard of Battlecries: Battlecry").options.expiry).toBe("combatEnd");
+    expect(effect(standard, "War Standard of Battlecries: Charge!").options.expiry).toBe("targetEnd");
+    const gauntlets = named(ItemEnrichers.VoltGauntlets, "Volt Gauntlets", "wondrous", "equipment", true);
+    expect(gauntlets.activity.activationCondition).toContain("only on a failure");
+    expect(effect(gauntlets, "Volt Gauntlets: Jolted").options.expiry).toBe("targetStart");
+    const visage = named(ItemEnrichers.VisageOfDelightAndDisaster, "Visage of Delight and Disaster");
+    expect(effect(visage, "Visage of Delight and Disaster: Delight Die")).toMatchObject({ activityMatch: "Delight", options: { durationSeconds: 3600 } });
+  });
+
+  it("gates the cleaver's, wyvernplate's and wooden chain's benefits on attunement", () => {
+    const cleaver = named(ItemEnrichers.WildmansSpinningCleaver, "Wildman's Spinning Cleaver", "weapon", "weapon", true);
+    expect(activity(cleaver, "Rebounding Throw").overrides.data.attack.type.value).toBe("ranged");
+    expect(activity(cleaver, "Rebounding Throw").overrides.data.range).toMatchObject({ value: null, long: null, units: "spec" });
+    expect(cleaver.effects[0].changes[0]).toMatchObject({ key: "system.properties", value: "ret" });
+    expect(cleaver.effects[0].changes[0].conditions).toContain("item.attuned");
+    const plate = named(ItemEnrichers.WindsweptWyvernplate, "Windswept Wyvernplate", "armor", "equipment", true);
+    expect(plate.override?.func).toBeUndefined();
+    expect(plate.effects[0].changes[0]).toMatchObject({ value: "-stealthDisadvantage" });
+    expect(plate.effects[0].changes[0].conditions).toContain("item.attuned");
+    const chain = named(ItemEnrichers.WoodenChainOfTheUnbrokenCircle, "Wooden Chain of the Unbroken Circle", "armor", "equipment", true);
+    expect(chain.effects[0].changes[0]).toMatchObject({ key: "system.proficient", value: "1" });
+    expect(chain.effects[0].changes[0].conditions).toContain("item.attuned");
+  });
+
+  it("drops the wooden chain's actor training and its fixed proficiency on cleanup", async () => {
+    const name = "Wooden Chain of the Unbroken Circle";
+    const data = {
+      name,
+      type: "equipment",
+      system: { proficient: true },
+      effects: [{ name, system: { changes: [{ key: "system.traits.armorProf.value", value: "chainshirt", type: "add", priority: 20 }] } }],
+    };
+    await build(ItemEnrichers.WoodenChainOfTheUnbrokenCircle, { name, data, ddbParser: { ...parser, data } }).cleanup();
+    expect(data.system.proficient).toBeNull();
+    expect(data.effects).toEqual([]);
+  });
+
+  it("sizes the needle and the rucksack and frees the helm's storing", () => {
+    const needle = build(ItemEnrichers.VoidAmmunition, { name: "Void Needle", data: { name: "Void Needle", type: "consumable", system: {} } });
+    expect(needle.override.data.system.damage.base.custom).toMatchObject({ enabled: true, formula: "1" });
+    expect(named(ItemEnrichers.WebgripRucksack, "Webgrip Rucksack", "wondrous", "container").override.data.system.capacity).toMatchObject({ volume: { value: 8 }, weight: { value: 80 } });
+    const helm = named(ItemEnrichers.VancianHelm, "Vancian Helm", "wondrous", "equipment", true);
+    expect(helm.activity.data.visibility.requireMagic).toBe(false);
+    expect(activity(helm, "Overload").overrides.data.visibility.requireMagic).toBe(false);
+    const trident = named(ItemEnrichers.TridentOfTheHydra, "Trident of the Hydra", "weapon", "weapon");
+    expect(activity(trident, "Hydra Throw").build.generateRange).toBe(false);
+    const taiaha = named(ItemEnrichers.TorrentTaiaha, "Torrent Taiaha", "weapon", "weapon", true);
+    expect(offMidi(taiaha, "Cast Control Water")).toBe(false);
+    const vigilus = named(ItemEnrichers.Vigilus, "Vigilus", "weapon", "weapon", true);
+    expect(activity(vigilus, "Turret Shot").overrides.data.range).toMatchObject({ value: null, long: null, units: "spec" });
+    const tub = named(ItemEnrichers.TubOfChurningAndFermentation, "Tub of Churning and Fermentation", "wondrous", "container");
+    expect(tub.override.data.system.capacity).toEqual({ volume: { value: 1, units: "cubicFoot" } });
+    const torpedo = named(ItemEnrichers.TorpedoAmmunition, "Torpedo Arrow", "ammunition", "consumable");
+    expect(torpedo.activity).toMatchObject({ activationType: "special", overrideActivation: true });
+  });
+
+  it("sets the casts' level, DC, range and target", async () => {
+    const embrace = await parsedCasts(ItemEnrichers.WintersEmbrace, ["Ice Storm"]);
+    expect(embrace["Ice Storm"].spell.level).toBe(6);
+    expect(embrace["Ice Storm"].spell.challenge.save).toBe("16");
+    expect(embrace["Ice Storm"].range).toMatchObject({ value: "5", units: "ft", override: true });
+    const toadstone = await parsedCasts(ItemEnrichers.Toadstone, ["Jump"]);
+    expect(toadstone.Jump.target.affects.type).toBe("self");
+    const plate = await parsedCasts(ItemEnrichers.WindsweptWyvernplate, ["Feather Fall"]);
+    expect(plate["Feather Fall"].activation.type).toBe("reaction");
+  });
+});
