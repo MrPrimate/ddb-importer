@@ -77,6 +77,12 @@ export const EQUIPMENT: Equipment = {
     "Monster Camouflage",
     "Warm Fungal Clothing",
     "Winter Camouflage",
+    // Northlands Worldbook gear worn for its benefit
+    "Jotunskull Helm",
+    "Skates",
+    "Skis",
+    "Snow Goggles",
+    "Snow Visor",
   ],
   EQUIPMENT_TRINKET: [
     "Canoe",
@@ -180,6 +186,8 @@ export const EQUIPMENT: Equipment = {
     "Cartographer's Map Case",
     "Voting Kit",
     "Portfolio Keeper",
+    // Northlands Worldbook: a flagon with a once-a-day enchantment
+    "Mug of Friendship",
   ],
   CONSUMABLE_WONDROUS_ITEMS: [
     // also matches the "Healing Patches" catalog entry

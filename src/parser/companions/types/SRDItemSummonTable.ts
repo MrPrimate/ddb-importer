@@ -155,6 +155,15 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   ONE("Censer of Controlling Air Elementals", "Summon Elemental", "Air Elemental"),
   ONE("Stone of Controlling Earth Elementals", "Summon Elemental", "Earth Elemental"),
   ONE("Feather Token (Bird)", "Summon Roc", "Roc"),
+  // Northlands Worldbook: a raven you see and hear through for an hour, gone beyond 1 mile
+  {
+    match: "Feather Token (Raven)",
+    activityName: "Release Raven",
+    placement: "primary",
+    activationType: "action",
+    duration: { value: "1", units: "hour", special: "Or until it is more than 1 mile from you" },
+    profiles: [{ creature: "Raven" }],
+  },
   { match: "Feather Token (Whip)", activityName: "Create Whip", placement: "additional", profiles: [{ object: "SRDObjectFloatingWhip" }] },
   ONE("Efreeti Bottle", "Release Efreeti", "Efreeti"),
   {
@@ -493,6 +502,18 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   // Grim Hollow Campaign Guide: left planted for 1 minute, the sprout becomes a roper hostile to you;
   // item/PharazorthokSprout.ts extends the table's enricher
   { match: "Pharazorthok Sprout", activityName: "Growth Surge", placement: "additional", activationType: "special", uncontrolled: true, profiles: [{ creature: "Roper" }] },
+  // Northlands Worldbook: a friendly frost giant set on a target of your choice, once per dawn;
+  // item/TitancallDagger.ts extends the table's enricher
+  {
+    match: "Titancall Dagger",
+    activityName: "Summon Frost Giant",
+    placement: "additional",
+    activationType: "bonus",
+    activationCondition: "You hit a creature with this Dagger: specify a target for the giant's ire. It is Friendly to you and your allies and convinced the target has wronged it",
+    range: { value: 120, units: "ft" },
+    duration: { value: "1", units: "hour", special: "Or until it drops to 0 Hit Points" },
+    profiles: [{ creature: "Frost Giant" }],
+  },
   // The Griffon's Saddlebag: Book Two: the wielder's own shadow, detached; item/Urnblade.ts extends
   // the table's enricher
   {

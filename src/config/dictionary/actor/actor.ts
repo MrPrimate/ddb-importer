@@ -271,6 +271,9 @@ export const ACTOR = {
     { name: "Sling", type: "Weapon", subType: "Simple Weapon", mastery: "slow", ammunitionType: "slingBullet", foundryValue: "sling", advancement: "sim", melee: false, ranged: true, properties: { amm: true } },
     { name: "Spear", type: "Weapon", subType: "Simple Weapon", mastery: "sap", foundryValue: "spear", advancement: "sim", melee: true, ranged: true, properties: { thr: true, ver: true } },
     { name: "Yklwa", type: "Weapon", subType: "Simple Weapon", foundryValue: "", advancement: "sim", melee: true, ranged: false, properties: { amm: true } },
+    // Northlands Worldbook: weapon types of its own, with the mastery each one's text names
+    { name: "Seax", type: "Weapon", subType: "Simple Weapon", mastery: "graze", foundryValue: "", advancement: "sim", melee: true, ranged: false, properties: { fin: true, lgt: true } },
+    { name: "Snaerispear", type: "Weapon", subType: "Simple Weapon", mastery: "slow", foundryValue: "", advancement: "sim", melee: true, ranged: true, properties: { fin: true, thr: true } },
     // Martial Weapons
     { name: "Antimatter Rifle", type: "Weapon", subType: "Martial Weapon", ammunitionType: "energyCell", foundryValue: "", advancement: "mar", melee: false, ranged: true, properties: { amm: true, lod: true, two: true } },
     { name: "Battleaxe", type: "Weapon", subType: "Martial Weapon", mastery: "topple", foundryValue: "battleaxe", advancement: "mar", melee: true, ranged: false, properties: { ver: true } },
@@ -307,6 +310,13 @@ export const ACTOR = {
     { name: "War Pick", type: "Weapon", subType: "Martial Weapon", mastery: "sap", foundryValue: "warpick", advancement: "mar", melee: true, ranged: false, properties: {} },
     { name: "Warhammer", type: "Weapon", subType: "Martial Weapon", mastery: "push", foundryValue: "warhammer", advancement: "mar", melee: true, ranged: false, properties: { ver: true } },
     { name: "Whip", type: "Weapon", subType: "Martial Weapon", mastery: "slow", foundryValue: "whip", advancement: "mar", melee: true, ranged: false, properties: { fin: true, rch: true } },
+    // Northlands Worldbook. The Atgeir's Pull mastery is not a dnd5e mastery, and the Ulfberht Blade
+    // names two (Graze and Sap) where dnd5e holds one, so it takes the first
+    { name: "Atgeir", type: "Weapon", subType: "Martial Weapon", foundryValue: "", advancement: "mar", melee: true, ranged: false, properties: { hvy: true, rch: true, two: true } },
+    { name: "Bearded Axe", type: "Weapon", subType: "Martial Weapon", mastery: "cleave", foundryValue: "", advancement: "mar", melee: true, ranged: false, properties: { hvy: true, ver: true } },
+    { name: "Breidox", type: "Weapon", subType: "Martial Weapon", mastery: "topple", foundryValue: "", advancement: "mar", melee: true, ranged: false, properties: { hvy: true, rch: true, two: true } },
+    { name: "Bryntroll", type: "Weapon", subType: "Martial Weapon", mastery: "slow", foundryValue: "", advancement: "mar", melee: true, ranged: false, properties: { hvy: true, rch: true, two: true } },
+    { name: "Ulfberht Blade", type: "Weapon", subType: "Martial Weapon", mastery: "graze", foundryValue: "", advancement: "mar", melee: true, ranged: false, properties: { ver: true } },
     { name: "Firearms", type: "Weapon", melee: false, ranged: true, properties: { amm: true, lod: true, fir: true } },
 
     // special
@@ -411,6 +421,8 @@ export const ACTOR = {
     { name: "Tantan", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
     { name: "Thelarr", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
     { name: "Tocken", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
+    // Northlands Worldbook: a bowed lyre
+    { name: "Talharpa", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
     { name: "Viol", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: "viol", toolType: "music" },
     { name: "Wargong", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
     { name: "Yarting", type: "Tool", subType: "Musical Instrument", ability: "dex", ability2024: "cha", baseTool: null, toolType: "music" },
