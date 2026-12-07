@@ -235,6 +235,50 @@ export function itemActivity(
   };
 }
 
+/**
+ * A weapon whose Thrown property carries its own die in DDB's notes ("Does 1d8 damage when thrown",
+ * the Snaerispear): dnd5e has one base damage for every attack mode, and its rules cannot step a
+ * die, so throwing gets an attack of its own (Thrown) rolling that die with the weapon's damage
+ * types (plus `extraTypes`). `fallbackNote` stands in for a record that lacks the note. Empty when
+ * the weapon has no such note.
+ */
+export function thrownDamageAttack(enricher: DDBEnricherData, extraTypes: string[] = [], fallbackNote = ""): IDDBAdditionalActivity[] {
+  const definition = (enricher.ddbParser as DDBItem | undefined)?.ddbDefinition;
+  const note = definition?.properties?.find((property) => property.name === "Thrown")?.notes || fallbackNote;
+  const dice = (/(\d+)d(\d+) damage when thrown/i).exec(note);
+  if (!definition || !dice) return [];
+  const own = definition.damageType?.toLowerCase();
+  const types = [own, ...extraTypes].filter((type): type is string => Boolean(type && CONFIG.DND5E.damageTypes[type]));
+  return [itemActivity("Thrown", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+    allowCritical: true,
+    data: {
+      attack: { type: { value: "ranged", classification: "weapon" } },
+      damage: {
+        includeBase: false,
+        parts: [DDBEnricherData.basicDamagePart({ number: Number(dice[1]), denomination: Number(dice[2]), types: [...new Set(types)], bonus: "@mod" })],
+      },
+      duration: { value: "", units: "inst", special: "", override: true },
+    } as Partial<I5eActivity>,
+  }, {
+    generateAttack: true,
+    generateDamage: true,
+    activationOverride: { type: "action", value: 1, condition: `Throw the weapon: ${dice[1]}d${dice[2]} damage in place of its usual die` },
+    // an attack with no range of its own takes the weapon's thrown ranges
+    generateRange: false,
+    targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+  })];
+}
+
+/**
+ * dnd5e takes a roll's attack mode from the item's last-used flag for that activity, else the
+ * weapon's first mode (One-Handed), so the Thrown attack starts in the thrown mode: thrown rules,
+ * quantity spending and the card label follow it. Run from `cleanup` alongside `thrownDamageAttack`.
+ */
+export function setThrownAttackMode(enricher: DDBEnricherData, fallbackNote = ""): void {
+  if (thrownDamageAttack(enricher, [], fallbackNote).length === 0) return;
+  foundry.utils.setProperty(enricher.data, `flags.dnd5e.last.${itemActivityId("Thrown")}.attackMode`, "thrown");
+}
+
 interface IItemFeatureOptions {
   /** a utility by default; a teleport for a feature that moves the user ("teleport to the point") */
   type?: IDDBActivityType;

@@ -210,7 +210,7 @@ export default class SRDSummonItem extends DDBEnricherData {
           activationOverride: {
             type: entry.activationType ?? "action",
             value: entry.activationValue ?? 1,
-            condition: "",
+            condition: entry.activationCondition ?? "",
           },
         },
         overrides: {
