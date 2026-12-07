@@ -14446,3 +14446,188 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 5 (2026-12-07)", ()
     expect(names(named(ItemEnrichers.RingOfGestures, "Ring of Gestures"))).toEqual(["Cast Minor Illusion"]);
   });
 });
+
+describe("The Griffon's Saddlebag: Book One item pass, batch 6 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment", canAttune = false) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: false,
+      data,
+      ddbParser: {
+        ...parser,
+        data,
+        parsingType,
+        originalName: name,
+        ddbName: name,
+        ddbDefinition: { description: "", canAttune, sources: [{ sourceId: 229, sourceType: 1 }] },
+      },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+  const keys = (hint: any) => hint.changes.map((change: any) => change.key);
+
+  it("strips the scythe's properties off the sickle and adds them in scythe form", () => {
+    const snuff = named(ItemEnrichers.Snuff, "Snuff", "weapon", "weapon", true);
+    const weapon = { system: { properties: ["lgt", "rch", "two", "mgc"], range: { value: 10, reach: null } } };
+    snuff.override.func({ enricher: { data: weapon } });
+    expect(weapon.system.properties).toEqual(["lgt", "mgc"]);
+    expect(weapon.system.range.value).toBe(5);
+    expect(effect(snuff, "Snuff: Scythe Form").changes.map((change: any) => change.value)).toEqual(expect.arrayContaining(["-lgt", "two", "rch"]));
+  });
+
+  it("gives the generic snugglebeast one heal per kind and a kind record its own", () => {
+    expect(names(named(ItemEnrichers.Snugglebeast, "Snugglebeast"))).toHaveLength(4);
+    const dragon = named(ItemEnrichers.Snugglebeast, "Snugglebeast (Dragon)");
+    expect(names(dragon)).toEqual(["Snuggle"]);
+    expect(JSON.stringify(activity(dragon, "Snuggle"))).toContain("\"number\":3");
+  });
+
+  it("gates the four seasons' dice on a charge and keeps them disabled", () => {
+    const staff = named(ItemEnrichers.StaffOfTheFourSeasons, "Staff of the Four Seasons", "staff", "weapon", true);
+    expect(staff.effects).toHaveLength(4);
+    expect(staff.effects.every((season: any) => season.options.disabled)).toBe(true);
+    expect(JSON.stringify(staff.effects[0].changes[0])).toContain("item.uses.value");
+    expect(names(staff)).toEqual(["Last Charge"]);
+  });
+
+  it("raises the mirage staff's cast DCs by 2 and gives the drunk wand its condition", async () => {
+    const mirage = await parsedCasts(ItemEnrichers.StaffOfTheMirage, ["Invisibility"]);
+    expect(mirage.Invisibility.spell.challenge).toMatchObject({ save: "@attributes.spell.dc + 2", override: true });
+    expect(mirage.Invisibility.activation).toMatchObject({ type: "action", override: true });
+    expect(mirage.Invisibility.activation.condition).toContain("+2");
+    const wand = await parsedCasts(ItemEnrichers.TalyardTheGreatsWandOfPower, ["Heroism"]);
+    expect(wand.Heroism.activation.condition).toContain("drunk");
+    const gauntlets = await parsedCasts(ItemEnrichers.TectonicGauntlets, ["Shatter"]);
+    expect(gauntlets.Shatter.spell.challenge.save).toBe("18");
+  });
+
+  it("builds the starmetal shield's two throws and lowers its armor value", () => {
+    const shield = named(ItemEnrichers.StarmetalShield, "Starmetal Shield", "armor", "equipment", true);
+    expect(shield.stopDefaultActivity).toBe(true);
+    expect(shield.override.data.system.armor.value).toBe(1);
+    expect(names(shield).map((name: string) => activity(shield, name).overrides.data.attack.ability)).toEqual(["str", "dex"]);
+    expect(effect(shield, "Starmetal Shield: Metal Deflection").options.disabled).toBe(true);
+  });
+
+  it("scales the tectonic gauntlets' charges and builds the plate armor", () => {
+    const gauntlets = named(ItemEnrichers.TectonicGauntlets, "Tectonic Gauntlets", "wondrous", "equipment", true);
+    expect(activity(gauntlets, "Extended Reach").overrides.addConsumptionScalingMax).toBe("5");
+    expect(activity(gauntlets, "Powerglove").overrides).toMatchObject({ addConsumptionScalingMax: "3", itemConsumeValue: "1" });
+    expect(activity(gauntlets, "Powerglove").overrides.data.damage.onSave).toBe("full");
+    expect(activity(gauntlets, "Tectonic Plate Armor").overrides.data.uses.recovery[0].period).toBe("sr");
+    expect(keys(effect(gauntlets, "Tectonic Gauntlets: Tectonic Plate Armor"))).toEqual(expect.arrayContaining([
+      "system.traits.dr.value",
+      "system.attributes.movement.speeds.walk",
+      "system.attributes.movement.speeds.burrow",
+    ]));
+    expect(keys(effect(gauntlets, "Tectonic Gauntlets: Tectonic Plate Armor"))).not.toContain("system.attributes.movement.multiplier");
+    const curse = effect(gauntlets, "Tectonic Gauntlets: Curse: Sluggish");
+    expect(curse).toMatchObject({ activityMatch: "Curse: Sluggish", options: { transfer: false } });
+    expect(keys(curse)).toEqual(["system.attributes.movement.speeds.walk", "system.abilities.int.value"]);
+    expect(curse.changes[0]).toMatchObject({ type: "add", value: "-5", priority: 40 });
+    expect(effect(gauntlets, "Tectonic Gauntlets: Stone Fists").type).toBe("enchant");
+  });
+
+  it("starts timber empty and empties it when it explodes", () => {
+    const timber = named(ItemEnrichers.Timber, "Timber", "weapon", "weapon", true);
+    expect(timber.override).toMatchObject({ retainUseSpent: true, uses: { max: "3", spent: 3 } });
+    expect(timber.activity.data.attack.bonus).toBe("@item.uses.value");
+    expect(activity(timber, "Explode").overrides.itemConsumeValue).toBe("3");
+    expect(activity(timber, "Lose the Charges").overrides.itemConsumeValue).toBe("@item.uses.value");
+    expect(activity(timber, "Explode: Wooden Target").overrides.data.damage.parts[0].number).toBe(6);
+  });
+
+  it("keeps self-enchant forms open-ended and gates thrown and ranged extras", () => {
+    const lance = named(ItemEnrichers.TelescopingBladelance, "Telescoping Bladelance", "weapon", "weapon");
+    expect(activity(lance, "Retract into a Greatsword").overrides.data.duration.units).toBe("perm");
+    expect(effect(lance, "Telescoping Bladelance: Greatsword").changes.map((change: any) => change.value)).toEqual(expect.arrayContaining(["greatsword", "-rch", "slashing"]));
+    const harpoon = named(ItemEnrichers.StormThrowerHarpoon, "Storm Thrower Harpoon", "weapon", "weapon", true);
+    expect(JSON.stringify(effect(harpoon, "Storm Thrower Harpoon: Charged Throw").changes[0])).toContain("ranged");
+    expect(activity(harpoon, "Call Lightning").overrides.itemConsumeValue).toBe("1");
+    expect(named(ItemEnrichers.StarmetalStriker, "Starmetal Striker", "weapon", "weapon", true).override.func).toBeDefined();
+    const sickle = named(ItemEnrichers.StormSickle, "Storm Sickle", "weapon", "weapon");
+    expect(activity(sickle, "Storm Wind").overrides.data.attack).toMatchObject({ ability: "str", bonus: "@attributes.prof - @item.prof.flat" });
+  });
+
+  it("gates the starmetal weapons' extra dice on attunement", () => {
+    for (const [Enricher, name, die] of [
+      [ItemEnrichers.Starbreaker, "Starbreaker", "1d4[radiant]"],
+      [ItemEnrichers.StarmetalStriker, "Starmetal Striker", "1d4[cold]"],
+    ] as const) {
+      const weapon = named(Enricher, name, "weapon", "weapon", true);
+      expect(weapon.activity.data.damage.parts).toEqual([]);
+      const dice = weapon.effects.find((hint: any) => hint.type === "enchant");
+      expect(JSON.stringify(dice.changes[0])).toContain(die);
+      expect(JSON.stringify(dice.changes[0])).toContain("item.attuned");
+    }
+  });
+
+  it("keeps the net's escape check and the weapons' side activities off midi's hit path", () => {
+    const net = named(ItemEnrichers.SundersludgeNet, "Sundersludge Net");
+    expect(activity(net, "Escape Check").init.type).toBe("check");
+    const offMidi = (enricher: any, name: string) => activity(enricher, name).overrides.data.midiProperties.otherActivityCompatible;
+    expect(offMidi(named(ItemEnrichers.Snuff, "Snuff", "weapon", "weapon", true), "Snuff Out the Light")).toBe(false);
+    expect(offMidi(named(ItemEnrichers.Thwackstaff, "Thwackstaff", "weapon", "weapon", true), "Punishing Parry")).toBe(false);
+    const flail = named(ItemEnrichers.ThunderousFlail, "Thunderous Flail", "weapon", "weapon", true);
+    expect(names(flail)).toEqual(expect.arrayContaining(["Thunderous Strike: Released Ball", "Cast Thunderwave"]));
+    expect(offMidi(flail, "Recall the Ball")).toBe(false);
+  });
+
+  it("limits the cape's Advantage to Dexterity saves and makes the pike proficient", () => {
+    const cape = named(ItemEnrichers.TempestGriffonFeatherCape, "Tempest Griffon Feather Cape", "wondrous", "equipment", true);
+    expect(cape.effects[0].ac5eChanges[0].value).toContain("ability.dex;");
+    expect(keys(cape.effects[1])).toEqual(["system.abilities.dex.save.roll.mode"]);
+    for (const [Enricher, name] of [[ItemEnrichers.SpiritPike, "Spirit Pike"], [ItemEnrichers.SwordOfResonance, "Sword of Resonance"]] as const) {
+      const weapon = named(Enricher, name, "weapon", "weapon", true);
+      expect(weapon.effects[0]).toMatchObject({ type: "enchant", options: { transfer: true } });
+      expect(weapon.effects[0].changes[0]).toMatchObject({ key: "system.proficient", value: "1" });
+      expect(weapon.effects[0].changes[0].conditions).toContain("item.attuned");
+    }
+    const ring = named(ItemEnrichers.GriffonStarmetalRing, "Starmetal Ring");
+    expect(ring.activity.data.target.affects).toMatchObject({ count: "1", type: "object" });
+  });
+
+  it("drops the switch's parsed restriction attack and names no class in its statics", () => {
+    const rod = named(ItemEnrichers.Switch, "Switch", "weapon", "weapon", true);
+    expect(rod.addAutoAdditionalActivities).toBe(false);
+    expect(ItemEnrichers.Switch.ACTIVATE_ID).toBe(activity(rod, "Activate the Switch").init.id);
+    expect(activity(rod, "Bark Armor").build.targetOverride.affects.type).toBe("self");
+    expect(activity(rod, "Wisdom Strike").overrides.data.attack.type.value).toBe("");
+    expect(activity(rod, "Bark Armor").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    const sling = { label: "Sling", typeValue: "simpleR", baseItem: "sling", number: 1, denomination: 4, damageType: "bludgeoning", properties: ["amm"], mastery: "slow", range: { value: 30, long: 120 }, attackType: "ranged" as const };
+    const changes = rod.formChanges(sling);
+    expect(changes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: `system.activities.${ItemEnrichers.Switch.ACTIVATE_ID}.consumption.targets.0.value`, value: "0" }),
+      expect.objectContaining({ key: "activities[attack].attack.type.value", value: "ranged" }),
+    ]));
+    expect(changes.some((change: any) => change.value === "[]")).toBe(false);
+    const rodForm = ItemEnrichers.Switch.activeChanges("Rod Form");
+    expect(rodForm.map((change: any) => change.value)).toEqual(["{} (Rod Form)", "Change Form or Deactivate", "0"]);
+  });
+
+  it("frees the net's throw and escape from attunement and keeps the acid gated", () => {
+    const net = named(ItemEnrichers.SundersludgeNet, "Sundersludge Net", "wondrous", "equipment", true);
+    expect(activity(net, "Throw the Net").overrides.data.visibility.requireMagic).toBe(false);
+    expect(activity(net, "Escape Check").overrides.data.visibility.requireMagic).toBe(false);
+    expect(activity(net, "Touch the Net").overrides.data.visibility?.requireMagic).toBeUndefined();
+  });
+
+  it("targets the shield's throws, sizes the quiver and falls back for the staff's and wand's casts", () => {
+    const shield = named(ItemEnrichers.StarmetalShield, "Starmetal Shield", "armor", "equipment", true);
+    expect(activity(shield, names(shield)[0]).build.targetOverride.affects).toMatchObject({ count: "3", type: "any" });
+    expect(activity(shield, names(shield)[0]).overrides.data.visibility.requireMagic).toBe(true);
+    expect(named(ItemEnrichers.TethervineQuiver, "Tethervine Quiver", "wondrous", "container").override.data.system.capacity.count).toBe(20);
+    const mirage = named(ItemEnrichers.StaffOfTheMirage, "Staff of the Mirage", "staff", "weapon", true);
+    expect(activity(mirage, "Cast Hallucinatory Terrain").build.activationOverride).toMatchObject({ type: "minute", value: 10 });
+    expect(activity(mirage, "Cast Mislead").overrides.itemConsumeValue).toBe("5");
+    const wand = named(ItemEnrichers.TalyardTheGreatsWandOfPower, "Talyard the Great's Wand of Power");
+    expect(names(wand)).toEqual(expect.arrayContaining(["Cast Heroism", "Cast Lesser Restoration", "Cast Thaumaturgy"]));
+    expect(activity(wand, "Heroism: Temporary Hit Points").build.activationOverride.type).toBe("special");
+    const timber = named(ItemEnrichers.Timber, "Timber", "weapon", "weapon", true);
+    expect(activity(timber, "Lose the Charges").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+  });
+});

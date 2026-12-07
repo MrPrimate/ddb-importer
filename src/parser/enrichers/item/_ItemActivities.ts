@@ -1161,6 +1161,18 @@ export function weaponDamageBonus(
 }
 
 /**
+ * The weapon's own proficiency, only while attuned ("while attuned, you are proficient with this
+ * weapon"): a change for a `weaponDamageEnchantment`, which no other weapon of its kind shares, unlike
+ * an actor weapon proficiency. Enchantments are never suppressed, so the attunement is a change condition.
+ */
+export function attunedProficiencyChange(): IActiveEffectChangeData {
+  return {
+    ...DDBEnricherData.ChangeHelper.overrideChange("1", 20, "system.proficient"),
+    conditions: DDBEnricherData.ChangeHelper.conditions({ k: "item.attuned", o: "exact", v: true }),
+  };
+}
+
+/**
  * A passive enchantment on the weapon itself carrying `weaponDamageBonus` changes: transfer true
  * applies it to its own item, whose rules are collected only for that item's rolls. Open-ended,
  * so durations elsewhere in the item text do not leak onto it.
@@ -1308,25 +1320,27 @@ export function optinCheckAdvantage(name: string, abilities: string[], when: str
 
 /**
  * A worn item's Advantage on saving throws that applies only against some sources ("saving throws
- * made to resist shadow corruption"): an AC5e opt-in on every save, and without AC5e a disabled
- * transfer effect, per ability as dnd5e drops a mode on rolls.ability.save for actors without stored
- * roll data, to enable for a qualifying save.
+ * made to resist shadow corruption"): an AC5e opt-in on every save, or only the `abilities` saves when
+ * given, and without AC5e a disabled transfer effect, per ability as dnd5e drops a mode on
+ * rolls.ability.save for actors without stored roll data, to enable for a qualifying save.
  */
-export function optinSaveAdvantage(name: string, when: string, description: string): IDDBEffectHint[] {
+export function optinSaveAdvantage(name: string, when: string, description: string, abilities: string[] = []): IDDBEffectHint[] {
   const helper = DDBEnricherData.ChangeHelper;
+  const condition = abilities.map((ability) => `ability.${ability}`).join(" || ");
+  const saves = abilities.length > 0 ? abilities : DICTIONARY.actor.abilities.map((ability) => ability.value);
   return [
     {
       name,
       ac5eOnly: true,
       ac5eChanges: [
-        helper.ac5eChange(`optin; name=${name}; description=${when}`, 20, "flags.automated-conditions-5e.save.advantage"),
+        helper.ac5eChange(`optin; ${condition ? `${condition}; ` : ""}name=${name}; description=${when}`, 20, "flags.automated-conditions-5e.save.advantage"),
       ],
       options: { transfer: true, durationSeconds: null, expiry: null, description },
     },
     {
       name,
       ac5eNever: true,
-      changes: DICTIONARY.actor.abilities.map((ability) => helper.abilitySaveRollModeChange(ability.value, helper.ADVANTAGE)),
+      changes: saves.map((ability) => helper.abilitySaveRollModeChange(ability, helper.ADVANTAGE)),
       options: { transfer: true, disabled: true, durationSeconds: null, expiry: null, description: `${description} Enable this effect for a qualifying save.` },
     },
   ];
