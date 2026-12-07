@@ -1,0 +1,26 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/**
+ * Borboss' Joyous Wand of Color (The Griffon's Saddlebag: Book One): while holding it you draw
+ * illusory, dim-lit strokes in the air or on surfaces, fading after an hour (by hand). Drawing on an
+ * object an unwilling creature wears or carries needs it to fail a DC 10 Dexterity save (Draw on a
+ * Carried Object, in place of the parse's template).
+ */
+export default class BorbossJoyousWandOfColor extends DDBEnricherData {
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Draw on a Carried Object",
+      activationType: "special",
+      activationCondition: "You draw on an object worn or carried by an unwilling creature: it avoids the drawing on a success",
+      overrideActivation: true,
+      noTemplate: true,
+      data: {
+        range: { override: true, value: null, units: "touch", special: "" },
+        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        duration: { value: "1", units: "hour", special: "", override: true },
+      },
+    };
+  }
+
+}

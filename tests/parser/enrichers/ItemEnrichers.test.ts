@@ -13478,3 +13478,323 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     expect(effect(abyss, "Bottled Abyss: Nightmares").statuses).toEqual(["Blinded"]);
   });
 });
+
+describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment", canAttune = false) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: false,
+      data,
+      ddbParser: {
+        ...parser,
+        data,
+        parsingType,
+        originalName: name,
+        ddbName: name,
+        ddbDefinition: { description: "", canAttune, sources: [{ sourceId: 229, sourceType: 1 }] },
+      },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+  // "a Fly Speed of 30 feet, or 30 more": add covers both
+  const flyChange = { key: "system.attributes.movement.speeds.fly", value: "30", type: "add" };
+
+  it("makes the strikes separate attacks with the weapon's damage, hidden until attuned only where attunement is needed", () => {
+    const mace = named(ItemEnrichers.CactusMace, "Cactus Mace", "weapon");
+    const needle = activity(mace, "Needle Strike");
+    expect(needle.init.type).toBe("attack");
+    expect(needle.build).toMatchObject({ includeBaseDamage: true, generateConsumption: false });
+    expect(needle.overrides).toMatchObject({ noConsumeTargets: true, data: { damage: { includeBase: true, parts: [{ number: 1, denomination: 4, types: ["piercing"] }] } } });
+    expect(needle.overrides.data.visibility).toBeUndefined();
+
+    const pick = named(ItemEnrichers.DirestoneDwarvenPick, "Direstone Dwarven Pick", "weapon");
+    expect(activity(pick, "Stonebreaker").overrides.data.visibility).toEqual({ requireMagic: true });
+
+    // charges spent after the hit are a damage roll, so a miss spends nothing: one charge per die
+    const rapier = named(ItemEnrichers.CinnabarRapier, "Cinnabar Rapier", "weapon");
+    expect(activity(rapier, "Poisoned Strike").init.type).toBe("damage");
+    expect(activity(rapier, "Poisoned Strike").overrides).toMatchObject({
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      addScalingMode: "amount",
+      addConsumptionScalingMax: "@item.uses.value",
+    });
+
+    const lance = named(ItemEnrichers.DragonTamerLance, "Dragon Tamer Lance", "weapon");
+    expect(activity(lance, "Draconic Charge").init.type).toBe("damage");
+    expect(activity(lance, "Draconic Charge").overrides).toMatchObject({ addItemConsume: true, addConsumptionScalingMax: "2" });
+    expect(effect(lance, "Dragon Tamer Lance: Frightened")).toMatchObject({ activityMatch: "Dragon Dread", options: { expiry: "sourceStart" } });
+
+    const dagger = named(ItemEnrichers.DragonEdgeWeapon, "Dragon Edge Dagger +1", "weapon");
+    expect(activity(dagger, "Draconic Strike").overrides.data.damage.parts[0].types).toHaveLength(10);
+    // the family roots keep DDB's description-only utility
+    for (const [Enricher, name] of [[ItemEnrichers.DragonEdgeWeapon, "Dragon Edge Weapon"], [ItemEnrichers.DragonkinWeapon, "Dragonkin Weapon"]] as const) {
+      const root = named(Enricher, name, "ammunition", "consumable");
+      expect(root.stopDefaultActivity).toBe(false);
+      expect(names(root)).toEqual([]);
+      expect(root.effects).toEqual([]);
+    }
+  });
+
+  it("lets the bowstaff become a longbow and strike with Intelligence", () => {
+    const staff = named(ItemEnrichers.ArcanistsBowstaff, "Arcanist's Bowstaff", "weapon");
+    expect(names(staff)).toEqual(["Bow Form", "Intelligence Strike", "Cast Magic Missile"]);
+    // an optional ability is its own attack, never an override of the staff's
+    expect(activity(staff, "Intelligence Strike").overrides.data.attack.ability).toBe("int");
+    expect(activity(staff, "Bow Form").overrides.data).toMatchObject({ enchant: { self: true }, visibility: { requireMagic: true } });
+    const form = effect(staff, "Longbow Form");
+    // a fixed id keeps an applied enchantment linked across re-imports
+    expect(form).toMatchObject({ type: "enchant", activityMatch: "Bow Form", data: { _id: expect.stringMatching(/^ench/) } });
+    const changes = Object.fromEntries(form.changes.map((change: any) => [`${change.key}=${change.value}`, change.type]));
+    expect(changes).toMatchObject({
+      "system.type.baseItem=longbow": "override",
+      "system.damage.base.denomination=8": "override",
+      "system.range.long=600": "override",
+      "activities[attack].attack.type.value=ranged": "override",
+      "system.properties=-ver": "add",
+      "system.damage.base.types=piercing": "add",
+    });
+  });
+
+  it("gives each breath type its own profile on the dragonkin weapon, carrying the die while attuned", () => {
+    const whip = named(ItemEnrichers.DragonkinWeapon, "Dragonkin Whip +1", "weapon", "weapon", true);
+    expect(names(whip)).toEqual(["Attune to Breath"]);
+    expect(activity(whip, "Attune to Breath").overrides.data.enchant).toEqual({ self: true });
+    expect(whip.effects).toHaveLength(10);
+    const ids = whip.effects.map((profile: any) => profile.data._id);
+    expect(new Set(ids).size).toBe(10);
+    for (const profile of whip.effects) expect(profile).toMatchObject({ type: "enchant", activityMatch: "Attune to Breath" });
+    const fire = effect(whip, "Fire Breath");
+    expect(fire.changes[1]).toMatchObject({ key: "damage", value: "1d6[fire]" });
+    expect(JSON.parse(fire.changes[1].conditions)).toContainEqual({ k: "item.attuned", o: "exact", v: true });
+  });
+
+  it("pins with the bow's own die in radiant, its magic bonus written in", () => {
+    const bow = named(ItemEnrichers.CouatlHeraldsReach, "Couatl Herald's Reach (Longbow)", "weapon");
+    expect(names(bow)).toEqual(["Pinning Shot", "Pin the Limb", "Escape the Tethers"]);
+    const shot = activity(bow, "Pinning Shot");
+    expect(shot.build.includeBaseDamage).toBe(false);
+    expect(shot.overrides).toMatchObject({ addItemConsume: true, data: { visibility: { requireMagic: true }, damage: { includeBase: false } } });
+    const doc = {
+      name: "Couatl Herald's Reach (Longbow)",
+      system: {
+        magicalBonus: 1,
+        damage: { base: { number: 1, denomination: 8, types: ["piercing"] } },
+        activities: { [shot.init.id]: { name: "Pinning Shot", type: "attack", damage: { includeBase: false, parts: [] } } },
+      },
+      effects: [],
+    };
+    bow.override.func({ enricher: { data: doc } });
+    expect(doc.system.activities[shot.init.id].damage.parts).toEqual([
+      expect.objectContaining({ number: 1, denomination: 8, bonus: "@mod + 1", types: ["radiant"] }),
+    ]);
+    expect(effect(bow, "Couatl Herald's Reach: Pinned")).toMatchObject({ activityMatch: "Pin the Limb", options: { durationSeconds: 60 } });
+  });
+
+  it("swaps DDB's unconditional couatl flight for a disabled effect on every herald's item", () => {
+    for (const [Enricher, name, parsingType] of [
+      [ItemEnrichers.CouatlHeraldsLash, "Couatl Herald's Lash", "weapon"],
+      [ItemEnrichers.CouatlHeraldsFang, "Couatl Herald's Fang (Dagger)", "weapon"],
+      [ItemEnrichers.CouatlHeraldsGuard, "Couatl Herald's Guard", "armor"],
+      [ItemEnrichers.CouatlHeraldsMantle, "Couatl Herald's Mantle", "wondrous"],
+      [ItemEnrichers.CouatlHeraldsScales, "Couatl Herald's Scales", "armor"],
+    ] as const) {
+      const item = named(Enricher, name, parsingType);
+      expect(effect(item, "Flight of the Couatls")).toMatchObject({ options: { transfer: true, disabled: true }, changes: [flyChange] });
+      const doc = {
+        name,
+        system: { properties: [] },
+        effects: [{ name, system: { changes: [{ key: "system.attributes.movement.speeds.fly", value: "30", type: "upgrade" }, { key: "system.traits.dr.value", value: "poison", type: "add" }] } }],
+      };
+      item.override.func({ enricher: { data: doc } });
+      expect(doc.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.traits.dr.value"]);
+      // an auto effect left with nothing is dropped
+      const bare = { name, system: { properties: [] }, effects: [{ name, statuses: [], system: { changes: [{ key: "system.attributes.movement.speeds.fly", value: "30", type: "upgrade" }] } }] };
+      item.override.func({ enricher: { data: bare } });
+      expect(bare.effects).toEqual([]);
+    }
+    // the non-weapon roots keep only the flight
+    for (const [Enricher, name] of [[ItemEnrichers.CouatlHeraldsFang, "Couatl Herald's Fang"], [ItemEnrichers.CouatlHeraldsReach, "Couatl Herald's Reach"]] as const) {
+      const root = named(Enricher, name, "ammunition", "consumable");
+      expect(names(root)).toEqual([]);
+      expect(root.effects.map((hint: any) => hint.name)).toEqual(["Flight of the Couatls"]);
+    }
+  });
+
+  it("binds with the lash and lets the bound creature escape on either skill", () => {
+    const lash = named(ItemEnrichers.CouatlHeraldsLash, "Couatl Herald's Lash", "weapon");
+    // midi would apply both conditions without asking
+    expect(activity(lash, "Bind").overrides.data.midiProperties).toEqual({ otherActivityCompatible: false, chooseEffects: true });
+    expect(lash.effects.filter((candidate: any) => candidate.activityMatch === "Bind").map((candidate: any) => candidate.statuses))
+      .toEqual([["Grappled"], ["Restrained"]]);
+    expect(activity(lash, "Escape the Lash").build.checkOverride).toMatchObject({ ability: "", associated: ["ath", "acr"] });
+    const doc = { name: "Couatl Herald's Lash", system: { properties: ["fin", "rch"] }, effects: [] };
+    lash.override.func({ enricher: { data: doc } });
+    expect(doc.system.properties).toEqual(expect.arrayContaining(["fin", "rch", "lgt"]));
+  });
+
+  it("turns the haze into a damage roll whose amount is entered, and maximises on prone targets", () => {
+    const glaive = named(ItemEnrichers.CryptKeeperGlaive, "Crypt Keeper Glaive", "weapon");
+    expect(glaive.addAutoAdditionalActivities).toBe(false);
+    expect(names(glaive)).toEqual(["Grim Harvest", "Haze Strike", "Calculate Maximum Damage"]);
+    const haze = activity(glaive, "Haze Strike");
+    expect(haze.init.type).toBe("damage");
+    // the necrotic carries no dice: the temporary hit points gained are entered as the situational bonus
+    expect(haze.build.damageParts).toEqual([expect.objectContaining({ number: null, bonus: "0", types: ["necrotic"] })]);
+    expect(effect(glaive, "Six Feet Under")).toBeDefined();
+    // the temporary hit points carry no duration of their own
+    expect(activity(glaive, "Grim Harvest").overrides.noeffect).toBe(false);
+    expect(effect(glaive, "Crypt Keeper Glaive: Grim Harvest")).toMatchObject({ activityMatch: "Grim Harvest", options: { transfer: false, durationSeconds: 60 } });
+  });
+
+  it("strikes and cleaves with the dragon-kindled edge, its haze lighting the wielder", () => {
+    const sword = named(ItemEnrichers.DragonKindledEdge, "Dragon-Kindled Edge", "weapon", "weapon", true);
+    expect(names(sword)).toEqual(["Dragonslayer Strike", "Kindled Cleave", "Haze Strike", "Lesser Draconic Resistance"]);
+    // the haze is its own damage roll, so the rule ignoring Resistance and Immunity reaches only its 6d6
+    expect(activity(sword, "Haze Strike").init.type).toBe("damage");
+    expect(activity(sword, "Haze Strike").build).toMatchObject({ includeBaseDamage: false, damageParts: [{ number: 6, denomination: 6 }] });
+    expect(effect(sword, "Dragon-Kindled Edge: Elemental Haze")).toMatchObject({ activityMatch: "Kindled Cleave", options: { durationSeconds: 60 } });
+    setDnd5e61Features(true);
+    try {
+      const rule = effect(sword, "Dragon-Kindled Edge: Ignore Damage Reduction");
+      expect(rule.changes.map((change: any) => change.type)).toEqual(["dnd5e.damage.ignore.resistance", "dnd5e.damage.ignore.immunity"]);
+      // scoped to this sword's Haze Strike only
+      for (const change of rule.changes) {
+        expect(JSON.stringify(change)).toContain("ddbimporter-self-identifier");
+        expect(JSON.parse(change.conditions)).toContainEqual({ k: "activity.name", o: "icontains", v: "Haze" });
+      }
+    } finally {
+      setDnd5e61Features(false);
+    }
+  });
+
+  it("colours the chromacloth's sling damage and leaves its fallbacks to the faefly's casts", () => {
+    const cloth = named(ItemEnrichers.Chromacloth, "Chromacloth", "weapon");
+    const doc = { system: { damage: { base: { number: 1, denomination: 4, types: ["bludgeoning"] } } } };
+    cloth.override.func({ enricher: { data: doc } });
+    expect(doc.system.damage.base.types).toEqual(["fire", "lightning", "poison", "cold"]);
+    // each color is a profile leaving only its own damage type
+    expect(activity(cloth, "Change Color").overrides.data.enchant).toEqual({ self: true });
+    const red = effect(cloth, "Red Cloth");
+    expect(red).toMatchObject({ type: "enchant", activityMatch: "Change Color" });
+    expect(red.changes.slice(1).map((change: any) => change.value)).toEqual(["-lightning", "-poison", "-cold"]);
+    expect(new Set(cloth.effects.map((profile: any) => profile.data._id)).size).toBe(4);
+    const faefly = named(ItemEnrichers.ClockworkFaefly, "Clockwork Faefly");
+    expect(faefly.activity).toMatchObject({ name: "Wind Up", activationType: "bonus" });
+    // DDB ships no casts for the faefly, so the enricher builds both and a fallback for each
+    expect(names(faefly)).toEqual(["Fly", "Cast Light", "Cast Faerie Fire", "Light", "Faerie Fire"]);
+  });
+
+  it("keeps every weapon side activity off midi's hit path", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.Chromacloth, "Chromacloth"],
+      [ItemEnrichers.CrateringQuarterstaff, "Cratering Quarterstaff"],
+      [ItemEnrichers.DeathKnell, "Death Knell"],
+      [ItemEnrichers.DiscordantThunderstave, "Discordant Thunderstave"],
+      [ItemEnrichers.CouatlHeraldsFang, "Couatl Herald's Fang (Dagger)"],
+      [ItemEnrichers.DragonKindledEdge, "Dragon-Kindled Edge"],
+      [ItemEnrichers.DragonTamerLance, "Dragon Tamer Lance"],
+      [ItemEnrichers.CryptKeeperGlaive, "Crypt Keeper Glaive"],
+      [ItemEnrichers.CinnabarRapier, "Cinnabar Rapier"],
+      [ItemEnrichers.ArchitectsDisdain, "Architect's Disdain"],
+    ] as const) {
+      const weapon = named(Enricher, name, "weapon");
+      const sides = weapon.additionalActivities.filter((candidate: any) => !["attack", "cast", "ddbmacro"].includes(candidate.init.type));
+      expect(sides.length).toBeGreaterThan(0);
+      for (const side of sides) expect(side.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    }
+  });
+
+  it("tolls on every trigger until the mask falls silent, and splits the thunderstave's echo by grip", () => {
+    const mask = named(ItemEnrichers.DeadRinger, "Dead Ringer");
+    expect(mask.activity).toMatchObject({ name: "Toll", noConsumeTargets: true });
+    expect(activity(mask, "Fall Silent").overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    const staff = named(ItemEnrichers.DiscordantThunderstave, "Discordant Thunderstave", "weapon");
+    expect(staff.additionalActivities.map((echo: any) => echo.build.damageParts[0].denomination)).toEqual([6, 8]);
+    expect(activity(named(ItemEnrichers.DeathKnell, "Death Knell", "weapon"), "Knell").build.targetOverride.affects.type).toBe("enemy");
+    // the steam stays where it was released
+    expect(named(ItemEnrichers.DragonTurtleShield, "Dragon Turtle Shield", "armor").activity.data.target.template).toMatchObject({ type: "radius", stationary: true });
+  });
+
+  it("rolls the cookie, repots the dryadleaf and leaves the inkbeetle no area", () => {
+    expect(named(ItemEnrichers.DoomsdayCookie, "Doomsday Cookie").activity).toMatchObject({ targetType: "self", data: { roll: { formula: "1d20" } } });
+    expect(named(ItemEnrichers.ClockworkInkbeetle, "Clockwork Inkbeetle").activity.noTemplate).toBe(true);
+    const repot = activity(named(ItemEnrichers.Dryadleaf, "Dryadleaf"), "Repot");
+    expect(repot.build.checkOverride).toMatchObject({ ability: "", associated: ["nat", "sur"], dc: { formula: "15" } });
+  });
+
+  it("casts with the item's own timing and DC", async () => {
+    const abjurer = await parsedCasts(ItemEnrichers.AbjurersGilder, ["Shield"]);
+    expect(abjurer.Shield.activation).toMatchObject({ type: "reaction", override: true });
+    const tentacles = await parsedCasts(ItemEnrichers.DarkFathomArmor, ["Evard's Black Tentacles"]);
+    expect(tentacles["Evard's Black Tentacles"].spell).toMatchObject({ challenge: { save: "15", override: true }, properties: expect.arrayContaining(["concentration"]) });
+    // the armor's own square around you, not the spell's
+    expect(tentacles["Evard's Black Tentacles"].range).toMatchObject({ units: "self", override: true });
+    expect(tentacles["Evard's Black Tentacles"].target.template).toMatchObject({ type: "square", size: "15" });
+    const club = await parsedCasts(ItemEnrichers.DruidicThrowingClub, ["Shillelagh"]);
+    expect(club.Shillelagh.activation).toMatchObject({ type: "bonus" });
+    // a cantrip you know: its components apply
+    expect(club.Shillelagh.spell.properties).toEqual([]);
+    const crook = named(ItemEnrichers.CoilCrook, "Coil Crook", "weapon");
+    expect(names(crook)).toContain("Transform");
+  });
+
+  it("stands a Cast X utility in for each DDB cast, dropped once the spell links", async () => {
+    const expected: [TEnricher, string, string, string, string, boolean][] = [
+      [ItemEnrichers.AbjurersGilder, "Abjurer's Gilder", "wondrous", "Shield", "reaction", false],
+      [ItemEnrichers.CircletOfTheHuntsmansThirdEye, "Circlet of the Huntsman's Third Eye", "wondrous", "Hunter's Mark", "bonus", true],
+      [ItemEnrichers.CoilCrook, "Coil Crook", "weapon", "Rope Trick", "action", false],
+      [ItemEnrichers.CouatlHeraldsRadiance, "Couatl Herald's Radiance", "weapon", "Shield", "reaction", true],
+      [ItemEnrichers.CouatlHeraldsRadiance, "Couatl Herald's Radiance", "weapon", "Sanctuary", "bonus", true],
+      [ItemEnrichers.CrownOfDeepWinter, "Crown of Deep Winter", "wondrous", "Fire Shield", "action", false],
+      [ItemEnrichers.DarkFathomArmor, "Dark Fathom Armor", "armor", "Evard's Black Tentacles", "action", false],
+      [ItemEnrichers.DirestoneDwarvenPick, "Direstone Dwarven Pick", "weapon", "Stone Shape", "action", true],
+      [ItemEnrichers.DragonTamerLance, "Dragon Tamer Lance", "weapon", "Find Steed", "action", false],
+      [ItemEnrichers.DruidicThrowingClub, "Druidic Throwing Club", "weapon", "Shillelagh", "bonus", false],
+    ];
+    for (const [Enricher, name, parsingType, spell, activation, charge] of expected) {
+      const fallback = activity(named(Enricher, name, parsingType), `Cast ${spell}`);
+      expect(fallback, name).toBeDefined();
+      expect(fallback.build.activationOverride.type, name).toBe(activation);
+      expect(fallback.overrides, name).toMatchObject({ addItemConsume: charge, data: { visibility: { requireMagic: true } } });
+      if (parsingType === "weapon") expect(fallback.overrides.data.midiProperties.otherActivityCompatible, name).toBe(false);
+    }
+    // like the linked cast, the gilder's fallback spends one of your own level 1 slots
+    expect(activity(named(ItemEnrichers.AbjurersGilder, "Abjurer's Gilder"), "Cast Shield").overrides.additionalConsumptionTargets)
+      .toEqual([expect.objectContaining({ type: "spellSlots", target: "1", value: "1" })]);
+    // own-use casts recover with the item's period; at-will ones spend nothing
+    expect(activity(named(ItemEnrichers.DarkFathomArmor, "Dark Fathom Armor", "armor"), "Cast Evard's Black Tentacles").overrides.data.uses.recovery[0].period).toBe("dusk");
+    expect(activity(named(ItemEnrichers.DruidicThrowingClub, "Druidic Throwing Club", "weapon"), "Cast Shillelagh").overrides.data.uses).toBeUndefined();
+    expect(names(named(ItemEnrichers.CouatlHeraldsRadiance, "Couatl Herald's Radiance"))).toHaveLength(6);
+
+    const activities: Record<string, any> = {
+      cast0: { type: "cast", name: "Find Steed (Dragon Tamer Lance)", consumption: { targets: [] }, spell: { uuid: "Compendium.test.spells.Item.cast0", challenge: {} } },
+      fallback: { type: "utility", name: "Cast Find Steed" },
+    };
+    const data = { name: "Dragon Tamer Lance", system: { activities } };
+    await build(ItemEnrichers.DragonTamerLance, { data, ddbParser: { data } }).cleanup();
+    expect(Object.keys(activities)).toEqual(["cast0"]);
+  });
+
+  it("clears the bowstaff's attack type so Bow Form's ranged type applies", async () => {
+    const activities: Record<string, any> = {
+      attack: { type: "attack", name: "", attack: { type: { value: "melee", classification: "weapon" } } },
+    };
+    const data = { name: "Arcanist's Bowstaff", system: { activities } };
+    await build(ItemEnrichers.ArcanistsBowstaff, { data, ddbParser: { data } }).cleanup();
+    expect(activities.attack.attack.type).toEqual({ value: "", classification: "weapon" });
+  });
+
+  it("lets an examiner see through the charlatan's wardrobe", () => {
+    const wardrobe = named(ItemEnrichers.CharlatansWardrobe, "Charlatan's Wardrobe");
+    expect(wardrobe.activity).toMatchObject({ name: "Change Appearance", targetType: "self" });
+    const check = activity(wardrobe, "See Through the Illusion");
+    expect(check.build.checkOverride).toMatchObject({ ability: "int", associated: ["inv"], dc: { formula: "13" } });
+    // the examiner's check, not the wearer's
+    expect(check.build.targetOverride.affects.type).toBe("creature");
+  });
+});

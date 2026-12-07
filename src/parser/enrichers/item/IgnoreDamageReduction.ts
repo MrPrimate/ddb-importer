@@ -20,8 +20,6 @@ interface IItemDamageRule {
 export default class IgnoreDamageReduction extends DDBEnricherData {
 
   static ITEMS: Record<string, IItemDamageRule> = {
-    // the generated "Restriction: Haze ..." attack carries the breath weapon's extra damage
-    "Dragon-Kindled Edge": { types: "ALL", immunity: true, activity: "Haze" },
     "Ear Cuff of the Vampire Bat": { types: "necrotic", immunity: true },
     // the lit hammer's extra fire is the generated "Restriction: when lit ..." attack
     "Forgemaster's Might": { types: "fire", immunity: false, activity: "when lit" },

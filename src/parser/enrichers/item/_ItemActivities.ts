@@ -1229,6 +1229,50 @@ export function setShotRange(enricher: DDBEnricherData, activity: IDDBAdditional
 }
 
 /**
+ * Keeps a weapon's side activity off midi's hit path: midi otherwise runs a compatible save, damage
+ * or utility after every attack with the weapon, spending its uses on each hit.
+ */
+export function offMidiHitPath(activity: IDDBAdditionalActivity): IDDBAdditionalActivity {
+  foundry.utils.setProperty(activity, "overrides.data.midiProperties.otherActivityCompatible", false);
+  return activity;
+}
+
+/**
+ * A second attack with the weapon whose hits add `parts` to its own damage, for extra dice that
+ * apply only on some hits ("the first target hit on each of your turns takes an extra 1d4"). It keeps
+ * the weapon's reach or range. `requireMagic` hides it until attuned; `charges` spends item charges,
+ * and `scalingMax` lets more charges add dice (scale `parts` with `scalingMode: "whole"`).
+ */
+export function weaponStrike(name: string, { parts, condition, requireMagic = false, charges, scalingMax }: {
+  parts: I5eDamagePart[]; condition: string; requireMagic?: boolean; charges?: number; scalingMax?: string;
+}): IDDBAdditionalActivity {
+  return {
+    init: { name, type: DDBEnricherData.ACTIVITY_TYPES.ATTACK, id: itemActivityId(name) },
+    build: {
+      generateAttack: true,
+      generateDamage: true,
+      generateActivation: true,
+      generateRange: false,
+      generateConsumption: false,
+      includeBaseDamage: true,
+      activationOverride: { type: "action", value: 1, condition },
+      noeffect: true,
+    },
+    overrides: {
+      noConsumeTargets: !charges,
+      addItemConsume: Boolean(charges),
+      ...(charges ? { itemConsumeValue: String(charges) } : {}),
+      ...(scalingMax ? { addScalingMode: "amount", addScalingFormula: "1", addConsumptionScalingMax: scalingMax } : {}),
+      noeffect: true,
+      data: {
+        ...(requireMagic ? { visibility: { requireMagic: true } } : {}),
+        damage: { includeBase: true, parts },
+      },
+    },
+  };
+}
+
+/**
  * An activity hint keeping DDB's extra dice off the weapon attack, for an enricher that gates them
  * instead. Only the primary attack is touched, so parsed saves and "Restriction:" attacks keep theirs.
  */
