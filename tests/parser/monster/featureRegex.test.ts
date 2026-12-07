@@ -333,6 +333,99 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     expect(mock.getTarget().affects).toMatchObject({ type: "creature", count: "3" });
   });
 
+  it.each([
+    "The test angel touches another creature. The target magically regains 9 (2d8) hit points.",
+    "With a brush of its wing, the test angel touches another creature within 5 feet of it, which regains 12 hit points.",
+  ])("heals the one creature a touch chooses, with no area: %s", (text) => {
+    const target = makeFeatureMock({ healingAction: true, strippedHtml: text }).getTarget();
+    expect(target).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "1" } });
+  });
+
+  it.each([
+    ["three bolts", "The test squid creates three bolts, each of which can strike a target the test squid can see within 90 feet of it. A target must make a DC 15 Dexterity saving throw."],
+    ["a redirected spell", "When a spell attack misses the test golem, the golem bounces the spell onto another creature within 60 feet of it."],
+    ["shed light", "The test frog fires two beams, each beam targeting a creature the frog can see within 90 feet of it. A struck target takes 7 (2d6) radiant damage and sheds dim light in a 5-foot radius until the end of its next turn."],
+  ])("reads no area from %s placed within a range", (_label, text) => {
+    expect(makeFeatureMock({ strippedHtml: text }).getTarget().template.type).toBe("");
+  });
+
+  it.each([
+    ["an ally", "When an ally the test hound can see within 20 feet of it falls unconscious, the hound howls and takes the Dash action."],
+    ["one humanoid that the fiend can see", "One humanoid that the test fiend can see within 30 feet of it must succeed on a DC 15 Wisdom saving throw or be charmed for 1 day."],
+  ])("reads no area from %s within a range", (_label, text) => {
+    expect(makeFeatureMock({ strippedHtml: text }).getTarget().template.type).toBe("");
+  });
+
+  it("reads the area named after a point chosen within a range", () => {
+    const target = makeFeatureMock({ strippedHtml: "The test geyser picks a spot the test geyser can see within 90 feet of it, and steam bursts up there. Each creature in a 15-foot sphere centered on that spot must succeed on a DC 11 Constitution saving throw or be blinded." }).getTarget();
+    expect([target.template.type, target.template.size]).toEqual(["sphere", "15"]);
+  });
+
+  it("heals the ally a heal names within a range, not the monster", () => {
+    const text = "The test lantern sends a warm glow to one ally the lantern can see within 40 feet of it, and that ally regains 7 (2d6) hit points.";
+    const target = makeFeatureMock({ healingAction: true, strippedHtml: text }).getTarget();
+    expect(target).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "1" } });
+  });
+
+  it("keeps the area around everyone after a range target", () => {
+    const text = "The test vine hurls the creatures it is holding to a space the vine can see within 10 feet of it. Each creature within 10 feet of the vine, other than those it hurled, must succeed on a DC 13 Dexterity saving throw or be knocked prone.";
+    const target = makeFeatureMock({ strippedHtml: text }).getTarget();
+    expect([target.template.type, target.template.size]).toEqual(["radius", "10"]);
+    expect(target.affects.count).toBe("");
+  });
+
+  it("reads no target from the creature of a trigger", () => {
+    const text = "When an ally the test guard can see within 30 feet of it is hit by an attack, the attacker must succeed on a DC 13 Wisdom saving throw or be frightened.";
+    const target = makeFeatureMock({ strippedHtml: text }).getTarget();
+    expect(target.affects.count).not.toBe("1");
+  });
+
+  it("gives no count of one to a target per bolt", () => {
+    const text = "The test cloud makes two bolts, each of which can strike a target the cloud can see within 60 feet of it. A target must make a DC 12 Dexterity saving throw.";
+    expect(makeFeatureMock({ strippedHtml: text }).getTarget().affects.count).not.toBe("1");
+  });
+
+  it.each([
+    "Any creature the test sentinel can see within 30 feet of it must succeed on a DC 13 Wisdom saving throw.",
+    "Creatures the test sentinel can see within 30 feet of it must succeed on a DC 13 Wisdom saving throw.",
+  ])("keeps the area of everyone a quantifier names: %s", (text) => {
+    const target = makeFeatureMock({ strippedHtml: text }).getTarget();
+    expect([target.template.type, target.template.size]).toEqual(["radius", "30"]);
+  });
+
+  it("carries a counted range target's count", () => {
+    const text = "The test brazier picks up to three creatures the brazier can see within 60 feet of it and showers them with sparks. Each target must make a DC 13 Dexterity saving throw.";
+    const target = makeFeatureMock({ strippedHtml: text }).getTarget();
+    expect(target.affects).toMatchObject({ type: "creature", count: "3" });
+  });
+
+  it.each([
+    ["each beam targeting a creature the test frog can see ", true],
+    ["an ally the test gnoll can see ", true],
+    ["One Humanoid that the test fiend can see ", true],
+    ["All hostile creatures the test sentinel can see ", false],
+    ["Each creature of its choice that the test dragon can see ", false],
+  ])("reads '%s' as a range target: %s", (before, expected) => {
+    expect(DDBMonsterFeature.isRangeTargetBefore(before)).toBe(expected);
+  });
+
+  it("keeps the area of every creature seen within a distance", () => {
+    const target = makeFeatureMock({ strippedHtml: "All hostile creatures the test sentinel can see within 30 feet of it must make a DC 13 Wisdom saving throw." }).getTarget();
+    expect([target.template.type, target.template.size]).toEqual(["radius", "30"]);
+  });
+
+  it("keeps 'another' when the only later choice is a menu", () => {
+    expect(DDBMonsterFeature.chosenTargets("The test healer touches another creature, which regains 8 hit points. The healer then chooses one of the following songs.")).toEqual({ count: "1", creature: true });
+  });
+
+  it("keeps 'another' when the only later choice is not a creature", () => {
+    expect(DDBMonsterFeature.chosenTargets("The test priest touches another creature, which regains 8 hit points, then targets one object within 30 feet of it.")).toEqual({ count: "1", creature: true });
+  });
+
+  it("lets a counted choice outweigh 'another' in a trigger", () => {
+    expect(DDBMonsterFeature.chosenTargets("When an enemy targets another creature, the test guardian chooses two creatures within 30 feet.")?.count).toBe("2");
+  });
+
   it("does not read the noun 'target' as a chosen target", () => {
     const mock = makeFeatureMock({ strippedHtml: "If the lurker hits the target three times in one turn, the target bursts. Creatures within 30 feet of it take 7 (2d6) acid damage." });
     expect([mock.getTarget().template.type, mock.getTarget().template.size]).toEqual(["radius", "30"]);

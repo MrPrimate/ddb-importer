@@ -170,26 +170,96 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   }
 
   /**
-   * Targets a text chooses ("targets one humanoid", "touches one willing creature", "chooses one
-   * humanoid", "targets up to three creatures", the 2024 "DC 13, one Humanoid"): the most it can
-   * pick, and whether they are creatures. "One or more" is a choice with no maximum, so its count
-   * stays open.
+   * Whether the text before a "within N feet" ends with a seen or other target the distance is the
+   * range of ("an ally the bonesplitter can see", "one Humanoid that the fiend can see"). "All
+   * hostile creatures the sentinel can see within 30 feet of it" takes every one of them, so that
+   * distance stays the area; "each beam targeting a creature the seer can see" picks one creature
+   * per beam, so it does not. The "it can see" forms are left to the area search's lookbehind, which
+   * skips them and keeps looking for a real area.
+   */
+  static isRangeTargetBefore(before: string): boolean {
+    return DDBMonsterFeature.rangeTargetBefore(before) !== null;
+  }
+
+  /**
+   * Whether a distance after a range target is the feature's area: a named shape ("Each creature
+   * in a 10-foot sphere centered on that point") or a distance around everyone in its sentence
+   * ("All other creatures within 15 feet of the treant"), but not light the target sheds ("in a
+   * 10-foot radius") or a loose distance ("a willing ally within 5 feet of the original target").
+   */
+  static #isAreaAfterRangeTarget(text: string, match: RegExpExecArray, namedShapes: string[]): boolean {
+    const before = text.slice(0, match.index);
+    if ((/\blight $/i).test(before)) return false;
+    if (namedShapes.includes(match[2].toLowerCase())) return true;
+    const sentence = before.slice(before.lastIndexOf(". ") + 1);
+    return (/\b(?:all|each|every)\s+(?:(?!(?:a|an|one)\b)[\w'’-]+\s+){0,4}$/i).test(sentence);
+  }
+
+  /**
+   * The seen or other target a "within N feet" distance is the range of (see `isRangeTargetBefore`):
+   * whether it is a creature ("an ally", "one Humanoid", but not "a point on the ground"), how many
+   * ("up to three creatures" is 3, a singular noun 1, a bare plural open), and whether it names
+   * the creature of a trigger ("When an ally the wight can see within 5 feet of them is hit"),
+   * which is not who the feature affects.
+   */
+  static rangeTargetBefore(before: string): { creature: boolean; count: string; trigger: boolean } | null {
+    const target = (/(?:\b([\w'’-]+) (?:that )?the (?:[\w'’-]+ ){1,3}can see|\banother (creature)) $/i).exec(before);
+    if (!target) return null;
+    const lead = before.slice(0, target.index);
+    if ((/\b(?:all|any|each|every)\s+(?:(?!(?:a|an|one)\b)[\w'’-]+\s+){0,5}$/i).test(lead)) return null;
+    const noun = (target[1] ?? target[2]).toLowerCase();
+    const sentence = lead.slice(Math.max(lead.lastIndexOf(". "), lead.lastIndexOf(": ")) + 1);
+    const creatureTypes = Object.keys(CONFIG.DND5E?.creatureTypes ?? {});
+    const singular = ["creature", "target", "ally", "enemy", "humanoid", ...creatureTypes];
+    const plural = ["creatures", "targets", "allies", "enemies", "humanoids", ...creatureTypes.map((type) => `${type}s`)];
+    const words = DICTIONARY.numbers.filter((entry) => !entry.natural.includes(" ") && entry.natural !== "a");
+    const counted = new RegExp(`\\b(${words.map((entry) => entry.natural).join("|")})\\s+(?:[\\w'’-]+\\s+){0,3}$`, "i").exec(lead);
+    const countWord = counted?.[1].toLowerCase();
+    // a plural opening its sentence with no count is everyone ("Creatures the sentinel can see
+    // within 30 feet of it have disadvantage")
+    if (plural.includes(noun) && !countWord && (/^\s*(?:[\w'’-]+\s+){0,2}$/).test(sentence)) return null;
+    // one target per bolt ("three bolts, each of which can strike a target") is no count of one
+    const perEach = (/\beach\b[^.]{0,40}\b(?:a|an)\s+$/i).test(lead);
+    const count = countWord
+      ? `${words.find((entry) => entry.natural === countWord)?.num ?? ""}`
+      : singular.includes(noun) && !perEach ? "1" : "";
+    const trigger = (/^\s*(?:when|whenever|if|after|in response to)\b[^,]*$/i).test(sentence);
+    return { creature: singular.includes(noun) || plural.includes(noun), count, trigger };
+  }
+
+  /**
+   * Targets a text chooses ("targets one humanoid", "touches one willing creature", "touches another
+   * creature", "chooses one humanoid", "targets up to three creatures", the 2024 "DC 13, one
+   * Humanoid"): the most it can pick, and whether they are creatures. "One or more" is a choice
+   * with no maximum, so its count stays open.
    */
   static chosenTargets(text: string): { count: string; creature: boolean } | null {
     const words = DICTIONARY.numbers.filter((entry) => !entry.natural.includes(" ") && entry.natural !== "a");
     const word = words.map((entry) => entry.natural).join("|");
-    const match = new RegExp(`\\b(targets|can target|touches|chooses|DC \\d+,) (?:up to )?(${word})(?: or (${word}|more))?\\b((?: [\\w-]+){1,5})`, "i").exec(text);
-    if (!match) return null;
-    const most = (match[3] ?? match[2]).toLowerCase();
-    const count = words.find((entry) => entry.natural === most)?.num;
     // the noun can follow a size or a condition: "one Large or smaller creature", "one incapacitated
     // creature"
     const creatureTypes = Object.keys(CONFIG.DND5E?.creatureTypes ?? {});
-    const nouns = ["creature", "target", "humanoid", ...creatureTypes];
-    const creature = match[4].trim().split(/\s+/).some((noun) => nouns.includes(noun.toLowerCase().replace(/s$/, "")));
-    // "chooses one of the following" is not a target
-    if (match[1].toLowerCase() === "chooses" && !creature) return null;
-    return { count: count ? `${count}` : "", creature };
+    const nouns = ["creature", "target", "humanoid", "ally", "enemy", ...creatureTypes];
+    const candidates = [...text.matchAll(new RegExp(`\\b(targets|can target|touches|chooses|DC \\d+,) (?:up to )?(${word}|another)(?: or (${word}|more))?\\b((?: [\\w-]+){1,5})`, "gi"))]
+      .map((match) => {
+        const most = (match[3] ?? match[2]).toLowerCase();
+        const count = most === "another" ? 1 : words.find((entry) => entry.natural === most)?.num;
+        const creature = match[4].trim().split(/\s+/).some((noun) => nouns.includes(noun.toLowerCase().replace(/ies$/, "y").replace(/s$/, "")));
+        return { another: match[2].toLowerCase() === "another", count: count ? `${count}` : "", creature,
+          // "chooses one of the following" is not a target
+          menu: match[1].toLowerCase() === "chooses" && !creature };
+      });
+    // the first choice decides unless it is "another" in a trigger ("When an enemy
+    // targets another creature, the guardian chooses two creatures"), which yields to a later
+    // counted choice of creatures; a menu ("chooses one of the following") is never one, so it
+    // leaves the "another" standing
+    const first = candidates[0];
+    if (!first) return null;
+    const chosen = first.another
+      ? candidates.find((candidate) => !candidate.another && candidate.creature) ?? first
+      : first;
+    if (chosen.menu) return null;
+    return { count: chosen.count, creature: chosen.creature };
   }
 
   /**
@@ -1252,7 +1322,11 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     const creatureTargetCount = (/(each|one|a|the) creature(?: or object)?/ig).exec(matchText);
     const creatureCountWord = creatureTargetCount?.[1]?.toLowerCase() ?? "";
     const singleCreatureWord = ["one", "a", "the"].includes(creatureCountWord);
+    // "the creatures they are grappling" are creatures, but their count is not one
+    const pluralCreatures = creatureTargetCount !== null
+      && matchText.charAt((creatureTargetCount.index ?? 0) + creatureTargetCount[1].length + " creature".length) === "s";
     let chosenTargets: { count: string; creature: boolean } | null = null;
+    let rangeTarget: { creature: boolean; count: string; trigger: boolean } | null = null;
 
     if (spannedLineMatch) {
       target.template.size = spannedLineMatch[2];
@@ -1299,7 +1373,21 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       const aoeSizeRegex = /(?<!creatures? (?:it|you) can see |targets? (?:it|you) can see |objects? (?:it|you) can see |one creature |a creature |the creature |that creature )(?:(?:within|in a|fills a|emits a|creates a) |(?<=DC \d{1,2}, ))(\d+)(?: |-)(?:feet|foot|ft|ft\.)(?: |-)(cone|radius|emanation|sphere|line|cube|of it|of an|of the|of you|of yourself)(\w+[. ])?/ig;
 
       // each creature that isn’t an Undead in a 20-foot Emanation originating from the lich.
-      const aoeSizeMatch = aoeSizeRegex.exec(matchText);
+      let aoeSizeMatch = aoeSizeRegex.exec(matchText);
+      // the distance a seen or other target is chosen within ("a target the kraken can see within
+      // 120 feet of it", "another creature within 5 feet of the target") is a range. Only a later
+      // named shape ("a point on the ground the willow can see within 60 feet of them. Each creature
+      // in a 10-foot sphere centered on that point") or a distance around everyone in its sentence
+      // ("All other creatures within 15 feet of the treant") is the feature's area: a later loose
+      // distance ("a willing ally within 5 feet of the original target") or light the target sheds
+      // ("in a 10-foot radius") is not.
+      const namedShapes = ["cone", "radius", "emanation", "sphere", "line", "cube"];
+      if (aoeSizeMatch) rangeTarget = DDBMonsterFeature.rangeTargetBefore(matchText.slice(0, aoeSizeMatch.index));
+      if (rangeTarget) {
+        do {
+          aoeSizeMatch = aoeSizeRegex.exec(matchText);
+        } while (aoeSizeMatch && !DDBMonsterFeature.#isAreaAfterRangeTarget(matchText, aoeSizeMatch, namedShapes));
+      }
 
       // console.warn(`Target generation for ${this.name}`, {
       //   aoeSizeMatch,
@@ -1364,19 +1452,26 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     }
 
     // "targets up to three creatures ... then regains 30 hit points": the heal is its own self activity
-    if (target.template.type === "" && this.healingAction && !chosenTargets?.creature) {
+    const affectedRangeTarget = rangeTarget?.creature && !rangeTarget.trigger ? rangeTarget : null;
+    if (target.template.type === "" && this.healingAction && !chosenTargets?.creature && !affectedRangeTarget) {
       target.affects.type = "self";
     }
 
     const targetsCreature = this._targetsCreature();
     if (targetsCreature || creatureTargetCount) {
-      target.affects.count = singleCreatureWord ? "1" : "";
+      target.affects.count = singleCreatureWord && !pluralCreatures ? "1" : "";
       target.affects.type = creatureTargetCount && creatureTargetCount[2] ? "creatureOrObject" : "creature";
     }
 
     if (chosenTargets && target.template.type === "") {
       if (chosenTargets.count) target.affects.count = chosenTargets.count;
       if (chosenTargets.creature && target.affects.type === "") target.affects.type = "creature";
+    } else if (affectedRangeTarget && target.template.type === "" && target.affects.type === ""
+      && !this.meleeAttack && !this.rangedAttack) {
+      // "One ally the nexus can see within 30 feet of them ... regains 27 (5d10) hit points"; an
+      // attack's target is its own, whatever creature a rider picks
+      target.affects.type = "creature";
+      if (affectedRangeTarget.count) target.affects.count = affectedRangeTarget.count;
     }
 
     if (target.affects.type === "" && this.meleeAttack) {
