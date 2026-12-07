@@ -7,6 +7,7 @@ export * as BeastOfTheSea from "./BeastOfTheSea/_module";
 export * as BeastOfTheSky from "./BeastOfTheSky/_module";
 export * as Beholder from "./Beholder/_module";
 export * as BladeOfDisaster from "./BladeOfDisaster/_module";
+export * as BloodLeech from "./BloodLeech/_module";
 export * as BoneSwarm from "./BoneSwarm/_module";
 export * as CarrionCrawler from "./CarrionCrawler/_module";
 export * as ClayGolem from "./ClayGolem/_module";

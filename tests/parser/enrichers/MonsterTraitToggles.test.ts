@@ -8,6 +8,9 @@ import FearOfFire from "../../../src/parser/enrichers/monster/Generic/FearOfFire
 import ConditionSaveAdvantage from "../../../src/parser/enrichers/monster/Generic/ConditionSaveAdvantage";
 import StatusRider from "../../../src/parser/enrichers/monster/Generic/StatusRider";
 import Displacement from "../../../src/parser/enrichers/monster/Generic/Displacement";
+import IgnoresDifficultTerrain from "../../../src/parser/enrichers/monster/Generic/IgnoresDifficultTerrain";
+import TreeStride from "../../../src/parser/enrichers/monster/Generic/TreeStride";
+import RockCatching from "../../../src/parser/enrichers/monster/Generic/RockCatching";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -238,5 +241,52 @@ describe("monster Displacement", () => {
 
   it("ignores other text", () => {
     expect(feature(Displacement, "Displacement", "The test cat swaps places with an ally.").effects).toEqual([]);
+  });
+});
+
+describe("monster IgnoresDifficultTerrain", () => {
+  it.each([
+    ["The test squid ignores difficult terrain, and magical effects can't reduce its speed.", "all"],
+    ["The test goat ignores nonmagical difficult terrain.", "nonmagical"],
+    ["Testra's movement is unaffected by Difficult Terrain.", "all"],
+    ["The test raptor ignores non-magical difficult terrain.", "nonmagical"],
+  ])("adds the terrain to the ignored set: %s", (text, value) => {
+    const [effect] = feature(IgnoresDifficultTerrain, "Unhindered", text).effects;
+    expect(effect).toMatchObject({ name: "Unhindered", options: { transfer: true } });
+    expect(effect.changes.map((c: any) => [c.key, c.value])).toEqual([["system.attributes.movement.ignoredDifficultTerrain", value]]);
+  });
+
+  it.each([
+    "While in contact with water, the test nymph ignores difficult terrain.",
+    "The test camel ignores difficult terrain created by dirt or sand.",
+    "The test eel ignores difficult terrain, but only in water.",
+    "The test lizard has advantage on saving throws against being knocked prone.",
+  ])("keeps a conditional or narrower wording as text: %s", (text) => {
+    expect(feature(IgnoresDifficultTerrain, "Sure Footing", text).effects).toEqual([]);
+  });
+});
+
+describe("monster TreeStride", () => {
+  it("makes the teleport target the creature with no area", () => {
+    const e = feature(TreeStride, "Tree Stride", "If within 5 feet of a Large tree, the test sprite teleports to a space within 5 feet of a second Large tree that is within 30 feet of the first tree.");
+    expect(e.activity).toMatchObject({ targetSelf: true, noTemplate: true });
+  });
+
+  it("leaves a movement wording with no activity alone", () => {
+    expect(feature(TreeStride, "Tree Stride", "Once on its turn, the test sprite can use 10 feet of its movement to step into one tree.").activity).toBeNull();
+  });
+});
+
+describe("monster RockCatching", () => {
+  it("targets the creature making its own save", () => {
+    const e = feature(RockCatching, "Rock Catching", "If a rock is hurled at the test giant, it can, with a successful DC 10 Dexterity saving throw, catch it.");
+    e.ddbParser.isSave = true;
+    expect(e.activity).toMatchObject({ targetSelf: true, noTemplate: true });
+  });
+
+  it("leaves a wording with no save alone", () => {
+    const e = feature(RockCatching, "Rock Catching", "The test giant reduces the damage by 1d10.");
+    e.ddbParser.isSave = false;
+    expect(e.activity).toBeNull();
   });
 });

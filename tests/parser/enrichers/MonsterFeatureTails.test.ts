@@ -13,6 +13,8 @@ import StagedSave from "../../../src/parser/enrichers/monster/Generic/StagedSave
 import InfernalWound from "../../../src/parser/enrichers/monster/Generic/InfernalWound";
 import FeyMelody from "../../../src/parser/enrichers/monster/Generic/FeyMelody";
 import StatusRider from "../../../src/parser/enrichers/monster/Generic/StatusRider";
+import StirgeBloodDrain from "../../../src/parser/enrichers/monster/Stirge/BloodDrain";
+import BloodLeechBloodDrain from "../../../src/parser/enrichers/monster/BloodLeech/BloodDrain";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -470,5 +472,29 @@ describe("monster StatusRider", () => {
   it("names the effect without the feature's recharge suffix", () => {
     expect(feature(StatusRider, "Euphoria Breath (Recharge 5-6)", "Failure: The target has the Incapacitated condition until the end of its next turn.").effects[0].name)
       .toBe("Euphoria Breath: Incapacitated");
+  });
+});
+
+describe("hit point loss as a plain roll", () => {
+  it("rolls an attached bloodsucker's loss at the start of its turns, outside the weapon's damage", () => {
+    const e = feature(StirgeBloodDrain, "Blood Drain", "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage, and the test bat latches on. Once latched, at the start of each of the test bat's turns, the target loses 4 (1d4 + 2) hit points.");
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Blood Loss", type: "utility" });
+    expect(extra.build).toMatchObject({
+      generateRoll: true,
+      generateDamage: false,
+      rollOverride: { formula: "1d4 + 2" },
+      activationOverride: { type: "turnStart" },
+    });
+  });
+
+  it("adds nothing when the text names no loss", () => {
+    expect(feature(StirgeBloodDrain, "Blood Drain", "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage.").additionalActivities).toEqual([]);
+  });
+
+  it("turns an attached leech's drain into a plain roll", () => {
+    const e = feature(BloodLeechBloodDrain, "Blood Drain", "While stuck to a host, the test leech sucks hard: the attached creature loses 7 (2d6) Hit Points.");
+    expect(e.type).toBe("utility");
+    expect(e.activity?.data).toMatchObject({ roll: { formula: "2d6" } });
   });
 });
