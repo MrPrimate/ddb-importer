@@ -10,7 +10,10 @@ import { riders, toggleOffChanges } from "../data/SelfEnchant";
  * The drink spends one of the stack's quantity (`spendOwnQuantity`), so the item stays at quantity 0
  * and the enchantment outlives the last potion. dnd5e removes a self-enchantment on the activity's
  * next use, so while it is applied Drink is renamed for that and spends nothing. The generic tracking
- * effect is off: the rider effect does that job.
+ * effect is off: the rider effect does that job. Neither effect takes an expiry from the description,
+ * whose "until the end of its next turn" belongs to some other effect: the enchantment takes the
+ * drink's duration from dnd5e, which only stamps an effect with no expiry, and the rider effect
+ * lasts as long as the enchantment.
  */
 
 export const ACTIVE_CONSUMABLE_OVERRIDE: IDDBOverrideData = { spendOwnQuantity: true, trackingEffect: false };
@@ -70,6 +73,7 @@ export function activeConsumableEffects({
       options: {
         transfer: true,
         durationSeconds: null,
+        expiry: null,
         description,
         ...(riderEffect.options ?? {}),
       },
@@ -80,6 +84,7 @@ export function activeConsumableEffects({
       type: "enchant",
       activityMatch: drinkName,
       changes: toggleOffChanges(endName),
+      options: { expiry: null },
       data: {
         flags: {
           ddbimporter: riders({ activities: activityRiders, effects: [effectId] }),

@@ -67,6 +67,10 @@ export default class Revelations extends TrickWeapon {
         save: { ability: ["str"], calculation: "str" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["slashing"] })],
         condition: "Transformed: once on each of your turns when you hit a creature",
+        // the creature hit, at the Whip's 10-foot reach too
+        range: { value: null, units: "spec", special: "The creature hit" },
+        // the description's only duration is the Cleaver's hour-long curse, not Crush's
+        data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
     ];
   }
