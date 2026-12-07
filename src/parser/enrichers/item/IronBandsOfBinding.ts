@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { ACTOR_PROF_ATTACK_BONUS } from "./_ItemActivities";
 
 export default class IronBandsOfBinding extends DDBEnricherData {
 
@@ -10,7 +11,7 @@ export default class IronBandsOfBinding extends DDBEnricherData {
     return {
       data: {
         attack: {
-          bonus: "@prof",
+          bonus: ACTOR_PROF_ATTACK_BONUS,
           ability: "dex",
           type: {
             value: "ranged",

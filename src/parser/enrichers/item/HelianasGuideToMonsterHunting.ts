@@ -32,10 +32,11 @@ export default class HelianasGuideToMonsterHunting extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        // equipment has no weapon proficiency, so the bonus adds it when any of the four skills is proficient
+        // equipment has no weapon proficiency, so the bonus adds it when any of the four skills is
+        // proficient; the item's own term is taken off, as in ACTOR_PROF_ATTACK_BONUS (_ItemActivities)
         attack: {
           ability: "str",
-          bonus: "min(1, floor(max(@skills.arc.value, @skills.his.value, @skills.nat.value, @skills.rel.value))) * @prof",
+          bonus: "min(1, floor(max(@skills.arc.value, @skills.his.value, @skills.nat.value, @skills.rel.value))) * @attributes.prof - @item.prof.flat",
           type: { value: "melee", classification: "weapon" },
         },
         range: { value: "5", units: "ft", special: "", override: true },
@@ -68,8 +69,8 @@ export default class HelianasGuideToMonsterHunting extends DDBEnricherData {
     return result;
   }
 
-  // dnd5e counts NPCs proficient with any equipment, which would add a second Proficiency Bonus to
-  // the attack's own skill-based term
+  // dnd5e counts NPCs proficient with any equipment; the book is set not proficient so the sheet
+  // shows the skill-based term as the attack's only proficiency
   override get override(): IDDBOverrideData {
     return {
       func: ({ enricher }) => {

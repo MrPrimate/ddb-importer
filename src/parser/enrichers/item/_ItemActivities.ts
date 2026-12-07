@@ -4,6 +4,17 @@ import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
 
+/**
+ * Attack bonus giving an item's attack the wielder's Proficiency Bonus exactly once. dnd5e adds the
+ * item's own proficiency term to every attack and writes that term into the attack's roll data as
+ * `prof`, so "@prof" in an attack bonus reads the item's term rather than the actor's bonus: 0 on a
+ * consumable or wondrous item a character carries (adding nothing), and a second copy on an item
+ * counted proficient (an NPC's equipment, a consumable with Tavern Brawler). The actor's bonus less
+ * the item's own term totals one Proficiency Bonus in every case. Flat attacks keep the actor's
+ * `@prof`, since dnd5e adds no item term to them.
+ */
+export const ACTOR_PROF_ATTACK_BONUS = "@attributes.prof - @item.prof.flat";
+
 /** An item's unmodified source text, including property rules kept outside its description. */
 export function itemText(enricher: DDBEnricherData): string {
   const source = (enricher.ddbParser as DDBItem).ddbDefinition;

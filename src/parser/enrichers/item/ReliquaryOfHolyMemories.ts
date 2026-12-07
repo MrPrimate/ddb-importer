@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemFeature } from "./_ItemActivities";
+import { ACTOR_PROF_ATTACK_BONUS, itemFeature } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
 
 /**
@@ -34,7 +34,7 @@ export default class ReliquaryOfHolyMemories extends DDBEnricherData {
       ],
       data: {
         // a rod record has no weapon proficiency of its own; the cleric or paladin it needs is proficient with maces
-        attack: { ability: "str", bonus: "@prof", type: { value: "melee", classification: "weapon" } },
+        attack: { ability: "str", bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: "melee", classification: "weapon" } },
         damage: { includeBase: false },
         range: { override: true, value: "5", units: "ft" },
         duration: { override: true, value: "", units: "inst" },

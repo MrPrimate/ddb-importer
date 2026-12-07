@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemProperty } from "./_ItemActivities";
+import { ACTOR_PROF_ATTACK_BONUS, itemProperty } from "./_ItemActivities";
 
 /**
  * Tongueworm (Exploring Eberron), a daelkyr symbiont. Worm Strike, a Bonus Action, is an Unarmed
@@ -36,7 +36,7 @@ export default class Tongueworm extends DDBEnricherData {
         range: { value: "5", units: "ft" },
         noeffect: true,
         data: {
-          attack: { ability: "dex", bonus: "@prof", type: { value: "melee", classification: "unarmed" } },
+          attack: { ability: "dex", bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: "melee", classification: "unarmed" } },
           visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }),

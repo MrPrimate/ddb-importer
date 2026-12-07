@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity } from "./_ItemActivities";
+import { ACTOR_PROF_ATTACK_BONUS, itemActivity } from "./_ItemActivities";
 
 /**
  * Concealed Blade (Grim Hollow): when you roll Initiative, a Dexterity (Deception) check opposed by
@@ -43,13 +43,10 @@ export default class ConcealedBlade extends DDBEnricherData {
         rangeValue: 5,
         overrideRange: true,
         data: {
-          // dnd5e gives a consumable's attack no Proficiency Bonus (only Tavern Brawler adds it), and
-          // it overwrites @prof in the attack's roll data with the item's own term, so "@prof" here
-          // would read 0. Adding the actor's bonus less the item's own gives a dagger user the bonus
-          // once, with or without Tavern Brawler.
+          // a consumable's attack has no Proficiency Bonus of its own (only Tavern Brawler adds it)
           attack: {
             ability: "dex",
-            bonus: "@attributes.prof - @item.prof.flat",
+            bonus: ACTOR_PROF_ATTACK_BONUS,
             type: { value: "melee", classification: "weapon" },
           },
           damage: {

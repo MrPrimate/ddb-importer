@@ -11922,9 +11922,19 @@ describe("The Griffon's Saddlebag: Book Two item pass, R (2026-12-06)", () => {
   it("counts the reliquary's bones by rarity and strikes as a mace", () => {
     const reliquary = named(ItemEnrichers.ReliquaryOfHolyMemories, "Reliquary of Holy Memories (Very Rare)", "rod");
     expect(reliquary.type).toBe("attack");
-    expect(reliquary.activity).toMatchObject({ name: "Mace Strike", data: { attack: { bonus: "@prof" } } });
+    expect(reliquary.activity).toMatchObject({ name: "Mace Strike", data: { attack: { bonus: "@attributes.prof - @item.prof.flat" } } });
     expect(names(reliquary)).toEqual(["Holy Memories"]);
     expect(reliquary.additionalActivities[0].build.activationOverride.condition).toContain("4 additional spells");
+  });
+
+  it("adds the wielder's Proficiency Bonus once to item attacks, never the item's own @prof term", () => {
+    const bonus = "@attributes.prof - @item.prof.flat";
+    expect(named(ItemEnrichers.IronBandsOfBinding, "Iron Bands of Binding").activity.data.attack.bonus).toBe(bonus);
+    expect(named(ItemEnrichers.Tongueworm, "Tongueworm").additionalActivities[0].overrides.data.attack.bonus).toBe(bonus);
+    const scarab = named(ItemEnrichers.ThrowingScarab, "Throwing Scarab");
+    expect(scarab.additionalActivities.map((activity: any) => activity.overrides.data.attack.bonus)).toEqual([bonus, bonus]);
+    const guide = named(ItemEnrichers.HelianasGuideToMonsterHunting, "Heliana's Guide to Monster Hunting");
+    expect(guide.activity.data.attack.bonus).toMatch(/\) \* @attributes\.prof - @item\.prof\.flat$/);
   });
 
   it("splits the rift sheath's forms between the staff and the swords", () => {
