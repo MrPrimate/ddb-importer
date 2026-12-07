@@ -577,6 +577,27 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   }
 
   /**
+   * Marks a feature that rolls an attack, save or damage as magical when its text says its own
+   * effect is magic (a magical eye ray, a creature that "magically emits psychic energy"), so
+   * Magic Resistance and similar traits apply to it. A weapon attack keeps its damage nonmagical
+   * unless the text makes the attack itself magical: a curse riding on a claw is magic, the claw
+   * is not, so it only carries midi's magic effect property.
+   */
+  _markOwnMagic() {
+    const rolls = Object.values(this.data.system.activities ?? {})
+      .some((activity) => ["attack", "save", "damage"].includes(activity.type ?? ""));
+    if (!rolls) return;
+    const magicalAttack = DDBDescriptions.declaresOwnAttackMagical(this.strippedHtml);
+    if (!magicalAttack && !DDBDescriptions.describesOwnMagic(this.strippedHtml)) return;
+    foundry.utils.setProperty(this.data, "flags.midiProperties.magiceffect", true);
+    if (!magicalAttack && this.data.type === "weapon") return;
+    this.data.system.properties = utils.addToProperties(
+      this.data.system.properties as (TWeaponProperties | TFeatProperties)[], "mgc",
+    ) as typeof this.data.system.properties;
+    foundry.utils.setProperty(this.data, "flags.midiProperties.magicdam", true);
+  }
+
+  /**
    * Later-turn damage is taken out of the hit parts, so when neither the Ongoing Damage activity
    * nor the feature's enricher rolls it (an enricher that sets a type or its own activities
    * declines the queue), the damage is on no activity at all. Recorded as a damage warning so the
@@ -3622,6 +3643,7 @@ ${this.data.system.description.value}
       await this.enricher.addAdditionalActivities(this);
       this.#warnUnbuiltRecurringDamage();
       this._generateEffects();
+      this._markOwnMagic();
     }
 
     foundry.utils.setProperty(this.data, "flags.monsterMunch.actionData.damage", this.actionData.damage);

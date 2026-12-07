@@ -2029,4 +2029,79 @@ export default class DDBDescriptions {
     return results;
   };
 
+  /**
+   * Wordings where "magic" names something other than the feature's own effect: spells and magic
+   * items, resistances and immunities, healing or restoration by other means, and what ends,
+   * suppresses or sees through someone else's magic.
+   */
+  static #NOT_OWN_MAGIC_REGEX = new RegExp([
+    /\b(?:detect|dispel) magic\b/,
+    /\bmagic (?:missile|weapon|circle|mouth|jar|aura)s?\b/,
+    /\bantimagic\b/,
+    /\bmagic(?:al)? (?:items?|objects?|weapons?|armor|control gem|potions?|prosthetic\w*|properties)\b/,
+    /\b(?:limited )?magic (?:resistance|immunity)\b/,
+    /\b(?:a|the) magic action\b/,
+    /\bnon-?magic(?:al)?\b/,
+    /\b(?:or|and|,) (?:other|similar|comparable|any) magic(?:al)?(?: effects?)?\b/,
+    /\b(?:spells?|curse|restoration|heal|wish)\b,? (?:or|and) (?:other |similar )?magic(?:al)?(?: effects?)?\b/,
+    /\b(?:another|other) magical effects?\b/,
+    /\bmagic (?:and|or) other\b/,
+    /\bmagical (?:means|healing)\b/,
+    /\bmagically returns?\b/,
+    /\bmagic that\b/,
+    /\bmighty magic\b/,
+    /\b(?:targeted|removed|ended|cured) by magic\b/,
+    /\bfrom magic or\b/,
+    /\bmagic can[’']t\b/,
+    /\bregeneration, magic\b/,
+    /\bbears? magic\b/,
+    /\bambient magic\b/,
+    /\bend(?:s)? (?:one|a|any|all) magical effects?\b/,
+    /\b(?:\w+ )?attacks are magical\b/,
+    /\bspells (?:or|and) magical effects\b/,
+    /\bagainst (?:spells and )?(?:other )?magical effects\b/,
+    /\bsee through magical darkness\b/,
+    /\bexcept magical\b/,
+    /\bitem[’']s magic\b/,
+    /\bschool of magic\b/,
+    /\b(?:ongoing|source of) magical\b/,
+    /\bnight and magic\b/,
+  ].map((regex) => regex.source).join("|"), "gi");
+
+  /**
+   * True when a monster feature's text describes its own effect as magic ("magically emits psychic
+   * energy", "a magical eye ray", "a saving throw against this magic"), once the wordings that name
+   * other magic are set aside. Spells cast by the feature are covered by their own activities.
+   */
+  static describesOwnMagic(text: string): boolean {
+    return (/\bmagic(?:al|ally)?\b/i).test(text.replace(DDBDescriptions.#NOT_OWN_MAGIC_REGEX, " "));
+  }
+
+  /**
+   * True when a feature says its own attack or damage is magical ("This attack is magical", "The
+   * javelin is considered a magic weapon"), which is what lets it overcome resistance to
+   * nonmagical damage.
+   */
+  static declaresOwnAttackMagical(text: string): boolean {
+    return (/\b(?:this (?:attack|damage) is (?:considered )?magical|is considered (?:a )?magic(?:al)? weapon)\b/i).test(text);
+  }
+
+  /**
+   * Reads the attacks a creature trait makes magical ("The golem's weapon attacks are magical",
+   * "Its Slam attacks are magical", "unarmed strikes are magical"). Returns the lower-case word(s)
+   * naming the attacks: "weapon", "unarmed", an attack's name, or "" for all of its attacks.
+   * Conditional sentences ("While ...", "If ...") are left out.
+   */
+  static magicalAttackScopes(text: string): string[] {
+    const scopes = new Set<string>();
+    for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+      if ((/^\s*(?:while|if|when|as long as)\b/i).test(sentence)) continue;
+      const regex = /(?:[’'](?:s\b)?|\b(?:its|his|her|their)\b)\s+((?:[\w-]+ ){0,3}?)(?:attacks|strikes) are (?:considered )?magical\b/gi;
+      for (const match of sentence.matchAll(regex)) {
+        scopes.add(match[1].trim().toLowerCase());
+      }
+    }
+    return Array.from(scopes);
+  }
+
 }

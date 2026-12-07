@@ -1316,3 +1316,46 @@ describe("DDBDescriptions.saveAdvantageConditions", () => {
     expect(DDBDescriptions.saveAdvantageConditions(text).statuses).toEqual([]);
   });
 });
+
+describe("DDBDescriptions monster magic wordings", () => {
+  it.each([
+    "The glimmerkin magically emits a wave of thought. Each creature within 30 feet must succeed on a DC 13 Wisdom saving throw.",
+    "The warden shoots one of the following magical rays at a creature it can see.",
+    "The target must succeed on a DC 12 Charisma saving throw against this magic or be charmed for 1 hour.",
+    "Lair Actions. The bog queen takes one of the following magical effects.",
+  ])("reads the feature's own magic: %s", (text) => {
+    expect(DDBDescriptions.describesOwnMagic(text)).toBe(true);
+  });
+
+  it.each([
+    "The target can't regain hit points until the curse is lifted by a remove curse spell or other magic.",
+    "The mire hound has advantage on saving throws against spells and other magical effects.",
+    "Hit: 6 (1d8 + 2) piercing damage. A creature that can see through magical darkness ignores the gloom.",
+    "If the target is carrying a magic item, it must succeed on a DC 13 Strength saving throw or drop it.",
+    "The thornback's weapon attacks are magical. Hit: 5 (1d6 + 2) slashing damage.",
+    "The rot persists until it is removed by magic or the target dies.",
+    "Hit: 7 (1d10 + 2) bludgeoning damage, and the target can't regain hit points from magic or rest.",
+    "Melee Weapon Attack: +4 to hit, reach 5 ft. Hit: 4 (1d4 + 2) piercing damage.",
+  ])("ignores other magic: %s", (text) => {
+    expect(DDBDescriptions.describesOwnMagic(text)).toBe(false);
+  });
+
+  it("reads an attack that makes itself magical", () => {
+    expect(DDBDescriptions.declaresOwnAttackMagical("Hit: 5 (1d6 + 2) slashing damage. This attack is magical.")).toBe(true);
+    expect(DDBDescriptions.declaresOwnAttackMagical("The spear of wind is considered a magic weapon and deals 9 (2d8) piercing damage.")).toBe(true);
+    expect(DDBDescriptions.declaresOwnAttackMagical("Hit: 5 (1d6 + 2) slashing damage, and the magical curse takes hold.")).toBe(false);
+  });
+
+  it.each([
+    ["The bramble knight's weapon attacks are magical.", ["weapon"]],
+    ["Its Slam attacks are magical.", ["slam"]],
+    ["The monk's unarmed strikes are magical.", ["unarmed"]],
+    ["The Lantern Saint’ weapon attacks are magical.", ["weapon"]],
+    ["The wisp's attacks are magical.", [""]],
+    ["The warden's blades glow, and its Tail Spike attacks are magical.", ["tail spike"]],
+    ["While its ember count is 3 or higher, the warden's weapon attacks are magical.", []],
+    ["The warden has advantage on saving throws against spells.", []],
+  ])("reads the attacks a trait makes magical: %s", (text, scopes) => {
+    expect(DDBDescriptions.magicalAttackScopes(text)).toEqual(scopes);
+  });
+});

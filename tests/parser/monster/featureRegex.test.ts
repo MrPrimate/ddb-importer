@@ -977,3 +977,46 @@ describe("DDBMonsterFeature.legendaryCopyActivityIds", () => {
     expect([...ids]).toEqual(["saveMain", "checkOwn"]);
   });
 });
+
+// =============================================================================
+// _markOwnMagic - monster features whose text calls their own effect magic
+// =============================================================================
+describe("DDBMonsterFeature.prototype._markOwnMagic", () => {
+  function magicMock(type: string, text: string, activityTypes: string[]) {
+    const activities = Object.fromEntries(activityTypes.map((activityType, i) => [`act${i}`, { type: activityType }]));
+    return makeFeatureMock({
+      strippedHtml: text,
+      data: { type, flags: {}, system: { properties: [], activities } },
+    });
+  }
+
+  it("marks a magical save feature magical", () => {
+    const mock = magicMock("feat", "The warden magically emits a pulse. DC 13 Wisdom saving throw.", ["save"]);
+    DDBMonsterFeature.prototype._markOwnMagic.call(mock);
+    expect(mock.data.system.properties).toEqual(["mgc"]);
+    expect(mock.data.flags.midiProperties).toEqual({ magiceffect: true, magicdam: true });
+  });
+
+  it("keeps a weapon's damage nonmagical when only its rider is magic", () => {
+    const mock = magicMock("weapon", "Hit: 5 (1d6 + 2) slashing damage, and the target is magically cursed.", ["attack"]);
+    DDBMonsterFeature.prototype._markOwnMagic.call(mock);
+    expect(mock.data.system.properties).toEqual([]);
+    expect(mock.data.flags.midiProperties).toEqual({ magiceffect: true });
+  });
+
+  it("marks a weapon whose attack is magical", () => {
+    const mock = magicMock("weapon", "Hit: 5 (1d6 + 2) slashing damage. This attack is magical.", ["attack"]);
+    DDBMonsterFeature.prototype._markOwnMagic.call(mock);
+    expect(mock.data.system.properties).toEqual(["mgc"]);
+  });
+
+  it("leaves features without a roll, and other magic, alone", () => {
+    const passive = magicMock("feat", "The warden magically senses creatures within 30 feet.", ["utility"]);
+    DDBMonsterFeature.prototype._markOwnMagic.call(passive);
+    expect(passive.data.system.properties).toEqual([]);
+    const resist = magicMock("feat", "The warden has advantage on saving throws against spells and other magical effects. DC 12 Dexterity saving throw.", ["save"]);
+    DDBMonsterFeature.prototype._markOwnMagic.call(resist);
+    expect(resist.data.system.properties).toEqual([]);
+    expect(resist.data.flags.midiProperties).toBeUndefined();
+  });
+});
