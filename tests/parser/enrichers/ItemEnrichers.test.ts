@@ -228,6 +228,25 @@ describe("JavelinOfLightning", () => {
     expect(e.addAutoAdditionalActivities).toBe(false);
     expect(e.activity.noConsumeTargets).toBe(true);
   });
+
+  it("only 2014 strikes the bolt's target with a thrown attack adding 4d6 lightning", () => {
+    expect(build(Enricher).additionalActivities.map((a: any) => a.init.name)).toEqual(["Lightning Bolt"]);
+    const strike = build(Enricher, { is2014: true }).additionalActivities.find((a: any) => a.init.name === "Lightning Bolt Strike");
+    expect(strike.init.type).toBe("attack");
+    expect(strike.overrides.data.damage.includeBase).toBe(true);
+    expect(strike.overrides.data.damage.parts[0]).toMatchObject({ number: 4, denomination: 6, types: ["lightning"] });
+    expect(strike.overrides.noConsumeTargets).toBe(true);
+    expect(strike.build.activationOverride).toMatchObject({ type: "special" });
+    expect(strike.build.generateRange).toBe(false);
+  });
+
+  it("starts the 2014 strike in the thrown mode", async () => {
+    const data: any = { name: "Test Item", system: { activities: {} } };
+    const e = build(Enricher, { is2014: true, data, ddbParser: { data } });
+    const strike = e.additionalActivities.find((a: any) => a.init.name === "Lightning Bolt Strike");
+    await e.cleanup();
+    expect(data.flags.dnd5e.last).toEqual({ [strike.init.id]: { attackMode: "thrown" } });
+  });
 });
 
 describe("WandOfOrcus", () => {
