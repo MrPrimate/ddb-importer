@@ -380,6 +380,14 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     expect(target.affects.count).not.toBe("1");
   });
 
+  it.each([
+    "When an ally the test herald can see within 30 feet of it is hit by an attack, the herald wraps that ally in mist, and it gains 5 temporary hit points.",
+    "When another creature the test ward can see within 10 feet of it takes damage, that damage is reduced by 4.",
+  ])("targets the creature of a trigger the feature acts on: %s", (text) => {
+    const target = makeFeatureMock({ strippedHtml: text }).getTarget();
+    expect(target.affects).toMatchObject({ type: "creature", count: "1" });
+  });
+
   it("gives no count of one to a target per bolt", () => {
     const text = "The test cloud makes two bolts, each of which can strike a target the cloud can see within 60 feet of it. A target must make a DC 12 Dexterity saving throw.";
     expect(makeFeatureMock({ strippedHtml: text }).getTarget().affects.count).not.toBe("1");
@@ -469,6 +477,21 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
   it("reads 'in a 20-foot square' as a square", () => {
     const mock = makeFeatureMock({ strippedHtml: "Bony hands rise from the ground in a 20-foot square it can see. Each creature in that area must succeed on a DC 23 Strength saving throw or be restrained." });
     expect([mock.getTarget().template.type, mock.getTarget().template.size]).toEqual(["square", "20"]);
+  });
+
+  it.each([
+    ["A 20-foot square of humming light appears on the ground centered on that point. Each foe in that area is slowed.", "20"],
+    ["A 30-foot-square area of ground within 90 feet of the wisp turns to glass.", "30"],
+  ])("reads a placed square: %s", (text, size) => {
+    const target = makeFeatureMock({ strippedHtml: text }).getTarget();
+    expect([target.template.type, target.template.size]).toEqual(["square", size]);
+  });
+
+  it.each([
+    "The gremlin tosses a jar into a 5-foot-square space within 20 feet of it, and it shatters.",
+    "Each 5-foot square of the moss has AC 5 and 1 hit point.",
+  ])("does not read one square as an area: %s", (text) => {
+    expect(makeFeatureMock({ strippedHtml: text }).getTarget().template.type).not.toBe("square");
   });
 
   it("tolerates DDB's broken '5-foot- wide' hyphenation", () => {

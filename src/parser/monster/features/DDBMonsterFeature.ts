@@ -202,7 +202,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
    * the creature of a trigger ("When an ally the wight can see within 5 feet of them is hit"),
    * which is not who the feature affects.
    */
-  static rangeTargetBefore(before: string): { creature: boolean; count: string; trigger: boolean } | null {
+  static rangeTargetBefore(before: string): { creature: boolean; count: string; trigger: boolean; noun: string } | null {
     const target = (/(?:\b([\w'’-]+) (?:that )?the (?:[\w'’-]+ ){1,3}can see|\banother (creature)) $/i).exec(before);
     if (!target) return null;
     const lead = before.slice(0, target.index);
@@ -224,7 +224,21 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       ? `${words.find((entry) => entry.natural === countWord)?.num ?? ""}`
       : singular.includes(noun) && !perEach ? "1" : "";
     const trigger = (/^\s*(?:when|whenever|if|after|in response to)\b[^,]*$/i).test(sentence);
-    return { creature: singular.includes(noun) || plural.includes(noun), count, trigger };
+    return { creature: singular.includes(noun) || plural.includes(noun), count, trigger, noun };
+  }
+
+  /**
+   * Whether the creature a trigger names is also who the feature acts on, read from the text after
+   * the trigger: "the captain magically turns that ally invisible", "give that creature advantage",
+   * "the target can add a d4", "reduces that damage by 10". A feature aimed at the attacker ("The
+   * attacker must succeed on a DC 13 Constitution saving throw", "forces the attacker to reroll")
+   * acts on someone else.
+   */
+  static triggerCreatureBenefits(after: string, noun: string): boolean {
+    if ((/\b(?:the|an?) attacker\b|\battacker['’]s\b/i).test(after)) return false;
+    const nouns = [...new Set([noun, noun.replace(/ies$/, "y").replace(/s$/, ""), "creature", "target", "ally"])]
+      .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return new RegExp(`\\b(?:that|the) (?:${nouns.join("|")})\\b|\\bthat damage\\b`, "i").test(after);
   }
 
   /**
@@ -1295,8 +1309,11 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     const coneSearch = /(\d+)-foot cone/i;
     // "disintegrates a 10-foot cube of it" is how much of an object is destroyed, not an area
     const cubeSearch = /(\d+)-foot cube(?! of it\b)/i;
-    // "skeletal arms rise from an area on the ground in a 20-foot square"
-    const squareSearch = /\bin an? (\d+)-foot square\b/i;
+    // "skeletal arms rise from an area on the ground in a 20-foot square", and a placed square ("A
+    // 20-foot square of glowing energy appears centered on that point", "a 30-foot-square area of
+    // ground within 120 feet"), never one square of something larger ("Each 5-foot square of this
+    // web") or one space ("throws a clay pot into a 5-foot-square space")
+    const squareSearch = /\bin an? (\d+)-foot square\b|\ban? (\d+)-foot[- ]square(?: area)?\b(?! space\b)(?=[^.]*\b(?:centered on|within \d+ feet|can see)\b)/i;
     const sphereSearch = /(\d+)-foot-radius sphere/i;
     // "A 30-foot-radius, 40-foot-high cylinder", "a 10-foot radius, 60-foot-high Cylinder", "a
     // 20-foot-high, 10-foot-radius cylinder", "a 10-footradius, 30-foothigh cylinder", and the 2014
@@ -1326,7 +1343,8 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     const pluralCreatures = creatureTargetCount !== null
       && matchText.charAt((creatureTargetCount.index ?? 0) + creatureTargetCount[1].length + " creature".length) === "s";
     let chosenTargets: { count: string; creature: boolean } | null = null;
-    let rangeTarget: { creature: boolean; count: string; trigger: boolean } | null = null;
+    let rangeTarget: { creature: boolean; count: string; trigger: boolean; noun: string } | null = null;
+    let rangeTargetAt = 0;
 
     if (spannedLineMatch) {
       target.template.size = spannedLineMatch[2];
@@ -1348,7 +1366,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       target.template.units = "ft";
       target.template.type = "cube";
     } else if (squareMatch) {
-      target.template.size = squareMatch[1];
+      target.template.size = squareMatch[1] ?? squareMatch[2];
       target.template.units = "ft";
       target.template.type = "square";
     } else if (cylinderMatch) {
@@ -1382,7 +1400,10 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       // distance ("a willing ally within 5 feet of the original target") or light the target sheds
       // ("in a 10-foot radius") is not.
       const namedShapes = ["cone", "radius", "emanation", "sphere", "line", "cube"];
-      if (aoeSizeMatch) rangeTarget = DDBMonsterFeature.rangeTargetBefore(matchText.slice(0, aoeSizeMatch.index));
+      if (aoeSizeMatch) {
+        rangeTarget = DDBMonsterFeature.rangeTargetBefore(matchText.slice(0, aoeSizeMatch.index));
+        rangeTargetAt = aoeSizeMatch.index;
+      }
       if (rangeTarget) {
         do {
           aoeSizeMatch = aoeSizeRegex.exec(matchText);
@@ -1452,7 +1473,10 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     }
 
     // "targets up to three creatures ... then regains 30 hit points": the heal is its own self activity
-    const affectedRangeTarget = rangeTarget?.creature && !rangeTarget.trigger ? rangeTarget : null;
+    const affectedRangeTarget = rangeTarget?.creature
+      && (!rangeTarget.trigger || DDBMonsterFeature.triggerCreatureBenefits(matchText.slice(rangeTargetAt), rangeTarget.noun))
+      ? rangeTarget
+      : null;
     if (target.template.type === "" && this.healingAction && !chosenTargets?.creature && !affectedRangeTarget) {
       target.affects.type = "self";
     }
