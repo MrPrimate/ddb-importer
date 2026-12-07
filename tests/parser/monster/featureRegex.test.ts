@@ -242,6 +242,7 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     const target = mock.getTarget();
     expect(target.template.type).toBe("line");
     expect(target.template.size).toBe("90");
+    expect(target.template.width).toBe("10");
   });
 
   it("parses the 2024 '90-foot-long, 5-foot-wide Line' wording with its width", () => {
@@ -250,6 +251,24 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     expect(target.template.type).toBe("line");
     expect(target.template.size).toBe("90");
     expect(target.template.width).toBe("5");
+  });
+
+  it("parses a '40-foot long, 5-foot wide Line' written with spaces", () => {
+    const target = makeFeatureMock({ strippedHtml: "Dexterity Saving Throw: DC 12, each creature in a 40-foot long, 5-foot wide Line. Failure: 7 (2d6) Lightning damage." }).getTarget();
+    expect([target.template.type, target.template.size, target.template.width]).toEqual(["line", "40", "5"]);
+  });
+
+  it("reads a hyphenation broken by a space ('a 15- foot cone')", () => {
+    const target = makeFeatureMock({ strippedHtml: "The test imp exhales a 15- foot cone of steam." }).getTarget();
+    expect([target.template.type, target.template.size]).toEqual(["cone", "15"]);
+  });
+
+  it.each([
+    ["in a line 15 feet long and 5 feet wide", "15", "5"],
+    ["in a line that is 30 feet long and 10 feet wide", "30", "10"],
+  ])("reads the 2014 '%s' wording with its width", (wording, size, width) => {
+    const target = makeFeatureMock({ strippedHtml: `The test lizard spits acid ${wording}. Each creature in that line must make a DC 12 Dexterity saving throw.` }).getTarget();
+    expect([target.template.type, target.template.size, target.template.width]).toEqual(["line", size, width]);
   });
 
   it("reads an area placed at a point as a sphere, not the range it is placed within", () => {

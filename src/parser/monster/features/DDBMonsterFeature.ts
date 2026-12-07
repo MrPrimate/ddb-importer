@@ -1185,11 +1185,13 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
 
     // 90-foot line that is 10 feet wide
     // in a 90-foot cone
-    const matchText = text.replace(/[­––−-]/gu, "-").replace(/-+/g, "-");
+    // DDB sometimes breaks the hyphenation as "a 15- foot cone"
+    const matchText = text.replace(/[­––−-]/gu, "-").replace(/-+/g, "-").replace(/(\d+)- (feet|foot)\b/gi, "$1-$2");
     // console.warn(matchText);
     // 2024 stat blocks: "each creature in a 90-foot-long, 5-foot-wide Line" (DDB sometimes breaks
     // the hyphenation as "5-foot- wide")
-    const lineSearch = /(\d+)-foot-long,? (\d+)-foot-? ?wide line|(\d+)-foot line|line that is (\d+) feet/i;
+    // 2014 stat blocks: "in a line that is 30 feet long and 5 feet wide", "in a line 15 feet long and 5 feet wide"
+    const lineSearch = /(\d+)-foot[- ]long,? (\d+)-foot-? ?wide line|(\d+)-foot line(?: that is (\d+) feet wide)?|line (?:that is )?(\d+) feet long(?:,? and (\d+) feet wide)?|line that is (\d+) feet/i;
     // "a 5-foot-wide line between two of the lair's solid surfaces ... 120 feet of each other"
     const spannedLineSearch = /(\d+)-foot-wide line between\b[^.]*\.?[^.]*?\b(\d+) feet of each other/i;
     const coneSearch = /(\d+)-foot cone/i;
@@ -1227,8 +1229,9 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       target.template.units = "ft";
       target.template.type = "cone";
     } else if (lineMatch) {
-      target.template.size = lineMatch[1] ?? lineMatch[3] ?? lineMatch[4];
-      if (lineMatch[2]) target.template.width = lineMatch[2];
+      target.template.size = lineMatch[1] ?? lineMatch[3] ?? lineMatch[5] ?? lineMatch[7];
+      const width = lineMatch[2] ?? lineMatch[4] ?? lineMatch[6];
+      if (width) target.template.width = width;
       target.template.units = "ft";
       target.template.type = "line";
     } else if (cubeMatch) {
