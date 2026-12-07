@@ -551,6 +551,20 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   // Grim Hollow Campaign Guide: left planted for 1 minute, the sprout becomes a roper hostile to you;
   // item/PharazorthokSprout.ts extends the table's enricher
   { match: "Pharazorthok Sprout", activityName: "Growth Surge", placement: "additional", activationType: "special", uncontrolled: true, profiles: [{ creature: "Roper" }] },
+  // The Griffon's Saddlebag: Book One: the grown spire tree's dryad guards its door, loyal to you, and once
+  // per dawn an attacked tree creates a treant to defend it; neither is under your control
+  {
+    match: "Spire Seed",
+    activityName: "Spire Guardians",
+    placement: "primary",
+    activationType: "special",
+    activationCondition: "Once the tree is grown. Dryad: guards the tree's door and accepts the seed's stem as proof of ownership. Treant: appears at the tree's base when the tree is attacked, once per dawn (spend the item's use by hand), and disappears at dawn or at 0 Hit Points",
+    // the Dryad is not limited, so the summon spends nothing and the Treant's dawn use is by hand
+    free: true,
+    duration: { value: "", units: "spec", special: "Dryad: while the tree stands. Treant: until the next dawn or until it drops to 0 Hit Points", override: true },
+    uncontrolled: true,
+    profiles: [{ creature: "Dryad" }, { creature: "Treant" }],
+  },
   // Northlands Worldbook: a friendly frost giant set on a target of your choice, once per dawn;
   // item/TitancallDagger.ts extends the table's enricher
   {
