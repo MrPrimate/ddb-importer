@@ -419,6 +419,14 @@ export default class RegionAutomations {
       return;
     }
 
+    // "unless the pit fiend is incapacitated": the origin's own state switches the aura off; the
+    // origin token's actor, as OwnerTurnRegions reads it, before the activity's
+    const originActor = RegionAutomations.getOriginToken(context.region)?.actor ?? item?.actor;
+    if (args.skipOriginStatuses?.some((status) => originActor?.statuses?.has(status))) {
+      logger.debug(`Region ${context.region.name}: origin ${originActor?.name} has a suppressing status`, { context });
+      return;
+    }
+
     const triggered: IUseActivityEntry[] = [];
     const seen = new Set<string>();
     for (const entry of entries) {

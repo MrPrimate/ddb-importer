@@ -113,7 +113,7 @@ global {
     deleteAfterUse?: boolean;
     /** Alternative sibling names offered alongside the recipient choice. */
     activityChoices?: string[];
-    /** Source conditions which suppress this owner-turn trigger. */
+    /** Source conditions which suppress this trigger, on the owner's turn or a target's. */
     skipOriginStatuses?: string[];
     /** One-shot fallback outside combat, in seconds; combat end also removes the region. */
     fallbackDuration?: number;

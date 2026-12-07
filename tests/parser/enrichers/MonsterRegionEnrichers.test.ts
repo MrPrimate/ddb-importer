@@ -80,6 +80,19 @@ describe("monster Generic TurnStartAuraSave", () => {
     expect(auraMacro(e).config.events).toEqual(["tokenTurnStart"]);
   });
 
+  it.each([
+    "Any creature hostile to Testra that starts its turn within 20 feet of her must make a DC 18 Wisdom saving throw, unless Testra is incapacitated.",
+    "While it doesn't have the Incapacitated condition, any creature that starts its turn within 20 feet of the test fiend must make a DC 18 Wisdom saving throw.",
+    "While it doesn’t have the Incapacitated condition, any creature that starts its turn within 20 feet of the test fiend must make a DC 18 Wisdom saving throw.",
+  ])("skips the aura while its source is incapacitated: %s", (text) => {
+    expect(auraMacro(trait(TurnStartAuraSave, "Fear Aura", text)).config.args.skipOriginStatuses).toEqual(["incapacitated"]);
+  });
+
+  it("does not read a target's incapacitation as the source's", () => {
+    const text = "Any creature that starts its turn within 20 feet of the test fiend must make a DC 18 Wisdom saving throw, unless the creature is incapacitated.";
+    expect(auraMacro(trait(TurnStartAuraSave, "Fear Aura", text)).config.args.skipOriginStatuses).toBeUndefined();
+  });
+
   it("also fires on entry when the trait says so", () => {
     const e = trait(TurnStartAuraSave, "Arcane Leak",
       "Any creature that starts its turn within 10 feet of the adranach or enters that area for the first time on a turn takes 10 (3d6) radiant damage.");

@@ -226,6 +226,34 @@ describe("RegionAutomations.useActivityHandler", () => {
     vi.restoreAllMocks();
   });
 
+  it("does nothing while the origin has a status that suppresses the region", async () => {
+    const { context, placing } = setup();
+    context.args = { skipOriginStatuses: ["incapacitated"], oncePerTurn: false };
+    placing.item.actor = { name: "Test Fiend", statuses: new Set(["incapacitated"]) };
+    await RegionAutomations.useActivityHandler(context);
+    expect(placing.use).not.toHaveBeenCalled();
+
+    placing.item.actor.statuses = new Set(["prone"]);
+    await RegionAutomations.useActivityHandler(context);
+    expect(placing.use).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the suppressing status off the origin token's actor before the activity's", async () => {
+    const { context, placing } = setup();
+    context.args = { skipOriginStatuses: ["incapacitated"], oncePerTurn: false };
+    placing.item.actor = { name: "Sidebar Fiend", statuses: new Set<string>() };
+    const flags = context.region.getFlag;
+    context.region.getFlag = vi.fn((scope: string, key: string) => (scope === "dnd5e" && key === "origin" ? "Scene.s.Token.origin" : flags(scope, key)));
+    const originalFromUuidSync = (globalThis as any).fromUuidSync;
+    (globalThis as any).fromUuidSync = vi.fn(() => ({ actor: { name: "Token Fiend", statuses: new Set(["incapacitated"]) } }));
+    try {
+      await RegionAutomations.useActivityHandler(context);
+      expect(placing.use).not.toHaveBeenCalled();
+    } finally {
+      (globalThis as any).fromUuidSync = originalFromUuidSync;
+    }
+  });
+
   it("uses the placing activity against the event token with no consumption or dialog", async () => {
     const { context, placing } = setup();
 

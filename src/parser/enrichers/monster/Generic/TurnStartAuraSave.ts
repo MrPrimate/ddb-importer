@@ -207,6 +207,10 @@ export default class TurnStartAuraSave extends DDBEnricherData {
         // "enters that area": the aura following its monster onto a creature does not count
         enterOn: "movement",
         activityName,
+        // "unless the pit fiend is incapacitated", "while it doesn't have the Incapacitated condition"
+        skipOriginStatuses: (/\bunless (?!(?:the|that|a) (?:target|creature)\b)[^.!]*\bincapacitated\b|\bwhile (?:it|they) (?:doesn['’]t|does not|don['’]t|do not) have the Incapacitated condition\b/i).test(this.traitText)
+          ? ["incapacitated"]
+          : undefined,
         ...this.behaviorFilters,
       }, splitZoneEvents(this.events, ONCE_PER_TURN.test(this.traitText))),
     ];
