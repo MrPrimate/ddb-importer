@@ -425,6 +425,19 @@ export default class DDBMonsterFeatureFactory {
     return (/Legendary Resistance \(\d+\/Day, or \d+\/Day in (?:its )?(?:Lair|Domain)\)|Legendary Action Uses:\s*\d+\s*\(\d+ in (?:its )?(?:Lair|Domain)\)/i).test(text);
   }
 
+  /**
+   * The cost printed right after a legendary action's bold heading, outside it: "Psychic Drain
+   * (Costs 2 Actions)." or "Paralyzing Touch. (Costs 2 Actions)". Null when the heading has none.
+   */
+  static legendaryHeadingCost(node: Element): string | null {
+    const heading = node.textContent ?? "";
+    const paragraph = node.closest("p")?.textContent ?? node.parentElement?.textContent ?? "";
+    const start = paragraph.indexOf(heading);
+    if (heading.trim() === "" || start < 0) return null;
+    const after = paragraph.slice(start + heading.length);
+    return after.match(/^\s*\.?\s*(\((?:costs? \d+ (?:actions?|uses?)|\d+ actions?)\))/i)?.[1] ?? null;
+  }
+
   #generateLegendaryActions(type: TDDBMonsterActionType) {
     const dom = this.#buildDom(type);
 
@@ -451,15 +464,24 @@ export default class DDBMonsterFeatureFactory {
       );
 
       if (actionMatch) {
-        const dupFeature = new DDBMonsterFeature(name, { ddbMonster: this.ddbMonster, html: actionMatch.html, type, actionCopy: true });
+        // a copy parses the action's own text, so a cost printed after the legendary heading
+        // ("<strong>Paralyzing Touch.</strong> (Costs 2 Actions)") is carried in its full name
+        const cost = DDBMonsterFeatureFactory.legendaryHeadingCost(node);
+        const dupFeature = new DDBMonsterFeature(name, {
+          ddbMonster: this.ddbMonster,
+          html: actionMatch.html,
+          type,
+          actionCopy: true,
+          ...(cost ? { fullName: `${name} ${cost}` } : {}),
+        });
         dupFeature.data = foundry.utils.duplicate(actionMatch.data) as any;
         dupFeature.data._id = foundry.utils.randomID();
         dupFeature.data.name = action.name; // fix up name to make sure things like Attack are included
-        Object.keys(dupFeature.data.system.activities).forEach((id) => {
+        const legendaryIds = DDBMonsterFeature.legendaryCopyActivityIds(dupFeature.data.system.activities);
+        for (const id of legendaryIds) {
           const activation = dupFeature.data.system.activities[id].activation;
-          // damage on the target's later turns stays on that turn
-          if (activation && !["turnStart", "turnEnd"].includes(activation.type ?? "")) activation.type = "legendary";
-        });
+          if (activation) activation.type = "legendary";
+        }
         dupFeature.data.sort = i + 1;
         this.features[type].push(dupFeature);
         action.options.actionCopy = true;
@@ -486,7 +508,10 @@ export default class DDBMonsterFeatureFactory {
         if (DDBMonsterFeatureFactory.hasLairBonus(nodeText)) this.resources.lair.value = true;
 
         const nodeName = nodeText.split(".")[0].trim();
-        const switchAction = this.featureBlocks[type].find((act) => nodeName === act.name);
+        // "<strong>Psychic Drain</strong> (Costs 2 Actions). One creature ..." prints its cost
+        // outside the heading, before the period
+        const headingName = nodeName.replace(/\s*\((?:costs? \d+ (?:actions?|uses?)|\d+ actions?)\)$/i, "");
+        const switchAction = this.featureBlocks[type].find((act) => nodeName === act.name || headingName === act.name);
         if (action.name !== "Legendary Actions" || switchAction) {
 
           if (switchAction) {
@@ -500,7 +525,10 @@ export default class DDBMonsterFeatureFactory {
           if ("outerHTML" in node && node.outerHTML) {
             let outerHTML = node.outerHTML as string;
             if (switchAction && startFlag) {
-              outerHTML = outerHTML.replace(`${nodeName}.`, "");
+              // the cost stays at the head of the text, where the cost reader finds it
+              outerHTML = headingName === nodeName
+                ? outerHTML.replace(`${nodeName}.`, "")
+                : outerHTML.replace(headingName, "");
             }
             action.options.html += outerHTML;
           }

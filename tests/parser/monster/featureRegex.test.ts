@@ -910,3 +910,53 @@ describe("DDBMonsterFeature reaction triggers", () => {
     expect(reaction("Trigger: A creature touches the chest. Response: It bites.", { type: "bonus" }).getActivation().condition).toBe("");
   });
 });
+
+describe("DDBMonsterFeature.prototype.getActivationValue", () => {
+  it("reads the cost in the feature's own title before its text", () => {
+    // DDB glued the next option, whose heading has a stray period, into this one's text
+    const glued = makeFeatureMock({ name: "Attack", fullName: "Attack (Costs 2 actions)", strippedHtml: "The lurker makes one claw attack. Summon Shadows. (Costs 3 actions). The lurker raises its shadows." });
+    expect(glued.getActivationValue()).toBe(2);
+  });
+
+  it("ignores a later option's cost glued into a costless action's text", () => {
+    const move = makeFeatureMock({ name: "Move", fullName: "Move", strippedHtml: "The lurker moves up to its speed. Claw. The lurker makes one claw attack. Wave (Costs 2 Actions). The lurker makes one attack with Wave." });
+    expect(move.getActivationValue()).toBeNull();
+    const opening = makeFeatureMock({ name: "Attack", fullName: "Attack", strippedHtml: "(Costs 2 Actions). The lurker makes one claw attack." });
+    expect(opening.getActivationValue()).toBe(2);
+  });
+
+  it("reads a title's cost in uses or as a bare action count, but not a bare use limit", () => {
+    const uses = makeFeatureMock({ name: "Flare", fullName: "Flare (Costs 3 Uses)", strippedHtml: "The lurker flares." });
+    expect(uses.getActivationValue()).toBe(3);
+    const bare = makeFeatureMock({ name: "Flare", fullName: "Flare (2 Actions)", strippedHtml: "The lurker flares." });
+    expect(bare.getActivationValue()).toBe(2);
+    const singular = makeFeatureMock({ name: "Flare", fullName: "Flare (Cost 2 Actions)", strippedHtml: "The lurker flares." });
+    expect(singular.getActivationValue()).toBe(2);
+    const limit = makeFeatureMock({ name: "Flare", fullName: "Flare (2 Uses)", strippedHtml: "The lurker flares." });
+    expect(limit.getActivationValue()).toBeNull();
+  });
+});
+
+describe("DDBMonsterFeature.legendaryCopyActivityIds", () => {
+  const activity = (type: string, activation: string, name = "") => ({ type, name, activation: { type: activation } }) as any;
+
+  it("makes only the attacks of a copied attack legendary", () => {
+    const ids = DDBMonsterFeature.legendaryCopyActivityIds({
+      attackMain: activity("attack", "action"),
+      attackAlt: activity("attack", "action", "Versatile"),
+      saveFollow: activity("save", "action"),
+      checkEscape: activity("check", "action", "Escape Check"),
+      damageLater: activity("damage", "turnStart"),
+    });
+    expect([...ids]).toEqual(["attackMain", "attackAlt"]);
+  });
+
+  it("makes everything but the escape check legendary without an attack", () => {
+    const ids = DDBMonsterFeature.legendaryCopyActivityIds({
+      saveMain: activity("save", "action"),
+      checkEscape: activity("check", "action", "Escape Check"),
+      checkOwn: activity("check", "action", "Perception"),
+    });
+    expect([...ids]).toEqual(["saveMain", "checkOwn"]);
+  });
+});

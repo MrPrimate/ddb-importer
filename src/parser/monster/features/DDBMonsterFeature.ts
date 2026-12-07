@@ -744,11 +744,18 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     return uses;
   }
 
+  /**
+   * The legendary cost in the feature's own title, else at the head of its text. DDB sometimes
+   * glues the next options into the text ("Move. ... Wave (Costs 2 Actions). ..."), and a cost
+   * further in belongs to one of them. Titles also print "(Cost 2 Actions)", "(Costs 3 Uses)" and a bare "(2 Actions)";
+   * a bare "(2 uses)" is a use limit, not a cost.
+   */
   getActivationValue() {
-    const matches = this.strippedHtml.match(/\(costs ([0-9]+) actions\)/i);
-    if (matches) return parseInt(matches[1]);
-    const nameMatch = this.name.match(/\(costs ([0-9]+) actions\)/i);
-    if (nameMatch) return parseInt(nameMatch[1]);
+    const titleCost = /\((?:costs? ([0-9]+) (?:actions?|uses?)|([0-9]+) actions?)\)/i;
+    const titleMatch = `${this.fullName ?? ""} ${this.name}`.match(titleCost);
+    if (titleMatch) return parseInt(titleMatch[1] ?? titleMatch[2]);
+    const textMatch = this.strippedHtml.match(/^[^.]{0,80}?\(costs? ([0-9]+) (?:actions?|uses?)\)/i);
+    if (textMatch) return parseInt(textMatch[1]);
     return null;
   }
 
@@ -1589,20 +1596,37 @@ ${this.data.system.description.value}
         this.weaponData.system.range = this.actionData.range;
       }
     } else {
+      const legendaryIds = DDBMonsterFeature.legendaryCopyActivityIds(this.data.system.activities);
       for (const id of Object.keys(this.data.system.activities)) {
         const activity = this.data.system.activities[id];
-        // damage on the target's later turns is not the legendary action, and spends nothing
-        if (["turnStart", "turnEnd"].includes(activity.activation?.type ?? "")) continue;
+        if (!legendaryIds.has(id)) continue;
         // A copied attack keeps its eligibility condition when it becomes legendary.
         activity.activation = {
           ...foundry.utils.deepClone(this.actionData.activation),
           condition: activity.activation?.condition || this.actionData.activation.condition,
         };
-        const consumption = activity.consumption;
-        if (consumption) consumption.targets = this.actionData.consumptionTargets;
+        if (activity.consumption) activity.consumption.targets = this.actionData.consumptionTargets;
       }
     }
 
+  }
+
+  /**
+   * The activities of an action copied as a legendary action that take that legendary action. A
+   * copied attack's own saves and escape checks follow the hit, so only the attacks (the hit and its
+   * alternatives) do; without an attack, everything but the target's escape check does. Damage on
+   * the target's later turns stays on that turn. The rest keep the action's own activation, as dnd5e
+   * spends a legendary action for any legendary activation without a consumption target.
+   */
+  static legendaryCopyActivityIds(activities: Record<string, I5eActivity>): Set<string> {
+    const entries = Object.entries(activities)
+      .filter(([, activity]) => !["turnStart", "turnEnd"].includes(activity.activation?.type ?? ""));
+    const hasAttack = entries.some(([, activity]) => activity.type === "attack");
+    return new Set(entries
+      .filter(([, activity]) => hasAttack
+        ? activity.type === "attack"
+        : !(activity.type === "check" && activity.name === "Escape Check"))
+      .map(([id]) => id));
   }
 
   /**
