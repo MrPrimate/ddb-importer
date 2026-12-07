@@ -7,6 +7,7 @@ import Shield from "../../../src/parser/enrichers/monster/Generic/Shield";
 import FearOfFire from "../../../src/parser/enrichers/monster/Generic/FearOfFire";
 import ConditionSaveAdvantage from "../../../src/parser/enrichers/monster/Generic/ConditionSaveAdvantage";
 import StatusRider from "../../../src/parser/enrichers/monster/Generic/StatusRider";
+import Displacement from "../../../src/parser/enrichers/monster/Generic/Displacement";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
@@ -182,5 +183,60 @@ describe("monster StatusRider burning breaths and sprays", () => {
     const breath = feature(StatusRider, "Steam Breath", "Dexterity Saving Throw: DC 15, each creature in a 30-foot Cone. Failure: 22 (4d10) Fire damage, and the target starts burning. Success: Half damage only.");
     expect(breath.effects[0].statuses).toEqual(["Burning"]);
     expect(feature(StatusRider, "Steam Breath", "Each creature in that area must make a DC 10 Dexterity saving throw, taking 4 (1d8) fire damage on a failed save.").effects).toEqual([]);
+  });
+});
+
+describe("monster Displacement", () => {
+  it("gives a passive trait a transfer grant, gated on the conditions that suppress it", () => {
+    const e = feature(Displacement, "Displacement", "Attack rolls against the test cat have Disadvantage. This trait is suppressed while the cat has the Incapacitated or Restrained conditions.");
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Displacement", options: { transfer: true } });
+    expect(effect.activityMatch).toBeUndefined();
+    expect(effect.midiChanges[0].key).toBe("flags.midi-qol.grants.disadvantage.attack.all");
+    expect(effect.ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.grants.attack.disadvantage",
+      value: "!opponentActor.statuses.incapacitated && !opponentActor.statuses.restrained; name=Displacement",
+    });
+    expect(effect.options.description).not.toMatch(/by hand/);
+  });
+
+  it("skips attackers with truesight and notes a hit disrupting it", () => {
+    const [effect] = feature(Displacement, "Displacement", "The test cat projects an illusion, causing attack rolls against it to have disadvantage. Creatures with truesight ignore this trait. If it is hit by an attack, this trait is disrupted until the end of its next turn.").effects;
+    expect(effect.ac5eChanges[0].value).toBe("!opponentActor.statuses.incapacitated && !(rollingActor.attributes.senses.ranges.truesight > 0 && rollingActor.attributes.senses.ranges.truesight >= (distance || 0)); name=Displacement");
+    expect(effect.options.description).toMatch(/Disable this effect by hand/);
+  });
+
+  it.each([
+    "The test blob's form ripples, so attack rolls against it have Disadvantage. This trait is suppressed while the blob has a speed of 0.",
+    "The test blob's form ripples, so attack rolls against it have Disadvantage. The trait ceases to function while the blob is unable to move.",
+  ])("gates a trait the text suppresses at Speed 0 on the holder being able to move: %s", (text) => {
+    const [effect] = feature(Displacement, "Displacement", text).effects;
+    expect(effect.ac5eChanges[0].value).toBe("!opponentActor.statuses.incapacitated && opponentActor.canMove; name=Displacement");
+  });
+
+  it("suppresses on a named condition from the dictionary, not exhaustion", () => {
+    const [effect] = feature(Displacement, "Displacement", "Attack rolls against the test cat have Disadvantage. This trait is suppressed while the cat is Grappled or has a level of Exhaustion.").effects;
+    expect(effect.ac5eChanges[0].value).toBe("!opponentActor.statuses.incapacitated && !opponentActor.statuses.grappled; name=Displacement");
+  });
+
+  it("applies a bonus action version to the creature itself for its duration", () => {
+    const e = feature(Displacement, "Displacement (Recharge 5-6)", "The test mage projects an illusion, causing any creature to have disadvantage on attack rolls against the mage. The effect lasts for 1 minute, and it ends early if the mage takes damage.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toEqual({ name: "Displacement", targetSelf: true, noTemplate: true });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ activityMatch: "Displacement", options: { transfer: false, durationSeconds: 60 } });
+    expect(effect.options.description).toMatch(/Remove this effect by hand if it ends early/);
+  });
+
+  it("notes the end of a use whose effect ends if the creature takes damage", () => {
+    const [effect] = feature(Displacement, "Displacement (Recharge 5-6)", "As a bonus action, the test mage blurs its outline, causing any creature to have disadvantage on attack rolls against it. The effect ends if the test mage takes damage or its speed becomes 0.").effects;
+    expect(effect.options.description).toMatch(/Remove this effect by hand if it ends early/);
+    expect(effect.ac5eChanges[0].value).toBe("!opponentActor.statuses.incapacitated && opponentActor.canMove; name=Displacement");
+  });
+
+  it("ignores other text", () => {
+    expect(feature(Displacement, "Displacement", "The test cat swaps places with an ally.").effects).toEqual([]);
   });
 });

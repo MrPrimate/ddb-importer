@@ -1,0 +1,104 @@
+import { CONDITIONS } from "../../../../config/dictionary/actor/conditions";
+import DDBEnricherData from "../../data/DDBEnricherData";
+import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+
+/**
+ * Displacement: "attack rolls against it have Disadvantage". The passive trait is a transfer
+ * effect; the Illusionist's bonus action version ("The effect lasts for 1 minute") is applied to
+ * the illusionist by its own activity. AC5e reads the conditions and a Speed of 0 named in the
+ * suppression sentence ("This trait is suppressed while the polyp has the Incapacitated or Restrained
+ * conditions or is otherwise unable to move") off the holder at roll time, and skips attackers whose
+ * Truesight reaches it when the text says they ignore it. A hit or damage disrupting the trait
+ * until a later turn is left to the GM. midi-qol gets the plain grant with no gates, as the
+ * effect's description says.
+ */
+export default class Displacement extends _MonsterFeatureSupport {
+
+  get grantsDisadvantage(): boolean {
+    return (/\battack rolls against (?:it|the [\w' -]+?|an? [\w' -]+?|him|her|them) (?:to )?have disadvantage\b|\bdisadvantage on attack rolls against\b/i).test(this.text);
+  }
+
+  /** "As a bonus action, the illusionist projects an illusion", "The effect lasts for 1 minute": a use, not a standing trait. */
+  get isUse(): boolean {
+    return (/\bAs a bonus action\b|\bThe effect (?:lasts|ends)\b/i).test(this.text);
+  }
+
+  /** "The effect lasts for 1 minute"; a use with no duration lasts until it is removed. */
+  get lastingMinutes(): number | null {
+    const minutes = this.text.match(/\bThe effect lasts for (\d+) minutes?\b/i)?.[1];
+    return minutes ? Number(minutes) : null;
+  }
+
+  /** The sentences that switch the trait off. */
+  get suppressingSentences(): string[] {
+    return this.text.split(/(?<=\.)\s+/)
+      .filter((sentence) => (/\b(?:suppressed|disrupted|does not apply|ceases to function|ends (?:early )?if)\b/i).test(sentence));
+  }
+
+  /** dnd5e status ids named in the sentences that switch the trait off. */
+  get suppressingStatuses(): string[] {
+    const statuses = new Set<string>(["incapacitated"]);
+    for (const sentence of this.suppressingSentences) {
+      for (const condition of CONDITIONS) {
+        if (condition.levelId !== null || condition.foundry === "exhaustion") continue;
+        if (new RegExp(`\\b${condition.label}\\b`, "i").test(sentence)) statuses.add(condition.foundry);
+      }
+    }
+    return [...statuses];
+  }
+
+  get ac5eValue(): string {
+    const gates = this.suppressingStatuses.map((status) => `!opponentActor.statuses.${status}`);
+    // "has a speed of 0", "its speed becomes 0", "is otherwise unable to move": AC5e's canMove is
+    // the holder's largest speed after its conditions
+    if (this.suppressingSentences.some((sentence) => (/\bspeed (?:of|is|becomes) 0\b|\bunable to move\b/i).test(sentence))) {
+      gates.push("opponentActor.canMove");
+    }
+    // truesight only helps an attacker within its range; with no measured distance it is assumed to
+    // reach. AC5e's distance is in the scene's grid units and the sense in the actor's, which are
+    // taken to be the same (feet, or metres throughout in a metric world)
+    if ((/\bwith truesight ignore this trait\b/i).test(this.text)) {
+      const truesight = "rollingActor.attributes.senses.ranges.truesight";
+      gates.push(`!(${truesight} > 0 && ${truesight} >= (distance || 0))`);
+    }
+    return `${gates.join(" && ")}; name=${this.key}`;
+  }
+
+  get note(): string {
+    // "it ends early if the mage takes damage" (MotM), "The effect ends if the illusionist takes damage" (MM 2014)
+    if ((/\bends (?:early )?if\b/i).test(this.text)) return " Remove this effect by hand if it ends early.";
+    const timed = (/\b(?:hit by an attack|takes damage)\b[^.]*\b(?:disrupted|does not apply|ceases to function)\b/i).test(this.text);
+    return timed ? " Disable this effect by hand while the text says the trait is disrupted." : "";
+  }
+
+  override get type(): IDDBActivityType | null {
+    return this.grantsDisadvantage && this.isUse ? "utility" : null;
+  }
+
+  override get activity(): IDDBActivityData | null {
+    if (!this.grantsDisadvantage || !this.isUse) return null;
+    return { name: this.key, targetSelf: true, noTemplate: true };
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    if (!this.grantsDisadvantage) return [];
+    const minutes = this.lastingMinutes;
+    const description = `Attack rolls against this creature have Disadvantage.${this.note} Without Automated Conditions 5e the Disadvantage is not switched off while the trait is suppressed.`;
+    return [
+      {
+        name: this.key,
+        options: this.isUse
+          ? { transfer: false, ...(minutes ? { durationSeconds: minutes * 60 } : {}), description }
+          : { transfer: true, durationSeconds: null, expiry: null, description },
+        ...(this.isUse ? { activityMatch: this.key } : {}),
+        midiChanges: [
+          DDBEnricherData.ChangeHelper.customChange("1", 20, "flags.midi-qol.grants.disadvantage.attack.all"),
+        ],
+        ac5eChanges: [
+          DDBEnricherData.ChangeHelper.ac5eChange(this.ac5eValue, 20, "flags.automated-conditions-5e.grants.attack.disadvantage"),
+        ],
+      },
+    ];
+  }
+
+}

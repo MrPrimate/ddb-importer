@@ -30,6 +30,7 @@ export { default as DarklordRestoration } from "./DarklordRestoration";
 export { default as DeathThroes } from "./DeathThroes";
 export { default as DeflectMissile } from "./DeflectMissile";
 export { default as Detect } from "./Detect";
+export { default as Displacement } from "./Displacement";
 export { default as DuergarResilience } from "./DuergarResilience";
 export { default as DwarvenResilience } from "./DwarvenResilience";
 export { default as Echolocation } from "./Echolocation";
