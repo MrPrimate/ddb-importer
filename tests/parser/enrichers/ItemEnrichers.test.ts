@@ -12563,3 +12563,135 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 2 (2026-12-07)", (
     expect(cleaver.Etherealness.duration).toMatchObject({ value: "1", units: "minute" });
   });
 });
+
+describe("The Griffon's Saddlebag: Book Two item pass, T (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, unknown> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+  const runFunc = (enricher: any, activities: Record<string, any>, system: Record<string, any> = {}): any => {
+    const data = { name: enricher.name, system: { ...system, activities } };
+    enricher.override.func({ enricher: { data } });
+    return data;
+  };
+
+  it("resists spell damage in tarrasque plate and rolls the d6 to reflect a spell", () => {
+    const plate = named(ItemEnrichers.TarrasquePlate, "Tarrasque Plate", "armor");
+    expect(names(plate)).toEqual(["Reflect Spell"]);
+    expect(plate.additionalActivities[0].overrides.data.roll.formula).toBe("1d6");
+    expect(effect(plate, "Tarrasque Plate: Spell Resistance").changes[0]).toMatchObject({ key: "system.traits.dr.custom", value: "Damage dealt by spells" });
+  });
+
+  it("aims the bracers' plume at up to 3 creatures and the thread's charge at the creature hit", () => {
+    const bracers = named(ItemEnrichers.TempestGriffonBracers, "Tempest Griffon Bracers");
+    expect(bracers.activity).toMatchObject({ name: "Plume of Sparks", targetCount: "3", noTemplate: true, data: { range: { value: "60" } } });
+    const thread = named(ItemEnrichers.ThalamusThread, "Thalamus Thread");
+    expect(thread.activity).toMatchObject({ name: "Psychic Charge", activationType: "special", data: { damage: { onSave: "full" }, range: { units: "spec" } } });
+    expect(thread.activity.data.effectConditionText).toBe("![\"construct\", \"undead\"].includes(typeOrRace)");
+    expect(thread.clearAutoEffects).toBe(true);
+    expect(effect(thread, "Thalamus Thread: Stunned")).toMatchObject({ statuses: ["Stunned"], options: { durationSeconds: 6, expiry: "sourceEnd" } });
+  });
+
+  it("gives the saddlebag a bag of holding's capacity and the trousers their pockets'", async () => {
+    const bag: any = { name: "The Griffon's Saddlebag", type: "container", system: { properties: ["weightlessContents"] } };
+    await build(ItemEnrichers.TheGriffonsSaddlebag, { name: bag.name, data: bag, ddbParser: { data: bag } }).cleanup();
+    expect(bag.system.capacity).toEqual({ volume: { value: 64, units: "cubicFoot" }, weight: { value: 500, units: "lb" } });
+    const trousers: any = { name: "Thomas's Dimensional Trousers", type: "container", system: { properties: ["weightlessContents"] } };
+    await build(ItemEnrichers.ThomassDimensionalTrousers, { name: trousers.name, data: trousers, ddbParser: { data: trousers } }).cleanup();
+    expect(trousers.system.capacity).toEqual({ volume: { value: 8, units: "cubicFoot" }, weight: { value: 80, units: "lb" } });
+  });
+
+  it("offers one advanced fighting style per study of the tome", () => {
+    const tome = named(ItemEnrichers.TomeOfAdvancedFightingStyles, "Tome of Advanced Fighting Styles");
+    expect(tome.activity).toMatchObject({ name: "Study the Tome", addItemConsume: true, data: { midiProperties: { chooseEffects: true } } });
+    expect(tome.override.uses).toMatchObject({ max: "1", recovery: [] });
+    expect(tome.effects).toHaveLength(6);
+    expect(effect(tome, "Advanced Fighting Style: Advanced Simplicity").ac5eChanges[0])
+      .toMatchObject({ key: "flags.automated-conditions-5e.attack.criticalThreshold" });
+    expect(effect(tome, "Advanced Fighting Style: Crushing Blows").ac5eChanges[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.damage.bonus",
+      value: "bonus=(5 + @mod)[bludgeoning]; isCritical && actionType.mwak && itemProperties.hvy",
+    });
+    expect(tome.effects.every((style: any) => style.activityMatch === "Study the Tome" && style.options.transfer === false)).toBe(true);
+  });
+
+  it("splits the tome of lost knowledge into its properties and scales the curse to the spell's level", () => {
+    const tome = named(ItemEnrichers.TomeOfLostKnowledge, "Tome of Lost Knowledge");
+    expect(tome.stopDefaultActivity).toBe(true);
+    expect(names(tome)).toEqual(["Absorb Knowledge", "Shift Knowledge", "Unknown Knowledge", "Curse: Another Spellbook"]);
+    const [absorb, shift, unknown, curse] = tome.additionalActivities;
+    expect(absorb.build.checkOverride).toMatchObject({ ability: "int", associated: ["arc"] });
+    expect(absorb.overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: false, data: { uses: { max: "1", recovery: [] } } });
+    expect(shift.build.activationOverride.type).toBe("shortRest");
+    expect(unknown.overrides.data.uses.recovery[0].period).toBe("dawn");
+    expect(curse.overrides.addConsumptionScalingMax).toBe("9");
+    expect(curse.build.damageParts[0]).toMatchObject({ bonus: "1", types: ["psychic"], scaling: { mode: "whole", formula: "1" } });
+  });
+
+  it("enchants the unarmed strike and a held weapon with the traitor's gauntlet", () => {
+    const gauntlet = named(ItemEnrichers.TraitorsGauntlet, "Traitor's Gauntlet");
+    expect(gauntlet.activity).toMatchObject({ name: "Gauntlet Strikes", data: { restrictions: { type: "weapon" } } });
+    expect(names(gauntlet)).toEqual(["Dark Flames"]);
+    expect(gauntlet.additionalActivities[0].overrides.data.restrictions).toMatchObject({ allowMagical: false, categories: ["simpleM", "martialM"] });
+    const strikes = effect(gauntlet, "Gauntlet Strikes");
+    expect(strikes.changes.find((change: any) => change.key === "system.damage.base.custom.formula").value).toBe("1d8 + @mod");
+    const flames = effect(gauntlet, "Dark Flames");
+    expect(flames.changes.find((change: any) => change.key === "activities[attack].damage.parts").value).toContain("\"fire\"");
+    const curses = gauntlet.effects.filter((candidate: any) => candidate.name === "Traitor's Gauntlet: Curse");
+    expect(curses[0].ac5eChanges[0].key).toBe("flags.automated-conditions-5e.skill.disadvantage");
+    expect(curses[1]).toMatchObject({ ac5eNever: true, options: { disabled: true } });
+  });
+
+  it("renames the crossbow's stampede and the axe's trample, and lets the axe rampage twice a day", () => {
+    const crossbow = named(ItemEnrichers.TramplingCrossbow, "Trampling Crossbow", "weapon");
+    const bolts: Record<string, any> = { attack: { type: "attack", name: "" }, save: { type: "save", name: "Save" } };
+    runFunc(crossbow, bolts);
+    expect(bolts.save).toMatchObject({
+      name: "Spectral Stampede",
+      activation: { type: "special" },
+      target: { affects: { type: "creatureOrObject", count: "3", choice: false } },
+      duration: { units: "inst" },
+      damage: { critical: { allow: false } },
+      midiProperties: { otherActivityCompatible: false },
+    });
+    const axe = named(ItemEnrichers.TyrannosaurusRax, "Tyrannosaurus Rax", "weapon");
+    expect(axe.keepParsedActivities).toBe(true);
+    expect(names(axe)).toEqual(["Rampage"]);
+    expect(axe.override.retainActivityUseSpent).toEqual(["Rampage"]);
+    expect(axe.additionalActivities[0].overrides.data).toMatchObject({ uses: { max: "2", recovery: [{ period: "dawn" }] }, midiProperties: { otherActivityCompatible: false } });
+    const swings: Record<string, any> = { attack: { type: "attack", name: "" }, save: { type: "save", name: "Save" } };
+    runFunc(axe, swings);
+    expect(swings.save).toMatchObject({
+      name: "Trample",
+      duration: { units: "inst" },
+      damage: { critical: { allow: false } },
+      visibility: { requireMagic: true },
+      midiProperties: { otherActivityCompatible: false },
+    });
+    // the prone effect links by the parser's name, before the rename
+    expect(effect(axe, "Tyrannosaurus Rax: Trampled")).toMatchObject({ activityMatch: "Save", statuses: ["Prone"] });
+    expect(effect(axe, "Tyrannosaurus Rax: Rampaging").ac5eChanges[0].value).toBe("set=min(baseValue, 19); opponentActor.statuses.prone && item.identifier === 'tyrannosaurus-rax'");
+  });
+
+  it("splits the tremor spike's standing, drumming and pushing over", () => {
+    const spike = named(ItemEnrichers.TremorSpike, "Tremor Spike");
+    expect(spike.activity).toMatchObject({ name: "Activate the Spike", activationType: "bonus", noTemplate: true });
+    expect(names(spike)).toEqual(["Stand or Collapse", "Push Over"]);
+    expect(spike.additionalActivities[1].build.checkOverride).toMatchObject({ ability: "str", dc: { formula: "20" } });
+  });
+
+  it("enters torrdok's painting, fastens the mirror and examines the painting", () => {
+    const mirror = named(ItemEnrichers.TorrdoksMagnificentForgery, "Torrdok's Magnificent Forgery");
+    expect(mirror.activity).toMatchObject({ name: "Enter the Painting", activationType: "action", data: { duration: { units: "inst" } } });
+    expect(names(mirror)).toEqual(["Fasten or Unfasten", "Examine the Painting"]);
+    expect(mirror.additionalActivities[1].build.checkOverride).toMatchObject({ ability: "int", associated: ["arc", "inv"], dc: { formula: "15" } });
+  });
+});
