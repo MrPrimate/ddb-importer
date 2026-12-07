@@ -598,9 +598,41 @@ ${itemDescription.chat}
     }
   }
 
+  /**
+   * Give every item after the first that shares an `_id` a new one, in place. Generated ids are
+   * truncated name stubs (`utils.namedIDStub`), so two different names can meet ("Bloodcurse (H)"
+   * and "Bloodseal (H)" both give `ddbBloodH124IIII`), and Foundry rejects the whole keepId create
+   * batch over one duplicate. The new id keeps the stub and swaps its last two characters for a
+   * counter, so it stays stable across re-imports; it also avoids every id in `reservedIds`.
+   */
+  static dedupeItemIds(items: { _id?: string | null; name?: string }[], reservedIds: Iterable<string> = []): void {
+    const seen = new Set<string>();
+    const taken = new Set<string>([...reservedIds, ...items.map((i) => i._id).filter((id): id is string => !!id)]);
+    for (const item of items) {
+      if (!item._id) continue;
+      if (!seen.has(item._id)) {
+        seen.add(item._id);
+        continue;
+      }
+      const stem = item._id.slice(0, 14);
+      let n = 2;
+      let candidate = `${stem}${String(n).padStart(2, "0")}`;
+      while (taken.has(candidate) && n < 99) {
+        n++;
+        candidate = `${stem}${String(n).padStart(2, "0")}`;
+      }
+      if (taken.has(candidate)) candidate = foundry.utils.randomID();
+      logger.warn(`Item "${item.name}" shares the id ${item._id} with another item, using ${candidate}`);
+      item._id = candidate;
+      seen.add(candidate);
+      taken.add(candidate);
+    }
+  }
+
   async importCharacterItems(items: TAll5eItemDocuments[], keepIds = false) {
     if (items.length > 0) {
       this.notifier("Adding items to character");
+      if (keepIds) DDBCharacterImporter.dedupeItemIds(items, this.actor.items.map((i) => i.id).filter((id): id is string => !!id));
 
       const newItems = items.filter((i) => !i._id || i._id === null || i._id === undefined);
       const updateItems = items.filter((i) => i._id && i._id !== null && i._id !== undefined);
