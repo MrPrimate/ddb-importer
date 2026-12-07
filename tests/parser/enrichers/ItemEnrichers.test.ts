@@ -13221,3 +13221,241 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 2 (2026-12-07)", (
     expect(named(ItemEnrichers.WhispergustMote, "Whispergust Mote").activity.targetType).toBe("self");
   });
 });
+
+describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment") => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: false,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 229, sourceType: 1 }] } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+  const midiOff = (enricher: any) => enricher.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false);
+
+  it("gives each spite weapon an attack one point stronger, typed as the weapon, and leaves the root alone", () => {
+    const dagger = named(ItemEnrichers.WeaponOfSpite, "Dagger of Spite", "weapon");
+    expect(dagger.stopDefaultActivity).toBe(false);
+    expect(names(dagger)).toEqual(["Spiteful Attack"]);
+    expect(activity(dagger, "Spiteful Attack").overrides.data).toMatchObject({ visibility: { requireMagic: true }, attack: { bonus: "1" }, damage: { includeBase: true, parts: [{ bonus: "1" }] } });
+    const id = activity(dagger, "Spiteful Attack").init.id;
+    const doc = {
+      system: {
+        damage: { base: { number: 1, denomination: 4, types: ["piercing"] } },
+        activities: { [id]: { name: "Spiteful Attack", type: "attack", damage: { includeBase: true, parts: [{ bonus: "1", types: [] }] } } },
+      },
+    };
+    dagger.override.func({ enricher: { data: doc } });
+    expect(doc.system.activities[id].damage.parts[0].types).toEqual(["piercing"]);
+
+    const root = named(ItemEnrichers.WeaponOfSpite, "Weapon of Spite", "ammunition", "consumable");
+    expect(root.stopDefaultActivity).toBe(false);
+    expect(names(root)).toEqual([]);
+  });
+
+  it("moors and walls off on every hit, the root included", () => {
+    for (const [Enricher, name, rootName, feature] of [
+      [ItemEnrichers.WeaponOfMooring, "Warhammer of Mooring", "Weapon of Mooring", "Moored"],
+      [ItemEnrichers.BattlementBow, "Battlement Longbow", "Battlement Bow", "Barrier"],
+    ] as const) {
+      const weapon = named(Enricher, name, "weapon");
+      expect(names(weapon)).toEqual([feature]);
+      expect(midiOff(weapon)).toBe(true);
+      const root = named(Enricher, rootName, "ammunition", "consumable");
+      expect(root.stopDefaultActivity).toBe(true);
+      expect(names(root)).toEqual([feature]);
+    }
+    const hammer = named(ItemEnrichers.WeaponOfMooring, "Warhammer of Mooring", "weapon");
+    expect(effect(hammer, "Weapon of Mooring: Moored")).toMatchObject({ options: { expiry: "targetEnd" }, changes: [{ value: "-5" }] });
+    const doc = { type: "weapon", system: { properties: ["ver"] } };
+    hammer.override.func({ enricher: { data: doc } });
+    expect(doc.system.properties).toEqual(expect.arrayContaining(["ver", "hvy"]));
+  });
+
+  it("swaps Bolt's die for lightning, needs no ammunition and drops the doubled die the parser adds to its attack", () => {
+    const bolt = named(ItemEnrichers.Bolt, "Bolt", "weapon");
+    expect(bolt.override.data.system.damage.base).toMatchObject({ number: 1, denomination: 12, types: ["lightning"] });
+    const doc = {
+      system: {
+        properties: ["amm", "hvy", "lod", "two", "mgc"],
+        ammunition: { type: "crossbowBolt" },
+        activities: { a: { type: "attack", damage: { parts: [{ number: 1, denomination: 12, types: ["lightning"] }, { number: 1, denomination: 6, types: ["lightning"] }] } } },
+      },
+    };
+    bolt.override.func({ enricher: { data: doc } });
+    expect(doc.system.activities.a.damage.parts).toEqual([{ number: 1, denomination: 6, types: ["lightning"] }]);
+    expect(doc.system.properties).toEqual(["hvy", "lod", "two", "mgc"]);
+    expect(doc.system.ammunition.type).toBe("");
+    // no cap on the tens of damage it counts
+    expect(activity(bolt, "Lightning Rod").overrides.addConsumptionScalingMax).toBe("");
+  });
+
+  it("lights acidlight ammunition on a hit without adding its acid to the hit", () => {
+    const arrow = named(ItemEnrichers.AcidlightAmmunition, "Acidlight Arrow", "ammunition", "consumable");
+    // the lit effect comes from a utility, so a midi use rolls no damage on the hit
+    expect(arrow.type).toBe("utility");
+    expect(arrow.activity).toMatchObject({ name: "Lodge", noConsumeTargets: true, removeDamageParts: true });
+    expect(activity(arrow, "Acid Burn").build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, types: ["acid"] });
+    expect(activity(arrow, "Acid Burn").overrides.noeffect).toBe(true);
+    // the OverTime rolls the burn, so midi leaves it off the hit
+    expect(activity(arrow, "Acid Burn").overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    const lit = effect(arrow, "Acidlight Ammunition: Lit");
+    expect(lit.activityMatch).toBe("Lodge");
+    expect(lit.changes.map((change: any) => change.key)).toEqual(["system.skills.ste.roll.mode", "token.light.dim"]);
+    expect(lit.midiChanges[0].value).toMatch(/^turn=start,damageRoll=1d4,damageType=acid/);
+    const doc = { system: { damage: { base: { number: 1, denomination: 4, types: ["acid"] } } } };
+    arrow.override.func({ enricher: { data: doc } });
+    expect(doc.system.damage.base).toMatchObject({ number: null, denomination: null, types: [] });
+  });
+
+  it("reflects spells for a scaling charge cost and casts shield once a short rest", async () => {
+    const mirror = named(ItemEnrichers.ArcaneMirror, "Arcane Mirror");
+    expect(mirror.activity).toMatchObject({ activationType: "reaction", addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "6" });
+    expect(mirror.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 1, denomination: 8, scaling: { mode: "whole", number: 1 } }] });
+    expect(names(mirror)).toEqual(["Shield", "Cast Shield"]);
+    expect(activity(mirror, "Shield").overrides.data.uses.recovery).toEqual([{ period: "sr", type: "recoverAll" }]);
+    const casts = await parsedCasts(ItemEnrichers.ArcaneMirror, ["Shield"]);
+    expect(casts.Shield.activation).toMatchObject({ type: "reaction", override: true });
+  });
+
+  it("casts the goggles' spells without concentration and hunter's mark at level 3", async () => {
+    const casts = await parsedCasts(ItemEnrichers.BloodscryerOculus, ["Hunter's Mark", "Locate Creature", "Scrying"]);
+    expect(casts["Hunter's Mark"].spell.level).toBe(3);
+    // each keeps its own casting time
+    expect(casts["Hunter's Mark"].activation).toMatchObject({ type: "bonus", value: 1 });
+    expect(casts.Scrying.activation).toMatchObject({ type: "minute", value: 10 });
+    expect(casts.Scrying.spell.level).toBeUndefined();
+    for (const cast of Object.values(casts)) expect(cast.spell.properties).toContain("concentration");
+  });
+
+  it("puts the curse, the flight and the bonus action casts on the boots", async () => {
+    const boots = named(ItemEnrichers.BootsOfDendallen, "Boots of Dendallen");
+    // the curse strikes when the boots go on, before attunement
+    expect(boots.activity).toMatchObject({ name: "Curse", noConsumeTargets: true, data: { visibility: { requireMagic: false }, damage: { onSave: "none" } } });
+    expect(boots.activity.data.damage.parts).toHaveLength(1);
+    expect(names(boots)).toEqual(["Tear Free", "Cast Expeditious Retreat", "Cast Misty Step"]);
+    // cursed boots can come off before they are ever attuned
+    expect(activity(boots, "Tear Free").overrides.data.visibility).toEqual({ requireMagic: false });
+    // the curse penalties come with the failed save, not with wearing the boots
+    expect(boots.clearAutoEffects).toBe(true);
+    expect(effect(boots, "Boots of Dendallen: Cursed")).toMatchObject({ activityMatch: "Curse", options: { transfer: false, expiry: null } });
+    expect(effect(boots, "Boots of Dendallen: Shadow Flight").changes.map((change: any) => change.key))
+      .toEqual(["system.attributes.movement.speeds.fly", "system.attributes.movement.hover"]);
+    const casts = await parsedCasts(ItemEnrichers.BootsOfDendallen, ["Misty Step", "Expeditious Retreat"]);
+    expect(casts["Misty Step"].activation).toMatchObject({ type: "bonus", override: true });
+  });
+
+  it("gives the toy, the brooch and the ring uses that never come back by themselves", () => {
+    const bird = named(ItemEnrichers.BirdOfAFeather, "Bird of a Feather (Uncommon)");
+    expect(bird.clearAutoEffects).toBe(true);
+    expect(bird.activity).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] }, duration: { concentration: true } } });
+    const brooch = named(ItemEnrichers.BroochOfManySizes, "Brooch of Many Sizes");
+    expect(names(brooch)).toEqual(["Overload", "Cast Enlarge/Reduce", "Overload Backlash"]);
+    expect(activity(brooch, "Overload").overrides).toMatchObject({ noConsumeTargets: false, addActivityConsume: true, data: { uses: { max: "1", recovery: [] } } });
+    expect(effect(brooch, "Brooch of Many Sizes: Overload Backlash")).toMatchObject({ statuses: ["Incapacitated"], options: { expiry: "sourceEnd" } });
+    const band = named(ItemEnrichers.BandOfMirroredEssence, "Band of Mirrored Essence");
+    expect(band.activity).toMatchObject({ activationType: "reaction", data: { uses: { max: "1", recovery: [] } } });
+    expect(names(band)).toEqual(["Assume Appearance", "Assume Feature"]);
+  });
+
+  it("keeps the reactions that never follow a hit manual in midi and lets the axe beak stack", () => {
+    expect(named(ItemEnrichers.ArcaneMirror, "Arcane Mirror").activity.midiManualReaction).toBe(true);
+    expect(named(ItemEnrichers.BandOfMirroredEssence, "Band of Mirrored Essence").activity.midiManualReaction).toBe(true);
+    const axe = named(ItemEnrichers.AxeBeakTomahawk, "Axe Beak Tomahawk", "weapon");
+    expect(effect(axe, "Axe Beak Tomahawk: Grounded").daeStackable).toBe("multi");
+  });
+
+  it("keeps the side activities off midi's hit path and the magic ones hidden until attuned", () => {
+    // a natural 20 earns the gold once per 12 hours, so midi must not spend the use on every hit
+    expect(midiOff(named(ItemEnrichers.BattleTax, "Battle Tax", "weapon"))).toBe(true);
+    // the attack-visibility default skips attacks, so the crimson dagger states it
+    const dagger = named(ItemEnrichers.BloodmageDagger, "Bloodmage Dagger", "weapon");
+    expect(activity(dagger, "Crimson Dagger").overrides.data.visibility).toEqual({ requireMagic: true });
+    // one charge per rerolled die, up to the charges left
+    expect(named(ItemEnrichers.AmuletOfEquilibrium, "Amulet of Equilibrium").activity.addConsumptionScalingMax).toBe("@item.uses.value");
+  });
+
+  it("takes the dagger's magic bonus back off the crimson dagger's spell attack", () => {
+    const dagger = named(ItemEnrichers.BloodmageDagger, "Bloodmage Dagger", "weapon");
+    expect(dagger.override.uses).toMatchObject({ max: "5", recovery: [{ period: "dusk", formula: "1d3 + 2" }] });
+    const doc = {
+      system: {
+        magicalBonus: 1,
+        activities: {
+          d: { name: "", type: "attack", attack: { bonus: "", type: { value: "melee", classification: "spell" } } },
+          c: { name: "Crimson Dagger", type: "attack", attack: { bonus: "", type: { value: "melee", classification: "spell" } } },
+        },
+      },
+    };
+    dagger.override.func({ enricher: { data: doc } });
+    // the spell attack takes your Proficiency Bonus once whatever the dagger's proficiency, and no +1
+    expect(doc.system.activities.c.attack).toMatchObject({ bonus: "@attributes.prof - @item.prof.flat - 1", type: { classification: "spell" } });
+    // the plain dagger strike is a weapon attack, whatever the parser read from the text
+    expect(doc.system.activities.d.attack).toMatchObject({ bonus: "", type: { classification: "weapon" } });
+  });
+
+  it("leaves a fallback for every cast the circlet, goggles and pendant make", async () => {
+    expect(names(named(ItemEnrichers.AvianCirclet, "Avian Circlet"))).toEqual(["Cast Animal Messenger", "Cast Speak with Animals"]);
+    const avianCasts = await parsedCasts(ItemEnrichers.AvianCirclet, ["Animal Messenger", "Speak with Animals"]);
+    for (const cast of Object.values(avianCasts)) expect(cast.activation.condition).toContain("Fly Speed");
+    const goggles = named(ItemEnrichers.BloodscryerOculus, "Bloodscryer Oculus");
+    expect(names(goggles)).toEqual(["Cast Hunter's Mark", "Cast Locate Creature", "Cast Scrying"]);
+    expect(activity(goggles, "Cast Scrying").overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
+    const pendant = named(ItemEnrichers.BorealPendant, "Boreal Pendant");
+    expect(pendant.additionalActivities.map((cast: any) => cast.overrides.itemConsumeValue)).toEqual(["1", "1", "3", "4"]);
+  });
+
+  it("deploys the net on a primed hit with no action and frees creatures from the net and the rope", () => {
+    const spear = named(ItemEnrichers.BountyHunterEnforcer, "Bounty Hunter Enforcer", "weapon");
+    expect(names(spear)).toEqual(["Deploy Net", "Prime Net", "Primed Net", "Escape the Net", "Retract Net"]);
+    // the two net names would otherwise truncate to one id and the second activity replace the first
+    const ids = spear.additionalActivities.map((netActivity: any) => netActivity.init.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(activity(spear, "Primed Net").build.activationOverride.type).toBe("special");
+    expect(activity(spear, "Escape the Net").build.checkOverride).toMatchObject({ ability: "str", associated: ["ath"], dc: { formula: "10" } });
+    // the rod's DC follows its length, so the card sets none
+    expect(activity(named(ItemEnrichers.BatonOfManySizes, "Baton of Many Sizes"), "Keep Hold").build.checkOverride.dc.formula).toBe("");
+    // the shove may have pushed the target beyond 5 feet before the damage
+    expect(named(ItemEnrichers.BargeHelm, "Barge Helm").activity.data.range).toMatchObject({ units: "spec" });
+    expect(effect(spear, "Bounty Hunter Enforcer: Netted").activitiesMatch).toEqual(["Deploy Net", "Primed Net"]);
+    const staff = named(ItemEnrichers.BraidedQuarterstaff, "Braided Quarterstaff", "weapon");
+    expect(activity(staff, "Escape the Rope").build.checkOverride).toMatchObject({ ability: "str", associated: ["ath"], dc: { formula: "15" } });
+    // midi would otherwise attach the escape check to every staff hit
+    expect(activity(staff, "Escape the Rope").overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+  });
+
+  it("enchants the unarmed strike for the bug smashers and poisons on a 20", () => {
+    const gloves = named(ItemEnrichers.BugSmashers, "Bug Smashers");
+    expect(gloves.activity).toMatchObject({ name: "Venomous Strike", data: { damage: { onSave: "full" } } });
+    expect(activity(gloves, "Centipede Barbs").overrides.data.restrictions).toMatchObject({ type: "weapon" });
+    expect(effect(gloves, "Centipede Barbs")).toMatchObject({ type: "enchant", changes: [{ key: "name" }, { key: "system.damage.base.types", value: "piercing" }] });
+    expect(effect(gloves, "Bug Smashers: Poisoned").options.expiry).toBe("sourceStart");
+  });
+
+  it("builds the war cry, the flash, the shards and the potion's nightmares", () => {
+    const belt = named(ItemEnrichers.BeltOfTheRaidLeader, "Belt of the Raid Leader");
+    expect(belt.activity.data.target.affects).toMatchObject({ type: "ally", count: "6", choice: true });
+    expect(effect(belt, "Belt of the Raid Leader: Inspired")).toMatchObject({ options: { expiry: "sourceStart" }, changes: [{ key: "system.rolls.attack.mode" }] });
+    const breastplate = named(ItemEnrichers.BreastplateOfTheMorningLight, "Breastplate of the Morning Light");
+    expect(breastplate.activity).toMatchObject({ removeDamageParts: true, data: { target: { template: { type: "radius", size: "30" } } } });
+    // one radius covers both groups, so midi asks which creatures each activity takes
+    expect(breastplate.activity.data.midiProperties).toEqual({ confirmTargets: "always" });
+    expect(activity(breastplate, "Flash of Morning Light (Undead)").overrides.data.midiProperties).toEqual({ confirmTargets: "always" });
+    // only the undead take the radiant damage, on their own save
+    expect(activity(breastplate, "Flash of Morning Light (Undead)").overrides.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 2, denomination: 8, types: ["radiant"] }] });
+    expect(effect(breastplate, "Breastplate of the Morning Light: Blinded")).toMatchObject({
+      activitiesMatch: ["Flash of Morning Light", "Flash of Morning Light (Undead)"],
+      options: { expiry: "targetEnd" },
+    });
+    const aegis = named(ItemEnrichers.AegisOfRadiance, "Aegis of Radiance");
+    expect(effect(aegis, "Aegis of Radiance: Shards of Light").ac5eChanges[0].key).toBe("flags.automated-conditions-5e.grants.attack.disadvantage");
+    const abyss = named(ItemEnrichers.BottledAbyss, "Bottled Abyss", "potion", "consumable");
+    expect(abyss.activity.data.damage.onSave).toBe("full");
+    expect(effect(abyss, "Bottled Abyss: Nightmares").statuses).toEqual(["Blinded"]);
+  });
+});

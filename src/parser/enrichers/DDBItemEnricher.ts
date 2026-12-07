@@ -809,6 +809,12 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Songsteel ": "Songsteel",
     "Stormhook": "Stormhook",
     "Tireless ": "Tireless Armor",
+    // The Griffon's Saddlebag: Book One: one record per piece or base weapon, and the family roots
+    "Acidlight ": "Acidlight Ammunition",
+    "Battlement ": "Battlement Bow",
+    "Bird of a Feather": "Bird of a Feather",
+    " of Mooring": "Weapon of Mooring",
+    " of Spite": "Weapon of Spite",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -1492,6 +1498,40 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Stormhook": ItemEnrichers.Stormhook,
     "Tireless Armor": ItemEnrichers.TirelessArmor,
     "Titancall Dagger": ItemEnrichers.TitancallDagger,
+    // The Griffon's Saddlebag: Book One
+    "Acidlight Ammunition": ItemEnrichers.AcidlightAmmunition,
+    "Aegis of Radiance": ItemEnrichers.AegisOfRadiance,
+    "Amulet of Equilibrium": ItemEnrichers.AmuletOfEquilibrium,
+    "Arcane Mirror": ItemEnrichers.ArcaneMirror,
+    "Aurum and Argentum": ItemEnrichers.AurumAndArgentum,
+    "Avian Circlet": ItemEnrichers.AvianCirclet,
+    "Axe Beak Tomahawk": ItemEnrichers.AxeBeakTomahawk,
+    "Bag of Sundrops": ItemEnrichers.BagOfSundrops,
+    "Band of Mirrored Essence": ItemEnrichers.BandOfMirroredEssence,
+    "Barge Helm": ItemEnrichers.BargeHelm,
+    "Barricade Shield": ItemEnrichers.BarricadeShield,
+    "Basilisk Dagger": ItemEnrichers.BasiliskDagger,
+    "Baton of Many Sizes": ItemEnrichers.BatonOfManySizes,
+    "Battle Tax": ItemEnrichers.BattleTax,
+    "Battlebrew Maul": ItemEnrichers.BattlebrewMaul,
+    "Battlechef Buckler": ItemEnrichers.BattlechefBuckler,
+    "Battlement Bow": ItemEnrichers.BattlementBow,
+    "Belt of the Raid Leader": ItemEnrichers.BeltOfTheRaidLeader,
+    "Bird of a Feather": ItemEnrichers.BirdOfAFeather,
+    "Bloodmage Dagger": ItemEnrichers.BloodmageDagger,
+    "Bloodscryer Oculus": ItemEnrichers.BloodscryerOculus,
+    "Bolt": ItemEnrichers.Bolt,
+    "Boots of Dendallen": ItemEnrichers.BootsOfDendallen,
+    "Boreal Pendant": ItemEnrichers.BorealPendant,
+    "Bottled Abyss": ItemEnrichers.BottledAbyss,
+    "Bounty Hunter Enforcer": ItemEnrichers.BountyHunterEnforcer,
+    "Bow of Mind Thievery": ItemEnrichers.BowOfMindThievery,
+    "Braided Quarterstaff": ItemEnrichers.BraidedQuarterstaff,
+    "Breastplate of the Morning Light": ItemEnrichers.BreastplateOfTheMorningLight,
+    "Brooch of Many Sizes": ItemEnrichers.BroochOfManySizes,
+    "Bug Smashers": ItemEnrichers.BugSmashers,
+    "Weapon of Mooring": ItemEnrichers.WeaponOfMooring,
+    "Weapon of Spite": ItemEnrichers.WeaponOfSpite,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};
