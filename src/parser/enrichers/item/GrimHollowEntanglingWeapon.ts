@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCheck } from "./_ItemActivities";
+import GrimHollowWeaponProperties from "./_GrimHollowWeaponProperties";
 
 /**
  * Grim Hollow: Player's Guide weapons with the Entangling mastery (Catchpole, Fighting Chain, Hook
@@ -11,11 +11,11 @@ import { itemCheck } from "./_ItemActivities";
  */
 export default class GrimHollowEntanglingWeapon extends DDBEnricherData {
 
-  static ENTANGLE = "Entangle";
+  static ENTANGLE = GrimHollowWeaponProperties.ENTANGLE;
 
-  static ESCAPE = "Escape the Weapon";
+  static ESCAPE = GrimHollowWeaponProperties.ESCAPE;
 
-  static CONDITION = "After you hit with the weapon as part of the Attack action on your turn, if you can use its Entangling mastery property. A Huge or larger target succeeds automatically";
+  static CONDITION = GrimHollowWeaponProperties.ENTANGLE_CONDITION;
 
   // the escape check would otherwise suppress the description-derived save that becomes Entangle
   override get keepParsedActivities(): boolean {
@@ -23,21 +23,12 @@ export default class GrimHollowEntanglingWeapon extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [
-      itemCheck(GrimHollowEntanglingWeapon.ESCAPE, {
-        ability: "str",
-        skill: "ath",
-        dc: "10 + @prof",
-        condition: "The entangled creature, as an action: a Strength (Athletics) or Dexterity (Acrobatics) check",
-      }),
-    ];
+    return [GrimHollowWeaponProperties.escapeCheck()];
   }
 
   override async cleanup(): Promise<void> {
     const activities = Object.values(this.data.system.activities ?? {}) as I5eActivity[];
-    const escape = activities.find((activity) => activity.name === GrimHollowEntanglingWeapon.ESCAPE);
-    // no fixed ability: dnd5e rolls each associated skill with its own ability
-    if (escape) foundry.utils.mergeObject(escape, { check: { ability: "", associated: ["ath", "acr"] } });
+    GrimHollowWeaponProperties.fixEscape(activities);
     const save = activities.find((activity) => activity.type === "save");
     if (!save) return;
     save.name = GrimHollowEntanglingWeapon.ENTANGLE;

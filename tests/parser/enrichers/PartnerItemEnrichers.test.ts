@@ -1684,3 +1684,258 @@ describe("small partner books item pass, ninth set (2026-12-06)", () => {
   });
 
 });
+
+describe("small partner books item pass, tenth set (2026-12-07)", () => {
+
+  const gh = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, any> = {}) =>
+    named(Enricher, name, 208, definition, parsingType);
+
+  it("puts a drug's dose and addiction on the Consume card and saves against a craving", () => {
+    const aether = gh(ItemEnrichers.AetherBlood, "Aether Blood", "consumable");
+    expect(aether.activity).toMatchObject({ name: "Consume", targetSelf: true });
+    // an instant Consume, so dnd5e does not stamp the dose's minute on the addiction
+    expect(aether.activity.data.duration).toMatchObject({ units: "inst", override: true });
+    expect(names(aether)).toEqual(["Craving"]);
+    expect(aether.additionalActivities[0].build.saveOverride).toMatchObject({ ability: ["cha"], dc: { formula: "10" } });
+    const effects = aether.effects.map((candidate: any) => [candidate.name ?? null, candidate.activityMatch]);
+    expect(effects).toEqual([[null, "Consume"], ["Aether Blood: Addicted", "Consume"], ["Aether Blood: Lethargic", "Craving"]]);
+    const addicted = effect(aether, "Aether Blood: Addicted");
+    expect(addicted.options).toMatchObject({ transfer: false, durationSeconds: null });
+    expect(addicted.options.description).toContain("30 days");
+    expect(addicted.ac5eChanges[0].key).toBe("flags.automated-conditions-5e.grants.attack.advantage");
+    // Dreams Leaves has no craving save, and its Insight reroll lasts to the next Long Rest
+    const leaves = gh(ItemEnrichers.DreamsLeaves, "Dreams Leaves", "consumable");
+    expect(names(leaves)).toEqual([]);
+    expect(effect(leaves, "Dreams Leaves: Insight").options.expiry).toBe("longRest");
+  });
+
+  it("runs Bliss as a self-enchant whose rush and comedown outlive the pellet", () => {
+    const bliss = gh(ItemEnrichers.Bliss, "Bliss", "consumable");
+    expect(bliss.activity.name).toBe("Ingest");
+    expect(bliss.activity.data.duration).toMatchObject({ units: "spec", special: "1d4 hours" });
+    expect(names(bliss)).toEqual(["Bliss Rush", "Comedown", "Comedown: Exhaustion"]);
+    expect(bliss.additionalActivities[0].overrides.data.healing).toMatchObject({ number: 3, denomination: 10, types: ["temphp"] });
+    expect(bliss.additionalActivities[1].overrides.data.save).toMatchObject({ ability: ["con"], dc: { formula: "15" } });
+    const enchant = bliss.effects.find((candidate: any) => candidate.type === "enchant");
+    expect(JSON.stringify(enchant)).toContain(itemActivityId("Bliss Rush"));
+    // the comedown runs after the enchantment ends, so it is not a rider, and raises Exhaustion by spending
+    expect(JSON.stringify(enchant)).not.toContain(itemActivityId("Comedown"));
+    expect(bliss.effects.some((candidate: any) => candidate.name === "Bliss: Comedown")).toBe(false);
+    expect(bliss.additionalActivities[2].overrides.noConsumeTargets).toBe(false);
+    expect(bliss.additionalActivities[2].overrides.additionalConsumptionTargets)
+      .toEqual([{ type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: { mode: "", formula: "" } }]);
+    // an unequippable consumable, so the active rider effect is not suppressed
+    expect(bliss.documentStub).toMatchObject({ documentType: "consumable", systemType: { value: "food" } });
+  });
+
+  it("puts the weapons' critical range and dice on their attacks", async () => {
+    const malleus = gh(ItemEnrichers.MalleusMacabre, "Malleus Macabre", "weapon");
+    malleus.data.system.activities = {
+      base: { type: "attack", name: "" },
+      extra: { type: "attack", name: "Restriction: Critical Hit" },
+    };
+    await malleus.cleanup();
+    expect(Object.keys(malleus.data.system.activities)).toEqual(["base"]);
+    expect(malleus.data.system.activities.base.attack.critical.threshold).toBe(19);
+    expect(malleus.data.system.activities.base.activation.condition).toContain("17-20");
+    expect(JSON.parse(effect(malleus, "Malleus Macabre: Cursed").changes[0].conditions)[1]).toMatchObject({ o: "NOT" });
+    expect(malleus.data.system.damage.base.bonus).toBe("4");
+    expect(malleus.data.system.critical).toBeUndefined();
+    const tusk = gh(ItemEnrichers.CorruptedTuskDagger, "Corrupted Tusk-Dagger", "weapon");
+    tusk.data.system.activities = { base: { type: "attack", name: "" }, stun: { type: "save", name: "Corrupted Stun" } };
+    await tusk.cleanup();
+    expect(tusk.data.system.activities.base.damage.critical.bonus).toBe("2d4");
+    expect(tusk.data.system.activities.stun.damage).toBeUndefined();
+  });
+
+  it("gives blessed and shadowsteel weapons their hit saves and the family roots nothing", async () => {
+    // the items audit manifest pins the Returning Club to this enricher over the "Returning " hint
+    const club = gh(ItemEnrichers.TormachsBlessedWeapon, "Tormach's Blessed Returning Club", "weapon", {
+      properties: [{ name: "Returning" }],
+    });
+    expect(names(club)).toEqual(["Tormach's Blessing", "Dawn Blessing Roll"]);
+    const catchpole = gh(ItemEnrichers.TormachsBlessedWeapon, "Tormach's Blessed Catchpole", "weapon", {
+      properties: [{ name: "Entangling" }],
+    });
+    expect(names(catchpole)).toEqual(["Tormach's Blessing", "Dawn Blessing Roll", "Entangle", "Escape the Weapon"]);
+    expect(club.additionalActivities[0].build.saveOverride).toMatchObject({ ability: ["str"], dc: { formula: "15" } });
+    expect(club.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(effect(club, "Tormach's Blessing: Prone").statuses).toEqual(["Prone"]);
+    const root = named(ItemEnrichers.TormachsBlessedWeapon, "Tormach's Blessed Weapon", 208, {}, "ammunition");
+    root.data.type = "consumable";
+    expect(root.additionalActivities).toEqual([]);
+    expect(root.effects).toEqual([]);
+
+    const blade = gh(ItemEnrichers.ShadowsteelWeapon, "Shadowsteel Scimitar", "weapon");
+    expect(names(blade)).toEqual(["Shadowsteel Agony", "Shadowsteel Backlash"]);
+    expect(blade.additionalActivities.every((activity: any) => activity.overrides.data.visibility.requireMagic)).toBe(true);
+    expect(effect(blade, "Shadowsteel Agony: Stunned").options).toMatchObject({ durationSeconds: 12, expiry: "targetEnd" });
+    expect(blade.additionalActivities[0].overrides.data.duration).toMatchObject({ units: "inst" });
+    const breakers = blade.effects.filter((candidate: any) => candidate.name === "Shadowsteel: Armor Breaker");
+    expect(breakers.map((candidate: any) => [Boolean(candidate.ac5eOnly), Boolean(candidate.options.disabled)])).toEqual([[true, false], [false, true]]);
+    expect(breakers[0].ac5eChanges[0].value).toContain("opponentActor.hasArmorHeavy");
+  });
+
+  it("plants the pharazorthok sprout for truesight before it grows into a hostile roper", () => {
+    expect(findSRDItemSummon("Pharazorthok Sprout")).toMatchObject({ placement: "additional", uncontrolled: true, profiles: [{ creature: "Roper" }] });
+    const sprout = gh(ItemEnrichers.PharazorthokSprout, "Pharazorthok Sprout");
+    expect(sprout).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    expect(sprout.activity.name).toBe("Plant Sprout");
+    const [growth] = sprout.additionalActivities;
+    expect(growth.build.activationOverride).toMatchObject({ type: "special" });
+    expect(growth.overrides.data.range).toMatchObject({ units: "spec", special: "The sprout's space" });
+    expect(effect(sprout, "Pharazorthok Sprout: Truesight").changes[0]).toMatchObject({ key: "system.attributes.senses.ranges.truesight", value: "30" });
+  });
+
+  it("transforms the cloak's wearer and enchants unarmed strikes from the star metal ring", () => {
+    const cloak = gh(ItemEnrichers.CloakOfTherianthropy, "Cloak of Therianthropy");
+    expect(cloak.type).toBe("transform");
+    expect(cloak.activity.data.profiles.map((profile: any) => profile.name)).toEqual(["Wolf#4775850", "Eagle#5194979", "Seal#1123121"]);
+    expect(cloak.activity.data.duration).toMatchObject({ value: "1", units: "hour", concentration: false });
+    const ring = gh(ItemEnrichers.StarMetalRing, "Star Metal Ring");
+    expect(effect(ring, "Star Metal Strikes").changes.map((change: any) => [change.key, change.value, change.priority]))
+      .toEqual([["name", "{} (Star Metal)", 30], ["system.properties", "mgc", 30], ["system.damage.base.types", "force", 30]]);
+  });
+
+  it("splits Dämglesvir's tiers and drops its restricted attacks", async () => {
+    const sword = gh(ItemEnrichers.Damglesvir, "Dämglesvir", "weapon");
+    expect(names(sword)).toEqual(["Unmending", "Sweeping Strike", "Sword's Toll", "Slay", "Atrophy"]);
+    expect(sword.additionalActivities[2].overrides.data.damage.parts[0]).toMatchObject({ custom: { enabled: true, formula: "1" }, types: ["maximum"] });
+    expect(sword.additionalActivities[3].build.saveOverride).toMatchObject({ ability: ["con"], dc: { formula: "20" } });
+    expect(effect(sword, "Aspirant").changes.map((change: any) => change.key))
+      .toEqual(["system.bonuses.mwak.damage", "system.bonuses.rwak.damage", "system.abilities.con.save.roll.mode"]);
+    expect(effect(sword, "Dämglesvir: Unmending").changes[0]).toMatchObject({ key: "system.traits.di.value", value: "healing" });
+    sword.data.system.activities = {
+      base: { type: "attack", name: "" },
+      extra: { type: "attack", name: "Restriction: Aspirant" },
+    };
+    await sword.cleanup();
+    expect(Object.keys(sword.data.system.activities)).toEqual(["base"]);
+  });
+
+  it("casts the orb's spells for charges and points its curse's Phantasmal Killer at the holder", async () => {
+    const eye = gh(ItemEnrichers.UlmyrsEye, "Ulmyr's Eye");
+    expect(eye.activity.name).toBe("Restless Dreams");
+    expect(names(eye)).toEqual(["Twist Fate", "Cast a Prepared Spell", "Phantasmal Killer"]);
+    const cast = (name: string, extra: Record<string, any> = {}) => ({
+      type: "cast",
+      name,
+      spell: { uuid: "", spellbook: true },
+      consumption: { targets: [] },
+      ...extra,
+    });
+    eye.data.system.activities = {
+      a: cast("Foresight"),
+      b: cast("Phantasmal Killer"),
+      c: cast("Guidance"),
+    };
+    await eye.cleanup();
+    const { a, b, c } = eye.data.system.activities;
+    expect(a.duration).toMatchObject({ value: "1", units: "hour" });
+    expect(a.uses).toMatchObject({ max: "1" });
+    expect(b.target.affects.type).toBe("self");
+    expect(b.activation.type).toBe("special");
+    expect(c.consumption.targets).toEqual([]);
+  });
+
+  it("curses the sorcerer king's wielder with Disadvantage on other weapons and shields the mausgeist cloak's saves", async () => {
+    const staff = gh(ItemEnrichers.StaffOfTheSorcererKing, "Staff of the Sorcerer King", "weapon");
+    const cursed = effect(staff, "Staff of the Sorcerer King: Cursed");
+    // applied by Cursed and kept until the curse is broken, not suppressed when the staff is unequipped
+    expect(cursed).toMatchObject({ activityMatch: "Cursed", options: { transfer: false } });
+    const [curse] = cursed.changes;
+    expect(curse).toMatchObject({ key: "attack", type: "dnd5e.advantage", value: "-1" });
+    expect(JSON.parse(curse.conditions)[1]).toMatchObject({ o: "NOT", v: { k: "item.identifier" } });
+    expect(names(staff)).toEqual(["Midnight Curse", "Cursed", "Rise as a Wight"]);
+    // the lost maximum outlasts rests, so an applied effect rather than maximum damage
+    expect(staff.additionalActivities[0].overrides.data.damage.parts).toEqual([]);
+    expect(effect(staff, "Staff of the Sorcerer King: Withered")).toMatchObject({ activityMatch: "Midnight Curse", options: { transfer: false } });
+    expect(effect(staff, "Staff of the Sorcerer King: Withered").changes[0]).toMatchObject({ key: "system.attributes.hp.tempmax", value: "-10" });
+    expect(JSON.parse(curse.conditions)[2]).toMatchObject({ o: "NOT", v: { v: "unarmed-strike" } });
+    staff.data.system.activities = { base: { type: "attack", attack: { type: { value: "ranged", classification: "weapon" } } } };
+    await staff.cleanup();
+    expect(staff.data.system.activities.base.attack.type.value).toBe("");
+
+    const cloak = gh(ItemEnrichers.CloakOfTheMausgeist, "Cloak of the Mausgeist");
+    const protection = cloak.effects.filter((candidate: any) => candidate.name === "Cloak of the Mausgeist: Magic Protection");
+    // without midi effects built: AC5e, else the disabled native fallback
+    expect(protection.map((candidate: any) => [Boolean(candidate.midiOnly), Boolean(candidate.ac5eOnly), Boolean(candidate.options.disabled)]))
+      .toEqual([[false, true, false], [false, false, true]]);
+    expect(protection[0].ac5eChanges[0].value).toBe("isSpell || isMagical");
+    expect(protection.some((candidate: any) => candidate.midiNever)).toBe(false);
+
+    const orbs = gh(ItemEnrichers.ThoughtTalkerOrbs, "Thought Talker Orbs");
+    expect(orbs.activity).toMatchObject({ name: "Activate the Orbs", noTemplate: true });
+    expect(names(orbs)).toEqual(["Thought Capture"]);
+    expect(orbs.additionalActivities[0].build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "13" } });
+    expect(orbs.additionalActivities[0].build.rangeOverride).toMatchObject({ units: "spec" });
+  });
+
+  it("raises Exhaustion by spending it once the potions end, not with a rider status", () => {
+    const sharing = gh(ItemEnrichers.PotionOfLifeSharing, "Potion of Life Sharing", "potion");
+    const spent = sharing.additionalActivities.find((activity: any) => activity.init.name === "Spent Vigor");
+    expect(spent.overrides.noConsumeTargets).toBe(false);
+    expect(spent.overrides.additionalConsumptionTargets[0]).toMatchObject({ type: "attribute", target: "attributes.exhaustion", value: "-1" });
+    const sharingEnchant = sharing.effects.find((candidate: any) => candidate.type === "enchant");
+    expect(JSON.stringify(sharingEnchant)).not.toContain(itemActivityId("Spent Vigor"));
+    expect(sharing.effects.flatMap((candidate: any) => candidate.statuses ?? [])).not.toContain("Exhaustion");
+
+    const relentless = gh(ItemEnrichers.PotionOfRelentlessness, "Potion of Relentlessness", "potion");
+    const reckoning = relentless.additionalActivities.find((activity: any) => activity.init.name === "Reckoning: Exhaustion");
+    expect(reckoning.overrides.additionalConsumptionTargets[0])
+      .toMatchObject({ target: "attributes.exhaustion", value: "-1", scaling: { mode: "amount", formula: "-1" } });
+    expect(reckoning.overrides.addConsumptionScalingMax).toBe("6");
+    expect(relentless.effects.flatMap((candidate: any) => candidate.statuses ?? [])).not.toContain("Exhaustion");
+  });
+
+  it("throws the bombs from the stack and casts the single-use spells of the small items", async () => {
+    for (const Enricher of [ItemEnrichers.GrenadeOfRemorse, ItemEnrichers.ResuscitationBomb, ItemEnrichers.SizzlingSerum, ItemEnrichers.MagebaneBomb]) {
+      expect(gh(Enricher, "Bomb", "consumable").override).toEqual({ spendOwnQuantity: true });
+    }
+    expect(gh(ItemEnrichers.SizzlingSerum, "Sizzling Serum", "consumable").activity.targetType).toBe("creatureOrObject");
+
+    const token = gh(ItemEnrichers.QueensToken, "Queen's Token");
+    expect(token.override.uses).toMatchObject({ max: "1" });
+    const wash = gh(ItemEnrichers.HogsWash, "Hogs' Wash", "consumable");
+    wash.data.system.activities = { cast: { type: "cast", name: "Remove Curse", spell: { uuid: "" } } };
+    await wash.cleanup();
+    expect(wash.data.system.activities.cast.range).toMatchObject({ units: "self", override: true });
+    expect(wash.data.system.activities.cast.target.affects.type).toBe("self");
+
+    const net = gh(ItemEnrichers.LivingNet, "Living Net", "weapon");
+    expect(net.activity.data.save).toMatchObject({ ability: ["dex"], dc: { calculation: "dex" } });
+    expect(effect(net, "Living Net").statuses).toEqual(["Restrained"]);
+    net.data.system.activities = { escape: { type: "check", name: "Escape" } };
+    await net.cleanup();
+    expect(net.data.system.activities.escape.check).toMatchObject({ ability: "str", associated: ["ath"], dc: { formula: "15" } });
+
+    expect(effect(gh(ItemEnrichers.CrimsonMist, "Crimson Mist", "consumable"), "Crimson Mist").options.durationSeconds).toBe(60);
+    const collar = gh(ItemEnrichers.CollarOfTheUndead, "Collar of the Undead");
+    expect(collar.activity.name).toBe("Raise the Dead");
+    expect(names(collar)).toEqual(["Command the Undead", "Soul Slips Away"]);
+  });
+
+  it("centers the mace's Cloudkill on the wielder and notes the crown's shared master use", async () => {
+    const malleus = gh(ItemEnrichers.MalleusMacabre, "Malleus Macabre", "weapon");
+    malleus.data.system.activities = { cast: { type: "cast", name: "Cloudkill", spell: { uuid: "" } } };
+    await malleus.cleanup();
+    expect(malleus.data.system.activities.cast.range).toMatchObject({ units: "self" });
+    expect(malleus.data.system.activities.cast.target.template).toMatchObject({ type: "sphere", size: "20" });
+    // only after a low Kokela's Wrath roll, so not a free spellbook cast
+    expect(malleus.data.system.activities.cast.spell.spellbook).toBe(false);
+    expect(malleus.data.system.activities.cast.activation).toMatchObject({ type: "special" });
+    expect(effect(malleus, "Malleus Macabre: Cursed")).toMatchObject({ activityMatch: "Cursed", options: { transfer: false } });
+
+    const crown = gh(ItemEnrichers.IndoriussCrown, "Indorius's Crown");
+    crown.data.system.activities = {
+      stun: { type: "cast", name: "Power Word Stun", spell: { uuid: "" }, consumption: { targets: [] } },
+      dominate: { type: "cast", name: "Dominate Monster", spell: { uuid: "" }, consumption: { targets: [] } },
+    };
+    await crown.cleanup();
+    for (const activity of Object.values(crown.data.system.activities) as any[]) {
+      expect(activity.activation).toMatchObject({ type: "action", override: true });
+      expect(activity.activation.condition).toContain("neither can be cast again");
+    }
+  });
+
+});

@@ -465,6 +465,9 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   // The Griffon's Saddlebag: Book Two: a swarm for each creature that sets off the oasis's alarm;
   // item/SreamsStopperedOasis.ts extends the table's enricher
   { match: "Sream's Stoppered Oasis", activityName: "Oasis Guardians", placement: "additional", activationType: "special", profiles: [{ creature: "Swarm of Poisonous Snakes" }] },
+  // Grim Hollow Campaign Guide: left planted for 1 minute, the sprout becomes a roper hostile to you;
+  // item/PharazorthokSprout.ts extends the table's enricher
+  { match: "Pharazorthok Sprout", activityName: "Growth Surge", placement: "additional", activationType: "special", uncontrolled: true, profiles: [{ creature: "Roper" }] },
   // The Griffon's Saddlebag: Book Two: the wielder's own shadow, detached; item/Urnblade.ts extends
   // the table's enricher
   {

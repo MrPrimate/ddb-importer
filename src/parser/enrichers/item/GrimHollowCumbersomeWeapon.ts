@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import GrimHollowWeaponProperties from "./_GrimHollowWeaponProperties";
 
 /**
  * Grim Hollow: Player's Guide ranged weapons with the Cumbersome property (Blunderbuss (Grim
@@ -15,13 +16,7 @@ export default class GrimHollowCumbersomeWeapon extends DDBEnricherData {
     return {
       func: ({ enricher }) => {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
-        for (const activity of Object.values(activities)) {
-          if (activity.type !== "attack") continue;
-          foundry.utils.setProperty(activity, "attack.ability", "str");
-          const condition = activity.activation?.condition ? `${activity.activation.condition}. ` : "";
-          foundry.utils.setProperty(activity, "activation.condition", `${condition}Cumbersome (with the Advanced Weapon Proficiency feat): Strength for the attack and damage rolls; without the feat, switch the attack ability to Dexterity`);
-          foundry.utils.setProperty(activity, "activation.override", true);
-        }
+        GrimHollowWeaponProperties.applyCumbersome(Object.values(activities));
       },
     };
   }
