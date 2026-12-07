@@ -270,6 +270,28 @@ describe("Monster generic AC5e trait enrichers", () => {
     expect(effectsFor(Ambusher, "Ambusher", "The lurker hides in the reeds before an ambush.")).toEqual([]);
   });
 
+  it("Ambusher reads Assassinate's surprised critical hit as an opt-in on targets yet to act", () => {
+    const yetToAct = "combat.round === 1 && combat.turn < opponentActor.combatTurn";
+    const changes = ac5eChangesFor(
+      Ambusher,
+      "Assassinate",
+      "During its first turn, the lurker has advantage on attack rolls against any creature that hasn't taken a turn. Any hit the lurker scores against a surprised creature is a critical hit.",
+    );
+    expect(changes.map((change: any) => [change.key, change.value])).toEqual([
+      ["flags.automated-conditions-5e.attack.advantage", `${yetToAct} && isTurn`],
+      ["flags.automated-conditions-5e.damage.critical", `optin; ${yetToAct}; name=Assassinate; description=Hit against a creature surprised at the start of this combat`],
+    ]);
+    const firstHit = effectsFor(
+      Ambusher,
+      "Assassinate",
+      "During his first turn, the lurker has advantage on attack rolls against any creature who hasn't taken a turn. The first hit the lurker scores against a surprised creature is a critical hit.",
+    )[0];
+    expect(firstHit.options.description).toContain("The first hit against a surprised creature is a Critical Hit");
+    expect(firstHit.ac5eChanges[1].value).toContain("description=First hit against");
+    const anyTurn = ac5eChangesFor(Ambusher, "Ambusher", "In the first round of a combat, the lurker has advantage on attack rolls against any creature that hasn't taken a turn yet.");
+    expect(anyTurn[0].value).toBe(yetToAct);
+  });
+
   it("Ambusher with Initiative wording uses the native initiative mode", () => {
     const [effect] = effectsFor(Ambusher, "Ambusher", "The lurker has advantage on initiative rolls.");
     expect(effect.ac5eOnly).toBeUndefined();

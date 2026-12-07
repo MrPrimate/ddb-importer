@@ -3,7 +3,7 @@ import { MonsterEnrichers } from "../../../src/parser/enrichers/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
-const { Pounce, Rampage, Etherealness, SneakAttack, DeathThroes, Possession, Fling, Detect } = MonsterEnrichers.Generic;
+const { Pounce, Rampage, Etherealness, SneakAttack, DeathThroes, Possession, Fling, Detect, HeatedBody, Echolocation } = MonsterEnrichers.Generic;
 
 beforeAll(() => installActivityConfigStubs());
 
@@ -57,6 +57,54 @@ describe("monster triggered actions", () => {
     expect(claws.activity.activationCondition).toMatch(/^Hit with a claw attack/);
     const legendary = enricherFor(Pounce, "Pounce", "The lurker moves up to half its Speed, and it makes one Rend attack.", { type: "legendary" });
     expect(legendary.activity).toBeNull();
+  });
+
+  it("Pounce reads a Trampling Charge's gore and leaves the 2024 recharge charge alone", () => {
+    const charge = enricherFor(Pounce, "Trampling Charge", "If the lurker moves at least 20 feet straight toward a creature and then hits it with a gore attack on the same turn, that target must succeed on a DC 13 Strength saving throw or be knocked prone. If the target is prone, the lurker can make one stomp attack against it as a bonus action.", { type: "special", activation: "bonus", isSave: true });
+    expect(charge.activity).toEqual({
+      activationType: "special",
+      activationCondition: "Hit with a gore attack after moving at least 20 feet straight toward the target on the same turn.",
+    });
+    const hooves = enricherFor(Pounce, "Trampling Charge", "If the lurker moves at least 20 feet straight toward a creature and then hits it with a hooves attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone.", { type: "special", isSave: true });
+    expect(hooves.activity.activationCondition).toBe("Hit with a hooves attack after moving at least 20 feet straight toward the target on the same turn.");
+    const recharge = enricherFor(Pounce, "Trampling Charge", "The lurker moves up to its Speed and can move through the spaces of Medium or smaller creatures. Each creature whose space the lurker enters is targeted once by the following effect. Strength Saving Throw: DC 14. Failure: 7 (1d6 + 4) Bludgeoning damage, and the target has the Prone condition.", { type: "bonus", isSave: true });
+    expect(recharge.activity).toBeNull();
+  });
+
+  it("Echolocation zeroes blindsight while Deafened, for each wording", () => {
+    const multiply = { key: "system.attributes.senses.ranges.blindsight", value: "1 - @statuses.deafened", type: "multiply", priority: 20 };
+    for (const text of ["The lurker can't use its blindsight while deafened.", "The lurkers can't use their blindsight while deafened.", "The lurker can't use its Blindsight while it has the Deafened condition."]) {
+      const effects = enricherFor(Echolocation, "Echolocation", text).effects;
+      expect(effects, text).toHaveLength(1);
+      expect(effects[0].options.transfer).toBe(true);
+      expect(effects[0].options.disabled).toBeUndefined();
+      expect(effects[0].changes).toEqual([multiply]);
+    }
+    expect(enricherFor(Echolocation, "Echolocation", "The lurker hears the shape of the cave around it.").effects).toEqual([]);
+  });
+
+  it("Echolocation that grants the sense raises the range, disabled when limited to a form", () => {
+    const upgrade = { key: "system.attributes.senses.ranges.blindsight", value: "45", type: "upgrade", priority: 10 };
+    const text = "The lurker has blindsight out to a range of 45 feet as long as it's not deafened.";
+    const always = enricherFor(Echolocation, "Echolocation", text).effects;
+    expect(always[0].options.disabled).toBeUndefined();
+    expect(always[0].changes[0]).toEqual(upgrade);
+    expect(always[0].changes[1].type).toBe("multiply");
+    const form = enricherFor(Echolocation, "Echolocation (Moth or Hybrid Form Only)", text).effects;
+    expect(form[0].options.disabled).toBe(true);
+    expect(form[0].options.description).toContain("Moth or Hybrid Form");
+    expect(form[0].changes[0]).toEqual(upgrade);
+  });
+
+  it("Heated Body takes the touch as its Special activation's condition", () => {
+    const touch = enricherFor(HeatedBody, "Heated Body", "A creature that touches the lurker or hits it with a melee attack while within 5 feet of it takes 4 (1d8) fire damage.", { type: "special" });
+    expect(touch.activity).toEqual({
+      activationType: "special",
+      activationCondition: "When a creature touches the lurker or hits it with a melee attack while within 5 feet of it.",
+    });
+    const flat = enricherFor(HeatedBody, "Heated Body", "A creature that ends its turn grappling the lurker takes 1 fire damage.", { type: "special" });
+    expect(flat.activity.activationCondition).toBe("When a creature ends its turn grappling the lurker.");
+    expect(enricherFor(HeatedBody, "Heated Body", "The lurker sheds dim light in a 10-foot radius.", { type: "special" }).activity).toBeNull();
   });
 
   it("Rampage builds a Bonus Action utility with its trigger, but not for a legendary Rampage", () => {

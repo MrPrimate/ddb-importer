@@ -14,8 +14,9 @@ export default class Pounce extends _MonsterFeatureSupport {
       /moves at least (\d+) (?:feet|ft\.?)( straight)? towards? a creature and (?:then )?hits (?:(?:it|them) with )?(?:a|an|its|one) ([\w ]+?) attacks?\b/i,
     );
     if (!match) return null;
-    // "hits it with its claws attack" reads as one claw attack
-    return { distance: match[1], straight: !!match[2], attack: match[3].toLowerCase().replace(/(?<!s)s$/, "") };
+    // "hits it with its claws attack" reads as one claw attack; "its hooves" names the Hooves attack
+    const attack = match[3].toLowerCase();
+    return { distance: match[1], straight: !!match[2], attack: attack.endsWith("hooves") ? attack : attack.replace(/(?<!s)s$/, "") };
   }
 
   override get activity(): IDDBActivityData | null {
