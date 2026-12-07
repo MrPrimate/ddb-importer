@@ -3,7 +3,7 @@ import { MonsterEnrichers } from "../../../src/parser/enrichers/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
-const { Pounce, Rampage, Etherealness, SneakAttack, DeathThroes, Possession, Fling } = MonsterEnrichers.Generic;
+const { Pounce, Rampage, Etherealness, SneakAttack, DeathThroes, Possession, Fling, Detect } = MonsterEnrichers.Generic;
 
 beforeAll(() => installActivityConfigStubs());
 
@@ -142,5 +142,26 @@ describe("monster triggered actions", () => {
     expect(enricherFor(Fling, "Fling", "The lurker throws a Medium or smaller creature Grappled by it to a space it can see within 30 feet of itself.", { isSave: true }).activity)
       .toEqual({ noTemplate: true });
     expect(enricherFor(Fling, "Fling", "The lurker flicks a pebble.").activity).toBeNull();
+  });
+});
+
+describe("monster legendary actions", () => {
+  it("Detect is the check it names, on the monster itself", () => {
+    const detect = enricherFor(Detect, "Detect", "The lurker makes a Wisdom (Perception) check.", { type: "legendary" });
+    expect(detect.type).toBe("check");
+    expect(detect.activity).toEqual({
+      targetSelf: true,
+      rangeSelf: true,
+      noTemplate: true,
+      data: { check: { ability: "wis", associated: ["prc"], dc: { calculation: "", formula: "" } } },
+    });
+  });
+
+  it("Detect offers both skills of an 'or' check and leaves other wordings alone", () => {
+    const both = enricherFor(Detect, "Detect", "The lurker makes a Wisdom (Perception) check or a Wisdom (Insight) check.", { type: "legendary" });
+    expect(both.activity.data.check).toMatchObject({ ability: "wis", associated: ["prc", "ins"] });
+    const other = enricherFor(Detect, "Detect", "The lurker senses the location of each creature within 60 feet.", { type: "legendary" });
+    expect(other.type).toBeNull();
+    expect(other.activity).toBeNull();
   });
 });
