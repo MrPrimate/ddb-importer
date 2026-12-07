@@ -271,6 +271,31 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     expect([target.template.type, target.template.size, target.template.width]).toEqual(["line", size, width]);
   });
 
+  it.each([
+    ["A 30-foot-radius, 40-foot-high cylinder of light appears at a point the idol can see within 60 feet of it.", "30", "40"],
+    ["The test djinn forms a 5-foot-radius, 30-foot-tall cylinder of wind on a point within 120 feet of it.", "5", "30"],
+    ["A 20-foot-high, 10-foot-radius cylinder of flame rises from a point within 90 feet of the test imp.", "10", "20"],
+    ["Each creature in a 15-foot-radius cylinder centered on a point within 60 feet of it must make a DC 12 Dexterity saving throw.", "15", ""],
+    ["Hail falls in a 10-foot radius, 60-foot-high Cylinder centered on a point within 90 feet of the test giant.", "10", "60"],
+    ["Sleet falls in a 10-footradius, 30-foothigh cylinder centered on a point within 90 feet of the test giant.", "10", "30"],
+    ["The test genie conjures a cylinder that is 30 feet tall with a 5-foot radius on a point within 60 feet of it.", "5", "30"],
+  ])("reads a named cylinder ('%s') over the range it is placed within", (text, size, height) => {
+    const target = makeFeatureMock({ strippedHtml: text }).getTarget();
+    expect([target.template.type, target.template.size, target.template.height]).toEqual(["cylinder", size, height]);
+  });
+
+  it.each([
+    "The test dragon raises a 5-foot-radius, 20-foot-high cylinder with AC 17 and 30 hit points within 60 feet of it. Each creature within 10 feet of the dragon must make a DC 15 Dexterity saving throw.",
+    "The test ooze raises two 5-foot-radius, 20-foot-high cylinders of sludge within 60 feet of it.",
+  ])("does not read an object's cylinder or several cylinders as the area: %s", (text) => {
+    expect(makeFeatureMock({ strippedHtml: text }).getTarget().template.type).not.toBe("cylinder");
+  });
+
+  it("reads 'Each non-undead creature within 20 feet of <Name>' as an emanation", () => {
+    const target = makeFeatureMock({ strippedHtml: "Each non-undead creature within 20 feet of Testra must make a DC 18 Constitution saving throw, taking 21 (6d6) necrotic damage on a failed save." }).getTarget();
+    expect([target.template.type, target.template.size]).toEqual(["radius", "20"]);
+  });
+
   it("reads an area placed at a point as a sphere, not the range it is placed within", () => {
     const point = makeFeatureMock({ strippedHtml: "The giant hurls a bolt at a point it can see within 500 feet of it. Each creature within 10 feet of that point must make a DC 17 Dexterity saving throw." });
     expect([point.getTarget().template.type, point.getTarget().template.size]).toEqual(["sphere", "10"]);

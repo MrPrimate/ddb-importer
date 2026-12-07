@@ -8,6 +8,9 @@ export default class Adhesive extends _MonsterFeatureSupport {
         name: "Adhere",
         activationType: "special",
         noConsumeTargets: true,
+        // the release checks the parser reads from the same text keep their own names, so they do
+        // not carry the Adhered effect they end
+        primaryOnly: true,
         data: { description: { value: `<p>${this.text}</p>` } },
       };
     }

@@ -211,6 +211,22 @@ describe("_multiSaveActivityGeneration - flat text", () => {
     expect(generate(text, { primarySave: { ability: ["wis"], dc: { calculation: "", formula: "13" } } })
       .map((outline) => outline.name)).toEqual(["Wis Save"]);
   });
+
+  it("builds a swallower's own roll to keep its meal down as a save it makes itself", () => {
+    const text = "<p>The target must succeed on a DC 17 Strength saving throw or be swallowed by the test worm."
+      + " If the worm takes 20 damage or more on a single turn, it must succeed on a DC 16 Constitution saving throw"
+      + " at the end of that turn or regurgitate the creature.</p>";
+
+    const outlines = generate(text, { primarySave: { ability: ["str"], dc: { calculation: "", formula: "17" } } });
+    expect(outlines.map((outline) => outline.name)).toEqual(["Regurgitate Save"]);
+    expect(outlines[0].options).toMatchObject({
+      saveOverride: { ability: ["con"], dc: { formula: "16" } },
+      targetOverride: { affects: { type: "self" } },
+      activationOverride: { type: "turnEnd" },
+      noeffect: true,
+    });
+    expect(outlines[0].options.activationOverride.condition).toMatch(/^If the worm takes 20 damage/);
+  });
 });
 
 describe("_multiSaveActivityGeneration - guards", () => {

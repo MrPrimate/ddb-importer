@@ -549,7 +549,8 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
 
   /**
    * Damage a hit deals on later turns ("takes 21 (6d6) acid damage at the start of each of its
-   * turns") is its own activity at that turn boundary, not part of the hit. Queued last so the
+   * turns") is its own activity at that turn boundary, not part of the hit, as is damage taken on
+   * escaping the hit's grapple. Queued last so the
    * ids of the activities before it do not move. A feature with an enricher that shapes its
    * activities is left to it: OngoingDamage, the swallow and attach enrichers build their own
    * later-turn damage, and an activity override would rename this one into a copy of the attack.
@@ -564,8 +565,10 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // each creature still affected by an area takes it wherever it now stands, so the area the save
     // was made in is not placed again; a hit's own target is kept
     const area = !!this.getTarget({ mutateRange: false }).template?.type;
+    // "takes 5 (1d10) slashing damage if it escapes from the grapple" waits on the escape, not a turn
+    const onEscape = damage.recurringTiming === "special" && DDBMonsterDamage.ESCAPE_DAMAGE_CLAUSE.test(damage.recurringCondition);
     this.additionalActivities.push({
-      name: "Ongoing Damage",
+      name: onEscape ? "Escape Damage" : "Ongoing Damage",
       type: "damage",
       options: {
         // the condition the hit imposed stays on the hit; the later-turn roll must not reapply it
@@ -1213,6 +1216,12 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // "skeletal arms rise from an area on the ground in a 20-foot square"
     const squareSearch = /\bin an? (\d+)-foot square\b/i;
     const sphereSearch = /(\d+)-foot-radius sphere/i;
+    // "A 30-foot-radius, 40-foot-high cylinder", "a 10-foot radius, 60-foot-high Cylinder", "a
+    // 20-foot-high, 10-foot-radius cylinder", "a 10-footradius, 30-foothigh cylinder", and the 2014
+    // "a cylinder that is 30 feet tall with a 5-foot radius". An object with that shape ("Each
+    // monolith is a 10-foot-radius, 60-foot-high cylinder with AC 19") is not the area, nor are
+    // several ("cylinders")
+    const cylinderSearch = /(?:(\d+)-foot[- ]?radius,? (?:(\d+)-foot[- ]?(?:high|tall) )?|(\d+)-foot[- ]?(?:high|tall),? (\d+)-foot[- ]?radius )cylinder\b(?! with AC\b)|\bcylinder that is (\d+) feet (?:high|tall) with an? (\d+)-foot[- ]?radius\b/i;
     // "each creature within 10 feet of that point" before any "within 500 feet of it" placement range
     const pointSearch = new RegExp(`\\b(?:each|all|every|any)\\b[^.]{0,60}?${DDBDescriptions.POINT_AREA_EXPRESSION.source}`, "i");
     // "a 5-foot-radius geyser" names no shape; it is shaped by where it is placed
@@ -1224,6 +1233,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     const cubeMatch = matchText.match(cubeSearch);
     const squareMatch = matchText.match(squareSearch);
     const sphereMatch = matchText.match(sphereSearch);
+    const cylinderMatch = matchText.match(cylinderSearch);
     const pointMatch = matchText.match(pointSearch);
     const unnamedRadiusMatch = matchText.match(unnamedRadiusSearch);
 
@@ -1255,6 +1265,12 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       target.template.size = squareMatch[1];
       target.template.units = "ft";
       target.template.type = "square";
+    } else if (cylinderMatch) {
+      target.template.size = cylinderMatch[1] ?? cylinderMatch[4] ?? cylinderMatch[6];
+      const height = cylinderMatch[2] ?? cylinderMatch[3] ?? cylinderMatch[5];
+      if (height) target.template.height = height;
+      target.template.units = "ft";
+      target.template.type = "cylinder";
     } else if (sphereMatch) {
       target.template.size = sphereMatch[1];
       target.template.units = "ft";
@@ -1297,10 +1313,11 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
         && !(/each creature/i).test(matchText);
 
       // "each creature within 30 feet that can hear the wail", "Each creature of Baphomet's choice
-      // within 120 feet of him": an emanation with no "of it" the area reader needs
+      // within 120 feet of him", "Each non-undead creature within 20 feet of Valindra": an emanation
+      // with no "of it" the area reader needs
       const eachWithinMatch = aoeSizeMatch
         ? null
-        : (/\beach (?:other )?creature\b[^.]{0,60}?\bwithin (\d+) (?:feet|ft)\b(?! of [^.,]{0,40}?\bpoints?\b)/i).exec(matchText);
+        : (/\beach (?:other |non-[\w-]+ )?creature\b[^.]{0,60}?\bwithin (\d+) (?:feet|ft)\b(?! of [^.,]{0,40}?\bpoints?\b)/i).exec(matchText);
 
       if (aoeSizeMatch) {
         // the named shape, not the word after it ("a 100-foot Emanation originating from the
@@ -1871,7 +1888,10 @@ ${this.data.system.description.value}
     if (this.actionData.saveParts.length > 0 || !this.descriptionSave) return null;
     if (this.multiSaveSections.length > 0) return null;
     const html = this.#saveHtml;
-    const saves = DDBDescriptions.parseSaves(DDBDescriptions.stripTables(html));
+    // a swallower's own roll to keep its meal down is no save of the target's
+    const plain = DDBDescriptions.plainText(DDBDescriptions.stripTables(html));
+    const saves = DDBDescriptions.parseSaves(DDBDescriptions.stripTables(html))
+      .filter((save) => !DDBDescriptions.isSwallowerRollAt(plain, save.index));
     if (new Set(saves.map((save) => DDBDescriptions.saveKey(save))).size < 2) return null;
     const text = DDBDescriptions.saveDamageTexts(html).get(DDBDescriptions.saveKey(this.descriptionSave));
     return text === undefined ? null : DDBDescriptions.saveOwnDamageParts(this.#withoutLaterRolls(text));
@@ -2899,7 +2919,11 @@ ${this.data.system.description.value}
   #scopeFlatSaveStatusEffects() {
     if (this.multiSaveSections.length >= 2) return;
     const text = DDBDescriptions.plainText(DDBDescriptions.stripTables(this.#saveHtml));
-    const saves = DDBDescriptions.parseSaves(DDBDescriptions.stripTables(this.#saveHtml)).sort((a, b) => a.index - b.index);
+    // a swallower's own roll to keep its meal down is no save of the target's: its stretch ("If the
+    // behir dies, a swallowed creature is no longer restrained") must not take the target's conditions
+    const saves = DDBDescriptions.parseSaves(DDBDescriptions.stripTables(this.#saveHtml))
+      .filter((save) => !DDBDescriptions.isSwallowerRollAt(text, save.index))
+      .sort((a, b) => a.index - b.index);
     if (new Set(saves.map((save) => DDBDescriptions.saveKey(save))).size < 2) return;
     const spans = new Map<string, string>();
     saves.forEach((save, i) => {
@@ -2945,7 +2969,8 @@ ${this.data.system.description.value}
    * them ("An engulfed creature can try to escape by taking an action to make a DC 16 Strength
    * check", "A creature can be freed if it or another creature takes an action to make a DC 15
    * Strength check"). Monsters only read a bare "escape DC N" before, so worded checks had no
-   * activity. A worded check with the escape DC replaces the bare one: it names the roll.
+   * activity. A worded escape with the escape DC replaces the bare one: it names the roll. Another
+   * release at that DC (a Bird of Prey's "detach the bird") is a different roll and sits beside it.
    */
   #queueReleaseChecks() {
     // An enricher's own extras (an engulf's ongoing damage, a web's zone) used to hide the parsed
@@ -2961,10 +2986,8 @@ ${this.data.system.description.value}
     for (let i = before - 1; i >= 0; i--) {
       const outline = this.additionalActivities[i];
       if (outline.type !== "check" || outline.name !== "Escape Check") continue;
-      const replacement = worded.find((check) => dcOf(check) === dcOf(outline));
+      const replacement = worded.find((check) => check.name === "Escape Check" && dcOf(check) === dcOf(outline));
       if (!replacement) continue;
-      // the escape the stat block names, whatever skill its sentence asks for
-      replacement.name = "Escape Check";
       this.additionalActivities.splice(i, 1);
     }
   }

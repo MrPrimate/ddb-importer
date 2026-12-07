@@ -477,7 +477,7 @@ export default class DDBDescriptions {
       push(match, DDBDescriptions.saveAbilityKeys(match[2], match[3]), "", match[1]);
     }
 
-    const explicit2024 = new RegExp(`(${abilities})(?: or (${abilities}))? Saving Throw:\\s*DC (\\d+)`, "gi");
+    const explicit2024 = new RegExp(`(${abilities})(?: or (${abilities}))? Saving Throw(?:\\s*\\([^)]*\\))?:\\s*DC (\\d+)`, "gi");
     for (const match of text.matchAll(explicit2024)) {
       push(match, DDBDescriptions.saveAbilityKeys(match[1], match[2]), "", match[3]);
     }
@@ -742,8 +742,12 @@ export default class DDBDescriptions {
     "gi",
   );
 
-  /** A sentence boundary: terminal punctuation followed by whitespace and a capital, digit or quote. */
-  static #SENTENCE_SPLIT_REGEX = /(?<=[.!?])\s+(?=[A-Z0-9“"(])/g;
+  /**
+   * A sentence boundary: terminal punctuation followed by whitespace and a capital, digit or quote,
+   * or a word's last letter, the punctuation and a capital where stripping the markup joined two
+   * paragraphs ("turns.If"; never "D.C." or a closing quote).
+   */
+  static #SENTENCE_SPLIT_REGEX = /(?<=[.!?])\s+(?=[A-Z0-9“"(])|(?<=[a-z][.!?])(?=[A-Z])/g;
 
   /** The sentence after a check names its outcome, so it belongs to the check. */
   static #CHECK_OUTCOME_REGEX = /^(?:On a success|If (?:the check|you|it) succeeds?|If you succeed|Success:)/i;
@@ -763,9 +767,19 @@ export default class DDBDescriptions {
     // "the buried creature no longer has the prone or restrained condition"
     String.raw`\bno longer (?:has|have) the \w+(?: (?:or|and) \w+)? conditions?\b`,
     String.raw`\bend(?:s|ing)? (?:the|this) (?:\w+ )?(?:effect|condition|damage|grapple)\b`,
+    // "ending its effects on a success", "ending the curse on a success", "ending the buried state on
+    // a success": what the check achieves, not a failure's cost ("or lose Concentration, ending its effects")
+    String.raw`\bend(?:s|ing)? (?:the|this|its|their) (?:\w+ )?(?:effects?|curse|state) on a success\b`,
     String.raw`\b(?:condition|effect) ends\b`,
     String.raw`\bceases to be affected\b`,
     String.raw`\bextinguish`,
+    String.raw`\bdetach(?:es|ed|ing)?\b`,
+    // "scrape it off the hull", "pry the devoured target out of the skeleton's jaws", "cut off the
+    // beard", "break a tentacle"
+    String.raw`\b(?:scrape|scrapes|scraping|brush|brushes|brushing)\b[^.]{0,30}\boff\b`,
+    String.raw`\bpr(?:y|ies|ying)\b[^.,]{0,40}\bout\b`,
+    String.raw`\bcut(?:s|ting)? (?:off|free|loose)\b`,
+    String.raw`\bbreak(?:s|ing)? (?:a|an|one) (?:\w+ )?(?:tentacle|tendril|limb|chain|strand|thread|web|net|vine|root|bond|shackle|manacle)s?\b`,
     String.raw`\bpull(?:s|ing)? [^.]{0,30}\b(?:off|out|free)\b`,
     String.raw`\bdislodg|\bliberat|\breleas(?:e|es|ing)\b`,
     // "remove the claw with a successful DC 14 Wisdom (Medicine) check", "remove one metal object"
@@ -773,6 +787,28 @@ export default class DDBDescriptions {
     String.raw`\bextricat`,
     String.raw`\bforces its way out\b`,
   ].join("|"), "i");
+
+  /**
+   * The rest of a sentence from a DC: the swallowing monster's own roll to hold its meal down ("or
+   * regurgitate all swallowed creatures"), never a creature spitting out a thing ("or regurgitate the seed").
+   */
+  static #SELF_REGURGITATE_REGEX = /^[^.]*\bor (?:\w+ )?regurgitates? (?:all |the |that |any )?(?:swallowed )?(?:creatures?|targets?)\b/i;
+
+  /** A feature taking a creature in: "is swallowed", "pulls a creature ... into its hollow body". */
+  static #SWALLOWS_REGEX = /\bswallow|\binto (?:its|their) (?:\w+ )?(?:body|maw|mouth|gullet|stomach|belly)\b/i;
+
+  /**
+   * Whether the DC at `index` is the swallowing monster's own roll to keep its meal down ("must
+   * succeed on a DC 21 Constitution saving throw ... or (immediately) regurgitate all swallowed
+   * creatures") on a feature that takes the creature in earlier, so is never a save its
+   * target makes. A trait that is only that roll (Shock Susceptibility: "If the hertilod takes
+   * lightning damage, ... it must succeed on a DC 15 Constitution saving throw or immediately
+   * regurgitate") keeps it as its own.
+   */
+  static isSwallowerRollAt(text: string, index: number): boolean {
+    return DDBDescriptions.#SELF_REGURGITATE_REGEX.test(text.slice(index))
+      && DDBDescriptions.#SWALLOWS_REGEX.test(text.slice(0, text.lastIndexOf(".", index) + 1));
+  }
 
   /**
    * Wording that vetoes a release reading of the check sentence itself: an Ioun Stone's
@@ -814,6 +850,25 @@ export default class DDBDescriptions {
     return keys;
   }
 
+  /** A check's sentence opening "Doing so requires" or "This takes an action" names its action in the sentence before. */
+  static #CHECK_BACK_REFERENCE_REGEX = /^(?:Doing so|This (?:takes|requires))\b/i;
+
+  /**
+   * The text a check at `position` is classified by: `checkSentence` (its own sentence, with the one
+   * before when it opens "Doing so requires a successful DC 12 Strength check") for the veto wording,
+   * and `sentence` (that plus the next sentence when it opens with the outcome) for the release.
+   */
+  static #checkReading(sentences: { text: string }[], position: number): { checkSentence: string; sentence: string } {
+    const own = sentences[position].text;
+    const previous = sentences[position - 1];
+    const checkSentence = previous && DDBDescriptions.#CHECK_BACK_REFERENCE_REGEX.test(own) ? `${previous.text} ${own}` : own;
+    const next = sentences[position + 1];
+    const sentence = next && DDBDescriptions.#CHECK_OUTCOME_REGEX.test(next.text)
+      ? `${checkSentence} ${next.text}`
+      : checkSentence;
+    return { checkSentence, sentence };
+  }
+
   /** The sentences of a plain-text passage with their offsets, so a match can be located in one. */
   static #sentences(text: string): { start: number; end: number; text: string }[] {
     const sentences: { start: number; end: number; text: string }[] = [];
@@ -833,7 +888,8 @@ export default class DDBDescriptions {
    *
    * The unit of classification is the sentence: the check's own sentence, plus the next one when
    * it opens with the outcome ("The restrained target can use its action to make a DC 15 Strength
-   * check. On a success, ..."). The veto wording is tested on the check sentence alone.
+   * check. On a success, ...") and the one before when it opens "Doing so requires". The veto
+   * wording is tested on the check sentence alone.
    * Callers strip `<table>` blocks first, as for {@link DDBDescriptions.parseSaves}.
    */
   static parseChecks(source: string): IParsedCheck[] {
@@ -847,11 +903,9 @@ export default class DDBDescriptions {
       const abilities = DDBDescriptions.saveAbilityKeys(match[2], match[4]);
       if (abilities.length === 0) continue;
       const position = sentences.findIndex((sentence) => index >= sentence.start && index < sentence.end);
-      const checkSentence = sentences[position]?.text ?? text;
-      const next = sentences[position + 1];
-      const sentence = next && DDBDescriptions.#CHECK_OUTCOME_REGEX.test(next.text)
-        ? `${checkSentence} ${next.text}`
-        : checkSentence;
+      const { checkSentence, sentence } = position < 0
+        ? { checkSentence: text, sentence: text }
+        : DDBDescriptions.#checkReading(sentences, position);
       const release = DDBDescriptions.#RELEASE_CHECK_REGEX.test(sentence)
         && !DDBDescriptions.#NOT_RELEASE_CHECK_REGEX.test(checkSentence);
       const escape = release && DDBDescriptions.#ESCAPE_CHECK_REGEX.test(sentence);
@@ -877,6 +931,20 @@ export default class DDBDescriptions {
     }
 
     return checks.sort((a, b) => a.index - b.index);
+  }
+
+  /**
+   * Whether the check at this offset releases something the feature did, read as
+   * {@link DDBDescriptions.parseChecks} reads it: its sentence, with the next when that opens with
+   * the outcome.
+   */
+  static isReleaseCheckAt(text: string, index: number): boolean {
+    const sentences = DDBDescriptions.#sentences(text);
+    const position = sentences.findIndex((sentence) => index >= sentence.start && index < sentence.end);
+    if (position < 0) return false;
+    const { checkSentence, sentence } = DDBDescriptions.#checkReading(sentences, position);
+    return DDBDescriptions.#RELEASE_CHECK_REGEX.test(sentence)
+      && !DDBDescriptions.#NOT_RELEASE_CHECK_REGEX.test(checkSentence);
   }
 
   /** Two checks are the same property when they ask for the same roll against the same DC. */
@@ -1018,7 +1086,8 @@ export default class DDBDescriptions {
   static POSSESSIVE_REFERENT = /(?:'s|s')$/;
 
   /**
-   * Parse a "until the start/end of X's next turn" clause into native `duration.expiry`.
+   * Parse a "until the start/end of X's next turn" clause, or "At the start of X's next turn, ...
+   * the curse ends", into native `duration.expiry`.
    * Adjective-qualified generic referents ("the chosen creature's", "the hit creature's")
    * reduce to their first noun before lookup. Returns null when the referent is not recognised
    */
@@ -1026,7 +1095,10 @@ export default class DDBDescriptions {
     // real newlines and non-breaking spaces can break a clause that spans a line
     const cleaned = utils.nameString(text).replace(/[\s\u00a0]+/g, " ");
     const re = /until the (?<point>end|start|beginning) of (?<whos>[^.,;:]{1,40}?) next turn/i;
-    const match = re.exec(cleaned);
+    // "the target is cursed. At the start of the priest's next turn, the cursed target erupts ..., and
+    // the curse ends"
+    const endsAt = /\bAt the (?<point>end|start|beginning) of (?<whos>[^.,;:]{1,40}?) next turn,[^.]*\b(?:the|this) curse ends\b/i;
+    const match = re.exec(cleaned) ?? endsAt.exec(cleaned);
     if (!match?.groups) return null;
 
     const point = match.groups.point === "end" ? "End" : "Start";
@@ -1493,12 +1565,14 @@ export default class DDBDescriptions {
     const CONDITION_WORDS = DDBDescriptions.#CONDITION_WORDS;
     // "if it has the", "unless the target has the", "while it has the": a condition the text checks for
     const PREREQUISITE_GUARD = "(?<!\\b(?:if|while|unless|when|whenever) )";
-    // the same guard where the subject sits between the clause word and "has": "if it has the"
     const RIDER_GUARD = `(?<!\\b(?:While (?:${CONDITION_WORDS})(?: in this way)?|Until (?:the|this) (?:curse|grapple) ends), )`;
     // anywhere in a later stage's sentence: "Second Failure: The target takes damage and has the Paralyzed condition"
     const STAGE_GUARD = "(?<!\\b(?:Second|Third|Fourth) Failure:[^.]*)";
-    const PREREQUISITE_SUBJECT_GUARD = "(?<!\\b(?:if|while|unless|when|whenever) (?:it|they|the target|the creature|that creature) )";
-    const patterns: { name: string; regex: RegExp; damage?: boolean; strict?: boolean }[] = [
+    // "must make a DC 23 Wisdom saving throw, unless Bel is incapacitated", "unless the Lord of Ash is
+    // knocked prone", "if it has the Prone condition": a state the feature needs, named by a subject of
+    // up to five words; a comma ends the clause ("If it fails, it is frightened")
+    const PREREQUISITE_NAMED_GUARD = "(?<!\\b(?:if|while|unless|when|whenever) (?:[\\w'’-]+ ){1,5})";
+    const patterns: { name: string; regex: RegExp; damage?: boolean; strict?: boolean; reject?: (found: RegExpExecArray) => boolean }[] = [
       { name: "conditionSearch", regex: /\[\[\/save (?<ability>\w+) (?<dc>\d\d) format=long\]\](?:,)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?:&(?:amp;)?Reference\[(?<condition>\w+)\]{\w+})?\s?(?:for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
       // "against this magic" is common 2014 monster phrasing (Dreadful Glare)
       { name: "rawConditionSearch", regex: /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)(?:,| against this magic)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?<condition>\w+)?\s?(?:for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
@@ -1548,7 +1622,7 @@ export default class DDBDescriptions {
       ...(fallbacks
         ? [
           // "Failure: 56 (8d10 + 12) Piercing damage plus the Grappled and Restrained conditions"
-          { name: "failurePlusMatch", regex: /(?<ability>\w+) (?<type>saving throw|check):\s*DC (?<dc>\d+)\b[\s\S]*?Failure:[^.]*?\bplus the (?<condition>\w+)(?: and \w+)? conditions?/ig },
+          { name: "failurePlusMatch", regex: /(?<ability>\w+) (?<type>saving throw|check)(?:\s*\([^)]*\))?:\s*DC (?<dc>\d+)\b[\s\S]*?(?<!\b(?:Second|Third|Fourth) )Failure:[^.]*?\bplus the (?<condition>\w+)(?: and \w+)? conditions?/ig },
         ]
         : []),
       // a hit that grapples with no save: "the target is grappled (escape DC 14)" (2014 monsters, the
@@ -1561,11 +1635,16 @@ export default class DDBDescriptions {
     // text, so for them a later sentence is another option's (Raging Storm's Tundra took the Sea's
     // Prone), and they keep the first-match reading.
     if (fallbacks) {
+      // what a hit's condition clause may say of its target: "if the target is a Large or smaller
+      // creature", "if it is a living creature", "if it is Large or smaller"
+      const sizes = DICTIONARY.sizes.map((size) => size.name).join("|");
+      const targetIs = new RegExp(`^\\s*(?:the target|it|that creature)(?: is|'s) (?:(?:an? )?(?:[\\w-]+(?: or (?:smaller|larger))? )?creature|(?:${sizes})(?: or (?:smaller|larger))?)\\s*$`, "i");
       // the failure-clause fallbacks start at a first "Failure:", never a "Second Failure:" stage
       patterns.push(
         // the condition after the damage in a failure clause: "On a failed save, the creature takes
-        // 71 (11d12) force damage and is knocked prone", "is pushed up to 15 feet away and knocked prone"
-        { name: "failureClauseIs", regex: new RegExp(`(?:On a (?:failed save|failure)|(?<!\\b(?:Second|Third|Fourth) )(?:First )?Failure:)[^.]*?\\b(?:(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|knocked )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
+        // 71 (11d12) force damage and is knocked prone", "is pushed up to 15 feet away and knocked prone",
+        // "Unless the save succeeds, the creature is frightened until the start of its next turn"
+        { name: "failureClauseIs", regex: new RegExp(`(?:On a (?:failed save|failure)|Unless the (?:save|saving throw) succeeds|(?<!\\b(?:Second|Third|Fourth) )(?:First )?Failure:)[^.]*?\\b(?:(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|knocked )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
         // "On a failed save, the target takes 13 (3d8) poison damage and has the blinded and deafened conditions"
         { name: "failureClauseHas", regex: new RegExp(`(?:On a (?:failed save|failure)|(?<!\\b(?:Second|Third|Fourth) )(?:First )?Failure:)[^.]*?\\b(?:has|have) the (?<condition>${CONDITION_WORDS})(?: and \\w+)? conditions?`, "ig"), strict: true },
         // the last resort: a condition the save's own sentence imposes ("saving throw, or it takes 16
@@ -1574,10 +1653,29 @@ export default class DDBDescriptions {
         // "A creature that fails its save takes 4 (1d8) acid damage and is knocked prone"). A 2024
         // "Saving Throw: DC 15, one creature that is Grappled by ..." or "... that has the Prone
         // condition" names the targets it may choose, so that sentence imposes nothing.
-        { name: "saveSentence", regex: new RegExp(`(?:saving throw(?!:\\s*DC)|fails? (?:the|its|this) save)\\b[^.]*?\\b(?:(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|knocked |${PREREQUISITE_SUBJECT_GUARD}(?:has|have) the )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: condition)?(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
+        { name: "saveSentence", regex: new RegExp(`(?:saving throw(?!(?:\\s*\\([^)]*\\))?:\\s*DC)|fails? (?:the|its|this) save)\\b[^.]*?\\b(?:${PREREQUISITE_NAMED_GUARD}(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|${PREREQUISITE_NAMED_GUARD}knocked |${PREREQUISITE_NAMED_GUARD}(?:has|have) the )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: condition)?(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
         // one Exhaustion level from the save: "saving throw or gain 1 level of exhaustion", "Failure:
         // 14 (4d6) Psychic damage, and the target gains 1 Exhaustion level", "suffers 1 level of exhaustion"
         { name: "exhaustionLevel", regex: /(?:saving throw|fails? (?:the|its|this) save|On a (?:failed save|failure)|(?<!\b(?:Second|Third|Fourth) )(?:First )?Failure:)[^.]*?\b(?:gains?|suffers?) (?:1|one|an?) (?:level of )?(?<condition>exhaustion)\b/ig, strict: true },
+        // a condition a hit imposes with no save, in the hit's own sentence: "Hit: 7 (2d4 + 2) piercing
+        // damage, and if the target is a creature, it is paralyzed until the start of the priest's next
+        // turn"; a clause before it may only say what the target is ("a creature", "a Large or smaller
+        // creature"): "if the target is already prone, it is paralyzed" needs a state it may not have
+        {
+          name: "hitIsMatch",
+          regex: new RegExp(`\\bHit:[^.]*?\\b${PREREQUISITE_GUARD}(?:the target|it|the creature|that creature) (?:is|becomes) (?:also )?(?<condition>${CONDITION_WORDS})\\b(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"),
+          strict: true,
+          // the clauses before the condition and after it, to the sentence's end ("it is paralyzed if
+          // it is already prone"); each may only name the creature, with nothing after "creature"
+          reject: (found) => {
+            const end = (found.index ?? 0) + found[0].length;
+            const stop = found.input.indexOf(".", end);
+            const clauses = `${found[0]}${found.input.slice(end, stop < 0 ? undefined : stop)}`;
+            // "or 14 (2d10 + 3) slashing damage if used with two hands" is the weapon's grip, not the target's state
+            return [...clauses.matchAll(/\b(?:if|unless|while|when)\b(?! (?:used|wielded) with\b)([^,.]*)/gi)]
+              .some((clause) => !targetIs.test(clause[1]));
+          },
+        },
       );
     }
 
@@ -1589,9 +1687,12 @@ export default class DDBDescriptions {
     const realCondition = (found: RegExpExecArray) => !!found.groups?.condition
       && DDBDescriptions.getConditionInfo(found.groups.condition, found.groups.hint).success;
     // "If the saving throw fails by 5 or more, the creature is also stunned" is for some targets
-    // only (extraConditionClauses gives it its own effect), so the strict fallbacks pass it by
-    // and so is one row of a roll table ("Roll 1d6: on a 1-2, ...; on a 5-6, the target gains 1 Exhaustion level")
-    const conditional = (found: RegExpExecArray) => (/\bby \d+ or more\b|\bon an? \d+(?:-\d+)?,/i).test(found[0]);
+    // only (extraConditionClauses gives it its own effect), and so is one row of a roll table ("Roll
+    // 1d6: on a 1-2, ...; on a 5-6, the target gains 1 Exhaustion level", "the creature rolls a d8 to
+    // determine what it does during the current turn: 1-4: The creature is stunned"), so the strict
+    // fallbacks pass both by. A plain roll ("rolls a d6, takes that much psychic damage, and is
+    // frightened") is not a table.
+    const conditional = (found: RegExpExecArray) => (/\bby \d+ or more\b|\bon an? \d+(?:-\d+)?,|\brolls? an? d\d+\b[^.]*?\b\d+(?:\s*[-–'’]\s*\d+)?:/i).test(found[0]);
     let first: { match: RegExpExecArray; damage: boolean } | null = null;
     let chosen: { match: RegExpExecArray; damage: boolean } | null = null;
     let window: { start: number; end: number } | null = null;
@@ -1600,6 +1701,7 @@ export default class DDBDescriptions {
       pattern.regex.lastIndex = 0;
       for (const found of parserText.matchAll(pattern.regex)) {
         if (pattern.strict && conditional(found)) continue;
+        if (pattern.reject?.(found)) continue;
         if (!first) {
           first = { match: found, damage: pattern.damage === true };
           const sentenceEnd = parserText.indexOf(".", found.index + found[0].length);
@@ -1875,11 +1977,18 @@ export default class DDBDescriptions {
     const summonSaveSearch = /(?<ability>\w+) Saving Throw(?::|\s*\()\s*DC equals (?:your spell save DC|8 plus your \w+ modifier and (?:your )?(?:PB|Proficiency Bonus))/i;
     const summonSave = text.match(summonSaveSearch);
 
-    const saveSearch = /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)/i;
-    const saveSearchMatch = text.match(saveSearch);
+    // a check the target makes to free itself ("As an action, the restrained target can make a DC 12
+    // Strength check, bursting the webbing on a success") is the escape, not a save the feature calls for
+    // so is the roll a swallowing monster makes to keep its meal down ("the worm must succeed on a DC 21
+    // Constitution saving throw at the end of that turn or regurgitate all swallowed creatures")
+    const saveSearch = /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)/gi;
+    const saveSearchMatch = [...text.matchAll(saveSearch)]
+      .find((match) => !DDBDescriptions.isSwallowerRollAt(text, match.index ?? 0)
+        && (match.groups?.type.toLowerCase() !== "check" || !DDBDescriptions.isReleaseCheckAt(text, match.index ?? 0))) ?? null;
     // Paizo's stat blocks leave a space inside each italic label ("<em> Constitution Saving Throw: </em>"),
     // so the stripped text can have more than one space after the colon
-    const saveSearchNew = /(?<ability>\w+) (?<type>saving throw|check):\s*DC (?<dc>\d+)/i;
+    // "Strength or Dexterity Saving Throw (target's choice): DC 16" offers both abilities
+    const saveSearchNew = new RegExp(`(?:(?<orAbility>${DDBDescriptions.SAVE_ABILITY_NAMES}) or )?(?<ability>\\w+) (?<type>saving throw|check)(?:\\s*\\([^)]*\\))?:\\s*DC (?<dc>\\d+)`, "i");
     const saveSearchNewMatch = text.match(saveSearchNew);
 
     // earliest wins, NOT 2014-first: see firstMatch
@@ -1891,7 +2000,9 @@ export default class DDBDescriptions {
     if (savingThrow?.groups) {
       save.dc.formula = savingThrow.groups.dc;
       save.dc.calculation = "";
-      save.ability = [savingThrow.groups.ability.toLowerCase().substring(0, 3)];
+      save.ability = savingThrow.groups.orAbility
+        ? DDBDescriptions.saveAbilityKeys(savingThrow.groups.orAbility, savingThrow.groups.ability)
+        : [savingThrow.groups.ability.toLowerCase().substring(0, 3)];
     } else if (spellSave?.groups) {
       // save.dc = 10;
       save.ability = [spellSave.groups.ability.toLowerCase().substring(0, 3)];

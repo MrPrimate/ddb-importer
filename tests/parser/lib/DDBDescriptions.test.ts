@@ -398,6 +398,17 @@ describe("DDBDescriptions.featureBasics", () => {
     expect(result.properties.toHit).toBe(7);
   });
 
+  it("does not read a check that ends a restraint as the feature's save", () => {
+    const result = DDBDescriptions.featureBasics({ text: "Ranged Weapon Attack: +5 to hit, range 30/60 ft., one creature. Hit: The target is restrained by sticky threads. As an action, the restrained target can make a DC 12 Strength check, bursting the threads on a success." });
+    expect(result.properties.isSave).toBe(false);
+  });
+
+  it("reads a check the feature imposes as its save", () => {
+    const result = DDBDescriptions.featureBasics({ text: "Each creature within 10 feet of the test ogre must succeed on a DC 12 Strength check or be knocked prone." });
+    expect(result.properties.isSave).toBe(true);
+    expect(result.save.ability).toEqual(["str"]);
+  });
+
   it("detects melee or ranged weapon attack", () => {
     const result = DDBDescriptions.featureBasics({ text: "Melee or Ranged Weapon Attack: +6 to hit" });
     expect(result.properties.isAttack).toBe(true);
@@ -479,15 +490,63 @@ describe("DDBDescriptions.featureBasics", () => {
       expect(result.save.dc.formula).toBe("15");
     });
 
-    // Deliberate non-change: featureBasics reads "check" and "saving throw" with one regex, so a
-    // feature whose only DC is an escape check still builds a save. Seventy monster features rely
-    // on this; unpicking it means moving off these regexes entirely.
-    it("still treats a lone escape check as a save", () => {
+    // the escape is built as its own "Escape Check" activity, so it is no save for the feature
+    it("does not treat a lone escape check as a save", () => {
       const result = DDBDescriptions.featureBasics({ text: "The target is restrained. A creature can free itself by "
         + "succeeding on a DC 12 Strength check." });
+      expect(result.properties.isSave).toBe(false);
+    });
+
+    it.each([
+      ["a detach check", "Hit: The test leech attaches to the target. A creature can detach the leech by making a successful DC 12 Strength check as an action."],
+      ["a 'Doing so requires' check", "A creature within 5 feet of the test ooze can take an action to pull a creature out of it. Doing so requires a successful DC 12 Strength check."],
+      ["a 'This takes an action' check", "A creature within 5 feet of the test sludge can pull a creature out of it. This takes an action and requires a successful DC 12 Strength check."],
+      ["a scrape-off check", "As an action, a creature within reach of the test tick can scrape it off, doing so with a successful DC 14 Strength check."],
+      ["a pry-out check", "A creature can take its action to pry the target out of the test maw by succeeding on a DC 13 Strength check."],
+      ["a cut-off check", "A creature can take its action to cut off the test vine by succeeding on a DC 12 Strength check while holding an edged weapon."],
+      ["a break-a-tendril check", "A creature within 5 feet can take an action to break a tendril with a successful DC 15 Strength check."],
+    ])("does not treat %s as a save", (_label, text) => {
+      expect(DDBDescriptions.featureBasics({ text }).properties.isSave).toBe(false);
+    });
+
+    it.each([
+      ["check", "A swallowed creature is no longer grappled and takes 7 (2d6) acid damage at the start of each of the test worm's turns."
+        + "If the test worm takes 20 damage or more on a single turn, it must succeed on a DC 15 Constitution check at the end of that turn or regurgitate the creature."],
+      ["saving throw", "The test worm makes one Bite attack against a creature it is grappling. While swallowed, the target is blinded and restrained. "
+        + "If the test worm takes 20 damage or more on a single turn, it must succeed on a DC 15 Constitution saving throw at the end of that turn or regurgitate the creature."],
+      ["roll of a feature that pulls the creature into its body", "The test tree pulls a grappled creature into its hollow body. "
+        + "If the test tree takes 15 damage or more on a single turn, it must succeed on a DC 13 Constitution saving throw or regurgitate the creature."],
+      ["saving throw with an adverb", "The test worm swallows a creature it is grappling. "
+        + "If the test worm takes 20 lightning damage, it must succeed on a DC 15 Constitution saving throw or immediately regurgitate the creature."],
+    ])("does not read the swallower's regurgitation %s as the feature's save", (_label, text) => {
+      expect(DDBDescriptions.featureBasics({ text }).properties.isSave).toBe(false);
+    });
+
+    it("keeps a target's save to spit out a thing it swallowed", () => {
+      const result = DDBDescriptions.featureBasics({ text: "The target swallows a test seed. It must succeed on a DC 13 "
+        + "Constitution saving throw or regurgitate the seed." });
       expect(result.properties.isSave).toBe(true);
-      expect(result.save.ability).toEqual(["str"]);
-      expect(result.save.dc.formula).toBe("12");
+      expect(result.save.dc.formula).toBe("13");
+    });
+
+    it("keeps the regurgitation roll of a trait that swallows nothing itself as its save", () => {
+      const result = DDBDescriptions.featureBasics({ text: "If the test worm takes cold damage, it must succeed on a DC 13 "
+        + "Constitution saving throw or immediately regurgitate all swallowed creatures." });
+      expect(result.properties.isSave).toBe(true);
+      expect(result.save.dc.formula).toBe("13");
+    });
+
+    it("keeps a release sentence whole across an initialism", () => {
+      const [check] = DDBDescriptions.parseChecks("A creature can free itself from the D.C. snare with a successful DC 12 Strength check.");
+      expect(check.release).toBe(true);
+    });
+
+    it("reads a 2024 save that offers two abilities", () => {
+      const result = DDBDescriptions.featureBasics({ text: "Strength or Dexterity Saving Throw (target's choice): DC 14, "
+        + "one creature within 5 feet. Failure: The creature has the Restrained condition (escape DC 15 Strength Check)." });
+      expect(result.properties.isSave).toBe(true);
+      expect(result.save.ability).toEqual(["str", "dex"]);
+      expect(result.save.dc.formula).toBe("14");
     });
   });
 
@@ -683,6 +742,11 @@ describe("nextTurnExpiry", () => {
     // monster names are unbounded ("the demilich's next turn"); rules text names
     // the actor specifically and the affected creature generically
     expect(DDBDescriptions.nextTurnExpiry("Blinded until the end of the demilich's next turn"))
+      .toMatchObject({ expiry: "sourceEnd" });
+  });
+
+  it("reads a curse that ends at a turn boundary", () => {
+    expect(DDBDescriptions.nextTurnExpiry("The target is cursed. At the end of the test hag's next turn, it takes 5 (1d10) necrotic damage, and the curse ends."))
       .toMatchObject({ expiry: "sourceEnd" });
   });
 
@@ -893,6 +957,9 @@ describe("DDBDescriptions.parseChecks", () => {
       ["noticing", "A creature notices the caltrops with a successful DC 20 Wisdom (Perception) check."],
       ["prying a book open", "A DC 25 Strength check is required to close it, pry it open, or tear out a page against its will."],
       ["identifying an illusion", "Someone who uses an action to visually inspect the creature identifies it as illusory with a successful DC 15 Intelligence (Investigation) check."],
+      ["breaking a fall", "A creature falling past the test ledge can make a DC 12 Dexterity check to break a fall onto it."],
+      ["a failure ending a spell", "The target must succeed on a DC 13 Wisdom check or lose Concentration, ending its spell effects."],
+      ["a check after an initialism", "Anyone who reads the D.C. Strength register can make a DC 12 Strength check to lift it."],
     ];
     for (const [label, text] of scenery) {
       it(`stays silent on ${label}`, () => {
@@ -1320,6 +1387,72 @@ describe("DDBDescriptions.parseStatusCondition staged failures", () => {
 
   it.each(["gains", "has"])("does not read a later stage's condition as the first failure's ('%s the')", (verb) => {
     const result = DDBDescriptions.parseStatusCondition({ text: `Constitution Saving Throw: DC 13, one creature. First Failure: The target's Speed is halved until the end of its next turn. Second Failure: The target ${verb} the Petrified condition.`, fallbacks: true });
+    expect(result.condition).toBeNull();
+  });
+});
+
+describe("DDBDescriptions.parseStatusCondition prerequisites, hits and roll tables", () => {
+  it("reads 'unless <Name> is incapacitated' as the aura's prerequisite and 'Unless the save succeeds' as the failure", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Any creature hostile to Testra that starts its turn within 20 feet of her must make a DC 20 Wisdom saving throw, unless Testra is incapacitated. Unless the save succeeds, the creature is frightened until the start of its next turn.", fallbacks: true });
+    expect(result.condition).toBe("frightened");
+  });
+
+  it("reads a condition a hit imposes with no save", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 9 (2d6 + 2) slashing damage, and if the target is a Medium or smaller creature, it is also paralyzed for 1 minute.", fallbacks: true });
+    expect(result.condition).toBe("paralyzed");
+  });
+
+  it("reads a hit's condition beside a two-handed damage alternative", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) bludgeoning damage, or 9 (1d12 + 3) bludgeoning damage if used with two hands, and the target is blinded until the end of its next turn.", fallbacks: true });
+    expect(result.condition).toBe("blinded");
+  });
+
+  it("reads a hit's condition limited to a size", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Ranged Weapon Attack: +4 to hit, range 5/15 ft., one target. Hit: The target is restrained if it is Medium or smaller.", fallbacks: true });
+    expect(result.condition).toBe("restrained");
+  });
+
+  it("does not read a hit's rider that needs a state the target may not have", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 9 (2d6 + 2) slashing damage, and if the target is already prone, it is paralyzed for 1 minute.", fallbacks: true });
+    expect(result.condition).toBeNull();
+  });
+
+  it.each([
+    ["after the condition", "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 9 (2d6 + 2) slashing damage, and the target is paralyzed for 1 minute if it is already prone."],
+    ["inside a creature clause", "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 9 (2d6 + 2) slashing damage, and if the target is a creature that is already prone, it is paralyzed for 1 minute."],
+  ])("does not read a hit's rider needing a state %s", (_label, text) => {
+    expect(DDBDescriptions.parseStatusCondition({ text, fallbacks: true }).condition).toBeNull();
+  });
+
+  it("does not read a later failure stage's condition under a qualified 2024 header", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Strength or Dexterity Saving Throw (target's choice): DC 16, one creature. First Failure: 7 (2d6) Bludgeoning damage. Second Failure: 7 (2d6) Bludgeoning damage plus the Paralyzed condition.", fallbacks: true });
+    expect(result.condition).not.toBe("paralyzed");
+  });
+
+  it("does not read the targets a qualified 2024 save header may choose as its condition", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Strength or Dexterity Saving Throw (target's choice): DC 16, one creature that is Grappled by the test bird. Failure: The target is moved 10 feet.", fallbacks: true });
+    expect(result.condition).toBeNull();
+  });
+
+  it.each([
+    ["a longer named subject knocked prone", "Each creature within 30 feet of the test ash lord must make a DC 15 Strength saving throw, unless the test ash lord is knocked prone. On a success, nothing happens."],
+    ["a named subject with a condition", "Each creature within 30 feet of Testra must make a DC 15 Wisdom saving throw, unless Testra has the Incapacitated condition. On a success, nothing happens."],
+  ])("does not read %s in a prerequisite as the save's condition", (_label, text) => {
+    expect(DDBDescriptions.parseStatusCondition({ text, fallbacks: true }).condition).toBeNull();
+  });
+
+  it("reads a failure's condition beside a plain roll", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "The test wisp must make a DC 13 Wisdom saving throw. On a failed save, it rolls a d4, takes that much psychic damage, and is frightened for 1 minute.", fallbacks: true });
+    expect(result.condition).toBe("frightened");
+  });
+
+  it("does not read a hit's prerequisite as its condition", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage, or 12 (4d4 + 2) piercing damage if the target is prone.", fallbacks: true });
+    expect(result.condition).toBeNull();
+  });
+
+  it("does not read one row of a rolled table as the failure's condition", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Each creature that starts its turn within 20 feet of the test horror must make a DC 14 Wisdom saving throw. Unless the save succeeds, the creature rolls a d8 to determine what it does during the current turn: 1-4: The creature is stunned until the end of the turn. 5-8: The creature does nothing.", fallbacks: true });
     expect(result.condition).toBeNull();
   });
 });

@@ -890,33 +890,40 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
       }
     } else {
       const flatText = DDBDescriptions.stripTables(text);
-      const flatSaves = DDBDescriptions.parseSaves(flatText);
+      // a swallower's own roll to keep its meal down is no save its target makes: it is the
+      // monster's, built as its own self "Regurgitate Save"
+      const plainFlatText = DDBDescriptions.plainText(flatText);
+      const parsedSaves = DDBDescriptions.parseSaves(flatText);
+      const flatSaves = parsedSaves.filter((save) => !DDBDescriptions.isSwallowerRollAt(plainFlatText, save.index));
+      const swallowerRoll = parsedSaves.find((save) => DDBDescriptions.isSwallowerRollAt(plainFlatText, save.index));
       // one save is the document's own; this only reshapes documents that describe several
-      if (new Set(flatSaves.map((save) => DDBDescriptions.saveKey(save))).size < 2) return;
-      const damageTexts = DDBDescriptions.saveDamageTexts(flatText);
-      const scopes = flatTargetFor ? DDBDescriptions.saveScopes(flatText) : null;
-      const seen = new Set<string>();
-      if (primarySave) seen.add(DDBDescriptions.saveKey(primarySave));
-      for (const save of flatSaves) {
-        const key = DDBDescriptions.saveKey(save);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        // with no labelled sections, a save's damage is what its own sentences name: "must make
-        // a DC 25 Dexterity saving throw. On a failed save, the creature takes 17 (5d6)
-        // bludgeoning damage"
-        outlines.push(DDBActivityFactoryMixin.#multiSaveOutline({
-          name: DDBActivityFactoryMixin.multiSaveFallbackName(save),
-          save,
-          section: null,
-          damageSection: damageTexts.get(key) ?? null,
-          flatTarget: scopes && flatTargetFor
-            ? DDBActivityFactoryMixin.flatSaveTarget(scopes.get(key), flatTargetFor)
-            : null,
-          noSpellslot,
-          sectionDamage,
-          targetOverrideForSection,
-        }));
+      if (new Set(flatSaves.map((save) => DDBDescriptions.saveKey(save))).size >= 2) {
+        const damageTexts = DDBDescriptions.saveDamageTexts(flatText);
+        const scopes = flatTargetFor ? DDBDescriptions.saveScopes(flatText) : null;
+        const seen = new Set<string>();
+        if (primarySave) seen.add(DDBDescriptions.saveKey(primarySave));
+        for (const save of flatSaves) {
+          const key = DDBDescriptions.saveKey(save);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          // with no labelled sections, a save's damage is what its own sentences name: "must make
+          // a DC 25 Dexterity saving throw. On a failed save, the creature takes 17 (5d6)
+          // bludgeoning damage"
+          outlines.push(DDBActivityFactoryMixin.#multiSaveOutline({
+            name: DDBActivityFactoryMixin.multiSaveFallbackName(save),
+            save,
+            section: null,
+            damageSection: damageTexts.get(key) ?? null,
+            flatTarget: scopes && flatTargetFor
+              ? DDBActivityFactoryMixin.flatSaveTarget(scopes.get(key), flatTargetFor)
+              : null,
+            noSpellslot,
+            sectionDamage,
+            targetOverrideForSection,
+          }));
+        }
       }
+      if (swallowerRoll) outlines.push(DDBActivityFactoryMixin.#regurgitateOutline(swallowerRoll, plainFlatText));
     }
 
     if (outlines.length === 0) return;
@@ -931,6 +938,36 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
 
     logger.debug(`Generating ${outlines.length} additional save activities for ${this.name}`, { outlines });
     this.additionalActivities.push(...outlines);
+  }
+
+  /**
+   * The swallowing monster's own roll to keep its meal down, at the end of the turn it took the
+   * damage: a save it makes itself, carrying none of the feature's conditions.
+   */
+  static #regurgitateOutline(save: IParsedSave, text: string): IAdditionalActivityOutline {
+    const start = text.lastIndexOf(".", save.index) + 1;
+    const end = text.indexOf(".", save.index);
+    return {
+      type: ACTIVITY_TYPES.SAVE,
+      name: "Regurgitate Save",
+      options: {
+        generateSave: true,
+        generateDamage: false,
+        generateActivation: true,
+        generateTarget: true,
+        generateRange: true,
+        generateConsumption: false,
+        includeBaseDamage: false,
+        damageParts: [],
+        noeffect: true,
+        saveOverride: { ability: save.ability, dc: { calculation: save.dc.calculation, formula: save.dc.formula } },
+        targetOverride: { affects: { type: "self", count: "1" } } as I5eActivityTarget,
+        rangeOverride: { units: "self" } as I5eActivityRange,
+        activationOverride: {
+          type: "turnEnd", value: null, condition: text.slice(start, end < 0 ? undefined : end + 1).trim(),
+        } as I5eActivityActivation,
+      },
+    };
   }
 
   static #multiSaveOutline({
