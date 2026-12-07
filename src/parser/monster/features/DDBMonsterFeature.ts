@@ -3229,11 +3229,14 @@ ${this.data.system.description.value}
       spellOverride.ability = castingData.ability;
     }
 
-    if (castingData.dc
-      && parseInt(String(castingData.dc)) !== parseInt(String(this.ddbMonster.spellcasting.spelldc))
+    // a DC written beside the spell ("Hellish Rebuke (DC 17)") is always written, as the printed
+    // Spellcasting DC can differ from the one dnd5e calculates; the feature's only when it differs
+    const dc = spellData.dc ?? castingData.dc;
+    if (dc
+      && (spellData.dc !== undefined || parseInt(String(dc)) !== parseInt(String(this.ddbMonster.spellcasting.spelldc)))
     ) {
       spellOverride.challenge.override = true;
-      spellOverride.challenge.save = String(castingData.dc);
+      spellOverride.challenge.save = String(dc);
     }
 
     const options = {
@@ -3389,7 +3392,7 @@ ${this.data.system.description.value}
     // Hold Person, or Banishment (level 5 version), using Charisma as the spellcasting ability"); a
     // "(spell save DC 15)" may sit before the ability clause, which may say "its" and "modifier".
     const subject = "(?:The (?:.*)|(?:^|(?<=[.!?:]\\s))[A-Z][\\w’'-]+(?: (?:[A-Z][\\w’'-]+|of|the|von|d’[A-Z][\\w’'-]+))*)";
-    const basicRegex = new RegExp(`${subject} casts(?: the)? (?<spells>.*?)(?<count> (?:twice|thrice|(?:two|three|four|five|\\d+) times)(?: in any combination)?)?(?: spell| cantrip| on that creature)?(?<self> ?on (?:itself|herself|himself|themselves|themself))?(?: in response to (?:the|that) spell’s trigger)?(?: \\((?:spell )?save DC \\d+\\))?,? (?<components>requiring no (?:(?:verbal|somatic|material|spell|spellcasting),? (?:(?:or|and) )?)*components and )?using (?:the (?:same )?spell-?casting ability (?:as|from) (?:its )?[^.,(]+|(?<ability>\\w+) as (?:the|its) spell-?casting (?:ability|modifier))`, "i");
+    const basicRegex = new RegExp(`${subject} casts(?: the)? (?<spells>.*?)(?<count> (?:twice|thrice|(?:two|three|four|five|\\d+) times)(?: in any combination)?)?(?: spell| cantrip| on that creature)?(?<self> ?on (?:itself|herself|himself|themselves|themself))?(?: in response to (?:the|that) spell[’']s trigger)?(?: \\((?:spell )?save DC \\d+\\))?,? (?<components>requiring no (?:(?:verbal|somatic|material|spell|spellcasting),? (?:(?:or|and) )?)*components and )?using (?:the (?:same )?spell-?casting ability (?:as|from|in) (?:its )?[^.,(]+|(?<ability>\\w+) as (?:the|its) spell-?casting (?:ability|modifier))`, "i");
     // a bare cast with no ability clause, "The witch casts Misty Step.", "Response: The spellsword casts
     // the Shield spell.": case-sensitive, so only capitalised spell names read ("casts a spell" never does)
     const bareRegex = /(?:^|(?<=[.!?:]\s))(?:The [a-z][\w’' -]*?|[A-Z][\w’'-]+(?: [A-Z][\w’'-]+)*) casts (?:the )?(?<spells>[A-Z][\w’'/-]*(?: [A-Z][\w’'/-]*| of| and| from)*(?:(?:, (?:or )?| or )[A-Z][\w’'/-]*(?: [A-Z][\w’'/-]*| of| and| from)*)*)(?: spell)?\./;
@@ -3429,6 +3432,7 @@ ${this.data.system.description.value}
       if (entry.extra) spell.extra = entry.extra;
       if (entry.targetSelf) spell.targetSelf = true;
       if (entry.duration) spell.duration = entry.duration;
+      if (entry.dc) spell.dc = entry.dc;
 
       if (matchGroups.self) {
         spell.extra = "on itself";
@@ -3495,6 +3499,7 @@ ${this.data.system.description.value}
         if (entry.extra) spell.extra = entry.extra;
         if (entry.targetSelf) spell.targetSelf = true;
         if (entry.duration) spell.duration = entry.duration;
+        if (entry.dc) spell.dc = entry.dc;
         if (replaced.ignoredComponents) spell.ignoredComponents = [...replaced.ignoredComponents];
         if (replaced.ability) spell.ability = replaced.ability;
         if (replaced.consumeType) spell.consumeType = replaced.consumeType;

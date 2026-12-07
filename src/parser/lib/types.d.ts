@@ -59,6 +59,8 @@ global {
     extra: string | null;
     targetSelf: boolean | null;
     duration: { override: boolean; value: string; units: string } | null;
+    // a save DC written beside the spell ("Hellish Rebuke (DC 17)")
+    dc?: number;
     // present on innate "N/period each:" style lists
     period?: string;
     quantity?: string;

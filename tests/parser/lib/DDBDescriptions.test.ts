@@ -593,6 +593,15 @@ describe("DDBDescriptions.parseMonsterSpellEntry", () => {
     });
   });
 
+  it("reads a save DC qualifier as the cast's DC, not part of its label", () => {
+    expect(DDBDescriptions.parseMonsterSpellEntry("burning hands (DC 14, level 2 version)")).toMatchObject({
+      name: "burning hands", level: "2", extra: null, dc: 14,
+    });
+    expect(DDBDescriptions.parseMonsterSpellEntry("shatter (DC 13 Constitution)")).toMatchObject({
+      name: "shatter", extra: null, dc: 13,
+    });
+  });
+
   it("parses a duration qualifier", () => {
     expect(DDBDescriptions.parseMonsterSpellEntry("fly (1-hour duration)")).toMatchObject({
       name: "fly", duration: { override: true, value: "1", units: "hour" }, extra: "1-hour duration",

@@ -80,6 +80,7 @@ global {
     ignoredComponents?: TSpellProperties[];
     noConcentration?: boolean;
     ability?: string;
+    dc?: number;
     duration?: {
       override: boolean;
       value: string;

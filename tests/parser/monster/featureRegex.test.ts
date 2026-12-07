@@ -598,6 +598,23 @@ describe("DDBMonsterFeature.prototype.getOtherCastSpells", () => {
     expect(spells[0].ability).toBeUndefined();
   });
 
+  it.each([
+    "The lurker casts Counterspell in response to that spell's trigger, using the spellcasting ability from Spellcasting.",
+    "The lurker casts Counterspell in response to that spell’s trigger, using the same spellcasting ability as Spellcasting.",
+    "The lurker casts Counterspell in response to that spell's trigger, using the spellcasting ability in Spellcasting (Psionics).",
+  ])("reads a reaction cast in response to a spell's trigger: %s", (text) => {
+    expect(makeCastMock(text).getOtherCastSpells().map((s: any) => s.name)).toEqual(["Counterspell"]);
+  });
+
+  it("reads a DC beside the cast spell as its save DC, keeping the level", () => {
+    const spells = makeCastMock(
+      "The lurker casts Burning Hands (DC 14, level 2 version) in response to that spell's trigger, using the spellcasting ability in Spellcasting.",
+    ).getOtherCastSpells();
+    expect(spells).toHaveLength(1);
+    expect(spells[0]).toMatchObject({ name: "Burning Hands", level: "2", dc: 14 });
+    expect(spells[0].extra).toBeUndefined();
+  });
+
   it("carries a (self only) qualifier through as a self target", () => {
     const mock = makeCastMock(
       "The fiend casts Dispel Magic, Invisibility (self only), Misty Step, or Suggestion, requiring no Material components and using the same spellcasting ability as Spellcasting.",

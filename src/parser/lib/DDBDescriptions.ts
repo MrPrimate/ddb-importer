@@ -1959,6 +1959,7 @@ export default class DDBDescriptions {
     let level = null;
     let targetSelf = null;
     let duration = null;
+    let dc: number | undefined;
     const extras = [];
 
     if (extraMatch) {
@@ -1978,7 +1979,10 @@ export default class DDBDescriptions {
             units: durationMatch[2],
           };
         }
-        if (!levelMatch) {
+        // "(DC 17, level 4 version)", "(DC 15 Dexterity)": the DC is the cast's save, not part of its name
+        const dcMatch = (/^\s*DC (\d+)(?: (?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma))?\s*$/i).exec(extra);
+        if (dcMatch) dc = Number(dcMatch[1]);
+        if (!levelMatch && !dcMatch) {
           extras.push(extra.trim());
         }
       }
@@ -1989,6 +1993,7 @@ export default class DDBDescriptions {
       extra: extras.length > 0 ? extras.join(", ") : null,
       targetSelf,
       duration,
+      ...(dc !== undefined ? { dc } : {}),
     };
   }
 
