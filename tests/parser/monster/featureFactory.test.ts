@@ -59,6 +59,16 @@ describe("DDBMonsterFeatureFactory.namePassMatch", () => {
     expect(DDBMonsterFeatureFactory.namePassMatch("10")).toBe(true);
   });
 
+  it("matches a bold spellcasting list line, but not the legendary Cantrip action", () => {
+    for (const line of ["Cantrips (at will):", "Cantrips (at will)", "1st level (4 slots):", "5th level (1 slot)", "At will:", "3/day each:", "1/day:"]) {
+      expect(DDBMonsterFeatureFactory.spellListLine(line), line).toBe(true);
+      expect(DDBMonsterFeatureFactory.namePassMatch(line), line).toBe(true);
+    }
+    for (const name of ["Cantrip", "Cantrip (Costs 1 Action)", "At-Will Spell", "Spellcasting"]) {
+      expect(DDBMonsterFeatureFactory.spellListLine(name), name).toBe(false);
+    }
+  });
+
   it("does not match a numbered entry with a title", () => {
     expect(DDBMonsterFeatureFactory.namePassMatch("1: Charm Ray")).toBe(false);
   });

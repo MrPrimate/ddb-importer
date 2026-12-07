@@ -206,7 +206,17 @@ export default class DDBMonsterFeatureFactory {
     const spellMatch = regexSpell.test(name);
 
     if (spellMatch) return true;
-    return false;
+    return DDBMonsterFeatureFactory.spellListLine(name);
+  }
+
+  /**
+   * A line of a spellcasting list printed with a bold heading of its own ("<strong>Cantrips (at
+   * will):</strong> druidcraft, ...", "<strong>1st level (4 slots):</strong> ...", "At will:", "3/day
+   * each:"). It belongs to the spellcasting feature above it, never a feature of its own. The
+   * legendary "Cantrip" and "Cantrip (Costs 1 Action)" are actions, not list lines.
+   */
+  static spellListLine(name: string): boolean {
+    return (/^(?:cantrips?\s*\(at[- ]will\)|at[- ]will|\d+\/day(?: each)?|\d+(?:st|nd|rd|th)[- ]level\s*\(\d+\s+slots?\)):?$/i).test(name.trim());
   }
 
   #generateActionActions(type: TDDBMonsterActionType) {
@@ -667,7 +677,7 @@ export default class DDBMonsterFeatureFactory {
       const query = DDBMonsterFeatureFactory.specialTraitTitle(emphasis);
       let name = query.textContent.trim().replace(/\./g, "");
       name = DDBMonsterFeatureFactory.splitName(name, node.textContent);
-      if (name) {
+      if (name && !DDBMonsterFeatureFactory.spellListLine(name)) {
         const action = { name, options: { html: "", ddbMonster: this.ddbMonster, type, titleHTML: query.outerHTML, fullName: query.textContent } };
         this.featureBlocks[type].push(action);
       }
@@ -680,7 +690,7 @@ export default class DDBMonsterFeatureFactory {
         if (!query) return;
         let name = query.textContent.trim().replace(/\./g, "");
         name = DDBMonsterFeatureFactory.splitName(name, node.textContent);
-        if (name) {
+        if (name && !DDBMonsterFeatureFactory.spellListLine(name)) {
           const action = { name, options: { html: "", ddbMonster: this.ddbMonster, type, titleHTML: query.outerHTML, fullName: query.textContent } };
           this.featureBlocks[type].push(action);
         }
@@ -690,7 +700,7 @@ export default class DDBMonsterFeatureFactory {
     if (this.featureBlocks[type].length == 0) {
       dom.querySelectorAll("em").forEach((node) => {
         const name = node.textContent.trim().replace(/\.$/, "").trim();
-        if (name) {
+        if (name && !DDBMonsterFeatureFactory.spellListLine(name)) {
           const action = { name, options: { html: "", ddbMonster: this.ddbMonster, type, titleHTML: node.outerHTML, fullName: node.textContent } };
           this.featureBlocks[type].push(action);
         }
@@ -700,7 +710,7 @@ export default class DDBMonsterFeatureFactory {
     if (this.featureBlocks[type].length == 0) {
       dom.querySelectorAll("strong").forEach((node) => {
         const name = node.textContent.trim().replace(/\.$/, "").trim();
-        if (name) {
+        if (name && !DDBMonsterFeatureFactory.spellListLine(name)) {
           const action = { name, options: { html: "", ddbMonster: this.ddbMonster, type, titleHTML: node.outerHTML, fullName: node.textContent } };
           this.featureBlocks[type].push(action);
         }
