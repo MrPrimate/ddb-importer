@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import SystemHelpers from "../../../../lib/SystemHelpers";
 
 /**
  * Overchannel follows the official Player's Handbook / SRD activities, a "First Use" utility that rolls
@@ -9,10 +10,11 @@ import DDBEnricherData from "../../data/DDBEnricherData";
  * the spell's level (1-5) and multiplies the dice by it, since the damage is per spell level and a
  * feature activity cannot see the slot of the spell it was used with.
  *
- * The formula reads the count from BEFORE this use: dnd5e rolls the automatic damage from an item
- * clone taken before consumption, so the count is 1 on the second use (2 dice per level), 2 on the
- * third and so on. The chat card's Damage button reads the live item, so a reroll from it is one d12 per
- * level higher; nothing in the roll data tells the two apart, and the automatic roll is the one used.
+ * Which count the formula reads depends on the dnd5e version, so it is picked at import. dnd5e 6.0
+ * rolls the automatic damage from an item clone taken before consumption: the count is 1 on the
+ * second use, so the formula adds 1 (2 dice per level), and the chat card's Damage button, which reads
+ * the live item, rolls one d12 per level more. From 6.1.0 (dnd5e #7691) the automatic roll reads the
+ * live item after the spend too, so the count already includes this use and both rolls agree.
  *
  * A "Calculate Maximum Damage" macro activity (macros/generics/maximumDamage.js) rolls the spell's
  * maximum damage, from a recent spell card, a formula or picked dice, bonus and damage type, since
@@ -21,6 +23,13 @@ import DDBEnricherData from "../../data/DDBEnricherData";
 export default class Overchannel extends DDBEnricherData {
 
   static MAX_USES = 20;
+
+  /** The Second+ Use dice: the use count after this use on dnd5e 6.1+, before it on 6.0. */
+  static damageFormula(): string {
+    return SystemHelpers.dnd5eAtLeast("6.1.0")
+      ? "(@item.uses.value * @scaling)d12"
+      : "((1 + @item.uses.value) * @scaling)d12";
+  }
 
   get activationCondition(): string {
     return this.is2014
@@ -59,7 +68,7 @@ export default class Overchannel extends DDBEnricherData {
           rangeOverride: { units: "self" },
           damageParts: [
             DDBEnricherData.basicDamagePart({
-              customFormula: "((1 + @item.uses.value) * @scaling)d12",
+              customFormula: Overchannel.damageFormula(),
               types: ["necrotic"],
               scalingMode: "none",
             }),

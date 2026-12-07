@@ -24,6 +24,7 @@ import Utils from "../../../src/lib/Utils";
 import { SWARM_FORMS_ACTIVITIES } from "../../../src/parser/companions/types/FindFamiliar";
 import { makeDdbClass, makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
+import { withSystemVersion } from "../../_fixtures/systemVersion";
 
 beforeAll(() => {
   // ChangeHelper's advantage/disadvantage getters read CONFIG.Dice.D20Roll.ADV_MODE
@@ -586,8 +587,21 @@ describe("wizard 2024 class features", () => {
     const [second] = build(ClassEnrichers.Wizard.Overchannel).additionalActivities;
     expect(second.init).toEqual({ name: "Second+ Use", type: "damage" });
     expect(second.overrides).toEqual({ addItemConsume: true, itemConsumeValue: "-1", addConsumptionScalingMax: "5" });
-    expect(second.build.damageParts[0].custom.formula).toBe("((1 + @item.uses.value) * @scaling)d12");
     expect(second.build.damageParts[0].scaling.mode).toBe("none");
+  });
+
+  it("reads Overchannel's use count before the spend on dnd5e 6.0 and after it from 6.1", () => {
+    // 6.1.0 (dnd5e #7691) rolls the automatic damage from the live item after consumption
+    const formula = (version: string) => {
+      let result = "";
+      withSystemVersion(version, () => {
+        result = build(ClassEnrichers.Wizard.Overchannel).additionalActivities[0].build.damageParts[0].custom.formula;
+      });
+      return result;
+    };
+    expect(formula("6.0.6")).toBe("((1 + @item.uses.value) * @scaling)d12");
+    expect(formula("6.1.0")).toBe("(@item.uses.value * @scaling)d12");
+    expect(formula("6.1.2")).toBe("(@item.uses.value * @scaling)d12");
   });
 
   it("adds an Overchannel macro activity that rolls the spell's maximum damage", () => {
