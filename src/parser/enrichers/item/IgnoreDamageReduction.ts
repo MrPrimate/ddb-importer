@@ -21,8 +21,6 @@ export default class IgnoreDamageReduction extends DDBEnricherData {
 
   static ITEMS: Record<string, IItemDamageRule> = {
     "Ear Cuff of the Vampire Bat": { types: "necrotic", immunity: true },
-    // the lit hammer's extra fire is the generated "Restriction: when lit ..." attack
-    "Forgemaster's Might": { types: "fire", immunity: false, activity: "when lit" },
     "Gauntlets of Eldritch Ferocity": { types: "necrotic", immunity: true },
     "Greaves of Dendallen": { types: "necrotic", immunity: true },
     // the curse's self damage, not the armor's spells

@@ -116,6 +116,7 @@ describe("items that use a recent roll", () => {
 
 describe("items that maximise damage automatically with AC5e", () => {
   const plant = "opponentActor.creatureType.includes('plant')";
+  const WEAPON_RECORDS = new Set(["FesterwoodLogger"]);
 
   it.each([
     ["SwordOfSharpness", ItemEnrichers.SwordOfSharpness, `modifier=maximize; addTo=base; optin; ${SELF}`, { title: "Maximum Damage Against an Object", thisItem: true }],
@@ -136,8 +137,9 @@ describe("items that maximise damage automatically with AC5e", () => {
       { title: "Six Feet Under", thisItem: true }],
     ["DemonomiconOfIggwilv", ItemEnrichers.DemonomiconOfIggwilv, "modifier=maximize; addTo=all; isSpell && opponentActor.creatureType.includes('fiend')",
       { title: "Fiendish Scourging", sources: [{ type: "spell" }] }],
-  ])("%s pairs the AC5e rule with the macro", (_name, Enricher, rule, parameters) => {
-    const item = build(Enricher as TEnricher);
+  ])("%s pairs the AC5e rule with the macro", (name, Enricher, rule, parameters) => {
+    // a weapon built by hand keeps its properties only on a weapon record
+    const item = build(Enricher as TEnricher, WEAPON_RECORDS.has(name) ? { ddbParser: { parsingType: "weapon" } } : {});
     const effects = item.effects.filter((effect: any) => effect.ac5eOnly);
     expect(effects).toHaveLength(1);
     expect(effects[0].options.transfer).toBe(true);
@@ -160,8 +162,8 @@ describe("items that maximise damage automatically with AC5e", () => {
   });
 
   it("Festerwood Claymore has only the macro, since the beetles' damage is not a roll AC5e sees", () => {
-    const item = build(ItemEnrichers.FesterwoodClaymore);
-    expect(item.effects).toEqual([]);
+    const item = build(ItemEnrichers.FesterwoodClaymore, { ddbParser: { parsingType: "weapon" } });
+    expect(item.effects.filter((effect: any) => effect.ac5eOnly)).toEqual([]);
     expect(macroOf(item).parameters).toEqual({ title: "Beetles: Maximum Damage", thisItem: true, damageTypes: ["piercing"] });
   });
 

@@ -97,6 +97,8 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Swarm of Poisonous Snakes": { "2014": "17030", "2024": "5195231" },
   "Swarm of Rats": { "2014": "17032", "2024": "5195228" },
   // the 2024 Monster Manual has one swarm of insects, without the 2014 variants
+  // the 2014 wasps are the flying swarm; DDB's 2024 swarm carries no Fly Speed variant
+  "Swarm of Insects (Wasps)": { "2014": "301415", "2024": "5195224" },
   "Swarm of Insects (Spiders)": { "2014": "301414", "2024": "5195224" },
   "Tiger": { "2014": "17036", "2024": "4775846" },
   "Triceratops": { "2014": "17039", "2024": "5195238" },

@@ -400,6 +400,43 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { value: "1", units: "hour", special: "Or until it drops to 0 hit points, or you summon another wyrmling" },
     profiles: ["Black", "Blue", "Brass", "Bronze", "Copper", "Gold", "Green", "Red", "Silver", "White"].map((color) => ({ creature: `${color} Dragon Wyrmling` })),
   },
+  {
+    // The Griffon's Saddlebag: Book One; item/Eaglereign.ts extends the table's enricher for the
+    // familiar cast
+    match: "Eaglereign",
+    activityName: "Summon Giant Eagle",
+    placement: "primary",
+    activationType: "hour",
+    activationCondition: "Focus on the glove: a giant eagle appears in an unoccupied space you can see. It is an ally that shares your Initiative count, taking its turn immediately after yours, and obeys your verbal commands (no action required), otherwise taking the Dodge action and avoiding danger. It carries 480 pounds and flies 8 miles per hour, resting 1 hour for every 3 it flies and flying no more than 9 hours each time it is summoned",
+    range: { value: 30, units: "ft" },
+    duration: { value: "12", units: "hour", special: "Or until it drops to 0 Hit Points or you dismiss it (no action required)" },
+    reuseDays: 2,
+    profiles: [{ creature: "Giant Eagle" }],
+  },
+  // The Griffon's Saddlebag: Book One; item/EyeOfDendallen.ts extends the table's enricher (an Undead
+  // spider with 5 Hit Points, and the curse)
+  {
+    match: "Eye of Dendallen",
+    activityName: "Dendallen Familiar",
+    placement: "additional",
+    activationType: "action",
+    activationCondition: "Command the eye to crawl out of your socket: you control it as a familiar from find familiar. At 0 Hit Points, or dismissed, it returns to your socket; at 0 Hit Points it turns black, and its properties can't be used until the next dusk",
+    range: { value: 5, units: "ft" },
+    profiles: [{ creature: "Spider" }],
+  },
+  {
+    // The Griffon's Saddlebag: Book One; item/FesterwoodVizard.ts extends the table's enricher with
+    // the Bonus Action command
+    match: "Festerwood Vizard",
+    activityName: "Release the Swarm",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Beetles fly out of the mask's mouth: the swarm takes no turns of its own, moving and making one attack as part of this action and when you command it. It uses the Fly Speed variant: a 2024 swarm needs its Fly Speed set by hand",
+    charges: 1,
+    range: { value: 5, units: "ft" },
+    duration: { value: "", units: "spec", special: "Until it drops to 0 Hit Points, or goes 10 minutes without attacking a creature" },
+    profiles: [{ creature: "Swarm of Insects (Wasps)" }],
+  },
   { match: "Pipes of the Sewers", activityName: "Call Swarm of Rats", placement: "additional", activationType: "bonus", profiles: [{ creature: "Swarm of Rats" }] },
   // the creature result of the effects table; item/WandOfWonder.ts extends the table's enricher and
   // builds this summon among its other results, which cost nothing once Use Wand spent the charge

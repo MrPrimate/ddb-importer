@@ -13798,3 +13798,276 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
     expect(check.build.targetOverride.affects.type).toBe("creature");
   });
 });
+
+describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", type = "equipment", canAttune = false) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : type, system: {} };
+    return build(Enricher, {
+      name,
+      is2014: false,
+      data,
+      ddbParser: {
+        ...parser,
+        data,
+        parsingType,
+        originalName: name,
+        ddbName: name,
+        ddbDefinition: { description: "", canAttune, sources: [{ sourceId: 229, sourceType: 1 }] },
+      },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+
+  it("shares the sugarbombs' Upset Stomach and gives each oozebean color its own effect", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.FrefilsJollyOozebeanSugarbombs, "Frefil's Jolly Oozebean Sugarbombs"],
+      [ItemEnrichers.FrefilsTinyTastyTongueTwistySugarbombs, "Frefil's Tiny Tasty Tongue Twisty Sugarbombs"],
+      [ItemEnrichers.HastySugarbomb, "Hasty Sugarbomb"],
+    ] as const) {
+      const sugarbomb = named(Enricher, name);
+      const upset = activity(sugarbomb, "Upset Stomach");
+      expect(upset.build.saveOverride, name).toMatchObject({ ability: ["con"], dc: { formula: "13" } });
+      expect(upset.build.targetOverride.affects.type, name).toBe("self");
+      expect(sugarbomb.effects.find((hint: any) => hint.activityMatch === "Upset Stomach").statuses, name).toEqual(["Poisoned"]);
+    }
+    const beans = named(ItemEnrichers.FrefilsJollyOozebeanSugarbombs, "Frefil's Jolly Oozebean Sugarbombs");
+    expect(beans.effects.filter((hint: any) => hint.activityMatch === "Eat an Oozebean")).toHaveLength(7);
+    expect(effect(beans, "Oozebean: Gold").changes[0]).toMatchObject({ key: "system.attributes.movement.speeds.climb", value: "@attributes.movement.speeds.walk" });
+    expect(activity(beans, "Red Oozebean").build.healingPart).toMatchObject({ number: 1, denomination: 8, bonus: "4", types: ["temphp"] });
+    // the always-on Speed bonus becomes the eaten sugarbomb's hour-long effect
+    const hasty = named(ItemEnrichers.HastySugarbomb, "Hasty Sugarbomb");
+    expect(hasty.clearAutoEffects).toBe(true);
+    expect(effect(hasty, "Hasty Sugarbomb: Speed")).toMatchObject({ activityMatch: "Eat the Sugarbomb", options: { durationSeconds: 3600 } });
+  });
+
+  it("bites with Strength and proficiency, not the fork's bonus", () => {
+    const fork = named(ItemEnrichers.FrostGiantFork, "Frost Giant Fork", "weapon");
+    const bite = activity(fork, "Giant Bite");
+    expect(bite.overrides.data.attack).toMatchObject({ bonus: "@abilities.str.mod + @prof", flat: true });
+    expect(bite.overrides.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 6, types: ["piercing"] });
+    expect(bite.build.activationOverride.type).toBe("bonus");
+  });
+
+  it("freezes on a 20, halving Speed on a success, and shields with frost", () => {
+    const dagger = named(ItemEnrichers.FrozenDagger, "Frozen Dagger", "weapon");
+    expect(activity(dagger, "Frozen in Place").build.saveOverride).toMatchObject({ ability: ["con"], dc: { formula: "12" } });
+    expect(effect(dagger, "Frozen Dagger: Frozen")).toMatchObject({ statuses: ["Paralyzed"], options: { expiry: "targetEnd" } });
+    // the success effect hangs off a utility of its own, not the save
+    expect(effect(dagger, "Frozen Dagger: Chilled")).toMatchObject({ activityMatch: "Chilled", changes: [{ key: "system.attributes.movement.multiplier", value: "0.5" }] });
+    const buckler = named(ItemEnrichers.FrostbittenBuckler, "Frostbitten Buckler", "armor");
+    expect(buckler.activity).toMatchObject({ name: "Frostbite", activationType: "reaction" });
+    // temporary hit points equal to the damage dealt: entered as the situational bonus
+    expect(activity(buckler, "Frozen Ward").build.healingPart).toMatchObject({ bonus: "0", types: ["temphp"] });
+  });
+
+  it("rises from the ashes once every 2 days and casts at DC 18", async () => {
+    const galea = named(ItemEnrichers.GaleaOfTheSoulfirePhoenix, "Galea of the Soulfire Phoenix");
+    expect(galea.activity).toMatchObject({ name: "From the Ashes", activationType: "reaction", addActivityConsume: true, activityConsumeValue: "2" });
+    expect(galea.activity.data.uses).toEqual({ spent: 0, max: "2", recovery: [{ period: "day", type: "formula", formula: "1" }] });
+    expect(galea.activity.data.target.template).toMatchObject({ type: "radius", size: "10" });
+    expect(activity(galea, "From the Ashes: Healing").build.healingPart).toMatchObject({ bonus: "14", types: ["healing"] });
+    expect(names(galea)).toEqual(expect.arrayContaining(["Cast Death Ward", "Cast Flame Strike", "Cast Healing Word", "Cast Fire Shield"]));
+    expect(effect(galea, "Galea of the Soulfire Phoenix: Flames").options.disabled).toBe(true);
+    const casts = await parsedCasts(ItemEnrichers.GaleaOfTheSoulfirePhoenix, ["Healing Word", "Fire Shield"]);
+    expect(casts["Healing Word"].spell).toMatchObject({ level: 2, challenge: { save: "18", override: true } });
+    expect(casts["Fire Shield"].activation).toMatchObject({ type: "bonus", override: true });
+  });
+
+  it("doubles the galepierce weapons' thrown ranges and leaves the family root alone", () => {
+    const dagger = named(ItemEnrichers.GalepierceWeapons, "Galepierce Dagger", "weapon");
+    const data = { type: "weapon", system: { range: { value: 20, long: 60, units: "ft" } } };
+    dagger.override.func({ enricher: { data } });
+    expect(data.system.range).toMatchObject({ value: 40, long: 120 });
+    const root = { type: "consumable", system: { range: {} } };
+    named(ItemEnrichers.GalepierceWeapons, "Galepierce Weapons", "ammunition", "consumable").override.func({ enricher: { data: root } });
+    expect(root.system.range).toEqual({});
+  });
+
+  it("nets with the thrower's Dexterity DC and shocks harder through metal", () => {
+    const net = named(ItemEnrichers.GalvanicSteelsnare, "Galvanic Steelsnare");
+    expect(net.type).toBe("save");
+    expect(net.activity.data.save.dc.formula).toBe("8 + @abilities.dex.mod + @prof");
+    expect(net.activity.targetCount).toBe("1");
+    expect(names(net)).toEqual(["Shock", "Shock: Metal", "Escape the Net"]);
+    expect([activity(net, "Shock"), activity(net, "Shock: Metal")].map((shock: any) => shock.overrides.data.damage.parts[0].number)).toEqual([1, 2]);
+    expect(activity(net, "Escape the Net").build.checkOverride).toMatchObject({ ability: "str", associated: ["ath"], dc: { formula: "15" } });
+  });
+
+  it("gives and takes with the scimitars' shared midday charges", () => {
+    const blades = named(ItemEnrichers.GiveAndTake, "Give and Take", "weapon");
+    expect(blades.override.uses).toMatchObject({ max: "10", recovery: [{ period: "day", type: "formula", formula: "1d6 + 4" }] });
+    expect(activity(blades, "Give").build.healingPart).toMatchObject({ number: 2, denomination: 6, types: ["temphp"] });
+    expect(activity(blades, "Take").overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    for (const side of blades.additionalActivities) expect(side.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+  });
+
+  it("spends any number of aegis charges and the harp's charges per spell level", async () => {
+    const glove = named(ItemEnrichers.GloveOfTheAegis, "Glove of the Aegis");
+    expect(glove.activity).toMatchObject({ addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value" });
+    const harp = await parsedCasts(ItemEnrichers.HarpOfValor, ["Magic Missile", "Thunderwave"]);
+    for (const cast of Object.values(harp)) {
+      expect(cast.consumption).toMatchObject({
+        targets: [{ type: "itemUses", value: "1", scaling: { mode: "amount", formula: "1" } }],
+        scaling: { allowed: true, max: "5" },
+      });
+    }
+  });
+
+  it("rots the wearer's Unarmed Strikes with an enchantment and curses on a failed save", async () => {
+    const grip = named(ItemEnrichers.GripOfDendallen, "Grip of Dendallen");
+    expect(grip.activity).toMatchObject({ name: "Curse", targetType: "self" });
+    expect(grip.activity.data.damage.parts).toEqual([expect.objectContaining({ number: 4, denomination: 6, types: ["piercing"] })]);
+    const enchant = activity(grip, "Rotting Grip");
+    expect(enchant.overrides.data.restrictions).toMatchObject({ type: "weapon", categories: ["natural"] });
+    const rotting = effect(grip, "Rotting Grip").changes;
+    expect(rotting.find((change: any) => change.key === "system.damage.base.custom.formula").value).toBe("1d6 + @mod");
+    expect(effect(grip, "Grip of Dendallen: Rotting Hands")).toMatchObject({ activityMatch: "Curse" });
+    expect(activity(grip, "Rotting Flesh").build.activationOverride.type).toBe("longRest");
+    expect(grip.override.data.flags.ddbimporter.transferEnchantment.activityId).toBe(enchant.init.id);
+    const casts = await parsedCasts(ItemEnrichers.GripOfDendallen, ["Blight", "Contagion"]);
+    expect(casts.Blight.range).toMatchObject({ units: "touch", override: true });
+    expect(casts.Contagion.spell.challenge).toMatchObject({ save: "16", attack: "8", override: true });
+
+    const greaves = named(ItemEnrichers.GreavesOfDendallen, "Greaves of Dendallen");
+    expect(greaves.activity).toMatchObject({ name: "Curse", targetType: "self" });
+    expect(effect(greaves, "Greaves of Dendallen: Broken Legs")).toMatchObject({ activityMatch: "Curse" });
+  });
+
+  it("heals with the ammunition and glimmers on the helm", () => {
+    for (const name of ["Healing Ammunition", "Healing Arrow", "Healing Sling Bullet"]) {
+      const ammo = named(ItemEnrichers.HealingAmmunition, name, "ammunition", "consumable");
+      expect(ammo.type, name).toBe("heal");
+      expect(ammo.activity.data.healing, name).toMatchObject({ number: 2, denomination: 4, bonus: "max(1, @abilities.dex.mod + @abilities.wis.mod)" });
+    }
+    const helm = named(ItemEnrichers.HelmOfHeroes, "Helm of Heroes");
+    expect(helm.clearAutoEffects).toBe(true);
+    expect(effect(helm, "Helm of Heroes").changes[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "1" });
+    expect(effect(helm, "Helm of Heroes: Glimmer").changes[0]).toMatchObject({ key: "system.traits.ci.value", value: "frightened" });
+    expect(activity(helm, "Glimmer: Temporary Hit Points").build.healingPart.custom).toMatchObject({ enabled: true, formula: "floor(@details.level / 2)" });
+  });
+
+  it("wallops, admires, holds the hex and casts from the lance and hat", async () => {
+    const flail = named(ItemEnrichers.HcorukTheColossalsPortableHandheldWeaponOfWalloping, "Hcor'uk the Colossal's Portable Handheld Weapon of Walloping", "weapon");
+    expect(names(flail)).toEqual(["Wallop a Structure", "Knock Prone"]);
+    // the attunement-gated enchantment carries the every-hit 1d8; Wallop adds the second
+    expect(flail.activity.data.damage.parts).toEqual([]);
+    expect(effect(flail, "Hcor'uk: Walloping")).toMatchObject({ type: "enchant", options: { transfer: true } });
+    expect(activity(flail, "Wallop a Structure").overrides.data).toMatchObject({
+      visibility: { requireMagic: true },
+      damage: { includeBase: true, parts: [{ number: 1, denomination: 8 }] },
+    });
+    for (const [Enricher, name, attack] of [
+      [ItemEnrichers.FireFire, "Fire Fire!", "Burning Bolt"],
+      [ItemEnrichers.ForgemastersMight, "Forgemaster's Might (Maul)", "Iron Raze"],
+      [ItemEnrichers.FrostGiantFork, "Frost Giant Fork", "Giant Bite"],
+    ] as const) {
+      expect(activity(named(Enricher, name, "weapon"), attack).overrides.data.visibility, attack).toEqual({ requireMagic: true });
+    }
+    expect(effect(flail, "Hcor'uk: Prone").statuses).toEqual(["Prone"]);
+    const halberd = named(ItemEnrichers.HalberdOfThePeacock, "Halberd of the Peacock", "weapon");
+    expect(activity(halberd, "Admire Yourself").build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "12" } });
+    const axe = named(ItemEnrichers.Hexaxe, "Hexaxe", "weapon");
+    expect(axe.clearAutoEffects).toBe(true);
+    expect(activity(axe, "Hold the Hex").overrides.data.roll).toMatchObject({ formula: "max(1, @abilities.cha.mod)" });
+    const lance = await parsedCasts(ItemEnrichers.HurricaneLance, ["Thunderwave"]);
+    expect(lance.Thunderwave.spell).toMatchObject({ level: 3, challenge: { save: "16" } });
+    const hat = await parsedCasts(ItemEnrichers.HatTrick, ["Prestidigitation"]);
+    expect(hat.Prestidigitation.consumption.targets).toEqual([]);
+    // Cast X fallbacks stand in for retimed casts whose spell is missing
+    expect(names(named(ItemEnrichers.HatTrick, "Hat Trick"))).toEqual(["Cast Find Familiar", "Cast Prestidigitation"]);
+    expect(names(named(ItemEnrichers.HandOfTheMaster, "Hand of the Master"))).toEqual(["Cast Mage Hand"]);
+    expect(names(named(ItemEnrichers.EdibleBookOfRecipes, "Edible Book of Recipes"))).toContain("Cast Heroes' Feast");
+  });
+
+  it("drops DDB's always-on stand-ins for the ear cuff's bite and the eye's darkvision", () => {
+    expect(named(ItemEnrichers.EarCuffOfTheVampireBat, "Ear Cuff of the Vampire Bat").clearAutoEffects).toBe(true);
+    const eye = named(ItemEnrichers.EyeOfDendallen, "Eye of Dendallen");
+    expect(eye.clearAutoEffects).toBe(true);
+    expect(effect(eye, "Eye of Dendallen: Darkvision").changes.map((change: any) => change.type)).toEqual(["upgrade", "add"]);
+  });
+
+  it("spins scaled by charges and swaps the fourarm strike's ability for a flat +3", () => {
+    const cloak = named(ItemEnrichers.FireDervishCloak, "Fire Dervish Cloak");
+    expect(cloak.activity).toMatchObject({ addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "3" });
+    const strike = activity(named(ItemEnrichers.FourarmBracers, "Fourarm Bracers"), "Empowered Strike");
+    expect(strike.overrides.data.attack).toMatchObject({ ability: "none", bonus: "3 + @attributes.prof - @item.prof.flat" });
+    expect(strike.overrides.data.duration.units).toBe("inst");
+  });
+
+  // runs an enricher's cleanup over a stub summon activity carrying the per-spell pass's dawn use
+  const cleanedSummon = async (Enricher: TEnricher, name: string) => {
+    const summon = {
+      type: "summon",
+      name: "Summon",
+      uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] },
+      consumption: { targets: [{ type: "activityUses", target: "", value: "1" }] },
+      duration: { value: "1", units: "minute" },
+    };
+    const data = { name, system: { activities: { summon } } };
+    await build(Enricher, { name, data, ddbParser: { ...parser, data, originalName: name, ddbName: name } }).cleanup();
+    return summon as any;
+  };
+
+  it("summons the eagle on the item's own uses and keeps the eye's familiar free and untimed", async () => {
+    const eagle = await cleanedSummon(ItemEnrichers.Eaglereign, "Eaglereign");
+    expect(eagle.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(eagle.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "@item.uses.max" })]);
+    const familiar = await cleanedSummon(ItemEnrichers.EyeOfDendallen, "Eye of Dendallen");
+    expect(familiar.uses.max).toBe("");
+    expect(familiar.consumption.targets).toEqual([]);
+    expect(familiar.duration).toMatchObject({ units: "spec", override: true });
+    const eye = named(ItemEnrichers.EyeOfDendallen, "Eye of Dendallen");
+    expect(effect(eye, "Eye of Dendallen: Darkvision").options).toMatchObject({ durationSeconds: null, expiry: null });
+  });
+
+  it("zeroes the healing and fanfare ammunition's damage but not a weapon's", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.HealingAmmunition, "Healing Arrow"],
+      [ItemEnrichers.FanfareAmmunition, "Fanfare Arrow"],
+    ] as const) {
+      const ammo = named(Enricher, name, "ammunition", "consumable");
+      expect(ammo.override.data.system.damage, name).toMatchObject({ replace: true, base: { custom: { enabled: true, formula: "0" } } });
+      expect(named(Enricher, name, "weapon").override, name).toEqual({});
+    }
+  });
+
+  it("shares one turn-start use between the steelsnare's shocks and holds the net until freed", () => {
+    const net = named(ItemEnrichers.GalvanicSteelsnare, "Galvanic Steelsnare");
+    expect(net.override.uses).toMatchObject({ max: "1", recovery: [{ period: "turnStart", type: "recoverAll" }], autoDestroy: false });
+    for (const shock of ["Shock", "Shock: Metal"]) {
+      expect(activity(net, shock).overrides, shock).toMatchObject({ noConsumeTargets: false, addItemConsume: true, itemConsumeValue: "1" });
+    }
+    expect(effect(net, "Galvanic Steelsnare: Restrained").options).toMatchObject({ durationSeconds: null, expiry: null });
+  });
+
+  it("moves the hexaxe's +1 onto Hexed Strike and keeps side activities off midi's hit path", () => {
+    const axe = named(ItemEnrichers.Hexaxe, "Hexaxe", "weapon");
+    expect(axe.override.data.system.magicalBonus).toBeNull();
+    const strike = activity(axe, "Hexed Strike");
+    expect(strike.overrides.data.attack.bonus).toBe("1");
+    expect(strike.overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(strike.overrides.data.damage).toMatchObject({ includeBase: true, parts: [{ custom: { formula: "1" }, types: ["slashing"] }] });
+    expect(activity(axe, "Hold the Hex").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    const lance = named(ItemEnrichers.HurricaneLance, "Hurricane Lance", "weapon");
+    expect(names(lance)).toContain("Cast Thunderwave");
+    for (const side of lance.additionalActivities) expect(side.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+  });
+
+  it("gives the scarf and the box their container capacities", async () => {
+    const container = async (Enricher: TEnricher, name: string) => {
+      const data = { name, type: "container", system: { properties: ["mgc"], weight: { value: 0, units: "lb" } } };
+      await build(Enricher, { name, data, ddbParser: { ...parser, data, originalName: name, ddbName: name } }).cleanup();
+      return data.system as any;
+    };
+    const scarf = await container(ItemEnrichers.EldritchScarf, "Eldritch Scarf");
+    expect(scarf).toMatchObject({
+      capacity: { volume: { value: 6, units: "cubicFoot" }, weight: { value: 60, units: "lb" } },
+      weight: { value: 1, units: "lb" },
+      properties: ["mgc", "weightlessContents"],
+    });
+    expect((await container(ItemEnrichers.EvericeBox, "Everice Box")).capacity).toEqual({ count: 24 });
+  });
+});
