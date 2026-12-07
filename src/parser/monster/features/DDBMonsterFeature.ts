@@ -503,7 +503,10 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       this.actionData.damage.base = DDBMonsterFeature.weaponDamagePart(this.actionData.damageParts[0]);
     }
     if (this.#keepsDamageModeActivities && this.actionData.versatileParts.length > 0 && !this.enricher.noVersatile) {
-      this.additionalActivities.push(this.#versatileOutline());
+      // dnd5e offers every attack mode of the weapon on each activity, so a thrown weapon's
+      // two-handed roll says it is a melee attack (Aerisi's Windvane, a Dwarven Thrower)
+      const thrownWeapon = this.templateType === "weapon" && !!this.actionData.properties.thr;
+      this.additionalActivities.push(this.#versatileOutline(thrownWeapon ? "Wielded with two hands to make a melee attack." : ""));
     }
   }
 
@@ -517,9 +520,9 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
    * The alternative damage of an "or ... damage" hit as its own attack. A named alternative keeps
    * the id a Versatile activity would have, so links to it keep resolving.
    */
-  #versatileOutline(): IAdditionalActivityOutline {
+  #versatileOutline(defaultCondition = ""): IAdditionalActivityOutline {
     const name = this.#versatileName;
-    const condition = this.ddbMonsterDamage.versatileCondition;
+    const condition = this.ddbMonsterDamage.versatileCondition || defaultCondition;
     return {
       name,
       type: "attack",
@@ -591,13 +594,23 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   /**
    * Dictionary natural weapons (Bite, Claw) drop the feature path's Versatile activity, so an
    * alternative such as "or 3 (1d6) piercing damage if the swarm has half of its hit points or
-   * fewer" would be lost. It is queued last so the ids of the activities before it do not move.
+   * fewer" would be lost. A weapon whose hit adds no modifier ("3 (1d6) bludgeoning damage, or 4
+   * (1d8) bludgeoning damage if used with two hands") rolls its parts without the base damage, so
+   * dnd5e's versatile mode, which only steps the base die, has nothing to change and the two-handed
+   * roll needs its own activity too. It is queued last so the ids of the activities before it do
+   * not move.
    */
   #queueNaturalWeaponAlternative() {
-    if (this.#keepsDamageModeActivities || this.weaponLookup?.weaponType !== "natural") return;
+    if (this.#keepsDamageModeActivities) return;
+    const noModWeapon = this.actionData.damageParts.length > 0
+      && this.actionData.damageParts.every((part) => !part.damageHasMod);
+    if (this.weaponLookup?.weaponType !== "natural" && !noModWeapon) return;
     if (!this.enricher.addAutoAdditionalActivities || this.enricher.noVersatile) return;
     if (this.actionData.versatileParts.length === 0) return;
-    this.additionalActivities.push(this.#versatileOutline());
+    // dnd5e offers every attack mode of the weapon on every activity, a thrown spear's Throw too,
+    // so the two-handed roll says when it applies
+    const twoHanded = this.weaponLookup?.weaponType !== "natural" && !this.ddbMonsterDamage.versatileCondition;
+    this.additionalActivities.push(this.#versatileOutline(twoHanded ? "Wielded with two hands to make a melee attack." : ""));
   }
 
   /**
@@ -612,6 +625,32 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     if (!match) return null;
     const bonus = Number(this.actionData.extraAttackBonus ?? 0) + Number(match[1]) - this.toHit;
     return bonus === 0 ? "" : `${bonus}`;
+  }
+
+  /**
+   * dnd5e's two-handed mode on a Versatile weapon rolls the weapon's versatile part, stepping the
+   * base die and copying its dice count and types but not its bonus. A base bonus that is not the
+   * ability modifier ("+3 Longsword") is carried onto that part, leaving the die to dnd5e.
+   */
+  #twoHandedDamage(): I5eDamagePart | null {
+    const base = this.actionData.damage.base;
+    if (!this.actionData.properties.ver || !base?.denomination || !base.bonus) return null;
+    return {
+      number: null,
+      denomination: 0,
+      bonus: base.bonus,
+      types: [...(base.types ?? [])],
+      custom: { enabled: false, formula: "" },
+      scaling: { mode: "", number: null, formula: "" },
+    };
+  }
+
+  /** The weapon's parsed damage, with its two-handed part when it needs one, and its range. */
+  #applyWeaponDamage() {
+    this.weaponData.system.damage = this.actionData.damage;
+    const twoHanded = this.#twoHandedDamage();
+    if (twoHanded) this.weaponData.system.damage.versatile = twoHanded;
+    this.weaponData.system.range = this.actionData.range;
   }
 
   /** New modes append after existing outlines; replacements are queued in the old versatile slot. */
@@ -1563,8 +1602,7 @@ ${this.data.system.description.value}
     }
 
     if (this.templateType === "weapon") {
-      this.weaponData.system.damage = this.actionData.damage;
-      this.weaponData.system.range = this.actionData.range;
+      this.#applyWeaponDamage();
     }
     this.data.system.uses = this.actionData.uses;
 
@@ -1619,8 +1657,7 @@ ${this.data.system.description.value}
     if (!this.actionCopy) {
       this.data.system.uses = this.actionData.uses;
       if (this.templateType === "weapon") {
-        this.weaponData.system.damage = this.actionData.damage;
-        this.weaponData.system.range = this.actionData.range;
+        this.#applyWeaponDamage();
       }
     } else {
       const legendaryIds = DDBMonsterFeature.legendaryCopyActivityIds(this.data.system.activities);
@@ -1678,8 +1715,7 @@ ${this.data.system.description.value}
     this.#applyTitleUses();
 
     if (this.templateType === "weapon") {
-      this.weaponData.system.damage = this.actionData.damage;
-      this.weaponData.system.range = this.actionData.range;
+      this.#applyWeaponDamage();
     }
 
     // legendary resistance check
@@ -1755,8 +1791,7 @@ ${this.data.system.description.value}
       };
 
     if (this.templateType === "weapon") {
-      this.weaponData.system.damage = this.actionData.damage;
-      this.weaponData.system.range = this.actionData.range;
+      this.#applyWeaponDamage();
     }
 
   }
