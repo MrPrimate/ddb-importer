@@ -189,11 +189,16 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Scroll of Mapping (Very Rare)": "Scroll of Mapping",
     "Shifter's Shine (Common)": "Shifter's Shine",
     "Shifter's Shine (Uncommon)": "Shifter's Shine",
+    ...Object.fromEntries([
+      "Battleaxe", "Dagger", "Flail", "Glaive", "Greataxe", "Greatsword", "Halberd", "Handaxe", "Javelin", "Lance", "Longsword",
+      "Mace", "Maul", "Morningstar", "Pike", "Rapier", "Scimitar", "Shortsword", "Sickle", "Spear", "Trident", "War Pick",
+    ].map((weapon) => [`Verax ${weapon}`, "Verax Weapon"])),
     "Starmetal Nova Chain Shirt": "Starmetal Nova Armor",
     "Starmetal Nova Half Plate Armor": "Starmetal Nova Armor",
     // exact names keep these ahead of the SRD summon table's hint, which their enrichers extend
     "Sir Varion's Mantle": "Sir Varion's Mantle",
     "Sream's Stoppered Oasis": "Sream's Stoppered Oasis",
+    "Urnblade": "Urnblade",
     // one record per rarity beside the plain record (the skull's carries both rarities, the tome's
     // repeats the uncommon text)
     "Infested Cultist's Skull (Uncommon)": "Infested Cultist's Skull",
@@ -1313,6 +1318,13 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Trampling Crossbow": ItemEnrichers.TramplingCrossbow,
     "Tremor Spike": ItemEnrichers.TremorSpike,
     "Tyrannosaurus Rax": ItemEnrichers.TyrannosaurusRax,
+    "Urnblade": ItemEnrichers.Urnblade,
+    "Vain Virtuoso's Violin": ItemEnrichers.VainVirtuososViolin,
+    "Verax Weapon": ItemEnrichers.VeraxWeapon,
+    "Violet King's Promise": ItemEnrichers.VioletKingsPromise,
+    "Viper Khopesh": ItemEnrichers.ViperKhopesh,
+    "Voyage Collar": ItemEnrichers.VoyageCollar,
+    "Vyra's Broken Path": ItemEnrichers.VyrasBrokenPath,
     "Infested Cultist's Skull": ItemEnrichers.InfestedCultistsSkull,
     "Tome of Living Memories": ItemEnrichers.TomeOfLivingMemories,
     "Monster Hunter's Weapon": ItemEnrichers.MonsterHuntersWeapon,

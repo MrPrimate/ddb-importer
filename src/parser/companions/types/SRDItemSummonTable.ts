@@ -465,6 +465,17 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
   // The Griffon's Saddlebag: Book Two: a swarm for each creature that sets off the oasis's alarm;
   // item/SreamsStopperedOasis.ts extends the table's enricher
   { match: "Sream's Stoppered Oasis", activityName: "Oasis Guardians", placement: "additional", activationType: "special", profiles: [{ creature: "Swarm of Poisonous Snakes" }] },
+  // The Griffon's Saddlebag: Book Two: the wielder's own shadow, detached; item/Urnblade.ts extends
+  // the table's enricher
+  {
+    match: "Urnblade",
+    activityName: "Shadow Ally",
+    placement: "additional",
+    activationType: "action",
+    range: { value: 10, units: "ft" },
+    duration: { units: "spec", special: "Until it drops to 0 hit points, is farther than 120 feet from you, or you dismiss it as an action" },
+    profiles: [{ creature: "Shadow" }],
+  },
 ];
 
 /** The summon an item's DDB name maps to, if any: the first table entry its name contains. */

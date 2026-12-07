@@ -43,6 +43,7 @@ import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import { findSRDItemSummon } from "../../../src/parser/companions/types/SRDItemSummonTable";
+import { withSystemVersion } from "../../_fixtures/systemVersion";
 import { artifactStage, dropAutoChanges, freeActivityWhenCast, itemActivityId, itemCastId, retributiveStrike, weaponDamageBonus, weaponRange } from "../../../src/parser/enrichers/item/_ItemActivities";
 
 type TEnricher = new (options: any) => any;
@@ -12693,5 +12694,181 @@ describe("The Griffon's Saddlebag: Book Two item pass, T (2026-12-07)", () => {
     expect(mirror.activity).toMatchObject({ name: "Enter the Painting", activationType: "action", data: { duration: { units: "inst" } } });
     expect(names(mirror)).toEqual(["Fasten or Unfasten", "Examine the Painting"]);
     expect(mirror.additionalActivities[1].build.checkOverride).toMatchObject({ ability: "int", associated: ["arc", "inv"], dc: { formula: "15" } });
+  });
+});
+
+describe("The Griffon's Saddlebag: Book Two item pass, U and V (2026-12-07)", () => {
+  const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] }, data: { system: { properties: [] } } };
+  const named = (Enricher: TEnricher, name: string, parsingType = "wondrous", definition: Record<string, unknown> = {}) => {
+    const data = { name, type: parsingType === "weapon" ? "weapon" : "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      is2014: true,
+      data,
+      ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
+    });
+  };
+  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
+  const changeValue = (hint: any, key: string) => hint.changes.find((change: any) => change.key === key)?.value;
+
+  it("summons the urnblade's shadow, raises the blade's bonus while it exists and guards with it", () => {
+    expect(findSRDItemSummon("Urnblade")).toMatchObject({ placement: "additional", range: { value: 10 }, profiles: [{ creature: "Shadow" }] });
+    const urn = named(ItemEnrichers.Urnblade, "Urnblade", "weapon");
+    expect(urn).toBeInstanceOf(ItemEnrichers.SRDSummonItem);
+    expect(urn.type).toBeNull();
+    expect(names(urn)).toEqual(["Shadow Ally", "Shadow Ally: Empowered Blade", "Shadow Guard", "Dismiss Shadow"]);
+    expect(urn.additionalActivities[0].overrides.profileKeys).toEqual([{ name: "SRDCreatureShadow2014", count: "1" }]);
+    const urn2024 = build(ItemEnrichers.Urnblade, {
+      name: "Urnblade",
+      is2014: false,
+      data: { name: "Urnblade", type: "weapon", system: {} },
+      ddbParser: { ...parser, originalName: "Urnblade" },
+    });
+    expect(urn2024.additionalActivities[0].overrides.profileKeys).toEqual([{ name: "SRDCreatureShadow2024", count: "1" }]);
+    expect(urn.additionalActivities[2].build.activationOverride.type).toBe("reaction");
+    expect(urn.additionalActivities[0].build.activationOverride.condition).toContain("doesn't create a new shadow");
+    const empowered = effect(urn, "Shadow Ally: Empowered Blade");
+    expect(empowered).toMatchObject({
+      type: "enchant",
+      magicalBonus: { nameAddition: "Shadow Ally", bonus: "1", mode: "add" },
+    });
+    expect(changeValue(empowered, "activities[enchant].name")).toBe("End Empowered Blade");
+  });
+
+  it("chooses a verax weapon's creature type with an enchantment profile and an AC5e rider per type", () => {
+    const sword = named(ItemEnrichers.VeraxWeapon, "Verax Longsword", "weapon");
+    expect(names(sword)).toEqual(["Choose Creature Type"]);
+    const profiles = sword.effects.filter((hint: any) => hint.type === "enchant");
+    const riders = sword.effects.filter((hint: any) => hint.type !== "enchant");
+    expect(profiles).toHaveLength(10);
+    expect(riders).toHaveLength(10);
+    const dragon = effect(sword, "Verax: Dragon");
+    expect(changeValue(dragon, "name")).toBe("{} (Dragon)");
+    expect(changeValue(dragon, "activities[enchant].name")).toBe("Change Creature Type");
+    const riderId = dragon.data.flags.ddbimporter.effectRiders[0];
+    const hunts = effect(sword, "Verax: Hunts Dragon");
+    expect(hunts.data._id).toBe(riderId);
+    expect(hunts.options.transfer).toBe(true);
+    expect(hunts.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.info" });
+    // the attacking item must be the copy carrying the rider
+    expect(hunts.ac5eChanges[0].value).toBe("enforceMode=normal; hasTransitDisadvantage; opponentActor.creatureType.includes('dragon') && item.id === originItem.id; name=Verax Weapon");
+    // DDB's ammunition root: the launcher is the attack's item, so it keeps DDB's parse
+    const root = build(ItemEnrichers.VeraxWeapon, {
+      name: "Verax Weapon",
+      data: { name: "Verax Weapon", type: "consumable", system: {} },
+      ddbParser: { ...parser, originalName: "Verax Weapon" },
+    });
+    expect(root.additionalActivities).toEqual([]);
+    expect(root.effects).toEqual([]);
+  });
+
+  it("splits the violet king's decrees and disables the flaw until it takes hold", () => {
+    const rapier = named(ItemEnrichers.VioletKingsPromise, "Violet King's Promise", "weapon");
+    expect(names(rapier)).toEqual(["Royal Protection", "Regain Charge", "Decree: Clemency", "Decree: Condemn", "Decree: Overrule"]);
+    const [, regain, clemency, condemn, overrule] = rapier.additionalActivities;
+    expect(regain.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-1" });
+    expect(clemency.overrides).toMatchObject({ itemConsumeValue: "2", addConsumptionScalingMax: "9", noeffect: false });
+    // one die per step and no flat bonus: a 3rd-level spell heals 3d8
+    expect(clemency.build.healingPart).toMatchObject({ number: 1, denomination: 8, scaling: { mode: "whole", number: 1, formula: "" } });
+    expect(clemency.overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(condemn.overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(condemn.build.saveOverride).toMatchObject({ ability: ["dex"], dc: { calculation: "spellcasting" } });
+    expect(condemn.overrides).toMatchObject({ itemConsumeValue: "2", data: { damage: { onSave: "half" } } });
+    expect(overrule.overrides).toMatchObject({ itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "2" });
+    expect(effect(rapier, "Decree: Condemned").ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.disadvantage", value: "once; 1" });
+    const data: any = {
+      name: "Violet King's Promise",
+      system: { activities: { attack: { type: "attack", name: "" }, condemn: { type: "attack", name: "Restriction: See Condemn decree" } } },
+      effects: [{ name: "Violet King's Promise", transfer: true, disabled: false }],
+    };
+    rapier.override.func({ enricher: { data } });
+    expect(Object.keys(data.system.activities)).toEqual(["attack"]);
+    expect(data.effects[0].disabled).toBe(true);
+  });
+
+  it("makes the viper khopesh's bite a half-damage save that poisons and incapacitates", () => {
+    const khopesh = named(ItemEnrichers.ViperKhopesh, "Viper Khopesh", "weapon");
+    expect(khopesh.clearAutoEffects).toBe(true);
+    const activities: Record<string, any> = { attack: { type: "attack", name: "" }, save: { type: "save", name: "Save" } };
+    khopesh.override.func({ enricher: { data: { name: "Viper Khopesh", system: { activities } } } });
+    expect(activities.save).toMatchObject({
+      name: "Viper's Bite",
+      activation: { type: "special" },
+      duration: { units: "inst" },
+      damage: { onSave: "half", critical: { allow: false } },
+      midiProperties: { otherActivityCompatible: false },
+    });
+    expect(effect(khopesh, "Viper Khopesh: Poisoned")).toMatchObject({
+      activityMatch: "Save",
+      statuses: ["Poisoned", "Incapacitated"],
+      options: { expiry: "sourceStart" },
+      data: { system: { conditions: JSON.stringify({ o: "NOT", v: { k: "traits.ci.value", o: "has", v: "poisoned" } }) } },
+    });
+  });
+
+  it("enlarges the voyage collar's companion and turns vyra's cloak into a +3 longbow", () => {
+    const collar = named(ItemEnrichers.VoyageCollar, "Voyage Collar");
+    expect(names(collar)).toEqual(["Place the Collar", "Enlarge Companion"]);
+    const enlarged = effect(collar, "Voyage Collar: Enlarged");
+    expect(enlarged.options.durationSeconds).toBe(28800);
+    expect(changeValue(enlarged, "system.traits.size")).toBe("lg");
+    expect(changeValue(enlarged, "system.attributes.movement.speeds.walk")).toBe("10");
+    const acChange = (hint: any) => hint.changes.find((change: any) => change.key === "system.attributes.ac.bonus");
+    // before dnd5e 6.1 there is no armor gate: the bonus is a separate effect for an unarmored creature
+    expect(acChange(enlarged)).toBeUndefined();
+    const unarmored = effect(collar, "Voyage Collar: Enlarged (Unarmored)");
+    expect(unarmored).toMatchObject({ activityMatch: "Enlarge Companion", options: { transfer: false } });
+    expect(acChange(unarmored)).toMatchObject({ value: "2" });
+    expect(acChange(unarmored).conditions).toBeUndefined();
+    withSystemVersion("6.1.0", () => {
+      const collar61 = named(ItemEnrichers.VoyageCollar, "Voyage Collar");
+      expect(collar61.effects.map((hint: any) => hint.name)).toEqual(["Voyage Collar: Enlarged"]);
+      const gated = acChange(effect(collar61, "Voyage Collar: Enlarged"));
+      expect(gated.value).toBe("2");
+      expect(JSON.parse(gated.conditions)).toEqual([{ o: "NOT", v: { k: "attributes.ac.equippedArmor.system.type.value", o: "in", v: ["light", "medium", "heavy"] } }]);
+    });
+
+    const cloak = named(ItemEnrichers.VyrasBrokenPath, "Vyra's Broken Path");
+    expect(cloak.documentStub).toMatchObject({ documentType: "weapon", systemType: { value: "improv" } });
+    expect(cloak.activity.data.visibility).toEqual({ level: { min: 1, max: 0 } });
+    expect(names(cloak)).toEqual(["Transform", "Sense the Region"]);
+    const bow = effect(cloak, "Longbow Form");
+    expect(changeValue(bow, "system.type.baseItem")).toBe("longbow");
+    expect(changeValue(bow, "system.magicalBonus")).toBe("3");
+    expect(changeValue(bow, "system.proficient")).toBe("1");
+    expect(changeValue(bow, "activities[attack].visibility.level.min")).toBe("0");
+    expect(changeValue(bow, "activities[attack].attack.type.value")).toBe("ranged");
+    const data: any = { name: "Vyra's Broken Path", effects: [{ name: "Vyra's Broken Path", system: { changes: [
+      { key: "system.traits.weaponProf.custom", value: "Longbow" },
+      { key: "system.skills.ste.roll.mode", value: "1" },
+    ] } }] };
+    cloak.override.func({ enricher: { data } });
+    expect(data.effects[0].system.changes.map((change: any) => change.key)).toEqual(["system.skills.ste.roll.mode"]);
+    // the Stealth Advantage lasts only while the item is still the improvised cloak
+    expect(data.effects[0].system.conditions).toBe(JSON.stringify({ k: "item.type.value", o: "exact", v: "improv" }));
+  });
+
+  it("gives the vain virtuoso a d4 of their own and a curse dealing the die's number", () => {
+    const violin = named(ItemEnrichers.VainVirtuososViolin, "Vain Virtuoso's Violin");
+    expect(violin.stopDefaultActivity).toBe(true);
+    expect(names(violin)).toEqual(["Curse of Doubt", "Virtuoso's Inspiration", "Curse: Lost Faith"]);
+    expect(violin.additionalActivities[1].overrides.data.roll.formula).toBe("1d4");
+    expect(violin.additionalActivities[2].build.damageParts[0]).toMatchObject({ bonus: "0", types: ["psychic"] });
+    // the ignore rules ride on the applied curse, so unequipping the violin does not suppress them
+    expect(violin.effects.map((hint: any) => [hint.name, hint.activityMatch, hint.options.transfer])).toEqual([["Curse of Doubt", "Curse of Doubt", false]]);
+    setDnd5e61Features(true);
+    try {
+      const curse = effect(violin, "Curse of Doubt");
+      expect(curse.changes.map((change: any) => change.type)).toEqual(["dnd5e.damage.ignore.resistance", "dnd5e.damage.ignore.immunity"]);
+      // both rules: psychic damage, scoped to the violin's own identifier
+      for (const change of curse.changes) {
+        expect(change).toMatchObject({ value: "psychic" });
+        expect(JSON.stringify(change)).toContain("item.identifier");
+        expect(JSON.stringify(change)).toContain("ddbimporter-self-identifier");
+      }
+    } finally {
+      setDnd5e61Features(false);
+    }
   });
 });
