@@ -137,6 +137,17 @@ describe("DDBMonsterFeatureFactory.legendaryActionCount", () => {
   });
 });
 
+describe("DDBMonsterFeatureFactory.isLegendaryPreambleHeading", () => {
+  it.each([
+    ["a bold use count", "Legendary Action Uses: 1", true],
+    ["a bold use count with a lair count", "Legendary Action Uses: 3 (4 in Lair)", true],
+    ["an option", "Tail Swipe", false],
+    ["an option costing actions", "Wing Buffet (Costs 2 Actions)", false],
+  ])("reads %s", (_label, name, expected) => {
+    expect(DDBMonsterFeatureFactory.isLegendaryPreambleHeading(name)).toBe(expected);
+  });
+});
+
 describe("DDBMonsterFeatureFactory.hasLairBonus", () => {
   it.each([
     ["a lair resistance", "Legendary Resistance (3/Day, or 4/Day in Lair). If the dragon fails a saving throw, it can choose to succeed instead."],

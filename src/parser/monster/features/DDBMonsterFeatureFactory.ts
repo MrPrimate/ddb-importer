@@ -413,6 +413,14 @@ export default class DDBMonsterFeatureFactory {
   }
 
   /**
+   * A bold "Legendary Action Uses: 1." heading opens the block's preamble rather than naming an
+   * option, so it stays in the base Legendary Actions feat.
+   */
+  static isLegendaryPreambleHeading(name: string): boolean {
+    return (/^Legendary Action Uses\b/i).test(name);
+  }
+
+  /**
    * The legendary action count a block states: 2014 "can take 3 legendary actions" (or "three"),
    * 2024 "Legendary Action Uses: 3 (4 in Lair)". Only the base count is read; the lair or domain
    * count is dnd5e's own inside-lair adjustment (see hasLairBonus).
@@ -569,6 +577,7 @@ export default class DDBMonsterFeatureFactory {
     // build out skeleton actions
     dom.querySelectorAll("strong").forEach((node, i) => {
       const name = node.textContent.trim().replace(/\.$/, "").trim();
+      if (DDBMonsterFeatureFactory.isLegendaryPreambleHeading(name)) return;
       const action = { name, options: { html: "", ddbMonster: this.ddbMonster, type, actionCopy: false, sort: i + 1 } };
       // "<strong>Extract Brain (Costs 2 Actions).</strong> The lich uses Extract Brain." names the
       // action without its cost
