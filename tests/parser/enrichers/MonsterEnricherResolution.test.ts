@@ -51,3 +51,34 @@ describe("Zikzokrishka lair actions", () => {
     expect(line?.build?.damageParts?.[0]).toMatchObject({ number: 2, denomination: 6, types: ["lightning"] });
   });
 });
+
+describe("Hobgoblin War Mage Unhallowed Ground", () => {
+  const UnhallowedGround = MonsterEnrichers.HobgoblinWarMage.UnhallowedGround;
+
+  function build(text: string): InstanceType<typeof UnhallowedGround> {
+    return makeEnricherData(UnhallowedGround, {
+      name: "Unhallowed Ground (3rd-Level Spell; Concentration)",
+      actions: null,
+      ddbParser: { strippedHtml: text, actionData: { damageParts: [] } },
+    });
+  }
+
+  it("places a square giving enemies inside it the vulnerability", () => {
+    const e = build("The test adept picks a point within 30 feet of them. A 15-foot square of cold mist covers the ground there for up to 1 minute. Each enemy in that area is vulnerable to cold damage.");
+    expect(e.type).toBe("utility");
+    expect(e.activity?.data?.target).toMatchObject({ affects: { type: "enemy" }, template: { type: "square", size: "15" } });
+    expect(e.activity?.data?.range).toMatchObject({ value: "30" });
+    expect(e.activity?.data?.duration).toMatchObject({ value: "1", units: "minute", concentration: true });
+    expect(e.activity?.data?.behaviors?.[0]).toMatchObject({ type: "applyActiveEffect", config: { effects: ["Unhallowed Ground"] } });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Unhallowed Ground", standalone: true });
+    expect(effect.changes?.[0]).toMatchObject({ key: "system.traits.dv.value", value: "cold" });
+  });
+
+  it("leaves other wording to the parser", () => {
+    const e = build("The test adept glows faintly.");
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+    expect(e.effects).toEqual([]);
+  });
+});

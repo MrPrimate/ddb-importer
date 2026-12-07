@@ -41,6 +41,7 @@ export * as GuardianOfFaith from "./GuardianOfFaith/_module";
 export * as HellfireEngine from "./HellfireEngine/_module";
 export * as HendrikVonAubrecker from "./HendrikVonAubrecker/_module";
 export * as HobgoblinIncendiarist from "./HobgoblinIncendiarist/_module";
+export * as HobgoblinWarMage from "./HobgoblinWarMage/_module";
 export * as HomunculusServant from "./HomunculusServant/_module";
 export * as HorgarSteelshadowV from "./HorgarSteelshadowV/_module";
 export * as IllusoryDragon from "./IllusoryDragon/_module";
