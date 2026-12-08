@@ -2360,11 +2360,16 @@ ${this.data.system.description.value}
    * `test`, for an enricher effect that belongs to some modes only, named as
    * `#generateMultiSaveActivities` names them: the first section is the primary activity on a save
    * feature (unnamed, "", when its label restates the feature's), and an unlabelled section takes
-   * its save's fallback name ("Dex Save"). Empty when the feature is not multi-mode or no section
-   * passes.
+   * its save's fallback name ("Dex Save"). A text with no labelled sections but saves of more than
+   * one ability is read per save, from each save's own sentences: the feature's own save is the
+   * primary activity (or the "Save" beside an attack) and each other one its fallback name, so a
+   * follow-up save ("Each time the target takes damage from this condition, it must succeed on a
+   * ... Constitution saving throw") does not take the first save's rider. Empty when the feature
+   * has one save or nothing passes.
    */
   saveSectionActivityNames(test: (text: string) => boolean): string[] {
     const sections = this.multiSaveSections;
+    if (sections.length === 0) return this.#flatSaveActivityNames(test);
     if (sections.length < 2) return [];
     const primaryIsFirst = this.isSave && !this.isAttack;
     return sections.flatMap(({ slice, save }, index) => {
@@ -2372,6 +2377,32 @@ ${this.data.system.description.value}
       if (index === 0 && primaryIsFirst) return [this.#primaryActivityName ?? ""];
       return [DDBActivityFactoryMixin.multiSaveActivityName(slice.rawLabel) || DDBActivityFactoryMixin.multiSaveFallbackName(save)];
     });
+  }
+
+  /** saveSectionActivityNames for a text without labelled sections, as the flat multi-save path names its saves. */
+  #flatSaveActivityNames(test: (text: string) => boolean): string[] {
+    // where that path builds nothing, so no name would match an activity
+    if (!this.enricher.addAutoAdditionalActivities) return [];
+    if ((this.enricher.additionalActivities ?? []).length > 0 && !this.enricher.keepParsedActivities) return [];
+    const html = DDBDescriptions.stripTables(this.#saveHtml);
+    const plain = DDBDescriptions.plainText(html);
+    const parsed = DDBDescriptions.parseSaves(html);
+    const saves = parsed.filter((save) => !DDBDescriptions.isSwallowerRollAt(plain, save.index));
+    const keys = new Set(saves.map((save) => DDBDescriptions.saveKey(save)));
+    if (keys.size < 2) return [];
+    const primaryKey = this.descriptionSave ? DDBDescriptions.saveKey(this.descriptionSave) : null;
+    const extras = [...keys].filter((key) => key !== primaryKey).length
+      + (parsed.some((save) => DDBDescriptions.isSwallowerRollAt(plain, save.index)) ? 1 : 0);
+    if (extras > DDBActivityFactoryMixin.MULTI_SAVE_MAX_EXTRAS) return [];
+    const primaryName = this.isAttack ? "Save" : this.#primaryActivityName ?? "";
+    const texts = DDBDescriptions.saveDamageTexts(html);
+    const names = new Set<string>();
+    for (const save of saves) {
+      const key = DDBDescriptions.saveKey(save);
+      if (!test((texts.get(key) ?? "").replace(/[’‘]/g, "'"))) continue;
+      names.add(key === primaryKey ? primaryName : DDBActivityFactoryMixin.multiSaveFallbackName(save));
+    }
+    return [...names];
   }
 
   /**

@@ -34,18 +34,19 @@ export default class StatusRider extends _MonsterFeatureSupport {
   static burning(): IStatusRider[] {
     return [
       // a text that names other damage anywhere ("has the Burning condition (4d4 Acid) ... the Burning
-      // condition cannot be removed") takes only the described rider
+      // condition cannot be removed", "taking 6 (1d12) Fire damage ... instead of the normal burning
+      // damage") takes only the described rider
       {
         name: "Burning",
         statuses: ["Burning"],
-        requires: /^(?![\s\S]*\b(?:is Burning|Burning condition) \(\d)[\s\S]*(?:starts burning|\bBurning condition\b|\bis Burning\b)/i,
+        requires: /^(?![\s\S]*\b(?:(?:is Burning|Burning condition) \(\d|instead of the (?:normal|usual) burning damage))[\s\S]*(?:starts burning|\bBurning condition\b|\bis Burning\b)/i,
       },
       {
         name: "Burning",
         durationSeconds: null,
-        description: "Burning, but taking the damage the feature names in parentheses at the start of each turn in place of 1d4 Fire. It ends as the Burning condition does.",
+        description: "Burning, but taking the damage the feature names at the start of each turn in place of 1d4 Fire. It ends as the Burning condition does.",
         // "(2d4 Acid)", "(1d8)", "(4d6, same damage type)"
-        requires: /\b(?:is Burning|Burning condition) \(\d+d\d+[^)]*\)/i,
+        requires: /\b(?:is Burning|Burning condition) \(\d+d\d+[^)]*\)|\binstead of the (?:normal|usual) burning damage\b/i,
       },
     ];
   }

@@ -299,6 +299,12 @@ describe("BurningRider", () => {
     expect(e.effects[0].statuses).toBeUndefined();
   });
 
+  it("describes burning that replaces the normal burning damage", () => {
+    const e = feature(BurningRider, "Cinder Lash", "Hit: 9 (2d8) Fire damage. The target starts burning and loses 4 (1d8) hit points to fire as each of its turns begins, instead of the normal burning damage.", { saveSectionActivityNames: () => [] });
+    expect(e.effects).toHaveLength(1);
+    expect(e.effects[0].statuses).toBeUndefined();
+  });
+
   it("keeps the plain Burning status on one option beside another's other damage", () => {
     const sections: Record<string, string> = {
       "Fire Spray": "Failure: 10 (3d6) Fire damage, and the target has the Burning condition.",
