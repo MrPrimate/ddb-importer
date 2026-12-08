@@ -6,14 +6,23 @@ import logger from "../../lib/Logger";
  * (one weapon, three pieces of ammunition) and the damage types a weapon must deal (the 2014 vial's
  * slashing or piercing). dnd5e's own restriction checks only the item type and lets one use's card
  * enchant any number of items, so before a coating applies this refuses an empty or larger stack,
- * another damage type or a second item for the same use; once it lands, it marks the card used and
- * removes a coating the item already carried instead of stacking a second set of riders on it.
+ * another damage type or a second item for the same use; once it lands, its card is marked used and the
+ * coating the item already carried is removed instead of stacking a second set of riders on it.
  */
 export function limitCoatings() {
   Hooks.on<"dnd5e.preApplyEnchantment">("dnd5e.preApplyEnchantment", (item, enchantmentData, { activity, chatMessage }) =>
     applyCoating(item, enchantmentData, { used: coatingUsed(activity, chatMessage) }));
-  Hooks.on<"dnd5e.applyEnchantment">("dnd5e.applyEnchantment", (item, enchantment, { chatMessage }) => {
-    void settleCoating(item, enchantment, chatMessage);
+  Hooks.on<"dnd5e.applyEnchantment">("dnd5e.applyEnchantment", (item, enchantment) => {
+    void settleCoating(item, enchantment);
+  });
+  Hooks.on<"createActiveEffect">("createActiveEffect", (effect, _options, userId) => {
+    void markCoatedCard(effect, userId);
+  });
+  // a rebound dependency (settleCoating) leaves dnd5e's registry tracking the item under the old coat on
+  // every client, which would delete the item with it
+  Hooks.on<"updateItem">("updateItem", (item, _changes, options) => {
+    const previous = (options as { ddbimporter?: { previousDependentOn?: string } }).ddbimporter?.previousDependentOn;
+    if (previous) dnd5e.registry.dependents.untrack(previous, item);
   });
 }
 
@@ -31,8 +40,10 @@ interface ICoatedItem {
     damage?: { base?: { types?: Iterable<string> } };
     activities?: Iterable<{ type?: string; damage?: { parts?: Iterable<{ types?: Iterable<string> }> } }>;
   };
-  effects?: Iterable<{ id?: string | null; type?: string; flags?: object }>;
+  effects?: Iterable<IEnchantmentEffect & { type?: string }>;
+  flags?: { dnd5e?: { dependentOn?: string } };
   deleteEmbeddedDocuments?: (type: "ActiveEffect", ids: string[]) => Promise<unknown>;
+  update?: (data: { "flags.dnd5e.dependentOn": string }, options: { ddbimporter: { previousDependentOn: string } }) => Promise<unknown>;
 }
 
 interface ICoatingMessage {
@@ -44,8 +55,10 @@ interface ICoatingMessage {
 
 interface IEnchantmentEffect {
   id?: string | null;
+  type?: string;
   flags?: object;
   system?: { origin?: { message?: string | null } };
+  _stats?: { createdTime?: number | null };
 }
 
 const isCoating = (effect: { flags?: object } | null | undefined) =>
@@ -110,25 +123,48 @@ export function applyCoating(item: unknown, enchantmentData: unknown, { used = f
 }
 
 /**
- * After a coating lands on `item` (the actor's copy, when it was dropped from a compendium): marks its card
- * used, and removes the item's earlier coatings, whose rider copies dnd5e deletes with them. Nothing runs
- * when dnd5e failed to create the coating, so a refused or failed use leaves the earlier coat in place.
+ * Marks a coating's card used once the coating exists, so a removed coat does not free the card. Every
+ * client sees the creation; the active GM writes the mark, or, with no GM, the user who applied it when
+ * they may update the card. A player without that right then relies on the registry (coatingUsed).
  */
-export async function settleCoating(item: unknown, enchantment: unknown, chatMessage?: unknown): Promise<void> {
+export async function markCoatedCard(effect: unknown, userId: string): Promise<void> {
+  const coat = effect as IEnchantmentEffect | null | undefined;
+  if (coat?.type !== "enchantment" || !isCoating(coat) || !coat.system?.origin?.message) return;
+  const activeGM = game.users?.activeGM;
+  if (activeGM ? activeGM.id !== game.user?.id : userId !== game.user?.id) return;
+  const message = fromUuidSync(coat.system.origin.message) as ICoatingMessage | null;
+  if (!message?.update || message.flags?.ddbimporter?.coated) return;
+  if (!activeGM && !message.isAuthor) return;
+  await message.update({ "flags.ddbimporter.coated": true })
+    .catch((err: unknown) => logger.warn("Unable to mark a coating's card used", err));
+}
+
+/**
+ * After a coating lands on `item` (the actor's copy, when it was dropped from a compendium), removes the
+ * item's coatings created before it, whose rider copies dnd5e deletes with them; a coating created later
+ * by another use is left for that use to keep. A compendium copy depends on the coating it arrived with,
+ * and dnd5e deletes the item with that coating, so the copy is first made to depend on the new coating.
+ * Nothing runs when dnd5e failed to create the coating, so a refused or failed use leaves the earlier
+ * coat in place.
+ */
+export async function settleCoating(item: unknown, enchantment: unknown): Promise<void> {
   const created = enchantment as IEnchantmentEffect | null | undefined;
   if (!created?.id || !isCoating(created)) return;
-  const message = chatMessage as ICoatingMessage | null | undefined;
-  if (message?.update && !message.flags?.ddbimporter?.coated && (message.isAuthor || game.user?.isGM)) {
-    await message.update({ "flags.ddbimporter.coated": true })
-      .catch((err: unknown) => logger.warn("Unable to mark a coating's card used", err));
-  }
-
+  const createdTime = created._stats?.createdTime ?? Infinity;
   const target = item as ICoatedItem;
   const earlier = [...(target.effects ?? [])]
-    .filter((effect) => effect.type === "enchantment" && effect.id && effect.id !== created.id && isCoating(effect))
+    .filter((effect) => effect.type === "enchantment" && effect.id && effect.id !== created.id && isCoating(effect)
+      && (effect._stats?.createdTime ?? 0) <= createdTime)
     .map((effect) => effect.id as string);
   if (earlier.length === 0 || !target.deleteEmbeddedDocuments) return;
   try {
+    const dependentOn = target.flags?.dnd5e?.dependentOn;
+    if (dependentOn && target.update && earlier.some((id) => dependentOn === id || dependentOn.endsWith(`.ActiveEffect.${id}`))) {
+      await target.update(
+        { "flags.dnd5e.dependentOn": `.ActiveEffect.${created.id}` },
+        { ddbimporter: { previousDependentOn: dependentOn } },
+      );
+    }
     await target.deleteEmbeddedDocuments("ActiveEffect", earlier);
   } catch (err) {
     logger.warn("Unable to remove an earlier coating", err);

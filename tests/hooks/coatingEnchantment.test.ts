@@ -1,4 +1,4 @@
-import { applyCoating, coatingUsed, settleCoating } from "../../src/hooks/init/coatingEnchantment";
+import { applyCoating, coatingUsed, markCoatedCard, settleCoating } from "../../src/hooks/init/coatingEnchantment";
 
 const COATING = {
   flags: { ddbimporter: { coating: { weapon: { maxQuantity: 1, damageTypes: ["piercing", "slashing"] }, consumable: { maxQuantity: 3 } } } },
@@ -6,9 +6,12 @@ const COATING = {
 const COAT_FLAGS = { ddbimporter: { coating: {} } };
 
 /** An item with the enchantments it carries, its attacks' damage types, and a record of the effects it deletes. */
-function item(type: string, { quantity = 1, types = ["slashing"], attackTypes = [] as string[], effects = [] as Record<string, any>[], failDelete = false } = {}) {
+function item(type: string, { quantity = 1, types = ["slashing"], attackTypes = [] as string[], effects = [] as Record<string, any>[], failDelete = false, dependentOn = "" } = {}) {
   const deleted: string[][] = [];
+  const updates: [object, object][] = [];
   const doc: Record<string, any> = {
+    flags: dependentOn ? { dnd5e: { dependentOn } } : {},
+    update: async (data: object, options: object) => updates.push([data, options]),
     type,
     system: {
       quantity,
@@ -21,7 +24,7 @@ function item(type: string, { quantity = 1, types = ["slashing"], attackTypes = 
       deleted.push(ids);
     },
   };
-  return { doc, deleted };
+  return { doc, deleted, updates };
 }
 
 /** A usage card, recording the updates made to it. */
@@ -92,35 +95,78 @@ describe("coatingUsed", () => {
 describe("settleCoating", () => {
   beforeAll(() => {
     (globalThis as any).ui = { notifications: { warn: () => null } };
-    (globalThis as any).game = { user: { isGM: false } };
   });
 
   const coats = () => [
-    { id: "oldCoat", type: "enchantment", flags: COAT_FLAGS },
-    { id: "newCoat", type: "enchantment", flags: COAT_FLAGS },
-    { id: "oil", type: "enchantment", flags: {} },
+    { id: "oldCoat", type: "enchantment", flags: COAT_FLAGS, _stats: { createdTime: 1 } },
+    { id: "newCoat", type: "enchantment", flags: COAT_FLAGS, _stats: { createdTime: 2 } },
+    { id: "laterCoat", type: "enchantment", flags: COAT_FLAGS, _stats: { createdTime: 3 } },
+    { id: "oil", type: "enchantment", flags: {}, _stats: { createdTime: 0 } },
   ];
+  const created = { id: "newCoat", flags: COAT_FLAGS, _stats: { createdTime: 2 } };
 
-  it("marks the card used and removes the item's earlier coating once the new one lands", async () => {
-    const { doc, deleted } = item("weapon", { effects: coats() });
-    const { message, updates } = card();
-    await settleCoating(doc, { id: "newCoat", flags: COAT_FLAGS }, message);
-    expect(updates).toEqual([{ "flags.ddbimporter.coated": true }]);
+  it("removes the item's coatings created before the new one, leaving a later use's coat", async () => {
+    const { doc, deleted, updates } = item("weapon", { effects: coats() });
+    await settleCoating(doc, created);
+    expect(deleted).toEqual([["oldCoat"]]);
+    expect(updates).toEqual([]);
+  });
+
+  it("moves a compendium copy's dependency to the new coating before removing the old one", async () => {
+    const { doc, deleted, updates } = item("weapon", { effects: coats(), dependentOn: ".ActiveEffect.oldCoat" });
+    await settleCoating(doc, created);
+    expect(updates).toEqual([[{ "flags.dnd5e.dependentOn": ".ActiveEffect.newCoat" }, { ddbimporter: { previousDependentOn: ".ActiveEffect.oldCoat" } }]]);
     expect(deleted).toEqual([["oldCoat"]]);
   });
 
   it("does nothing when dnd5e failed to create the coating", async () => {
     const { doc, deleted } = item("weapon", { effects: coats() });
-    const { message, updates } = card();
-    await settleCoating(doc, null, message);
-    expect(updates).toEqual([]);
+    await settleCoating(doc, null);
     expect(deleted).toEqual([]);
   });
 
-  it("leaves a card it may not update alone, and survives a refused delete", async () => {
+  it("survives a refused delete", async () => {
     const { doc } = item("weapon", { effects: coats(), failDelete: true });
-    const { message, updates } = card({ isAuthor: false });
-    await expect(settleCoating(doc, { id: "newCoat", flags: COAT_FLAGS }, message)).resolves.toBeUndefined();
-    expect(updates).toEqual([]);
+    await expect(settleCoating(doc, created)).resolves.toBeUndefined();
+  });
+});
+
+describe("markCoatedCard", () => {
+  let cardMessage: ReturnType<typeof card>;
+  beforeAll(() => {
+    (globalThis as any).fromUuidSync = () => cardMessage.message;
+  });
+  const coat = { type: "enchantment", flags: COAT_FLAGS, system: { origin: { message: "ChatMessage.a" } } };
+  const users = (activeGM: string | null, me: string) => {
+    (globalThis as any).game = { user: { id: me }, users: { activeGM: activeGM ? { id: activeGM } : null } };
+  };
+
+  it("is written by the active GM alone, whoever applied the coat or wrote the card", async () => {
+    cardMessage = card({ isAuthor: false });
+    users("gm", "player");
+    await markCoatedCard(coat, "player");
+    expect(cardMessage.updates).toEqual([]);
+    users("gm", "gm");
+    await markCoatedCard(coat, "player");
+    expect(cardMessage.updates).toEqual([{ "flags.ddbimporter.coated": true }]);
+  });
+
+  it("is written by the applying author when no GM is active", async () => {
+    users(null, "player");
+    cardMessage = card({ isAuthor: true });
+    await markCoatedCard(coat, "player");
+    expect(cardMessage.updates).toEqual([{ "flags.ddbimporter.coated": true }]);
+    cardMessage = card({ isAuthor: false });
+    await markCoatedCard(coat, "player");
+    expect(cardMessage.updates).toEqual([]);
+  });
+
+  it("leaves other enchantments and marked cards alone", async () => {
+    users("gm", "gm");
+    cardMessage = card({ coated: true });
+    await markCoatedCard(coat, "gm");
+    cardMessage = card();
+    await markCoatedCard({ ...coat, flags: {} }, "gm");
+    expect(cardMessage.updates).toEqual([]);
   });
 });
