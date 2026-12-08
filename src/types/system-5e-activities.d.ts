@@ -217,6 +217,8 @@ global {
         ownMaterial?: boolean;
         /** A cast offering only these options of its spell (profile or activity names); see hooks/init/castProfiles. */
         castProfiles?: string[];
+        /** An attack adding damage to a shot the weapon's own attack fired, spending no ammunition (attackAmmunition). */
+        noAmmunition?: boolean;
       };
       dnd5e?: {
         /** Id of the applied enchantment (same item) this rider activity was created for; removed with it. */
