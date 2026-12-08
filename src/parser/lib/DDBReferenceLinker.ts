@@ -51,6 +51,9 @@ const ATTACK_ACTION_HINTS: Record<string, string> = {
   "Interact with an Object": "Use an Object",
 };
 
+/** DDB's image tags, whose text is an image reference with arguments. */
+const IMAGE_TAGS = ["compimg", "s3compimg"];
+
 const RULE_ADJUSTMENT: Record<string, string> = {
   "rule": "rules",
   "skill": "skills",
@@ -83,29 +86,79 @@ export async function loadDDBCompendiumIndexes() {
 }
 
 
+/**
+ * Splits DDB's "lookup;display" tag text ("Opportunity Attack;Opportunity Attacks") into the name to look
+ * up and the text to show. Semicolons ending an HTML entity ("Leomund's&nbsp;Secret Chest") or inside a
+ * tag's markup do not split; with several parts ("rust monster;s;rust monster's") the last non-blank
+ * one is shown. A single element wrapping the whole text ("<em>Fireball;fireballs</em>") is returned
+ * apart (`open`, `close`), to go around the link: Foundry matches a link inside one text node, so markup
+ * in a link's label breaks it.
+ */
+function splitTagText(text: string): { lookup: string; display: string; open: string; close: string } {
+  const whole = unwrapElement(text);
+  const parts = whole.inner.split(/(?<!&#?[a-zA-Z0-9]+|<[^>]*);/);
+  const lookup = parts[0];
+  const shown = [...parts].reverse().find((part) => part.trim() !== "") ?? lookup;
+  if (whole.open) return { lookup, display: shown, open: whole.open, close: whole.close };
+  // each part in its own element ("<em>Fireball</em>;<em>fireballs</em>"): the shown part's goes outside
+  const part = unwrapElement(shown);
+  return { lookup, display: part.inner, open: part.open, close: part.close };
+}
+
+/** Splits off a single element enclosing the whole text; "<em>a</em>;<em>b</em>" is siblings, not one. */
+function unwrapElement(text: string): { inner: string; open: string; close: string } {
+  const outer = text.match(/^(<(\w+)[^>]*>)([\s\S]*)(<\/\2>)$/);
+  if (!outer || new RegExp(`</?${outer[2]}\\b`, "i").test(outer[3])) return { inner: text, open: "", close: "" };
+  return { inner: outer[3], open: outer[1], close: outer[4] };
+}
+
+/** An index entry's name for matching, a non-breaking space read as a space. */
+function indexMatchName(name: string): string {
+  return utils.nameString(name.replace(/\u00a0/g, " ")).toLowerCase();
+}
+
+/** Whether a name holds every word of another, in any order ("spikes, iron" covers "iron spikes"). */
+function coversWords(name: string, other: string): boolean {
+  const words = (text: string) => text.split(/[^\p{L}\p{N}']+/u).filter((word) => word !== "");
+  const held = new Set(words(name));
+  return words(other).every((word) => held.has(word));
+}
+
+/** A tag's text for matching against `indexMatchName`: markup stripped, `&nbsp;` (raw or decoded) as a space. */
+function tagMatchName(tag: string): string {
+  return indexMatchName(utils.stripHtml(tag.replace(/&nbsp;/g, " ")));
+}
+
 function findMatchingTagInIndex(type: string, tag: string): string {
+  const { lookup, display, open, close } = splitTagText(tag);
   const index = foundry.utils.hasProperty(CONFIG.DDBI, `compendium.index.${type}`)
     ? foundry.utils.getProperty(CONFIG.DDBI, `compendium.index.${type}`) as TCompendiumIndex
     : undefined;
   if (!index) {
     logger.warn(`Unable to load compendium ${type}s`);
-    return tag;
+    return `${open}${display}${close}`;
   }
-  const strippedTag = utils.stripHtml(tag);
-  const match = index.find((entry) => utils.nameString(entry.name).toLowerCase() === utils.nameString(strippedTag).replace("&nbsp;", " ").toLowerCase());
-  if (match) {
+  const tagName = tagMatchName(tag);
+  const match = index.find((entry) => indexMatchName(entry.name) === tagName);
+  // a split tag ("Fireball;fireballs") rarely matches whole, then its parts are tried
+  let found = match;
+  if (!found && tagMatchName(lookup) !== tagName) {
+    // DDB sometimes reverses the parts ("Iron Spikes;Spikes, Iron") or names more in the display ("Monodrone;Modron
+    // Monodrone"), so the display part is tried when it holds every lookup word; a shorter display
+    // ("Lycan&nbsp;Dagger;Dagger") would link the wrong document
+    const lookupName = tagMatchName(lookup);
+    const displayName = tagMatchName(display);
+    const names = coversWords(displayName, lookupName) ? [lookupName, displayName] : [lookupName];
+    found = names
+      .map((name) => index.find((entry) => indexMatchName(entry.name) === name))
+      .find((entry) => entry !== undefined);
+  }
+  if (found) {
     const label = foundry.utils.getProperty(CONFIG.DDBI, `compendium.label.${type}`);
-    return `@Compendium[${label}.${match._id}]{${tag}}`;
-  } else if (strippedTag.includes(";")) {
-    const tagSplit = utils.nameString(strippedTag.replace("&nbsp;", " ")).split(";")[0];
-    const splitMatch = index.find((entry) => utils.nameString(entry.name).toLowerCase() === tagSplit.toLowerCase());
-    if (splitMatch) {
-      const label = foundry.utils.getProperty(CONFIG.DDBI, `compendium.label.${type}`);
-      return `@Compendium[${label}.${splitMatch._id}]{${tagSplit}}`;
-    }
+    return `${open}@Compendium[${label}.${found._id}]{${display}}${close}`;
   }
   logger.info(`Unable to find tag parse compendium match in ${type} for ${tag}`);
-  return tag;
+  return `${open}${display}${close}`;
 }
 
 function generateDDBRuleLinks(): IDDBRuleLinksLookup {
@@ -132,12 +185,14 @@ function generateDDBRuleLinks(): IDDBRuleLinksLookup {
 
   for (const action of CONFIG.DDB.basicActions) {
     const slug = utils.normalizeString(action.name);
-    const lookup = CONFIG.DND5E.rules[slug] ?? ATTACK_ACTION_HINTS[action.name];
-    if (lookup) {
+    const hint = ATTACK_ACTION_HINTS[action.name];
+    const ruleKey = CONFIG.DND5E.rules[slug] || !hint ? slug : utils.normalizeString(hint);
+    if (CONFIG.DND5E.rules[ruleKey]) {
       rules.actions[slug] = {
-        reference: CONFIG.DND5E.rules[slug],
+        reference: CONFIG.DND5E.rules[ruleKey],
         label: action.name,
         id: action.id,
+        ruleKey,
       };
     }
   }
@@ -223,7 +278,7 @@ function ruleReplacer(baseType: string, text: string, slug: string, forceTrimChe
   }
 
   if (rules[slug] && rules[slug].reference) {
-    const result = `&Reference[${slug}]{${text}}`;
+    const result = `&Reference[${rules[slug].ruleKey ?? slug}]{${text}}`;
     return result;
   }
 
@@ -252,11 +307,12 @@ function replaceTag(match: string, tagType: string, tagName: string, _p4: number
     return findMatchingTagInIndex(tagType, tagName);
   }
 
-  const strippedP2 = utils.stripHtml(tagName);
-  const lowerCaseTag = utils.normalizeString(strippedP2);
-  const result = ruleReplacer(tagType, tagName, lowerCaseTag);
+  // an image tag's semicolons separate arguments ("[compimg]7707;center;600"), not a lookup from a display
+  if (IMAGE_TAGS.includes(tagType)) return tagName;
 
-  return result;
+  const { lookup, display, open, close } = splitTagText(tagName);
+  const lowerCaseTag = utils.normalizeString(utils.stripHtml(lookup));
+  return `${open}${ruleReplacer(tagType, display, lowerCaseTag)}${close}`;
 }
 
 /**
@@ -306,7 +362,7 @@ function parseLooseRuleReferences(text: string, superLoose = false) {
           }
         }
         if (type === "abilities") return match;
-        return `${p2}${p3 ?? ""}&Reference[${key}]{${p5}}${p6 ?? ""}${p9}`;
+        return `${p2}${p3 ?? ""}&Reference[${value.ruleKey ?? key}]{${p5}}${p6 ?? ""}${p9}`;
       };
       text = text.replaceAll(linkRegEx, replaceRule);
     }

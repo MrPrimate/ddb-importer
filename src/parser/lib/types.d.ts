@@ -167,6 +167,8 @@ global {
     id?: number;
     /** A dnd5e pseudo-condition: linked from explicit tags only, never by loose matching. */
     pseudo?: boolean;
+    /** The dnd5e rule key to link when it differs from the lookup slug (DDB's "Opportunity Attack"). */
+    ruleKey?: string;
   }
 
   interface IDDBRuleLinksLookup {

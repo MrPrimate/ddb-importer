@@ -95,6 +95,77 @@ describe("parseTags", () => {
       const result = parseTags("the <strong>frostball</strong> spell");
       expect(result).toBe("the frostball spell");
     });
+
+    it("looks up a split spell tag by its first part and labels it with the last", () => {
+      const result = parseTags("Cast [spell]Fireball;fireballs[/spell] today.");
+      expect(result).toBe("Cast @Compendium[world.ddb-spells.abc123]{fireballs} today.");
+    });
+
+    it("falls back to the display part when DDB reverses a split tag, and only then", () => {
+      globals.CONFIG.DDBI.compendium.index.spell.push({ _id: "ghi789", name: "Spikes, Iron", uuid: "Compendium.world.ddb-spells.Item.ghi789" });
+      globals.CONFIG.DDBI.compendium.index.spell.push({ _id: "def456", name: "Secret Chest", uuid: "Compendium.world.ddb-spells.Item.def456" });
+      expect(parseTags("[spell]Iron Spikes;Spikes, Iron[/spell]")).toBe("@Compendium[world.ddb-spells.ghi789]{Spikes, Iron}");
+      expect(parseTags("[spell]Lycan&nbsp;Fireball;Fireball[/spell]")).toBe("Fireball");
+      expect(parseTags("[spell]Chest;Secret Chest[/spell]")).toBe("@Compendium[world.ddb-spells.def456]{Secret Chest}");
+    });
+
+    it("does not treat sibling elements as one wrapper", () => {
+      expect(parseTags("[spell]<em>Fireball</em>;<em>fireballs</em>[/spell]")).toBe("<em>@Compendium[world.ddb-spells.abc123]{fireballs}</em>");
+    });
+
+    it("shows the display part of an unmatched split spell tag", () => {
+      expect(parseTags("[spell]Frostball;frostballs[/spell]")).toBe("frostballs");
+    });
+
+    it("puts a wrapping element around the link, not inside its label", () => {
+      expect(parseTags("[spell]<em>Fireball;fireballs</em>[/spell]")).toBe("<em>@Compendium[world.ddb-spells.abc123]{fireballs}</em>");
+      expect(parseTags("[spell]<em>Fireball</em>[/spell]")).toBe("<em>@Compendium[world.ddb-spells.abc123]{Fireball}</em>");
+      expect(parseTags("[spell]<em>Frostball</em>[/spell]")).toBe("<em>Frostball</em>");
+    });
+
+    it("does not split on a semicolon inside markup, and skips a blank display part", () => {
+      expect(parseTags("[spell]<span style=\"color: red;\">Frostball</span>[/spell]")).toBe("<span style=\"color: red;\">Frostball</span>");
+      expect(parseTags("[spell]Fireball; [/spell]")).toBe("@Compendium[world.ddb-spells.abc123]{Fireball}");
+    });
+
+    it("matches a non-breaking space in a split tag to an ordinary space in the index", () => {
+      globals.CONFIG.DDBI.compendium.index.spell.push({ _id: "def456", name: "Secret Chest", uuid: "Compendium.world.ddb-spells.Item.def456" });
+      expect(parseTags("[spell]Secret&nbsp;Chest;chests[/spell]")).toBe("@Compendium[world.ddb-spells.def456]{chests}");
+    });
+  });
+
+  describe("split lookup;display tags", () => {
+    it("leaves an image tag whole, as its semicolons separate arguments", () => {
+      expect(parseTags("Art [compimg]7707;center;600[/compimg] here.")).toBe("Art 7707;center;600 here.");
+      expect(parseTags("[s3compimg]a/b.png;center;300;[/s3compimg]")).toBe("a/b.png;center;300;");
+    });
+
+    it("shows the display part when a tag's compendium index is missing", () => {
+      expect(parseTags("One of the smallest [vehicle]keelboat;keelboats[/vehicle] here."))
+        .toBe("One of the smallest keelboats here.");
+    });
+
+    it("does not split on a semicolon that ends an HTML entity", () => {
+      expect(parseTags("[magicitem]Silver&nbsp;Focus;Silver Focus[/magicitem]")).toBe("Silver Focus");
+      expect(parseTags("[rule]Hit&nbsp;Points[/rule]")).toBe("Hit&nbsp;Points");
+    });
+
+    it("shows the last part of a tag with several semicolons", () => {
+      expect(parseTags("the [monster]rust monster;s;rust monster's[/monster] bite")).toBe("the rust monster's bite");
+    });
+
+    it("shows the display part of a rule tag it cannot link", () => {
+      expect(parseTags("[lore]Inner Planes;Inner Plane[/lore]")).toBe("Inner Plane");
+    });
+
+    it("links a split rule tag by its lookup part", () => {
+      expect(parseTags("You have [rule]Advantage;advantage[/rule] on it.")).toBe("You have &Reference[advantage]{advantage} on it.");
+    });
+
+    it("links an action DDB names in the singular to dnd5e's plural rule key", () => {
+      expect(parseTags("[actions]Opportunity Attack;Opportunity Attacks[/actions]"))
+        .toBe("&Reference[opportunityattacks]{Opportunity Attacks}");
+    });
   });
 
   describe("loose SRD reference matching", () => {
