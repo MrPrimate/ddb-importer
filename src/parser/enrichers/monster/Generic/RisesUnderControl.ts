@@ -1,7 +1,7 @@
 import utils from "../../../../lib/Utils";
 import { linkMonsterSummons, monsterSummon } from "../_MonsterSummons";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
-import { monsterLinksToResidue, parseRise } from "./_SummonText";
+import { monsterLinksToResidue, parseRise, parseRises } from "./_SummonText";
 
 /**
  * A hit that turns its victim into a new creature under the monster's or the DM's control: the
@@ -25,31 +25,35 @@ export default class RisesUnderControl extends _MonsterFeatureSupport {
     return { text: utils.stripHtml(html).replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim(), ids };
   }
 
+  /** The first creature the victim becomes, with its DDB id when the text links it. */
   get rise(): { name: string; verb: "become" | "rise"; sentence: string; ddbId?: number } | null {
+    return this.rises[0] ?? null;
+  }
+
+  /** Every creature the text says a victim becomes, each with its DDB id when the text links it. */
+  get rises(): { name: string; verb: "become" | "rise"; sentence: string; ddbId?: number }[] {
     const { text, ids } = this.linked;
-    const rise = parseRise(text);
-    if (!rise) return null;
-    const ddbId = ids.get(rise.name.toLowerCase());
-    return { ...rise, ...(ddbId ? { ddbId } : {}) };
+    return parseRises(text).map((rise) => {
+      const ddbId = ids.get(rise.name.toLowerCase());
+      return { ...rise, ...(ddbId ? { ddbId } : {}) };
+    });
   }
 
   get riseCreatures(): { name: string; count: string; ddbId?: number }[] {
-    const rise = this.rise;
-    return rise ? [{ name: rise.name, count: "1", ...(rise.ddbId ? { ddbId: rise.ddbId } : {}) }] : [];
+    return this.rises.map((rise) => ({ name: rise.name, count: "1", ...(rise.ddbId ? { ddbId: rise.ddbId } : {}) }));
   }
 
+  /** One summon per creature, used when its own sentence's condition is met. */
   get riseActivities(): IDDBAdditionalActivity[] {
-    const rise = this.rise;
-    if (!rise) return [];
-    // "Vampire Spawn (MCDM)" keeps its book in the profile, which the compendium name carries
-    const label = rise.name.replace(/\s*\([^)]*\)$/, "");
-    return [
-      monsterSummon(rise.verb === "become" ? `Become ${label}` : `${label} Rises`, {
-        creatures: this.riseCreatures,
+    return this.rises.map((rise) => {
+      // "Vampire Spawn (MCDM)" keeps its book in the profile, which the compendium name carries
+      const label = rise.name.replace(/\s*\([^)]*\)$/, "");
+      return monsterSummon(rise.verb === "become" ? `Become ${label}` : `${label} Rises`, {
+        creatures: [{ name: rise.name, count: "1", ...(rise.ddbId ? { ddbId: rise.ddbId } : {}) }],
         activationType: "special",
         activationCondition: rise.sentence,
-      }),
-    ];
+      });
+    });
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

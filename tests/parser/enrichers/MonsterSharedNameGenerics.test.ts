@@ -258,6 +258,14 @@ describe("RisesUnderControl", () => {
     expect(e.rise).toMatchObject({ name: "Vampire Spawn", ddbId: 123, sentence: "A Humanoid slain by this bite rises the following dusk as a vampire spawn under the count's control." });
   });
 
+  it("summons each creature a victim can rise as, with its own condition", () => {
+    const e = feature(RisesUnderControl, "Rot", "The disease festers. If a Humanoid dies of the rot, it rises 1 minute later as a mire zombie under the bogwight's control. If a Large Giant dies of the rot, it rises 1 minute later as a mire brute under the bogwight's control.");
+    expect(e.additionalActivities.map((extra) => extra.init?.name)).toEqual(["Mire Zombie Rises", "Mire Brute Rises"]);
+    expect(e.additionalActivities[1].build?.activationOverride?.condition).toBe("If a Large Giant dies of the rot, it rises 1 minute later as a mire brute under the bogwight's control.");
+    expect((e.additionalActivities[1].overrides?.data as Partial<I5eSummonActivity>).profiles).toMatchObject([{ name: "Mire Brute" }]);
+    expect(e.riseCreatures.map((creature) => creature.name)).toEqual(["Mire Zombie", "Mire Brute"]);
+  });
+
   it("keeps an ability drain's rise beside its reduction", () => {
     const e = feature(AbilityDrain, "Shade Touch", "Hit: 9 (2d6 + 2) Necrotic damage, and the target's Strength score is reduced by 1d4. A Humanoid slain by this attack rises 24 hours later as a gloom shade under the vampire's control.");
     expect(e.additionalActivities.map((extra) => extra.init?.name)).toEqual(["STR Score -1d4", "Gloom Shade Rises"]);

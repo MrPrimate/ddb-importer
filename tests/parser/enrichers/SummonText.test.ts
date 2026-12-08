@@ -4,7 +4,7 @@
  * tag, plain names after a count, book references, stand-in stat blocks and challenge ratings.
  * The real text is covered by the monsters audit.
  */
-import { monsterLinksToResidue, parseRise, parseSummon, parseSummonDuration, parseSummonRange } from "../../../src/parser/enrichers/monster/Generic/_SummonText";
+import { monsterLinksToResidue, parseRise, parseRises, parseSummon, parseSummonDuration, parseSummonRange } from "../../../src/parser/enrichers/monster/Generic/_SummonText";
 
 function names(text: string, self = ""): string[] {
   return (parseSummon(text, self)?.creatures ?? []).map((c) => `${c.upTo ? "<=" : ""}${c.count} ${c.name}`);
@@ -219,6 +219,23 @@ describe("a victim that rises under control", () => {
   it("splits a paragraph glued to the one before", () => {
     expect(parseRise("The target dies if its hit point maximum is reduced to 0.A humanoid slain by this attack rises as a zombie under its control.")?.sentence)
       .toBe("A humanoid slain by this attack rises as a zombie under its control.");
+  });
+
+  it("reads each creature a victim can rise as", () => {
+    const zombie = "If a Humanoid dies of the rot, it rises 1 minute later as a mire zombie under the bogwight's control.";
+    const brute = "If a Large Giant dies of the rot, it rises 1 minute later as a mire brute under the bogwight's control.";
+    expect(parseRises(`Rot. The disease festers. ${zombie} ${brute}`)).toEqual([
+      { name: "Mire Zombie", verb: "rise", sentence: zombie },
+      { name: "Mire Brute", verb: "rise", sentence: brute },
+    ]);
+  });
+
+  it("keeps each trigger of a creature named twice", () => {
+    const humanoid = "A Humanoid slain by this bite rises 1 minute later as a zombie under the bogwight's control.";
+    const giant = "A Giant slain by this bite rises at dusk as a zombie under the bogwight's control.";
+    expect(parseRises(`Bite. Hit: 5 (1d6 + 2) Piercing damage. ${humanoid} ${giant}`)).toEqual([
+      { name: "Zombie", verb: "rise", sentence: `${humanoid} ${giant}` },
+    ]);
   });
 
   it("keeps the first sentence whole when the rise is in it", () => {

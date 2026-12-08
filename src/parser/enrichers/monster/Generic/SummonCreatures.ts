@@ -140,7 +140,6 @@ export default class SummonCreatures extends DDBEnricherData {
     }
     if (Object.keys(scores).length === 0) return null;
     const rest = text.slice(match.index, text.indexOf(".", match.index) + 1 || undefined);
-    // "it can't be charmed or frightened"
     // "it can't be charmed or frightened", "can't be charmed, frightened, or poisoned"
     const immune = (/\bcan(?:'t|not) be (\w+(?:, (?!or\b|and\b)\w+)*(?:,? (?:or|and) \w+)?)/i).exec(rest)?.[1] ?? "";
     const conditions = immune.split(/,\s*(?:or\s+|and\s+)?|\s+(?:or|and)\s+/)

@@ -298,23 +298,37 @@ const NOT_A_STAT_BLOCK = /^(?:creature|npc|construct|thrall|humanoid|undead|serv
  * control: "If the cursed target drops to 0 Hit Points, it instead becomes a Werewolf under the
  * DM's control", "A Humanoid slain by this attack rises 24 hours later as a Zombie under the
  * wight's control". `verb` is "become" or "rise", for the activity's name; `sentence` is the
- * sentence that says when it happens.
+ * sentence that says when it happens. The first of `parseRises`.
  */
 export function parseRise(source: string): { name: string; verb: "become" | "rise"; sentence: string } | null {
+  return parseRises(source)[0] ?? null;
+}
+
+/**
+ * Every rise the text names, one per creature, in order: "If a Humanoid dies while infected ...,
+ * it rises 1 minute later as a nihilethic zombie under the nihileth's control. If a Large giant or
+ * monstrosity dies ..., it rises 1 minute later as a nihilethic dominator under ..." is two. A
+ * creature named again with another trigger keeps both sentences.
+ */
+export function parseRises(source: string): { name: string; verb: "become" | "rise"; sentence: string }[] {
   // paragraphs joined with no space ("reduced to 0.A humanoid slain") split as sentences
   const text = source.replace(/\s+/g, " ").replace(/(?<=[a-z0-9)][.!?])(?=[A-Z])/g, " ").trim();
-  const match = RISE.exec(text);
-  if (!match) return null;
-  const { name } = creatureName(match[2].trim());
-  if (!name || NOT_A_STAT_BLOCK.test(name)) return null;
-  const stop = text.lastIndexOf(". ", match.index);
-  const start = stop === -1 ? 0 : stop + 2;
-  const end = text.indexOf(".", match.index + match[0].length);
-  // a residue name ("specter (MCDM);specter") is quoted as the text shows it
-  const shown = match[2].includes(";") ? match[2].split(";").pop()!.trim() : match[2];
-  return {
-    name,
-    verb: (/^become/i).test(match[1]) ? "become" : "rise",
-    sentence: text.slice(start, end === -1 ? undefined : end + 1).replace(match[2], shown).trim(),
-  };
+  const rises: { name: string; verb: "become" | "rise"; sentence: string }[] = [];
+  for (const match of text.matchAll(new RegExp(RISE.source, "gi"))) {
+    const { name } = creatureName(match[2].trim());
+    if (!name || NOT_A_STAT_BLOCK.test(name)) continue;
+    const stop = text.lastIndexOf(". ", match.index);
+    const start = stop === -1 ? 0 : stop + 2;
+    const end = text.indexOf(".", match.index + match[0].length);
+    // a residue name ("specter (MCDM);specter") is quoted as the text shows it
+    const shown = match[2].includes(";") ? match[2].split(";").pop()!.trim() : match[2];
+    const sentence = text.slice(start, end === -1 ? undefined : end + 1).replace(match[2], shown).trim();
+    const known = rises.find((rise) => rise.name.toLowerCase() === name.toLowerCase());
+    if (known) {
+      if (!known.sentence.includes(sentence)) known.sentence = `${known.sentence} ${sentence}`;
+      continue;
+    }
+    rises.push({ name, verb: (/^become/i).test(match[1]) ? "become" : "rise", sentence });
+  }
+  return rises;
 }
