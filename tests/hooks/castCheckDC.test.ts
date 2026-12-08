@@ -58,11 +58,25 @@ describe("applyCastCheckDC", () => {
     }
   });
 
-  it("leaves a check whose DC was edited on the copy since, and drops it from the list", () => {
-    const edited = { study: { calculation: "", formula: "18" }, marks: [{ id: "study", formula: "", applied: "13" }] };
-    for (const challenge of [{ override: true, save: "15" }, { override: false, save: "13" }]) {
-      expect(castCheckDCChanges(cachedSpell({ ...edited, challenge }).spell)).toEqual({ "flags.ddbimporter.castCheckDC": [] });
+  it("marks a check whose DC was edited on the copy since, and leaves it from then on", () => {
+    const marks = [{ id: "study", formula: "", applied: "13" }];
+    for (const study of [{ calculation: "", formula: "18" }, { calculation: "spellcasting", formula: "" }]) {
+      for (const challenge of [{ override: true, save: "15" }, { override: false, save: "13" }]) {
+        expect(castCheckDCChanges(cachedSpell({ study, marks, challenge }).spell))
+          .toEqual({ "flags.ddbimporter.castCheckDC": [{ id: "study", edited: true }] });
+      }
+      // the edit back to the spellcasting DC is not taken as a check to give the cast's DC
+      expect(castCheckDCChanges(cachedSpell({ study, marks: [{ id: "study", edited: true }] }).spell)).toBeNull();
     }
+  });
+
+  it("follows the cast on a mark from before the given DC was recorded", () => {
+    const study = { calculation: "", formula: "13" };
+    expect(castCheckDCChanges(cachedSpell({ study, marks: [{ id: "study", formula: "" }], challenge: { override: true, save: "15" } }).spell)).toEqual({
+      "system.activities.study.check.dc.calculation": "",
+      "system.activities.study.check.dc.formula": "15",
+      "flags.ddbimporter.castCheckDC": [{ id: "study", formula: "", applied: "15" }],
+    });
   });
 
   it("leaves a cast without a fixed DC, another module's item and other items alone", () => {

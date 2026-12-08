@@ -7,7 +7,7 @@ import { importerCastFor, onCastSpellRefresh } from "./_castCachedSpell";
  * spellcasting-DC checks take the cast's fixed DC too, and follow the cast when it later changes: a new
  * DC, or the actor's DC again when the fixed DC is cleared. The checks changed are listed on the copy
  * (`flags.ddbimporter.castCheckDC`) with their own formula and the DC given; a check whose DC was edited
- * on the copy since is left as it is and dropped from the list.
+ * on the copy since is marked edited and left as it is from then on.
  */
 export function fixCastCheckDC() {
   Hooks.on<"preCreateItem">("preCreateItem", (document) => {
@@ -24,9 +24,11 @@ type TCachedSpell = Parameters<typeof importerCastFor>[0];
 interface ICastCheckMark {
   id: string;
   /** the check's own formula, to put back */
-  formula: string;
-  /** the DC the hook gave it */
-  applied: string;
+  formula?: string;
+  /** the DC the hook gave it; absent on marks from before it was recorded */
+  applied?: string;
+  /** the DC was edited on the copy, so the hook leaves the check alone */
+  edited?: boolean;
 }
 
 /**
@@ -47,9 +49,17 @@ export function castCheckDCChanges(document: unknown): Record<string, unknown> |
     if (activity.type !== "check") continue;
     const current = activity.check?.dc ?? {};
     const formula = `${current.formula ?? ""}`;
-    const found = marks.find((entry) => entry.id === id);
-    // a mark whose DC no longer holds what the hook gave was edited on the copy
-    const mark = found && current.calculation === "" && formula === found.applied ? found : undefined;
+    const mark = marks.find((entry) => entry.id === id);
+    if (mark?.edited) {
+      kept.push(mark);
+      continue;
+    }
+    // a mark whose DC no longer holds what the hook gave was edited on the copy, and stays so even when
+    // the edit puts the spellcasting DC back
+    if (mark && (current.calculation !== "" || (mark.applied !== undefined && formula !== mark.applied))) {
+      kept.push({ id, edited: true });
+      continue;
+    }
     if (!mark && current.calculation !== "spellcasting") continue;
     if (dc !== "") {
       kept.push({ id, formula: mark?.formula ?? formula, applied: dc });
@@ -58,7 +68,7 @@ export function castCheckDCChanges(document: unknown): Record<string, unknown> |
       changes[`system.activities.${id}.check.dc.formula`] = dc;
     } else if (mark) {
       changes[`system.activities.${id}.check.dc.calculation`] = "spellcasting";
-      changes[`system.activities.${id}.check.dc.formula`] = mark.formula;
+      changes[`system.activities.${id}.check.dc.formula`] = mark.formula ?? "";
     }
   }
   if (JSON.stringify(kept) !== JSON.stringify(marks)) changes["flags.ddbimporter.castCheckDC"] = kept;

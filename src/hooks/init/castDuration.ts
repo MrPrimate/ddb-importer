@@ -9,7 +9,7 @@ import { importerCastFor, onCastSpellRefresh } from "./_castCachedSpell";
  * rider, or a turn where the spell lasts a round, as Foundry counts the two apart) are left alone. A
  * changed effect keeps its own duration and the one given (`flags.ddbimporter.castDuration`) to put
  * back when the cast no longer overrides it; an effect whose duration was edited on the copy since is
- * left as it is.
+ * marked edited and left as it is from then on.
  */
 export function fixCastDuration() {
   Hooks.on<"preCreateItem">("preCreateItem", (document) => {
@@ -31,6 +31,8 @@ interface IEffectDuration {
 interface ICastDurationFlag extends IEffectDuration {
   /** the duration the hook gave the effect */
   applied?: IEffectDuration;
+  /** the duration was edited on the copy, so the hook leaves the effect alone */
+  edited?: boolean;
 }
 
 /** dnd5e's counted duration units: Foundry 14's effect unit for each, and its length when it is clock time. */
@@ -83,9 +85,11 @@ export function castDurationUpdates(document: unknown): Record<string, unknown>[
     if (!effect._id) continue;
     const current = effect.duration as IEffectDuration | undefined;
     const flag = effect.flags?.ddbimporter?.castDuration as ICastDurationFlag | null | undefined;
-    // an effect no longer holding the duration the hook gave was edited on the copy
+    if (flag?.edited) continue;
+    // an effect no longer holding the duration the hook gave was edited on the copy, and stays so even
+    // when the edit puts its own duration back
     if (flag?.applied && !sameLength(flag.applied, current)) {
-      updates.push({ _id: effect._id, "flags.ddbimporter.castDuration": null });
+      updates.push({ _id: effect._id, "flags.ddbimporter.castDuration": { edited: true } });
       continue;
     }
     const own: IEffectDuration = flag ? { value: flag.value ?? null, units: flag.units ?? null } : { ...current };
