@@ -13,6 +13,7 @@ import {
   getCharacterId,
   getDDBInventoryIds,
   getFoundryItems,
+  restoresOwnQuantity,
   getCustomItemDescription,
   getCurrencyValue,
   generateItemsToAdd,
@@ -1037,8 +1038,8 @@ async function removeEquipment(actor: TSyncCharacterActor, ddbCharacter: DDBChar
     // be replaced by an override of another type
     const actorItemMatch = actorItems.find((s) => Number(s.flags.ddbimporter?.id) === Number(ddbItemId));
     if (actorItemMatch) {
-      // found an item but zero quantity, remove
-      if (actorItemMatch.system.quantity == 0) return true;
+      // found an item but zero quantity, remove, unless it can fill its stack again
+      if (actorItemMatch.system.quantity == 0) return !restoresOwnQuantity(actorItemMatch);
       else return false;
     }
 
