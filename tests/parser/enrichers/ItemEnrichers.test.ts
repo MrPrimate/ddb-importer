@@ -6408,6 +6408,60 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     expect(fiend.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
   });
 
+  it("keeps a Giant Slayer firearm's magazine and reloads, and retimes its prone save to the hit", () => {
+    const Composed = (ItemEnrichers.GiantSlayer as any).withFirearm(ItemEnrichers.Revolver as any);
+    const definition = {
+      sources: [{ sourceId: 146, sourceType: 1 }],
+      properties: [{ name: "Reload", notes: "6" }],
+      description: "<p>Reload (6 shots)</p>",
+    };
+    const revolver = named(Composed as any, "Giant Slayer Revolver", { name: "Giant Slayer Revolver", type: "weapon", system: {} }, definition);
+    const plain = named(ItemEnrichers.Revolver as any, "Giant Slayer Revolver", { name: "Giant Slayer Revolver", type: "weapon", system: {} }, definition);
+    expect(revolver.keepParsedActivities).toBe(true);
+    expect(revolver.activity).toEqual(plain.activity);
+    const names = revolver.additionalActivities.map((activity: any) => activity.init?.name ?? activity.name);
+    expect(names).toEqual(expect.arrayContaining([expect.stringContaining("Reload")]));
+    const { func: _func, ...magazine } = revolver.override;
+    expect(magazine).toEqual(plain.override);
+    const save: any = { type: "save", activation: { type: "action" } };
+    revolver.override.func({ enricher: { data: { name: "Giant Slayer Revolver", type: "weapon", system: { activities: { save } } } } });
+    expect(save.activation).toMatchObject({ type: "special", condition: "When you hit a Giant with this weapon" });
+  });
+
+  it("makes a Giant Slayer firearm's Against Giants attack spend a shot, and DDB's restriction attack none", () => {
+    const Composed = (ItemEnrichers.GiantSlayer as any).withFirearm(ItemEnrichers.Revolver as any);
+    const definition = { sources: [{ sourceId: 146, sourceType: 1 }], properties: [{ name: "Reload", notes: "6" }], description: "<p>Reload (6 shots)</p>" };
+    const revolver = named(Composed as any, "Giant Slayer Revolver", { name: "Giant Slayer Revolver", type: "weapon", system: {} }, definition);
+    const giants: any = { type: "attack", name: "Against Giants", consumption: { targets: [] } };
+    const restriction: any = { type: "attack", name: "Restriction: When you hit a Giant", consumption: { targets: [] } };
+    const id = (ItemEnrichers.GiantSlayer as any).AGAINST_GIANTS_ID;
+    const data = { name: "Giant Slayer Revolver", type: "weapon", system: { uses: { max: "6" }, activities: { [id]: giants, attackResAWYHAGI: restriction } } };
+    revolver.override.func({ enricher: { data } });
+    expect(giants.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+    expect(restriction.consumption.targets).toEqual([]);
+  });
+
+  it("leaves a Giant Slayer Automatic Rifle's Burst Fire save on its own timing", () => {
+    const Composed = (ItemEnrichers.GiantSlayer as any).withFirearm(ItemEnrichers.AutomaticRifle as any);
+    const definition = {
+      sources: [{ sourceId: 146, sourceType: 1 }],
+      properties: [{ name: "Reload", notes: "30" }, { name: "Burst Fire" }],
+      description: "<p>Reload (30 shots)</p>",
+      damage: { diceCount: 2, diceValue: 8 },
+      damageType: "Piercing",
+      range: 80,
+    };
+    const rifle = named(Composed as any, "Giant Slayer Automatic Rifle", { name: "Giant Slayer Automatic Rifle", type: "weapon", system: {} }, definition);
+    const burst = rifle.additionalActivities.find((activity: any) => activity.init?.name === "Burst Fire");
+    expect(burst).toBeDefined();
+    const burstSave: any = { _id: burst.init.id, type: "save", activation: { type: "action", condition: "Expend 10 bullets" } };
+    const prone: any = { _id: "saveSave1IIIIIII", type: "save", activation: { type: "action" } };
+    const data = { name: "Giant Slayer Automatic Rifle", type: "weapon", system: { activities: { [burst.init.id]: burstSave, saveSave1IIIIIII: prone } } };
+    rifle.override.func({ enricher: { data } });
+    expect(burstSave.activation).toEqual({ type: "action", condition: "Expend 10 bullets" });
+    expect(prone.activation).toMatchObject({ type: "special", condition: "When you hit a Giant with this weapon" });
+  });
+
   it("names the Demon Armor unarmed effect for the armor", () => {
     const armor = named(ItemEnrichers.DemonArmor, "Demon Studded Leather");
     expect(armor.effects[0].name).toBe("Demon Studded Leather: Unarmed Strikes");
