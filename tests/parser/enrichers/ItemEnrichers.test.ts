@@ -577,6 +577,13 @@ describe("unarmed magic items", () => {
     ]);
     // the Unarmed Strike item's weapon type is "natural", which is what the restriction matches
     expect(enricher.activity.data.restrictions).toMatchObject({ type: "weapon", categories: ["natural"] });
+    // a character import enchants the Unarmed Strike alone, not a bite or claws
+    for (const Enricher of [ItemEnrichers.DemonArmor, ItemEnrichers.WrapsOfUnarmedPower, ItemEnrichers.GripOfDendallen, ItemEnrichers.GlovesOfTheGreatBadger]) {
+      expect(build(Enricher, { name: "Test" }).override.data.flags.ddbimporter.transferEnchantment.targetItemMatches).toEqual([
+        { field: "type", value: "weapon" },
+        { field: "system.identifier", value: "unarmed-strike" },
+      ]);
+    }
   });
 
   it("makes the Hypnovulfen bite an enchantment, not a bonus", () => {
@@ -2389,10 +2396,10 @@ describe("magic bonus items", () => {
       activityId: transformed.additionalActivities[0].overrides.id,
       effectId: transformed.effects[0].data._id,
     });
-    // a natural weapon target: the claw itself is a simple weapon, so it never enchants itself
+    // the Unarmed Strike alone: not the claw itself (a simple weapon), nor a bite or claws
     expect(transfer.targetItemMatches).toEqual([
       { field: "type", value: "weapon" },
-      { field: "system.type.value", value: "natural" },
+      { field: "system.identifier", value: "unarmed-strike" },
     ]);
 
     const untransformed = build(ItemEnrichers.GalvanizedClaw, { name: "Galvanized Claw (Untransformed)" });

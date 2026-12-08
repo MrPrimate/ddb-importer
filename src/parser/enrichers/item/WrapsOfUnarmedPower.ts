@@ -62,7 +62,8 @@ export default class WrapsOfUnarmedPower extends DDBEnricherData {
         transferEnchantment: {
           targetItemMatches: [
             { field: "type", value: "weapon" },
-            { field: "system.type.value", value: "natural" },
+            // the character's Unarmed Strike, not every natural weapon (a bite or claws)
+            { field: "system.identifier", value: "unarmed-strike" },
           ],
           effectId: utils.namedIDStub(`wrapsOUPow${this.bonus}`, { prefix: "enchant", postfix: "ef" }),
           activityId: utils.namedIDStub("wrapsOfUnarmedPower", { postfix: "core" }),

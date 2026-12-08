@@ -68,7 +68,8 @@ export default class DemonArmor extends DDBEnricherData {
         transferEnchantment: {
           targetItemMatches: [
             { field: "type", value: "weapon" },
-            { field: "system.type.value", value: "natural" },
+            // the character's Unarmed Strike, not every natural weapon (a bite or claws)
+            { field: "system.identifier", value: "unarmed-strike" },
           ],
           effectId: utils.namedIDStub("demonArmr", { prefix: "enchant", postfix: "ef" }),
           activityId: utils.namedIDStub("demonArmr", { postfix: "core" }),

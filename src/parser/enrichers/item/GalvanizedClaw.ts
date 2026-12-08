@@ -124,7 +124,8 @@ export default class GalvanizedClaw extends DDBEnricherData {
         transferEnchantment: {
           targetItemMatches: [
             { field: "type", value: "weapon" },
-            { field: "system.type.value", value: "natural" },
+            // the character's Unarmed Strike, not every natural weapon (a bite or claws)
+            { field: "system.identifier", value: "unarmed-strike" },
           ],
           effectId: GalvanizedClaw.EFFECT_ID,
           activityId: GalvanizedClaw.ACTIVITY_ID,

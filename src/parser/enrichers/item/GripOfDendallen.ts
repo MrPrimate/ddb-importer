@@ -124,7 +124,8 @@ export default class GripOfDendallen extends DDBEnricherData {
     const transfer: IDDBImporterTransferEnchantmentFlags = {
       targetItemMatches: [
         { field: "type", value: "weapon" },
-        { field: "system.type.value", value: "natural" },
+        // the character's Unarmed Strike, not every natural weapon (a bite or claws)
+        { field: "system.identifier", value: "unarmed-strike" },
       ],
       effectId: GripOfDendallen.GRIP_EFFECT_ID,
       activityId: GripOfDendallen.GRIP_ACTIVITY_ID,
