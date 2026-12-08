@@ -52,6 +52,12 @@ describe("DDBDescriptions.getDuration", () => {
     expect(result.seconds).toBe(3600);
   });
 
+  it("reads the cap on a 2024 repeated save as the duration", () => {
+    const result = DDBDescriptions.getDuration("The target has the Stunned condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 10 minutes, it succeeds automatically.");
+    expect(result.units).toBe("minute");
+    expect(result.seconds).toBe(600);
+  });
+
   it("parses 'for 3 round'", () => {
     const result = DDBDescriptions.getDuration("for 3 round");
     expect(result.type).toBe("round");

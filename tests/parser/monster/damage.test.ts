@@ -459,6 +459,32 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     const dmg = makeDamage("Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands.");
     expect(dmg.versatileCondition).toBe("");
   });
+
+  it("splits a miss clause's roll off the hit", () => {
+    const dmg = makeDamage("Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage. Miss: The target takes 3 (1d6) slashing damage.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["1d8 + 3"]);
+    expect(dmg.missParts.map((p) => [p.number, p.denomination])).toEqual([[1, 6]]);
+    expect(dmg.missLabel).toBe("Miss Damage");
+    expect(dmg.missSelf).toBe(false);
+  });
+
+  it("reads a hit-or-miss roll the attacker takes as its own", () => {
+    const dmg = makeDamage("Ranged Attack Roll: +5, range 60 ft. Hit: 9 (2d8) lightning damage. Hit or Miss: The test drake takes 5 (1d10) force damage.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["2d8"]);
+    expect(dmg.missParts.map((p) => [p.number, p.denomination])).toEqual([[1, 10]]);
+    expect(dmg.missLabel).toBe("Hit or Miss Damage");
+    expect(dmg.missSelf).toBe(true);
+  });
+
+  it("takes no flat number from a miss clause as a roll", () => {
+    const dmg = makeDamage("Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage. Miss: The next attack gains a +1 bonus. Option one deals 2 (1d4) acid damage.", { isAttack: true });
+    expect(dmg.missParts).toEqual([]);
+  });
+
+  it("reads a roll DDB prints in doubled brackets", () => {
+    const dmg = makeDamage("Ranged Spell Attack: +5 to hit, range 30 ft., one target. Hit: 10 ((3d6)) necrotic damage.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["3d6"]);
+  });
 });
 
 describe("DDBMonsterDamage damage modes beside save damage", () => {

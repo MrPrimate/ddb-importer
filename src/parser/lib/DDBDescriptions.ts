@@ -1196,13 +1196,17 @@ export default class DDBDescriptions {
       expiry: null,
     };
     const re = /for (\d+) (minute|hour|round|turn|day|month|year)/;
-    const match = text.match(re);
+    // the 2024 repeat-save wording caps the effect without a "for": "it repeats the save at the end
+    // of each of its turns ... After 1 minute, it succeeds automatically"
+    const capped = /\bAfter (\d+) (minute|hour|round|turn|day|month|year)s?, (?:it|the target|the creature|that creature|they) succeeds? automatically/i;
+    const match = text.match(re) ?? text.match(capped);
     if (match) {
       let seconds = parseInt(match[1]);
-      result.type = match[2];
-      result.units = match[2];
+      const unit = match[2].toLowerCase();
+      result.type = unit;
+      result.units = unit;
       result.value = match[1];
-      switch (match[2]) {
+      switch (unit) {
         case "minute": {
           result.minutes = parseInt(match[1]);
           seconds *= 60;

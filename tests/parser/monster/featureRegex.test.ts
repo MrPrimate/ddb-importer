@@ -237,6 +237,16 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     expect(target.template.units).toBe("ft");
   });
 
+  it("reads an area that reaches only enemies as enemy targets", () => {
+    const target = makeFeatureMock({ strippedHtml: "Wisdom Saving Throw: DC 15, each enemy in a 60-foot Emanation originating from the test lion. Failure: The target has the Frightened condition." }).getTarget();
+    expect([target.template.type, target.affects.type]).toEqual(["radius", "enemy"]);
+  });
+
+  it("keeps creatures when the area names creatures as well as enemies", () => {
+    const target = makeFeatureMock({ strippedHtml: "Each creature in a 20-foot-radius Sphere takes 7 (2d6) fire damage, and each enemy in it has the Prone condition." }).getTarget();
+    expect(target.affects.type).not.toBe("enemy");
+  });
+
   it("parses '90-foot line'", () => {
     const mock = makeFeatureMock({ strippedHtml: "The creature emits a 90-foot line that is 10 feet wide." });
     const target = mock.getTarget();
@@ -731,6 +741,11 @@ describe("DDBMonsterFeature.prototype.getOtherCastSpells", () => {
     expect(spells.map((s: any) => s.name)).toEqual(["Fireball", "Ice Storm", "Lightning Bolt"]);
     expect(spells.every((s: any) => s.consumeType === "itemUses")).toBe(true);
     expect(spells.every((s: any) => !s.ability)).toBe(true);
+  });
+
+  it("reads a 2014 slot-free cast with the spell named in lower case", () => {
+    const mock = makeCastMock("The test hunter casts the command spell, without expending a spell slot. Beasts have disadvantage on the saving throw.");
+    expect(mock.getOtherCastSpells().map((s: any) => s.name)).toEqual(["command"]);
   });
 
   it("drops the either from a choice of spells cast through Spellcasting", () => {

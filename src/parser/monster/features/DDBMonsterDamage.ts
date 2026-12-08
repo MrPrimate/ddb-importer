@@ -65,6 +65,12 @@ export class DDBMonsterDamage {
   replacesVersatile = false;
   /** The condition of an "or ... damage if X" alternative kept as a Versatile activity. */
   versatileCondition = "";
+  /** Damage an attack's "Miss:" or "Hit or Miss:" clause deals outside any save. */
+  missParts: I5eDamagePart[] = [];
+  /** "Miss Damage" or "Hit or Miss Damage". */
+  missLabel = "";
+  /** The miss clause's damage is the monster's own ("Hit or Miss: The fluxcharger takes ..."). */
+  missSelf = false;
   /** Hit damage taken on a later turn ("takes 21 (6d6) acid damage at the start of each of its turns"). */
   recurringParts: IDDBMonsterActionDataDamagePart[] = [];
   /** The sentence the recurring damage comes from, and the turn boundary it lands on. */
@@ -76,6 +82,13 @@ export class DDBMonsterDamage {
   #savesOffset: number | null = null;
 
   /**
+   * Where an attack's "Miss:" or "Hit or Miss:" clause starts in `hit`, and the rolls in it that no
+   * save asks for ("Miss: 3 (1d6) Acid damage", "Hit or Miss: The beast takes 5 (1d10) force
+   * damage"). None of them is the hit's: they are their own damage activity.
+   */
+  #miss: { at: number; label: string; matches: TDamageMatch[] } | null = null;
+
+  /**
    * The roll read last, wherever it went, with its printed dice from before the modifier became
    * "@mod": a type choice repeats them ("(4d6 + 4) necrotic damage or (4d6 + 4) radiant damage") and
    * is that roll's, even when it went to a "Save vs" activity rather than the hit.
@@ -85,7 +98,8 @@ export class DDBMonsterDamage {
   constructor(hit: string, { ddbMonsterFeature, splitSaves = false } : { ddbMonsterFeature: DDBMonsterFeature; splitSaves?: boolean }) {
     // DDB sometimes prints "Hit:1d6 + 4" with no space (Summon Dragon's Rend); the damage expression
     // needs one before the dice
-    this.hit = hit.replace(/\bHit:(?=\S)/g, "Hit: ");
+    // and sometimes doubles the brackets round a roll, "10 ((3d6)) necrotic damage"
+    this.hit = hit.replace(/\bHit:(?=\S)/g, "Hit: ").replace(/\(\((\d+d\d+[^()]*)\)\)/g, "($1)");
 
     this.versatile = false;
 
@@ -148,6 +162,7 @@ export class DDBMonsterDamage {
   }
 
   _generateHitMatches() {
+    this.#findMissClause();
     const startEndRegex = /At the (start|end) of/ig;
     this.hitsMatch = this.hit.split(startEndRegex);
     const matches = [...this.hitsMatch[0].matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[];
@@ -166,7 +181,7 @@ export class DDBMonsterDamage {
           && !(/\bsav(?:e|ing throw)\b/i).test(sentenceBefore(dmg)));
       matches.push(...leading);
     }
-    this.hitMatches = matches;
+    this.hitMatches = this.#withoutMissRolls(matches);
     if (this.hitsMatch.length > 1) {
       this.saves.type = this.hitsMatch[1];
       this.saves.hit = this.hitsMatch[2];
@@ -179,10 +194,57 @@ export class DDBMonsterDamage {
       if (this.hitsMatch.length > 1) this.#savesOffset = this.hitsMatch[0].length + this.hitsMatch[1].length;
       const saveMatches = [...this.hitsMatch[0].matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[];
       logger.debug(`${this.ddbMonsterFeature.name} Damage matches`, { hit: this.hit, saveMatches, hitsMatch: this.hitsMatch });
-      if (this.splitSaves) this.hitMatches = saveMatches;
+      if (this.splitSaves) this.hitMatches = this.#withoutMissRolls(saveMatches);
       this.saves.type = this.hitsMatch[1];
       this.saves.hit = this.hitsMatch[2];
     }
+    // a save asked before the miss clause ends there: "Hit or Miss: The beast takes 5 (1d10) force
+    // damage" after it is not the save's damage
+    if (this.#miss && this.#savesOffset !== null && this.saves.hit && this.#miss.at > this.#savesOffset) {
+      this.saves.hit = this.saves.hit.slice(0, this.#miss.at - this.#savesOffset);
+    }
+  }
+
+  /**
+   * Takes an attack's miss clause rolls out of the hit's: the save rolls there stay with the save
+   * text, the others are kept for the clause's own damage activity.
+   */
+  #withoutMissRolls(matches: TDamageMatch[]): TDamageMatch[] {
+    const at = this.#miss?.at;
+    return at === undefined ? matches : matches.filter((dmg) => (dmg.index ?? 0) < at);
+  }
+
+  #findMissClause(): void {
+    const miss = this.ddbMonsterFeature.isAttack ? (/\b(Hit or )?Miss\s*:/i).exec(this.hit) : null;
+    if (!miss) return;
+    const at = miss.index;
+    // the clause's own sentence: an option list runs on after it ("Miss: A patch of green slime
+    // covers ... Rot Grub Pot. ...")
+    const sentenceEnd = this.hit.slice(at + miss[0].length).search(/\.(?:\s|$)/);
+    const end = sentenceEnd < 0 ? this.hit.length : at + miss[0].length + sentenceEnd;
+    const missRolls = ([...this.hit.matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[])
+      .filter((dmg) => (dmg.index ?? 0) >= at && (dmg.index ?? 0) < end
+        && (/\d+d\d+/).test(dmg.groups.dice ?? "")
+        && !SAVE_OR_RECURRING_DAMAGE_CONTEXT.test(this.hit.slice(at, dmg.index ?? 0) + (dmg.groups.prefix ?? "")));
+    this.#miss = { at, label: miss[1] ? "Hit or Miss Damage" : "Miss Damage", matches: missRolls };
+  }
+
+  /** The miss clause's own rolls, for the feature's damage activity beside the attack. */
+  _generateMissDamage() {
+    if (!this.#miss) return;
+    this.missParts = this.#miss.matches.map((dmg) => {
+      const { finalDamage } = this._getHitMatchDamage(dmg, { printedBonus: true });
+      if (!finalDamage) return null;
+      return SystemHelpers.buildDamagePart({
+        damageString: finalDamage,
+        types: DDBMonsterDamage._getDamageTypes(this.hit, dmg.groups.type),
+        stripMod: false,
+      });
+    }).filter((part) => part !== null);
+    this.missLabel = this.#miss.label;
+    const clause = this.hit.slice(this.#miss.at).replace(/^[^:]*:\s*/, "");
+    // "Hit or Miss: The fluxcharger takes 5 (1d10) force damage" hurts the monster itself
+    this.missSelf = (/^the (?!target\b)[\w'’ -]+? takes\b/i).test(clause);
   }
 
   /**
@@ -567,6 +629,7 @@ export class DDBMonsterDamage {
       this._generateHitMatch(match);
     }
     this._generateRecurringParts();
+    this._generateMissDamage();
 
     if (["start", "end"].includes(this.saves.type ?? "")) {
       this._generateOnStartEndDamage();

@@ -53,6 +53,20 @@ describe("_multiSaveActivityGeneration - sectioned text", () => {
     expect(outlines[0].options.saveOverride).toEqual({ ability: ["con"], dc: { calculation: "", formula: "15" } });
   });
 
+  it("spends nothing on the later sections unless asked", () => {
+    expect(generate(ARCANE_CANNON).map((outline) => outline.options.generateConsumption)).toEqual([false, false]);
+  });
+
+  it("spends the primary's use on each later mode when asked", () => {
+    expect(generate(ARCANE_CANNON, { sectionConsumption: true }).map((outline) => outline.options.generateConsumption))
+      .toEqual([true, true]);
+  });
+
+  it("never spends on sections beside an attack, which can be what a hit adds", () => {
+    const outlines = generate(ARCANE_CANNON, { sectionConsumption: true, skipFirstSection: false });
+    expect(outlines.every((outline) => outline.options.generateConsumption === false)).toBe(true);
+  });
+
   it("gives each activity the damage of its own section", () => {
     const [frostShot, poisonSpray] = generate(ARCANE_CANNON);
 

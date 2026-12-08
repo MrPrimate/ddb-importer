@@ -854,6 +854,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
     targetOverrideForSection = null,
     flatTargetFor = null,
     maxExtras = DDBActivityFactoryMixin.MULTI_SAVE_MAX_EXTRAS,
+    sectionConsumption = false,
   }: {
     text: string;
     primarySave?: I5eActivitySave | null;
@@ -869,6 +870,12 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
      */
     flatTargetFor?: ((text: string) => I5eActivityTarget) | null;
     maxExtras?: number;
+    /**
+     * Labelled modes after the first spend what the first does. Only where the first section is
+     * the primary activity's own mode (`skipFirstSection`): beside an attack, a section can be what
+     * a hit adds rather than an alternative to it.
+     */
+    sectionConsumption?: boolean;
   }): void {
     if (this._multiSaveGenerated) return;
     this._multiSaveGenerated = true;
@@ -886,6 +893,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
           || DDBActivityFactoryMixin.multiSaveFallbackName(save);
         outlines.push(DDBActivityFactoryMixin.#multiSaveOutline({
           name, save, section: slice.section, noSpellslot, sectionDamage, targetOverrideForSection,
+          consumption: sectionConsumption && skipFirstSection,
         }));
       }
     } else {
@@ -975,6 +983,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
 
   static #multiSaveOutline({
     name, save, section, damageSection = null, flatTarget = null, noSpellslot, sectionDamage, targetOverrideForSection,
+    consumption = false,
   }: {
     name: string;
     save: IParsedSave;
@@ -986,6 +995,8 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
     noSpellslot: boolean;
     sectionDamage: boolean;
     targetOverrideForSection: ((section: string) => I5eActivityTarget | null) | null;
+    /** Spend what the primary activity spends: one mode of several, each a use of the feature. */
+    consumption?: boolean;
   }): IAdditionalActivityOutline {
     const damageParts = !sectionDamage
       ? []
@@ -1010,7 +1021,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
         generateDamage: damageParts.length > 0,
         generateActivation: true,
         generateTarget: true,
-        generateConsumption: false,
+        generateConsumption: consumption,
         includeBaseDamage: false,
         damageParts,
         onSave: save.half ? "half" : "none",

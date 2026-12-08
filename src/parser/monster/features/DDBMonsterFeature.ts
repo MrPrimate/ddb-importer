@@ -689,6 +689,40 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   }
 
   /**
+   * An attack's "Miss: 3 (1d6) Acid damage" or "Hit or Miss: The fluxcharger takes 5 (1d10) force
+   * damage" is not the hit's damage: it is its own damage activity, rolled after the attack. A
+   * save in the clause keeps its rolls on the save activity.
+   */
+  #queueMissDamage() {
+    const damage = this.ddbMonsterDamage;
+    if (!damage || damage.missParts.length === 0 || !this.enricher.addAutoAdditionalActivities) return;
+    if ((this.enricher.additionalActivities ?? []).length > 0 || this.enricher.type) return;
+    const hitOrMiss = damage.missLabel === "Hit or Miss Damage";
+    this.additionalActivities.push({
+      name: damage.missLabel,
+      type: "damage",
+      options: {
+        noeffect: true,
+        generateDamage: true,
+        damageParts: damage.missParts,
+        includeBaseDamage: false,
+        generateConsumption: false,
+        activationOverride: {
+          type: "special",
+          value: null,
+          condition: hitOrMiss ? "After the attack, whether it hits or misses" : "When the attack misses",
+        },
+        ...(damage.missSelf
+          ? {
+            targetOverride: this.#selfTarget,
+            rangeOverride: { value: null, units: "self", special: "" },
+          }
+          : {}),
+      },
+    });
+  }
+
+  /**
    * Marks a feature that rolls an attack, save or damage as magical when its text says its own
    * effect is magic (a magical eye ray, a creature that "magically emits psychic energy"), so
    * Magic Resistance and similar traits apply to it. A weapon attack keeps its damage nonmagical
@@ -1496,6 +1530,14 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       // attack's target is its own, whatever creature a rider picks
       target.affects.type = "creature";
       if (affectedRangeTarget.count) target.affects.count = affectedRangeTarget.count;
+    }
+
+    // "each enemy in a 500-foot Emanation": an area that reaches only the monster's foes. Text that
+    // also names creatures ("each creature ... and each enemy") is left as creatures
+    if (["", "creature"].includes(target.affects.type ?? "") && target.template.type !== ""
+      && (/\b(?:each|every|all|any) (?:other )?enem(?:y|ies)\b/i).test(matchText)
+      && !(/\b(?:each|every|all|any) (?:other )?creatures?\b/i).test(matchText)) {
+      target.affects.type = "enemy";
     }
 
     if (target.affects.type === "" && this.meleeAttack) {
@@ -2459,6 +2501,8 @@ ${this.data.system.description.value}
       skipFirstSection: this.isSave && !this.isAttack,
       targetOverrideForSection: (section) => this.#sectionSaveTarget(section),
       flatTargetFor: (text) => this.#sectionTarget(text),
+      // a use on the feature: "activityUses" on a mode would point at a pool it does not have
+      sectionConsumption: !this.usesOnActivity && !this.enricher.usesOnActivity,
     });
   }
 
@@ -3639,7 +3683,12 @@ ${this.data.system.description.value}
     const lairRegex = /While in its lair, the (?:.*) can cast (?<spells>.*?), (?<components>requiring no (?:(?:verbal|somatic|material|spell|spellcasting),? (?:(?:or|and) )?)*components and )?using the same spellcasting ability as its Spellcasting action./i;
     const lairMatch = this.strippedHtml.match(lairRegex);
 
-    const matches = basicMatch ?? useMatch ?? canCastMatch ?? lairMatch ?? this.strippedHtml.match(bareRegex);
+    // a 2014 slot-free cast names its spell in lower case: "The keeper casts the command spell,
+    // without expending a spell slot."
+    const slotFreeRegex = /\bcasts the (?<spells>[a-z][\w’' -]*?) spell,? without expending a spell slot\b/;
+
+    const matches = basicMatch ?? useMatch ?? canCastMatch ?? lairMatch ?? this.strippedHtml.match(bareRegex)
+      ?? this.strippedHtml.match(slotFreeRegex);
     const spells: IMonsterSpellcastingSpell[] = [];
     const matchGroups = matches?.groups;
     if (!matchGroups) return spells;
@@ -3845,6 +3894,7 @@ ${this.data.system.description.value}
       this.#queueDamageModes();
       this.#queueNaturalWeaponAlternative();
       this.#queueRecurringDamage();
+      this.#queueMissDamage();
       this.#queueReleaseChecks();
       this.#queueLairOptionUtilities();
       await this.#buildLairCastOptions();
