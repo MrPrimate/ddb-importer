@@ -2259,6 +2259,7 @@ export { default as TorchbearersReach } from "./TorchbearersReach";
 export { default as TordalfrsRebuttal } from "./TordalfrsRebuttal";
 export { default as TormachsBlessedWeapon } from "./TormachsBlessedWeapon";
 export { default as TorpedoAmmunition } from "./TorpedoAmmunition";
+export { default as Torpor } from "./Torpor";
 export { default as TorrdoksMagnificentForgery } from "./TorrdoksMagnificentForgery";
 export { default as TorrentTaiaha } from "./TorrentTaiaha";
 export { default as TortureTools } from "./TortureTools";

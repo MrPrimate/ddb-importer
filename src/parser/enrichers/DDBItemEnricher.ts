@@ -398,6 +398,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Burnt Othur Fumes (Inhaled)": "Burnt Othur Fumes",
     "Dust of the Mummy (Inhaled)": "Dust of the Mummy",
     "Thessaltoxin (Ingested or Injury)": "Thessaltoxin",
+    "Torpor (Ingested)": "Torpor",
     // a poison with no enricher of its own; without this the "Whisper (" include hint gives it the
     // Whisper vestige's enricher and Shadow Merge
     "Ivana's Whisper (Inhaled)": "Ivana's Whisper (Inhaled)",
@@ -1173,6 +1174,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Burnt Othur Fumes": ItemEnrichers.BurntOthurFumes,
     "Dust of the Mummy": ItemEnrichers.DustOfTheMummy,
     "Thessaltoxin": ItemEnrichers.Thessaltoxin,
+    "Torpor": ItemEnrichers.Torpor,
     "Potion of Dragon's Breath": ItemEnrichers.PotionOfDragonsBreath,
     "Tarnished Idol of Good Fortunes": ItemEnrichers.TarnishedIdolOfGoodFortunes,
     "Golden Idol of Good Fortunes": ItemEnrichers.GoldenIdolOfGoodFortunes,
