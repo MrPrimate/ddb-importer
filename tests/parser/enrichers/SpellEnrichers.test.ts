@@ -4025,13 +4025,13 @@ describe("Dr Dhrolin's Dictionary of Dinosaurs spell pass (2026-11-27)", () => {
     expect(enricher.effects).toHaveLength(12);
     const slower = enricher.effects.find((hint: IDDBEffectHint) => hint.name === "Evolution/Devolution: Slower");
     expect(slower.changes).toEqual([
-      expect.objectContaining({ key: "system.attributes.movement.speeds.walk", type: "subtract", value: "20", priority: 20 }),
-      expect.objectContaining({ key: "system.attributes.movement.speeds.walk", type: "upgrade", value: "0", priority: 30 }),
+      expect.objectContaining({ key: "system.attributes.movement.speeds.walk", type: "subtract", value: "20", priority: 40 }),
+      expect.objectContaining({ key: "system.attributes.movement.speeds.walk", type: "upgrade", value: "0", priority: 45 }),
     ]);
     const blurred = enricher.effects.find((hint: IDDBEffectHint) => hint.name === "Evolution/Devolution: Blurred Vision");
-    expect(blurred.changes.map((change: IActiveEffectChangeData) => [change.key, change.value])).toEqual([
-      ["token.sight.range", "60"],
-      ["token.detectionModes.lightPerception.range", "60"],
+    expect(blurred.changes.map((change: IActiveEffectChangeData) => [change.key, change.value, change.priority])).toEqual([
+      ["token.sight.range", "60", 50],
+      ["token.detectionModes.lightPerception.range", "60", 50],
     ]);
     const parts = enricher.additionalActivities.map((activity: IDDBAdditionalActivity) => [activity.init?.name, activity.build?.healingPart ?? activity.build?.damageParts?.[0]]);
     expect(parts).toEqual([

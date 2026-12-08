@@ -3,11 +3,15 @@ import { slotFreeActivity } from "./_SlotFreeActivity";
 
 const ATTACK_TYPES = ["mwak", "rwak", "msak", "rsak"];
 
-/** Lower a speed or sense by `value`, but not below 0. */
+/**
+ * Lower a speed or sense by `value`, but not below 0. Item and feature grants set these at priority 20,
+ * so the reduction runs after them (40) and the floor after that (45), both before speed caps such as
+ * Power Word Pain's (`speedCapChanges`, 49 and 50).
+ */
 function lower(value: number, key: string): IActiveEffectChangeData[] {
   return [
-    DDBEnricherData.ChangeHelper.subtractChange(`${value}`, 20, key),
-    DDBEnricherData.ChangeHelper.upgradeChange("0", 30, key),
+    DDBEnricherData.ChangeHelper.subtractChange(`${value}`, 40, key),
+    DDBEnricherData.ChangeHelper.upgradeChange("0", 45, key),
   ];
 }
 
@@ -96,10 +100,11 @@ export default class EvolutionDevolution extends DDBEnricherData {
       ]),
       change("Reduced Darkvision", "Your Darkvision is reduced by 60 feet, to a minimum of 0.", lower(60, darkvision)),
       change("Blurred Vision", "Your normal vision reaches only 60 feet; anything farther is an amorphous blurry shape.", [
-        DDBEnricherData.ChangeHelper.tokenChange("token.sight.range", "downgrade", 60),
+        DDBEnricherData.ChangeHelper.tokenChange("token.sight.range", "downgrade", 60, 50),
         // Foundry sees lit targets through light perception (unlimited by default), not the sight
-        // range; a downgrade, so shorter sight stays short and the mode keeps its own enabled state
-        DDBEnricherData.ChangeHelper.tokenChange("token.detectionModes.lightPerception.range", "downgrade", 60),
+        // range; a downgrade, so shorter sight stays short and the mode keeps its own enabled state. Both run
+        // after the priority 20 sight changes items make.
+        DDBEnricherData.ChangeHelper.tokenChange("token.detectionModes.lightPerception.range", "downgrade", 60, 50),
       ]),
       change("Changed Damage Type", "One of your attacks or abilities that deals damage deals another type: Acid or Poison for Bludgeoning, Piercing or Slashing damage, otherwise Bludgeoning, Piercing or Slashing. Change it by hand."),
     ];
