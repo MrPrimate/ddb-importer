@@ -1200,3 +1200,37 @@ describe("DDBMonsterFeature.prototype._markOwnMagic", () => {
     expect(resist.data.flags.midiProperties).toBeUndefined();
   });
 });
+
+describe("DDBMonsterFeature damage-dealt drains", () => {
+  it.each([
+    "and the wraithling regains hit points equal to that amount.",
+    "the thornback regains a number of hit points equal to the lightning damage dealt.",
+    "the mire hag regains hit points equal to half the necrotic damage dealt.",
+    "the gloomcat regains hit points equal to the amount of necrotic damage dealt.",
+    "the leechling regains hit points equal to the total damage dealt to all targets.",
+    "the drinker regains hit points equal to the damage the creature takes.",
+  ])("reads a heal sized by the damage: %s", (text) => {
+    expect(DDBMonsterFeature.DAMAGE_DEALT_HEAL.test(text)).toBe(true);
+  });
+
+  it.each([
+    "the priest regains hit points equal to 1d10 + its level.",
+    "the ward regains a number of hit points equal to twice the level of the spell.",
+    "the husk regains hit points equal to any even result.",
+    "the brawler gains temporary hit points equal to the damage dealt.",
+  ])("leaves a heal with its own size alone: %s", (text) => {
+    expect(DDBMonsterFeature.DAMAGE_DEALT_HEAL.test(text)).toBe(false);
+  });
+
+  it.each([
+    "The target's hit point maximum is reduced by an amount equal to the necrotic damage taken.",
+    "the target's Hit Point maximum decreases by an amount equal to the damage taken.",
+    "its hit point maximum reduced by an amount equal to half the damage taken.",
+  ])("reads a hit point maximum reduction sized by the damage: %s", (text) => {
+    expect(DDBMonsterFeature.HP_MAX_REDUCTION.test(text)).toBe(true);
+  });
+
+  it("leaves a fixed hit point maximum reduction alone", () => {
+    expect(DDBMonsterFeature.HP_MAX_REDUCTION.test("The target's hit point maximum is reduced by 5 (1d10).")).toBe(false);
+  });
+});

@@ -722,6 +722,70 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     });
   }
 
+  /** "regains hit points equal to that amount", "regains a number of hit points equal to half the necrotic damage dealt" */
+  static DAMAGE_DEALT_HEAL = /\b(?:re)?gains? (?:a number of )?hit points equal to (?:half |twice )?(?:(?:the|that) (?:amount of |total )?)?(?:(?:\w+ )?damage|amount|number|total)\b/i;
+
+  /** "hit point maximum is reduced by an amount equal to the necrotic damage taken" */
+  static HP_MAX_REDUCTION = /\bhit point maximum (?:is )?(?:reduced|decreases) by an amount equal to (?:half )?(?:the |that )(?:\w+ )?damage\b/i;
+
+  /**
+   * A drain whose size is the damage just rolled ("the target's hit point maximum is reduced by an
+   * amount equal to the necrotic damage taken, and the vampire regains hit points equal to that
+   * amount") cannot be passed from one roll to the next, so each part is its own activity rolling
+   * 0, with the amount entered as the situational bonus: a "maximum" damage roll lowers the
+   * target's hit point maximum, and a self heal restores the monster.
+   */
+  #queueDamageDealtDrains() {
+    if (!this.enricher.addAutoAdditionalActivities || this.enricher.type) return;
+    // an enricher's extra heal or damage is its own reading of the drain; a summon beside the
+    // attack (a vampire's Spawn rising) is not
+    const extraTypes = new Set((this.enricher.additionalActivities ?? []).map((extra) => extra.init?.type ?? ""));
+    // a spell list's "(and the ghost regains hit points equal to ...)" note belongs to the spell
+    if ((/^(?:Innate )?Spellcasting\b/).test(this.originalName)) return;
+    const sentences = this.strippedHtml.split(/(?<=[.!?])\s+/);
+    const zeroPart = (type: string): I5eDamagePart => ({
+      ...SystemHelpers.buildDamagePart({ type }),
+      custom: { enabled: true, formula: "0" },
+    });
+    const special = (condition: string) => ({ type: "special", value: null, condition }) as I5eActivityActivation;
+
+    const reduction = extraTypes.has("damage") ? undefined : sentences.find((part) => DDBMonsterFeature.HP_MAX_REDUCTION.test(part));
+    if (reduction && !Object.values(this.data.system.activities ?? {}).some((activity) =>
+      "damage" in activity && (activity.damage?.parts ?? []).some((part) => [...(part.types ?? [])].includes("maximum")))) {
+      this.additionalActivities.push({
+        name: "Hit Point Maximum Reduction",
+        type: "damage",
+        options: {
+          noeffect: true,
+          generateDamage: true,
+          damageParts: [zeroPart("maximum")],
+          includeBaseDamage: false,
+          generateConsumption: false,
+          activationOverride: special(`${reduction.trim()} (enter the reduction as the situational bonus)`),
+        },
+      });
+    }
+
+    const heal = extraTypes.has("heal") ? undefined : sentences.find((part) => DDBMonsterFeature.DAMAGE_DEALT_HEAL.test(part));
+    if (!heal) return;
+    const verb = DDBMonsterFeature.DAMAGE_DEALT_HEAL.exec(heal);
+    if (!verb || !this.#subjectIsMonster(heal.slice(0, verb.index))) return;
+    this.additionalActivities.push({
+      name: "Regain Hit Points",
+      type: "heal",
+      options: {
+        generateDamage: false,
+        includeBaseDamage: false,
+        generateHealing: true,
+        healingPart: zeroPart("healing"),
+        generateConsumption: false,
+        activationOverride: special(`${heal.trim()} (enter the hit points regained as the situational bonus)`),
+        targetOverride: this.#selfTarget,
+        rangeOverride: { value: null, units: "self", special: "" },
+      },
+    } as IAdditionalActivityOutline);
+  }
+
   /**
    * Marks a feature that rolls an attack, save or damage as magical when its text says its own
    * effect is magic (a magical eye ray, a creature that "magically emits psychic energy"), so
@@ -2637,7 +2701,17 @@ ${this.data.system.description.value}
     const before = regain
       ? sentence.split(/\bregains?\b/i)[0]
       : sentence.slice(0, DDBMonsterDamage.TEMP_HP_EXPRESSION.exec(sentence)?.index ?? 0);
-    const pieces = before.split(/,|;|\band\b/i).map((piece) => piece.trim().toLowerCase());
+    return this.#subjectIsMonster(before);
+  }
+
+  /**
+   * Whether the clause ending a sentence's lead-in (the text up to its verb) names the monster as
+   * its subject: "and the titan", a pronoun the sentence has already tied to the monster, or a
+   * subject shared with the clause before ("the scion deals ... and regains").
+   */
+  #subjectIsMonster(before: string): boolean {
+    const pieces = before.split(/,|;|\band\b/i)
+      .map((piece) => piece.trim().toLowerCase().replace(/(?:^|\s+)(?:instead|then|also)$/, "").trim());
     let subject = pieces.pop() ?? "";
     // "the scion deals 10 (3d6) force damage to each swallowed creature and regains 10 hit points":
     // nothing between "and" and "regains", so the clause before names the subject at its start
@@ -2649,9 +2723,15 @@ ${this.data.system.description.value}
       .filter((word) => word.length > 3 && !stop.has(word));
     const namesMonster = (text: string) => words.some((word) => new RegExp(`\\b${word}\\b`).test(text));
     const bare = subject.replace(/^(?:then\s+)?(?:the\s+)?/, "");
-    if (shared) return namesMonster(bare.split(/\s+/).slice(0, 2).join(" "));
+    const lower = before.toLowerCase();
+    const pronoun = (/^(?:it|he|she|they)\b/).exec(bare)?.[0];
+    if (shared) {
+      if (namesMonster(bare.split(/\s+/).slice(0, 2).join(" "))) return true;
+      // "whenever the golem is subjected to acid damage, it takes no damage and instead regains"
+      return Boolean(pronoun) && namesMonster(lower.slice(0, lower.lastIndexOf(bare)));
+    }
     if (namesMonster(bare) && bare.split(/\s+/).length <= 3) return true;
-    return (/^(?:it|he|she|they)$/).test(bare) && namesMonster(before.toLowerCase().slice(0, before.toLowerCase().lastIndexOf(bare)));
+    return bare === pronoun && namesMonster(lower.slice(0, lower.lastIndexOf(bare)));
   }
 
   /**
@@ -2972,6 +3052,75 @@ ${this.data.system.description.value}
     this.data.effects.push(effect);
   }
 
+  /**
+   * A feature giving its target Disadvantage on attack rolls ("the target's Speed is halved, and it
+   * has Disadvantage on attack rolls"), and on the ability checks and saving throws listed with
+   * them, as dnd5e's roll modes. Placed as the lost Reactions
+   * are: on the condition it rides on, else on the speed penalty's effect when it lasts as long,
+   * else on an effect of its own. A feature with an effect already setting the attack mode (an
+   * enricher's, a condition's own) is left alone.
+   */
+  #generateAttackDisadvantageEffect() {
+    this.data.effects ??= [];
+    const linkType = this.#riderLinkType;
+    if (!linkType) return;
+    const handled = this.data.effects.some((effect) => (effect.system?.changes ?? [])
+      .some((change) => change.key.startsWith("system.rolls.attack") || (/\bdisadvantage\.attack\b/i).test(change.key)));
+    if (handled) return;
+    const penalty = DDBDescriptions.attackDisadvantage(this.#riderText(linkType));
+    if (!penalty) return;
+    const C = Effects.ChangeHelper;
+    // per ability, as dnd5e drops an actor-wide check or save mode on actors without stored roll data
+    const changes = [
+      C.disadvantageAttackChange(),
+      ...(penalty.checks ? DICTIONARY.actor.abilities.map((ability) => C.disadvantageAbilityCheckChange(ability.value)) : []),
+      ...(penalty.saves
+        ? [...DICTIONARY.actor.abilities.map((ability) => C.disadvantageAbilitySaveChange(ability.value)), C.disadvantageDeathSaveChange()]
+        : []),
+    ];
+    const label = penalty.checks || penalty.saves ? "Disadvantage" : "Attack Disadvantage";
+    const carrier = penalty.ridesOn
+      ? this.data.effects.find((effect) => (effect.statuses ?? []).includes(penalty.ridesOn as string))
+      : undefined;
+    if (carrier) {
+      // a condition that already imposes it (Poisoned, Blinded) needs no second copy
+      if (!penalty.checks && !penalty.saves
+        && ["poisoned", "blinded", "frightened", "restrained", "prone"].includes(penalty.ridesOn as string)) return;
+      carrier.system ??= {};
+      (carrier.system.changes ??= []).push(...changes);
+      return;
+    }
+    const speed = this.#speedEffect;
+    // a native expiry ends both at the same moment, whatever round count each sentence gave
+    const speedEffect = speed && speed.expiry === penalty.expiry && (speed.expiry || speed.seconds === penalty.seconds)
+      ? this.data.effects.find((effect) => effect._id === speed.id)
+      : undefined;
+    if (speedEffect) {
+      speedEffect.system ??= {};
+      (speedEffect.system.changes ??= []).push(...changes);
+      speedEffect.name = `${speedEffect.name}, ${label}`;
+      return;
+    }
+    const effect = Effects.AutoEffects.BaseEffect(this.data, `${this.name.split("(")[0].trim()}: ${label}`, {
+      transfer: false,
+      durationSeconds: null,
+      description: `Has Disadvantage on ${[
+        "attack rolls",
+        ...(penalty.checks ? ["ability checks"] : []),
+        ...(penalty.saves ? ["saving throws"] : []),
+      ].join(", ")}.`,
+    });
+    effect.system.changes.push(...changes);
+    if (penalty.seconds) {
+      effect.duration.value = penalty.seconds;
+      effect.duration.units = "seconds";
+    }
+    if (penalty.expiry) applyNativeExpiry(effect, penalty.expiry);
+    foundry.utils.setProperty(effect, "flags.ddbimporter.activityTypesMatch", [linkType]);
+    effect._id ??= foundry.utils.randomID();
+    this.data.effects.push(effect);
+  }
+
   async _generateEffects() {
     this._generateAutoEffects({ html: this.strippedHtml });
 
@@ -2985,6 +3134,7 @@ ${this.data.system.description.value}
       this.#generateExtraConditionEffects();
       this.#generateSpeedEffect();
       this.#generateNoReactionsEffect();
+      this.#generateAttackDisadvantageEffect();
     }
     this.enricher.createDefaultEffects();
 
@@ -3896,6 +4046,7 @@ ${this.data.system.description.value}
       this.#queueNaturalWeaponAlternative();
       this.#queueRecurringDamage();
       this.#queueMissDamage();
+      this.#queueDamageDealtDrains();
       this.#queueReleaseChecks();
       this.#queueLairOptionUtilities();
       await this.#buildLairCastOptions();

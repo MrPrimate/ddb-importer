@@ -1480,9 +1480,40 @@ export default class DDBDescriptions {
    * conditions the text checks for. "The charmed target ... can't take reactions" rides on Charmed.
    */
   static noReactions(text: string): IDDBNoReactions | null {
+    const loses = "(?:(?:can't|cannot|can not) (?:take|use) (?:a |any )?(?:(?:bonus )?actions? or )?reactions?\\b|\\b(?:is|be|are) unable to (?:take|use) reactions\\b|\\bcan take no reactions\\b|\\bloses? the ability to (?:take|use) reactions\\b)";
+    return DDBDescriptions.#targetPenalty(text, loses);
+  }
+
+  /**
+   * A feature giving its target Disadvantage on every attack roll for a while: "Until the start of
+   * the alpengrendel's next turn, the target's Speed is halved, and it has Disadvantage on attack
+   * rolls". Read as noReactions reads a lost Reaction. Disadvantage only on attacks against someone
+   * ("has Disadvantage on attack rolls against the hag", "made against creatures other than the
+   * wight") is not every attack, and a list the monster picks from ("attack rolls, ability checks,
+   * or saving throws (the deity's choice)") is not all of them, so both are left out. Ability checks
+   * and saving throws in the same list ("Disadvantage on attack rolls and saving throws") are read
+   * too, unless a "that" narrows them ("ability checks that rely on sight").
+   */
+  static attackDisadvantage(text: string): (IDDBNoReactions & { checks: boolean; saves: boolean }) | null {
+    const list = "\\b(?:has|have) Disadvantage on attack rolls\\b(?! (?:made )?against\\b)(?![^.]*\\bchoice\\b)";
+    const penalty = DDBDescriptions.#targetPenalty(text, list);
+    if (!penalty) return null;
+    const clause = (new RegExp(`${list}([^.]*)`, "i")).exec(utils.nameString(text))?.[1] ?? "";
+    // the roll list ends where the sentence moves on to when or how long
+    const rolls = clause.split(/\b(?:until|for|while|made|before|as|unless)\b/i)[0];
+    // "ability checks, and saving throws that use Strength" narrows the whole list
+    const narrowed = (/\bthat\b/i).test(rolls);
+    return {
+      ...penalty,
+      checks: !narrowed && (/\bability checks\b/i).test(rolls),
+      saves: !narrowed && (/\bsaving throws\b/i).test(rolls),
+    };
+  }
+
+  /** The target's penalty a sentence names with `loses`, its duration and any condition it rides on. */
+  static #targetPenalty(text: string, loses: string): IDDBNoReactions | null {
     const plain = utils.nameString(text);
     const named = "(?:the target|the creature|each creature|that creature|a creature|the affected creature|an affected creature)";
-    const loses = "(?:(?:can't|cannot|can not) (?:take|use) (?:a |any )?(?:(?:bonus )?actions? or )?reactions?\\b|\\b(?:is|be|are) unable to (?:take|use) reactions\\b|\\bcan take no reactions\\b|\\bloses? the ability to (?:take|use) reactions\\b)";
     const regex = new RegExp(`(?:(?<subject>${named}|\\bit|\\bthey)(?: also)? )?${loses}`, "i");
     for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
       if ((/success|^(?:Second|Third) Failure:/i).test(sentence)) continue;
@@ -1636,9 +1667,10 @@ export default class DDBDescriptions {
     const patterns: { name: string; regex: RegExp; damage?: boolean; strict?: boolean; reject?: (found: RegExpExecArray) => boolean }[] = [
       { name: "conditionSearch", regex: /\[\[\/save (?<ability>\w+) (?<dc>\d\d) format=long\]\](?:,)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?:&(?:amp;)?Reference\[(?<condition>\w+)\]{\w+})?\s?(?:for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
       // "against this magic" is common 2014 monster phrasing (Dreadful Glare)
-      { name: "rawConditionSearch", regex: /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)(?:,| against this magic)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?<condition>\w+)?\s?(?:for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
+      // "or fall unconscious for 10 minutes", "or fall asleep and remain unconscious for 1 minute"
+      { name: "rawConditionSearch", regex: /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)(?:,| against this magic)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the|fall )\s?(?:knocked |asleep and remain )?(?<condition>\w+)?\s?(?:for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
       // "fails a death saving throw or dies" is the trigger, not a save the feature calls for
-      { name: "rawNoDC", regex: /(?<ability>\w+)? (?<!\bdeath )(?<type>saving throw|check)(?:,| against this magic)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?<condition>\w+)?\s?(?:for (\d+)\s?(?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
+      { name: "rawNoDC", regex: /(?<ability>\w+)? (?<!\bdeath )(?<type>saving throw|check)(?:,| against this magic)? or (?<hint>have the|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the|fall )\s?(?:knocked |asleep and remain )?(?<condition>\w+)?\s?(?:for (\d+)\s?(?<durationType>minute|round|hour)| until)?(.*)??(?:.|$)/ig },
       { name: "rawDamageConditionSearch", regex: /DC (?<dc>\d+) (?<ability>\w+) (?<type>saving throw|check)(?:,| against this magic)? or take (?<fixed>\d+) \((?<damageValue>\d+d\d+(?:\s*[-+]\s*\d+)?)\) (?<damageType>\w+) damage and (?<hint>have the|then be|be |be cursed|become|die|contract|have|it can't|suffer|gain|lose the)\s?(?:knocked )?(?<condition>\w+)?\s?(?:for (?<durationUnits>\d+) (?<durationType>minute|round|hour)| until)?(.*)?(?:.|$)/ig, damage: true },
       // lazy up to the first "Failure:", so "First Failure: ... Restrained" wins over "Second Failure: ... Petrified";
       // "Failure: The target gains the Frightened condition" (Chafkhem's Dreadful Glare) reads the same.

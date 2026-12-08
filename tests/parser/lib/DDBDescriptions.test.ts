@@ -311,6 +311,16 @@ describe("DDBDescriptions.parseStatusCondition", () => {
     expect(result.duration.value).toBeNull();
   });
 
+  it.each([
+    ["fall unconscious", "Each creature in that area must succeed on a DC 13 Constitution saving throw or fall unconscious for 10 minutes.", 10],
+    ["fall asleep and remain unconscious", "The target must succeed on a DC 12 Wisdom saving throw or fall asleep and remain unconscious for 1 minute.", 1],
+  ])("reads 'or %s' as Unconscious", (_label, text, minutes) => {
+    const result = DDBDescriptions.parseStatusCondition({ text });
+    expect(result.success).toBe(true);
+    expect(result.condition).toBe("unconscious");
+    expect(result.duration).toEqual({ value: minutes, units: "minutes" });
+  });
+
   it("parses a numeric duration.value when a duration phrase is present", () => {
     const result = DDBDescriptions.parseStatusCondition({ text: "DC 14 Constitution saving throw or be poisoned for 1 minute" });
     expect(result.success).toBe(true);
@@ -1416,6 +1426,38 @@ describe("DDBDescriptions.noReactions", () => {
     ["a reaction mentioned in passing", "It can't glide while carrying heavy objects (though it can drop any held items as part of its reaction)."],
   ])("reads nothing from %s", (_label, text) => {
     expect(DDBDescriptions.noReactions(text)).toBeNull();
+  });
+});
+
+describe("DDBDescriptions.attackDisadvantage", () => {
+  it("reads the target's Disadvantage beside a speed penalty, with its duration", () => {
+    const result = DDBDescriptions.attackDisadvantage("Failure: 14 (4d6) Cold damage. Until the start of the yeti's next turn, the target's Speed is halved, and it has Disadvantage on attack rolls. Success: Half damage only.");
+    expect(result).toMatchObject({ ridesOn: null, expiry: "sourceStart" });
+  });
+
+  it.each([
+    ["attack rolls and saving throws until the end of its next turn", false, true],
+    ["attack rolls, ability checks, and saving throws made before the start of the bard's next turn", true, true],
+    ["attack rolls and ability checks until the start of its next turn", true, false],
+    ["attack rolls and on ability checks that rely on sight", false, false],
+    ["attack rolls, ability checks, and saving throws that use Strength until the curse ends", false, false],
+  ])("reads the other rolls listed in 'Disadvantage on %s'", (list, checks, saves) => {
+    expect(DDBDescriptions.attackDisadvantage(`Hit: 7 (2d6) Necrotic damage, and the target has Disadvantage on ${list}.`))
+      .toMatchObject({ checks, saves });
+  });
+
+  it("reads a hit's Disadvantage", () => {
+    expect(DDBDescriptions.attackDisadvantage("Hit: 7 (2d6) Radiant damage, and the target has Disadvantage on attack rolls until the end of its next turn.")?.expiry).toBe("targetEnd");
+  });
+
+  it.each([
+    ["Disadvantage against one creature", "Hit: 7 (2d6) Psychic damage, and the target has Disadvantage on attack rolls against the hag until the end of its next turn."],
+    ["the monster's own penalty", "While in sunlight, the brute has Disadvantage on attack rolls."],
+    ["Disadvantage on attacks made against others", "Until the start of the ghoul's next turn, the target has Disadvantage on attack rolls made against creatures other than the ghoul."],
+    ["a list the monster picks from", "The target must succeed on a DC 15 Wisdom saving throw or have Disadvantage on attack rolls, ability checks, or saving throws (the idol's choice) until the end of its next turn."],
+    ["a success clause", "On a successful save, the target has Disadvantage on attack rolls until the end of its next turn."],
+  ])("reads nothing from %s", (_label, text) => {
+    expect(DDBDescriptions.attackDisadvantage(text)).toBeNull();
   });
 });
 

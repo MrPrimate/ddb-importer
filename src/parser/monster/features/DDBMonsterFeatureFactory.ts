@@ -922,6 +922,115 @@ export default class DDBMonsterFeatureFactory {
     this.#legendaryCopies = [];
   }
 
+  /**
+   * The lead of a 2014 action whose options DDB prints as actions of their own: "Breath Weapons
+   * (Recharge 5-6). The dragon uses one of the following breath weapons.", "Roar (3/Day). ... the
+   * effect is different, as detailed below.", "Songs of the Old Ways (Recharge 5-6). The chosen
+   * sings one of the following songs:". The offer must close the paragraph (or say "as detailed
+   * below"): "remove one of the following conditions from it: blinded, deafened ..." lists its
+   * choices in place. Returns the words the options are named with ("breath", "roar") and whether
+   * the lead ends on a colon, which introduces a list of whatever names follow.
+   */
+  static optionLead(name: string, text: string): { keywords: string[]; listed: boolean } | null {
+    const plain = text.replace(/\s+/g, " ").trim();
+    const sentences = plain.split(/(?<=[.:!?])\s+/);
+    const last = sentences[sentences.length - 1] ?? "";
+    const offersHere = (/\bone of the following\b[^.:]*[.:]$/i).test(last);
+    if (!offersHere && !(/\bas detailed below\b/i).test(plain)) return null;
+    const words = `${name.replace(/\(.*$/, "")} ${(/\bone of the following ([\w' -]+)/i).exec(last)?.[1] ?? ""}`
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .filter((word) => word.length > 3 && !["following", "effects", "options", "these", "with"].includes(word))
+      .map((word) => word.replace(/s$/, ""));
+    return { keywords: Array.from(new Set(words)), listed: last.endsWith(":") };
+  }
+
+  /** Headings that are always actions of their own, never one of a lead's options. */
+  static NOT_AN_OPTION = /^(?:Multiattack|Spellcasting|Innate Spellcasting|Change Shape|Frightful Presence|Legendary Resistance)\b/i;
+
+  /**
+   * Whether a feature after a lead is one of its options: named with the lead's words ("Fire
+   * Breath" after "Breath Weapons"), or, after a lead ending on a colon, any heading that is not an
+   * action in its own right (an attack, something with its own uses, Spellcasting, Change Shape).
+   */
+  static isLeadOption(feature: { name: string; data?: I5eWeaponItem | I5eFeatItem | null }, lead: { keywords: string[]; listed: boolean }): boolean {
+    const name = feature.name ?? "";
+    if (DDBMonsterFeatureFactory.NOT_AN_OPTION.test(name)) return false;
+    if (feature.data?.system?.uses?.max) return false;
+    const named = lead.keywords.some((word) => new RegExp(`\\b${word}s?\\b`, "i").test(name));
+    if (named) return true;
+    if (!lead.listed) return false;
+    return !Object.values(feature.data?.system?.activities ?? {}).some((activity) => activity.type === "attack");
+  }
+
+  /**
+   * Point a 2014 lead's separately printed options at its uses: each option spends one of the
+   * lead's uses through a `type:identifier` target (dnd5e re-links it to the item, as for a
+   * legendary copy), the lead itself spends nothing so a use is not counted twice, and an option
+   * with no area of its own takes the lead's ("Each creature within 500 feet of the sphinx ...
+   * must make a saving throw", the hollyphant's 30-foot cone).
+   */
+  static linkLeadOptions(lead: I5eWeaponItem | I5eFeatItem, options: (I5eWeaponItem | I5eFeatItem)[]): void {
+    const identifier = lead.system.identifier;
+    if (!identifier) return;
+    const target = `${lead.type}:${identifier}`;
+    const leadActivities = Object.values(lead.system.activities ?? {});
+    const leadTarget = leadActivities.find((activity) => activity.target?.template?.type)?.target ?? null;
+    const leadRange = leadActivities.find((activity) => activity.target?.template?.type)?.range ?? null;
+    for (const activity of leadActivities) {
+      if (!activity.consumption?.targets) continue;
+      activity.consumption.targets = activity.consumption.targets.filter((consumption) => !(consumption.type === "itemUses" && !consumption.target));
+    }
+    for (const option of options) {
+      for (const activity of Object.values(option.system.activities ?? {})) {
+        if (!activity.consumption) continue;
+        const targets = (activity.consumption.targets ?? []).filter((consumption) => !(consumption.type === "itemUses" && !consumption.target));
+        activity.consumption.targets = [
+          ...targets,
+          { type: "itemUses", target, value: "1", scaling: { mode: "", formula: "" } },
+        ];
+        if (leadTarget && !activity.target?.template?.type) {
+          activity.target = foundry.utils.mergeObject(activity.target ?? {}, {
+            template: foundry.utils.deepClone(leadTarget.template),
+            affects: { ...foundry.utils.deepClone(leadTarget.affects ?? {}), type: activity.target?.affects?.type || leadTarget.affects?.type || "creature" },
+          });
+          if (leadRange && !activity.range?.units) activity.range = foundry.utils.deepClone(leadRange);
+        }
+      }
+    }
+  }
+
+  /**
+   * Find the 2014 leads whose options DDB prints as separate actions (see optionLead) and link
+   * them (see linkLeadOptions). Options are the run of features straight after the lead; a single
+   * follower is not a menu. A lead whose type and identifier another item shares is left alone.
+   */
+  finishLeadOptions() {
+    const all = Object.values(this.features).flat();
+    for (const type of ["action", "bonus", "reaction", "special"] as TDDBMonsterActionType[]) {
+      const features = this.features[type] ?? [];
+      for (let i = 0; i < features.length; i++) {
+        const lead = features[i];
+        if (!lead.data?.system?.uses?.max) continue;
+        const activities = Object.values(lead.data.system.activities ?? {});
+        if (activities.some((activity) => activity.type !== "utility")) continue;
+        const leadText = DDBMonsterFeatureFactory.optionLead(lead.name, utils.stripHtml(lead.html ?? "").trim());
+        if (!leadText) continue;
+        const options: DDBMonsterFeature[] = [];
+        for (let j = i + 1; j < features.length && DDBMonsterFeatureFactory.isLeadOption(features[j], leadText); j++) {
+          options.push(features[j]);
+        }
+        if (options.length < 2) continue;
+        const shared = all.some((feature) => feature !== lead
+          && feature.data?.type === lead.data.type
+          && feature.data?.system?.identifier === lead.data.system.identifier);
+        if (shared) continue;
+        DDBMonsterFeatureFactory.linkLeadOptions(lead.data, options.map((option) => option.data).filter((data) => !!data));
+        i += options.length;
+      }
+    }
+  }
+
   async generateActions(html: string, type: TDDBMonsterActionType = "action") {
     if (!html || html.trim() == "") return;
 

@@ -204,3 +204,76 @@ describe("DDBMonsterFeatureFactory legendary copies", () => {
     expect(copy.system.description.value).toBe(`<div class="ddb">\n<section class="secret">\n<p><strong>Gloom Touch.</strong> Costs $' and $& gold.</p>\n<p>Hidden.</p></section>\nShown.</div>`);
   });
 });
+
+describe("DDBMonsterFeatureFactory lead options", () => {
+  const own = { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } };
+
+  function feature(name: string, html: string, { uses = null, type = "save", consumption = [] as any[], template = "" }: { uses?: string | null; type?: string; consumption?: any[]; template?: string } = {}): any {
+    const built = action(name, { uses, consumption });
+    built.html = html;
+    const activity = built.data.system.activities.abc;
+    activity.type = type;
+    activity.target = { template: { type: template, size: template ? "30" : "", units: "ft" }, affects: { type: "" } };
+    activity.range = { units: template ? "self" : "" };
+    return built;
+  }
+
+  function lead(features: any[]) {
+    const result = factory();
+    result.features.action.push(...features);
+    result.finishLeadOptions();
+    return features;
+  }
+
+  it("spends the lead's uses from each named option and none from the lead, stopping at the next action", () => {
+    const [breath, fire, sleep, shape] = lead([
+      feature("Breath Weapons", "<p><strong>Breath Weapons (Recharge 5-6).</strong> The drake uses one of the following breath weapons.</p>", { uses: "1", type: "utility", consumption: [own] }),
+      feature("Fire Breath", "<p><strong>Fire Breath.</strong> The drake exhales fire in a 30-foot line.</p>"),
+      feature("Sleep Breath", "<p><strong>Sleep Breath.</strong> The drake exhales sleep gas in a 30-foot cone.</p>"),
+      feature("Change Shape", "<p><strong>Change Shape.</strong> The drake polymorphs.</p>", { type: "utility" }),
+    ]);
+    expect(breath.data.system.activities.abc.consumption.targets).toEqual([]);
+    for (const option of [fire, sleep]) {
+      expect(option.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:breath-weapons" }]);
+    }
+    expect(shape.data.system.activities.abc.consumption.targets).toEqual([]);
+  });
+
+  it("gives options with no area the lead's, and reads 'as detailed below'", () => {
+    const [, first, second] = lead([
+      feature("Roar", "<p><strong>Roar (3/Day).</strong> The test sphinx roars, and the effect is different, as detailed below. Each creature within 30 feet must make a saving throw.</p>", { uses: "3", type: "utility", consumption: [own], template: "radius" }),
+      feature("First Roar", "<p><strong>First Roar.</strong> Each creature that fails a DC 12 Wisdom saving throw is frightened.</p>"),
+      feature("Second Roar", "<p><strong>Second Roar.</strong> Each creature that fails a DC 12 Wisdom saving throw is deafened.</p>"),
+    ]);
+    for (const option of [first, second]) {
+      expect(option.data.system.activities.abc.target.template).toMatchObject({ type: "radius", size: "30" });
+      expect(option.data.system.activities.abc.target.affects.type).toBe("creature");
+      expect(option.data.system.activities.abc.range.units).toBe("self");
+    }
+  });
+
+  it("takes any heading after a lead ending on a colon until an action in its own right", () => {
+    const [, a, b, spellcasting] = lead([
+      feature("Songs of Old", "<p><strong>Songs of Old (Recharge 5-6).</strong> The test bard sings one of the following songs:</p>", { uses: "1", type: "utility", consumption: [own] }),
+      feature("Harvest Hymn", "<p><strong>Harvest Hymn.</strong> Allies regain hit points.</p>", { type: "heal" }),
+      feature("Wicker Chant", "<p><strong>Wicker Chant.</strong> Each creature must make a DC 12 Dexterity saving throw.</p>"),
+      feature("Spellcasting", "<p><strong>Spellcasting.</strong> The test bard casts one of the following spells:</p>", { type: "utility" }),
+    ]);
+    expect([a, b].map((option) => option.data.system.activities.abc.consumption.targets[0]?.target)).toEqual(["feat:songs-of-old", "feat:songs-of-old"]);
+    expect(spellcasting.data.system.activities.abc.consumption.targets).toEqual([]);
+  });
+
+  it("leaves a choice listed in place, and a lone follower, alone", () => {
+    const [healing, teleport] = lead([
+      feature("Corrupted Mending", "<p><strong>Corrupted Mending (Recharge 6).</strong> The test fiend can remove one of the following conditions from it: blinded or deafened. The target then gains 1 level of exhaustion.</p>", { uses: "1", type: "utility", consumption: [own] }),
+      feature("Teleport", "<p><strong>Teleport.</strong> The test fiend teleports.</p>", { type: "utility" }),
+    ]);
+    expect(healing.data.system.activities.abc.consumption.targets).toEqual([own]);
+    expect(teleport.data.system.activities.abc.consumption.targets).toEqual([]);
+    const [roar] = lead([
+      feature("Roar", "<p><strong>Roar (1/Day).</strong> The test lion uses one of the following roars.</p>", { uses: "1", type: "utility", consumption: [own] }),
+      feature("Fear Roar", "<p><strong>Fear Roar.</strong> Each creature must make a DC 12 Wisdom saving throw.</p>"),
+    ]);
+    expect(roar.data.system.activities.abc.consumption.targets).toEqual([own]);
+  });
+});

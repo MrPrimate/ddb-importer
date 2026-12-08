@@ -48,6 +48,7 @@ DDBMonster.prototype._generateFeatures = async function (this: DDBMonster) {
   this.featureFactory.generatePartyVillainActions(this.source.characteristicsDescription ?? "");
   await this.featureFactory.generateActions(`${this.featureFactory.html.villain}`, "villain");
   this.featureFactory.finishLegendaryCopies();
+  this.featureFactory.finishLeadOptions();
 
   this.items.push(
     ...this.featureFactory.actions,
