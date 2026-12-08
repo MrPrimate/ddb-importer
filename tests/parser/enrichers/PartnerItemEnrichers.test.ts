@@ -2375,3 +2375,200 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 2 (2026-12-07)", (
   });
 
 });
+
+describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", () => {
+
+  const ob = (Enricher: TEnricher, name: string, parsingType = "consumable") => named(Enricher, name, 160, {}, parsingType);
+
+  /** The activities an override func leaves, as [type, name, condition]. */
+  const afterFunc = (enricher: any, activities: Record<string, any>) => {
+    const data = { system: { activities } };
+    enricher.override.func({ enricher: { data } });
+    return Object.values(data.system.activities).map((activity: any) => [activity.type, activity.name, activity.activation?.condition ?? ""]);
+  };
+  const restricted = () => ({
+    attack: { type: "attack", name: "", activation: { type: "action" } },
+    night: { type: "attack", name: "Restriction: At night.", activation: { type: "action" } },
+  });
+
+  it("names the Lunar weapons' night attack and keeps the weapon's damage on it", () => {
+    const axe = ob(ItemEnrichers.LunarWeapon, "Lunar Battleaxe", "weapon");
+    expect(axe.activity).toEqual({ additionalDamageIncludeBase: true });
+    expect(afterFunc(axe, restricted())).toEqual([["attack", "", ""], ["attack", "At Night", "At night"]]);
+    // the family root is an ammunition record standing in for any weapon
+    const root = ob(ItemEnrichers.LunarWeapon, "Lunar Weapon");
+    expect(root.activity).toBeNull();
+    expect(root.override).toBeNull();
+    // other books' "Lunar" weapons the name hints reach keep their parse
+    expect(named(ItemEnrichers.LunarWeapon, "Lunar Dagger", 151, {}, "weapon").activity).toBeNull();
+    // only the night restriction is renamed
+    const other = { other: { type: "attack", name: "Restriction: Against fiends.", activation: { type: "action" } } };
+    expect(afterFunc(axe, other)).toEqual([["attack", "Restriction: Against fiends.", ""]]);
+  });
+
+  it("keeps the Lunar Fan's Deflect and the Lunar Frying Pan's Guard beside the night attack", () => {
+    const fan = ob(ItemEnrichers.LunarFan, "Lunar Fan", "weapon");
+    expect(fan.activity).toEqual({ additionalDamageIncludeBase: true });
+    expect(fan.additionalActivities[0].init.name).toBe("Deflect");
+    expect(afterFunc(fan, restricted())[1]).toEqual(["attack", "At Night", "At night"]);
+    const pan = ob(ItemEnrichers.LunarFryingPan, "Lunar Frying Pan", "weapon");
+    expect(pan.activity).toEqual({ additionalDamageIncludeBase: true });
+    expect(effect(pan, "Frying Pan Guard").changes[0]).toMatchObject({ key: "system.attributes.ac.bonus" });
+    expect(afterFunc(pan, restricted())[1]).toEqual(["attack", "At Night", "At night"]);
+  });
+
+  it("gives Obojima's Lunar Glaive the night attack and leaves Ebon Tides' its reach", () => {
+    const obojima = ob(ItemEnrichers.LunarLances, "Lunar Glaive", "weapon");
+    expect(obojima.activity).toEqual({ additionalDamageIncludeBase: true });
+    expect(afterFunc(obojima, restricted())[1]).toEqual(["attack", "At Night", "At night"]);
+    const ebon = named(ItemEnrichers.LunarLances, "Lunar Glaive", 151, {}, "weapon");
+    expect(ebon.activity).toBeNull();
+    const data = { system: { properties: ["rch"], range: { value: 10, reach: null } } };
+    ebon.override.func({ enricher: { data } });
+    expect(data.system.range).toEqual({ value: null, reach: 20 });
+  });
+
+  it("builds the potions' riders, effects and rolls", () => {
+    const voice = ob(ItemEnrichers.KeeningVoice, "Keening Voice");
+    expect(voice.type).toBe("enchant");
+    expect(voice.additionalActivities[0].overrides).toMatchObject({
+      activationType: "bonus",
+      rangeValue: 60,
+      data: { attack: { ability: "none", bonus: "@skills.prf.total", flat: true }, damage: { parts: [{ number: 1, denomination: 6, types: ["thunder"] }] } },
+    });
+    expect(voice.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId("Keening Wail")]);
+
+    // the rolled dice total doubles, not the dice count; a part's flat bonus is added back after it
+    const pop = effect(ob(ItemEnrichers.KineticPop, "Kinetic Pop"), "Kinetic Pop").changes;
+    expect(pop.map((change: any) => [change.key, change.value, change.type])).toEqual([
+      ...["base", "versatile"].flatMap((part) => [
+        [`system.damage.${part}.custom.enabled`, "true", "override"],
+        [`system.damage.${part}.custom.formula`, `2 * ((@{item.damage.${part}.number})d(@{item.damage.${part}.denomination}))`, "override"],
+        [`system.damage.${part}.custom.formula`, `2 * ((@{item.damage.${part}.number})d(@{item.damage.${part}.denomination})) + @{item.damage.${part}.bonus}`, "override"],
+      ]),
+      ["system.damage.versatile.custom.enabled", "true", "override"],
+      ["system.damage.versatile.custom.formula", "2 * ((@{item.damage.base.number})d(@{item.damage.base.denomination} + 2))", "override"],
+    ]);
+    expect(JSON.parse(pop[7].conditions).v[1]).toEqual({ o: "NOT", v: { k: "item.damage.versatile.number", o: "gte", v: 1 } });
+    expect(JSON.parse(pop[0].conditions)).toEqual({ k: "item.damage.base.number", o: "gte", v: 1 });
+    expect(JSON.parse(pop[1].conditions).v[1]).toEqual({ k: "item.damage.base.bonus", o: "empty", v: true });
+    expect(JSON.parse(pop[2].conditions).v[1]).toEqual({ k: "item.damage.base.bonus", o: "empty", v: false });
+    expect(ob(ItemEnrichers.KineticPop, "Kinetic Pop").activity.data.restrictions).toEqual({ type: "weapon", allowMagical: false });
+
+    expect(effect(ob(ItemEnrichers.LanguageLore, "Language Lore"), "Language Lore").changes[0])
+      .toMatchObject({ key: "system.traits.languages.value", value: "ALL" });
+    const nostalgia = effect(ob(ItemEnrichers.ManifestedNostalgia, "Manifested Nostalgia"), "Manifested Nostalgia");
+    expect(nostalgia.changes.map((change: any) => [change.key, change.value, change.type]))
+      .toEqual([["system.abilities.str.value", "10", "downgrade"], ["system.abilities.dex.value", "10", "downgrade"]]);
+
+    const cocoon = ob(ItemEnrichers.LastResort, "Last Resort");
+    expect(cocoon.activity.data.roll.formula).toBe("1d6 * 10 + 1d4");
+    expect(effect(cocoon, "Last Resort: Cocoon")).toMatchObject({
+      changes: [{ key: "system.traits.di.value", value: "ALL" }, { key: "system.attributes.movement.multiplier", value: "0" }],
+      statuses: ["Incapacitated"],
+      options: { durationSeconds: null, expiry: null },
+    });
+    expect(effect(ob(ItemEnrichers.MindTransfer, "Mind Transfer"), "Mind Transfer: Transferred")).toMatchObject({
+      activityMatch: "First Touch",
+      statuses: ["Unconscious"],
+      options: { durationSeconds: 3600 },
+    });
+    expect(ob(ItemEnrichers.LifetimeSupply, "Lifetime Supply").activity.data.roll.formula).toBe("(1d4 + 2) * 100");
+
+    const lifeSteal = ob(ItemEnrichers.LifeSteal, "Life-Steal");
+    expect(lifeSteal.override.uses).toMatchObject({ max: "2", autoDestroy: true });
+    // the unspent dose uncorks and the uncorked one drinks: the other order costs more than the uses left
+    expect(lifeSteal.activity).toMatchObject({ activationType: "action", rangeValue: 10, itemConsumeValue: "1 + 99 * min(1, @item.uses.spent)" });
+    expect(lifeSteal.additionalActivities[0].overrides).toMatchObject({
+      addItemConsume: true,
+      itemConsumeValue: "1 + 99 * (1 - min(1, @item.uses.spent))",
+      data: { healing: { custom: { formula: "0" } } },
+    });
+
+    const arcana = ob(ItemEnrichers.LiquidArcana, "Liquid Arcana").activity;
+    expect(arcana.additionalConsumptionTargets).toEqual([{ type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level", formula: "" } }]);
+    expect(arcana.data.consumption.scaling).toEqual({ allowed: true, max: "4" });
+    expect(ob(ItemEnrichers.LiquidArcana, "Liquid Arcana").additionalActivities[0].overrides.additionalConsumptionTargets)
+      .toEqual([{ type: "attribute", target: "spells.pact.value", value: "-min(1,max(0,@spells.pact.max - @spells.pact.value)) * min(1,max(0,5 - @spells.pact.level))" }]);
+
+    expect(findSRDItemSummon("Liquid Cat")).toMatchObject({ activityName: "Pour", activationType: "bonus", profiles: [{ creature: "Cat" }] });
+    expect(ob(ItemEnrichers.Mosspot, "Mosspot").activity.data.profiles[0].name).toBe("Mosslings#5322030");
+  });
+
+  it("offers Merriment and Mind Over Might's choices as one effect each", () => {
+    const merriment = ob(ItemEnrichers.Merriment, "Merriment").effects;
+    expect(merriment).toHaveLength(18);
+    expect(effect(ob(ItemEnrichers.Merriment, "Merriment"), "Merriment (Stealth)").changes).toEqual([
+      expect.objectContaining({ key: "system.skills.ste.value", value: "2", type: "upgrade" }),
+      expect.objectContaining({ key: "check", value: "-1", type: "dnd5e.advantage", conditions: JSON.stringify({ o: "NOT", v: { k: "roll.skill", o: "exact", v: "ste" } }) }),
+    ]);
+    const might = ob(ItemEnrichers.MindOverMight, "Mind Over Might").effects;
+    expect(might.map((hint: any) => hint.name)).toEqual(["Mind Over Might (Intelligence)", "Mind Over Might (Wisdom)"]);
+    expect(might[1].changes.slice(0, 2).map((change: any) => [change.key, change.value, change.type]))
+      .toEqual([["system.skills.ath.ability", "wis", "override"], ["system.skills.acr.ability", "wis", "override"]]);
+  });
+
+  it("targets what the potions are poured on and tracks the long-lived ones on the drinker", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.LiquidDisguise, "Liquid Disguise"],
+      [ItemEnrichers.MelodiousBirdCalls, "Melodious Bird Calls"],
+      [ItemEnrichers.MindTransfer, "Mind Transfer"],
+      [ItemEnrichers.NewLife, "New Life"],
+      [ItemEnrichers.ObjectEmbodiment, "Object Embodiment"],
+    ] as [TEnricher, string][]) {
+      const potion = ob(Enricher, name);
+      expect(potion.override.trackingEffect).toBe(true);
+      expect(potion.activity).toMatchObject({ name: "Drink", targetType: "self", rangeSelf: true });
+    }
+    for (const [Enricher, name, type] of [
+      [ItemEnrichers.LiquidDispel, "Liquid Dispel", "creatureOrObject"],
+      [ItemEnrichers.LiquidLockpick, "Liquid Lockpick", "object"],
+      [ItemEnrichers.LiquidMending, "Liquid Mending", "object"],
+      [ItemEnrichers.MachineOil, "Machine Oil", "object"],
+      [ItemEnrichers.MoveAThing, "Move A Thing", "object"],
+      [ItemEnrichers.OilOfTheTrademarkFlourish, "Oil of the Trademark Flourish", "object"],
+    ] as [TEnricher, string, string][]) {
+      expect(ob(Enricher, name).activity.data.target.affects).toMatchObject({ type, count: "1" });
+    }
+    expect(ob(ItemEnrichers.LiquidLockpick, "Liquid Lockpick").activity.data.roll).toMatchObject({ formula: "1d4", name: "DC Reduction" });
+    const elixir = ob(ItemEnrichers.LunarElixir, "Lunar Elixir");
+    expect(elixir.activity.data.target.template).toMatchObject({ type: "cylinder", size: "20", height: "300" });
+    expect(elixir.activity.data.behaviors).toHaveLength(1);
+    expect(elixir.effects[0]).toMatchObject({ name: "Lunar Elixir: Moon Gravity", standalone: true });
+    const trance = ob(ItemEnrichers.MeditativeTrance, "Meditative Trance");
+    expect(trance.override?.trackingEffect).toBeUndefined();
+    expect(trance.activity.data.duration).toMatchObject({ units: "spec" });
+    expect(effect(trance, "Meditative Trance").options).toMatchObject({ durationSeconds: null, expiry: "shortRest" });
+    const magic = ob(ItemEnrichers.NewlyFoundMagic, "Newly Found Magic");
+    expect(magic.activity).toMatchObject({ name: "Drink", targetType: "self" });
+    expect(effect(magic, "Newly Found Magic").options).toMatchObject({ durationSeconds: null });
+    expect(ob(ItemEnrichers.KeysToTheSandcastle, "Keys to the Sandcastle", "wondrous").stopDefaultActivity).toBe(true);
+  });
+
+  it("builds the wondrous items' checks, uses and areas", () => {
+    expect(ob(ItemEnrichers.Keytar, "Keytar", "wondrous").activity).toMatchObject({
+      type: "check",
+      activationType: "minute",
+      data: { range: { units: "self" }, check: { ability: "cha", associated: ["prf"] } },
+    });
+    const teapot = ob(ItemEnrichers.LafulasIronTeapot, "Lafula's Iron Teapot", "wondrous");
+    expect(teapot.override.uses).toMatchObject({ max: "1", recovery: [] });
+    expect(teapot.activity.data.target.affects.count).toBe("6");
+    const curses = teapot.effects.map((hint: any) => hint.name);
+    expect(curses).toContain("Lafula's Curse: Attacks");
+    expect(curses.every((name: string) => name.startsWith("Lafula's Curse: "))).toBe(true);
+    expect(effect(teapot, "Lafula's Curse: Attacks").options.durationSeconds).toBe(31536000);
+    expect(effect(teapot, "Lafula's Curse: Attacks").options.description).toContain("the tea's maker");
+    expect(effect(teapot, "Lafula's Curse: Resilience").activityMatch).toBe("Brew Tea");
+    expect(teapot.additionalActivities[0]).toMatchObject({
+      init: { name: "Curse Damage", type: "damage" },
+      overrides: { data: { damage: { parts: [{ number: 1, denomination: 8, types: ["necrotic"] }] } } },
+    });
+    const pinwheel = ob(ItemEnrichers.OikisPinwheel, "Oiki's Pinwheel", "wondrous");
+    expect(pinwheel.override.uses).toMatchObject({ max: "1" });
+    expect(pinwheel.activity.data.target).toMatchObject({ affects: { type: "enemy" }, template: { type: "sphere", size: "120" } });
+    expect(effect(pinwheel, "Oiki's Pinwheel: Stunned").options).toMatchObject({ durationSeconds: 60 });
+    expect(ob(ItemEnrichers.OnlyMembersJacket, "Only Members Jacket", "wondrous").activity).toMatchObject({ activationType: "action", targetType: "self" });
+  });
+
+});

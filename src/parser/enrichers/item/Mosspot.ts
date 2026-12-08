@@ -1,0 +1,57 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/**
+ * Mosspot (Obojima: Tales from the Tall Grass): you polymorph into a mossling spirit, as the spell,
+ * for 1 hour without Concentration. A transform into the book's Mosslings, named by its DDB id so the
+ * profile resolver finds it, with dnd5e's Polymorph settings: Temporary Hit Points equal to the
+ * form's Hit Points. Reverting at the end of the hour is by hand, as for any dnd5e transform.
+ */
+export default class Mosspot extends DDBEnricherData {
+
+  static MOSSLINGS = "Mosslings#5322030";
+
+  override get type(): IDDBActivityType {
+    return DDBEnricherData.ACTIVITY_TYPES.TRANSFORM;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      type: DDBEnricherData.ACTIVITY_TYPES.TRANSFORM,
+      name: "Drink",
+      activationType: "bonus",
+      activationCondition: "No Concentration",
+      overrideActivation: true,
+      targetType: "self",
+      rangeSelf: true,
+      noTemplate: true,
+      addItemConsume: true,
+      itemConsumeValue: "1",
+      data: {
+        duration: { value: "1", units: "hour", special: "", override: true },
+        transform: { customize: true, mode: "", preset: "" },
+        settings: {
+          preset: "",
+          effects: ["otherOrigin", "origin", "spell"],
+          keep: ["hp", "type"],
+          merge: [],
+          other: [],
+          spellLists: [],
+          transformTokens: true,
+          minimumAC: "",
+          tempFormula: "@source.attributes.hp.max",
+        },
+        profiles: [{
+          _id: foundry.utils.randomID(),
+          name: Mosspot.MOSSLINGS,
+          uuid: "",
+          cr: "",
+          level: { min: null, max: null },
+          sizes: [],
+          types: [],
+          movement: [],
+        }],
+      },
+    };
+  }
+
+}

@@ -646,6 +646,17 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     activationCondition: "Recite the book's ritual: the shadows are loyal to you and carry out your instructions; once per week, restored by hand",
     profiles: [{ creature: "Shadow", count: "1d4 + 2" }],
   },
+  // Obojima: Tales from the Tall Grass: poured out, the potion becomes a cat that serves as a familiar
+  {
+    match: "Liquid Cat",
+    activityName: "Pour",
+    placement: "primary",
+    activationType: "bonus",
+    activationCondition: "The cat serves you as a familiar, as if from the Find Familiar spell",
+    range: { value: 5, units: "ft" },
+    duration: { value: "24", units: "hour", special: "Or until it drops to 0 Hit Points" },
+    profiles: [{ creature: "Cat" }],
+  },
 ];
 
 /** The summon an item's DDB name maps to, if any: the first table entry its name contains. */
