@@ -599,6 +599,31 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     range: { value: 10, units: "ft" },
     profiles: [{ creature: "Poisonous Snake" }],
   },
+  // Obojima: Tales from the Tall Grass: thrown, the bottle shatters into a soda slime, the book's own
+  // stat block, acting of its own volition
+  {
+    match: "Bottled Slime",
+    activityName: "Throw",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Throw the potion to an unoccupied space: the soda slime acts of its own volition, not under your control",
+    uncontrolled: true,
+    range: { value: 30, units: "ft" },
+    duration: { value: "", units: "spec", special: "Until it is destroyed" },
+    profiles: [{ creature: "Soda Slime" }],
+  },
+  // Obojima: Tales from the Tall Grass: poured out, the potion becomes 10 corrupted muks (the book's
+  // own stat block) under your control until destroyed
+  {
+    match: "Corruption Cocktail",
+    activityName: "Pour Out",
+    placement: "primary",
+    activationType: "action",
+    activationCondition: "Pour the potion out: 10 corrupted muks appear, under your control until destroyed",
+    rangeSpecial: "Where you pour the potion",
+    duration: { value: "", units: "spec", special: "Until destroyed" },
+    profiles: [{ creature: "Corrupted Muk", count: "10" }],
+  },
   // The Griffon's Saddlebag: Book One: the grown spire tree's dryad guards its door, loyal to you, and once
   // per dawn an attacked tree creates a treant to defend it; neither is under your control
   {
@@ -669,7 +694,7 @@ export function findSRDItemSummon(name: string | null | undefined): ISRDItemSumm
  * Creatures DDB publishes once for both rulesets. They parse to a single actor, so they take a
  * single key: a key per ruleset would give two keys fighting over one compendium document.
  */
-const SINGLE_PRINTING = ["Giant Fly"];
+const SINGLE_PRINTING = ["Giant Fly", "Soda Slime", "Corrupted Muk"];
 
 /** The key a summoned SRD creature is stored under, shared by every spell and item that calls it. */
 export function srdCreatureKey(name: string, is2014: boolean): string {

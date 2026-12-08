@@ -267,6 +267,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     // the SRD summon table matches these too; their enrichers extend that one
     "Staff of Ruling": "Staff of Ruling",
     "Bracers of the Iron Octopus": "Bracers of the Iron Octopus",
+    "Bottled Slime": "Bottled Slime",
+    "Carla Cackletooth's Corruption Cocktail": "Carla Cackletooth's Corruption Cocktail",
+    "Carla Cackletooth’s Corruption Cocktail": "Carla Cackletooth's Corruption Cocktail",
     "Mourningsteel Ghost Candle": "Mourningsteel Ghost Candle",
     "Nimbus, First Staff of the Thunderbirds": "Nimbus, First Staff of the Thunderbirds",
     "Conspirator's Coat": "Conspirator's Coat",

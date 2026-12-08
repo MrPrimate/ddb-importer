@@ -7,7 +7,8 @@ import { findSRDItemSummon, srdCreatureKey } from "./SRDItemSummonTable";
 /**
  * DDB monster ids for the ordinary creatures SRD magic items and spells call, per ruleset. Giant Fly and
  * Avatar of Death are Dungeon Master's Guide monsters DDB publishes once for both rulesets; the
- * Peryton is a Monster Manual creature outside the SRD that Find Greater Steed names.
+ * Peryton is a Monster Manual creature outside the SRD that Find Greater Steed names. The soda slime
+ * and corrupted muk are Obojima: Tales from the Tall Grass monsters its potions call, one id for both.
  *
  * Every id here must also be in the proxy's no-auth summon list (NO_AUTH_SUMMON_IDS in
  * ddb-proxy-private's module/ddb/monsters.js), or users without a Patreon key cannot fetch it.
@@ -126,6 +127,8 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Red Dragon Wyrmling": { "2014": "16993", "2024": "5195179" },
   "Silver Dragon Wyrmling": { "2014": "17014", "2024": "5195206" },
   "White Dragon Wyrmling": { "2014": "17058", "2024": "5195268" },
+  "Soda Slime": { "2014": "5322050", "2024": "5322050" },
+  "Corrupted Muk": { "2014": "5321990", "2024": "5321990" },
 };
 
 /**
