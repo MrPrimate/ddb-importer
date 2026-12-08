@@ -3972,17 +3972,17 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   #generateAttunement() {
     if (!("attunement" in this.data.system)) return;
+    const attunement = this.#attunementType();
+    if (attunement) this.data.system.attunement = attunement;
+  }
+
+  /** The item's attunement, or null when DDB says it takes none. */
+  #attunementType(): "optional" | "required" | null {
     // the printed heading wins over DDB's flag, which says some of these items can't be attuned
     // (Longspike, Ring of Fungal Symbiosis)
-    if (DDBItem.optionalAttunementSections(this.ddbDefinition.description ?? "")) {
-      this.data.system.attunement = "optional";
-    } else if (this.ddbItem.isAttuned || this.ddbDefinition.canAttune) {
-      if (this.ddbName.startsWith("Spell Gem")) {
-        this.data.system.attunement = "optional";
-      } else {
-        this.data.system.attunement = "required";
-      }
-    }
+    if (DDBItem.optionalAttunementSections(this.ddbDefinition.description ?? "")) return "optional";
+    if (!this.ddbItem.isAttuned && !this.ddbDefinition.canAttune) return null;
+    return this.ddbName.startsWith("Spell Gem") ? "optional" : "required";
   }
 
   /**
@@ -4013,6 +4013,23 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         }
       }
       if (attuned) foundry.utils.setProperty(activity, "visibility.requireAttunement", true);
+    }
+  }
+
+  /**
+   * An unattuned item's magic does not work, and dnd5e hides only its casts. The enricher factory
+   * gates the activities it builds or overrides (`_applyDefaultActivityVisibility`); this gates the
+   * parser's own on an item that requires attunement (a reaction, a save, a utility), unless an
+   * enricher set the activity's `requireMagic` either way. Attacks stay usable, as an unattuned magic
+   * weapon still attacks as a weapon.
+   */
+  #requireAttunementForParsedActivities() {
+    if (this.#attunementType() !== "required") return;
+    const activities = Object.values((foundry.utils.getProperty(this.data, "system.activities") ?? {}) as Record<string, I5eActivity>);
+    for (const activity of activities) {
+      if (activity.type === "attack") continue;
+      if (foundry.utils.getProperty(activity, "visibility.requireMagic") !== undefined) continue;
+      foundry.utils.setProperty(activity, "visibility.requireMagic", true);
     }
   }
 
@@ -5501,6 +5518,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       await this.enricher.cleanup();
       // after the enricher, which may delete the utility outright (Helm of Telepathy)
       DDBItem.freeDuplicateUseUtility(this.data);
+      this.#requireAttunementForParsedActivities();
       this.#dropUnspentTextUses();
 
     } catch (err) {

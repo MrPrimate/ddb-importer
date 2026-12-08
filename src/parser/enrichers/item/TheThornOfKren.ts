@@ -13,6 +13,16 @@ export default class TheThornOfKren extends DDBEnricherData {
     return true;
   }
 
+  // touching the thorn forces the DC 18 attunement save, so that save is usable before the item is attuned;
+  // the curse's frenzy save only applies while attuned
+  override get activity(): IDDBActivityData | null {
+    const dc = foundry.utils.getProperty(this.ddbEnricher.originalActivity ?? {}, "save.dc.formula");
+    if (String(dc) !== "18") return null;
+    return {
+      data: { visibility: { requireMagic: false } },
+    };
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       {
