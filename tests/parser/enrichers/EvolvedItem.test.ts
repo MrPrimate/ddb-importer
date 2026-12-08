@@ -194,11 +194,28 @@ describe("EvolvedItem enricher", () => {
       ddbParser: { ddbDefinition: { id: 11914391 }, raw: { itemSpells } },
     });
     expect(enricher.shippedSpellNames).toEqual(["Moonbeam"]);
-    expect(enricher.additionalActivities.map((a) => a.init?.name)).toEqual(["Cast Fount of Moonlight"]);
+    // Lunar keeps the Crusading cast its family evolved through
+    expect(enricher.additionalActivities.map((a) => a.init?.name)).toEqual(["Cast Crusader's Mantle", "Cast Fount of Moonlight"]);
+  });
+
+  it("ties DDB's shipped casts to the enchantment of the property that grants them", async () => {
+    const activities: Record<string, any> = {
+      moon: { type: "cast", name: "Moonbeam (Heliacal Wand of Celestial Prowess)" },
+      sun: { type: "cast", name: "Sunburst (Heliacal Wand of Celestial Prowess)" },
+      other: { type: "utility", name: "Moonbeam" },
+    };
+    const enricher = makeEnricherData(EvolvedItem, {
+      name: "Heliacal Wand of Celestial Prowess", actions: null, data: { system: { activities } },
+    });
+    // cleanup links them before it stops for the missing items compendium
+    await enricher.cleanup();
+    expect(activities.moon.flags.dnd5e.dependentOn).toBe(EvolvedItemProperties.enchantmentId(property("Lunar")));
+    expect(activities.sun.flags.dnd5e.dependentOn).toBe(EvolvedItemProperties.enchantmentId(property("Heliacal")));
+    expect(activities.other.flags).toBeUndefined();
   });
 
   it("ships Resistant as nine disabled toggles hanging off the enchantment", () => {
-    const enricher = enricherFor("Resistant Blade of the Guardian");
+    const enricher = enricherFor("Resistant Cloak");
     const riders = enricher.effects.filter((hint) => !hint.standalone && hint.raw?.type !== "enchantment");
     expect(riders).toHaveLength(9);
     for (const rider of riders) {
@@ -208,6 +225,29 @@ describe("EvolvedItem enricher", () => {
       expect(rider.raw?.system?.changes?.[0]?.key).toBe("system.traits.dr.value");
     }
     expect(enricher.additionalActivities).toEqual([]);
+  });
+
+  it("stacks the lower properties an example family's record evolved through", () => {
+    const enricher = enricherFor("All-Seeing Blade of the Guardian");
+    expect(enricher.lowerProperties.map((p) => p.name)).toEqual(["Studious", "Resistant"]);
+    const enchantments = enricher.effects.filter((hint) => !hint.standalone && hint.raw?.type === "enchantment");
+    expect(enchantments.map((hint) => hint.raw?._id)).toEqual(
+      ["Studious", "Resistant", "All-Seeing"].map((name) => EvolvedItemProperties.enchantmentId(property(name))),
+    );
+    // only the record's own property sets the rarity
+    const rarityKeys = enchantments.map((hint) => hint.raw!.system!.changes!.some((c: any) => c.key === "system.rarities"));
+    expect(rarityKeys).toEqual([false, false, true]);
+    expect(enricher.effects.filter((hint) => hint.raw?.system?.changes?.[0]?.key === "system.traits.dr.value" && !hint.standalone))
+      .toHaveLength(9);
+    expect(enricher.additionalActivities.map((a) => a.init?.name)).toEqual(["Studious: Add 1d6"]);
+
+    expect(enricherFor("Studious Blade of the Guardian").lowerProperties).toEqual([]);
+    expect(enricherFor("Tranquil Rod of the Honed Mind").additionalActivities.map((a) => a.init?.name))
+      .toEqual(["Cast Synaptic Static", "Cast Mind Blank"]);
+    expect(enricherFor("Subjugating Breastplate of the Tyrant").additionalActivities.map((a) => a.init?.name))
+      .toEqual(["Cast Yolande's Regal Presence", "Cast Dominate Monster"]);
+    // a property off its family's path stands alone
+    expect(enricherFor("Withering Blade of the Guardian").lowerProperties).toEqual([]);
   });
 
   it("dual-arms Spellguarding and scopes Quickening's disadvantage to reaction attacks", () => {

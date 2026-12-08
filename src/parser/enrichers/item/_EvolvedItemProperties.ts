@@ -179,6 +179,18 @@ export const EVOLVED_PROPERTIES: IEvolvedProperty[] = [
   },
 ];
 
+/**
+ * The printed example families and the properties each evolves through, lowest first. An example
+ * record keeps every lower property of its family ("Resistant Blade of the Guardian" is also
+ * Studious); a property applied to any other base stands alone.
+ */
+export const EVOLVING_FAMILIES: Record<string, string[]> = {
+  "Blade of the Guardian": ["Studious", "Resistant", "All-Seeing"],
+  "Breastplate of the Tyrant": ["Regal", "Subjugating"],
+  "Rod of the Honed Mind": ["Vigilant", "Psionic", "Tranquil"],
+  "Wand of Celestial Prowess": ["Crusading", "Lunar", "Heliacal"],
+};
+
 interface IRiderSpec {
   /** Distinguishes the DM's-choice toggles (damage type, ability). */
   variant?: string;
@@ -236,6 +248,16 @@ export default class EvolvedItemProperties {
   static find(itemName: string): IEvolvedProperty | undefined {
     const prefix = itemName.trim().split(/\s+/)[0] ?? "";
     return EvolvedItemProperties.byName(prefix);
+  }
+
+  /** The lower properties an example family's record evolved through, lowest first; none off the family path. */
+  static lowerProperties(itemName: string): IEvolvedProperty[] {
+    const [prefix = "", ...rest] = itemName.trim().split(/\s+/);
+    const path = EVOLVING_FAMILIES[rest.join(" ")] ?? [];
+    const index = path.findIndex((name) => name.toLowerCase() === prefix.toLowerCase());
+    return path.slice(0, Math.max(index, 0))
+      .map((name) => EvolvedItemProperties.byName(name))
+      .filter((property): property is IEvolvedProperty => property !== undefined);
   }
 
   /** Every spell any property casts, for one compendium lookup. */
@@ -310,11 +332,13 @@ export default class EvolvedItemProperties {
    * the property text into the item, so those two changes are dropped; the rest are
    * idempotent. `enchantmentOrigin` is resolved to the host feat's enchant activity at import.
    */
-  static appliedEnchantmentEffect(property: IEvolvedProperty): I5eEffectData {
+  static appliedEnchantmentEffect(property: IEvolvedProperty, { lower = false }: { lower?: boolean } = {}): I5eEffectData {
     const effect = EvolvedItemProperties.enchantmentEffect(property);
     effect.transfer = true;
     effect.flags!.dae!.transfer = true;
-    effect.system!.changes = (effect.system!.changes ?? []).filter((change) => !["name", "system.description.value"].includes(change.key));
+    // a lower property stacked on a higher example must not pull the rarity down to its own tier
+    const dropped = ["name", "system.description.value", ...(lower ? ["system.rarities"] : [])];
+    effect.system!.changes = (effect.system!.changes ?? []).filter((change) => !dropped.includes(change.key));
     delete effect.flags!.ddbimporter!.parent;
     effect.flags!.ddbimporter!.enchantmentOrigin = {
       itemId: EvolvedItemProperties.hostItemId(property),
@@ -449,10 +473,10 @@ export default class EvolvedItemProperties {
   }
 
   /** The effects embedded on a munched evolved item: the applied enchantment, its riders and any activity effects. */
-  static appliedHints(property: IEvolvedProperty): IDDBEffectHint[] {
+  static appliedHints(property: IEvolvedProperty, { lower = false }: { lower?: boolean } = {}): IDDBEffectHint[] {
     const enchantmentId = EvolvedItemProperties.enchantmentId(property);
     const hints: IDDBEffectHint[] = [
-      { raw: EvolvedItemProperties.appliedEnchantmentEffect(property) },
+      { raw: EvolvedItemProperties.appliedEnchantmentEffect(property, { lower }) },
       ...EvolvedItemProperties.riderHints(property, { applied: true }),
     ];
     const spec = EvolvedItemProperties.#activityEffectSpec(property);

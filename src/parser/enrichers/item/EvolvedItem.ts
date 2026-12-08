@@ -2,7 +2,7 @@ import { CompendiumHelper, DDBCompendiumFolders, DDBItemImporter, logger, utils 
 import DDBEnricherData from "../data/DDBEnricherData";
 import EvolvedItemProperties from "./_EvolvedItemProperties";
 import { HOST_ITEMS_BUILDING, HOST_ITEMS_BUILT } from "./_EvolvedItemHosts";
-import { shippedItemSpellNames } from "./_ItemActivities";
+import { itemCastSpellName, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * The Arcana Unleashed evolving-item example families (Blade of the Guardian, Breastplate of
@@ -11,7 +11,8 @@ import { shippedItemSpellNames } from "./_ItemActivities";
  * compendium and as host feats (one enchant activity per property, with riders) under the
  * "Effect Items" folder of the items compendium, and an item named "<Property> <Base>"
  * additionally receives that property as an applied enchantment whose origin is the host
- * feat's activity. The family root ("Varies") only seeds the compendiums.
+ * feat's activity, together with the lower properties its family evolved through. The family root
+ * ("Varies") only seeds the compendiums.
  */
 export default class EvolvedItem extends DDBEnricherData {
 
@@ -34,6 +35,11 @@ export default class EvolvedItem extends DDBEnricherData {
     return EvolvedItemProperties.find(this.name);
   }
 
+  /** The lower properties an example record keeps from its family's evolution path. */
+  get lowerProperties(): IEvolvedProperty[] {
+    return this.property ? EvolvedItemProperties.lowerProperties(this.name) : [];
+  }
+
   /** DDB's modifiers for the evolved variants are partial and untargeted (Studious ships a global 1d6 check bonus); the riders replace them. */
   override get clearAutoEffects(): boolean {
     return this.property !== undefined;
@@ -42,7 +48,9 @@ export default class EvolvedItem extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     const hints = EvolvedItemProperties.standaloneHints();
     const property = this.property;
-    if (property) hints.push(...EvolvedItemProperties.appliedHints(property));
+    if (!property) return hints;
+    for (const lower of this.lowerProperties) hints.push(...EvolvedItemProperties.appliedHints(lower, { lower: true }));
+    hints.push(...EvolvedItemProperties.appliedHints(property));
     return hints;
   }
 
@@ -53,7 +61,9 @@ export default class EvolvedItem extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const property = this.property;
-    return property ? EvolvedItemProperties.activities(property, { skipSpells: this.shippedSpellNames }) : [];
+    if (!property) return [];
+    const skipSpells = this.shippedSpellNames;
+    return [...this.lowerProperties, property].flatMap((evolved) => EvolvedItemProperties.activities(evolved, { skipSpells }));
   }
 
   /** Compendium spell uuids for every property spell, keyed by lower-cased name; missing spells stay unlinked. */
@@ -93,7 +103,28 @@ export default class EvolvedItem extends DDBEnricherData {
     await DDBItemImporter.buildHandler("items", hosts, updateBool, EvolvedItem.handlerOptions);
   }
 
+  /**
+   * The casts DDB ships for a property's spells are built by the item parse, not here, so they get
+   * the dependency on that property's enchantment that the enricher's own casts carry.
+   */
+  linkShippedCasts(): void {
+    const property = this.property;
+    if (!property) return;
+    const owners = new Map<string, string>();
+    for (const evolved of [...this.lowerProperties, property]) {
+      for (const spell of evolved.spells ?? []) owners.set(spell.name.toLowerCase(), EvolvedItemProperties.enchantmentId(evolved));
+    }
+    for (const activity of Object.values(this.data.system?.activities ?? {}) as I5eActivity[]) {
+      if (activity.type !== "cast") continue;
+      const owner = owners.get(itemCastSpellName(activity).toLowerCase());
+      if (owner && !foundry.utils.getProperty(activity, "flags.dnd5e.dependentOn")) {
+        foundry.utils.setProperty(activity, "flags.dnd5e.dependentOn", owner);
+      }
+    }
+  }
+
   override async cleanup() {
+    this.linkShippedCasts();
     // without a configured items compendium (e.g. the test environment) there is nowhere to
     // put the host feats; the standalone effects still flow through the effects importer
     const compendium = CompendiumHelper.getCompendiumType("items", false);
