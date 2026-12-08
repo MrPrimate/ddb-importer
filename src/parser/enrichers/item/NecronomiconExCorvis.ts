@@ -1,17 +1,16 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import SRDSummonItem from "./SRDSummonItem";
+import { itemActivityId, itemProperty, itemUses } from "./_ItemActivities";
 
 /**
  * Necronomicon Ex Corvis (Humblewood Campaign Setting): a week's study gives +2 Intelligence and
- * -1 Wisdom (DDB's modifiers). A minute's ritual once a week summons 1d4 + 2 loyal shadows, on the
- * item's single use (DDB's live record carries it; the curse save does not spend it), which has no
- * automatic recovery and is restored by hand. Scribing a spell in your own blood
+ * -1 Wisdom (DDB's modifiers). A minute's ritual once a week summons 1d4 + 2 loyal shadows (the SRD
+ * summon table's entry, which this extends), on the item's single use (DDB's live record carries it;
+ * the curse save does not spend it), which has no automatic recovery and is restored by hand. Scribing a spell in your own blood
  * costs a point of damage and a level of exhaustion, spent as a negative attribute use. Copying a spell calls for the Corvum's Curse
  * save, DC 16 Wisdom, cursed for 2d4 days on a failure.
  */
-export default class NecronomiconExCorvis extends DDBEnricherData {
-
-  static GRASP = "Grasp of Shadows";
+export default class NecronomiconExCorvis extends SRDSummonItem {
 
   static SCRIBE = "Scribe in Blood";
 
@@ -39,12 +38,12 @@ export default class NecronomiconExCorvis extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      itemFeature(NecronomiconExCorvis.GRASP, {
-        activationType: "minute",
-        condition: "Recite the book's ritual: the shadows are loyal and follow your instructions; once per week, restored by hand",
-        roll: { formula: "1d4 + 2", name: "Shadows" },
-        charges: "1",
-      }),
+      ...(super.additionalActivities ?? []).map((summon): IDDBAdditionalActivity => ({
+        ...summon,
+        // the id the utility it replaces had, so world copies keep it
+        init: summon.init ? { ...summon.init, id: itemActivityId(summon.init.name) } : undefined,
+        overrides: { ...summon.overrides, noConsumeTargets: false, addItemConsume: true, itemConsumeValue: "1" },
+      })),
       itemProperty(NecronomiconExCorvis.SCRIBE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         selfTarget: true,
         condition: "Instead of paying gold to copy a spell from the book into your spellbook; also gives you one level of exhaustion",

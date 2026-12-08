@@ -7360,9 +7360,11 @@ describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
     // the curse is the save after a copy, not the weekly use DDB's live record puts on the item
     expect(book.activity).toMatchObject({ name: "Corvum's Curse", primaryOnly: true, targetSelf: true, rangeSelf: true, noConsumeTargets: true, data: { duration: { units: "spec" } } });
     const [grasp, scribe] = book.additionalActivities;
-    expect(grasp.init.name).toBe("Grasp of Shadows");
+    // the SRD summon table's shadows, 1d4 + 2 rolled by the summon
+    expect(grasp.init).toMatchObject({ name: "Grasp of Shadows", type: "summon", id: itemActivityId("Grasp of Shadows") });
     expect(grasp.build.activationOverride).toMatchObject({ type: "minute", value: 1 });
-    expect(grasp.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", data: { roll: { formula: "1d4 + 2" } } });
+    expect(grasp.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", noConsumeTargets: false });
+    expect(grasp.overrides.profileKeys).toEqual([{ count: "1d4 + 2", name: expect.stringContaining("Shadow") }]);
     // once a week, with no recovery period dnd5e can express
     expect(book.override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [] } });
     expect(scribe.init).toMatchObject({ name: "Scribe in Blood", type: "damage" });

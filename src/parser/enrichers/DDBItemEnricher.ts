@@ -238,6 +238,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Iggwilv's Cauldron (Gold)": "Iggwilv's Cauldron",
     "Iggwilv's Cauldron (Iron)": "Iggwilv's Cauldron",
     "Plate of Knight's Fellowship": "Plate of Knight's Fellowship",
+    "Necronomicon Ex Corvis": "Necronomicon Ex Corvis",
     // the "Hellfire " include hint would otherwise send it to the Hellfire Weapon family
     "Hellfire Pitchfork": "Hellfire Pitchfork",
     // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint

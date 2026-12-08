@@ -636,6 +636,16 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { units: "spec", special: "Until it drops to 0 hit points, is farther than 120 feet from you, or you dismiss it as an action" },
     profiles: [{ creature: "Shadow" }],
   },
+  // Humblewood Campaign Setting: a minute's ritual from the tome, once a week; item/NecronomiconExCorvis.ts
+  // extends the table's enricher and spends the item's use
+  {
+    match: "Necronomicon Ex Corvis",
+    activityName: "Grasp of Shadows",
+    placement: "additional",
+    activationType: "minute",
+    activationCondition: "Recite the book's ritual: the shadows are loyal to you and carry out your instructions; once per week, restored by hand",
+    profiles: [{ creature: "Shadow", count: "1d4 + 2" }],
+  },
 ];
 
 /** The summon an item's DDB name maps to, if any: the first table entry its name contains. */
