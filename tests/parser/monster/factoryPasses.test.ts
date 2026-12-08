@@ -374,4 +374,115 @@ describe("DDBMonsterFeatureFactory lead options", () => {
     ]);
     expect(roar.data.system.activities.abc.consumption.targets).toEqual([own]);
   });
+
+  it("spends what each option of a point pool names, scaling one paid per spell level", () => {
+    const pool = feature("Glimmer Points", "<p><strong>Glimmer Points.</strong> The test mage has 5 glimmer points. It can spend its glimmer points on the following options:</p>", { uses: "5", type: "utility" });
+    const hasten = feature("Hasten Casting", "<p><strong>Hasten Casting.</strong> When the test mage casts a spell, it can spend 2 glimmer points to cast it as a bonus action.</p>", { type: "utility" });
+    const echo = feature("Echo Casting", "<p><strong>Echo Casting.</strong> When the test mage casts a spell at one creature, it can spend a number of glimmer points equal to the spell's level to target a second creature.</p>", { type: "utility" });
+    for (const option of [hasten, echo]) option.data.system.description.value = option.html;
+    lead([pool, hasten, echo]);
+    expect(hasten.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:glimmer-points", value: "2" }]);
+    expect(echo.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:glimmer-points", scaling: { mode: "amount", formula: "1" } }]);
+    expect(echo.data.system.activities.abc.consumption.scaling).toEqual({ allowed: true, max: "9" });
+  });
+
+  it("charges a pool only from options the monster spends it on, and only what it spends", () => {
+    const option = (name: string, text: string) => {
+      const built = feature(name, `<p><strong>${name}.</strong> ${text}</p>`, { type: "utility" });
+      built.data.system.description.value = built.html;
+      return built;
+    };
+    // a heading that does not spend the pool ends the run, so each is checked straight after spenders
+    const run = (last: ReturnType<typeof option>) => {
+      const pool = feature("Glimmer Points", "<p><strong>Glimmer Points.</strong> The test mage has 5 glimmer points. It can spend these points in the following ways:</p>", { uses: "5", type: "utility" });
+      const ward = option("Shared Ward", "When the test mage casts a spell, it can spend 1 glimmer point so that the target can spend 2 glimmer points of its own.");
+      const flare = option("Flare Casting", "When the test mage casts a spell, the test mage can spend 3 glimmer points to brighten it.");
+      lead([pool, ward, flare, last]);
+      return { ward, flare, last };
+    };
+    const { ward, flare, last: boost } = run(option("Bright Casting", "When the test mage casts a spell, the target can spend 2 glimmer points to resist it."));
+    expect(ward.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:glimmer-points" }]);
+    expect(flare.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:glimmer-points", value: "3" }]);
+    expect(boost.data.system.activities.abc.consumption.targets).toEqual([]);
+    const { last: phase } = run(option("Phase Shift", "The test mage teleports 30 feet."));
+    expect(phase.data.system.activities.abc.consumption.targets).toEqual([]);
+  });
+
+  it("makes each option the action the pool is spent as, keeping its trigger", () => {
+    const pool = feature("Glimmer Points", "<p><strong>Glimmer Points.</strong> The test mage has 3 glimmer points. It can spend 1 or more glimmer points as a bonus action to gain one of the following benefits:</p>", { uses: "3", type: "utility" });
+    const flare = feature("Flare Casting", "<p><strong>Flare Casting.</strong> When the test mage casts a spell, it can spend 3 glimmer points to brighten it.</p>", { type: "utility" });
+    const dim = feature("Dim Casting", "<p><strong>Dim Casting.</strong> When the test mage casts a spell, it can spend 1 glimmer point to dim it.</p>", { type: "utility" });
+    for (const option of [pool, flare, dim]) option.data.system.description.value = option.html;
+    for (const option of [flare, dim]) option.data.system.activities.abc.activation = { type: "special", condition: "When the test mage casts a spell" };
+    lead([pool, flare, dim]);
+    for (const option of [flare, dim]) {
+      expect(option.data.system.activities.abc.activation).toEqual({ type: "bonus", condition: "When the test mage casts a spell" });
+    }
+  });
+
+  it.each([
+    ["it", "When it casts a spell, it can spend 2 glimmer points to hasten it.", { amount: "2", byLevel: false }],
+    ["the monster", "When the test mage casts a spell, the test mage can spend 3 glimmer points.", { amount: "3", byLevel: false }],
+    ["a name", "When Brannoc casts a spell, Brannoc can spend 4 Glimmer Points to hasten it.", { amount: "4", byLevel: false }],
+    ["a pronoun", "When she casts a spell, she can spend a number of glimmer points equal to the spell's level.", { amount: "1", byLevel: true }],
+  ])("reads %s spending the pool", (_label, text, cost) => {
+    expect(DDBMonsterFeatureFactory.poolCost("glimmer point", text)).toEqual(cost);
+  });
+
+  it.each([
+    "When the test mage casts a spell, the target can spend 2 glimmer points to resist it.",
+    "When the test mage casts a spell, the affected target can spend 2 glimmer points to resist it.",
+    "When an ally is attacked, it can spend 2 glimmer points to shield itself.",
+    "Each creature can spend 1 glimmer point to resist it.",
+    "Any ally can spend 1 glimmer point to resist it.",
+    "Creatures can spend 1 glimmer point to resist it.",
+    "Targets can spend 2 glimmer points to resist it.",
+    "Allies can spend 1 glimmer point to resist it.",
+    "Each creature within 30 feet of the test mage can spend 1 glimmer point to resist it.",
+    "Each ally the test mage can see can spend 1 glimmer point to resist it.",
+  ])("reads no spend by another creature: %s", (text) => {
+    expect(DDBMonsterFeatureFactory.poolCost("glimmer point", text)).toBeNull();
+  });
+
+  it("scales only the monster's own spend", () => {
+    expect(DDBMonsterFeatureFactory.poolCost("glimmer point", "The test mage can spend 2 glimmer points. A target can spend a number of glimmer points equal to the spell's level."))
+      .toEqual({ amount: "2", byLevel: false });
+  });
+
+  it("takes the options' activation from the sentence that spends the pool", () => {
+    const pool = feature("Glimmer Points", "<p><strong>Glimmer Points.</strong> The test mage has 3 glimmer points. As an action, the test mage can recover 2 glimmer points. It can spend 2 glimmer points as a reaction to gain one of the following benefits:</p>", { uses: "3", type: "utility" });
+    const flare = feature("Flare Casting", "<p><strong>Flare Casting.</strong> When the test mage is hit, it can spend 2 glimmer points to flare.</p>", { type: "utility" });
+    const dim = feature("Dim Casting", "<p><strong>Dim Casting.</strong> When the test mage is hit, it can spend 2 glimmer points to dim.</p>", { type: "utility" });
+    for (const option of [pool, flare, dim]) option.data.system.description.value = option.html;
+    for (const option of [flare, dim]) option.data.system.activities.abc.activation = { type: "special", condition: "When the test mage is hit" };
+    lead([pool, flare, dim]);
+    expect(flare.data.system.activities.abc.activation.type).toBe("reaction");
+  });
+
+  it("reads a pool spent to gain one of the following benefits", () => {
+    expect(DDBMonsterFeatureFactory.optionLead("Glimmer Points", "The test mage has 3 glimmer points. It can spend 1 or more glimmer points as a bonus action to gain one of the following benefits:")?.pool)
+      .toBe("glimmer point");
+  });
+
+  it("leaves the lead's own spend when its options have nothing to use", () => {
+    const pool = feature("Glimmer Points", "<p><strong>Glimmer Points.</strong> The test mage has 5 glimmer points. It can spend its glimmer points on the following options:</p>", { uses: "5", type: "utility", consumption: [own] });
+    const flare = feature("Flare Casting", "<p><strong>Flare Casting.</strong> When the test mage casts a spell, it can spend 3 glimmer points to brighten it.</p>");
+    const dim = feature("Dim Casting", "<p><strong>Dim Casting.</strong> When the test mage casts a spell, it can spend 1 glimmer point to dim it.</p>");
+    for (const option of [flare, dim]) {
+      option.data.system.description.value = option.html;
+      option.data.system.activities = {};
+    }
+    lead([pool, flare, dim]);
+    expect(pool.data.system.activities.abc.consumption.targets).toEqual([own]);
+  });
+
+  it("keeps an option's own daily use alongside the pool's", () => {
+    const pool = feature("Glimmer Points", "<p><strong>Glimmer Points.</strong> The test mage has 5 glimmer points. It can spend its glimmer points on the following options:</p>", { uses: "5", type: "utility" });
+    const flare = feature("Flare Casting", "<p><strong>Flare Casting (1/Day).</strong> When the test mage casts a spell, it can spend 3 glimmer points to brighten it.</p>", { uses: "1", type: "utility", consumption: [own] });
+    const dim = feature("Dim Casting", "<p><strong>Dim Casting.</strong> When the test mage casts a spell, it can spend 1 glimmer point to dim it.</p>", { type: "utility", consumption: [own] });
+    for (const option of [flare, dim]) option.data.system.description.value = option.html;
+    lead([pool, flare, dim]);
+    expect(flare.data.system.activities.abc.consumption.targets).toEqual([own, { ...own, target: "feat:glimmer-points", value: "3" }]);
+    expect(dim.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:glimmer-points" }]);
+  });
 });

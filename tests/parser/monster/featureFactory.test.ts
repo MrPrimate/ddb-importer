@@ -86,6 +86,10 @@ describe("DDBMonsterFeatureFactory.namePassMatch", () => {
 // splitName - extracts action name from concatenated formats
 // =============================================================================
 describe("DDBMonsterFeatureFactory.splitName", () => {
+  it("drops a heading's closing colon", () => {
+    expect(DDBMonsterFeatureFactory.splitName("Careful Spell:", "")).toBe("Careful Spell");
+  });
+
   it("returns name unchanged when no semicolons", () => {
     expect(DDBMonsterFeatureFactory.splitName("Multiattack", "Multiattack. The dragon makes three attacks."))
       .toBe("Multiattack");

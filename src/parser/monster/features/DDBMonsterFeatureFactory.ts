@@ -759,7 +759,12 @@ export default class DDBMonsterFeatureFactory {
       });
   }
 
+  /** A heading's name, without the colon some headings close on ("Heightened Spell:"). */
   static splitName(name: string, nodeText: string) {
+    return DDBMonsterFeatureFactory.#splitName(name, nodeText).replace(/\s*:$/, "");
+  }
+
+  static #splitName(name: string, nodeText: string) {
     if (!name.includes("Spell;") && !name.includes("Psionics;") && !name.includes("Mythic Trait;")) {
       const split = name.split(";");
       if (split.length > 1 && split[0].includes("(") && !split[0].includes(")")) {
@@ -926,23 +931,63 @@ export default class DDBMonsterFeatureFactory {
    * The lead of a 2014 action whose options DDB prints as actions of their own: "Breath Weapons
    * (Recharge 5-6). The dragon uses one of the following breath weapons.", "Roar (3/Day). ... the
    * effect is different, as detailed below.", "Songs of the Old Ways (Recharge 5-6). The chosen
-   * sings one of the following songs:". The offer must close the paragraph (or say "as detailed
-   * below"): "remove one of the following conditions from it: blinded, deafened ..." lists its
-   * choices in place. Returns the words the options are named with ("breath", "roar") and whether
-   * the lead ends on a colon, which introduces a list of whatever names follow.
+   * sings one of the following songs:", "Sorcery Points. The sporeslinger has 7 sorcery points.
+   * ... It can spend its sorcery points on the following options:". The offer must close the
+   * paragraph (or say "as detailed below"): "remove one of the following conditions from it:
+   * blinded, deafened ..." lists its choices in place. Returns the words the options are named with
+   * ("breath", "roar"), whether the lead ends on a colon, which introduces a list of whatever names
+   * follow, and for a pool of points spent on the options, the points' name ("sorcery point").
    */
-  static optionLead(name: string, text: string): { keywords: string[]; listed: boolean } | null {
+  static optionLead(name: string, text: string): { keywords: string[]; listed: boolean; pool: string | null } | null {
     const plain = text.replace(/\s+/g, " ").trim();
     const sentences = plain.split(/(?<=[.:!?])\s+/);
     const last = sentences[sentences.length - 1] ?? "";
-    const offersHere = (/\bone of the following\b[^.:]*[.:]$/i).test(last);
+    const offersHere = (/\b(?:one of the following|spend\b[^.:]*\b(?:on|in) the following)\b[^.:]*[.:]$/i).test(last);
     if (!offersHere && !(/\bas detailed below\b/i).test(plain)) return null;
     const words = `${name.replace(/\(.*$/, "")} ${(/\bone of the following ([\w' -]+)/i).exec(last)?.[1] ?? ""}`
       .toLowerCase()
       .split(/[^a-z]+/)
       .filter((word) => word.length > 3 && !["following", "effects", "options", "these", "with"].includes(word))
       .map((word) => word.replace(/s$/, ""));
-    return { keywords: Array.from(new Set(words)), listed: last.endsWith(":") };
+    // "has 7 sorcery points ... spend these points", "spend its sorcery points on the following",
+    // "spend 1 or more sorcery points as a bonus action to gain one of the following benefits"
+    const spends = (/\bspend\b[^.:]*\bthe following\b/i).test(last);
+    const pool = spends
+      ? ((/\bhas \d+ ([a-z][\w'-]*(?: [a-z][\w'-]*)?) points?\b/i).exec(plain)?.[1]
+        ?? (/\bspend (?:its|their|his|her) ([a-z][\w'-]*(?: [a-z][\w'-]*)?) points?\b/i).exec(last)?.[1] ?? null)
+      : null;
+    return { keywords: Array.from(new Set(words)), listed: last.endsWith(":"), pool: pool ? `${pool.toLowerCase()} point` : null };
+  }
+
+  /**
+   * The monster spending its own pool: "it can spend 2 sorcery points", "the kobold can spend 1
+   * sorcery point", "Xandala can spend 3", "she can spend a number of sorcery points equal to the
+   * spell's level". A target, creature or ally spending is not the monster ("the affected target
+   * can spend", "When an ally is attacked, it can spend"). Returns the cost the first such clause
+   * names ("a number of" is one) and whether it scales with the spell's level.
+   */
+  static poolCost(pool: string, source: string): { amount: string; byLevel: boolean } | null {
+    const text = source.replace(/’/g, "'");
+    // case-sensitive so a capitalised word can be a name; the pool's own letters match either case
+    const points = pool.replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`);
+    const notOther = "(?![Tt]argets?\\b|[Cc]reatures?\\b|[Aa]ll(?:y|ies)\\b)";
+    const name = "(?!(?:The|It|He|She|They|Each|Any|An?|One|Targets?|Creatures?|All(?:y|ies))\\b)[A-Z][\\w'-]*";
+    const spender = `(?<pronoun>\\b(?:[Ii]t|[Hh]e|[Ss]he|[Tt]hey))|\\b[Tt]he (?:${notOther}[\\w'-]+ ){0,3}${notOther}[\\w'-]+|\\b${name}`;
+    const regex = new RegExp(`(?:${spender}) can spend (?<cost>\\d+|a number of) ${points}s?\\b(?<level> equal to the spell's level)?`, "g");
+    for (const match of text.matchAll(regex)) {
+      const opened = text.slice(text.lastIndexOf(". ", match.index) + 1, match.index);
+      // the spender opens its clause: "Each creature within 30 feet of the mage can spend" and "Each
+      // ally the sorcerer can see can spend" are those creatures'
+      if (!(/(?:^|[,;:])\s*(?:(?:and|then|so) )?$/i).test(opened)) continue;
+      if (match.groups?.pronoun) {
+        // "When an ally is attacked, it can spend" is the ally's; "When the mage casts a spell at one
+        // creature, it can spend" is the mage's
+        if ((/^\s*(?:When|If|Whenever) (?:an?|the|each|one|another) (?:ally|allies|target|creature)\b[^,]*,\s*$/i).test(opened)) continue;
+      }
+      const cost = match.groups?.cost ?? "1";
+      return { amount: (/^\d+$/).test(cost) ? cost : "1", byLevel: !!match.groups?.level };
+    }
+    return null;
   }
 
   /** Headings that are always actions of their own, never one of a lead's options. */
@@ -952,10 +997,17 @@ export default class DDBMonsterFeatureFactory {
    * Whether a feature after a lead is one of its options: named with the lead's words ("Fire
    * Breath" after "Breath Weapons"), or, after a lead ending on a colon, any heading that is not an
    * action in its own right (an attack, something with its own uses, Spellcasting, Change Shape).
+   * An option of a pool of points must spend them ("it can spend 2 sorcery points").
    */
-  static isLeadOption(feature: { name: string; data?: I5eWeaponItem | I5eFeatItem | null }, lead: { keywords: string[]; listed: boolean }): boolean {
+  static isLeadOption(feature: { name: string; data?: I5eWeaponItem | I5eFeatItem | null }, lead: { keywords: string[]; listed: boolean; pool?: string | null }): boolean {
     const name = feature.name ?? "";
     if (DDBMonsterFeatureFactory.NOT_AN_OPTION.test(name)) return false;
+    // a pool's option says the monster spends the pool ("it can spend 2 sorcery points", not "the
+    // target can spend"), and may have a limit of its own as well
+    if (lead.pool) {
+      const text = utils.stripHtml(feature.data?.system?.description?.value ?? "").replace(/’/g, "'");
+      return DDBMonsterFeatureFactory.poolCost(lead.pool, text) !== null;
+    }
     if (feature.data?.system?.uses?.max) return false;
     const named = lead.keywords.some((word) => new RegExp(`\\b${word}s?\\b`, "i").test(name));
     if (named) return true;
@@ -969,19 +1021,29 @@ export default class DDBMonsterFeatureFactory {
    * legendary copy), the lead itself spends nothing so a use is not counted twice, and an option
    * with no area of its own takes the lead's ("Each creature within 500 feet of the sphinx ...
    * must make a saving throw", the hollyphant's 30-foot cone). Both apply to the activity that
-   * starts the option, never to a follow-up roll.
+   * starts the option, never to a follow-up roll. An option of a pool of points (`pool`, "sorcery
+   * point") spends as many as it names.
    */
-  static linkLeadOptions(lead: I5eWeaponItem | I5eFeatItem, options: (I5eWeaponItem | I5eFeatItem)[]): void {
+  static linkLeadOptions(lead: I5eWeaponItem | I5eFeatItem, options: (I5eWeaponItem | I5eFeatItem)[], pool: string | null = null): void {
     const identifier = lead.system.identifier;
     if (!identifier) return;
     const target = `${lead.type}:${identifier}`;
     const leadActivities = Object.values(lead.system.activities ?? {});
     const leadTarget = leadActivities.find((activity) => activity.target?.template?.type)?.target ?? null;
     const leadRange = leadActivities.find((activity) => activity.target?.template?.type)?.range ?? null;
+    // options with nothing to use are spent from the lead itself
+    const optionsAct = options.some((option) => Object.keys(option.system.activities ?? {}).length > 0);
+    if (!optionsAct) return;
     for (const activity of leadActivities) {
       if (!activity.consumption?.targets) continue;
       activity.consumption.targets = activity.consumption.targets.filter((consumption) => !(consumption.type === "itemUses" && !consumption.target));
     }
+    // a pool spent "as a bonus action" makes each option that bonus action, its "When ..." kept; read
+    // from the sentence that spends it, not another action the lead describes
+    const spendSentence = utils.stripHtml(lead.system.description?.value ?? "").split(/(?<=[.!?:])\s+/)
+      .find((sentence) => (/\bspend\b[^.]*\bthe following\b/i).test(sentence)) ?? "";
+    const spentAs = pool ? (/\bas an? (bonus action|reaction|action)\b/i).exec(spendSentence)?.[1]?.toLowerCase() : undefined;
+    const optionActivation = spentAs === "bonus action" ? "bonus" : spentAs;
     for (const option of options) {
       // only the roll that starts the option spends a use or takes the area, the parser's first
       // activity: the save a hit calls for, a repeat save at the end of a turn or ongoing damage
@@ -997,13 +1059,24 @@ export default class DDBMonsterFeatureFactory {
       const starts = first?.type === "attack"
         ? activities.filter((entry) => entry === first || (entry.type === "attack" && entry.activation?.type === first.activation?.type))
         : [first];
+      // an option that says what it costs from the pool ("it can spend 2 sorcery points") spends that
+      // many; "a number of sorcery points equal to the spell's level" is one, scaled up to a 9th-level
+      // spell as cast
+      const optionText = utils.stripHtml(option.system.description?.value ?? "");
+      const cost = pool ? DDBMonsterFeatureFactory.poolCost(pool, optionText) : null;
+      const amount = cost?.amount ?? "1";
+      const byLevel = !!cost?.byLevel;
+      // a pool's option limited on its own ("Quicken (1/Day)") spends its own use as well
+      const ownLimit = !!pool && !!option.system.uses?.max;
       for (const activity of starts) {
         if (!activity?.consumption) continue;
-        const targets = (activity.consumption.targets ?? []).filter((consumption) => !(consumption.type === "itemUses" && !consumption.target));
+        const targets = (activity.consumption.targets ?? []).filter((consumption) => ownLimit || !(consumption.type === "itemUses" && !consumption.target));
         activity.consumption.targets = [
           ...targets,
-          { type: "itemUses", target, value: "1", scaling: { mode: "", formula: "" } },
+          { type: "itemUses", target, value: amount, scaling: byLevel ? { mode: "amount", formula: "1" } : { mode: "", formula: "" } },
         ];
+        if (byLevel) activity.consumption.scaling = { allowed: true, max: "9" };
+        if (optionActivation && activity.activation?.type === "special") activity.activation.type = optionActivation as TActivationCost;
         if (leadTarget && !activity.target?.template?.type) {
           activity.target = foundry.utils.mergeObject(activity.target ?? {}, {
             template: foundry.utils.deepClone(leadTarget.template),
@@ -1040,7 +1113,7 @@ export default class DDBMonsterFeatureFactory {
           && feature.data?.type === lead.data.type
           && feature.data?.system?.identifier === lead.data.system.identifier);
         if (shared) continue;
-        DDBMonsterFeatureFactory.linkLeadOptions(lead.data, options.map((option) => option.data).filter((data) => !!data));
+        DDBMonsterFeatureFactory.linkLeadOptions(lead.data, options.map((option) => option.data).filter((data) => !!data), leadText.pool);
         i += options.length;
       }
     }
