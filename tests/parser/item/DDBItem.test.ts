@@ -277,6 +277,13 @@ describe("DDBItem.restrictionIncludesBase", () => {
     expect(DDBItem.restrictionIsNotAHit("Target must succeed on a saving throw or have its speed reduced to 0")).toBe(false);
     expect(DDBItem.restrictionIsNotAHit("DC 13 Dexterity save for half damage")).toBe(true);
     expect(DDBItem.restrictionIsNotAHit("30 ft. Cone")).toBe(true);
+    // a condition the save is named for, a save that decides the damage, an area, damage to the wielder
+    expect(DDBItem.restrictionIsNotAHit("if failed Grappled save - Escape check: DC 17")).toBe(true);
+    expect(DDBItem.restrictionIsNotAHit("Wis. Save: DC 15 unless the target is Deafened")).toBe(true);
+    expect(DDBItem.restrictionIsNotAHit("DC 17 Constitution for Half Damage")).toBe(true);
+    expect(DDBItem.restrictionIsNotAHit("Each creature in the area must succeed on a save or be grappled")).toBe(true);
+    expect(DDBItem.restrictionIsNotAHit("Taken by you if you fail")).toBe(true);
+    expect(DDBItem.restrictionIsNotAHit("first hit each turn; gain half damage as Temp HP")).toBe(false);
     expect(DDBItem.restrictionIncludesBase(text, "1d8", { restriction: "DC 13 Con save or become poisoned", damageTypes: ["poison"] })).toBe(true);
     const charge = "<p>If you move 20 feet in a straight line and then hit, the target takes an extra 2d8 piercing damage.</p>";
     expect(DDBItem.restrictionIncludesBase(charge, "2d8", { restriction: "Move in a straight line first", damageTypes: ["piercing"] })).toBe(true);
@@ -290,6 +297,13 @@ describe("DDBItem.restrictionIncludesBase", () => {
     // light in a radius is no area of damage
     const light = "<p>It sheds light in a 20-foot radius, and a bolt fired from it deals an extra 1d6 fire damage on a hit.</p>";
     expect(DDBItem.restrictionIncludesBase(light, "1d6", { damageTypes: ["fire"] })).toBe(true);
+    // a later "or take an extra" in the same sentence as an on-hit extra is the save's
+    const both = "<p>A hit deals an extra 1d6 poison damage, and the target must succeed on a saving throw or take an extra 2d6 poison damage.</p>";
+    expect(DDBItem.restrictionIncludesBase(both, "1d6", { damageTypes: ["poison"] })).toBe(true);
+    expect(DDBItem.restrictionIncludesBase(both, "2d6", { damageTypes: ["poison"] })).toBe(false);
+    // a block starting in lowercase is still its own sentence, so its type is not the extra's
+    const blocks = "<p>A hit takes an extra 1d6 cold damage.</p><ul><li>fire damage when it burns</li></ul>";
+    expect(DDBItem.restrictionIncludesBase(blocks, "1d6", { damageTypes: ["fire"] })).toBe(false);
   });
 
   it("matches the whole amount and steps, and a restriction's choice of types", () => {
