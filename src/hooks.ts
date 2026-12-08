@@ -21,6 +21,7 @@ import DDBEffectHooks from "./hooks/init/DDBEffectHooks";
 import { preserveImportedGear } from "./hooks/init/preserveGear";
 import { bindOwnMaterialConsumption } from "./hooks/init/ownMaterialConsumption";
 import { limitCastProfiles } from "./hooks/init/castProfiles";
+import { fixCastCheckDC } from "./hooks/init/castCheckDC";
 import addRegionBehaviorHooks from "./hooks/regionBehaviors/loadBehaviors";
 import { setupRegionDisplayProfiles } from "./hooks/canvas/regionDisplaySetup";
 
@@ -65,6 +66,7 @@ export function init() {
   preserveImportedGear();
   bindOwnMaterialConsumption();
   limitCastProfiles();
+  fixCastCheckDC();
   addRegionBehaviorHooks();
   // after earlySettings(): the region display master switch is an early setting
   setupRegionDisplayProfiles();
