@@ -510,37 +510,9 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     if (!current.includes(value)) foundry.utils.setProperty(this.data, flag, [...current, value]);
   }
 
-  /**
-   * The item parser's activities built before the item had a pool, which
-   * DDBItem._reconcileDeferredItemConsumption revisits; undefined for other parsers, whose own
-   * deferral (DDBFeatureMixin._reconcileDeferredConsumption) keeps its older rules.
-   */
-  get _itemAwaitingUses(): Set<string> | undefined {
-    const parser = this.ddbParser as {
-      _activitiesAwaitingUses?: Set<string>;
-      _reconcileDeferredItemConsumption?: () => void;
-    } | null | undefined;
-    return parser?._reconcileDeferredItemConsumption ? parser._activitiesAwaitingUses : undefined;
-  }
-
-  /** Keeps an item activity awaiting a pool in the set under the id it takes after it was built. */
-  _rekeyItemAwaitingUses(builtId: string | null | undefined, finalId: string | null | undefined): void {
-    if (!builtId || !finalId || builtId === finalId) return;
-    const awaitingUses = this._itemAwaitingUses;
-    if (awaitingUses?.delete(builtId)) awaitingUses.add(finalId);
-  }
-
   async _applyActivityDataOverride(activity: IActivityData, overrideData: IDDBActivityData): Promise<I5eActivity> {
-    // an item activity awaiting a pool follows the id the hint gives it (`id` or `data._id`), and stops
-    // waiting when anything in the hint replaces its targets, even with none (mergeObject puts a copied
-    // array in place)
-    const builtTargets = foundry.utils.getProperty(activity, "consumption.targets");
     if (overrideData.name) activity.name = overrideData.name;
-    if (overrideData.id) {
-      this._rekeyItemAwaitingUses(activity._id, overrideData.id);
-      activity._id = overrideData.id;
-    }
-    const hintId = activity._id;
+    if (overrideData.id) activity._id = overrideData.id;
 
     if (overrideData.parent) {
       for (const parent of overrideData.parent) {
@@ -846,11 +818,6 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
 
     if (overrideData.func) {
       await overrideData.func({ activity });
-    }
-
-    this._rekeyItemAwaitingUses(hintId, activity._id);
-    if (activity._id && foundry.utils.getProperty(activity, "consumption.targets") !== builtTargets) {
-      this._itemAwaitingUses?.delete(activity._id);
     }
 
     // noConsumeTargets also clears parser targets before an enricher adds its own (addItemConsume,
@@ -1499,11 +1466,6 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       if (documentDescription.chat !== "") documentDescription.chat += description;
     }
 
-    // an item's activities built before this override's pool get their item-use targets here, before
-    // the func, so a func can still clear one (DDBItem._reconcileDeferredItemConsumption)
-    const parser = this.ddbParser as { _reconcileDeferredItemConsumption?: () => void } | null | undefined;
-    parser?._reconcileDeferredItemConsumption?.();
-
     if (override?.func) {
       await override.func({
         enricher: this,
@@ -1533,10 +1495,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     const activity = new ActivityGenerator(activationData);
     activity.build(activityHint.build);
 
-    if (activityHint.id) {
-      this._rekeyItemAwaitingUses(activity.data._id, activityHint.id);
-      activity.data._id = activityHint.id;
-    }
+    if (activityHint.id) activity.data._id = activityHint.id;
 
     const activityId = activity.data._id;
     if (!activityId) {
@@ -1672,8 +1631,6 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
           cloneId = `${base}c${`${n}`.padStart(2, "0")}`;
         }
         activityClone._id = cloneId;
-        // the clone waits for the item's pool as its source does, unless its own overrides state targets
-        if (this._itemAwaitingUses?.has(key)) this._itemAwaitingUses.add(cloneId);
         activityData.activities[activityClone._id] = activityClone;
       } else if (actionActivity) {
         logger.debug(`Building activity from action ${actionActivity.name}`, { actionActivity, i });

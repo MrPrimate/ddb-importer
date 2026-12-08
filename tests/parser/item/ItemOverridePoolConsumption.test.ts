@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 /**
  * An item whose pool comes only from its enricher's override (DDB sends no limitedUse and the text
- * gives none) gets it after the activities are built; DDBItem._reconcileDeferredItemConsumption then
- * gives the activities that skipped an item-use target for want of a pool the target they would have
- * had. Built on real DDB payloads from the private audit fixture submodule (tests/audit/fixtures/items),
+ * gives none) gets it after the activities are built, so the enricher states which activities spend
+ * it. Built on real DDB payloads from the private audit fixture submodule (tests/audit/fixtures/items),
  * as a munch and as a character import, both without DDB's limitedUse: a real munch passes the item
  * list's (the Lucky Foot's carries one), so the munch route stands for a record DDB sends none for.
  * Skips when the submodule is not populated.
@@ -15,7 +14,7 @@ const LUCKY_FOOT = "112130694:11914390";
 const WYRMREAVER_GAUNTLETS = "112130694:7102445";
 const WANTED = [LUCKY_FOOT, WYRMREAVER_GAUNTLETS];
 
-describe.skipIf(!itemFixturesPresent())("item activities built before the enricher's pool", () => {
+describe.skipIf(!itemFixturesPresent())("item pools set by the enricher's override", () => {
   const built = { munch: new Map<string, any>(), character: new Map<string, any>() };
 
   const importItems = (compendium: boolean) => importFixtureItems([...findItemDefinitions(WANTED).values()], compendium);

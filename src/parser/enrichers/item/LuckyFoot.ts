@@ -8,6 +8,7 @@ export default class LuckyFoot extends DDBEnricherData {
       name: "Reroll",
       activationType: "special",
       activationCondition: "You roll a 1 on a saving throw or ability check; you must use the new roll",
+      addItemConsume: true,
     };
   }
 

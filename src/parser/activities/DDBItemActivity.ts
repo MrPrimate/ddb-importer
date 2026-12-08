@@ -16,12 +16,6 @@ export default class DDBItemActivity extends DDBBasicActivity {
   actionData: IActionData;
   declare ddbParent: DDBItem;
 
-  /** Whether an item has a pool of uses to spend: a max that is not blank or zero. */
-  static hasUsesPool(data: { system: object }): boolean {
-    const max = (data.system as { uses?: { max?: string | number | null } }).uses?.max;
-    return max !== undefined && max !== null && !["", "0"].includes(String(max));
-  }
-
   override _init() {
     logger.debug(`Generating DDBItemActivity ${this.name ?? this.type ?? "?"} for ${this.ddbParent.name}`);
   }
@@ -103,7 +97,7 @@ export default class DDBItemActivity extends DDBBasicActivity {
       });
     } else if (isStaff) {
       // no op
-    } else if (DDBItemActivity.hasUsesPool(this.ddbParent.data)) {
+    } else if ("uses" in this.ddbParent.data.system && !["", "0", null, undefined].includes(this.ddbParent.data.system.uses?.max)) {
       targets.push({
         type: consumptionType,
         target: "",
@@ -113,9 +107,6 @@ export default class DDBItemActivity extends DDBBasicActivity {
           formula: "",
         },
       });
-    } else if (targetOverrides === null && !additionalTargets?.length && this.data._id) {
-      // no uses to spend yet; DDBItem revisits this once the enricher's override may have set some
-      this.ddbParent._activitiesAwaitingUses.add(this.data._id);
     }
 
     if (additionalTargets && additionalTargets.length > 0) targets.push(...additionalTargets);
@@ -205,11 +196,6 @@ export default class DDBItemActivity extends DDBBasicActivity {
       foundry.utils.setProperty(this.data, "visibility.requireMagic", true);
     }
 
-    // build data that replaces the targets (even with none) states them, so the activity no longer waits
-    // for a pool (mergeObject puts a copied array in place); build data can also change the id
-    const builtTargets = this.data.consumption?.targets;
-    const builtId = this.data._id;
-
     super.build({
       generateActivation,
       generateAttack,
@@ -271,14 +257,6 @@ export default class DDBItemActivity extends DDBBasicActivity {
           ? this.ddbParent.damageParts.slice(1)
           : this.ddbParent.damageParts,
     });
-
-    const awaitingUses = this.ddbParent._activitiesAwaitingUses;
-    if (this.data.consumption?.targets !== builtTargets) {
-      if (builtId) awaitingUses.delete(builtId);
-      if (this.data._id) awaitingUses.delete(this.data._id);
-    } else if (builtId && this.data._id && builtId !== this.data._id && awaitingUses.delete(builtId)) {
-      awaitingUses.add(this.data._id);
-    }
 
     if (this.data.uses && (!this.data.uses?.max || this.data.uses?.max === "")) {
       this.data.uses.spent = null;

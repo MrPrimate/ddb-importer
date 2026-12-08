@@ -177,8 +177,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   /** The max of a character import's pool read from the text, or null (see _generateUses). */
   #textUsesMax: string | null = null;
 
-  /** Activities built while the item had no uses, revisited once the enricher's override is in. */
-  _activitiesAwaitingUses = new Set<string>();
   perSpell: IPerSpell;
   damageParts: I5eDamagePart[];
   healingParts: I5eDamagePart[];
@@ -5727,9 +5725,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
       this.cleanup();
       await this.enricher.addDocumentAdvancements();
-      // only a pool the override brings retargets the activities built without one; a pool the parse
-      // added after the activities were built (a carrier's single stored spell) is not theirs to spend
-      if (DDBItemActivity.hasUsesPool(this.data)) this._activitiesAwaitingUses.clear();
       await this.enricher.addDocumentOverride();
 
       this.data.system.identifier = utils.referenceNameString(`${this.originalName.toLowerCase()}`);
@@ -5758,39 +5753,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       this.#removeDescriptionItemSpells();
     }
 
-  }
-
-  /**
-   * An enricher's `itemUses` override lands after the activities are built, so an activity that
-   * skipped its item-use target only for want of a pool (DDBItemActivity._generateConsumption) spends
-   * nothing, though the item ends up with uses (the Lucky Foot's one reroll). Give it the target it
-   * would have had with the pool in place, as DDBFeatureMixin._reconcileDeferredConsumption does.
-   * The enricher factory calls it once the override's pool is set and before the override's func, so a
-   * func clearing an activity's targets (the Wyrmreaver Gauntlets' Spectral Shove) keeps them clear. A
-   * func that sets the pool itself can call it again: the set is kept until a pool is found.
-   * An activity hint, or its build `data`, that replaces the activity's targets in any way takes it out
-   * of the set; the document override's `ignoredConsumptionActivities` names do not, so an item uses
-   * `noConsumeTargetActivities` to keep an activity free.
-   */
-  _reconcileDeferredItemConsumption(): void {
-    if (this._activitiesAwaitingUses.size === 0) return;
-    if (!DDBItemActivity.hasUsesPool(this.data) || !("activities" in this.data.system)) return;
-
-    const type = this.usesOnActivity ? "activityUses" : "itemUses";
-    for (const activityId of this._activitiesAwaitingUses) {
-      const activity = this.data.system.activities[activityId] as I5eActivity | undefined;
-      if (!activity) continue;
-      const targets = activity.consumption?.targets ?? [];
-      if (targets.length > 0) continue;
-      foundry.utils.setProperty(activity, "consumption.targets", [{
-        type,
-        target: "",
-        value: 1,
-        scaling: { mode: "", formula: "" },
-      }]);
-      logger.debug(`Added deferred ${type} consumption to "${activity.name ?? activityId}" on ${this.name}`);
-    }
-    this._activitiesAwaitingUses.clear();
   }
 
   /**
