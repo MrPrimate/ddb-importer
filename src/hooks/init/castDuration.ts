@@ -86,9 +86,9 @@ export function castDurationUpdates(document: unknown): Record<string, unknown>[
     const current = effect.duration as IEffectDuration | undefined;
     const flag = effect.flags?.ddbimporter?.castDuration as ICastDurationFlag | null | undefined;
     if (flag?.edited) continue;
-    // an effect no longer holding the duration the hook gave was edited on the copy, and stays so even
-    // when the edit puts its own duration back
-    if (flag?.applied && !sameLength(flag.applied, current)) {
+    // an effect no longer holding the duration the hook gave, as written (360 minutes is not 6 hours), was
+    // edited on the copy, and stays so even when the edit puts its own duration back
+    if (flag?.applied && (current?.value !== flag.applied.value || current?.units !== flag.applied.units)) {
       updates.push({ _id: effect._id, "flags.ddbimporter.castDuration": { edited: true } });
       continue;
     }

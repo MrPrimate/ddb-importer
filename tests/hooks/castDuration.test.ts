@@ -69,8 +69,8 @@ describe("applyCastDuration", () => {
 
   it("marks an effect edited on the copy since, and leaves it from then on", () => {
     const castDuration = { value: 3600, units: "seconds", applied: { value: 6, units: "hours" } };
-    // the second edit puts the effect's own hour back
-    for (const edit of [{ value: 2, units: "hours" }, { value: 1, units: "hours" }]) {
+    // the second edit puts the effect's own hour back, the third writes the given length another way
+    for (const edit of [{ value: 2, units: "hours" }, { value: 1, units: "hours" }, { value: 360, units: "minutes" }]) {
       const edited = [{ _id: "disguised", duration: edit, flags: { ddbimporter: { castDuration } } }];
       for (const duration of [{ override: true, value: "8", units: "hour" }, { override: false, value: "6", units: "hour" }]) {
         expect(castDurationUpdates(cachedSpell({ duration, effects: edited }).spell)).toEqual([{
