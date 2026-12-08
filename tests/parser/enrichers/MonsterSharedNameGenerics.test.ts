@@ -40,6 +40,9 @@ import EvilEye from "../../../src/parser/enrichers/monster/Generic/EvilEye";
 import LimitedFlight from "../../../src/parser/enrichers/monster/Generic/LimitedFlight";
 import InvisibleInWater from "../../../src/parser/enrichers/monster/Generic/InvisibleInWater";
 import Elusive from "../../../src/parser/enrichers/monster/Generic/Elusive";
+import SpellTurning from "../../../src/parser/enrichers/monster/Generic/SpellTurning";
+import MountedAdept from "../../../src/parser/enrichers/monster/Generic/MountedAdept";
+import ShadowSword from "../../../src/parser/enrichers/monster/Generic/ShadowSword";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -601,6 +604,50 @@ describe("Elusive", () => {
     const e = elusive("The test drake has advantage on ability checks and saving throws made to avoid or escape an effect that would grapple or restrain it.");
     expect(e.saveAdvantageStatuses).toEqual(["grappled", "restrained"]);
     expect(e.effects[0].ac5eChanges?.[0].value).toBe("riderStatuses.grappled || riderStatuses.restrained");
+  });
+});
+
+describe("SpellTurning", () => {
+  const turning = (text: string) => makeEnricherData(SpellTurning, { name: "Spell Turning", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("gives AC5e save advantage against a spell with no area", () => {
+    const [effect] = turning("The test lynx has advantage on saving throws against any spell that targets only the lynx (not an area).").effects;
+    expect(effect.ac5eOnly).toBe(true);
+    expect(effect.ac5eChanges?.[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.save.advantage",
+      value: "isSpell && !isAoE && !(targets?.length > 1); name=Spell Turning",
+    });
+    expect(turning("The test lynx has advantage on a saving throw against any spell that targets only the lynx.").effects).toHaveLength(1);
+    expect(turning("The test lynx reflects light.").effects).toEqual([]);
+  });
+});
+
+describe("MountedAdept", () => {
+  const adept = (text: string) => makeEnricherData(MountedAdept, { name: "Mounted Adept", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("is a disabled Dexterity save advantage toggle", () => {
+    const [effect] = adept("While the test knight is mounted, it and its steed have advantage on Dexterity saving throws.").effects;
+    expect(effect).toMatchObject({ name: "Mounted Adept: Mounted", options: { transfer: true, disabled: true } });
+    expect(effect.changes?.[0]).toMatchObject({ key: "system.abilities.dex.save.roll.mode", value: "1" });
+    expect(adept("The test knight rides well.").effects).toEqual([]);
+  });
+});
+
+describe("ShadowSword", () => {
+  it("drops the attack's area and gives the darkness cube its own utility hint", () => {
+    const e = feature(ShadowSword, "Shadow Sword", "Hit: 9 (2d4 + 4) Cold damage. Afterwards the test duelist can fill an unoccupied 10-foot cube within 15 feet of the target with magical darkness, which remains for 3 minutes.");
+    expect(e.activity).toMatchObject({ noTemplate: true, data: { target: { override: true, affects: { type: "creatureOrObject", count: "1" } } } });
+    const [darkness] = e.additionalActivities;
+    expect(darkness.init).toMatchObject({ name: "Shadow Sword: Darkness", type: "utility" });
+    expect(darkness.build?.targetOverride?.template).toMatchObject({ type: "cube", size: "10" });
+    expect(darkness.build?.rangeOverride).toMatchObject({ units: "spec", special: "Within 15 feet of the target" });
+    expect(darkness.build?.durationOverride).toMatchObject({ value: "3", units: "minute" });
+  });
+
+  it("leaves a plain sword to the parser", () => {
+    const e = feature(ShadowSword, "Shadow Sword", "Hit: 9 (2d4 + 4) Cold damage.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
   });
 });
 
