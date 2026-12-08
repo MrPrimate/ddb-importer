@@ -4128,9 +4128,31 @@ ${this.data.system.description.value}
     const bareRegex = /(?:^|(?<=[.!?:]\s))(?:The [a-z][\w’' -]*?|[A-Z][\w’'-]+(?: [A-Z][\w’'-]+)*) casts (?:the )?(?<spells>[A-Z][\w’'/-]*(?: [A-Z][\w’'/-]*| of| and| from)*(?:(?:, (?:or )?| or )[A-Z][\w’'/-]*(?: [A-Z][\w’'/-]*| of| and| from)*)*)(?: spell)?\./;
     const basicMatch = this.strippedHtml.match(basicRegex);
 
-    // "uses Spellcasting to cast either Irresistible Dance or Vicious Mockery"
-    const useRegex = /The (?:.*) uses Spellcasting to cast (?:either )?(?<spells>.*?)(?<self> on itself)?(?:, and it can|\.)/i;
-    const useMatch = this.strippedHtml.match(useRegex);
+    // "uses Spellcasting to cast either Irresistible Dance or Vicious Mockery". A named subject is the
+    // monster's own name, or a run of its name words (not a bare title), opening its sentence
+    // ("Sammaster uses Spellcasting to cast Blight"), or a Multiattack's "Doan makes three attacks and
+    // uses" / "Cho'Rush makes two attacks, then uses"; another creature's cast ("Zorvath watches as
+    // Nyssa uses ...", "then Nyssa makes one attack and uses ...") never reads. A reaction's trigger
+    // sentence is dropped first, as its cast is the one being reacted to.
+    const escapeName = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[’‘']/g, "[’‘']");
+    const fullName = (this.ddbMonster?.name ?? "").split("(")[0].replace(/[“”"]/g, "").trim();
+    const nameWords = fullName
+      .split(/[\s,]+/)
+      .map((word) => word.replace(/^[‘]+|[‘.,]+$/g, ""))
+      .filter((word) => word.length > 2
+        && !(/^(?:the|of|and|von|van|de|one|prince|princess|king|queen|lord|lady|sir|dame|captain|general|duke|duchess|baron|count|countess|master|mistress|elder|high)$/i).test(word))
+      .map(escapeName);
+    const subjects = [
+      ...(fullName ? [escapeName(fullName)] : []),
+      ...(nameWords.length > 0 ? [`(?:${nameWords.join("|")})(?: (?:${nameWords.join("|")}))*`] : []),
+    ];
+    const namedSubject = subjects.length > 0
+      ? `|(?:^|(?<=[.!?:]\\s))(?:${subjects.join("|")})(?: makes (?:(?! makes )[^.])*?(?: and|,? then))?`
+      : "";
+    const useRegex = new RegExp(`(?:The (?:.*)${namedSubject}) uses Spellcasting to cast (?:either )?(?<spells>.*?)(?<self> on (?:itself|herself|himself|themselves|themself))?(?:, and it can|\\.)`, "i");
+    const withoutTrigger = this.strippedHtml
+      .replace(/\bTrigger:.*?(?:[.!?](?=\s|$)|(?=\b(?:Response|Effect|Failure|Success)\s*(?:[:\u2014\u2013]|-\s)|\n|$))/g, "");
+    const useMatch = withoutTrigger.match(useRegex);
     const canCastRegex = /the (?:.*) can cast one of the following spells, (?:.*): (?<spells>.*?)\./i;
     const canCastMatch = this.strippedHtml.match(canCastRegex);
 
@@ -4152,10 +4174,12 @@ ${this.data.system.description.value}
     const perUseMatch = this.strippedHtml.match(perUseRegex);
 
     const names = DDBDescriptions
-      .splitStringByComma(matchGroups.spells.replace(", or ", ", ").replace(" or ", ", "))
+      // "Polymorph if available" casts Polymorph when it has a use left
+      .splitStringByComma(matchGroups.spells.replace(/,? if available\b/gi, "").replace(", or ", ", ").replace(" or ", ", "))
       // "the Invisibility* spell": the asterisk marks a footnote, not the name
       .map((n) => n.replaceAll("*", ""))
-      .filter((n) => n.trim() !== "");
+      // "cast an at-will spell" or "a spell of her choice" names no spell
+      .filter((n) => n.trim() !== "" && !(/^(?:an?|any|one)\s/i).test(n.trim()));
     for (const name of names) {
       // parenthetical qualifiers such as "(level 5 version)" or "(self only)" are parsed the same way
       // as the Spellcasting block path so the compendium lookup sees the bare spell name

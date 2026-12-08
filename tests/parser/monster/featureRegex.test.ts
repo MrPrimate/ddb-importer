@@ -723,11 +723,11 @@ describe("DDBMonsterFeature.prototype._linkActivityDescriptions", () => {
 // getOtherCastSpells - spells cast by non-Spellcasting features
 // =============================================================================
 describe("DDBMonsterFeature.prototype.getOtherCastSpells", () => {
-  function makeCastMock(strippedHtml: string, usesMax = "") {
+  function makeCastMock(strippedHtml: string, usesMax = "", monsterName = "Monster") {
     return makeFeatureMock({
       strippedHtml,
       name: "Feature",
-      ddbMonster: { name: "Monster" },
+      ddbMonster: { name: monsterName },
       data: { system: { uses: { max: usesMax } } },
     });
   }
@@ -751,6 +751,51 @@ describe("DDBMonsterFeature.prototype.getOtherCastSpells", () => {
   it("names no spell from 'casts the same spell, without expending a spell slot'", () => {
     const mock = makeCastMock("When the test mage is hit, it casts the same spell, without expending a spell slot.");
     expect(mock.getOtherCastSpells().map((s: any) => s.name)).not.toContain("same");
+  });
+
+  it("reads a named caster's use of Spellcasting", () => {
+    const mock = makeCastMock("Zorvath uses Spellcasting to cast Ray of Sickness (level 4 version). He can't take this action again until the start of his next turn.", "", "Zorvath the Test (Variant)");
+    expect(mock.getOtherCastSpells()).toMatchObject([{ name: "Ray of Sickness", level: "4" }]);
+  });
+
+  it("reads a named Multiattack's Spellcasting use and drops 'if available'", () => {
+    const mock = makeCastMock("Zorvath makes two attacks and uses Spellcasting to cast Blight if available or Fear.", "", "Zorvath the Test (Variant)");
+    expect(mock.getOtherCastSpells().map((s: any) => s.name)).toEqual(["Blight", "Fear"]);
+  });
+
+  it("reads a named Multiattack's ', then uses Spellcasting' and skips a spell it does not name", () => {
+    expect(makeCastMock("Zorvath makes two attacks, then uses Spellcasting to cast Fear.", "", "Zorvath the Test (Variant)").getOtherCastSpells().map((s: any) => s.name)).toEqual(["Fear"]);
+    expect(makeCastMock("Zorvath uses Spellcasting to cast an at-will spell.", "", "Zorvath the Test (Variant)").getOtherCastSpells()).toEqual([]);
+  });
+
+  it("reads a named self-cast through Spellcasting without the pronoun in the name", () => {
+    const mock = makeCastMock("Zorvath uses Spellcasting to cast Invisibility on himself.", "", "Zorvath the Test (Variant)");
+    expect(mock.getOtherCastSpells()).toMatchObject([{ name: "Invisibility", extra: "on itself" }]);
+  });
+
+  it("does not read a reaction trigger's cast or another creature's as the caster's", () => {
+    expect(makeCastMock("Trigger: Zorvath's ally uses Spellcasting to cast Fireball. Response: Zorvath moves 10 feet.", "", "Zorvath the Test (Variant)").getOtherCastSpells()).toEqual([]);
+    expect(makeCastMock("Each ally uses Spellcasting to cast Haste.", "", "Zorvath the Test (Variant)").getOtherCastSpells()).toEqual([]);
+    expect(makeCastMock("Zorvath watches as Nyssa uses Spellcasting to cast Fireball.", "", "Zorvath the Test (Variant)").getOtherCastSpells()).toEqual([]);
+    expect(makeCastMock("Trigger: The ally uses Spellcasting to cast Fireball. Response: The test mage moves 10 feet.").getOtherCastSpells()).toEqual([]);
+  });
+
+  it("reads a reaction's own cast after its trigger", () => {
+    expect(makeCastMock("Trigger: The ally uses Spellcasting to cast Fireball. Response: Zorvath uses Spellcasting to cast Shield.", "", "Zorvath the Test").getOtherCastSpells().map((s: any) => s.name)).toEqual(["Shield"]);
+    expect(makeCastMock("Trigger: An enemy hits the test mage. Response\u2014The test mage uses Spellcasting to cast Shield.").getOtherCastSpells().map((s: any) => s.name)).toEqual(["Shield"]);
+  });
+
+  it("reads the full name or a run of name words, never a bare title or another's Multiattack cast", () => {
+    const named = (text: string, name: string) => makeCastMock(text, "", name).getOtherCastSpells().map((s: any) => s.name);
+    expect(named("Zorvath Harrow uses Spellcasting to cast Fear.", "Zorvath Harrow (Test Form)")).toEqual(["Fear"]);
+    expect(named("Ox uses Spellcasting to cast Fear.", "Ox")).toEqual(["Fear"]);
+    expect(named("A stranger called Prince arrives. Prince uses Spellcasting to cast Fireball.", "Prince Zorvath")).toEqual([]);
+    expect(named("Zorvath makes two attacks, then Nyssa makes one attack and uses Spellcasting to cast Fireball.", "Zorvath")).toEqual([]);
+  });
+
+  it("drops a trigger up to a 2024 save response, and keeps a spell named One-Way", () => {
+    expect(makeCastMock("Trigger: The ally uses Spellcasting to cast Fireball. Response\u2014Constitution Saving Throw: DC 13.").getOtherCastSpells()).toEqual([]);
+    expect(makeCastMock("Zorvath uses Spellcasting to cast One-Way Passage.", "", "\u201cZorvath\u201d the Test").getOtherCastSpells().map((s: any) => s.name)).toEqual(["One-Way Passage"]);
   });
 
   it("drops the either from a choice of spells cast through Spellcasting", () => {
