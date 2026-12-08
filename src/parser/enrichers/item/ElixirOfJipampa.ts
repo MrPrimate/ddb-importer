@@ -8,6 +8,7 @@ import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffe
  * rolls, and when a trigger would allow a Reaction you have already used this round you can take a
  * second one, which ends the potion. Drinking is a self-enchantment (see _ActiveConsumable): the
  * rider effect carries the Initiative bonus and the rider Second Reaction marks the extra Reaction.
+ * Both end with the Drink's 24-hour enchantment.
  */
 export default class ElixirOfJipampa extends DDBEnricherData {
 

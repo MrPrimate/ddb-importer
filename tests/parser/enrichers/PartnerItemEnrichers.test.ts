@@ -17,6 +17,10 @@ vi.mock("../../../src/lib/_module", async () => ({
   logger: loggerMock,
   utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
   DDBSources: (await vi.importActual<any>("../../../src/lib/DDBSources")).default,
+  // no items compendium here: Life-Steal's cleanup only moves its Drink off
+  CompendiumHelper: { getCompendiumType: () => undefined },
+  DDBCompendiumFolders: class {},
+  DDBItemImporter: class {},
 }));
 vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
 vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
@@ -2099,9 +2103,13 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 1 (2026-12-07)", (
   });
 
   it("summons the book's creatures as blank profiles, the snake from the SRD table and the frog by id", () => {
-    expect(ob(ItemEnrichers.BottledSlime, "Bottled Slime").activity.data.profiles).toEqual([{ name: "Soda Slime", count: "1" }]);
-    expect(ob(ItemEnrichers.CarlaCackletoothsCorruptionCocktail, "Carla Cackletooth's Corruption Cocktail").activity.data.profiles)
-      .toEqual([{ name: "Corrupted Muk", count: "10" }]);
+    // the book's own monsters, by DDB id through the SRD summon table, with one key for both rulesets
+    const slime = ob(ItemEnrichers.BottledSlime, "Bottled Slime").activity;
+    expect(slime).toMatchObject({ name: "Throw", addItemConsume: true, profileKeys: [{ count: "1", name: "SRDCreatureSodaSlime" }] });
+    expect(slime.summons.match.disposition).toBe(false);
+    const muks = ob(ItemEnrichers.CarlaCackletoothsCorruptionCocktail, "Carla Cackletooth's Corruption Cocktail").activity;
+    expect(muks).toMatchObject({ name: "Pour Out", addItemConsume: true, profileKeys: [{ count: "10", name: "SRDCreatureCorruptedMuk" }] });
+    expect(muks.summons.match.disposition).toBe(true);
     expect(findSRDItemSummon("Carbonated Snake")).toMatchObject({ placement: "primary", uncontrolled: true, profiles: [{ creature: "Poisonous Snake" }] });
     const frog = ob(ItemEnrichers.DragonFrogTransmutation, "Dragon Frog Transmutation").activity.data;
     expect(frog.profiles[0].name).toBe("Elder Dragon Frog#5321998");
@@ -2273,21 +2281,29 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 2 (2026-12-07)", (
       "riderStatuses.charmed",
       expect.stringContaining("optin; name=Iron Mind"),
     ]);
-    for (const [Enricher, name, key] of [
-      [ItemEnrichers.HerbalistsAid, "Herbalist's Aid", "flags.automated-conditions-5e.check.bonus"],
-      [ItemEnrichers.IncredibleLuck, "Incredible Luck", "flags.automated-conditions-5e.d20.advantage"],
-    ] as [TEnricher, string, string][]) {
-      const effects = ob(Enricher, name).effects;
-      expect(effects).toHaveLength(1);
-      expect(effects[0]).toMatchObject({ ac5eChanges: [{ key, value: expect.stringContaining("optin") }] });
-      expect(effects[0].changes ?? []).toEqual([]);
-    }
+    const aid = ob(ItemEnrichers.HerbalistsAid, "Herbalist's Aid").effects;
+    expect(aid).toHaveLength(1);
+    expect(aid[0]).toMatchObject({ ac5eChanges: [{ key: "flags.automated-conditions-5e.check.bonus", value: expect.stringContaining("optin") }] });
+    expect(aid[0].changes ?? []).toEqual([]);
+    // an AC5e opt-in per lucky roll, or without AC5e Advantage on every d20 roll until removed
+    const luck = ob(ItemEnrichers.IncredibleLuck, "Incredible Luck").effects;
+    expect(luck).toHaveLength(2);
+    expect(luck[0]).toMatchObject({ ac5eOnly: true, ac5eChanges: [{ key: "flags.automated-conditions-5e.d20.advantage", value: expect.stringContaining("optin") }] });
+    expect(luck[1]).toMatchObject({ ac5eNever: true, changes: [{ key: "d20", type: "dnd5e.advantage", value: "1" }] });
     expect(effect(ob(ItemEnrichers.FaceOfFugari, "Face of Fugari"), "Face of Fugari").options.durationSeconds).toBe(60);
     expect(ob(ItemEnrichers.IronBelly, "Iron Belly").activity.data.healing).toMatchObject({ bonus: "5", types: ["temphp"] });
     expect(ob(ItemEnrichers.IslandNectar, "Island Nectar").activity.data.healing).toMatchObject({ bonus: "100", types: ["healing"] });
     const glow = effect(ob(ItemEnrichers.Glowskin, "Glowskin"), "Glowskin");
     expect(glow.changes.map((change: any) => change.value)).toEqual(["30", "60"]);
     expect(glow.options.durationSeconds).toBe(14400);
+    // DDB's two darkvision modifiers stack whatever the drinker had: the card offers each case
+    const cat = ob(ItemEnrichers.CatsEye, "Cat's Eye");
+    expect(cat.clearAutoEffects).toBe(true);
+    expect(cat.activity.data.midiProperties).toEqual({ chooseEffects: true });
+    expect(cat.effects.map((hint: any) => [hint.name, hint.changes[0].value, hint.changes[0].type, hint.options.durationSeconds])).toEqual([
+      ["Cat's Eye", "60", "upgrade", 3600],
+      ["Cat's Eye (Existing Darkvision)", "30", "add", 3600],
+    ]);
   });
 
   it("adds the weapons' and gear's own actions", () => {
@@ -2428,7 +2444,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", (
     expect(data.system.range).toEqual({ value: null, reach: 20 });
   });
 
-  it("builds the potions' riders, effects and rolls", () => {
+  it("builds the potions' riders, effects and rolls", async () => {
     const voice = ob(ItemEnrichers.KeeningVoice, "Keening Voice");
     expect(voice.type).toBe("enchant");
     expect(voice.additionalActivities[0].overrides).toMatchObject({
@@ -2437,6 +2453,11 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", (
       data: { attack: { ability: "none", bonus: "@skills.prf.total", flat: true }, damage: { parts: [{ number: 1, denomination: 6, types: ["thunder"] }] } },
     });
     expect(voice.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId("Keening Wail")]);
+    // a creature that can't hear you is unaffected
+    expect(voice.effects[0].ac5eChanges).toEqual(["attack", "use"].map((hook) => expect.objectContaining({
+      key: `flags.automated-conditions-5e.${hook}.fail`,
+      value: expect.stringContaining("opponentActor.statuses.deafened && activity.name === 'Keening Wail'"),
+    })));
 
     // the rolled dice total doubles, not the dice count; a part's flat bonus is added back after it
     const pop = effect(ob(ItemEnrichers.KineticPop, "Kinetic Pop"), "Kinetic Pop").changes;
@@ -2454,6 +2475,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", (
     expect(JSON.parse(pop[1].conditions).v[1]).toEqual({ k: "item.damage.base.bonus", o: "empty", v: true });
     expect(JSON.parse(pop[2].conditions).v[1]).toEqual({ k: "item.damage.base.bonus", o: "empty", v: false });
     expect(ob(ItemEnrichers.KineticPop, "Kinetic Pop").activity.data.restrictions).toEqual({ type: "weapon", allowMagical: false });
+    expect(effect(ob(ItemEnrichers.KineticPop, "Kinetic Pop"), "Kinetic Pop").daeSpecialDurations).toEqual(["1Hit"]);
 
     expect(effect(ob(ItemEnrichers.LanguageLore, "Language Lore"), "Language Lore").changes[0])
       .toMatchObject({ key: "system.traits.languages.value", value: "ALL" });
@@ -2475,15 +2497,23 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", (
     });
     expect(ob(ItemEnrichers.LifetimeSupply, "Lifetime Supply").activity.data.roll.formula).toBe("(1d4 + 2) * 100");
 
+    // Uncork's macro rolls the damage and swaps the bottle for the healing potion; it spends nothing
+    // itself, as dnd5e would delete the last bottle before the macro ran
     const lifeSteal = ob(ItemEnrichers.LifeSteal, "Life-Steal");
-    expect(lifeSteal.override.uses).toMatchObject({ max: "2", autoDestroy: true });
-    // the unspent dose uncorks and the uncorked one drinks: the other order costs more than the uses left
-    expect(lifeSteal.activity).toMatchObject({ activationType: "action", rangeValue: 10, itemConsumeValue: "1 + 99 * min(1, @item.uses.spent)" });
-    expect(lifeSteal.additionalActivities[0].overrides).toMatchObject({
-      addItemConsume: true,
-      itemConsumeValue: "1 + 99 * (1 - min(1, @item.uses.spent))",
-      data: { healing: { custom: { formula: "0" } } },
-    });
+    expect(lifeSteal.type).toBe("ddbmacro");
+    expect(lifeSteal.activity).toMatchObject({ name: "Uncork", activationType: "action", rangeValue: 10, noConsumeTargets: true });
+    expect(lifeSteal.activity.addItemConsume).toBeUndefined();
+    expect(lifeSteal.activity.data.macro).toMatchObject({ function: "ddb.item.lifeSteal" });
+    expect(JSON.parse(lifeSteal.activity.data.macro.parameters))
+      .toEqual({ damage: "3d6", damageType: "necrotic", potionName: "Life-Steal Healing Potion", potionUuid: "" });
+    // the potion's Drink, moved onto the compendium copy in cleanup
+    expect(lifeSteal.additionalActivities[0].init).toMatchObject({ name: "Drink", type: "heal" });
+    expect(lifeSteal.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, data: { healing: { custom: { formula: "0" } } } });
+    // without an items compendium the Drink still leaves Life-Steal, and the macro builds the potion
+    const drinkId = itemActivityId("Drink");
+    lifeSteal.data.system.activities = { uncork: { type: "ddbmacro" }, [drinkId]: { type: "heal", name: "Drink" } };
+    await lifeSteal.cleanup();
+    expect(Object.keys(lifeSteal.data.system.activities)).toEqual(["uncork"]);
 
     const arcana = ob(ItemEnrichers.LiquidArcana, "Liquid Arcana").activity;
     expect(arcana.additionalConsumptionTargets).toEqual([{ type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level", formula: "" } }]);

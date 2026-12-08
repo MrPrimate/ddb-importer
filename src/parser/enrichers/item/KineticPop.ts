@@ -5,8 +5,8 @@ import DDBEnricherData from "../data/DDBEnricherData";
  * damage rolled by the weapon's damage dice the next time it hits a creature, within 1 hour. Pour is
  * an enchantment of a nonmagical weapon that swaps its damage part for a custom `2 * (XdY)` formula,
  * so the rolled dice total is doubled (not the dice count) and dnd5e still adds the ability
- * modifier and magic bonus after it. Removing it after that hit is by hand (the parse targeted a
- * touched creature).
+ * modifier and magic bonus after it. Removing it after that hit is by hand, or DAE's `1Hit` with
+ * midi-qol (the parse targeted a touched creature).
  *
  * Foundry 14 resolves `@{...}` references in a change value against the enchanted item's roll data
  * when the change applies, so the formula carries that weapon's own dice. The braces matter: a bare
@@ -107,6 +107,7 @@ export default class KineticPop extends DDBEnricherData {
       {
         type: "enchant",
         name: "Kinetic Pop",
+        daeSpecialDurations: ["1Hit"],
         changes: [
           ...KineticPop.doubledDiceChanges("base"),
           ...KineticPop.doubledDiceChanges("versatile"),

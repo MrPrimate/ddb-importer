@@ -338,6 +338,7 @@ export { default as CartographersMapCase } from "./CartographersMapCase";
 export { default as CarvalothScaleArmor } from "./CarvalothScaleArmor";
 export { default as CataclysmBolts } from "./CataclysmBolts";
 export { default as CatapultMunition } from "./CatapultMunition";
+export { default as CatsEye } from "./CatsEye";
 export { default as Catspeed } from "./Catspeed";
 export { default as CauldronOfPlenty } from "./CauldronOfPlenty";
 export { default as CauldronOfRebirth } from "./CauldronOfRebirth";
