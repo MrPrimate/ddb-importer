@@ -1,0 +1,29 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { itemActivity } from "./_ItemActivities";
+
+/**
+ * Potion of Poison. The parser's save deals the drink's damage in full whatever the roll, as the save
+ * only decides the Poisoned condition. The 2014 potion also deals 3d6 poison at the start of each of
+ * the drinker's turns while it lasts, 1d6 less after each successful repeat save, which no save
+ * activity can carry: that roll is a damage activity of its own, as the official 2014 copy has.
+ */
+export default class PotionOfPoison extends DDBEnricherData {
+
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    if (!this.is2014) return [];
+    const part = DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "poison" });
+    return [
+      itemActivity("Poison Each Turn", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
+        activationType: "special",
+        activationCondition: "Start of each of your turns while Poisoned by the potion; roll 1d6 fewer for each successful repeat save, ending at 0",
+        data: {
+          damage: { includeBase: false, critical: { allow: false }, parts: [part] },
+        },
+      }, {
+        generateDamage: true,
+        damageParts: [part],
+      }),
+    ];
+  }
+
+}

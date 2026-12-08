@@ -44,6 +44,12 @@ describe.skipIf(!itemFixturesPresent())("an item's own save outcome", () => {
     // the 2014 potion's later tick each turn is not the save's damage
     const save: any = Object.values(built.get(POTION_OF_POISON_2014).system.activities).find((activity: any) => activity.type === "save");
     expect(save.damage.parts.map((part: any) => `${part.number}d${part.denomination}`)).toEqual(["3d6"]);
+    // which the enricher rolls as its own damage, for the 2014 potion only
+    const turnDamage = (key: string) => Object.values(built.get(key).system.activities)
+      .filter((activity: any) => activity.type === "damage")
+      .map((activity: any) => [activity.name, activity.damage.parts.map((part: any) => `${part.number}d${part.denomination}`)]);
+    expect(turnDamage(POTION_OF_POISON_2014)).toEqual([["Poison Each Turn", ["3d6"]]]);
+    expect(turnDamage(POTION_OF_POISON)).toEqual([]);
   });
 
   it("halves on a success when the text says so", () => {

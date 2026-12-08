@@ -1613,6 +1613,7 @@ export { default as PotionOfManaSuperior } from "./PotionOfManaSuperior";
 export { default as PotionOfMaximumPower } from "./PotionOfMaximumPower";
 export { default as PotionOfNearDeathPortent } from "./PotionOfNearDeathPortent";
 export { default as PotionOfPlumage } from "./PotionOfPlumage";
+export { default as PotionOfPoison } from "./PotionOfPoison";
 export { default as PotionOfPolychromy } from "./PotionOfPolychromy";
 export { default as PotionOfPossibility } from "./PotionOfPossibility";
 export { default as PotionOfPsionicFortitude } from "./PotionOfPsionicFortitude";
