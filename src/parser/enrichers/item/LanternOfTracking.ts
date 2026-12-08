@@ -9,15 +9,6 @@ import GenericLightSource from "./GenericLightSource";
  */
 export default class LanternOfTracking extends GenericLightSource {
 
-  // the light is the user's own, so the card offers its effect to them without a target
-  override get activity(): IDDBActivityData {
-    return {
-      ...super.activity,
-      targetType: "self",
-      rangeSelf: true,
-    };
-  }
-
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
     return [

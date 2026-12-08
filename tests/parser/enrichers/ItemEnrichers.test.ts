@@ -14792,3 +14792,11 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 7 (2026-12-07)", ()
     expect(plate["Feather Fall"].activation.type).toBe("reaction");
   });
 });
+
+describe("Item pass loop-back fixes, set 1 (2026-12-08)", () => {
+  it("aims every light source at its user", () => {
+    for (const Enricher of [ItemEnrichers.GenericLightSource, ItemEnrichers.Lamp, ItemEnrichers.Torch, ItemEnrichers.LanternOfTracking]) {
+      expect(build(Enricher, { name: "Test Light" }).activity).toMatchObject({ name: "Light", targetType: "self", rangeSelf: true });
+    }
+  });
+});
