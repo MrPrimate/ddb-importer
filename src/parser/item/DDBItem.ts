@@ -5795,24 +5795,24 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   /**
-   * On an item that requires attunement, an effect a still usable activity applies (a weapon's attack,
-   * which stays usable unattuned) is the item's magic too: it gets `flags.ddbimporter.requireMagic`,
-   * which the magicEffectGate hook reads to keep it off the card while the item's magic is unavailable.
-   * Enchant, summon and transform activities offer no effects on their card.
+   * On a weapon that requires attunement, an effect its attack applies is the item's magic, but the
+   * attack stays usable unattuned (DDBItemActivity and the enricher factory leave it visible), so the
+   * effect gets `flags.ddbimporter.requireMagic`, which the magicEffectGate hook reads to keep it off the
+   * card while the item's magic is unavailable. Any other visible activity on such an item is one an
+   * enricher kept usable before attunement (an attunement save, a curse), so an effect it also applies
+   * stays on every card.
    */
   #flagMagicAppliedEffects(): void {
-    if (!this.requiresAttunement || !this.data.effects?.length) return;
+    if (this.data.type !== "weapon" || !this.requiresAttunement || !this.data.effects?.length) return;
     const activities = Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
-    const linked = new Set<string>();
-    for (const activity of activities) {
-      if (["enchant", "summon", "transform"].includes(activity.type ?? "")) continue;
-      if (activity.visibility?.requireMagic || activity.visibility?.requireAttunement) continue;
-      for (const effect of (activity.effects ?? []) as { _id?: string }[]) {
-        if (effect._id) linked.add(effect._id);
-      }
-    }
+    const linkedIds = (activity: I5eActivity) => ((activity.effects ?? []) as { _id?: string }[])
+      .map((effect) => effect._id)
+      .filter((id): id is string => Boolean(id));
+    const visible = activities.filter((activity) => !activity.visibility?.requireMagic && !activity.visibility?.requireAttunement);
+    const attackEffects = new Set(visible.filter((activity) => activity.type === "attack").flatMap(linkedIds));
+    const otherEffects = new Set(visible.filter((activity) => activity.type !== "attack").flatMap(linkedIds));
     for (const effect of this.data.effects) {
-      if (effect.transfer || !effect._id || !linked.has(effect._id)) continue;
+      if (effect.transfer || !effect._id || !attackEffects.has(effect._id) || otherEffects.has(effect._id)) continue;
       foundry.utils.setProperty(effect, "flags.ddbimporter.requireMagic", true);
     }
   }
