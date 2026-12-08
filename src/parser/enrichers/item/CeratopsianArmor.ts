@@ -71,7 +71,7 @@ export default class CeratopsianArmor extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData | null {
-    if ((this.ddbParser?.originalName ?? this.data.name) !== "Ceratopsian Plate") return null;
+    if ((this.ddbName) !== "Ceratopsian Plate") return null;
     return {
       data: {
         system: {

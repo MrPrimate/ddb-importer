@@ -13,7 +13,7 @@ export default class WrapsOfDyamak extends DDBEnricherData {
   };
 
   get bonus(): number {
-    const state = this.name.match(/\((Dormant|Awakened|Exalted)\)/i)?.[1]?.toLowerCase();
+    const state = this.ddbName.match(/\((Dormant|Awakened|Exalted)\)/i)?.[1]?.toLowerCase();
     return (state ? WrapsOfDyamak.STATE_BONUS[state] : undefined) ?? WrapsOfDyamak.STATE_BONUS["exalted"];
   }
 

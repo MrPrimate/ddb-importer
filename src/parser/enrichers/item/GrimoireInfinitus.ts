@@ -10,7 +10,7 @@ import { artifactStage } from "./_ItemActivities";
 export default class GrimoireInfinitus extends DDBEnricherData {
 
   get isRoot(): boolean {
-    const name = this.ddbParser?.originalName ?? this.name;
+    const name = this.ddbName;
     return artifactStage(name) === 2 && !(/\(Exalted\)\s*$/i).test(name);
   }
 

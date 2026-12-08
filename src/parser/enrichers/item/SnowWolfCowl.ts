@@ -18,7 +18,7 @@ export default class SnowWolfCowl extends DDBEnricherData {
   static WINTER_WOLF = "Winter Wolf#17061";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

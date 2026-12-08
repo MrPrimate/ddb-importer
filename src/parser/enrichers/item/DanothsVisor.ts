@@ -16,7 +16,7 @@ export default class DanothsVisor extends DDBEnricherData {
   static XRAY = "X-Ray Vision";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   override get clearAutoEffects(): boolean {

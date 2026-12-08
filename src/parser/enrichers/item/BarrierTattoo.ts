@@ -15,7 +15,7 @@ export default class BarrierTattoo extends DDBEnricherData {
   ];
 
   get formula(): string | null {
-    const match = BarrierTattoo.FORMULAS.find(([pattern]) => pattern.test(this.ddbParser.originalName));
+    const match = BarrierTattoo.FORMULAS.find(([pattern]) => pattern.test(this.ddbName));
     return match ? match[1] : null;
   }
 

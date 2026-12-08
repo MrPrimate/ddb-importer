@@ -12,7 +12,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class FeatherRobe extends DDBEnricherData {
 
   get feather(): string {
-    return (/^(\w+) Feather Robe/).exec(this.ddbParser?.originalName ?? this.data.name)?.[1] ?? "";
+    return (/^(\w+) Feather Robe/).exec(this.ddbName)?.[1] ?? "";
   }
 
   override get type(): IDDBActivityType | null {

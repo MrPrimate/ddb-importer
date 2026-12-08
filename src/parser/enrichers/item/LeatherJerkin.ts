@@ -9,7 +9,7 @@ import EffectGenerator from "../effects/EffectGenerator";
 export default class LeatherJerkin extends DDBEnricherData {
 
   get bonus(): string {
-    return (/\+(\d)/).exec(this.ddbParser?.originalName ?? this.data.name)?.[1] ?? "1";
+    return (/\+(\d)/).exec(this.ddbName)?.[1] ?? "1";
   }
 
   override get clearAutoEffects(): boolean {

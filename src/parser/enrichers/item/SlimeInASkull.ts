@@ -11,7 +11,7 @@ import { rarityValue } from "./_RarityTier";
 export default class SlimeInASkull extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   override get type(): IDDBActivityType {

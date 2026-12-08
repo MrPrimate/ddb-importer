@@ -11,7 +11,7 @@ import { itemFeature } from "./_ItemActivities";
 export default class HammockOfWorlds extends DDBEnricherData {
 
   get isLesser(): boolean {
-    return (this.ddbParser?.originalName ?? this.name).startsWith("Lesser");
+    return this.ddbName.startsWith("Lesser");
   }
 
   override get activity(): IDDBActivityData {

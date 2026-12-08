@@ -14,7 +14,7 @@ export default class AnimatedInks extends DDBEnricherData {
   static RARITY_CR: Record<string, string> = { "Uncommon": "1", "Rare": "3", "Very Rare": "7" };
 
   get maxCR(): string {
-    const rarity = (/\(([^)]+)\)\s*$/).exec(this.ddbParser?.originalName ?? this.data.name)?.[1] ?? "";
+    const rarity = (/\(([^)]+)\)\s*$/).exec(this.ddbName)?.[1] ?? "";
     return AnimatedInks.RARITY_CR[rarity] ?? "1";
   }
 

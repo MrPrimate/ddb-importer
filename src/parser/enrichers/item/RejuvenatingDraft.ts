@@ -19,7 +19,7 @@ export default class RejuvenatingDraft extends DDBEnricherData {
   };
 
   get rarities(): TItemRarityTier[] {
-    const rarity = recordRarity(this.ddbParser?.originalName ?? this.name);
+    const rarity = recordRarity(this.ddbName);
     return rarity ? [rarity] : Object.keys(RejuvenatingDraft.DICE) as TItemRarityTier[];
   }
 

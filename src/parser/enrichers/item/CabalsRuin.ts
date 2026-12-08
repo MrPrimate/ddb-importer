@@ -17,7 +17,7 @@ export default class CabalsRuin extends DDBEnricherData {
   }
 
   get stage(): TCabalStage {
-    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.name);
+    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.ddbName);
     // the unsuffixed base item is the cloak as found, i.e. dormant
     return match ? (match[1].toLowerCase() as TCabalStage) : "dormant";
   }

@@ -11,7 +11,7 @@ export default class EquisetumSpPotion extends DDBEnricherData {
   static DRINK = "Drink";
 
   get toxic(): boolean {
-    return (/Incorrectly Harvested/i).test(this.ddbParser?.originalName ?? this.name);
+    return (/Incorrectly Harvested/i).test(this.ddbName);
   }
 
   override get type(): IDDBActivityType {

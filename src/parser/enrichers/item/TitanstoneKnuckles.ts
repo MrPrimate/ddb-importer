@@ -17,7 +17,7 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
   static RESIST = "Titanic Resilience";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get casts(): Parameters<typeof ownUseCasts>[1] {

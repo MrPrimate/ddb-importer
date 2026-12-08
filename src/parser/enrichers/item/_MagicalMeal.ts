@@ -19,7 +19,7 @@ export default abstract class _MagicalMeal extends DDBEnricherData {
   abstract get benefits(): string;
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   tier<T>(values: Partial<Record<TItemRarityTier, T>>): T {

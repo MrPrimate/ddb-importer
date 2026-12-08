@@ -38,7 +38,7 @@ export default class FeatheredHelm extends DDBEnricherData {
   /** The feather this record is for, or null for DDB's record carrying them all. */
   get feather(): string | null {
     // DDB's own name: a renamed character item keeps its feather
-    const name = String(foundry.utils.getProperty(this.ddbParser, "ddbName") ?? this.ddbParser?.originalName ?? this.name);
+    const name = this.ddbName;
     return ["Corvum", "Gallus", "Luma", "Raptor", "Strig"].find((feather) => name.startsWith(`${feather} `)) ?? null;
   }
 

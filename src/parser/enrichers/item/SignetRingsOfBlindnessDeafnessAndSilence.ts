@@ -17,7 +17,7 @@ const SIGNETS = [
 export default class SignetRingsOfBlindnessDeafnessAndSilence extends DDBEnricherData {
 
   get signets(): typeof SIGNETS {
-    const name = (this.ddbParser?.originalName ?? this.name).toLowerCase();
+    const name = this.ddbName.toLowerCase();
     const single = SIGNETS.find((signet) => name === `signet ring of ${signet.key}`);
     return single ? [single] : SIGNETS;
   }

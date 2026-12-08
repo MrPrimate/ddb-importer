@@ -18,7 +18,7 @@ export default class UnarmedElementalPotion extends DDBEnricherData {
   };
 
   get damageType(): string {
-    return UnarmedElementalPotion.DAMAGE_TYPE[utils.nameString(this.name).toLowerCase()] ?? "fire";
+    return UnarmedElementalPotion.DAMAGE_TYPE[this.ddbName.toLowerCase()] ?? "fire";
   }
 
   get activityName(): string {

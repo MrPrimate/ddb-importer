@@ -22,7 +22,7 @@ export default class RingsOfFireIceStoneAndWind extends DDBEnricherData {
 
   /** The walls this record casts: a single ring its own, the set all four. */
   get walls(): string[] {
-    const ring = (/^Ring of (\w+)$/).exec(this.ddbParser?.originalName ?? this.name ?? "")?.[1];
+    const ring = (/^Ring of (\w+)$/).exec(this.ddbName)?.[1];
     return ring && RingsOfFireIceStoneAndWind.RINGS[ring] ? [RingsOfFireIceStoneAndWind.RINGS[ring]] : Object.keys(RingsOfFireIceStoneAndWind.WALLS);
   }
 

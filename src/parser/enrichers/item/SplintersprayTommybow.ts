@@ -20,7 +20,7 @@ export default class SplintersprayTommybow extends _ReloadFirearm {
   static SECOND = "Splinterspray: Second Target";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   override get addAutoAdditionalActivities(): boolean {

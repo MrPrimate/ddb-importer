@@ -18,7 +18,7 @@ export default class InfiltratorsKey extends DDBEnricherData {
   static EXALTED_SPELLS = ["Dimension Door", "Gaseous Form", "Mislead"];
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get spells(): string[] {

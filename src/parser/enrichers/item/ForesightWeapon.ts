@@ -11,7 +11,7 @@ export default class ForesightWeapon extends DDBEnricherData {
 
   /** DDB's family root, an ammunition record, which has no dawn use to spend. */
   get #isRoot(): boolean {
-    return this.ddbParser?.originalName === "Foresight Weapon";
+    return this.ddbName === "Foresight Weapon";
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

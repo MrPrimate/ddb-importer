@@ -13,7 +13,7 @@ export default class AbjurersBangle extends DDBEnricherData {
   static WARD_HP: Record<string, string> = { "Uncommon": "30", "Rare": "75", "Very Rare": "120" };
 
   get wardHP(): string | null {
-    const match = (/\((Uncommon|Rare|Very Rare)\)$/).exec(this.ddbParser?.originalName ?? this.name);
+    const match = (/\((Uncommon|Rare|Very Rare)\)$/).exec(this.ddbName);
     return match ? AbjurersBangle.WARD_HP[match[1]] : null;
   }
 

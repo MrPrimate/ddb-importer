@@ -12,9 +12,10 @@ export default class NecklaceOfTheBeastlyFamiliar extends DDBEnricherData {
 
   static TRANSFORM_ID = "ddbBeastlyFamTr1";
 
-  /** The Beast named in the variant, if any. */
+  /** The Beast named in the variant, if any: DDB's record names it, or else a nickname may. */
   get beastName(): string | null {
-    return this.name.match(/\(([^)]+)\)/)?.[1]?.trim() ?? null;
+    const beast = (name: string) => name.match(/\(([^)]+)\)/)?.[1]?.trim() ?? null;
+    return beast(this.ddbName) ?? beast(this.name);
   }
 
   // DDB's own activity is the Magic action for this transformation

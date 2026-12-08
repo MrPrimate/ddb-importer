@@ -9,7 +9,7 @@ import { regionPlacer } from "../data/RegionBuilders";
 export default class ShovelOfYorgrim extends DDBEnricherData {
 
   get hasDenyDeathsTouch(): boolean {
-    return !(/,\s*\+1\s*$/).test(this.name);
+    return !(/,\s*\+1\s*$/).test(this.ddbName);
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

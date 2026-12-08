@@ -30,7 +30,7 @@ export default class DragonhideBelt extends DDBEnricherData {
   }
 
   get bonus(): string {
-    return (/\+(\d)/).exec(this.ddbParser?.originalName ?? this.name)?.[1] ?? "1";
+    return (/\+(\d)/).exec(this.ddbName)?.[1] ?? "1";
   }
 
   override get activity(): IDDBActivityData {

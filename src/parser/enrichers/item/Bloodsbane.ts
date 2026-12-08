@@ -47,12 +47,12 @@ export default class Bloodsbane extends DDBEnricherData {
   };
 
   get component(): IBloodsbaneComponent | undefined {
-    const match = (/^Bloodsbane \((.+)\)$/).exec(this.ddbParser?.originalName ?? this.name);
+    const match = (/^Bloodsbane \((.+)\)$/).exec(this.ddbName);
     return match ? Bloodsbane.COMPONENTS[match[1]] : undefined;
   }
 
   get isUnmixed(): boolean {
-    return (this.ddbParser?.originalName ?? this.name) === "Bloodsbane (Unmixed)";
+    return this.ddbName === "Bloodsbane (Unmixed)";
   }
 
   get isVariant(): boolean {

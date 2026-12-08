@@ -15,7 +15,7 @@ import { artifactStage, fillUnstagedMagicalBonus, itemActivity, itemUses } from 
 export default class PlateOfTheDawnmartyr extends DDBEnricherData {
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get types(): string[] {

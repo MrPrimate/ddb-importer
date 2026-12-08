@@ -14,7 +14,7 @@ import { rarityAtLeast } from "./_RarityTier";
 export default class HelianasGuideToMonsterHunting extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   override get type(): IDDBActivityType {

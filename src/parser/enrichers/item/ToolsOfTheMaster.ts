@@ -15,7 +15,7 @@ import { rarityValue } from "./_RarityTier";
 export default class ToolsOfTheMaster extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   /** The tool named in the record ("Smith's Tools"), undefined on the unsuffixed record. */

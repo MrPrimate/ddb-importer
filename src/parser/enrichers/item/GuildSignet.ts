@@ -23,7 +23,7 @@ export default class GuildSignet extends DDBEnricherData {
   };
 
   get spell(): string | null {
-    const guild = (this.ddbParser?.originalName ?? this.data.name ?? "").split(" ")[0];
+    const guild = this.ddbName.split(" ")[0];
     return GuildSignet.SPELLS[guild] ?? null;
   }
 

@@ -10,7 +10,7 @@ import { findWonder, wonderKey } from "../../companions/types/_wonders";
 export default abstract class _WonderSummon extends DDBEnricherData {
 
   get #wonder(): ReturnType<typeof findWonder> {
-    return findWonder(this.ddbParser?.originalName ?? this.data?.name);
+    return findWonder(this.ddbName);
   }
 
   // the stored tier, read through the module api (the Patreon helper is not a leaf module)

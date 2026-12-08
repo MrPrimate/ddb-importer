@@ -13,7 +13,7 @@ import { rarityAtLeast } from "./_RarityTier";
 export default class CoatOfManyEyes extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   // DDB's default action is the arcane eye cast's, an empty utility here

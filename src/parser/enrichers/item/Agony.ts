@@ -20,11 +20,11 @@ export default class Agony extends DDBEnricherData {
   static MARKED = "Against a Marked Creature";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get isUnstaged(): boolean {
-    return !(/\((Dormant|Awakened|Exalted)\)\s*$/i).test(this.ddbParser?.originalName ?? this.name);
+    return !(/\((Dormant|Awakened|Exalted)\)\s*$/i).test(this.ddbName);
   }
 
   override get clearAutoStatusEffect(): boolean {

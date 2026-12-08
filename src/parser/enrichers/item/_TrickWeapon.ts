@@ -99,7 +99,7 @@ export default abstract class TrickWeapon extends DDBEnricherData {
   }
 
   get isTransformedCopy(): boolean {
-    return utils.nameString(this.name ?? "") === this.transformedCopyName;
+    return this.ddbName === this.transformedCopyName;
   }
 
   formProperties(form: ITrickWeaponForm): string[] {

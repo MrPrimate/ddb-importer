@@ -362,7 +362,7 @@ export function artifactStage(recordName: string): number {
  * exalted bonus when DDB left it empty. Run from an `override.func`.
  */
 export function fillUnstagedMagicalBonus(enricher: DDBEnricherData, bonus: number): void {
-  const name = enricher.ddbParser?.originalName ?? enricher.name;
+  const name = enricher.ddbName;
   if ((/\((Dormant|Awakened|Exalted)\)\s*$/i).test(name)) return;
   const system = enricher.data.system as { magicalBonus?: number | string | null; armor?: { magicalBonus?: number | string | null } };
   if (enricher.data.type === "weapon") {

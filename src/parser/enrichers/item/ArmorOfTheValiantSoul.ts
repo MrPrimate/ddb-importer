@@ -18,7 +18,7 @@ export default class ArmorOfTheValiantSoul extends DDBEnricherData {
   static PRESENCE = "Valiant Presence";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get casts(): Parameters<typeof finishOwnUseCasts>[1] {

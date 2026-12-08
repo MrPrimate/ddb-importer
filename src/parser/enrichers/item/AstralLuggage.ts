@@ -22,7 +22,7 @@ export default class AstralLuggage extends DDBEnricherData {
   static CRUSHED = "Ebony Clasp: Crushed";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   get dc(): string {

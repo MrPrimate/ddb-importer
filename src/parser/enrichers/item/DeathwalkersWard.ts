@@ -21,7 +21,7 @@ export default class DeathwalkersWard extends DDBEnricherData {
   static WINGS = "Raven Wings";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   override get clearAutoEffects(): boolean {

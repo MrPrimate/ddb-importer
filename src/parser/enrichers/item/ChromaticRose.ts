@@ -19,7 +19,7 @@ const COLOR_TYPES: Record<string, string> = {
 export default class ChromaticRose extends DDBEnricherData {
 
   get damageTypes(): string[] {
-    const color = Object.keys(COLOR_TYPES).find((key) => (this.ddbParser?.originalName ?? this.name).startsWith(key));
+    const color = Object.keys(COLOR_TYPES).find((key) => this.ddbName.startsWith(key));
     return color ? [COLOR_TYPES[color]] : Object.values(COLOR_TYPES);
   }
 

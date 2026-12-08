@@ -16,7 +16,7 @@ export default class ManualOfOccultAnatomy extends DDBEnricherData {
   static PROXY = " Equipping the manual stands in for using it as your focus: unequip it while you cast Warlock spells through another focus.";
 
   get bonus(): number | null {
-    const name = this.ddbParser?.originalName ?? this.data.name;
+    const name = this.ddbName;
     const rarity = (/\(([^)]+)\)$/).exec(name)?.[1];
     return rarity ? (ManualOfOccultAnatomy.BONUS[rarity] ?? null) : null;
   }

@@ -16,7 +16,7 @@ export default class HideOfTheFeralGuardian extends DDBEnricherData {
   static SPELL = "Polymorph";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get forms(): string {

@@ -9,7 +9,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
  * Grinning Sinner and the Bell of the Dusk Mother do.
  */
 export function relicRecordName(enricher: DDBEnricherData): string {
-  return String(foundry.utils.getProperty(enricher.ddbParser, "ddbName") ?? enricher.ddbParser?.originalName ?? enricher.name);
+  return enricher.ddbName;
 }
 
 /** The relic's bonus: 1 Rare, 2 Very Rare, 3 Legendary; the root reads as Rare. */

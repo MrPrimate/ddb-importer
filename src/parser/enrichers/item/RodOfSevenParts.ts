@@ -43,7 +43,7 @@ export default class RodOfSevenParts extends DDBEnricherData {
   static DC: Record<string, number> = { "Reverse Gravity": 18 };
 
   get piece(): string | undefined {
-    const name = this.ddbParser?.originalName ?? this.name;
+    const name = this.ddbName;
     return (/\((\w+) Piece\)\s*$/).exec(name)?.[1];
   }
 

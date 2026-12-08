@@ -16,7 +16,7 @@ export default class OvergrownBarkshield extends DDBEnricherData {
   static BARK = "Bark Armour";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   tier<T>(values: { uncommon: T; rare: T; "very rare": T }): T {

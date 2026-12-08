@@ -53,7 +53,7 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
 
   /** the item family this record belongs to */
   get family(): string {
-    const name = this.ddbParser?.originalName ?? this.data.name;
+    const name = this.ddbName;
     if (name.startsWith("Frozen ")) return "Frozen Armor";
     if (name.startsWith("Dazing ")) return "Dazing Hammer";
     return name;

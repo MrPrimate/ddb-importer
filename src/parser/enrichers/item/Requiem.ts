@@ -24,7 +24,7 @@ export default class Requiem extends DDBEnricherData {
   };
 
   get variant(): IRequiemVariant {
-    return Requiem.VARIANTS[this.name] ?? Requiem.VARIANTS["Requiem Clay"];
+    return Requiem.VARIANTS[this.ddbName] ?? Requiem.VARIANTS["Requiem Clay"];
   }
 
   override get type(): IDDBActivityType | null {

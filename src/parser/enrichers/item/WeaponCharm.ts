@@ -19,7 +19,7 @@ export default class WeaponCharm extends DDBEnricherData {
   static LUNGE = "Lunge";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   get charm(): string | null {

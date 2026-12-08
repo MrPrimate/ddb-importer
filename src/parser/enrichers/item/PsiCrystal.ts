@@ -15,7 +15,7 @@ export default class PsiCrystal extends DDBEnricherData {
   };
 
   get light(): { bright: number; dim: number } | null {
-    const band = (/\(Int ([\d+-]+)\)/).exec(this.ddbParser?.originalName ?? this.name)?.[1];
+    const band = (/\(Int ([\d+-]+)\)/).exec(this.ddbName)?.[1];
     return band ? PsiCrystal.LIGHT[band] ?? null : null;
   }
 

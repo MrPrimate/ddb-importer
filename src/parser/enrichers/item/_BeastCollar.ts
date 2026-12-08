@@ -9,7 +9,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default abstract class BeastCollar extends DDBEnricherData {
 
   get bonus(): string {
-    return (/\+(\d)/).exec(this.ddbParser?.originalName ?? this.data.name)?.[1] ?? "1";
+    return (/\+(\d)/).exec(this.ddbName)?.[1] ?? "1";
   }
 
   abstract get collarName(): string;

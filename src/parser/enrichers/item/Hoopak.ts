@@ -19,12 +19,12 @@ import { hasNickname } from "./_ItemActivities";
 export default class Hoopak extends DDBEnricherData {
 
   get isRangedCopy(): boolean {
-    return (this.name ?? "").endsWith("(Ranged)");
+    return this.ddbName.endsWith("(Ranged)");
   }
 
   /** The Hoopak of Throne's Command, by DDB's own name so a nickname neither adds nor drops it. */
   get isThronesCommand(): boolean {
-    return String(foundry.utils.getProperty(this.ddbParser, "ddbName") ?? this.name ?? "").includes("Throne's Command");
+    return this.ddbName.includes("Throne's Command");
   }
 
   /** The DDB magic bonus (Forcebreaker +2, Throne's Command +1), for the Sling's damage. */
@@ -103,7 +103,7 @@ export default class Hoopak extends DDBEnricherData {
   override get override(): IDDBOverrideData | null {
     const thronesCommand = this.isThronesCommand ? ThronesCommand.uses(this) : null;
     if (!this.isRangedCopy) return thronesCommand;
-    const name = this.name.replace(/\s*\(Ranged\)$/, "");
+    const name = this.ddbName.replace(/\s*\(Ranged\)$/, "");
     // the document override merges, which replaces arrays: keep the parsed properties bar Ammunition
     const parsed = (this.ddbParser?.data?.system as { properties?: Iterable<string> } | undefined)?.properties ?? [];
     const properties = Array.from(parsed).filter((property) => property !== "amm");

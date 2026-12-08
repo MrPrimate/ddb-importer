@@ -11292,11 +11292,12 @@ describe("The Griffon's Saddlebag: Book Two item pass, M (2026-12-06)", () => {
     expect(root.masks).toHaveLength(5);
     expect(names(root)).toContain("Raise Mummy");
     // the summon actors are looked up under the jackal mask's name, which the root does not carry
-    vi.stubGlobal("DDBImporter", { lib: { DDBSummonsInterface: { getSRDItemSummons: async ({ ddbParser }: any) => [ddbParser.originalName, ddbParser.is2014] } } });
+    vi.stubGlobal("DDBImporter", { lib: { DDBSummonsInterface: { getSRDItemSummons: async ({ ddbParser }: any) => [ddbParser.ddbName, ddbParser.originalName, ddbParser.is2014] } } });
     try {
       expect(jackal.summonsFunction).toBe(DDBImporter.lib.DDBSummonsInterface.getSRDItemSummons);
-      const data = { ddbParser: { originalName: "Masks of the Sacred Beasts", is2014: true }, document: {}, raw: "", text: { value: "", chat: "" } };
-      await expect(root.summonsFunction(data)).resolves.toEqual(["Masks of the Sacred Beasts (Jackal)", true]);
+      // the summon lookup reads DDB's name before the nickname, so both are the jackal mask's
+      const data = { ddbParser: { originalName: "My Masks", ddbName: "Masks of the Sacred Beasts", is2014: true }, document: {}, raw: "", text: { value: "", chat: "" } };
+      await expect(root.summonsFunction(data)).resolves.toEqual(["Masks of the Sacred Beasts (Jackal)", "Masks of the Sacred Beasts (Jackal)", true]);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -15212,6 +15213,30 @@ describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
     expect(check.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
     expect(effect.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-1" });
     expect(spell.overrides.addItemConsume).toBeFalsy();
+  });
+});
+
+describe("renamed character items read DDB's own name", () => {
+  const renamed = (Enricher: TEnricher, nickname: string, ddbName: string) =>
+    build(Enricher, { name: nickname, ddbParser: { name: nickname, originalName: nickname, ddbName } });
+
+  it("exposes DDB's name apart from the nickname, falling back to the parser's name", () => {
+    const hat = renamed(ItemEnrichers.HatOfManySpells, "Lucky Hat", "Hat of Many Spells");
+    expect(hat.name).toBe("Lucky Hat");
+    expect(hat.ddbName).toBe("Hat of Many Spells");
+    expect(build(ItemEnrichers.HatOfManySpells, { name: "Hat of Many Spells", ddbParser: { originalName: "Hat of Many Spells" } }).ddbName)
+      .toBe("Hat of Many Spells");
+    expect(build(ItemEnrichers.HatOfManySpells, { name: "Hat of Many Spells" }).ddbName).toBe("Hat of Many Spells");
+  });
+
+  it("chooses variants by DDB's name, not the nickname", () => {
+    expect(renamed(ItemEnrichers.StaffOfSkulls, "Bonk", "Chattering Staff of Skulls").variant).toBe("chattering");
+    expect(renamed(ItemEnrichers.DragonhideBelt, "Belt +1", "Dragonhide Belt, +3").bonus).toBe("3");
+  });
+
+  it("reads a Beast from a nickname only when DDB's record names none", () => {
+    expect(renamed(ItemEnrichers.NecklaceOfTheBeastlyFamiliar, "Necklace (Wolf)", "Necklace of the Beastly Familiar (Mammoth)").beastName).toBe("Mammoth");
+    expect(renamed(ItemEnrichers.NecklaceOfTheBeastlyFamiliar, "Necklace (Wolf)", "Necklace of the Beastly Familiar").beastName).toBe("Wolf");
   });
 });
 

@@ -14,7 +14,7 @@ import { rarityAtLeast, rarityValue } from "./_RarityTier";
 export default class ShardCrown extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   tier<T>(values: { rare: T; "very rare": T; legendary: T }): T {

@@ -29,7 +29,7 @@ export default class IgnoreDamageReduction extends DDBEnricherData {
   };
 
   get itemRule(): IItemDamageRule | null {
-    const name = `${this.ddbParser?.originalName ?? this.data.name}`.replace(/’/g, "'");
+    const name = this.ddbName.replace(/’/g, "'");
     const key = Object.keys(IgnoreDamageReduction.ITEMS).find((itemName) => name.startsWith(itemName));
     return key ? IgnoreDamageReduction.ITEMS[key] : null;
   }

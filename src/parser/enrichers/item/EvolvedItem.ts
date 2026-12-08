@@ -34,12 +34,12 @@ export default class EvolvedItem extends DDBEnricherData {
   };
 
   get property(): IEvolvedProperty | undefined {
-    return EvolvedItemProperties.find(this.name);
+    return EvolvedItemProperties.find(this.ddbName);
   }
 
   /** The lower properties an example record keeps from its family's evolution path. */
   get lowerProperties(): IEvolvedProperty[] {
-    return this.property ? EvolvedItemProperties.lowerProperties(this.name) : [];
+    return this.property ? EvolvedItemProperties.lowerProperties(this.ddbName) : [];
   }
 
   /** DDB's modifiers for the evolved variants are partial and untargeted (Studious ships a global 1d6 check bonus); the riders replace them. */

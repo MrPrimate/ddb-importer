@@ -22,7 +22,7 @@ export default class SRDSummonItem extends DDBEnricherData {
 
   /** The table entry for DDB's own name, so a character import's nickname does not change it. */
   get entry(): ISRDItemSummon | null {
-    return findSRDItemSummon(String(foundry.utils.getProperty(this.ddbParser, "ddbName") ?? this.ddbParser?.originalName ?? this.data?.name ?? ""));
+    return findSRDItemSummon(this.ddbName);
   }
 
   get profileKeys(): IDDBSummonProfileKey[] {

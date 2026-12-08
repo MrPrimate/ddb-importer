@@ -6,7 +6,8 @@ import { findWonder, wonderKey } from "./_wonders";
  * only serves by id to Patreon supporters, so the summons are built only for them.
  */
 export async function getWonderSummons({ ddbParser }: ICompanionData): Promise<ICompanionResult> {
-  const wonder = findWonder(ddbParser.originalName);
+  // DDB's own name: a character import keeps a nickname in originalName
+  const wonder = findWonder(String(foundry.utils.getProperty(ddbParser, "ddbName") ?? ddbParser.originalName));
   if (!wonder) return {};
   return getPatreonMonsterSummons(
     [{ key: wonderKey(wonder.name), name: wonder.name, ddbId: wonder.ddbId }],

@@ -22,7 +22,7 @@ export default class ViscousSymbiote extends DDBEnricherData {
   static MASK = "Mask";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   atLeast(tier: "very rare" | "legendary"): boolean {

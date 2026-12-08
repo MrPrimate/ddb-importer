@@ -24,7 +24,7 @@ export default class Felinobelix extends DDBEnricherData {
   ];
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   override get type(): IDDBActivityType {

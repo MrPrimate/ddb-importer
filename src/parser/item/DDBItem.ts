@@ -1588,7 +1588,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
             });
             restrictions.push(mod.restriction);
           }
-          if (viciousWeapon && !this.name.includes("Net")) {
+          if (viciousWeapon && !this.ddbName.includes("Net")) {
             this.activityOptions.criticalDamage = "7";
           }
         }

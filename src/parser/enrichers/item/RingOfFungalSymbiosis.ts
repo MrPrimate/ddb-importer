@@ -28,7 +28,7 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
   static PLATING = "Fungal Plating";
 
   get veryRare(): boolean {
-    return rarityAtLeast(this.ddbParser?.originalName ?? this.name, "very rare", "uncommon");
+    return rarityAtLeast(this.ddbName, "very rare", "uncommon");
   }
 
   get dc(): string {

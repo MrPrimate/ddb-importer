@@ -8,7 +8,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class ShauthBlade extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
-    const die = (/Lash/).test(this.ddbParser?.originalName ?? this.data.name) ? "1d6" : "1d4";
+    const die = (/Lash/).test(this.ddbName) ? "1d6" : "1d4";
     return {
       data: { damage: { critical: { bonus: `${die}[slashing]` } } },
     };

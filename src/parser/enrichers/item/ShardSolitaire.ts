@@ -36,8 +36,7 @@ export default class ShardSolitaire extends DDBEnricherData {
 
   /** This stone's spells, read from DDB's own name (a character's renamed item keeps it in ddbName). */
   get spells(): IShardSpell[] {
-    const parser = this.ddbParser as { ddbName?: string; originalName?: string } | undefined;
-    const name = parser?.ddbName ?? parser?.originalName ?? this.name;
+    const name = this.ddbName;
     const stone = Object.keys(ShardSolitaire.STONES).find((key) => name.includes(`(${key})`));
     return [...ShardSolitaire.COMMON, ...(stone ? ShardSolitaire.STONES[stone] : [])];
   }

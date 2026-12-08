@@ -14,7 +14,7 @@ export default class WreathOfThePrism extends DDBEnricherData {
   static SPELL = "Dominate Monster";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   // the parser's utility took its 24 hours and one creature from the immunity sentence

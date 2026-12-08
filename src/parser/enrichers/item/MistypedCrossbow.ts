@@ -42,7 +42,7 @@ export default class MistypedCrossbow extends DDBEnricherData {
   // undefined for a name that is not a crossbow: GhaalShaaratWeapon extends this
   // class and covers a whole weapon family, only part of which DDB mistyped
   protected get crossbowBase(): ICrossbowBase | undefined {
-    const name = this.ddbParser?.originalName ?? this.name;
+    const name = this.ddbName;
     return CROSSBOWS.find((crossbow) => name.includes(crossbow.name));
   }
 

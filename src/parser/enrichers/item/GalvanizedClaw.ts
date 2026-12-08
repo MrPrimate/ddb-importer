@@ -31,11 +31,11 @@ export default class GalvanizedClaw extends DDBEnricherData {
 
   /** DDB's per-state copy, "(Transformed)" or "(Untransformed)", as opposed to the base item. */
   get isStateCopy(): boolean {
-    return (/\((?:un)?transformed\)$/i).test(this.name ?? "");
+    return (/\((?:un)?transformed\)$/i).test(this.ddbName);
   }
 
   get isTransformedCopy(): boolean {
-    return (this.name ?? "").endsWith("(Transformed)");
+    return this.ddbName.endsWith("(Transformed)");
   }
 
   override get documentStub(): IDDBDocumentStub | null {

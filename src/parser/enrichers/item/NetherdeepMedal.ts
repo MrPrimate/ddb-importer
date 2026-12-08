@@ -32,7 +32,7 @@ export default class NetherdeepMedal extends DDBEnricherData {
       "Medal of the Horizonback": { activationType: "reaction", condition: "When you would be hit by an attack from a creature you can see, while wearing the medal: +5 AC, including against that attack", effect: { changes: [helper.unsignedAddChange("5", 20, "system.attributes.ac.bonus")], expiry: "sourceStart", description: "+5 AC until the start of your next turn." } },
       "Medal of the Meat Pie": { activationType: "action", condition: "Press the medal to your mouth", temphp: true },
     };
-    return medals[this.ddbParser?.originalName ?? this.name] ?? null;
+    return medals[this.ddbName] ?? null;
   }
 
   // the "Medal of " hint can reach a homebrew medal: leave anything unknown as parsed

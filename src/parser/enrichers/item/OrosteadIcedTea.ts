@@ -21,7 +21,7 @@ export default class OrosteadIcedTea extends DDBEnricherData {
   static SIP_VERY_RARE = "Sip (Very Rare)";
 
   get teas(): TTea[] {
-    const name = this.ddbParser?.originalName ?? this.name;
+    const name = this.ddbName;
     if (name.includes("(Common)")) return ["common"];
     if (name.includes("(Very Rare)")) return ["veryRare"];
     return ["common", "veryRare"];

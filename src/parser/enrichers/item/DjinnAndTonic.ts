@@ -13,7 +13,7 @@ export default class DjinnAndTonic extends DDBEnricherData {
   static REMATERIALIZE = "Rematerialize";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   get isRare(): boolean {

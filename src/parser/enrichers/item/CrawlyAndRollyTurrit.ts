@@ -14,7 +14,7 @@ import { itemCheck, itemHeal } from "./_ItemActivities";
 export default class CrawlyAndRollyTurrit extends DDBEnricherData {
 
   get crawly(): boolean {
-    return (this.ddbParser?.originalName ?? this.name) === "Crawly Turrit";
+    return this.ddbName === "Crawly Turrit";
   }
 
   override get type(): IDDBActivityType {

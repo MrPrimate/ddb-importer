@@ -18,7 +18,7 @@ export default abstract class WeaponProperties extends DDBEnricherData {
 
   /** The record name DDB gives this variant, e.g. "Will of the Talon (Awakened)". */
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   /**

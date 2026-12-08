@@ -20,7 +20,7 @@ export default class NecroticBomb extends DDBEnricherData {
   };
 
   get tier(): typeof NecroticBomb.TIERS[string] | null {
-    const name = this.ddbParser?.originalName ?? this.data.name;
+    const name = this.ddbName;
     const key = Object.keys(NecroticBomb.TIERS).find((tier) => name.includes(tier));
     return key ? NecroticBomb.TIERS[key] : null;
   }

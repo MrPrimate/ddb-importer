@@ -13,7 +13,7 @@ export default abstract class HoardItem extends DDBEnricherData {
 
   /** The record name DDB gives this stage, e.g. "Dragon Vessel (Stirring)". */
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   /**

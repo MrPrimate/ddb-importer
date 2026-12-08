@@ -26,7 +26,7 @@ export default abstract class WroughtArmor extends DDBEnricherData {
   }
 
   override get effects(): IDDBEffectHint[] {
-    const name = `${this.name.split(",")[0]}: ${this.condition[0].toUpperCase()}${this.condition.slice(1)} Saves`;
+    const name = `${this.ddbName.split(",")[0]}: ${this.condition[0].toUpperCase()}${this.condition.slice(1)} Saves`;
     return [{
       name,
       ac5eOnly: true,

@@ -15,7 +15,7 @@ import { rarityValue } from "./_RarityTier";
 export default class EyeOfTheTiger extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   /**

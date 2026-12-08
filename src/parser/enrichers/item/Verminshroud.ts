@@ -24,7 +24,7 @@ export default class Verminshroud extends DDBEnricherData {
   static VENOM = "Bite Venom";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get forms(): string {

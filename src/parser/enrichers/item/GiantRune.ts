@@ -19,7 +19,7 @@ export default class GiantRune extends DDBEnricherData {
   static HOLD_GROUND = "Indomitable Stand: Hold Ground";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   // the cast's and the properties' own uses keep their spent count across a re-import; each

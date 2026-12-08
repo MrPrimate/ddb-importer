@@ -11,8 +11,7 @@ import { itemActivity } from "./_ItemActivities";
 export default class FateDealersDeck extends DDBEnricherData {
 
   get bonus(): number {
-    const parser = this.ddbParser as { ddbName?: string; originalName?: string } | undefined;
-    const match = (/\+(\d)/).exec(parser?.ddbName ?? parser?.originalName ?? this.name);
+    const match = (/\+(\d)/).exec(this.ddbName);
     return match ? Number(match[1]) : 0;
   }
 

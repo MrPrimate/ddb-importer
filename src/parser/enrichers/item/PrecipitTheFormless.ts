@@ -58,7 +58,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
 
   /** The state of DDB's per-state copy, null for the base item. */
   get copyState(): TPrecipitState | null {
-    const match = utils.nameString(this.name ?? "").match(/\((Gas|Liquid|Solid)\)$/);
+    const match = this.ddbName.match(/\((Gas|Liquid|Solid)\)$/);
     return match ? match[1] as TPrecipitState : null;
   }
 

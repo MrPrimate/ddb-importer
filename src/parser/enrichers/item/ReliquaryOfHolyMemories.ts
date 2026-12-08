@@ -11,7 +11,7 @@ import { rarityValue } from "./_RarityTier";
 export default class ReliquaryOfHolyMemories extends DDBEnricherData {
 
   get bones(): string {
-    return rarityValue(this.ddbParser?.originalName ?? this.name, { uncommon: "1 or 2", rare: "3", "very rare": "4", legendary: "5" });
+    return rarityValue(this.ddbName, { uncommon: "1 or 2", rare: "3", "very rare": "4", legendary: "5" });
   }
 
   override get type(): IDDBActivityType {

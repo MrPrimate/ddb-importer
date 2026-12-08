@@ -19,7 +19,7 @@ export default class Mythcarver extends DDBEnricherData {
   static DISCORD = "Discordant Inspiration";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   /** The parse gave the sword's attack the turn-long Advantage's duration. */

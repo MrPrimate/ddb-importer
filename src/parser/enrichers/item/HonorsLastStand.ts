@@ -15,7 +15,7 @@ export default class HonorsLastStand extends DDBEnricherData {
   static PROTECT = "Protect Ally";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   override get activity(): IDDBActivityData {

@@ -11,7 +11,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class CelestialSunrise extends DDBEnricherData {
 
   get uncommon(): boolean {
-    return (this.ddbParser?.originalName ?? this.name).includes("(Uncommon)");
+    return this.ddbName.includes("(Uncommon)");
   }
 
   override get activity(): IDDBActivityData {

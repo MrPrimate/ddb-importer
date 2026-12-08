@@ -88,7 +88,7 @@ export default class PaintedStones extends DDBEnricherData {
   ];
 
   get colour(): string | undefined {
-    return (/^Painted (\w+) Stone$/).exec(this.ddbParser?.originalName ?? this.name)?.[1];
+    return (/^Painted (\w+) Stone$/).exec(this.ddbName)?.[1];
   }
 
   get stone(): IPaintedStone | undefined {

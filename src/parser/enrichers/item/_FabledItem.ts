@@ -20,7 +20,7 @@ export default abstract class FabledItem extends DDBEnricherData {
 
   /** The record name DDB gives this level, e.g. "Skinchanger Arm Ring (Lv. 13)". */
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   get level(): number {

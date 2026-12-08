@@ -8,7 +8,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class AbsorbingTattoo extends DDBEnricherData {
 
   get damageType(): string | null {
-    const name = this.ddbParser.originalName;
+    const name = this.ddbName;
     return name.includes(",") ? (name.split(",").pop() ?? "").trim().toLowerCase() : null;
   }
 

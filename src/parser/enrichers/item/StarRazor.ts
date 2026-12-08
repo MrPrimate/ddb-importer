@@ -19,7 +19,7 @@ export default class StarRazor extends DDBEnricherData {
   static GLOW = "Speak Galas-var";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get casts(): Parameters<typeof ownUseCasts>[1] {

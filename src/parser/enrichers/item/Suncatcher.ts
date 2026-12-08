@@ -17,7 +17,7 @@ import { rarityAtLeast, rarityValue } from "./_RarityTier";
 export default class Suncatcher extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   // a staff keeps its quarterstaff attack as the primary; a rod or wand has no attack, and the parse

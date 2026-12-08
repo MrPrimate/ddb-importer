@@ -15,7 +15,7 @@ export default class Tarrobe extends DDBEnricherData {
   static OIL_SPELL = "Create or Destroy Water";
 
   get #isLegendary(): boolean {
-    return String(foundry.utils.getProperty(this.ddbParser, "ddbName") ?? this.name).includes("(Legendary)");
+    return this.ddbName.includes("(Legendary)");
   }
 
   // the parse's description utility is Spell Reflection, which spends no charge

@@ -18,7 +18,7 @@ export default class RuinsWake extends DDBEnricherData {
 
   /** 0 dormant, 1 awakened, 2 exalted; the unsuffixed record reads as exalted. */
   get stage(): number {
-    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.ddbParser?.originalName ?? this.name);
+    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.ddbName);
     return match ? ["dormant", "awakened", "exalted"].indexOf(match[1].toLowerCase()) : 2;
   }
 
@@ -41,7 +41,7 @@ export default class RuinsWake extends DDBEnricherData {
    */
   get extraParts(): I5eDamagePart[] {
     const parts = unrestrictedDamageParts(this);
-    if (parts.length > 0 || (/\((Dormant|Awakened|Exalted)\)\s*$/i).test(this.ddbParser?.originalName ?? this.name)) return parts;
+    if (parts.length > 0 || (/\((Dormant|Awakened|Exalted)\)\s*$/i).test(this.ddbName)) return parts;
     return [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "piercing" })];
   }
 

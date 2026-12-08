@@ -15,7 +15,7 @@ export default class Bomboozler extends DDBEnricherData {
   static TABLE = "Biomantic Effect";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   get dc(): string {

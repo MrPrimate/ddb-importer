@@ -15,7 +15,7 @@ export default class Broodslinger extends DDBEnricherData {
   };
 
   get spikeDamage(): string {
-    const rarity = this.name.match(/\((Uncommon|Rare|Very Rare)\)/i)?.[1]?.toLowerCase();
+    const rarity = this.ddbName.match(/\((Uncommon|Rare|Very Rare)\)/i)?.[1]?.toLowerCase();
     // the unsuffixed item carries the uncommon values
     return (rarity ? Broodslinger.RARITY_DAMAGE[rarity] : undefined) ?? Broodslinger.RARITY_DAMAGE["uncommon"];
   }

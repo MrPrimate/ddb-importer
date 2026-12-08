@@ -43,7 +43,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
 
   /** The record's masks: its own, or every mask for DDB's root. */
   get masks(): TMask[] {
-    const name = this.ddbParser?.originalName ?? this.name;
+    const name = this.ddbName;
     const mask = MasksOfTheSacredBeasts.MASKS.find((candidate) => name.includes(`(${candidate})`));
     return mask ? [mask] : MasksOfTheSacredBeasts.MASKS;
   }
@@ -59,9 +59,11 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
     if (!generate || this.masks.length === 1) return generate;
     return (data) => generate({
       ...data,
-      // reads go to the real parser; the summons function reads only originalName and is2014
+      // reads go to the real parser; the summons function reads only the names and is2014
       ddbParser: new Proxy(data.ddbParser, {
-        get: (target, property) => (property === "originalName" ? MasksOfTheSacredBeasts.JACKAL : Reflect.get(target, property)),
+        get: (target, property) => (property === "originalName" || property === "ddbName"
+          ? MasksOfTheSacredBeasts.JACKAL
+          : Reflect.get(target, property)),
       }),
     });
   }

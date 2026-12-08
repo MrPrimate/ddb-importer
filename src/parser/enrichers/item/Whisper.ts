@@ -13,7 +13,7 @@ export default class Whisper extends DDBEnricherData {
 
   /** The stage: 0 dormant, 1 awakened, 2 exalted (the unsuffixed record reads as exalted). */
   get stage(): number {
-    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.ddbParser?.originalName ?? this.name);
+    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.ddbName);
     return match ? ["dormant", "awakened", "exalted"].indexOf(match[1].toLowerCase()) : 2;
   }
 

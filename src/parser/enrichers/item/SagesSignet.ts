@@ -26,8 +26,7 @@ export default class SagesSignet extends DDBEnricherData {
   };
 
   get signetSpells(): string[] {
-    const parser = this.ddbParser as { ddbName?: string; originalName?: string } | undefined;
-    const name = parser?.ddbName ?? parser?.originalName ?? this.name;
+    const name = this.ddbName;
     const signet = Object.keys(SagesSignet.SIGNETS).find((key) => name.includes(`(${key})`));
     return signet ? SagesSignet.SIGNETS[signet] : [];
   }

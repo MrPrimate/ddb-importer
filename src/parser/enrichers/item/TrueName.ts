@@ -30,12 +30,12 @@ export default class TrueName extends DDBEnricherData {
 
   /** A weapon record, not the unmunched family root that DDB's bare "True Name" names. */
   static isWeapon(enricher: DDBEnricherData): boolean {
-    return (enricher.ddbParser?.originalName ?? enricher.name).startsWith("True Name ");
+    return enricher.ddbName.startsWith("True Name ");
   }
 
   /** The tier from the record name's +N; DDB's "True Name Greatclub +3" drops the comma. */
   static tier(enricher: DDBEnricherData): number {
-    const match = (/,? \+(\d)$/).exec(enricher.ddbParser?.originalName ?? enricher.name);
+    const match = (/,? \+(\d)$/).exec(enricher.ddbName);
     return match ? Number(match[1]) : 0;
   }
 

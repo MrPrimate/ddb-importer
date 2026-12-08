@@ -12,7 +12,7 @@ export default class VisageOfTheOldWays extends DDBEnricherData {
 
   /** The Very Rare (+4) and Legendary (+6) masks; the "Varies" record is built as Rare. */
   get hasMasteryOfFlame(): boolean {
-    const bonus = (/, \+(\d)\s*$/).exec(this.ddbParser?.originalName ?? this.name)?.[1];
+    const bonus = (/, \+(\d)\s*$/).exec(this.ddbName)?.[1];
     return bonus !== undefined && Number(bonus) >= 4;
   }
 

@@ -19,7 +19,7 @@ export default class GrimHollowAdvancedAmmunition extends DDBEnricherData {
 
   /** Blessed or Desecrated, which carry a rider for some creature types. */
   get rider(): { name: string; type: string; creatures: string } | null {
-    const name = this.ddbParser.originalName ?? this.data.name;
+    const name = this.ddbName;
     if ((/\bBlessed\b/).test(name)) {
       return { name: GrimHollowAdvancedAmmunition.BLESSED, type: "radiant", creatures: "Fiend, Fey, or Undead" };
     }
@@ -32,7 +32,7 @@ export default class GrimHollowAdvancedAmmunition extends DDBEnricherData {
   /** The damage type the piece deals in place of the weapon's. */
   get replacementType(): string | null {
     if (this.rider) return this.rider.type;
-    const name = this.ddbParser.originalName ?? this.data.name;
+    const name = this.ddbName;
     if ((/\b(?:Bludgeoning|Whistling)\b/).test(name)) return "bludgeoning";
     if ((/\bSlashing\b/).test(name)) return "slashing";
     if ((/\bPiercing\b/).test(name)) return "piercing";
@@ -40,7 +40,7 @@ export default class GrimHollowAdvancedAmmunition extends DDBEnricherData {
   }
 
   get incendiary(): boolean {
-    return (/\bIncendiary\b/).test(this.ddbParser.originalName ?? this.data.name);
+    return (/\bIncendiary\b/).test(this.ddbName);
   }
 
   override get activity(): IDDBActivityData | null {

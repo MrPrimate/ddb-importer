@@ -10,7 +10,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class OrbOfShielding extends DDBEnricherData {
 
   get damageTypes(): string[] {
-    const name = this.ddbParser?.originalName ?? this.name ?? "";
+    const name = this.ddbName;
     const inner = (/\(([^)]+)\)/).exec(name)?.[1] ?? "";
     return inner.toLowerCase().split(/\s+and\s+/).filter((type) => type);
   }

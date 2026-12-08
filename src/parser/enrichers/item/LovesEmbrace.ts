@@ -17,7 +17,7 @@ import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivit
 export default class LovesEmbrace extends DDBEnricherData {
 
   get recordName(): string {
-    return (this.ddbParser?.originalName ?? this.name).replace(/[\u2018\u2019]/g, "'");
+    return this.ddbName.replace(/[\u2018\u2019]/g, "'");
   }
 
   get isScimitar(): boolean {

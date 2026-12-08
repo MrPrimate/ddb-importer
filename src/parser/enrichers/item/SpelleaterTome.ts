@@ -13,7 +13,7 @@ import { rarityAtLeast, rarityValue } from "./_RarityTier";
 export default class SpelleaterTome extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   get rare(): boolean {

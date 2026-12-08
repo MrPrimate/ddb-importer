@@ -24,7 +24,7 @@ export default class IounKnowledge extends DDBEnricherData {
   };
 
   get skill(): string | null {
-    return IounKnowledge.SKILLS[this.ddbParser?.originalName ?? this.data.name ?? ""] ?? null;
+    return IounKnowledge.SKILLS[this.ddbName] ?? null;
   }
 
   /** Whether the importing character is proficient in the skill without its items; null when munched. */

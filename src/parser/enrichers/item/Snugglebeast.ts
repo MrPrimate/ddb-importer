@@ -12,7 +12,7 @@ const KINDS: Record<string, number> = { Owlbear: 1, Unicorn: 2, Dragon: 3, Tarra
 export default class Snugglebeast extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   get kinds(): string[] {

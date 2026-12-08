@@ -19,7 +19,7 @@ export default class KissOfTheChangebringer extends DDBEnricherData {
   static FALLBACK = "Cast Blink";
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   override get clearAutoEffects(): boolean {

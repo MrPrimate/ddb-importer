@@ -43,7 +43,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
 
   /** The dnd5e identifier the parser gives this record, which the AC5e condition matches. */
   get axeIdentifier(): string {
-    return utils.referenceNameString(`${this.ddbParser.originalName}`.toLowerCase());
+    return utils.referenceNameString(this.ddbName.toLowerCase());
   }
 
   override get clearAutoEffects(): boolean {

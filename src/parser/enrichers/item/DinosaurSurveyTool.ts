@@ -43,7 +43,7 @@ export default class DinosaurSurveyTool extends DDBEnricherData {
   };
 
   get tool(): ISurveyTool | undefined {
-    return DinosaurSurveyTool.TOOLS[(this.ddbParser?.originalName ?? this.name).replace(/’/g, "'")];
+    return DinosaurSurveyTool.TOOLS[this.ddbName.replace(/’/g, "'")];
   }
 
   override get type(): IDDBActivityType | null {

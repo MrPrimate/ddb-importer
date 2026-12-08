@@ -14,7 +14,7 @@ import { artifactStage, dropOwnUseCastFallbacks, fillUnstagedMagicalBonus, finis
 export default class Condemner extends DDBEnricherData {
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   get casts(): Parameters<typeof ownUseCasts>[1] {
@@ -45,7 +45,7 @@ export default class Condemner extends DDBEnricherData {
       retainActivityUseSpent: true,
       func: ({ enricher }) => {
         fillUnstagedMagicalBonus(enricher, 3);
-        if (artifactStage(enricher.ddbParser?.originalName ?? enricher.name) < 2) return;
+        if (artifactStage(enricher.ddbName) < 2) return;
         // DDB's unsuffixed record has no damage modifier, so its attack lacks the exalted 1d8 poison
         for (const activity of Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {
           if (activity.type !== "attack") continue;

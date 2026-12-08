@@ -11,7 +11,7 @@ import { itemFeature } from "./_ItemActivities";
 export default class StaffOfLightAndShadow extends DDBEnricherData {
 
   get state(): "anathema" | "benediction" | null {
-    const name = this.ddbParser?.originalName ?? this.data.name;
+    const name = this.ddbName;
     if ((/Anathema/).test(name)) return "anathema";
     if ((/Benediction/).test(name)) return "benediction";
     return null;

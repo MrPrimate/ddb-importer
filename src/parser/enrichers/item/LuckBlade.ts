@@ -13,7 +13,7 @@ export default class LuckBlade extends DDBEnricherData {
 
   /** The generic parent record, which has no weapon form and so no attack. */
   get isParent(): boolean {
-    return (/^Luck Blade(?:\s*\(Legacy\))?$/).test(this.ddbParser?.originalName ?? this.name);
+    return (/^Luck Blade(?:\s*\(Legacy\))?$/).test(this.ddbName);
   }
 
   override get stopDefaultActivity(): boolean {

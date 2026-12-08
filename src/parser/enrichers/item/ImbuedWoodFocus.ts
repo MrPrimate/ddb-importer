@@ -21,7 +21,7 @@ export default class ImbuedWoodFocus extends DDBEnricherData {
   };
 
   get damageTypes(): string[] {
-    const name = this.ddbParser?.originalName ?? this.name ?? "";
+    const name = this.ddbName;
     const wood = Object.keys(ImbuedWoodFocus.WOODS).find((key) => name.startsWith(key));
     return wood ? ImbuedWoodFocus.WOODS[wood] : [];
   }

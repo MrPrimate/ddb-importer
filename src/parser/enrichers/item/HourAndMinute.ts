@@ -19,7 +19,7 @@ export default class HourAndMinute extends DDBEnricherData {
   static HASTE = "Minute's Haste";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.data.name ?? "";
+    return this.ddbName;
   }
 
   /** The dagger's record, or the group record carrying both weapons' text. */

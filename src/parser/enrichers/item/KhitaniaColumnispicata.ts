@@ -8,7 +8,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class KhitaniaColumnispicata extends DDBEnricherData {
 
   get seed(): boolean {
-    return (/Seed/i).test(this.ddbParser?.originalName ?? this.name);
+    return (/Seed/i).test(this.ddbName);
   }
 
   override get activity(): IDDBActivityData {

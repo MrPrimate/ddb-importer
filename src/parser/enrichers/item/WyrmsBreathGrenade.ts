@@ -30,7 +30,7 @@ export default class WyrmsBreathGrenade extends DDBEnricherData {
   };
 
   get metal(): IGrenadeMetal {
-    const key = Object.keys(WyrmsBreathGrenade.METALS).find((m) => this.name.startsWith(m));
+    const key = Object.keys(WyrmsBreathGrenade.METALS).find((m) => this.ddbName.startsWith(m));
     // the un-prefixed catalogue item ("effects vary by metal") gets the generic save base
     return key ? WyrmsBreathGrenade.METALS[key] : { saveAbility: "con", dc: "15", effectName: null };
   }
@@ -85,7 +85,7 @@ export default class WyrmsBreathGrenade extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const metal = this.metal;
-    const isBronze = this.name.startsWith("Bronze");
+    const isBronze = this.ddbName.startsWith("Bronze");
     return [regionTrigger(ONGOING, {
       condition: "Enters the cloud for the first time on its turn or starts its turn there",
       save: { ability: [metal.saveAbility], dc: metal.dc },
@@ -97,7 +97,7 @@ export default class WyrmsBreathGrenade extends DDBEnricherData {
   }
 
   override get effects(): IDDBEffectHint[] {
-    const isBronze = this.name.startsWith("Bronze");
+    const isBronze = this.ddbName.startsWith("Bronze");
     if (isBronze) {
       return [
         {

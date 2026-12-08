@@ -14,7 +14,7 @@ export default class JewelOfThreePrayers extends DDBEnricherData {
   static LIGHT_EFFECT_ID = utils.namedIDStub("jewelLight", { prefix: "ddb", postfix: "ef" });
 
   get stage(): TJewelStage {
-    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.name);
+    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.ddbName);
     return match ? (match[1].toLowerCase() as TJewelStage) : "dormant";
   }
 

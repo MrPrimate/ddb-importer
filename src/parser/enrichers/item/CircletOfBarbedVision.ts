@@ -14,7 +14,7 @@ import { artifactStage, itemActivity, itemUses } from "./_ItemActivities";
 export default class CircletOfBarbedVision extends DDBEnricherData {
 
   get stage(): number {
-    return artifactStage(this.ddbParser?.originalName ?? this.name);
+    return artifactStage(this.ddbName);
   }
 
   override get clearAutoEffects(): boolean {

@@ -17,7 +17,7 @@ export default class SunfeatherShroud extends DDBEnricherData {
   static FLASH = "Blinding Flash";
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   override get type(): IDDBActivityType {

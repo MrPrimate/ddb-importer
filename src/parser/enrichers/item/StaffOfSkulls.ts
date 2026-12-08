@@ -9,7 +9,7 @@ import { shippedItemSpellNames } from "./_ItemActivities";
 export default class StaffOfSkulls extends DDBEnricherData {
 
   get variant(): "chattering" | "ominous" | "pulverizing" | "base" {
-    const name = this.name.toLowerCase();
+    const name = this.ddbName.toLowerCase();
     if (name.startsWith("chattering")) return "chattering";
     if (name.startsWith("ominous")) return "ominous";
     if (name.startsWith("pulverizing")) return "pulverizing";

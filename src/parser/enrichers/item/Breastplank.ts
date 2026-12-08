@@ -13,7 +13,7 @@ import { rarityAtLeast, rarityValue } from "./_RarityTier";
 export default class Breastplank extends DDBEnricherData {
 
   get recordName(): string {
-    return this.ddbParser?.originalName ?? this.name;
+    return this.ddbName;
   }
 
   override get stopDefaultActivity(): boolean {

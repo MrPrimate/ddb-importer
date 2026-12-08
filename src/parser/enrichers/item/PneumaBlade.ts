@@ -14,7 +14,7 @@ export default class PneumaBlade extends DDBEnricherData {
   static STRIKE = "Pneumatic Strike";
 
   get isVeryRare(): boolean {
-    return (/\(Very Rare\)/i).test(this.ddbParser?.originalName ?? this.name);
+    return (/\(Very Rare\)/i).test(this.ddbName);
   }
 
   get misfireName(): string {
@@ -23,7 +23,7 @@ export default class PneumaBlade extends DDBEnricherData {
 
   /** The "Varies" record, which DDB types as ammunition and so parses no weapon attack. */
   get isParent(): boolean {
-    return !(/\((?:Very )?Rare\)/i).test(this.ddbParser?.originalName ?? this.name);
+    return !(/\((?:Very )?Rare\)/i).test(this.ddbName);
   }
 
   override get stopDefaultActivity(): boolean {

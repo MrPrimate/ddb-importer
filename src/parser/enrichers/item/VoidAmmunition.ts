@@ -17,7 +17,7 @@ export default class VoidAmmunition extends DDBEnricherData {
   }
 
   get isNeedle(): boolean {
-    return (this.ddbParser?.originalName ?? this.data.name ?? "").includes("Needle");
+    return this.ddbName.includes("Needle");
   }
 
   override get activity(): IDDBActivityData | null {

@@ -13,7 +13,7 @@ import { essenceRollActivity, INSTANT_DURATION, METAMAGIC_CONDITION, ROUND_DURAT
 export default class OuterEssenceShard extends DDBEnricherData {
 
   get essence(): string | null {
-    const name = this.ddbParser.originalName;
+    const name = this.ddbName;
     return name.includes(",") ? (name.split(",").pop() ?? "").trim() : null;
   }
 

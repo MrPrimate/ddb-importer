@@ -18,7 +18,7 @@ import SRDSummonItem from "./SRDSummonItem";
 export default class IggwilvsCauldron extends SRDSummonItem {
 
   get form(): "gold" | "iron" | null {
-    const name = String(foundry.utils.getProperty(this.ddbParser, "ddbName") ?? this.ddbParser?.originalName ?? this.name);
+    const name = this.ddbName;
     if ((/\(Gold\)/i).test(name)) return "gold";
     if ((/\(Iron\)/i).test(name)) return "iron";
     return null;
