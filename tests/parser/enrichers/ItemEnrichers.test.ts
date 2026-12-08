@@ -6626,6 +6626,35 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     expect(attack.damage.parts[0]).toMatchObject({ bonus: "30" });
   });
 
+  it("gives the Vorpal weapon's extra damage on a 20 as the attack's critical bonus or a damage roll, not an attack", async () => {
+    const description = "<p>A creature that keeps its head instead takes an extra 30 Slashing damage from the hit.</p>";
+    const restriction = "Restriction: If the target is Immune to Slashing damage, the target doesn't have or need a head";
+    const vorpalFor = (asCritical: boolean) => {
+      const attack: any = { type: "attack", name: "", damage: { parts: [] } };
+      const restricted: any = { type: "attack", name: restriction, damage: { parts: [] } };
+      const data = { name: "Vorpal Glaive", type: "weapon", system: { activities: { attack, restricted } } };
+      const vorpal = named(ItemEnrichers.VorpalSword, "Vorpal Glaive", data, { description });
+      Object.defineProperty(vorpal, "extraAsCritical", { get: () => asCritical });
+      return { vorpal, data, attack };
+    };
+
+    const critical = vorpalFor(true);
+    expect(critical.vorpal.additionalActivities).toEqual([]);
+    await critical.vorpal.cleanup();
+    expect(Object.keys(critical.data.system.activities)).toEqual(["attack"]);
+    expect(critical.attack.damage.critical.bonus).toBe("30[slashing]");
+
+    const roll = vorpalFor(false);
+    const [extra] = roll.vorpal.additionalActivities;
+    expect(extra.init.name).toBe("Vorpal: Extra Damage");
+    expect(extra.overrides.data.damage.parts[0]).toMatchObject({ bonus: "30", types: ["slashing"] });
+    expect(extra.overrides.data.damage.critical.allow).toBe(false);
+    expect(extra.build.targetOverride.affects.type).toBe("creature");
+    await roll.vorpal.cleanup();
+    expect(Object.keys(roll.data.system.activities)).toEqual(["attack"]);
+    expect(roll.attack.damage.critical).toBeUndefined();
+  });
+
   it("keeps the Hag Eye and Spirit Board description utilities free, with charged fallbacks for missing spells", () => {
     expect(named(ItemEnrichers.HagEye, "Hag Eye").activity).toEqual({ noConsumeTargets: true });
     const board = named(ItemEnrichers.SpiritBoard, "Spirit Board");
