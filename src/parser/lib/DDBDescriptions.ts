@@ -1120,9 +1120,10 @@ export default class DDBDescriptions {
    * "the ranger's", "the aberration's") while referring to the thing affected
    * generically ("the creature", "the target"). So any unrecognised POSSESSIVE
    * noun phrase is treated as the source; a reference that is neither generic nor
-   * possessive yields no expiry
+   * possessive yields no expiry. A named monster's own pronoun ("until the end of his next turn")
+   * is the source too, as its text calls a target "it" or "the target".
    */
-  static NEXT_TURN_SOURCE_REFERENTS = ["your", "the caster", "the summoner"];
+  static NEXT_TURN_SOURCE_REFERENTS = ["your", "the caster", "the summoner", "his", "her"];
 
   /** "the demilich's", "stokkvari's", "the boss' " - a possessive noun phrase. */
   static POSSESSIVE_REFERENT = /(?:'s|s')$/;
@@ -1135,14 +1136,38 @@ export default class DDBDescriptions {
    */
   static nextTurnExpiry(text: string): { expiry: T5eEffectExpiry; dae: string; special: string } | null {
     // real newlines and non-breaking spaces can break a clause that spans a line
-    const cleaned = utils.nameString(text).replace(/[\s\u00a0]+/g, " ");
+    // the monster's own cooldown ("she can't take this action again until the start of her next
+    // turn") is not how long the effect lasts
+    const cleaned = utils.nameString(text).replace(/[\s\u00a0]+/g, " ")
+      .replace(/\b(?:can't|cannot|can not) (?:take|use) this (?:action|bonus action|reaction|ability) again until the (?:end|start|beginning) of [^.,;:]{1,40}? next turn/gi, "");
     const re = /until the (?<point>end|start|beginning) of (?<whos>[^.,;:]{1,40}?) next turn/i;
     // "the target is cursed. At the start of the priest's next turn, the cursed target erupts ..., and
     // the curse ends"
     const endsAt = /\bAt the (?<point>end|start|beginning) of (?<whos>[^.,;:]{1,40}?) next turn,[^.]*\b(?:the|this) curse ends\b/i;
     const match = re.exec(cleaned) ?? endsAt.exec(cleaned);
     if (!match?.groups) return null;
+    const found = DDBDescriptions.#nextTurnReferent(match);
+    if (!found) return null;
+    // a monster's own state comes first ("Bael can appear dreadful until the start of his next turn")
+    // when a later clause gives the target's ("... frightened until the start of the creature's next
+    // turn"); "The target is frightened of her until the end of her next turn" is the target's own
+    const firstSentence = cleaned.slice(cleaned.lastIndexOf(". ", match.index) + 1, match.index);
+    if (["his", "her"].includes(found.referent) && !(/\b(?:targets?|creatures?)\b/i).test(firstSentence)) {
+      const later = [...cleaned.slice(match.index + match[0].length).matchAll(new RegExp(re.source, "gi"))]
+        .map((entry) => DDBDescriptions.#nextTurnReferent(entry))
+        .find((entry) => entry && !entry.source);
+      if (later) return later.result;
+    }
+    return found.result;
+  }
 
+  /** The expiry one "until the start/end of X's next turn" clause gives, with its referent. */
+  static #nextTurnReferent(match: RegExpExecArray | RegExpMatchArray): {
+    referent: string;
+    source: boolean;
+    result: { expiry: T5eEffectExpiry; dae: string; special: string };
+  } | null {
+    if (!match.groups) return null;
     const point = match.groups.point === "end" ? "End" : "Start";
     const referent = match.groups.whos.toLowerCase().trim();
     // "the chosen/hit/frightened creature's" -> "the creature's"
@@ -1159,7 +1184,7 @@ export default class DDBDescriptions {
 
     const dae = `turn${point}${source ? "Source" : ""}`;
     const expiry = (source ? `source${point}` : `target${point}`) as T5eEffectExpiry;
-    return { expiry, dae, special: match[0] };
+    return { referent, source, result: { expiry, dae, special: match[0] } };
   }
 
   static getDuration(text: string, returnDefault = true, generateSpecial = true) {
@@ -1313,6 +1338,7 @@ export default class DDBDescriptions {
   static #NOUN_CONDITIONS: Record<string, string> = {
     curse: "cursed",
     grapple: "grappled",
+    poison: "poisoned",
   };
 
   /** The noun a condition's own "Until the X ends" names: "Until the curse ends, the target has the Charmed and Poisoned conditions". */
@@ -1461,7 +1487,7 @@ export default class DDBDescriptions {
 
   /** The condition a sentence led by "Until the curse ends," or "While Grappled," ties its penalty to. */
   static #leadCondition(sentence: string): string | null {
-    const lead = (/^(?:Until (?:the|this) (?<noun>curse|grapple) ends|While (?:(?:the|a) (?:target|creature) is )?(?<word>\w+)(?: (?:in )?this way)?),/i).exec(sentence);
+    const lead = (/^(?:Until (?:the|this) (?<noun>curse|grapple|poison) (?:ends|is ended)|While (?:(?:the|a) (?:target|creature) is )?(?<word>\w+)(?: (?:in )?this way| by this (?:effect|poison|attack|curse))?),/i).exec(sentence);
     const leadWord = lead?.groups?.noun
       ? DDBDescriptions.#NOUN_CONDITIONS[lead.groups.noun.toLowerCase()]
       : lead?.groups?.word;
@@ -1483,6 +1509,30 @@ export default class DDBDescriptions {
     const loses = "(?:(?:can't|cannot|can not) (?:take|use) (?:a |any )?(?:(?:bonus )?actions? or )?reactions?\\b|\\b(?:is|be|are) unable to (?:take|use) reactions\\b|\\bcan take no reactions\\b|\\bloses? the ability to (?:take|use) reactions\\b)";
     const found = DDBDescriptions.#targetPenalty(text, loses);
     return found ? found.penalty : null;
+  }
+
+  /**
+   * A feature stopping its target's healing for a while: "the target can't regain hit points until
+   * the start of the priest's next turn", "Creatures within 60 feet of the mummy lord ... can't
+   * regain hit points until the end of the mummy lord's next turn", "While poisoned in this way, the
+   * target can't regain hit points" (riding on Poisoned). Read as noReactions reads a lost Reaction.
+   * Healing with a way round it ("except by magical means", "unless it is underwater", "from that
+   * corpse again") is left to the GM.
+   */
+  static noHealing(text: string): IDDBNoReactions | null {
+    const loses = "(?:can't|cannot|can not) regain (?:hit points|HP)\\b(?! from\\b)(?![^.]*\\b(?:except|unless)\\b)";
+    const found = DDBDescriptions.#targetPenalty(text, loses);
+    if (!found) return null;
+    const { penalty, before } = found;
+    // only some of the targets ("A target reduced to 0 hit points by this damage becomes stable but
+    // can't regain hit points") or the monster's revived allies ("These creatures return to life ...,
+    // but they can't regain hit points")
+    if ((/\breduced to 0 hit points\b|\breturns? to life\b/i).test(before)) return null;
+    // an aura with no end of its own ("Creatures within 60 feet of the dracolich can't regain Hit
+    // Points", "Creatures in the Line ...") holds only while a creature is inside it
+    const untimed = !penalty.ridesOn && !penalty.seconds && !penalty.expiry;
+    if (untimed && (/\b(?:within \d+ (?:feet|ft\.?) of|in (?:the|that|its) (?:line|aura|area|emanation|cloud|zone))\b/i).test(before)) return null;
+    return penalty;
   }
 
   /**
@@ -1546,12 +1596,33 @@ export default class DDBDescriptions {
     return new RegExp(`;|,? (?:and |but )?(?:${DDBDescriptions.#PENALTY_SUBJECTS}|it|they) (?:has|have|is|are|can|must)\\b(?! Disadvantage\\b)`, "i");
   }
 
-  static #targetPenalty(text: string, loses: string): { penalty: IDDBNoReactions; after: string } | null {
+  /**
+   * The sentence giving a target a condition: "Failure: The target ... has the Poisoned condition",
+   * "must succeed on a ... saving throw or become poisoned", "Failure: It becomes Poisoned". One
+   * that only checks for it ("If the target is Poisoned, ...") gives nothing. Sentences glued with no
+   * space ("throw.On a success") are split first.
+   */
+  static conditionGivenSentence(text: string, condition: string): string | null {
+    const gives = new RegExp(`(?:\\b(?:target|creature|saving throw)\\b|\\bFailure:)[^.]*\\b(?:has the|have the|becomes?|be|is) ${condition}\\b`, "i");
+    const sentences = text.replace(/(?<=[a-z0-9)][.!?])(?=[A-Z])/g, " ").split(/(?<=[.!?])\s+/);
+    return sentences.find((sentence) => {
+      const given = gives.exec(sentence);
+      // the condition inside the "If ..." clause itself, not a sentence that opens with one ("If the
+      // target is a creature, it must succeed on ... or become poisoned")
+      return given && !(/\b(?:if|when|whenever|unless|while)\b[^,]*$/i).test(sentence.slice(0, given.index + given[0].length - condition.length));
+    }) ?? null;
+  }
+
+  static #targetPenalty(text: string, loses: string): { penalty: IDDBNoReactions; after: string; before: string } | null {
     const plain = utils.nameString(text).replace(DDBDescriptions.GLUED_SENTENCE, " ");
     const named = `(?:${DDBDescriptions.#PENALTY_SUBJECTS})`;
     const regex = new RegExp(`(?:(?<subject>${named}|\\bit|\\bthey)(?: also)? )?${loses}`, "i");
+    let read = "";
     for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
-      if ((/success|^(?:Second|Third) Failure:/i).test(sentence)) continue;
+      const earlier = read;
+      read += ` ${sentence}`;
+      // a repeat save that ends the effect ("ending the effect on itself on a success") is no success clause
+      if ((/success|^(?:Second|Third) Failure:/i).test(sentence.replace(/,? ending the effect on (?:itself|themselves) on a success\b/i, ""))) continue;
       const match = regex.exec(sentence);
       if (!match) continue;
       const before = sentence.slice(0, match.index);
@@ -1562,9 +1633,10 @@ export default class DDBDescriptions {
       // succeed on ... or have Disadvantage")
       if (!match.groups?.subject && (/\b(?:any|other) creatures?\b(?:(?!\b(?:must|saving throw|saves?)\b)[^,;])*$|\bcreatures? (?:holding|wielding|carrying|touching|(?:that|who) (?:can )?see)\b(?:(?!\b(?:must|saving throw|saves?)\b)[^,;])*$/i).test(before)) continue;
       // the monster's own penalty: "the sorrowsworn has disadvantage on attack rolls if ...", "the
-      // target takes 7 Psychic damage but the brute has Disadvantage" ("the cloud" in "Each creature
-      // within the cloud has" is no subject: it opens no clause)
-      if (!match.groups?.subject && (/(?:^|[,;:]\s*|\b(?:and|but|while|whereas|then)\s+)the (?!targets?\b|creatures?\b)[\w'’-]+ $/i).test(before)) continue;
+      // target takes 7 Psychic damage but the hollow knight has Disadvantage" ("the cloud" in "Each
+      // creature within the cloud has" is no subject: it opens no clause; "the frightened target" is
+      // the target)
+      if (!match.groups?.subject && (/(?:^|[,;:]\s*|\b(?:and|but|while|whereas|then)\s+)the (?:(?!targets?\b|creatures?\b)[\w'’-]+ ){1,3}$/i).test(before)) continue;
       // a penalty that waits on a count with no save of its own: "While missing half or less of its
       // eyes, the target has ...", "If the same creature is hit twice ..., they have ...". "If the
       // target is hit three times ..., the target must succeed on a ... saving throw or" is the
@@ -1577,12 +1649,19 @@ export default class DDBDescriptions {
       const rest = sentence.slice(match.index + match[0].length);
       const after = rest.split(DDBDescriptions.#penaltyClauseEnd())[0];
       if ((/^(?:If|When|Whenever|Unless)\b/i).test(sentence) && (/^,\s*(?:it|they|the target|the creature|that creature)\b/i).test(rest)) continue;
-      if (!new RegExp(named, "i").test(match.groups?.subject ?? "")
+      // "Failure: The target ... has the Poisoned condition. While Poisoned, it can't ..." is the
+      // target's condition, named in an earlier sentence
+      const leadStatus = DDBDescriptions.#leadCondition(sentence);
+      const targetsCondition = !!leadStatus && DICTIONARY.conditions.some((condition) => condition.foundry === leadStatus && condition.ddbId !== null)
+        && DDBDescriptions.conditionGivenSentence(earlier, leadStatus) !== null;
+      if (!new RegExp(named, "i").test(match.groups?.subject ?? "") && !targetsCondition
         && !(/\b(?:target|creature|Failure:|fail(?:s|ed)?\b|saving throw\b(?!s))/i).test(before)) continue;
       // "made before the start of the songweaver's next turn" ends as "until the start of" does
       const own = `${sentence.slice(0, match.index + match[0].length)}${after}`;
       const duration = DDBDescriptions.getDuration(own.replace(/\bbefore the (start|end) of\b/i, "until the $1 of"), false);
-      const subjectWord = (/^The (\w+) (?:target|creature)\b/i).exec(sentence)?.[1];
+      // "The cursed target can't ...", "A creature cursed in this way takes ... and can't ..."
+      const subjectWord = (/^The (\w+) (?:target|creature)\b/i).exec(sentence)?.[1]
+        ?? (/^(?:A|The|Each) (?:creature|target) (\w+) (?:in this way|by this \w+)\b/i).exec(sentence)?.[1];
       const subjectCondition = subjectWord ? DDBDescriptions.getConditionInfo(subjectWord) : null;
       // "Creatures under this curse have disadvantage" lasts as long as the curse
       const underNoun = (/\bunder (?:this|the|that) (\w+)\b[^,;]*$/i).exec(before)?.[1]?.toLowerCase();
@@ -1595,6 +1674,7 @@ export default class DDBDescriptions {
           expiry: duration.expiry,
         },
         after,
+        before,
       };
     }
     return null;

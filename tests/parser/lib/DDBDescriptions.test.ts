@@ -840,6 +840,32 @@ describe("nextTurnExpiry", () => {
       .toMatchObject({ expiry: "sourceEnd" });
   });
 
+  it("anchors a named monster's own pronoun on the source", () => {
+    expect(DDBDescriptions.nextTurnExpiry("must succeed on a DC 14 Wisdom saving throw or be frightened of Brannoc until the end of his next turn."))
+      .toMatchObject({ expiry: "sourceEnd" });
+    expect(DDBDescriptions.nextTurnExpiry("or be charmed by her until the start of her next turn."))
+      .toMatchObject({ expiry: "sourceStart" });
+  });
+
+  it("prefers a later target clause over the monster's own pronoun clause", () => {
+    expect(DDBDescriptions.nextTurnExpiry("Brannoc looms until the start of his next turn. Each creature that sees him must succeed on a DC 15 Wisdom saving throw or be frightened until the start of the creature's next turn."))
+      .toMatchObject({ expiry: "targetStart" });
+    expect(DDBDescriptions.nextTurnExpiry("Brannoc looms until the start of his next turn."))
+      .toMatchObject({ expiry: "sourceStart" });
+  });
+
+  it("keeps the monster's pronoun when its clause is the target's own", () => {
+    expect(DDBDescriptions.nextTurnExpiry("Failure: The target is Frightened of Brannoc until the end of his next turn. Success: The target can't take Reactions until the start of its next turn."))
+      .toMatchObject({ expiry: "sourceEnd" });
+  });
+
+  it("does not read the monster's own cooldown as the effect's end", () => {
+    expect(DDBDescriptions.nextTurnExpiry("Failure: The target has the Prone condition. Success or Failure: The giant can't take this action again until the start of its next turn."))
+      .toBeNull();
+    expect(DDBDescriptions.nextTurnExpiry("The target is blinded until the end of its next turn. She can't use this action again until the start of her next turn."))
+      .toMatchObject({ expiry: "targetEnd" });
+  });
+
   it("returns null rather than guessing a non-possessive unknown referent", () => {
     expect(DDBDescriptions.nextTurnExpiry("until the end of some nonsense next turn")).toBeNull();
     expect(DDBDescriptions.nextTurnExpiry("for 1 minute")).toBeNull();
@@ -1382,6 +1408,82 @@ describe("DDBDescriptions.speedReduction guards", () => {
   it("ties 'While the creature is Charmed in this way' to Charmed", () => {
     const result = DDBDescriptions.speedReduction("While the creature is Charmed in this way, its Speed is reduced to 0.");
     expect(result?.ridesOn).toBe("charmed");
+  });
+});
+
+describe("DDBDescriptions.conditionGivenSentence", () => {
+  it.each([
+    ["a failed save", "The target must succeed on a DC 13 Constitution saving throw or become poisoned. While poisoned in this way, it can't regain hit points."],
+    ["a Failure line", "Failure: It becomes Poisoned for 1 hour."],
+    ["an opening If clause", "If the target is a creature, it must succeed on a DC 12 Constitution saving throw or become poisoned."],
+    ["a glued outcome", "Each creature must make a DC 15 Constitution saving throw.On a success or failure, the creature has the poisoned condition for 1 hour."],
+  ])("finds the condition given by %s", (_label, text) => {
+    expect(DDBDescriptions.conditionGivenSentence(text, "poisoned")).not.toBeNull();
+  });
+
+  it.each([
+    ["a check for it", "If the target is Poisoned, it takes 8 (2d6) Poison damage. While Poisoned, it can't regain Hit Points."],
+    ["the monster's own", "The target takes 8 (1d8 + 4) Force damage. The knight becomes Poisoned for 1 minute."],
+  ])("finds nothing for %s", (_label, text) => {
+    expect(DDBDescriptions.conditionGivenSentence(text, "poisoned")).toBeNull();
+  });
+
+  it("starts the glued outcome sentence on its label", () => {
+    expect(DDBDescriptions.conditionGivenSentence("Each creature must make a DC 15 Constitution saving throw.On a success or failure, the creature has the poisoned condition for 1 hour.", "poisoned"))
+      .toBe("On a success or failure, the creature has the poisoned condition for 1 hour.");
+  });
+});
+
+describe("DDBDescriptions.noHealing", () => {
+  it.each([
+    ["a hit", "Hit: 13 (3d8) Necrotic damage, and the target can't regain Hit Points until the start of the wraithling's next turn.", "sourceStart"],
+    ["a failed save", "Failure: 10 (3d6) Necrotic damage, and the target can't regain Hit Points until the end of its next turn.", "targetEnd"],
+    ["an area", "Creatures within 30 feet of the gravecaller, including ones behind barriers, can't regain hit points until the end of the gravecaller's next turn.", "sourceEnd"],
+  ])("reads %s", (_label, text, expiry) => {
+    const result = DDBDescriptions.noHealing(text);
+    expect(result?.ridesOn).toBeNull();
+    expect(result?.expiry).toBe(expiry);
+  });
+
+  it("reads an area ending on the monster's pronoun as timed", () => {
+    expect(DDBDescriptions.noHealing("Creatures within 30 feet of him can't regain hit points until the end of his next turn.")?.expiry).toBe("sourceEnd");
+  });
+
+  it("reads a target's condition named in the sentence before", () => {
+    expect(DDBDescriptions.noHealing("Failure: The target takes 7 (2d6) Poison damage and has the Poisoned condition. While Poisoned, it can't regain Hit Points.")?.ridesOn).toBe("poisoned");
+  });
+
+  it("reads a penalty whose repeat save ends it on a success", () => {
+    expect(DDBDescriptions.noHealing("Failure: The target has the Poisoned condition. While Poisoned, the target can't regain Hit Points, and it repeats the save at the end of each of its turns, ending the effect on itself on a success.")?.ridesOn).toBe("poisoned");
+  });
+
+  it("reads a target named with its condition", () => {
+    expect(DDBDescriptions.noHealing("Failure: 7 (2d6) Necrotic damage, and the frightened target can't regain Hit Points until the end of its next turn.")?.expiry).toBe("targetEnd");
+  });
+
+  it.each([
+    ["a While lead", "While poisoned in this way, the target can't regain hit points.", "poisoned"],
+    ["a poison lead", "Hit: 7 (1d8 + 3) Piercing damage, and the target has the Poisoned condition until the start of the imp's next turn. Until this poison ends, the target can't regain Hit Points.", "poisoned"],
+    ["an ended curse", "The target must succeed on a DC 15 Constitution saving throw or be cursed. Until the curse is ended, the target can't regain hit points.", "cursed"],
+    ["a poison of the effect", "On a failed save, the creature is poisoned. While poisoned by this effect, a creature can't regain hit points.", "poisoned"],
+    ["a later stage", "A creature that fails twice is cursed. A creature cursed in this way takes 5 (1d10) Necrotic damage and can't regain hit points.", "cursed"],
+  ])("ties healing to the condition named by %s", (_label, text, condition) => {
+    expect(DDBDescriptions.noHealing(text)?.ridesOn).toBe(condition);
+  });
+
+  it.each([
+    ["the monster's own", "The swarm can't regain hit points or gain temporary hit points."],
+    ["a way round it", "Until the disease is cured, the target can't regain hit points except by magical means."],
+    ["a condition on it", "The creature can't regain hit points unless it is underwater."],
+    ["a source", "The ghoul can't regain Hit Points from that corpse again."],
+    ["a two-word monster", "The target takes 5 (1d10) Necrotic damage, but the hollow knight can't regain Hit Points until the end of its next turn."],
+    ["an aura with no end", "Creatures within 30 feet of the gravewight can't regain hit points."],
+    ["a line with no end", "Creatures in the line have Vulnerability to Necrotic damage and can't regain Hit Points."],
+    ["only a target dropped to 0", "A target reduced to 0 hit points by this damage becomes stable but can't regain hit points."],
+    ["revived allies", "These creatures return to life with 1 hit point, but they can't regain hit points."],
+    ["the monster's own condition", "The target takes 8 (1d8 + 4) Force damage. The knight becomes Poisoned for 1 minute. While Poisoned, it can't regain Hit Points."],
+  ])("reads nothing for %s", (_label, text) => {
+    expect(DDBDescriptions.noHealing(text)).toBeNull();
   });
 });
 

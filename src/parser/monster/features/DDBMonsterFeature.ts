@@ -3128,6 +3128,117 @@ ${this.data.system.description.value}
   }
 
   /**
+   * A feature stopping its target's healing ("the target can't regain hit points until the start of
+   * the priest's next turn") gives it immunity to healing, as the Chill Touch spell does. Placed as
+   * the lost Reactions are: on the condition it rides on ("While poisoned in this way, the target
+   * can't regain hit points"), else on the speed penalty's effect when it lasts as long, else on an
+   * effect of its own, which also carries the condition it rides on when the feature does not build
+   * it. A feature with an effect already blocking healing (an enricher's) is left alone.
+   */
+  #generateNoHealingEffect() {
+    this.data.effects ??= [];
+    const riderType = this.#riderLinkType;
+    // a lone heal is the monster's own ("Tol Kharash regains 26 (4d12) Hit Points")
+    if (!riderType || riderType === "heal") return;
+    const change = Effects.ChangeHelper.damageImmunityChange("healing", 30);
+    const handled = this.data.effects.some((effect) => (effect.system?.changes ?? [])
+      .some((existing) => existing.key === change.key && existing.value === change.value));
+    if (handled) return;
+    const text = this.#riderText(riderType);
+    const loss = DDBDescriptions.noHealing(text);
+    if (!loss) return;
+    // a hit that blocks healing before any save is named ("If the target is a creature, it can't
+    // regain hit points for 1 minute. The target can make a ... saving throw at the end of each of
+    // its turns, ending this effect") is the hit's, not the save that ends it
+    const activities = Object.values(this.data.system.activities ?? {}) as { type: string }[];
+    const blocks = /\b(?:can['’]t|cannot|can not) regain (?:hit points|HP)\b/i;
+    const restriction = text.search(blocks);
+    // one of a list the monster picks from ("suffer one of the following effects of the cambium's
+    // choice") is applied by hand; a hit or outcome after the list ("Hit: The target can't regain
+    // ...") is not one of its options
+    const menu = restriction === -1 ? -1 : text.slice(0, restriction).search(/\bone of the following\b/i);
+    if (menu !== -1 && !(/\b(?:Hit|Failure|Success):/).test(text.slice(menu, restriction))) return;
+    const firstSave = text.search(/\bsaving throw\b/i);
+    const linkType = riderType === "save" && restriction !== -1 && (firstSave === -1 || restriction < firstSave)
+      && activities.filter((activity) => activity.type === "attack").length === 1
+      ? "attack"
+      : riderType;
+    // the condition's effect, as a status or as DAE's status macro change
+    const carrier = loss.ridesOn
+      ? this.data.effects.find((effect) => (effect.statuses ?? []).includes(loss.ridesOn as string)
+        || (effect.system?.changes ?? []).some((existing) => existing.key === "macro.StatusEffect" && existing.value === loss.ridesOn))
+      : undefined;
+    if (carrier) {
+      carrier.system ??= {};
+      (carrier.system.changes ??= []).push(change);
+      return;
+    }
+    const sentence = text.split(/(?<=[.!?])\s+/).find((part) => blocks.test(part)) ?? "";
+    // a condition the feature names but does not build itself ("take 26 (4d12) cold damage and become
+    // poisoned. While poisoned in this way, the creature can't regain hit points") is built here
+    // with the healing block; one reached only by a later stage ("Failure by 5 or more: ... the
+    // target becomes cursed", "a creature that fails two of these saving throws") is left to the GM
+    const status = loss.ridesOn
+      ? DICTIONARY.conditions.find((condition) => condition.foundry === loss.ridesOn && condition.ddbId !== null)
+      : undefined;
+    // the sentence giving the target the condition sets how long it lasts and whether a success
+    // escapes it ("On a success or failure, the creature has the poisoned condition for 1 hour")
+    let conditionSentence = "";
+    if (loss.ridesOn && status) {
+      conditionSentence = DDBDescriptions.conditionGivenSentence(text, loss.ridesOn) ?? "";
+      const joined = text.replace(/(?<=[a-z0-9)][.!?])(?=[A-Z])/g, " ");
+      const named = conditionSentence ? joined.indexOf(conditionSentence) : -1;
+      const laterStage = joined.search(/\bFailure by \d+ or more\b|\bfails? (?:two|three|\d+) of (?:these|the) saving throws\b/i);
+      if (named === -1 || (laterStage !== -1 && laterStage < named)) return;
+    }
+    // a penalty listed with the speed penalty ("While interdicted, a creature's speed is halved, ...
+    // and they can't regain hit points") shares its effect, as does one lasting exactly as long
+    const withSpeed = !status && (/\bspeed\b/i).test(sentence);
+    if (loss.ridesOn && !status && !withSpeed) return;
+    const speed = this.#speedEffect;
+    const sameDuration = speed && speed.seconds === loss.seconds && speed.expiry === loss.expiry;
+    const speedEffect = speed && (withSpeed || (sameDuration && (loss.seconds || loss.expiry)))
+      ? this.data.effects.find((effect) => effect._id === speed.id)
+      : undefined;
+    // only when the same roll gives both: a hit's block does not wait on the save that halves speed
+    const speedLink = foundry.utils.getProperty(speedEffect ?? {}, "flags.ddbimporter.activityTypesMatch") as string[] | undefined;
+    if (speedEffect && (!speedLink || speedLink.includes(linkType))) {
+      speedEffect.system ??= {};
+      (speedEffect.system.changes ??= []).push(change);
+      speedEffect.name = `${speedEffect.name}, No Healing`;
+      return;
+    }
+    const effect = Effects.AutoEffects.BaseEffect(this.data, `${this.name.split("(")[0].trim()}: No Healing`, {
+      transfer: false,
+      durationSeconds: null,
+      description: "Can't regain Hit Points.",
+    });
+    effect.system.changes.push(change);
+    let { seconds, expiry } = loss;
+    if (status) {
+      effect.name = `${this.name.split("(")[0].trim()}: ${status.label}`;
+      effect.description = `${status.label}. Can't regain Hit Points.`;
+      Effects.ChangeHelper.addStatusEffectChange({ effect, statusName: status.foundry });
+      if (!seconds && !expiry) {
+        const duration = DDBDescriptions.getDuration(conditionSentence, false);
+        seconds = duration.seconds;
+        expiry = duration.expiry;
+      }
+      if ((/^(?:On a (?:success or failure|failure or success)|(?:Success or Failure|Failure or Success):)/i).test(conditionSentence)) {
+        foundry.utils.setProperty(effect, "flags.ddbimporter.effectOnSave", true);
+      }
+    }
+    if (seconds) {
+      effect.duration.value = seconds;
+      effect.duration.units = "seconds";
+    }
+    if (expiry) applyNativeExpiry(effect, expiry);
+    foundry.utils.setProperty(effect, "flags.ddbimporter.activityTypesMatch", [linkType]);
+    effect._id ??= foundry.utils.randomID();
+    this.data.effects.push(effect);
+  }
+
+  /**
    * A feature giving its target Disadvantage on attack rolls ("the target's Speed is halved, and it
    * has Disadvantage on attack rolls"), and on the ability checks and saving throws listed with
    * them, as dnd5e's roll modes. Placed as the lost Reactions
@@ -3212,6 +3323,7 @@ ${this.data.system.description.value}
       this.#generateSpeedEffect();
       this.#generateNoReactionsEffect();
       this.#generateAttackDisadvantageEffect();
+      this.#generateNoHealingEffect();
     }
     this.enricher.createDefaultEffects();
 
