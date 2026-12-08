@@ -64,7 +64,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
 
   /** "Speed equal to your Speed": the walking speed before dnd5e adds the movement bonus. */
   get walkSpeed(): string {
-    return `${DDBEnricherData.AutoEffects.effectModules().daeInstalled ? "##" : "@"}attributes.movement.speeds.walk`;
+    return "@attributes.movement.speeds.walk";
   }
 
   get states(): Record<TPrecipitState, IPrecipitStateData> {

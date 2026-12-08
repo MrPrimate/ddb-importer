@@ -591,11 +591,7 @@ export default class EffectGenerator {
         }
         const speedType = speedEntry.type;
         // current assumption if no speed provided, set to walking speed
-        const speed = bonus.value
-          ? bonus.value
-          : game.modules.get("dae")?.active
-            ? "##attributes.movement.speeds.walk"
-            : "@attributes.movement.speeds.walk";
+        const speed = bonus.value ? bonus.value : "@attributes.movement.speeds.walk";
         this.effect.system.changes.push(ChangeHelper.upgradeChange(speed, 5, `system.attributes.movement.speeds.${speedType}`));
         // DDB has no hover modifier; it only says so in the fly speed's restriction ("Can also hover")
         if (speedType === "fly" && (/\bhover/i).test(bonus.restriction ?? "")) {
@@ -1314,6 +1310,20 @@ export default class EffectGenerator {
     this.effect.transfer = false;
     foundry.utils.setProperty(this.effect, "flags.ddbimporter.disabled", false);
     foundry.utils.setProperty(this.effect, "flags.dae.transfer", false);
+    // The changes read the drinker's data (walking speed, Dexterity). DAE's legacy application mode fills @
+    // from the user when the effect is applied; its dnd5e mode keeps @ for the drinker, as dnd5e does
+    // without DAE. Set per effect, so it holds whatever the world's mode or whether DAE was active here.
+    foundry.utils.setProperty(this.effect, "flags.dae.applicationMode", "dnd5e");
+    // DAE before 14.6 has no application modes and always fills @ from the user, but restores ## on the
+    // target, so the walking speed is deferred there (which only works while that DAE is active)
+    const dae = game.modules.get("dae");
+    if (dae?.active && dae.version && foundry.utils.isNewerVersion("14.6.0", dae.version)) {
+      for (const change of this.effect.system.changes) {
+        if (typeof change.value === "string") {
+          change.value = change.value.replaceAll("@attributes.movement.speeds.walk", "##attributes.movement.speeds.walk");
+        }
+      }
+    }
     if (foundry.utils.hasProperty(this.document.system, "uses")) {
       foundry.utils.setProperty(this.document, "system.uses.autoDestroy", true);
     }
@@ -1366,7 +1376,10 @@ export default class EffectGenerator {
       foundry.utils.setProperty(this.document, "flags.dae.activeEquipped", false);
     }
 
-    if (filterType === "Potion") {
+    // anything the item parser makes a potion consumable (potion-tagged wondrous items, vial and flask gear)
+    const isPotion = filterType === "Potion"
+      || (this.document.type === "consumable" && foundry.utils.getProperty(this.document, "system.type.value") === "potion");
+    if (isPotion) {
       this._processConsumableEffect();
     }
 

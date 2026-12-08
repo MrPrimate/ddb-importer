@@ -68,7 +68,7 @@ export default class HideOfTheBrimstoneBehemoth extends CrookedMoonRelic {
         options: { transfer: true, durationSeconds: null, expiry: null, description: "Resistance to Fire damage and a Burrow Speed equal to your Speed." },
         changes: [
           helper.damageResistanceChange("fire"),
-          helper.upgradeChange("##attributes.movement.speeds.walk", 5, "system.attributes.movement.speeds.burrow"),
+          helper.upgradeChange("@attributes.movement.speeds.walk", 5, "system.attributes.movement.speeds.burrow"),
         ],
       });
     }

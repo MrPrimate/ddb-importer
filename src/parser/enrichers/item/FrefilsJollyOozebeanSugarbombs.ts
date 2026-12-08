@@ -64,6 +64,8 @@ export default class FrefilsJollyOozebeanSugarbombs extends DDBEnricherData {
       name: `Oozebean: ${color}`,
       activityMatch: FrefilsJollyOozebeanSugarbombs.EAT,
       changes,
+      // the eater's own data (the Gold bean's walking speed): DAE's legacy application mode would take the user's
+      data: { flags: { dae: { applicationMode: "dnd5e" } } },
       options: { transfer: false, durationSeconds: 60, description },
     });
     return [

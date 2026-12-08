@@ -106,7 +106,7 @@ export default class Verminshroud extends DDBEnricherData {
           helper.conditionImmunityChange("diseased"),
           helper.addChange("60", 20, "system.attributes.senses.ranges.darkvision"),
           ...(this.stage >= 1 ? [helper.damageResistanceChange("poison")] : []),
-          ...(this.stage >= 2 ? [helper.upgradeChange(`${DDBEnricherData.AutoEffects.effectModules().daeInstalled ? "##" : "@"}attributes.movement.speeds.walk`, 5, "system.attributes.movement.speeds.climb")] : []),
+          ...(this.stage >= 2 ? [helper.upgradeChange("@attributes.movement.speeds.walk", 5, "system.attributes.movement.speeds.climb")] : []),
         ],
         options: {
           transfer: true,

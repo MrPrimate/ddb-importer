@@ -10,8 +10,7 @@ export default class DragonTurtleBarding extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
-    const prefix = DDBEnricherData.AutoEffects.effectModules().daeInstalled ? "##" : "@";
-    const speed = (mode: string) => `${prefix}attributes.movement.speeds.${mode}`;
+    const speed = (mode: string) => `@attributes.movement.speeds.${mode}`;
     return [
       {
         name: "Dragon Turtle Barding: Shell",

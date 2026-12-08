@@ -50,6 +50,8 @@ export default class HaintHooch extends DDBEnricherData {
           transfer: false,
           durationSeconds: 60,
         },
+        // the drinker's walking speed: DAE's legacy application mode would fill @ from the user
+        data: { flags: { dae: { applicationMode: "dnd5e" } } },
         changes: [
           DDBEnricherData.ChangeHelper.upgradeChange("@attributes.movement.speeds.walk", 20, "system.attributes.movement.speeds.fly"),
         ],

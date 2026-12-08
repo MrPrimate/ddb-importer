@@ -185,6 +185,8 @@ global {
         stackable?: string;
         specialDuration?: TDAESpecialDuration[];
         armorEffect?: boolean;
+        /** How DAE 14.6+ fills an applied effect's @ references: "dnd5e" keeps them for the target, "legacy" takes the user's. */
+        applicationMode?: "dnd5e" | "legacy" | "default";
       };
       ddbimporter?: {
         /** Native aura stacking identity; bestFormula uses the originating actor's roll data. */

@@ -35,7 +35,7 @@ export default class CaptainsPride extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
-    const walk = `${DDBEnricherData.AutoEffects.effectModules().daeInstalled ? "##" : "@"}attributes.movement.speeds.walk`;
+    const walk = "@attributes.movement.speeds.walk";
     return [
       {
         name: "Captain's Pride: Seafarer",
