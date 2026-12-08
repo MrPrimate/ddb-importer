@@ -21,4 +21,15 @@ export default class HungerOfYeenoghu extends _MonsterFeatureSupport {
     }
     return activities;
   }
+
+  override async cleanup(): Promise<void> {
+    if (!(/gains (\d+) Temporary Hit Points/i).test(this.text)) return;
+    // the parser reads the same temporary hit points into a heal of its own, without the condition
+    const activities = this.document.system.activities as Record<string, IActivityData>;
+    for (const [id, activity] of Object.entries(activities)) {
+      if (activity.type !== "heal" || activity.name === "Temporary Hit Points") continue;
+      const types = ("healing" in activity ? activity.healing?.types : undefined) ?? [];
+      if ([...types].includes("temphp")) delete activities[id];
+    }
+  }
 }

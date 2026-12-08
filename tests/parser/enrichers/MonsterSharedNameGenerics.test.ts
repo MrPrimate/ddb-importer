@@ -3,7 +3,9 @@
  * Shared-name monster generics: ability drains, spell reflection, taunts, the flung whirlwind,
  * aerial defense, bone blade, feline agility, the grasping limb option, the slime rider, victims
  * that rise under control, burning riders, stand-in exceptions, situational Disadvantage, sorcery
- * point pools and their options, and a light whose radius the monster picks. All
+ * point pools and their options, a light whose radius the monster picks, a curled up spiny ball,
+ * invisibility in shadow, dropping to 1 hit point instead of 0, and a condition given on a
+ * successful save. All
  * wording is invented in the shape of the stat blocks; the real text is covered by the monsters
  * audit.
  */
@@ -24,6 +26,10 @@ import SunlightSensitivity from "../../../src/parser/enrichers/monster/Generic/S
 import SorceryPoints from "../../../src/parser/enrichers/monster/Generic/SorceryPoints";
 import MetamagicOption from "../../../src/parser/enrichers/monster/Generic/MetamagicOption";
 import Illumination from "../../../src/parser/enrichers/monster/Generic/Illumination";
+import CurlUp from "../../../src/parser/enrichers/monster/Generic/CurlUp";
+import ShadowBlend from "../../../src/parser/enrichers/monster/Generic/ShadowBlend";
+import RelentlessEndurance from "../../../src/parser/enrichers/monster/Generic/RelentlessEndurance";
+import SaveSuccessCondition from "../../../src/parser/enrichers/monster/Generic/SaveSuccessCondition";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -443,5 +449,87 @@ describe("Illumination with a radius the monster picks", () => {
 
   it("lights dim light alone at its largest", () => {
     expect(light("The ember spirit sheds dim light in a 10- to 25-foot radius.")).toMatchObject({ "token.light.dim": "25" });
+  });
+});
+
+describe("CurlUp", () => {
+  const TEXT = "The test urchin tucks itself into a thorny knot. Knotted, it can't move or make attacks, and its base armor class becomes 18. A creature that misses the urchin with a melee attack takes 3d4 piercing damage from the thorns.";
+
+  it("curls up with the base AC and Speed 0, and rolls the quills on a miss", () => {
+    const e = feature(CurlUp, "Curl Up", TEXT);
+    const [effect] = e.effects;
+    expect(effect.name).toBe("Curl Up: Curled Up");
+    expect(effect.changes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: "system.attributes.ac.formulas", value: "18" }),
+      expect.objectContaining({ key: "system.attributes.movement.multiplier", value: "0" }),
+    ]));
+    const [quills] = e.additionalActivities;
+    expect(quills.init).toMatchObject({ name: "Quills", type: "damage" });
+    expect(quills.build?.damageParts?.[0]).toMatchObject({ number: 3, denomination: 4, types: ["piercing"] });
+    expect(quills.build?.activationOverride?.condition).toContain("melee");
+  });
+
+  it("leaves a curl with no armor class", () => {
+    const e = feature(CurlUp, "Curl Up", "The test urchin tucks itself away and rolls downhill.");
+    expect(e.effects).toEqual([]);
+    expect(e.activity).toBeNull();
+  });
+});
+
+describe("ShadowBlend", () => {
+  it("turns the monster invisible with a bonus action, ending on an attack", () => {
+    const e = feature(ShadowBlend, "Shadow Blend", "While in deep shade, the test lurker may take a bonus action to become invisible, staying so until it attacks or steps into sunlight.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ activationType: "bonus", activationCondition: "While in deep shade", targetSelf: true });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Shadow Blend: Invisible", statuses: ["Invisible"], daeSpecialDurations: ["1Attack"] });
+    expect(effect.options?.transfer).toBe(false);
+  });
+
+  it("uses a special activation when the invisibility comes on its own", () => {
+    const e = feature(ShadowBlend, "Shadow Blend", "While in deep shade, the test lurker becomes invisible until it attacks.");
+    expect(e.activity).toMatchObject({ activationType: "special", activationCondition: "While in deep shade" });
+  });
+
+  it("leaves a blend that is not invisibility", () => {
+    const e = feature(ShadowBlend, "Shadow Blend", "The test lurker is hard to spot in deep shade.");
+    expect(e.type).toBeNull();
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("RelentlessEndurance", () => {
+  it("heals the monster to 1 hit point once per long rest", () => {
+    const e = feature(RelentlessEndurance, "Relentless Endurance", "The first time the test brute would fall to 0 hit points, it drops to 1 hit point instead, and not again until it finishes a long rest.");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ activationType: "special", targetSelf: true, addItemConsume: true });
+    expect(e.activity?.data).toMatchObject({ healing: { custom: { enabled: true, formula: "1" } } });
+    expect(e.override?.uses).toMatchObject({ max: "1", recovery: [{ period: "lr", type: "recoverAll" }] });
+  });
+
+  it("keeps the use a name already gives", () => {
+    const e = feature(RelentlessEndurance, "Relentless Endurance (Recharges after a Long Rest)", "Knocked to 0 hit points, the test brute drops to 1 hit point instead.");
+    expect(e.type).toBe("heal");
+    expect(e.override).toBeNull();
+  });
+
+  it("leaves a version that asks for a save", () => {
+    const e = feature(RelentlessEndurance, "Relentless Endurance", "At 0 hit points the test brute makes a DC 12 Constitution saving throw, and drops to 1 hit point instead on a success.");
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+  });
+});
+
+describe("SaveSuccessCondition", () => {
+  it("gives the condition a success names, on either outcome of the save", () => {
+    const e = feature(SaveSuccessCondition, "Howl", "The test banshee keens. Each listener within 20 feet must succeed on a DC 13 Wisdom saving throw or fall asleep. On a successful save, the target becomes frightened until the end of its next turn.");
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Howl: Frightened", statuses: ["Frightened"], onSave: true, activityTypesMatch: ["save"] });
+    expect(effect.options?.expiry).toBe("targetEnd");
+  });
+
+  it("adds nothing to a save whose failure gives the condition", () => {
+    const e = feature(SaveSuccessCondition, "Howl", "The test wolf bays. Creatures it picks within 50 feet make a DC 12 Wisdom saving throw or become frightened for 1 minute.");
+    expect(e.effects).toEqual([]);
   });
 });
