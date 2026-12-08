@@ -2022,6 +2022,7 @@ export { default as SpiderbiteDaggers } from "./SpiderbiteDaggers";
 export { default as SpikedCollar } from "./SpikedCollar";
 export { default as SpikedShield } from "./SpikedShield";
 export { default as SpindleOfFate } from "./SpindleOfFate";
+export { default as SpiritArmor } from "./SpiritArmor";
 export { default as SpiritBindingCenser } from "./SpiritBindingCenser";
 export { default as SpiritBoard } from "./SpiritBoard";
 export { default as SpiritCleaver } from "./SpiritCleaver";

@@ -15160,6 +15160,20 @@ describe("Item pass loop-back fixes, set 1 (2026-12-08)", () => {
   });
 });
 
+describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
+  it("Spirit Armor gives an unarmored AC of 15 with no Dexterity in place of the parser's modifier effect", () => {
+    const armor = build(ItemEnrichers.SpiritArmor, { name: "Spirit Armor" });
+    expect(armor.clearAutoEffects).toBe(true);
+    const [effect] = armor.effects;
+    expect(effect.options).toMatchObject({ transfer: false, durationSeconds: 3600 });
+    expect(effect.changes).toEqual([expect.objectContaining({
+      key: "system.attributes.ac.formulas",
+      type: "add",
+      value: { formula: "15", armored: false },
+    })]);
+  });
+});
+
 describe("InstrumentOfTheBards", () => {
   const Enricher = ItemEnrichers.InstrumentOfTheBards;
   // DDB ships Control Water on the harp whose text names Control Weather
