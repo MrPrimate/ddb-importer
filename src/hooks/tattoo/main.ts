@@ -130,13 +130,17 @@ async function createTattooFromSpellUuid(uuid: string, config: SpellTattooConfig
     },
   };
 
+  // The munched base records carry the parsed utility, which would sit beside the cast and spend the same use.
+  tattooData.system.activities = {};
+  tattooData.effects = (tattooData.effects ?? []).filter((e) => e.transfer !== false);
+
   // Create the spell tattoo data
   const tattooOverrideData: DeepPartial<I5eConsumableItem> = {
     name: `Spellwrought Tattoo: ${spell.name} (${config.name ?? config.values?.name})`,
     img: "icons/tools/scribal/ink-quill-red.webp",
     system: {
       uses: { spent: 0, max: "1", autoDestroy: true },
-      activities: { ...(tattooData.system.activities ?? {}), [tattooSpellActivityId]: activity },
+      activities: { [tattooSpellActivityId]: activity },
       properties: ["mgc"],
       type: { value: "tattoo" },
     },
