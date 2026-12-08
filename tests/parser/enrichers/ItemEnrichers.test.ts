@@ -15182,6 +15182,21 @@ describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
     expect(legacy.effects[0].statuses).toEqual(["Poisoned", "Incapacitated"]);
     expect(legacy.effects[0].changes).toEqual([]);
   });
+
+  it("an Executioner's weapon renames DDB's Humanoid attack and adds a self temporary hit point heal off midi's hit path", () => {
+    const axe = build(ItemEnrichers.ExecutionersWeapon, { name: "Executioner's Axe" });
+    const [heal] = axe.additionalActivities;
+    expect(heal.init).toMatchObject({ type: "heal", name: "Executioner's Temporary Hit Points" });
+    expect(heal.build.healingPart).toMatchObject({ bonus: "0", types: ["temphp"] });
+    expect(heal.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    const activities: Record<string, any> = {
+      attack: { type: "attack", name: "" },
+      humanoid: { type: "attack", name: "Restriction: Any Humanoid", damage: { parts: [{ number: 2, denomination: 6, types: ["slashing"] }] } },
+    };
+    axe.override.func({ enricher: { data: { system: { activities } } } });
+    expect(activities.humanoid.name).toBe("Against a Humanoid");
+    expect(activities.attack.name).toBe("");
+  });
 });
 
 describe("InstrumentOfTheBards", () => {

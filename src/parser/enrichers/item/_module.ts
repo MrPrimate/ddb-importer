@@ -695,6 +695,7 @@ export { default as EvokersExchange } from "./EvokersExchange";
 export { default as EvoluniteShard } from "./EvoluniteShard";
 export { default as EvolvedItem } from "./EvolvedItem";
 export { default as ExandriaFirearm } from "./ExandriaFirearm";
+export { default as ExecutionersWeapon } from "./ExecutionersWeapon";
 export { default as ExperimentalGoblinJetpack } from "./ExperimentalGoblinJetpack";
 export { default as ExplosiveCannonball } from "./ExplosiveCannonball";
 export { default as ExplosiveSeed } from "./ExplosiveSeed";
