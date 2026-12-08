@@ -206,8 +206,9 @@ export default class DDBItemActivity extends DDBBasicActivity {
     }
 
     // build data that replaces the targets (even with none) states them, so the activity no longer waits
-    // for a pool (mergeObject puts the data's own array in place)
+    // for a pool (mergeObject puts a copied array in place); build data can also change the id
     const builtTargets = this.data.consumption?.targets;
+    const builtId = this.data._id;
 
     super.build({
       generateActivation,
@@ -271,8 +272,12 @@ export default class DDBItemActivity extends DDBBasicActivity {
           : this.ddbParent.damageParts,
     });
 
-    if (this.data._id && this.data.consumption?.targets !== builtTargets) {
-      this.ddbParent._activitiesAwaitingUses.delete(this.data._id);
+    const awaitingUses = this.ddbParent._activitiesAwaitingUses;
+    if (this.data.consumption?.targets !== builtTargets) {
+      if (builtId) awaitingUses.delete(builtId);
+      if (this.data._id) awaitingUses.delete(this.data._id);
+    } else if (builtId && this.data._id && builtId !== this.data._id && awaitingUses.delete(builtId)) {
+      awaitingUses.add(this.data._id);
     }
 
     if (this.data.uses && (!this.data.uses?.max || this.data.uses?.max === "")) {

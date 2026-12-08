@@ -32,6 +32,8 @@ export default class FleshOfDendallen extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
+        // made as the shirt is first put on, before it can be attuned
+        visibility: { requireMagic: false },
         save: { ability: ["str"], dc: { calculation: "", formula: "20" } },
         damage: { onSave: "none", parts: [] },
         duration: { value: "", units: "perm", special: "", override: true },

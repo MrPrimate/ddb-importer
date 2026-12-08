@@ -532,8 +532,8 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
 
   async _applyActivityDataOverride(activity: IActivityData, overrideData: IDDBActivityData): Promise<I5eActivity> {
     // an item activity awaiting a pool follows the id the hint gives it (`id` or `data._id`), and stops
-    // waiting when anything in the hint replaces its targets, even with none (mergeObject and the
-    // setProperty calls below put a new array in place)
+    // waiting when anything in the hint replaces its targets, even with none (mergeObject puts a copied
+    // array in place)
     const builtTargets = foundry.utils.getProperty(activity, "consumption.targets");
     if (overrideData.name) activity.name = overrideData.name;
     if (overrideData.id) {
@@ -853,8 +853,6 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       this._itemAwaitingUses?.delete(activity._id);
     }
 
-    this._applyDefaultActivityVisibility(activity, overrideData);
-
     // noConsumeTargets also clears parser targets before an enricher adds its own (addItemConsume,
     // addActivityConsume), so only an activity left with nothing to spend counts as free
     const finalTargets = (foundry.utils.getProperty(activity, "consumption.targets") as I5eConsumptionTarget[] | undefined) ?? [];
@@ -865,16 +863,15 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
 
   /**
    * An unattuned item's magic does not work, but dnd5e only hides its cast activities (it forces
-   * requireMagic on those). Enricher-built activities on an item that requires attunement
-   * (DDBItem.requiresAttunement) get requireMagic as well, as the parser's own do in DDBItemActivity,
-   * which dnd5e turns into requireAttunement. An enricher that sets visibility.requireMagic keeps its
-   * own value, and a weapon's attacks stay usable, since an unattuned magic weapon still attacks as a
-   * weapon.
+   * requireMagic on those). An activity copied from a DDB action onto an item that requires attunement
+   * (DDBItem.requiresAttunement) gets requireMagic, as DDBItemActivity flags the parser's and the
+   * hints' own, which dnd5e turns into requireAttunement. It runs before the hint's overrides, which can
+   * set it back, and a weapon's attacks stay usable, since an unattuned magic weapon still attacks as
+   * a weapon.
    */
-  _applyDefaultActivityVisibility(activity: IActivityData, overrideData: IDDBActivityData): void {
+  _applyDefaultActivityVisibility(activity: IActivityData): void {
     if (this.enricherType !== "item") return;
     if (activity.type === "attack" && this.data?.type === "weapon") return;
-    if (foundry.utils.getProperty(overrideData, "data.visibility.requireMagic") !== undefined) return;
     const parser = this.ddbParser as { requiresAttunement?: boolean } | null | undefined;
     if (!parser?.requiresAttunement) return;
     foundry.utils.setProperty(activity, "visibility.requireMagic", true);
@@ -1695,6 +1692,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       for (let activity of Object.values(activityData.activities) as any[]) {
         // read before the overrides, which can rename the activity's id
         const consumesNothing = freeActivityIds.includes(activity._id);
+        if (actionActivity) this._applyDefaultActivityVisibility(activity);
         if (activityHint.overrides) {
           this.originalActivity = activity;
           activity = await this._applyActivityDataOverride(activity, activityHint.overrides);
@@ -1703,7 +1701,6 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
           // activity-keyed branches (summon midiProperties, transform profile
           // resolution) that must not start firing for hint-built activities.
           this._applyActivitySnippet(activity, {});
-          this._applyDefaultActivityVisibility(activity, {});
         }
         // an activity the action's enricher made free stays free, even when the hint's overrides
         // add consumption for the action's other activities (Channel Divinity options add
@@ -1783,6 +1780,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
           }
           activityData.activities[newKey] = foundry.utils.deepClone(feature.system.activities[activityKey]);
           activityData.activities[newKey]._id = `${newKey}`;
+          this._applyDefaultActivityVisibility(activityData.activities[newKey]);
           renamedKeys.set(activityKey, newKey);
           if (freeIds.includes(activityKey) || freeNames.includes(feature.system.activities[activityKey].name ?? "")) {
             this._markActivityConsumesNothing(activityData.activities[newKey]);

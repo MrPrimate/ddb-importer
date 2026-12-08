@@ -1838,7 +1838,7 @@ describe("item activities awaiting a pool", () => {
   });
 });
 
-// dnd5e hides an unattuned item's casts itself; enricher-built activities need requireMagic for the same.
+// dnd5e hides an unattuned item's casts itself; activities copied from actions need requireMagic for the same.
 describe("item enricher default activity visibility", () => {
   const applyDefault = (DDBEnricherFactoryMixin.prototype as any)._applyDefaultActivityVisibility;
   const enricherFor = (requiresAttunement: boolean, type = "equipment") => ({
@@ -1849,32 +1849,40 @@ describe("item enricher default activity visibility", () => {
 
   it("requires magic on activities of an item that requires attunement, a non-weapon's attacks included", () => {
     const activity: any = { type: "save" };
-    applyDefault.call(enricherFor(true), activity, {});
+    applyDefault.call(enricherFor(true), activity);
     expect(activity.visibility.requireMagic).toBe(true);
 
     const bite: any = { type: "attack" };
-    applyDefault.call(enricherFor(true), bite, {});
+    applyDefault.call(enricherFor(true), bite);
     expect(bite.visibility.requireMagic).toBe(true);
   });
 
-  it("leaves a weapon's attacks, items without required attunement and an explicit setting alone", () => {
+  it("leaves a weapon's attacks and items without required attunement alone", () => {
     const attack: any = { type: "attack" };
-    applyDefault.call(enricherFor(true, "weapon"), attack, {});
+    applyDefault.call(enricherFor(true, "weapon"), attack);
     expect(attack.visibility).toBeUndefined();
 
     const plain: any = { type: "damage" };
-    applyDefault.call(enricherFor(false), plain, {});
+    applyDefault.call(enricherFor(false), plain);
     expect(plain.visibility).toBeUndefined();
-
-    const optedOut: any = { type: "utility", visibility: { requireMagic: false } };
-    applyDefault.call(enricherFor(true), optedOut, { data: { visibility: { requireMagic: false } } });
-    expect(optedOut.visibility.requireMagic).toBe(false);
   });
 
   it("does nothing outside items", () => {
     const activity: any = { type: "save" };
-    applyDefault.call({ enricherType: "class", data: { type: "feat" }, ddbParser: { requiresAttunement: true } }, activity, {});
+    applyDefault.call({ enricherType: "class", data: { type: "feat" }, ddbParser: { requiresAttunement: true } }, activity);
     expect(activity.visibility).toBeUndefined();
+  });
+
+  it("leaves the overrides' own value, however they set it", async () => {
+    const e = makeEnricher({ enricherType: "item", ddbParser: { requiresAttunement: true } });
+    const dotted = await e._applyActivityDataOverride(makeActivity({ type: "save" }), { data: { "visibility.requireMagic": false } });
+    expect(foundry.utils.getProperty(dotted, "visibility.requireMagic")).toBe(false);
+    const viaFunc = await e._applyActivityDataOverride(makeActivity({ type: "save" }), {
+      func: ({ activity }: { activity: any }) => {
+        foundry.utils.setProperty(activity, "visibility.requireMagic", false);
+      },
+    });
+    expect(foundry.utils.getProperty(viaFunc, "visibility.requireMagic")).toBe(false);
   });
 });
 
