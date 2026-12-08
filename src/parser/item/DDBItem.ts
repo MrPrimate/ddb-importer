@@ -405,6 +405,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
     if (foundry.utils.hasProperty(this.data, "system.type.value")) {
       this.data.system.type.value = this.systemType.value ?? "";
+      // a poison's contact, ingested, inhaled or injury
+      if (this.systemType.subtype) foundry.utils.setProperty(this.data, "system.type.subtype", this.systemType.subtype);
     } else if (this.systemType.value) {
       logger.error(`Unable to set type ${this.systemType.value} for ${this.ddbDefinition.name}`, {
         this: this,
@@ -1811,11 +1813,13 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     if (itemType) {
       this.documentType = itemType;
       if (itemType === "consumable") {
-        if (this.ddbDefinition.name.includes("vial") || this.ddbDefinition.name.includes("flask")
-          || DDBItem.VIAL_GEAR.includes(this.ddbDefinition.name)
+        // DDB's own name: a character import's nickname must not change the type
+        if (this.ddbName.includes("vial") || this.ddbName.includes("flask")
+          || DDBItem.VIAL_GEAR.includes(this.ddbName)
         ) {
           this.systemType.value = "potion";
-        } else if (this.ddbDefinition.name.startsWith("Ration")) {
+        } else if (this.ddbName.startsWith("Ration") || this.ddbName.startsWith("Feed")) {
+          // a mount's Feed ("Feed (per day)", "Feed per day") is food, as the official 2014 item
           this.systemType.value = "food";
         } else if (this.ddbDefinition.magic) {
           this.systemType.value = "wondrous";
@@ -1853,6 +1857,20 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     }
   }
 
+  /**
+   * A poison's dnd5e subtype (contact, ingested, inhaled or injury): from the 2014 name's suffix
+   * ("Drow Poison (Injury)", the first of "(Ingested or Injury)"), otherwise the first one the text
+   * names (the 2024 records drop the suffix). Empty for a poison that names none (Basic Poison, drugs).
+   */
+  static poisonSubtype(name: string, description: string): string {
+    const subtypes = Object.keys(CONFIG.DND5E.consumableTypes?.poison?.subtypes ?? {});
+    if (subtypes.length === 0) return "";
+    const pattern = new RegExp(`\\b(${subtypes.join("|")})\\b`, "i");
+    const suffix = name.match(/\(([^)]*)\)\s*$/)?.[1].match(pattern);
+    const match = suffix ?? utils.stripHtml(description).match(pattern);
+    return match ? match[1].toLowerCase() : "";
+  }
+
   #determineOtherGearType() {
     switch (this.ddbDefinition.gearTypeId) {
       case 1:
@@ -1863,7 +1881,9 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         break;
       case 5:
         this.documentType = "consumable";
-        this.systemType.value = "potion";
+        this.systemType.value = "poison";
+        // DDB's own name: a nickname would drop the "(Inhaled)" style suffix
+        this.systemType.subtype = DDBItem.poisonSubtype(this.ddbName, this.ddbDefinition.description ?? "");
         this.parsingType = "consumable";
         this.overrides.ddbType = "Poison";
         break;

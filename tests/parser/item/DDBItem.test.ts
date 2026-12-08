@@ -1971,3 +1971,29 @@ describe("DDBItem consumable trinket uses", () => {
     expect(DICTIONARY.equipment.LOOT_ITEM).toEqual(expect.arrayContaining(["Dragon Compass", "House Deed", "Unsigned Infernal Contract"]));
   });
 });
+
+describe("DDBItem.poisonSubtype", () => {
+  const dnd5e = (globalThis as any).CONFIG.DND5E;
+  const original = dnd5e.consumableTypes;
+  beforeEach(() => {
+    dnd5e.consumableTypes = { poison: { subtypes: { contact: "", ingested: "", inhaled: "", injury: "" } } };
+  });
+  afterEach(() => {
+    dnd5e.consumableTypes = original;
+  });
+
+  it("reads the 2014 name's suffix, the first of two", () => {
+    expect(DDBItem.poisonSubtype("Drow Poison (Injury)", "")).toBe("injury");
+    expect(DDBItem.poisonSubtype("Test Toxin (Ingested or Injury)", "")).toBe("ingested");
+  });
+
+  it("reads the text when the name has no suffix, and is empty when neither names one", () => {
+    expect(DDBItem.poisonSubtype("Test Venom", "<p><em>Inhaled Poison.</em> A creature that breathes it</p>")).toBe("inhaled");
+    expect(DDBItem.poisonSubtype("Test Venom (vial)", "<p>Coat a weapon.</p>")).toBe("");
+  });
+
+  it("is empty when the system registers no poison subtypes", () => {
+    dnd5e.consumableTypes = {};
+    expect(DDBItem.poisonSubtype("Drow Poison (Injury)", "")).toBe("");
+  });
+});
