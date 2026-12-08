@@ -153,6 +153,7 @@ export { default as BarricadeShield } from "./BarricadeShield";
 export { default as BarrierTattoo } from "./BarrierTattoo";
 export { default as BarronsBlunderbuss } from "./BarronsBlunderbuss";
 export { default as BartendersArmistice } from "./BartendersArmistice";
+export { default as BasicPoison } from "./BasicPoison";
 export { default as BasiliskDagger } from "./BasiliskDagger";
 export { default as BatonOfManySizes } from "./BatonOfManySizes";
 export { default as BatteringShield } from "./BatteringShield";

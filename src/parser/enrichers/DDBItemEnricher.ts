@@ -365,6 +365,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Dawn and Dusk (Sickle)": "Dawn and Dusk",
     "Alchemist's Fire (flask)": "Alchemist's Fire",
     "Ball Bearings (bag of 1,000)": "Ball Bearings",
+    "Poison, Basic (vial)": "Basic Poison",
     "Caltrops (bag of 20)": "Caltrops",
     // raw delerium by crystal size; the Delerium-Forged weapons and the focus are other items
     "Delerium Chip": "Delerium",
@@ -1056,6 +1057,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Axe of the Galloping Headsman": ItemEnrichers.AxeOfTheGallopingHeadsman,
     "Ball Bearings": ItemEnrichers.BallBearings,
     "Banjo of Ol' Jericho Sticks": ItemEnrichers.BanjoOfOlJerichoSticks,
+    "Basic Poison": ItemEnrichers.BasicPoison,
     "Belashyrra's Beholder Crown": ItemEnrichers.BelashyrrasBeholderCrown,
     "Bell of the Dusk Mother": ItemEnrichers.BellOfTheDuskMother,
     "Blunderbuss of the Grinning Sinner": ItemEnrichers.BlunderbussOfTheGrinningSinner,
