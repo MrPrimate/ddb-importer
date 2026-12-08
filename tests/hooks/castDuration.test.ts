@@ -1,4 +1,4 @@
-import { applyCastDuration } from "../../src/hooks/init/castDuration";
+import { applyCastDuration, castDurationUpdates } from "../../src/hooks/init/castDuration";
 
 const CAST_FOR = ".Item.charmIdIIIIIIIII.Activity.castDisguise6Hour";
 
@@ -38,6 +38,31 @@ describe("applyCastDuration", () => {
       ["rider", { value: 1, units: "rounds" }],
       ["open", { value: null, units: "seconds" }],
     ]);
+    // the effect's own duration, to put back
+    expect(updates[0].effects[0].flags.ddbimporter.castDuration).toEqual({ value: 3600, units: "seconds" });
+  });
+
+  it("follows a later change to the cast, and puts the effect's own duration back without an override", () => {
+    const changed = [{
+      _id: "disguised",
+      duration: { value: 6, units: "hours", expiry: "turnStart" },
+      flags: { ddbimporter: { castDuration: { value: 3600, units: "seconds" } } },
+    }];
+    const longer = cachedSpell({ duration: { override: true, value: "8", units: "hour" }, effects: changed }).spell;
+    expect(castDurationUpdates(longer)).toEqual([{
+      _id: "disguised",
+      duration: { value: 8, units: "hours", expiry: "turnStart" },
+      "flags.ddbimporter.castDuration": { value: 3600, units: "seconds" },
+    }]);
+    // unchanged when the cast still gives the same duration
+    expect(castDurationUpdates(cachedSpell({ effects: changed }).spell)).toEqual([]);
+    for (const duration of [{ override: false, value: "6", units: "hour" }, { override: true, value: "1", units: "hour" }]) {
+      expect(castDurationUpdates(cachedSpell({ duration, effects: changed }).spell)).toEqual([{
+        _id: "disguised",
+        duration: { value: 3600, units: "seconds", expiry: "turnStart" },
+        "flags.ddbimporter.castDuration": null,
+      }]);
+    }
   });
 
   it("matches an effect stored in the spell's own unit", () => {

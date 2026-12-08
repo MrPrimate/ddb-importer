@@ -1,11 +1,14 @@
-import { applyCastCheckDC } from "../../src/hooks/init/castCheckDC";
+import { applyCastCheckDC, castCheckDCChanges } from "../../src/hooks/init/castCheckDC";
 
 const CAST_FOR = ".Item.tattooIdIIIIIIII.Activity.castDisguiseIII";
 
 /** A cached spell being created for an item's cast with a fixed DC. */
 function cachedSpell(
-  { challenge = { override: true, save: "13" }, importer = true, cachedFor = CAST_FOR }:
-  { challenge?: Record<string, any>; importer?: boolean; cachedFor?: string } = {},
+  { challenge = { override: true, save: "13" }, importer = true, cachedFor = CAST_FOR, study, marks }:
+  {
+    challenge?: Record<string, any>; importer?: boolean; cachedFor?: string;
+    study?: Record<string, any>; marks?: Record<string, any>[];
+  } = {},
 ) {
   const activities = new Map([["castDisguiseIII", { spell: { challenge } }]]);
   const item = { flags: importer ? { ddbimporter: {} } : {}, system: { activities } };
@@ -14,9 +17,9 @@ function cachedSpell(
     spell: {
       parent: { items: new Map([["tattooIdIIIIIIII", item]]) },
       _source: {
-        flags: { dnd5e: { cachedFor } },
+        flags: { dnd5e: { cachedFor }, ...(marks ? { ddbimporter: { castCheckDC: marks } } : {}) },
         system: { activities: {
-          study: { type: "check", check: { dc: { calculation: "spellcasting", formula: "" } } },
+          study: { type: "check", check: { dc: study ?? { calculation: "spellcasting", formula: "" } } },
           fixed: { type: "check", check: { dc: { calculation: "", formula: "15" } } },
           change: { type: "utility" },
         } },
@@ -34,7 +37,24 @@ describe("applyCastCheckDC", () => {
     expect(updates).toEqual([{
       "system.activities.study.check.dc.calculation": "",
       "system.activities.study.check.dc.formula": "13",
+      "flags.ddbimporter.castCheckDC": [{ id: "study", formula: "" }],
     }]);
+  });
+
+  it("follows a later change to the cast's DC, and puts the actor's DC back when it is cleared", () => {
+    const given = { study: { calculation: "", formula: "13" }, marks: [{ id: "study", formula: "" }] };
+    expect(castCheckDCChanges(cachedSpell({ ...given, challenge: { override: true, save: "15" } }).spell)).toEqual({
+      "system.activities.study.check.dc.calculation": "",
+      "system.activities.study.check.dc.formula": "15",
+    });
+    expect(castCheckDCChanges(cachedSpell(given).spell)).toBeNull();
+    for (const challenge of [{ override: false, save: "13" }, { override: true, save: "" }]) {
+      expect(castCheckDCChanges(cachedSpell({ ...given, challenge }).spell)).toEqual({
+        "system.activities.study.check.dc.calculation": "spellcasting",
+        "system.activities.study.check.dc.formula": "",
+        "flags.ddbimporter.castCheckDC": [],
+      });
+    }
   });
 
   it("leaves a cast without a fixed DC, another module's item and other items alone", () => {

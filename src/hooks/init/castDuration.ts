@@ -1,36 +1,29 @@
+import { importerCastFor, onCastSpellRefresh } from "./_castCachedSpell";
+
 /**
  * A cast activity's duration override reaches the cast spell's own `system.duration` (dnd5e's
  * `getSpellChanges`), but an effect the spell gives with a counted duration of its own keeps it: the
  * Masque Charm's 6-hour disguise self still gave a one-hour Disguised effect. As an importer item's
  * cast caches its spell copy, the copy's effects that last exactly as long as the spell take the cast's
- * duration instead. Effects with another duration (a shorter rider) are left alone. The copy stays
- * cached, so a copy cached before this keeps the spell's durations until it is deleted.
+ * duration instead, and follow the cast when it later changes. Effects with another duration (a shorter
+ * rider) are left alone. A changed effect keeps its own duration (`flags.ddbimporter.castDuration`) to
+ * put back when the cast no longer overrides it.
  */
 export function fixCastDuration() {
   Hooks.on<"preCreateItem">("preCreateItem", (document) => {
     applyCastDuration(document);
   });
+  onCastSpellRefresh((spell) => {
+    const updates = castDurationUpdates(spell);
+    if (updates.length > 0) spell.updateEmbeddedDocuments("ActiveEffect", updates);
+  });
 }
 
-interface ICachedEffect {
-  _id?: string;
-  duration?: { value?: number | null; units?: string | null };
-}
+type TCachedSpell = Parameters<typeof importerCastFor>[0];
 
-/** The slice of a cached spell the hook reads and changes. */
-interface ICachedSpell {
-  parent?: { items?: { get(id: string): ICastSource | undefined } } | null;
-  _source?: {
-    flags?: { dnd5e?: { cachedFor?: string } };
-    system?: { duration?: { value?: string | number | null; units?: string | null } };
-    effects?: ICachedEffect[];
-  };
-  updateSource(changes: Record<string, unknown>): unknown;
-}
-
-interface ICastSource {
-  flags?: { ddbimporter?: unknown };
-  system?: { activities?: { get(id: string): { duration?: { override?: boolean; value?: string | number | null; units?: string | null } } | undefined } };
+interface IEffectDuration {
+  value?: number | null;
+  units?: string | null;
 }
 
 /** dnd5e's counted duration units, as Foundry 14 effect units and their length in seconds. */
@@ -54,25 +47,60 @@ function dnd5eSeconds(duration?: { value?: string | number | null; units?: strin
   return value * unit.seconds;
 }
 
-/** Gives a cached spell's effects that last as long as the spell its importer cast's duration. */
-export function applyCastDuration(document: unknown): void {
-  const spell = document as ICachedSpell;
-  const cachedFor = spell._source?.flags?.dnd5e?.cachedFor;
-  const match = cachedFor?.match(/^\.Item\.([^.]+)\.Activity\.([^.]+)$/);
-  if (!match) return;
-  const item = spell.parent?.items?.get(match[1]);
-  if (!item?.flags?.ddbimporter) return;
-  const duration = item.system?.activities?.get(match[2])?.duration;
-  if (!duration?.override) return;
-  const castSeconds = dnd5eSeconds(duration);
-  const spellSeconds = dnd5eSeconds(spell._source?.system?.duration);
-  if (castSeconds === null || spellSeconds === null || castSeconds === spellSeconds) return;
+/** An effect duration's length in seconds. */
+function effectSeconds(duration?: IEffectDuration | null): number {
+  return (duration?.value ?? 0) * (EFFECT_SECONDS[duration?.units ?? ""] ?? 0);
+}
 
-  const value = Number(duration.value);
-  const units = UNITS[duration.units ?? ""].effect;
+/**
+ * The effect updates that give a cached spell's effects lasting as long as the spell its importer cast's
+ * duration, or put back an effect's own duration when the cast no longer overrides it.
+ */
+export function castDurationUpdates(document: unknown): Record<string, unknown>[] {
+  const spell = document as TCachedSpell;
+  const cast = importerCastFor(spell);
+  if (!cast) return [];
+  const duration = cast.duration;
+  const castSeconds = duration?.override ? dnd5eSeconds(duration) : null;
+  const spellSeconds = dnd5eSeconds(spell._source?.system?.duration);
+  const target = castSeconds !== null && spellSeconds !== null && castSeconds !== spellSeconds
+    ? { value: Number(duration.value), units: UNITS[duration.units].effect }
+    : null;
+
+  const updates: Record<string, unknown>[] = [];
+  for (const effect of spell._source?.effects ?? []) {
+    if (!effect._id) continue;
+    const own = effect.flags?.ddbimporter?.castDuration as IEffectDuration | null | undefined;
+    const current = effect.duration as IEffectDuration | undefined;
+    if (target && effectSeconds(own ?? current) === spellSeconds) {
+      if (current?.value === target.value && current?.units === target.units) continue;
+      updates.push({
+        _id: effect._id,
+        duration: { ...current, ...target },
+        "flags.ddbimporter.castDuration": own ?? { value: current?.value ?? null, units: current?.units ?? null },
+      });
+    } else if (own) {
+      updates.push({
+        _id: effect._id,
+        duration: { ...current, value: own.value ?? null, units: own.units ?? null },
+        "flags.ddbimporter.castDuration": null,
+      });
+    }
+  }
+  return updates;
+}
+
+/** Gives a cached spell being created its importer cast's duration on effects that last as long as the spell. */
+export function applyCastDuration(document: unknown): void {
+  const updates = castDurationUpdates(document);
+  if (updates.length === 0) return;
+  const spell = document as TCachedSpell & { updateSource(changes: Record<string, unknown>): unknown };
   const effects = (spell._source?.effects ?? []).map((effect) => {
-    const seconds = (effect.duration?.value ?? 0) * (EFFECT_SECONDS[effect.duration?.units ?? ""] ?? 0);
-    return seconds === spellSeconds ? { ...effect, duration: { ...effect.duration, value, units } } : effect;
+    const update = updates.find((entry) => entry._id === effect._id);
+    if (!update) return effect;
+    const castDuration = update["flags.ddbimporter.castDuration"];
+    const flags = effect.flags ?? {};
+    return { ...effect, duration: update.duration, flags: { ...flags, ddbimporter: { ...flags.ddbimporter, castDuration } } };
   });
-  if (effects.some((effect, i) => effect !== spell._source?.effects?.[i])) spell.updateSource({ effects });
+  spell.updateSource({ effects });
 }
