@@ -5739,6 +5739,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       // after the enricher, which may delete the utility outright (Helm of Telepathy)
       DDBItem.freeDuplicateUseUtility(this.data);
       this.#dropUnspentTextUses();
+      this.#flagMagicAppliedEffects();
 
     } catch (err) {
       logger.warn(
@@ -5791,6 +5792,29 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       logger.debug(`Added deferred ${type} consumption to "${activity.name ?? activityId}" on ${this.name}`);
     }
     this._activitiesAwaitingUses.clear();
+  }
+
+  /**
+   * On an item that requires attunement, an effect a still usable activity applies (a weapon's attack,
+   * which stays usable unattuned) is the item's magic too: it gets `flags.ddbimporter.requireMagic`,
+   * which the magicEffectGate hook reads to keep it off the card while the item's magic is unavailable.
+   * Enchant, summon and transform activities offer no effects on their card.
+   */
+  #flagMagicAppliedEffects(): void {
+    if (!this.requiresAttunement || !this.data.effects?.length) return;
+    const activities = Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
+    const linked = new Set<string>();
+    for (const activity of activities) {
+      if (["enchant", "summon", "transform"].includes(activity.type ?? "")) continue;
+      if (activity.visibility?.requireMagic || activity.visibility?.requireAttunement) continue;
+      for (const effect of (activity.effects ?? []) as { _id?: string }[]) {
+        if (effect._id) linked.add(effect._id);
+      }
+    }
+    for (const effect of this.data.effects) {
+      if (effect.transfer || !effect._id || !linked.has(effect._id)) continue;
+      foundry.utils.setProperty(effect, "flags.ddbimporter.requireMagic", true);
+    }
   }
 
   /**

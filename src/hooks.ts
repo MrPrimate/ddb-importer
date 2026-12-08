@@ -24,6 +24,7 @@ import { limitCastProfiles } from "./hooks/init/castProfiles";
 import { fixCastCheckDC } from "./hooks/init/castCheckDC";
 import { fixCastDuration } from "./hooks/init/castDuration";
 import { limitCoatings } from "./hooks/init/coatingEnchantment";
+import { gateMagicEffects } from "./hooks/init/magicEffectGate";
 import addRegionBehaviorHooks from "./hooks/regionBehaviors/loadBehaviors";
 import { setupRegionDisplayProfiles } from "./hooks/canvas/regionDisplaySetup";
 
@@ -71,6 +72,7 @@ export function init() {
   fixCastCheckDC();
   fixCastDuration();
   limitCoatings();
+  gateMagicEffects();
   addRegionBehaviorHooks();
   // after earlySettings(): the region display master switch is an early setting
   setupRegionDisplayProfiles();
