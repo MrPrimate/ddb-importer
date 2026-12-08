@@ -1313,7 +1313,8 @@ async function equipmentStatus(actor: TSyncCharacterActor, ddbCharacter: DDBChar
   }) as I5eInventoryItem[];
   const itemsToQuantity: I5eInventoryItem[] = foundryItems.filter((item) =>
     foundry.utils.hasProperty(item, "system.quantity")
-    && foundry.utils.getProperty(item, "system.quantity") !== 0
+    // an empty stack is removed from DDB instead, unless it can fill again and stays there
+    && (foundry.utils.getProperty(item, "system.quantity") !== 0 || restoresOwnQuantity(item))
     && !foundry.utils.getProperty(item, "system.armor.type")
     && ((foundry.utils.getProperty(item, "type") !== "weapon" && foundry.utils.getProperty(item, "type") !== "armor") || foundry.utils.getProperty(item, "flags.ddbimporter.dndbeyond.stackable"))
     && foundry.utils.hasProperty(item, "flags.ddbimporter.id")
