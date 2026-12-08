@@ -34,9 +34,34 @@ export class DDBMonsterDamage {
   // eslint-disable-next-line no-useless-escape
   static DAMAGE_EXPRESSION = new RegExp(/(?<prefix>(?:takes|saving throw or take\s+)|(?:[\w]*\s+))(?:(?<diceminor>[0-9]+))?(?:\s*\([0-9]+(?:\s*[-+]\s*[0-9]+)+\))?(?:\s*\(?(?<dice>[0-9]*d[0-9]+(?:\s*(?:[-+]|plus)\s*(?:[0-9]+|PB|(?:the|this) spell[’']s level))*(?:\s+plus [^\)]+?)?)\)?)?\s*(?<type>[\w]*?|[\w]* or [\w]*?)\s*damage(?!\s+bonus)(?: when used with | if (?:used|wielded) with )?(?<suffix>\s?two hands|\s?at the start of|\son a failed save)?/gi);
 
-  // "The target gains 10 (3d6) Temporary Hit Points": rolled dice only, as a flat "gains 5 temporary
-  // hit points at the start of each of its turns" is a lasting effect, not a roll
-  static TEMP_HP_EXPRESSION = /\bgains?\s+(?:\d+\s*)?\((\d+d\d+(?:\s*[-+]\s*\d+)?)\)\s+temporary hit points/i;
+  // "The target gains 10 (3d6) Temporary Hit Points", or a flat amount the feature gives once ("and
+  // the mage gains 6 temporary hit points"). A flat "gains 5 temporary hit points at the start of
+  // each of its turns" is a lasting effect, not a roll.
+  static TEMP_HP_EXPRESSION = /\bgains?\s+(?:(?:\d+\s*)?\((\d+d\d+(?:\s*[-+]\s*\d+)?)\)\s+temporary hit points|(\d+)\s+temporary hit points\b(?!\s+(?:at the (?:start|end) of|for each|per|equal)))/i;
+
+  /** The rolled form of {@link TEMP_HP_EXPRESSION} alone. */
+  static TEMP_HP_DICE_EXPRESSION = /\bgains?\s+(?:\d+\s*)?\((\d+d\d+(?:\s*[-+]\s*\d+)?)\)\s+temporary hit points/i;
+
+  /**
+   * The grant a feature's temporary hit points are read from: a rolled grant wherever it is, which
+   * is the roll the feature makes, or else the first flat one.
+   */
+  static tempHpMatch(text: string): RegExpExecArray | null {
+    return DDBMonsterDamage.TEMP_HP_DICE_EXPRESSION.exec(text) ?? DDBMonsterDamage.TEMP_HP_EXPRESSION.exec(text);
+  }
+
+  /** The sentence holding {@link tempHpMatch}'s grant, so its subject and trigger are that grant's, or "". */
+  static tempHpSentence(text: string): string {
+    const sentences = text.split(/(?<=[.!?])\s+/);
+    return sentences.find((part) => DDBMonsterDamage.TEMP_HP_DICE_EXPRESSION.test(part))
+      ?? sentences.find((part) => DDBMonsterDamage.TEMP_HP_EXPRESSION.test(part))
+      ?? "";
+  }
+
+  /** The text of a sentence before its {@link tempHpMatch} grant: the grant's subject. */
+  static beforeTempHp(sentence: string): string {
+    return sentence.slice(0, DDBMonsterDamage.tempHpMatch(sentence)?.index ?? 0);
+  }
 
   /** "if it escapes from the grapple", "if the target tries to escape": damage that waits on the escape. */
   static ESCAPE_DAMAGE_CLAUSE = /\bif (?:it|the target|the creature|that creature) (?:escapes|tries to escape)\b/i;
@@ -497,14 +522,20 @@ export class DDBMonsterDamage {
     });
   }
 
-  /** The temporary hit point part of the first "gains 10 (3d6) Temporary Hit Points", or null. */
+  /** The temporary hit point part of {@link tempHpMatch}'s grant ("gains 10 (3d6) Temporary Hit Points", "gains 6 temporary hit points"), or null. */
   static tempHpPart(text: string): I5eDamagePart | null {
-    const match = DDBMonsterDamage.TEMP_HP_EXPRESSION.exec(text);
+    const match = DDBMonsterDamage.tempHpMatch(text);
     if (!match) return null;
     return SystemHelpers.buildDamagePart({
-      damageString: utils.parseDiceString(match[1]).diceString,
+      damageString: utils.parseDiceString(match[1] ?? match[2]).diceString,
       type: "temphp",
     });
+  }
+
+  /** Whether {@link tempHpMatch}'s grant is a flat amount ("gains 6 temporary hit points"), not a roll. */
+  static isFlatTempHp(text: string): boolean {
+    const match = DDBMonsterDamage.tempHpMatch(text);
+    return Boolean(match && !match[1]);
   }
 
   generateRegain() {

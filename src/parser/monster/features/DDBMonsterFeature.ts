@@ -566,6 +566,13 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
 
     this.ddbMonsterDamage.generateDamage();
     this.ddbMonsterDamage.generateRegain();
+    // a flat grant is read only as the monster's own, taken once: one shared with allies or an
+    // area ("The druid and allies within the aura gain 9"), offered as a choice ("makes a Claw
+    // attack or gains 5 temporary hit points"), or given each turn ("that starts its turn in that
+    // area gains 5") is left to the GM
+    if (!DDBMonsterDamage.regainPart(hit) && DDBMonsterDamage.isFlatTempHp(hit) && !this.#flatTempHpIsOwn) {
+      this.ddbMonsterDamage.healingParts = [];
+    }
 
     this.actionData.damageParts = this.ddbMonsterDamage.damageParts;
     this.actionData.versatileParts = this.ddbMonsterDamage.versatileParts;
@@ -2422,9 +2429,16 @@ ${this.data.system.description.value}
     for (const slices of [DDBDescriptions.sections(source, { belowHeadings: true }), DDBDescriptions.sections(source)]) {
       if (slices.length < 2) continue;
       const saving = slices.filter((slice) => DDBDescriptions.parseSaves(slice.section).length > 0);
+      // a flat grant given each turn (an aura's "Creatures who start their turn in the aura gain 15
+      // temporary hit points") is a lasting effect, not a heal to choose
+      const grants = (text: string) => {
+        const sentence = DDBMonsterDamage.tempHpSentence(text);
+        return sentence !== ""
+          && !(DDBMonsterDamage.isFlatTempHp(sentence) && DDBMonsterFeature.FLAT_GRANT_NOT_ONCE.test(sentence));
+      };
       const heals = slices.filter((slice) => !saving.includes(slice)
         && (DDBMonsterDamage.REGAIN_EXPRESSION.test(utils.stripHtml(slice.section))
-          || DDBMonsterDamage.TEMP_HP_EXPRESSION.test(utils.stripHtml(slice.section))));
+          || grants(utils.stripHtml(slice.section))));
       if (heals.length !== 1) continue;
       this.#healOptionCache = {
         heal: heals[0],
@@ -2450,11 +2464,12 @@ ${this.data.system.description.value}
     const sentences = text.split(/(?<=[.!?])\s+/);
     const regain = sentences.find((part) => DDBMonsterDamage.REGAIN_EXPRESSION.test(part));
     // "The target gains 19 (3d12) temporary hit points" is read like "The target regains"
-    const temporary = regain ? undefined : sentences.find((part) => DDBMonsterDamage.TEMP_HP_EXPRESSION.test(part));
+    const temporary = regain ? undefined : DDBMonsterDamage.tempHpSentence(text) || undefined;
     const subject = regain
       ? regain.split(/\bregains?\b/i)[0].trim()
       : temporary
-        ? temporary.slice(0, DDBMonsterDamage.TEMP_HP_EXPRESSION.exec(temporary)?.index ?? 0).trim()
+        // the grant's own clause: "The target gains 3 temporary hit points and the warden gains"
+        ? (DDBMonsterDamage.beforeTempHp(temporary).split(/,|;|\band\b/i).map((part) => part.trim()).filter(Boolean).pop() ?? "")
         : text.split(/\bregains?\b/i)[0].trim();
     const leading = subject.toLowerCase().replace(/^the\s+/, "");
     const target: I5eActivityTarget = {
@@ -2672,7 +2687,7 @@ ${this.data.system.description.value}
       } as IAdditionalActivityOutline);
       return;
     }
-    const followUp = ridesOnPrimary ? this.#followUpHealActivation : null;
+    const followUp = ridesOnPrimary ? this.#followUpHealActivation ?? this.#conditionalGrantActivation : null;
     const selfTarget = this.#healsItself ? this.#selfTarget : null;
     const chosen = selfTarget ? null : this.#healChosenCreature;
     // a heal already built for the same roll (an enricher's "Temporary Hit Points", a lair
@@ -2749,16 +2764,71 @@ ${this.data.system.description.value}
    * and up to three allies") is not.
    */
   get #healsItself(): boolean {
-    const sentences = this.strippedHtml.split(/(?<=[.!?])\s+/);
+    // the text the heal's amount was read from, so the recipient is that heal's
+    const text = this.ddbMonsterDamage?.hit ?? this.strippedHtml;
+    const sentences = text.split(/(?<=[.!?])\s+/);
     const regain = sentences.find((part) => DDBMonsterDamage.REGAIN_EXPRESSION.test(part));
     // "the brawler gains 13 (3d8) Temporary Hit Points" names its subject as "regains" does
-    const temporary = regain ? undefined : sentences.find((part) => DDBMonsterDamage.TEMP_HP_EXPRESSION.test(part));
+    const temporary = regain ? undefined : DDBMonsterDamage.tempHpSentence(text) || undefined;
     const sentence = regain ?? temporary;
     if (!sentence) return false;
     const before = regain
       ? sentence.split(/\bregains?\b/i)[0]
-      : sentence.slice(0, DDBMonsterDamage.TEMP_HP_EXPRESSION.exec(sentence)?.index ?? 0);
+      : DDBMonsterDamage.beforeTempHp(sentence);
     return this.#subjectIsMonster(before);
+  }
+
+  /**
+   * A flat temporary hit point grant given each turn ("that starts its turn in that area gains 5"),
+   * each time something happens, or as a choice ("makes a Claw attack or gains 5"): a lasting effect
+   * or an option the GM picks, not a heal the feature makes once.
+   */
+  static FLAT_GRANT_NOT_ONCE = /\bstarts? (?:its|their|each) turn\b|\bat the (?:start|end) of\b|\beach time\b|\(its choice\)|\bor gains?\b/i;
+
+  /**
+   * The sentence holding the grant the feature's temporary hit points are read from, or "". It is
+   * read from the text the amount came from, so a grant elsewhere in the feature is not checked.
+   */
+  get #tempHpSentence(): string {
+    return DDBMonsterDamage.tempHpSentence(this.ddbMonsterDamage?.hit ?? this.strippedHtml);
+  }
+
+  /** Whether a flat temporary hit point grant is the monster's own, once, with no choice. */
+  get #flatTempHpIsOwn(): boolean {
+    const sentence = this.#tempHpSentence;
+    if (!sentence) return false;
+    if (DDBMonsterFeature.FLAT_GRANT_NOT_ONCE.test(sentence)) return false;
+    return this.#subjectIsMonster(DDBMonsterDamage.beforeTempHp(sentence));
+  }
+
+  /**
+   * The activation of a flat temporary hit point grant that waits on something the roll it rides on
+   * does ("If a structure collapses due to this damage, the swarm gains 10 Temporary Hit Points"):
+   * a special activation with the sentence as its condition. Null for an unconditional grant.
+   */
+  get #conditionalGrantActivation(): I5eActivityActivation | null {
+    const sentence = this.#tempHpSentence;
+    if (!sentence || !DDBMonsterDamage.isFlatTempHp(sentence)) return null;
+    // "Subsequent Failures: ..., and Valindra gains 20 Temporary Hit Points" waits on an outcome the
+    // save activity alone does not mark
+    if ((/^(?:First|Second|Third|Fourth|Subsequent|Later)\s+(?:Failures?|Success(?:es)?):/).test(sentence)) {
+      return { type: "special", value: null, condition: sentence.trim() } as I5eActivityActivation;
+    }
+    const grant = sentence.replace(/^(?:(?:Failure|Success)(?: or (?:Failure|Success))?:\s*)/i, "").trim();
+    // "... at the start of each of the target's turns, it must succeed on a DC 15 Constitution saving
+    // throw or suffer one level of exhaustion. The moss then gains 5 temporary hit points": the grant
+    // follows a later trigger the sentence before it sets. After a breath's own save ("The dragon then
+    // gains 15") it is part of the use.
+    if ((/\bthen\s+gains?\b/i).test(grant)) {
+      const sentences = (this.ddbMonsterDamage?.hit ?? this.strippedHtml).split(/(?<=[.!?])\s+/);
+      const previous = sentences[sentences.indexOf(sentence) - 1]?.trim() ?? "";
+      if ((/\bat the (?:start|end) of\b|\bwhenever\b|\beach time\b/i).test(previous)) {
+        return { type: "special", value: null, condition: `${previous} ${grant}` } as I5eActivityActivation;
+      }
+    }
+    // "When ..." and "Whenever ..." open a reaction's or trait's own trigger, not the roll's outcome
+    if (!(/^If\b/).test(grant)) return null;
+    return { type: "special", value: null, condition: grant } as I5eActivityActivation;
   }
 
   /**
@@ -2782,12 +2852,27 @@ ${this.data.system.description.value}
     const bare = subject.replace(/^(?:then\s+)?(?:the\s+)?/, "");
     const lower = before.toLowerCase();
     const pronoun = (/^(?:it|he|she|they)\b/).exec(bare)?.[0];
+    // "When two allies of the warden fail a save, they gain 5": "they" are the others named first
+    const othersFirst = pronoun === "they"
+      && (/\b(?:allies|creatures|targets|others|enemies|foes)\b/).test(lower.slice(0, lower.lastIndexOf("they")));
+    if (othersFirst) return false;
     if (shared) {
       if (namesMonster(bare.split(/\s+/).slice(0, 2).join(" "))) return true;
       // "whenever the golem is subjected to acid damage, it takes no damage and instead regains"
       return Boolean(pronoun) && namesMonster(lower.slice(0, lower.lastIndexOf(bare)));
     }
     if (namesMonster(bare) && bare.split(/\s+/).length <= 3) return true;
+    // "the swarm gains" (Scrap Demon Swarm), "The giant gains" (Lorwyn Giant): the name's head noun
+    // alone, which the stop words keep out of a longer subject
+    const head = (this.ddbMonster.name ?? "").split("(")[0].trim().toLowerCase().split(/\s+/).pop();
+    // unless "the giant" points back at another one named first ("a frost giant ... the giant gains"),
+    // where the monster's own name earlier in the sentence wins ("If the tower giant defeats a giant
+    // eagle, the giant gains")
+    const headPattern = head?.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const otherOne = headPattern
+      && new RegExp(`\\b(?:a|an|another|each|one|any)\\s+(?:(?!the\\b)[a-z'’-]+\\s+){0,2}${headPattern}\\b`).test(lower);
+    const fullName = (this.ddbMonster.name ?? "").split("(")[0].trim().toLowerCase();
+    if (head && (!otherOne || (fullName !== "" && lower.includes(fullName))) && (/^the\s/).test(subject.replace(/^then\s+/, "")) && bare === head) return true;
     return bare === pronoun && namesMonster(lower.slice(0, lower.lastIndexOf(bare)));
   }
 
@@ -2798,8 +2883,10 @@ ${this.data.system.description.value}
    */
   get #followUpHealActivation(): I5eActivityActivation | null {
     if (!["legendary", "mythic"].includes(this.actionData.activation.type ?? "")) return null;
-    const sentence = this.strippedHtml.split(/(?<=[.!?])\s+/)
-      .find((part) => DDBMonsterDamage.REGAIN_EXPRESSION.test(part) || DDBMonsterDamage.TEMP_HP_EXPRESSION.test(part)) ?? "";
+    // the regain wins over a grant, as it does for the heal's amount, read from the same text
+    const text = this.ddbMonsterDamage?.hit ?? this.strippedHtml;
+    const sentence = text.split(/(?<=[.!?])\s+/).find((part) => DDBMonsterDamage.REGAIN_EXPRESSION.test(part))
+      ?? DDBMonsterDamage.tempHpSentence(text);
     return { type: "special", value: null, condition: sentence.trim() } as I5eActivityActivation;
   }
 

@@ -446,13 +446,36 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     expect(dmg.healingParts[0].part).toMatchObject({ number: 3, denomination: 8, types: ["temphp"] });
   });
 
-  it("prefers regained hit points and ignores flat temporary hit points", () => {
+  it("reads a flat amount of temporary hit points given once", () => {
+    const dmg = makeDamage("The test leech drains its host for 9 (2d8) necrotic damage, and the leech gains 4 temporary hit points.");
+    dmg.generateRegain();
+    expect(dmg.healingParts).toHaveLength(1);
+    // a flat amount is a custom formula, as a flat "regains 10 hit points" is
+    expect(dmg.healingParts[0].part).toMatchObject({ custom: { enabled: true, formula: "+ 4" }, types: ["temphp"] });
+  });
+
+  it("prefers regained hit points and ignores lasting flat temporary hit points", () => {
     const both = makeDamage("The knight regains 10 (3d6) hit points and gains 5 (1d10) temporary hit points.");
     both.generateRegain();
     expect(both.healingParts[0].part.types).toEqual(["healing"]);
     const flat = makeDamage("Anyone under this effect gains 5 temporary hit points at the start of each of their turns.");
     flat.generateRegain();
     expect(flat.healingParts).toEqual([]);
+  });
+
+  it("reads a rolled grant over a flat one printed before it", () => {
+    const text = "The target gains 3 temporary hit points. The warden gains 5 (1d8) temporary hit points.";
+    expect(DDBMonsterDamage.isFlatTempHp(text)).toBe(false);
+    expect(DDBMonsterDamage.tempHpPart(text)).toMatchObject({ number: 1, denomination: 8, types: ["temphp"] });
+  });
+
+  it("reads the rolled grant's sentence and subject over a flat grant's", () => {
+    const text = "If the target is a giant, it gains 3 temporary hit points. The warden gains 5 (1d8) temporary hit points.";
+    const sentence = DDBMonsterDamage.tempHpSentence(text);
+    expect(sentence).toBe("The warden gains 5 (1d8) temporary hit points.");
+    expect(DDBMonsterDamage.beforeTempHp(sentence)).toBe("The warden ");
+    const joined = "The target gains 3 temporary hit points and the warden gains 5 (1d8) temporary hit points.";
+    expect(DDBMonsterDamage.beforeTempHp(DDBMonsterDamage.tempHpSentence(joined))).toBe("The target gains 3 temporary hit points and the warden ");
   });
 
   it("records no condition for a two-handed alternative", () => {
