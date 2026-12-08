@@ -1928,7 +1928,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   #determineType() {
     if (!this.ddbDefinition.filterType) {
-      if (this.rawDDBName.startsWith("Spell Scroll:")) {
+      // a custom item named, or renamed, after its spell is a scroll
+      if ([this.rawDDBName, this.ddbDefinition.name].some((name) => name.startsWith("Spell Scroll:"))) {
         this.documentType = "consumable";
         this.systemType.value = "scroll";
         this.parsingType = "scroll";
@@ -2318,7 +2319,9 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     const label = this.ddbDefinition.rarity;
     let rarities = ItemRarity.fromDDB(label, this.ddbDefinition.magic);
     if (rarities.length === 0 && label === "Varies") {
-      const siblings = (this.ddbData?.character?.inventory ?? []).map((item) => item.definition);
+      // a character's nickname for a sibling tier replaces its definition's name
+      const siblings = (this.ddbData?.character?.inventory ?? [])
+        .map(({ definition }) => ({ name: definition.ddbName ?? definition.name, rarity: definition.rarity }));
       rarities = ItemRarity.forVaries(this.rawDDBName, this.ddbDefinition.description, siblings);
     }
     this.data.system.rarities = rarities;
@@ -3960,7 +3963,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     if (DDBItem.optionalAttunementSections(this.ddbDefinition.description ?? "")) {
       this.data.system.attunement = "optional";
     } else if (this.ddbItem.isAttuned || this.ddbDefinition.canAttune) {
-      if (this.rawDDBName.startsWith("Spell Gem")) {
+      if (this.ddbName.startsWith("Spell Gem")) {
         this.data.system.attunement = "optional";
       } else {
         this.data.system.attunement = "required";
