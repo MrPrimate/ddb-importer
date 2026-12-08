@@ -30,17 +30,21 @@ export default class VorpalSword extends DDBEnricherData {
   get extraDamage(): string | null {
     if (this.data.type !== "weapon") return null;
     const definition = (this.ddbParser as {
-      ddbDefinition?: { description?: string | null; grantedModifiers?: { type?: string; value?: number | null; restriction?: string | null }[] };
+      ddbDefinition?: { description?: string | null; grantedModifiers?: IDDBModifier[] };
     } | null)?.ddbDefinition;
     // DDB's own text: the built description is not there yet for the activities, and later holds roll markup
     const text = (definition?.description ?? "")
       .replace(/<[^>]+>/g, " ")
-      .replace(/&nbsp;|&#160;|\u00a0/gi, " ");
+      .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ");
     const read = text.match(VorpalSword.EXTRA_DAMAGE)?.[1];
     if (read) return read;
-    const modifier = definition?.grantedModifiers?.find((mod) => mod.type === "damage"
+    const modifier = definition?.grantedModifiers?.find((mod) => mod.type === "damage" && mod.subType === "slashing"
       && (/\bImmune to Slashing\b/i).test(mod.restriction ?? ""));
-    return modifier?.value ? `${modifier.value}` : null;
+    // dice, then the value, then the fixed value, as the parser reads a damage modifier
+    const dice = (modifier?.dice ?? modifier?.die)?.diceString?.trim();
+    if (dice) return dice;
+    const flat = modifier?.value || modifier?.fixedValue;
+    return flat ? `${flat}` : null;
   }
 
   get extraAsCritical(): boolean {

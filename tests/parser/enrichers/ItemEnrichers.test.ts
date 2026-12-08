@@ -6672,9 +6672,24 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     expect(dice.attack.damage.critical.bonus).toBe("1d4 + 6d8[slashing]");
     expect(Object.keys(dice.data.system.activities)).toEqual(["attack"]);
 
-    const modifier = vorpalFor({ description: "<p>Other wording.</p>", grantedModifiers: [{ type: "damage", value: 30, restriction: "If the target is Immune to Slashing damage" }] });
+    const immune = "If the target is Immune to Slashing damage";
+    // the slashing modifier, not another sharing its restriction
+    const modifier = vorpalFor({
+      description: "<p>Other wording.</p>",
+      grantedModifiers: [
+        { type: "damage", subType: "radiant", value: 5, restriction: immune },
+        { type: "damage", subType: "slashing", value: 30, restriction: immune },
+      ],
+    });
     await modifier.vorpal.cleanup();
     expect(modifier.attack.damage.critical.bonus).toBe("1d4 + 30[slashing]");
+
+    const diceModifier = vorpalFor({
+      description: "<p>Other wording.</p>",
+      grantedModifiers: [{ type: "damage", subType: "slashing", value: null, dice: { diceString: "6d8" }, restriction: immune }],
+    });
+    await diceModifier.vorpal.cleanup();
+    expect(diceModifier.attack.damage.critical.bonus).toBe("1d4 + 6d8[slashing]");
 
     // with no amount at all the restriction attack stays
     const none = vorpalFor({ description: "<p>Other wording.</p>" });
