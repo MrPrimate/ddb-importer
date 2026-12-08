@@ -105,9 +105,15 @@ export default class VorpalSword extends DDBEnricherData {
     const extra = this.extraDamage;
     // with no amount the restriction attack stays, as the only place the damage is
     if (!activities || !extra) return;
-    // only the slashing extra's attack: other damage sharing the restriction keeps its own
-    const slashingOnly = (activity: I5eActivity) => ((activity as { damage?: { parts?: I5eDamagePart[] } }).damage?.parts ?? [])
-      .every((part) => [...(part.types ?? [])].every((type) => type === "slashing"));
+    // only the slashing extra's attack: other damage sharing the restriction, untyped damage included,
+    // keeps its own
+    const slashingOnly = (activity: I5eActivity) => {
+      const parts = (activity as { damage?: { parts?: I5eDamagePart[] } }).damage?.parts ?? [];
+      return parts.length > 0 && parts.every((part) => {
+        const types = [...(part.types ?? [])];
+        return types.length === 1 && types[0] === "slashing";
+      });
+    };
     for (const [id, activity] of Object.entries(activities)) {
       if (activity.type === "attack" && VorpalSword.IMMUNE_RESTRICTION.test(activity.name ?? "") && slashingOnly(activity)) {
         delete activities[id];
