@@ -83,6 +83,8 @@ export default class DDBPartyInventoryImporter {
 
     foundry.utils.setProperty(payload, `flags.${FLAG_SCOPE}.${FLAG_DDB_PARTY_ITEM_ID}`, ddbItem.id);
     foundry.utils.setProperty(payload, `flags.${FLAG_SCOPE}.partyItem`, true);
+    // flags merge on update, so a fallback item that now resolves to the compendium must clear its marker
+    foundry.utils.setProperty(payload, `flags.${FLAG_SCOPE}.fallback`, false);
     foundry.utils.setProperty(payload, `flags.${FLAG_SCOPE}.containerEntityId`, ddbItem.containerEntityId ?? null);
     foundry.utils.setProperty(payload, `flags.${FLAG_SCOPE}.containerEntityTypeId`, ddbItem.containerEntityTypeId ?? null);
     foundry.utils.setProperty(payload, `flags.${FLAG_SCOPE}.equippedEntityId`, ddbItem.equippedEntityId ?? null);
@@ -138,6 +140,7 @@ export default class DDBPartyInventoryImporter {
     const updates: any[] = [];
     const creates: any[] = [];
     const deleteIds: string[] = [];
+    const replacements: any[] = [];
 
     for (const existing of partyItems) {
       const partyId = foundry.utils.getProperty(existing, `flags.${FLAG_SCOPE}.${FLAG_DDB_PARTY_ITEM_ID}`) as number;
@@ -150,14 +153,69 @@ export default class DDBPartyInventoryImporter {
       const match = partyItems.find((i: any) =>
         foundry.utils.getProperty(i, `flags.${FLAG_SCOPE}.${FLAG_DDB_PARTY_ITEM_ID}`) === partyId,
       );
-      if (match) {
+      const fallback = foundry.utils.getProperty(payload, `flags.${FLAG_SCOPE}.fallback`) === true;
+      if (match && match.type !== payload.type && !fallback) {
+        // a re-munch changed its type (Parchment is now loot), which needs its whole data replaced
+        replacements.push({ ...payload, _id: match.id });
+      } else if (match && match.type !== payload.type) {
+        // a missed compendium lookup gives a loot stub: keep the item's own type, activities and effects
+        updates.push({ _id: match.id, ...payload, type: match.type });
+      } else if (match) {
         updates.push({ _id: match.id, ...payload });
       } else {
         creates.push(payload);
       }
     }
 
-    return { updates, creates, deleteIds };
+    return { updates, creates, deleteIds, replacements };
+  }
+
+  /**
+   * Changes the document type of items a re-munch gave another one (Parchment is now loot). Foundry 14
+   * accepts a type change only with `system` replaced wholesale, validated against the new type when
+   * `type` comes first in the update. `effects` is replaced too, and so are the importer's and dnd5e's
+   * flags (other modules' flags are kept), so the old type's metadata and rider ids go. Each item is one
+   * update, so a vetoed one is left as it was and not counted. Returns how many changed.
+   */
+  static async replaceItems(actor: any, replacements: any[]): Promise<number> {
+    const { ForcedReplacement } = foundry.data.operators;
+    let replaced = 0;
+    for (const replacement of replacements) {
+      const item = actor.items.find((candidate: any) => candidate.id === replacement._id);
+      if (!item) continue;
+      const { ddbimporter: _importer, dnd5e: _dnd5e, ...otherFlags } = item.toObject().flags ?? {};
+      const result = await actor.updateEmbeddedDocuments("Item", [{
+        _id: replacement._id,
+        type: replacement.type,
+        ...replacement,
+        system: ForcedReplacement.create(replacement.system ?? {}),
+        effects: ForcedReplacement.create(replacement.effects ?? []),
+        flags: ForcedReplacement.create({ ...otherFlags, ...(replacement.flags ?? {}) }),
+      }]);
+      if (result?.length) {
+        replaced++;
+      } else {
+        logger.warn(`Unable to change the type of party item ${item.name}`, { replacement });
+      }
+    }
+    return replaced;
+  }
+
+  /**
+   * Moves items out of an item that is no longer a container (a type change, or a refused write on an
+   * earlier pull), which dnd5e hides because the parent exists but shows no contents. A group actor
+   * holds no spells, so cast activities leave no cached spells to clear.
+   */
+  static async reconcileContainers(actor: any): Promise<void> {
+    const byId = new Map<string, any>(actor.items.map((item: any) => [item.id, item]));
+    const unparent = actor.items
+      .filter((item: any) => {
+        const parentId = foundry.utils.getProperty(item, "system.container") as string | null | undefined;
+        const parent = parentId ? byId.get(parentId) : undefined;
+        return parent !== undefined && parent.type !== "container";
+      })
+      .map((item: any) => ({ _id: item.id, "system.container": null }));
+    if (unparent.length) await actor.updateEmbeddedDocuments("Item", unparent);
   }
 
   static async applyToActor(actor: any, inventory: IDDBPartyInventory, { syncCurrency = true, removeMissing = true } = {}) {
@@ -174,11 +232,15 @@ export default class DDBPartyInventoryImporter {
       payloads.push(payload);
     }
 
-    const { updates, creates, deleteIds } = DDBPartyInventoryImporter.diffExistingItems(actor, payloads);
+    const { updates, creates, deleteIds, replacements } = DDBPartyInventoryImporter.diffExistingItems(actor, payloads);
 
-    if (creates.length) await actor.createEmbeddedDocuments("Item", creates);
-    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-    if (removeMissing && deleteIds.length) await actor.deleteEmbeddedDocuments("Item", deleteIds);
+    const replaced = await DDBPartyInventoryImporter.replaceItems(actor, replacements);
+    const created = creates.length ? ((await actor.createEmbeddedDocuments("Item", creates)) ?? []) : [];
+    const updated = updates.length ? ((await actor.updateEmbeddedDocuments("Item", updates)) ?? []) : [];
+    const removed = removeMissing && deleteIds.length
+      ? ((await actor.deleteEmbeddedDocuments("Item", deleteIds)) ?? [])
+      : [];
+    await DDBPartyInventoryImporter.reconcileContainers(actor);
 
     const flagUpdates: Record<string, any> = {
       [`flags.${FLAG_SCOPE}.lastPartySync`]: Date.now(),
@@ -195,7 +257,8 @@ export default class DDBPartyInventoryImporter {
 
     await actor.update(flagUpdates);
 
-    return { creates: creates.length, updates: updates.length, deletes: deleteIds.length };
+    // the documents Foundry wrote, so a refused write is not reported as synced
+    return { creates: created.length, updates: updated.length + replaced, deletes: removed.length };
   }
 
   static async pull({
