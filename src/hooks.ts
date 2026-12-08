@@ -23,7 +23,6 @@ import { bindOwnMaterialConsumption } from "./hooks/init/ownMaterialConsumption"
 import { limitCastProfiles } from "./hooks/init/castProfiles";
 import { fixCastCheckDC } from "./hooks/init/castCheckDC";
 import { fixCastDuration } from "./hooks/init/castDuration";
-import { rebaseSelfEnchantments } from "./hooks/init/selfEnchantOrigin";
 import addRegionBehaviorHooks from "./hooks/regionBehaviors/loadBehaviors";
 import { setupRegionDisplayProfiles } from "./hooks/canvas/regionDisplaySetup";
 
@@ -70,7 +69,6 @@ export function init() {
   limitCastProfiles();
   fixCastCheckDC();
   fixCastDuration();
-  rebaseSelfEnchantments();
   addRegionBehaviorHooks();
   // after earlySettings(): the region display master switch is an early setting
   setupRegionDisplayProfiles();
