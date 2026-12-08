@@ -2417,7 +2417,7 @@ describe("Hoopak", () => {
   });
 
   it("leaves the melee copy's own weapon alone", () => {
-    const e = build(ItemEnrichers.Hoopak, { name: "Hoopak of Throne's Command", ddbParser: magic(1) });
+    const e = build(ItemEnrichers.Hoopak, { name: "Forcebreaker Hoopak", ddbParser: magic(2) });
     expect(e.override).toBeNull();
     expect(e.activity).toBeNull();
     expect(e.keepParsedActivities).toBe(true);
@@ -2440,6 +2440,20 @@ describe("Hoopak", () => {
     const munched = build(ItemEnrichers.Hoopak, { name: "Hoopak (Ranged)", ddbParser: { data, isMuncher: true } });
     expect(munched.override.data.name).toBeUndefined();
     expect(munched.override.data.system.type.value).toBe("martialM");
+  });
+
+  it("gives both Hoopak of Throne's Command copies the family's charges and bonus action casts", async () => {
+    const melee = build(ItemEnrichers.Hoopak, { name: "Hoopak of Throne's Command", ddbParser: { ...magic(1), ddbName: "Hoopak of Throne's Command" } });
+    expect(melee.override.uses).toMatchObject({ max: "5", recovery: [{ period: "dawn", formula: "1d4" }] });
+    const data = { system: { properties: ["amm", "mgc"] } };
+    const ranged = build(ItemEnrichers.Hoopak, { name: "Hoopak of Throne's Command (Ranged)", ddbParser: { ...magic(1), data } });
+    expect(ranged.override).toMatchObject({ uses: { max: "5" }, data: { system: { type: { value: "martialM" } } } });
+    const casts = await parsedCasts(ItemEnrichers.Hoopak, ["Command", "Dominate Person"], { name: "Hoopak of Throne's Command" });
+    expect(casts.Command).toMatchObject({ activation: { type: "bonus" }, consumption: { targets: [{ type: "itemUses", value: "1" }] } });
+    expect(casts["Dominate Person"].consumption.targets[0].value).toBe("5");
+    // a nickname does not make a plain hoopak one
+    const renamed = build(ItemEnrichers.Hoopak, { name: "Hoopak of Throne's Command", ddbParser: { ddbName: "Hoopak" } });
+    expect(renamed.override).toBeNull();
   });
 });
 
