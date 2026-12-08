@@ -3057,6 +3057,23 @@ describe("official item enchants", () => {
     expect(changeOf(glass, "system.ability")).toBe("int");
   });
 
+  it("Goggles of Foe-Finding take a target's cover off its AC on ranged weapon attacks with AC5e", () => {
+    const [goggles] = named(ItemEnrichers.GogglesOfFoeFinding, "Goggles of Foe-Finding").effects;
+    expect(goggles).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+    expect(goggles.ac5eChanges).toEqual([expect.objectContaining({
+      key: "flags.automated-conditions-5e.grants.modifyAC",
+      value: expect.stringMatching(/^bonus=\(max\(opponentActor\.attributes\.ac\.min, opponentActor\.attributes\.ac\.value - opponentActor\.attributes\.ac\.cover\) - opponentActor\.attributes\.ac\.value\); singleTarget && actionType\.rwak && opponentActor\.attributes\.ac\.cover > 0 && opponentActor\.attributes\.ac\.override == null;/),
+    })]);
+  });
+
+  it("Radiance ignores only half cover on spell attacks with AC5e", () => {
+    const radiance = build(ItemEnrichers.Radiance, { name: "Radiance", data: { name: "Radiance" }, ddbParser: { data: {}, ddbItem: {} } });
+    const cover = radiance.effects.find((effect: any) => effect.name === "Radiance: Half Cover");
+    expect(cover).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+    expect(cover.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.modifyAC" });
+    expect(cover.ac5eChanges[0].value).toMatch(/^bonus=\(max\(opponentActor\.attributes\.ac\.min, opponentActor\.attributes\.ac\.value - 2\) - opponentActor\.attributes\.ac\.value\); singleTarget && \(actionType\.msak \|\| actionType\.rsak\) && opponentActor\.attributes\.ac\.cover === 2 && opponentActor\.attributes\.ac\.override == null;/);
+  });
+
   it("Staff of the Lost exhausts into a plain Quarterstaff with its spells hidden", () => {
     const e = named(ItemEnrichers.StaffOfTheLost, "Staff of the Lost");
     expect(e.additionalActivities[0].init.name).toBe("Exhaust Staff");
@@ -5263,7 +5280,8 @@ describe("Candlekeep Mysteries item pass (2026-12-01)", () => {
     expect(helm.activation).toMatchObject({ type: "bonus", override: true });
     expect(named(ItemEnrichers.WatchfulHelm, "Test Helm").effects).toMatchObject([{ name: "Watchful Helm: Sight", ac5eOnly: true }]);
     expect(named(ItemEnrichers.Radiance, "Test Mirror").override.uses).toMatchObject({ max: "1" });
-    expect(named(ItemEnrichers.Radiance, "Test Mirror").effects[0].options).toMatchObject({ transfer: true, disabled: true });
+    const light = named(ItemEnrichers.Radiance, "Test Mirror").effects.find((effect: any) => effect.name === "Radiance: Light");
+    expect(light.options).toMatchObject({ transfer: true, disabled: true });
   });
 
   it("splits the gloves' choice after the force damage into a heal and an Advantage effect", () => {

@@ -889,6 +889,7 @@ export { default as GoblinChisel } from "./GoblinChisel";
 export { default as GoblinJumperCables } from "./GoblinJumperCables";
 export { default as GodsteelWarplate } from "./GodsteelWarplate";
 export { default as GodsteelWorldcarver } from "./GodsteelWorldcarver";
+export { default as GogglesOfFoeFinding } from "./GogglesOfFoeFinding";
 export { default as GogglesOfObjectReading } from "./GogglesOfObjectReading";
 export { default as GogglesOfTracking } from "./GogglesOfTracking";
 export { default as GoldBoarRing } from "./GoldBoarRing";
