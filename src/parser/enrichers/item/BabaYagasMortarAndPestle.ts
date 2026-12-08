@@ -1,19 +1,34 @@
+import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import BabaYagasMortar from "./BabaYagasMortar";
 import BabaYagasPestle from "./BabaYagasPestle";
 import { itemActivity, itemFeature, itemUses } from "./_ItemActivities";
 
 /**
- * Baba Yaga's Mortar and Pestle (Tasha's Cauldron of Everything), the pair's record: the pestle's 12
- * charges (up to 3 for 1d8 force each on a melee hit, as the pestle's own record), Perfect Tools
- * (an action once per short or long rest), Primal Parts (the pestle grinds the mortar's contents for
- * 4d10 force damage at the start of each of your turns for a minute) and Traverse the Night. The
- * parser merged the charge damage and the grinding into one action spending a charge.
+ * Baba Yaga's Mortar and Pestle (Tasha's Cauldron of Everything), the pair's record. DDB ships it as
+ * a wondrous item, so it is stubbed as the pestle's +3 quarterstaff, with the pestle's record's
+ * pestle form (Transform), its 12 charges (up to 3 for 1d8 force each on a melee hit), Traverse the
+ * Night, Perfect Tools (an action once per short or long rest) and Primal Parts (the pestle grinds
+ * the mortar's contents for 4d10 force damage at the start of each of your turns for a minute). The
+ * parser merged the charge damage and the grinding into one action spending a charge. Used as
+ * alchemist's supplies, brewer's supplies, cook's utensils, an herbalism kit or a poisoner's kit,
+ * its checks have Advantage: a transfer effect on those tools, which also covers another set of
+ * the same tools.
  */
 export default class BabaYagasMortarAndPestle extends DDBEnricherData {
 
+  static TOOLS = ["Alchemist's Supplies", "Brewer's Supplies", "Cook's Utensils", "Herbalism Kit", "Poisoner's Kit"];
+
+  override get documentStub(): IDDBDocumentStub {
+    return {
+      documentType: "weapon",
+      parsingType: "weapon",
+      systemType: { value: "simpleM", baseItem: "quarterstaff" },
+    };
+  }
+
   override get type(): IDDBActivityType | null {
-    return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
+    return DDBEnricherData.ACTIVITY_TYPES.ATTACK;
   }
 
   override get addAutoAdditionalActivities(): boolean {
@@ -21,11 +36,19 @@ export default class BabaYagasMortarAndPestle extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    return BabaYagasMortar.TRAVERSE;
+    return {
+      noConsumeTargets: true,
+      allowCritical: true,
+      data: {
+        attack: { type: { value: "melee", classification: "weapon" } },
+        damage: { includeBase: true, parts: [] },
+      },
+    };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
+      itemActivity(BabaYagasMortar.TRAVERSE.name as string, DDBEnricherData.ACTIVITY_TYPES.UTILITY, BabaYagasMortar.TRAVERSE),
       BabaYagasPestle.chargeDamage,
       itemFeature("Perfect Tools", {
         activationType: "action",
@@ -43,11 +66,44 @@ export default class BabaYagasMortarAndPestle extends DDBEnricherData {
           duration: { value: "1", units: "minute", special: "", override: true },
         },
       }),
+      BabaYagasPestle.pestleForm.activity,
+    ];
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    const tools = DICTIONARY.actor.proficiencies
+      .filter((tool) => tool.type === "Tool" && BabaYagasMortarAndPestle.TOOLS.includes(tool.name) && tool.baseTool);
+    return [
+      BabaYagasPestle.pestleForm.effect,
+      {
+        name: "Mortar and Pestle: Tool Checks",
+        changes: tools.map((tool) => DDBEnricherData.ChangeHelper.rollModeChange(
+          `system.tools.${tool.baseTool}.roll.mode`, DDBEnricherData.ChangeHelper.ADVANTAGE,
+        )),
+        options: {
+          transfer: true,
+          description: "Advantage on checks you make using the mortar and pestle as alchemist's supplies, brewer's supplies, cook's utensils, an herbalism kit or a poisoner's kit.",
+        },
+      },
     ];
   }
 
   override get override(): IDDBOverrideData {
-    return itemUses(this, "12", [{ period: "dawn", type: "recoverAll", formula: "" }]);
+    const bludgeoning = (denomination: number) => ({
+      number: 1, denomination, types: ["bludgeoning"], bonus: "", custom: { enabled: false, formula: "" }, scaling: { number: 1 },
+    });
+    return {
+      ...itemUses(this, "12", [{ period: "dawn", type: "recoverAll", formula: "" }]),
+      data: {
+        system: {
+          damage: { base: bludgeoning(6), versatile: bludgeoning(8) },
+          range: { value: null, long: null, reach: 5, units: "ft" },
+          magicalBonus: 3,
+          mastery: "topple",
+          properties: ["mgc", "ver"],
+        },
+      },
+    };
   }
 
 }

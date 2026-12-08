@@ -2967,6 +2967,51 @@ describe("official item enchants", () => {
     expect(effects[0].system.changes.some((change: any) => change.key.startsWith("activities[cast]"))).toBe(false);
   });
 
+  it("Baba Yaga's Pestle shrinks into a pestle that can't attack or deal its charge damage", () => {
+    const e = named(ItemEnrichers.BabaYagasPestle, "Baba Yaga's Pestle");
+    expect(e.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Charge Damage", "Transform"]);
+    const transform = e.additionalActivities[1];
+    expect(transform.overrides).toMatchObject({ activationType: "special", data: { enchant: { self: true } } });
+    const [form] = e.effects;
+    expect(form.name).toBe("Pestle Form");
+    expect(changeOf(form, "name")).toBe("{} (Pestle)");
+    expect(changeOf(form, "activities[attack].visibility.level.max")).toBe("0");
+    expect(changeOf(form, "system.activities.ddbItemChargDama.visibility.level.min")).toBe("1");
+    expect(changeOf(form, "system.activities.ddbItemChargDama.visibility.level.max")).toBe("0");
+  });
+
+  it("Baba Yaga's Mortar and Pestle is the +3 quarterstaff with the pestle form and Advantage with its five tools", () => {
+    const e = build(ItemEnrichers.BabaYagasMortarAndPestle, {
+      name: "Baba Yaga's Mortar and Pestle",
+      data: { name: "Baba Yaga's Mortar and Pestle" },
+      ddbParser: { data: {}, ddbItem: {} },
+    });
+    expect(e.documentStub).toEqual({ documentType: "weapon", parsingType: "weapon", systemType: { value: "simpleM", baseItem: "quarterstaff" } });
+    expect(e.type).toBe("attack");
+    expect(e.activity.data.damage).toEqual({ includeBase: true, parts: [] });
+    expect(e.override.uses).toMatchObject({ max: "12", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(e.override.data.system).toMatchObject({
+      magicalBonus: 3,
+      properties: ["mgc", "ver"],
+      damage: { base: { number: 1, denomination: 6, types: ["bludgeoning"] }, versatile: { number: 1, denomination: 8 } },
+      range: { reach: 5, units: "ft" },
+      mastery: "topple",
+    });
+    expect(e.additionalActivities.map((activity: any) => activity.init.name))
+      .toEqual(["Traverse the Night", "Charge Damage", "Perfect Tools", "Primal Parts", "Transform"]);
+    const [form, tools] = e.effects;
+    expect(form.name).toBe("Pestle Form");
+    expect(changeOf(form, "system.activities.ddbItemChargDama.visibility.level.max")).toBe("0");
+    expect(tools.options.transfer).toBe(true);
+    expect(tools.changes.map((change: any) => change.key)).toEqual([
+      "system.tools.alchemist.roll.mode",
+      "system.tools.brewer.roll.mode",
+      "system.tools.cook.roll.mode",
+      "system.tools.herb.roll.mode",
+      "system.tools.pois.roll.mode",
+    ]);
+  });
+
   it("Staff of the Lost exhausts into a plain Quarterstaff with its spells hidden", () => {
     const e = named(ItemEnrichers.StaffOfTheLost, "Staff of the Lost");
     expect(e.additionalActivities[0].init.name).toBe("Exhaust Staff");
