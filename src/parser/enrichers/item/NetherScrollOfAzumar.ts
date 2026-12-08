@@ -57,9 +57,9 @@ export default class NetherScrollOfAzumar extends DDBEnricherData {
         changes: [
           // an upgrade: a character import already raises the maximum to 22 from DDB's modifier for a
           // carried scroll, and an actor with no stored maximum would read 2 from an add
-          helper.upgradeChange("22", 20, "system.abilities.int.max"),
+          helper.upgradeChange("22", 3, "system.abilities.int.max"),
           // before an item that sets the score (priority 3), which then applies to the raised score
-          helper.clampedAddChange(2, 22, 2, "system.abilities.int.value"),
+          helper.clampedAddChange(2, 22, 1, "system.abilities.int.value"),
         ],
         midiChanges: [
           helper.customChange("1", 20, "flags.midi-qol.magicResistance.all"),

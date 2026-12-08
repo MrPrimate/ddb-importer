@@ -56,7 +56,7 @@ describe("EffectGenerator ability score bonuses without DAE", () => {
     const generator = buildGenerator([modifier("strength-score", 2)]);
     generator._addStatBonusEffect("strength-score");
     expect(generator.effect.system.changes).toEqual([
-      expect.objectContaining({ key: "system.abilities.str.value", type: "add", value: "2<=20", priority: 5 }),
+      expect.objectContaining({ key: "system.abilities.str.value", type: "add", value: "2<=20", priority: 1 }),
     ]);
   });
 
@@ -81,15 +81,43 @@ describe("EffectGenerator ability score bonuses without DAE", () => {
     generator._addStatMaximumEffect("wisdom");
     expect(generator.effect.system.changes).toEqual([
       expect.objectContaining({ key: "system.abilities.wis.value", value: "2<=24" }),
-      expect.objectContaining({ key: "system.abilities.wis.max", value: "4" }),
+      expect.objectContaining({ key: "system.abilities.wis.max", type: "upgrade", value: "24", priority: 3 }),
     ]);
+  });
+
+  it("raises the maximum to the standard plus every increase, as an upgrade", () => {
+    const generator = buildGenerator([
+      modifier("ability-score-maximum", 2, 1),
+      modifier("ability-score-maximum", 2, 1),
+    ]);
+    generator._addStatMaximumEffect("strength");
+    expect(generator.effect.system.changes).toEqual([
+      expect.objectContaining({ key: "system.abilities.str.max", type: "upgrade", value: "24", priority: 3 }),
+    ]);
+  });
+
+  it("adds a score bonus before an item that sets the score", () => {
+    const generator = buildGenerator([modifier("strength-score", 2), { ...modifier("strength-score", 19), type: "set" }]);
+    generator._addStatBonusEffect("strength-score");
+    generator._addStatSetEffect("strength-score");
+    const [bonus, set] = generator.effect.system.changes;
+    expect(set).toMatchObject({ type: "upgrade", value: "19" });
+    expect(bonus.priority).toBeLessThan(set.priority);
+  });
+
+  it("adds a stacking bonus after an item that sets the score", () => {
+    const generator = buildGenerator([{ ...modifier("strength-score", 4), type: "stacking-bonus" }, { ...modifier("strength-score", 19), type: "set" }]);
+    generator._addStatBonusEffect("strength-score");
+    generator._addStatSetEffect("strength-score");
+    const [bonus, set] = generator.effect.system.changes;
+    expect(bonus.priority).toBeGreaterThan(set.priority);
   });
 
   it("leaves a penalty as a plain signed add", () => {
     const generator = buildGenerator([modifier("strength-score", -2)]);
     generator._addStatBonusEffect("strength-score");
     expect(generator.effect.system.changes).toEqual([
-      expect.objectContaining({ key: "system.abilities.str.value", type: "add", value: "-2" }),
+      expect.objectContaining({ key: "system.abilities.str.value", type: "add", value: "-2", priority: 1 }),
     ]);
   });
 
@@ -119,7 +147,8 @@ describe("EffectGenerator ability score bonuses without DAE", () => {
     const generator = buildGenerator([modifier("intelligence-score", -4, null, "Curse. (minimum of 7)")]);
     generator._addStatBonusEffect("intelligence-score");
     expect(generator.effect.system.changes).toEqual([
-      expect.objectContaining({ key: "system.abilities.int.value", type: "subtract", value: "4>=7" }),
+      // after the bonuses, so the floor applies to the total
+      expect.objectContaining({ key: "system.abilities.int.value", type: "subtract", value: "4>=7", priority: 2 }),
     ]);
   });
 });

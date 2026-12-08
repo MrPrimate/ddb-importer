@@ -122,7 +122,7 @@ export default class TectonicGauntlets extends DDBEnricherData {
         // (priority 30), which keeps the speed whole: dnd5e does not round speeds
         changes: [
           helper.addChange("-5", 40, "system.attributes.movement.speeds.walk"),
-          helper.clampedSubtractChange(4, 7, 20, "system.abilities.int.value"),
+          helper.clampedSubtractChange(4, 7, 2, "system.abilities.int.value"),
         ],
         options: {
           transfer: false,

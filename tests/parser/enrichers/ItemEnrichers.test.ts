@@ -628,10 +628,10 @@ describe("items with more than one roll", () => {
     expect(curse.init.name).toBe("Curse: Weekly Save");
     expect(curse.build.saveOverride).toMatchObject({ ability: ["con"], dc: { formula: "10" } });
 
-    // the failed attunement save costs 2 Constitution; the minimum of 1 is manual
+    // the failed attunement save costs 2 Constitution, to a minimum of 1
     expect(enricher.effects[0]).toMatchObject({ activityMatch: "Attunement Save" });
     expect(enricher.effects[0].changes).toEqual([
-      expect.objectContaining({ key: "system.abilities.con.value", value: "-2" }),
+      expect.objectContaining({ key: "system.abilities.con.value", type: "subtract", value: "2>=1", priority: 2 }),
     ]);
   });
 
@@ -5136,7 +5136,7 @@ describe("Candlekeep Mysteries item pass (2026-12-01)", () => {
     expect(check.build.activationOverride).toMatchObject({ type: "day", value: 30 });
     expect(scroll.effects[0]).toMatchObject({ activityMatch: "Gain Benefits", options: { transfer: false } });
     expect(scroll.effects[0].changes[0]).toMatchObject({ key: "system.abilities.int.max", type: "upgrade", value: "22" });
-    expect(scroll.effects[0].changes[1]).toMatchObject({ key: "system.abilities.int.value", value: "2<=22", priority: 2 });
+    expect(scroll.effects[0].changes[1]).toMatchObject({ key: "system.abilities.int.value", value: "2<=22", priority: 1 });
   });
 
   it("spends the staff's charges on Altered Outcome and gives 1d6 back after the last charge", () => {
@@ -5532,13 +5532,9 @@ describe("Keys from the Golden Vault and Shadow of the Dragon Queen item pass (2
     // the curse outlives attunement
     expect([shard.activity.data.visibility, ...shard.additionalActivities.map((entry: any) => entry.overrides.data.visibility)]).toEqual(Array(3).fill({ requireMagic: false }));
     expect(shard.effects.find((effect: any) => effect.name.endsWith("Vision")).options.expiry).toBe("sourceEnd");
-    const data: any = { effects: [
-      { statuses: ["prone"], duration: { expiry: "sourceEnd" } },
-      { statuses: [], system: { changes: [{ key: "system.abilities.str.max", type: "add", value: "2" }, { key: "system.abilities.str.value", type: "add", value: "4<=22" }] } },
-    ] };
+    const data: any = { effects: [{ statuses: ["prone"], duration: { expiry: "sourceEnd" } }] };
     shard.override.func({ enricher: { data } });
     expect(data.effects[0].duration.expiry).toBeNull();
-    expect(data.effects[1].system.changes).toMatchObject([{ type: "upgrade", value: "22" }, { type: "add", value: "4<=22" }]);
     const portrait = named(ItemEnrichers.ConstantorisPortrait, "Test Portrait");
     expect(portrait.activity.data.duration).toMatchObject({ concentration: true });
     expect(castCharges(portrait)).toEqual({});
@@ -12101,6 +12097,9 @@ describe("The Griffon's Saddlebag: Book Two item pass, R (2026-12-06)", () => {
     const ring = named(ItemEnrichers.RingOfTheAssassinLord, "Ring of the Assassin Lord", "ring");
     expect(names(ring)).toEqual(["Second Sneak Attack", "Fifty Marks"]);
     expect(effect(ring, "Ring of the Assassin Lord: Fifty Marks")).toMatchObject({ activityMatch: "Fifty Marks", options: { transfer: false } });
+    expect(effect(ring, "Ring of the Assassin Lord: Fifty Marks").changes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: "system.abilities.dex.value", type: "add", value: "2", priority: 1 }),
+    ]));
     const berserker = named(ItemEnrichers.RingOfTheArcaneBerserker, "Ring of the Arcane Berserker", "ring");
     expect(JSON.parse(berserker.effects[0].changes[0].conditions)).toEqual({ k: "statuses.raging", o: "gte", v: 1 });
   });
@@ -14794,6 +14793,20 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 7 (2026-12-07)", ()
 });
 
 describe("Item pass loop-back fixes, set 1 (2026-12-08)", () => {
+  it("raises a tome's maximum by upgrade and adds its score before items that set it", () => {
+    const [legacy] = build(ItemEnrichers.TomeOfClearThought, { name: "Tome of Clear Thought", is2014: true }).effects;
+    expect(legacy.options?.description).toContain("raise it by hand");
+    expect(legacy.changes).toEqual([
+      expect.objectContaining({ key: "system.abilities.int.value", type: "add", value: "2", priority: 1 }),
+      expect.objectContaining({ key: "system.abilities.int.max", type: "upgrade", value: "22", priority: 3 }),
+    ]);
+    const [modern] = build(ItemEnrichers.TomeOfClearThought, { name: "Tome of Clear Thought", is2014: false }).effects;
+    expect(modern.changes).toEqual([
+      expect.objectContaining({ key: "system.abilities.int.value", type: "add", value: "2<=30", priority: 1 }),
+      expect.objectContaining({ key: "system.abilities.int.max", type: "upgrade", value: "30", priority: 3 }),
+    ]);
+  });
+
   it("aims every light source at its user", () => {
     for (const Enricher of [ItemEnrichers.GenericLightSource, ItemEnrichers.Lamp, ItemEnrichers.Torch, ItemEnrichers.LanternOfTracking]) {
       expect(build(Enricher, { name: "Test Light" }).activity).toMatchObject({ name: "Light", targetType: "self", rangeSelf: true });

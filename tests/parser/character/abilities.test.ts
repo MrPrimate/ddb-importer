@@ -216,6 +216,23 @@ describe("DDBCharacter._getAbilities", () => {
     expect(result.dex.proficient).toBe(0); // others unaffected
   });
 
+  it("reads a score maximum above 20 as the new ceiling, and a smaller one as an increase", () => {
+    const maximum = (statId: number, value: number) => ({
+      type: "bonus", subType: "ability-score-maximum", statId, value, restriction: "",
+      friendlyTypeName: "Bonus", friendlySubtypeName: "Ability Score Maximum", isGranted: true,
+    });
+    const mock = makeMockForAbilities({
+      ddbCharacter: {
+        modifiers: { class: [], race: [maximum(1, 24), maximum(2, 4)], background: [], item: [], feat: [], condition: [] },
+      },
+    });
+    const result = getAbilities.call(mock);
+
+    expect(result.str.max).toBe(24);
+    expect(result.dex.max).toBe(24);
+    expect(result.con.max).toBe(20);
+  });
+
 });
 
 // =============================================================================

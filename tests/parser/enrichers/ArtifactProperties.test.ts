@@ -110,7 +110,14 @@ describe("Artifact property table", () => {
 
     const drain = ArtifactProperties.riderEffects(property("Ability Drain"));
     expect(drain).toHaveLength(6);
-    expect(drain[0].system?.changes?.[0]).toMatchObject({ key: "system.abilities.str.value", value: "2>=3" });
+    expect(drain[0].system?.changes?.[0]).toMatchObject({ key: "system.abilities.str.value", value: "2>=3", priority: 2 });
+
+    // runs before floored penalties (2) and items that set a score (3), and stops at the text's 24
+    const empowerment = ArtifactProperties.riderEffects(property("Empowerment"));
+    expect(empowerment[0].system?.changes).toEqual([
+      expect.objectContaining({ key: "system.abilities.str.max", type: "upgrade", value: "24", priority: 3 }),
+      expect.objectContaining({ key: "system.abilities.str.value", type: "add", value: "2<=24", priority: 1 }),
+    ]);
 
     const sight = ArtifactProperties.riderEffects(property("Tethered Sight"))[0];
     expect(sight.disabled).toBe(true);

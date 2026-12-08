@@ -235,7 +235,7 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
         },
         changes: [
           EyeAndHandOfVecna.truesight2014Change(),
-          DDBEnricherData.ChangeHelper.upgradeChange("20", 20, "system.abilities.str.value"),
+          DDBEnricherData.ChangeHelper.upgradeChange("20", 3, "system.abilities.str.value"),
         ],
       });
     } else {

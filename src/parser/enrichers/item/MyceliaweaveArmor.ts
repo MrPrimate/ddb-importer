@@ -52,7 +52,7 @@ export default class MyceliaweaveArmor extends DDBEnricherData {
       {
         name: "Myceliaweave Armor: Fungal Withdrawal",
         activityMatch: MyceliaweaveArmor.WITHDRAWAL,
-        changes: [DDBEnricherData.ChangeHelper.clampedSubtractChange("2", 1, 20, "system.abilities.con.value")],
+        changes: [DDBEnricherData.ChangeHelper.clampedSubtractChange("2", 1, 2, "system.abilities.con.value")],
         options: {
           transfer: false,
           durationSeconds: null,

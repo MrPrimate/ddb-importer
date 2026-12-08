@@ -67,7 +67,7 @@ export default class CrownOfTheKeppmirKing extends DDBEnricherData {
       options: { transfer: true, description: "Resistance to Cold damage, you can breathe underwater, and your Constitution is 20 unless it is 20 or higher without the crown." },
       changes: [
         helper.damageResistanceChange("cold"),
-        helper.upgradeChange("20", 20, "system.abilities.con.value"),
+        helper.upgradeChange("20", 3, "system.abilities.con.value"),
       ],
     }];
   }

@@ -14,7 +14,7 @@ export default class FullMoonExtract extends GrimHollowDrug {
     const helper = DDBEnricherData.ChangeHelper;
     return {
       changes: [
-        helper.upgradeChange("19", 20, "system.abilities.str.value"),
+        helper.upgradeChange("19", 3, "system.abilities.str.value"),
         helper.advantageAbilityCheckChange("str"),
         helper.advantageAbilitySaveChange("str"),
       ],

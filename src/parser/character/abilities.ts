@@ -143,7 +143,11 @@ DDBCharacter.prototype._getAbilities = function _getAbilities(this: DDBCharacter
     const abilityScoreMaxBonus = DDBModifiers
       .filterBaseModifiers(ddb, "bonus", { subType: "ability-score-maximum", restriction: ["", null], includeExcludedEffects: true })
       .filter((mod) => mod.statId === ability.id)
-      .reduce((prev, cur) => prev + parseInt(String(cur.value)), 0);
+      // a value above 20 is the new ceiling (Book of Exalted Deeds' 24), not an increase on top of it
+      .reduce((prev, cur) => {
+        const value = parseInt(String(cur.value)) || 0;
+        return prev + (value > 20 ? value - 20 : value);
+      }, 0);
     const bonusStatRestrictions = [
       null,
       "",

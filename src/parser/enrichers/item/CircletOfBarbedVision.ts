@@ -61,7 +61,7 @@ export default class CircletOfBarbedVision extends DDBEnricherData {
         name: "Circlet of Barbed Vision",
         changes: [
           helper.advantageInitiativeChange(),
-          helper.addChange("-2", 20, "system.abilities.cha.value"),
+          helper.addChange("-2", 1, "system.abilities.cha.value"),
           ...(this.stage >= 1
             ? [
               this.stage >= 2 ? helper.damageImmunityChange("poison") : helper.damageResistanceChange("poison"),

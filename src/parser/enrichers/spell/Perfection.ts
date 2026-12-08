@@ -116,7 +116,7 @@ export default class Perfection extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     const scores = ["str", "dex", "con", "int", "wis", "cha"].map((ability) =>
-      DDBEnricherData.ChangeHelper.upgradeChange("18", 20, `system.abilities.${ability}.value`),
+      DDBEnricherData.ChangeHelper.upgradeChange("18", 3, `system.abilities.${ability}.value`),
     );
     return Perfection.BLESSINGS.map((blessing): IDDBEffectHint => ({
       name: `Blessing of ${blessing.name}`,

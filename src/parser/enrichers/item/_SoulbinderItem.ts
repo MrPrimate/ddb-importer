@@ -62,7 +62,7 @@ export default abstract class SoulbinderItem extends DDBEnricherData {
           description: `Your Wisdom score is reduced by 1 for as long as you remain attuned to the item; remove this effect when the attunement ends.${note}`,
         },
         changes: [
-          DDBEnricherData.ChangeHelper.addChange("-1", 20, "system.abilities.wis.value"),
+          DDBEnricherData.ChangeHelper.addChange("-1", 1, "system.abilities.wis.value"),
         ],
       })),
       ...this.soulbinderEffects,

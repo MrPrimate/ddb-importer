@@ -364,8 +364,8 @@ export default class EvolvedItemProperties {
           description: `<p>${label} increases by 2, to a maximum of 24. Enable the effect for the ability the DM chose.</p>`,
           disabled: true,
           changes: [
-            ChangeHelper.upgradeChange("24", 20, `system.abilities.${key}.max`),
-            ChangeHelper.addChange("2", 20, `system.abilities.${key}.value`),
+            ChangeHelper.upgradeChange("24", 3, `system.abilities.${key}.max`),
+            ChangeHelper.clampedAddChange("2", 24, 1, `system.abilities.${key}.value`),
           ],
         }));
       case "Resistant":

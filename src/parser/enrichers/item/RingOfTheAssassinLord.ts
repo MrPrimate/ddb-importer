@@ -38,8 +38,9 @@ export default class RingOfTheAssassinLord extends DDBEnricherData {
         activityMatch: RingOfTheAssassinLord.MARKS,
         changes: [
           // an upgrade: an actor with no stored maximum would read 2 from an add
-          helper.upgradeChange("22", 20, "system.abilities.dex.max"),
-          helper.unsignedAddChange("2", 20, "system.abilities.dex.value"),
+          helper.upgradeChange("22", 3, "system.abilities.dex.max"),
+          // the maximum rises with the score, so the add has no ceiling of its own; it runs before an item that sets it
+          helper.addChange("2", 1, "system.abilities.dex.value"),
         ],
         // applied to the actor: an item effect would be suppressed on removing or unattuning the ring
         options: {

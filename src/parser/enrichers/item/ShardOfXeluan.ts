@@ -14,7 +14,6 @@ function cursed(activity: IDDBAdditionalActivity): IDDBAdditionalActivity {
 interface IXeluanEffect {
   statuses?: string[];
   duration?: { expiry?: string | null };
-  system?: { changes?: IActiveEffectChangeData[] };
 }
 
 /**
@@ -67,21 +66,12 @@ export default class ShardOfXeluan extends DDBEnricherData {
     ];
   }
 
-  /**
-   * The parse gave the prone status the stunned row's "end of your next turn"; prone lasts until you
-   * stand. DDB's Strength maximum is an add of 2, which reads 2 on an actor with no stored maximum
-   * (as the Nether Scroll of Azumar): an upgrade to 22.
-   */
+  /** The parse gave the prone status the stunned row's "end of your next turn"; prone lasts until you stand. */
   override get override(): IDDBOverrideData {
     return {
       func: ({ enricher }) => {
         for (const effect of (enricher.data.effects ?? []) as IXeluanEffect[]) {
           if (effect.statuses?.includes("prone") && effect.duration) effect.duration.expiry = null;
-          for (const change of effect.system?.changes ?? []) {
-            if (change.key !== "system.abilities.str.max") continue;
-            change.type = "upgrade";
-            change.value = "22";
-          }
         }
       },
     };

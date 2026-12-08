@@ -71,11 +71,9 @@ export default class MuscleGraft extends DDBEnricherData {
         activityMatch: "Attunement Save",
         options: {
           transfer: false,
-          // the "to a minimum of 1" floor cannot be expressed as a plain add
-          description: "Your Constitution decreases by 2, to a minimum of 1. Remove this effect by hand if it would take you below 1.",
         },
         changes: [
-          DDBEnricherData.ChangeHelper.signedAddChange("-2", 5, "system.abilities.con.value"),
+          DDBEnricherData.ChangeHelper.clampedSubtractChange("2", 1, 2, "system.abilities.con.value"),
         ],
       },
     ];

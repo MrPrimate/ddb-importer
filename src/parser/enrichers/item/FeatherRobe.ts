@@ -93,7 +93,7 @@ export default class FeatherRobe extends DDBEnricherData {
       : "";
     const score = (ability: string, label: string): IDDBEffectHint => ({
       name: `Feather Robe: ${label} 22`,
-      changes: [helper.upgradeChange("22", 20, `system.abilities.${ability}.value`)],
+      changes: [helper.upgradeChange("22", 3, `system.abilities.${ability}.value`)],
       options: {
         transfer: true,
         disabled: true,

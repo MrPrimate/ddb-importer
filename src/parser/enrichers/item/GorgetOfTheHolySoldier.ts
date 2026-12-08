@@ -156,9 +156,9 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
         description: "Your Strength score increases by 2, to a maximum of 26, and while you're raging, any creature you hit with a melee weapon attack takes an extra 1d6 radiant damage.",
         changes: [
           // an upgrade: an actor with no stored maximum would read 2 from an add
-          helper.upgradeChange("26", 20, "system.abilities.str.max"),
+          helper.upgradeChange("26", 3, "system.abilities.str.max"),
           // before an item that sets the score (priority 3), which then applies to the raised score
-          helper.clampedAddChange(2, 26, 2, "system.abilities.str.value"),
+          helper.clampedAddChange(2, 26, 1, "system.abilities.str.value"),
           helper.ruleBonusChange("damage", "1d6[radiant]", {
             conditions: [...helper.MELEE_WEAPON_ATTACK_FILTER, helper.statusFilter("raging")],
           }),

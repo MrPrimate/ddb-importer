@@ -7,6 +7,11 @@ export default abstract class TomeOf extends DDBEnricherData {
     ability: string;
   };
 
+  /** The score's ceiling while the tome applies. */
+  get maximum(): number {
+    return this.is2014 ? 22 : 30;
+  }
+
   override get type(): IDDBActivityType | null {
     return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
   }
@@ -31,9 +36,17 @@ export default abstract class TomeOf extends DDBEnricherData {
         noCreate: true,
         name: effectData.name,
         changesOverwrite: true,
+        ...(this.is2014
+          ? { options: { description: "The score and its maximum increase by 2. It sets the maximum to 22: raise it by hand if yours was already above 20." } }
+          : {}),
+        // 2014 raises the maximum with the score, so the score add has no ceiling of its own (a score already at 22
+        // reaches 24); 2024 lets the score reach 30. The maximum is an upgrade, as an add would read 2 on an actor
+        // with no stored maximum; the score add runs before a floored penalty (2) and an item that sets the score (3).
         changes: [
-          DDBEnricherData.ChangeHelper.addChange("2", 5, `system.abilities.${effectData.ability}.value`),
-          DDBEnricherData.ChangeHelper.addChange("2", 1, `system.abilities.${effectData.ability}.max`),
+          this.is2014
+            ? DDBEnricherData.ChangeHelper.addChange("2", 1, `system.abilities.${effectData.ability}.value`)
+            : DDBEnricherData.ChangeHelper.clampedAddChange("2", this.maximum, 1, `system.abilities.${effectData.ability}.value`),
+          DDBEnricherData.ChangeHelper.upgradeChange(`${this.maximum}`, 3, `system.abilities.${effectData.ability}.max`),
         ],
       },
     ];

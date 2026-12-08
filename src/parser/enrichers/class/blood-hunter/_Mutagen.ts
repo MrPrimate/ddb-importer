@@ -135,11 +135,12 @@ export default class _Mutagen extends _BloodHunter {
   /**
    * Raise a score and its maximum by the same amount. Plain adds on both keys: the clamped
    * `delta<=limit` add the auto generator writes caps a bonus at the item's ceiling, which is the
-   * opposite of what a mutagen does.
+   * opposite of what a mutagen does. The score add runs with other bonuses from text (1), before an item that
+   * sets the score (3). The maximum stays an add: DDB's stored maximum never counts a mutagen.
    */
   static abilityScoreChanges(ability: string, bonus: number): IActiveEffectChangeData[] {
     return [
-      DDBEnricherData.ChangeHelper.addChange(`${bonus}`, 5, `system.abilities.${ability}.value`),
+      DDBEnricherData.ChangeHelper.addChange(`${bonus}`, 1, `system.abilities.${ability}.value`),
       DDBEnricherData.ChangeHelper.addChange(`${bonus}`, 3, `system.abilities.${ability}.max`),
     ];
   }

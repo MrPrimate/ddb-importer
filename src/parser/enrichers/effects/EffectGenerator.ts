@@ -457,10 +457,11 @@ export default class EffectGenerator {
     );
 
     if (bonuses.length > 0) {
-      bonuses.forEach((bonus) => {
-        logger.debug(`Generating ${subType} stat max for ${this.document.name}`);
-        this.effect.system.changes.push(ChangeHelper.addChange(String(EffectGenerator.statMaximumIncrease(bonus)), 3, `system.abilities.${ability.value}.max`));
-      });
+      logger.debug(`Generating ${subType} stat max for ${this.document.name}`);
+      // an upgrade to the raised maximum, not an add: the maximum is null on an actor until derived data (an add
+      // would leave it at the bonus alone), and a DDB import already counts the bonus in the maximum it sets
+      const increase = bonuses.reduce((total, bonus) => total + EffectGenerator.statMaximumIncrease(bonus), 0);
+      this.effect.system.changes.push(ChangeHelper.upgradeChange(String(EffectGenerator.STANDARD_ABILITY_MAXIMUM + increase), 3, `system.abilities.${ability.value}.max`));
     }
   }
 
@@ -497,15 +498,20 @@ export default class EffectGenerator {
           return;
         }
 
+        // Score changes from text run in this order: bonuses and plain penalties (1), floored penalties (2), so
+        // a floor applies to the total, then an item that sets the score (an upgrade at 3), which wins only when
+        // higher. DDB's stacking bonus adds to whatever the score is, a set score included (the Hammer of
+        // Thunderbolts' +4 over Gauntlets of Ogre Power or a Belt of Giant Strength), so it runs after the set.
+        const priority = bonus.type === "stacking-bonus" ? 5 : 1;
         if (Number(bonus.value) > 0) {
           // dnd5e 6 clamps the add natively
           const limit = this._statBonusCeiling(bonus, ability.id);
-          this.effect.system.changes.push(ChangeHelper.clampedAddChange(String(bonus.value), limit, 5, `system.abilities.${ability.value}.value`));
+          this.effect.system.changes.push(ChangeHelper.clampedAddChange(String(bonus.value), limit, priority, `system.abilities.${ability.value}.value`));
         } else {
           const floor = EffectGenerator.statBonusFloor(bonus);
           const change = floor === null
-            ? ChangeHelper.signedAddChange(String(bonus.value), 5, `system.abilities.${ability.value}.value`)
-            : ChangeHelper.clampedSubtractChange(String(bonus.value), floor, 5, `system.abilities.${ability.value}.value`);
+            ? ChangeHelper.signedAddChange(String(bonus.value), priority, `system.abilities.${ability.value}.value`)
+            : ChangeHelper.clampedSubtractChange(String(bonus.value), floor, bonus.type === "stacking-bonus" ? 5 : 2, `system.abilities.${ability.value}.value`);
           this.effect.system.changes.push(change);
         }
       });

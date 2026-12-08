@@ -5,7 +5,7 @@ import { itemFeature, itemUses } from "./_ItemActivities";
  * Ebon Fulcrum Lens (Abomination Vaults): while attuned you have the Incorporeal Movement trait,
  * taking 1d10 force if you end your turn inside an object (DDB's damage, which spent a charge, now
  * free and on you), and unless you are normally incorporeal your Constitution drops by 4 (a transfer
- * effect; the minimum of 1 is by hand). 3 charges, regained only by a secret ritual or Nhimbaloth's
+ * effect, to a minimum of 1). 3 charges, regained only by a secret ritual or Nhimbaloth's
  * power (DDB's parse restored them at dusk). Gain Nhimbaloth's Power (a Magic action, 1 charge)
  * doubles your Speed and grants an extra limited action for 1 minute. Deathless Rejuvenation (1
  * charge, once per dusk) is for an Undead that revives itself, with +1 to saves and spell attacks for
@@ -60,8 +60,7 @@ export default class EbonFulcrumLens extends DDBEnricherData {
     return [
       {
         name: "Ebon Fulcrum Lens: Sapped Life Force",
-        // a bounded subtract: reduced by 4, to a minimum of 1
-        changes: [helper.subtractChange("4>=1", 20, "system.abilities.con.value")],
+        changes: [helper.clampedSubtractChange("4", 1, 2, "system.abilities.con.value")],
         options: { transfer: true, durationSeconds: null, expiry: null, description: "Your Constitution score is reduced by 4, to a minimum of 1, until you are no longer attuned to the lens. It applies while the lens is equipped, so keep it equipped while attuned. Not if you are normally incorporeal: disable this effect." },
       },
       {

@@ -78,7 +78,7 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
     return [
       {
         name: "Titanstone Knuckles",
-        changes: [helper.upgradeChange(`${strength}`, 20, "system.abilities.str.value")],
+        changes: [helper.upgradeChange(`${strength}`, 3, "system.abilities.str.value")],
         options: { transfer: true, durationSeconds: null, expiry: null, description: `Your Strength score becomes ${strength} while you wear the gauntlets.` },
       },
       ...(this.stage >= 2

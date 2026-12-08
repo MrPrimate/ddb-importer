@@ -63,8 +63,8 @@ function abilityIncreaseToggles(): IArtifactPropertyRider[] {
     description: `<p>${abilityLabel(ability)} increases by 2, to a maximum of 24. Enable the effect for the ability the DM chose.</p>`,
     disabled: true,
     changes: [
-      ChangeHelper.upgradeChange("24", 20, `system.abilities.${ability.value}.max`),
-      ChangeHelper.addChange("2", 20, `system.abilities.${ability.value}.value`),
+      ChangeHelper.upgradeChange("24", 3, `system.abilities.${ability.value}.max`),
+      ChangeHelper.clampedAddChange("2", 24, 1, `system.abilities.${ability.value}.value`),
     ],
   }));
 }
@@ -78,8 +78,8 @@ function abilityDrainToggles(floor: number | null): () => IArtifactPropertyRider
     disabled: true,
     changes: [
       floor
-        ? ChangeHelper.clampedSubtractChange("2", floor, 20, `system.abilities.${ability.value}.value`)
-        : ChangeHelper.subtractChange("2", 20, `system.abilities.${ability.value}.value`),
+        ? ChangeHelper.clampedSubtractChange("2", floor, 2, `system.abilities.${ability.value}.value`)
+        : ChangeHelper.subtractChange("2", 1, `system.abilities.${ability.value}.value`),
     ],
   }));
 }

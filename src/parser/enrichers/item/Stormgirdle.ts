@@ -84,7 +84,7 @@ export default class Stormgirdle extends WeaponProperties {
         changes: [
           DDBEnricherData.ChangeHelper.damageResistanceChange("lightning"),
           DDBEnricherData.ChangeHelper.damageResistanceChange("thunder"),
-          DDBEnricherData.ChangeHelper.upgradeChange(`${21 + (2 * this.stage)}`, 20, "system.abilities.str.value"),
+          DDBEnricherData.ChangeHelper.upgradeChange(`${21 + (2 * this.stage)}`, 3, "system.abilities.str.value"),
         ],
         // the item text's "1 minute" is the Storm Avatar's, not the worn girdle's
         options: { transfer: true, durationSeconds: null, expiry: null },
