@@ -5711,8 +5711,14 @@ describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
   const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name);
 
   it("builds once-per-dawn and at-will casts, and settles shipped ones", async () => {
+    // a "Cast" utility per spell stands in for one missing from the compendium
+    const fallbacks = (Enricher: TEnricher, name: string, type = "equipment") => named(Enricher, name, type).additionalActivities
+      .filter((entry: any) => entry.init?.name?.startsWith("Cast "))
+      .map((entry: any) => entry.init.name);
+    expect(fallbacks(ItemEnrichers.LucentDestroyer, "Test Musket", "weapon")).toEqual(["Cast Dancing Lights", "Cast Sunbeam"]);
+    expect(fallbacks(ItemEnrichers.SanctumAmulet, "Test Amulet")).toEqual(["Cast Spare the Dying"]);
+    expect(fallbacks(ItemEnrichers.BigbysBeneficentBracelet, "Test Bracelet")).toEqual(["Cast Mage Hand", "Cast Bigby's Hand"]);
     for (const [Enricher, name, type] of [
-      [ItemEnrichers.LucentDestroyer, "Test Musket", "weapon"],
       [ItemEnrichers.AdzeOfAnnam, "Test Adze", "weapon"],
       [ItemEnrichers.HelmOfPerfectPotential, "Test Helm", "equipment"],
     ] as const) {
@@ -5733,7 +5739,8 @@ describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
         uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] },
         activities: {
           sun: { type: "cast", name: "Sunbeam (Test)", spell: { uuid: "Compendium.test.spells.Item.sunbeam" }, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } },
-          lights: { type: "cast", name: "Dancing Lights (Test)", consumption: { targets: [{ type: "itemUses", value: "1" }] }, uses: { spent: 0, max: "", recovery: [] } },
+          lights: { type: "cast", name: "Dancing Lights (Test)", spell: { uuid: "Compendium.test.spells.Item.lights" }, consumption: { targets: [{ type: "itemUses", value: "1" }] }, uses: { spent: 0, max: "", recovery: [] } },
+          sunFallback: { type: "utility", name: "Cast Sunbeam", consumption: { targets: [] }, uses: { spent: 0, max: "1", recovery: [] } },
           // DDB's live record can spend the dawn use from the parsed activity describing the invocation
           use: { type: "utility", name: "Use", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
         },
@@ -5744,6 +5751,16 @@ describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
     expect(shipped.system.activities.lights.consumption.targets).toEqual([]);
     expect(shipped.system.activities.use.consumption.targets).toEqual([]);
     expect(shipped.system.uses).toMatchObject({ spent: 0, max: "" });
+    expect(shipped.system.activities.sunFallback).toBeUndefined();
+    // a spell missing from the compendium: its unlinked cast goes and the fallback takes the spent dawn use
+    const missing: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] }, activities: {
+      sun: { type: "cast", name: "Sunbeam (Test)", spell: {}, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } },
+      sunFallback: { type: "utility", name: "Cast Sunbeam", consumption: { targets: [] }, uses: { spent: 0, max: "1", recovery: [] } },
+    } } };
+    await build(ItemEnrichers.LucentDestroyer, { name: "Test", data: missing, ddbParser: { ...parser, data: missing, originalName: "Test" } }).cleanup();
+    expect(Object.keys(missing.system.activities)).toEqual(["sunFallback"]);
+    expect(missing.system.activities.sunFallback.uses.spent).toBe(1);
+    expect(missing.system.uses).toMatchObject({ spent: 0, max: "" });
     // only a cast that exists takes the dawn use: an unresolved spell leaves the item's use and its spend
     const unresolved: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] }, activities: {
       use: { type: "utility", name: "Use", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
