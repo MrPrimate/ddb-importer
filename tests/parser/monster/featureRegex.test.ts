@@ -1234,3 +1234,29 @@ describe("DDBMonsterFeature damage-dealt drains", () => {
     expect(DDBMonsterFeature.HP_MAX_REDUCTION.test("The target's hit point maximum is reduced by 5 (1d10).")).toBe(false);
   });
 });
+
+// =============================================================================
+// participleHealLead - who regains a "..., regaining" heal
+// =============================================================================
+describe("DDBMonsterFeature.participleHealLead", () => {
+  it.each([
+    ["an opening trigger", "When the test spirit drops a foe to 0 hit points, it feeds on the remains, regaining 1d10 hit points.", "it"],
+    ["an opening phrase and a second participle", "As a bonus action, the test lady can pick one corpse within 15 feet of it, draining it and regaining 3d6 hit points.", "the test lady"],
+    ["one clause", "The test troll gnaws a bone, regaining 1d8 + 2 hit points.", "The test troll"],
+    ["and then", "When the test troll is hit, it staggers, and then it gnaws on a bone, regaining 5 hit points.", "it"],
+  ])("reads the subject past %s", (_label, sentence, lead) => {
+    expect(DDBMonsterFeature.participleHealLead(sentence)?.trim().endsWith(lead)).toBe(true);
+  });
+
+  it("names the coordinated clause's own subject", () => {
+    expect(DDBMonsterFeature.participleHealLead("The test troll slashes its foe and the ally drinks from a vial, regaining 5 hit points.")?.trim()).toMatch(/the ally drinks$/);
+  });
+
+  it("names no one through a possessive", () => {
+    expect(DDBMonsterFeature.participleHealLead("The test spirit's allies within 30 feet feast, regaining 5 hit points.")).toBeNull();
+  });
+
+  it("leaves a sentence with no participle heal to the other readers", () => {
+    expect(DDBMonsterFeature.participleHealLead("The test troll regains 10 hit points.")).toBeUndefined();
+  });
+});

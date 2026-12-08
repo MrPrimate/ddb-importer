@@ -73,7 +73,7 @@ export class DDBMonsterDamage {
    */
   static LEADING_TURN_BOUNDARY = /(?:^\s*|,\s*(?:and |then )?)at the (?<point>start|end) of each of\b[^.]*$/i;
 
-  static REGAIN_EXPRESSION = new RegExp(/(regains|regain)\s+?(?:([0-9]+))?(?: *\(?([0-9]*d[0-9]+(?:\s*[-+]\s*[0-9]+)??)\)?)?\s+hit\s+points/i);
+  static REGAIN_EXPRESSION = new RegExp(/(regains|regaining|regain)\s+?(?:([0-9]+)(?![0-9]*d))?(?: *\(?([0-9]*d[0-9]+(?:\s*[-+]\s*[0-9]+)??)\)?)?\s+hit\s+points/i);
   hit: string;
   splitSaves: boolean;
   templateType: string;

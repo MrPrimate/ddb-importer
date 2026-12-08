@@ -2757,6 +2757,32 @@ ${this.data.system.description.value}
   }
 
   /**
+   * The lead-in naming who regains a participle heal, for `#subjectIsMonster`: undefined when the
+   * sentence has no "..., regaining" or "... and regaining", null when no clause names a subject.
+   * "When the spirit reduces a creature to 0 hit points, it consumes ..., regaining 1d10 hit
+   * points", "the Veiled Lady can target one corpse ..., draining it of its essence and regaining":
+   * the participle's subject is that of the last clause before it with a subject of its own, read
+   * from that clause's first words; an opening "When ...", a relative "which ..." and another
+   * participle ("draining ...") have none. A coordinated clause with a subject of its own ("slashes
+   * its foe and the ally drinks from a vial, regaining") is the ally's, and a possessive lead ("The
+   * spirit's allies ..., regaining") names others through the monster.
+   */
+  static participleHealLead(sentence: string): string | null | undefined {
+    const participle = (/(?:,\s*|\s+and\s+)regaining\b/i).exec(sentence);
+    if (!participle) return undefined;
+    const clauses = sentence.slice(0, participle.index).split(/(?<=,)\s*|\s+and\s+(?=(?:the|a|an|one|each|another)\s)/i)
+      .map((clause) => clause.replace(/^(?:and\s+)?(?:then\s+)?/i, ""));
+    const subordinate = /^(?:when|whenever|if|as|once|after|while|until|which|who|that|\w+ing)\b/i;
+    let main = clauses.length - 1;
+    while (main >= 0 && subordinate.test(clauses[main])) main--;
+    if (main < 0) return null;
+    const words = clauses[main].trim().split(/\s+/);
+    const lead = (/^(?:it|he|she|they)$/i).test(words[0]) ? words.slice(0, 1) : words.slice(0, 3);
+    if (lead.some((word) => (/['’]s$/i).test(word))) return null;
+    return `${clauses.slice(0, main).join(" ")} ${lead.join(" ")}`;
+  }
+
+  /**
    * Whether the feature's "regains ... hit points" heals the monster itself: "and the titan regains
    * 15 hit points", "the corpselight regains 7 (2d6) Hit Points", or a pronoun the sentence has
    * already tied to the monster ("If the archon is reduced to 0 hit points, it regains 30"). A
@@ -2772,6 +2798,8 @@ ${this.data.system.description.value}
     const temporary = regain ? undefined : DDBMonsterDamage.tempHpSentence(text) || undefined;
     const sentence = regain ?? temporary;
     if (!sentence) return false;
+    const lead = regain ? DDBMonsterFeature.participleHealLead(regain) : undefined;
+    if (lead !== undefined) return lead !== null && this.#subjectIsMonster(lead);
     const before = regain
       ? sentence.split(/\bregains?\b/i)[0]
       : DDBMonsterDamage.beforeTempHp(sentence);

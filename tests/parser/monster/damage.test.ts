@@ -117,6 +117,16 @@ describe("DDBMonsterDamage.REGAIN_EXPRESSION", () => {
     const match = "deals 10 fire damage".match(DDBMonsterDamage.REGAIN_EXPRESSION);
     expect(match).toBeNull();
   });
+
+  it("reads 'regaining' and a roll printed without its average", () => {
+    expect(DDBMonsterDamage.regainPart("The test troll gnaws a bone, regaining 1d8 + 2 hit points.")).toMatchObject({ number: 1, denomination: 8, bonus: "2" });
+    expect(DDBMonsterDamage.regainPart("The test troll gnaws a bone, regaining 12 (3d6 + 2) hit points.")).toMatchObject({ number: 3, denomination: 6, bonus: "2" });
+    // a flat amount is a custom formula
+    const flat = DDBMonsterDamage.regainPart("The test troll rolls in the snow, regaining 7 hit points.");
+    expect(flat?.custom?.enabled).toBe(true);
+    expect(flat?.custom?.formula?.replace(/[\s+]/g, "")).toBe("7");
+    expect(flat?.number ?? null).toBeNull();
+  });
 });
 
 // =============================================================================
