@@ -132,8 +132,6 @@ declare module "fvtt-types/configuration" {
       "dnd5e.endConcentration": (actor: Actor.Implementation, effect: ActiveEffect.Implementation) => void;
       // `enchantmentData` is the mutable effect data dnd5e then creates; returning false cancels it
       "dnd5e.preApplyEnchantment": (item: Item.Implementation, enchantmentData: I5eEffectData, options: { activity: Activity; chatMessage?: ChatMessage.Implementation }) => boolean | void;
-      // `enchantment` is null when dnd5e failed to create it
-      "dnd5e.applyEnchantment": (item: Item.Implementation, enchantment: ActiveEffect.Implementation | null | undefined, options: { activity: Activity; chatMessage?: ChatMessage.Implementation }) => void;
       "dnd5e.preSummonToken": (activity: Activity, profile: unknown, config: object, options: unknown) => boolean | void;
       "dnd5e.preUseActivity": (activity: Activity, usageConfig: AnyMutableObject, dialogConfig: AnyMutableObject, messageConfig: AnyMutableObject) => boolean | void;
       "dnd5e.restCompleted": (actor: Actor.Implementation, result: dnd5e.types.documents.RestResult, config: dnd5e.types.documents.RestConfiguration) => void;

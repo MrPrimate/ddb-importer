@@ -12,7 +12,7 @@ import { itemActivityId, itemProperty, itemText } from "./_ItemActivities";
  * at quantity 0 once spent: dnd5e would otherwise delete the last vial before its coating applies.
  * Coated ammunition carries the rider itself, which the firing weapon's attack never uses, so it is
  * used from the ammunition after a hit. The coat's limits (stack size, the 2014 damage types, one
- * target per use, a re-coat replacing the old one) are enforced by `hooks/init/coatingEnchantment.ts`.
+ * target per use) are stated in the activity conditions and left to the user.
  */
 const DURATION: I5eActivityDuration = { value: "1", units: "minute", special: "", override: true };
 
@@ -110,14 +110,7 @@ export default class BasicPoison extends DDBEnricherData {
       data: {
         system: { magical: false },
         flags: {
-          ddbimporter: {
-            ...riders({ activities: [itemActivityId(this.riderName)] }),
-            // hooks/init/coatingEnchantment.ts: one weapon (2014: slashing or piercing) or three pieces
-            coating: {
-              weapon: { maxQuantity: 1, ...(this.is2014 ? { damageTypes: ["piercing", "slashing"] } : {}) },
-              consumable: { maxQuantity: 3 },
-            },
-          },
+          ddbimporter: riders({ activities: [itemActivityId(this.riderName)] }),
         },
       },
     }];

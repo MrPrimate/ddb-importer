@@ -239,10 +239,6 @@ global {
         otherActivityConsumed?: object;
         playerDamageCard?: boolean;
       };
-      ddbimporter?: {
-        /** A usage card whose coating has been applied (hooks/init/coatingEnchantment.ts). */
-        coated?: boolean;
-      };
     };
     Item: IItemFlagConfig;
     MeasuredTemplate: {
