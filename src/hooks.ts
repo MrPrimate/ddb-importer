@@ -26,6 +26,7 @@ import { fixCastDuration } from "./hooks/init/castDuration";
 import { limitCoatings } from "./hooks/init/coatingEnchantment";
 import { gateMagicEffects } from "./hooks/init/magicEffectGate";
 import { skipFlaggedAmmunition } from "./hooks/init/attackAmmunition";
+import { rebaseSelfEnchantments } from "./hooks/init/selfEnchantOrigin";
 import addRegionBehaviorHooks from "./hooks/regionBehaviors/loadBehaviors";
 import { setupRegionDisplayProfiles } from "./hooks/canvas/regionDisplaySetup";
 
@@ -75,6 +76,7 @@ export function init() {
   limitCoatings();
   gateMagicEffects();
   skipFlaggedAmmunition();
+  rebaseSelfEnchantments();
   addRegionBehaviorHooks();
   // after earlySettings(): the region display master switch is an early setting
   setupRegionDisplayProfiles();
