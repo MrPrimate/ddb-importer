@@ -61,6 +61,13 @@ export default class StatusRider extends _MonsterFeatureSupport {
         durationSeconds: 60,
         requires: /Charmed condition[\s\S]{0,120}Incapacitated condition/i,
       }],
+      "Corrupting Touch": [{
+        name: "Slimed",
+        statuses: ["Poisoned"],
+        durationSeconds: null,
+        description: "Poisoned until the slime is scraped off with an action. Any creature other than an Ooze is Poisoned while within 10 feet of the slimed target.",
+        requires: /\bslimed\b/i,
+      }],
       "Curse of the Riddle": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null }],
       "Cursed Touch": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null }],
       "Euphoria Breath": [{ name: "Incapacitated", statuses: ["Incapacitated"], durationSeconds: 60 }],

@@ -1,0 +1,203 @@
+/**
+ * Shared-name monster generics: ability drains, spell reflection, taunts, the flung whirlwind,
+ * aerial defense, bone blade, feline agility, the grasping limb option and the slime rider. All
+ * wording is invented in the shape of the stat blocks; the real text is covered by the monsters
+ * audit.
+ */
+import { setMockSettings } from "../../_setup/foundryMocks";
+import AbilityDrain from "../../../src/parser/enrichers/monster/Generic/AbilityDrain";
+import SpellReflection from "../../../src/parser/enrichers/monster/Generic/SpellReflection";
+import Taunt from "../../../src/parser/enrichers/monster/Generic/Taunt";
+import Whirlwind from "../../../src/parser/enrichers/monster/Generic/Whirlwind";
+import AerialDefense from "../../../src/parser/enrichers/monster/Generic/AerialDefense";
+import BoneBlade from "../../../src/parser/enrichers/monster/Generic/BoneBlade";
+import FelineAgility from "../../../src/parser/enrichers/monster/Generic/FelineAgility";
+import GrappleConditions from "../../../src/parser/enrichers/monster/Generic/GrappleConditions";
+import StatusRider from "../../../src/parser/enrichers/monster/Generic/StatusRider";
+import { makeEnricherData } from "../../_fixtures/ddb/factories";
+import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
+import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
+
+beforeEach(() => setMockSettings({}));
+
+beforeAll(() => installActivityConfigStubs());
+
+function feature<T extends _MonsterFeatureSupport>(
+  Enricher: new (options: ConstructorParameters<typeof AbilityDrain>[0]) => T,
+  name: string,
+  text: string,
+  parser: Record<string, unknown> = {},
+): T {
+  const e = makeEnricherData(Enricher, {
+    name,
+    actions: null,
+    ddbParser: { strippedHtml: text, actionData: { damageParts: [] }, ...parser },
+  });
+  e.document = { system: { activities: {} }, effects: [] };
+  return e;
+}
+
+const keys = (effect: IDDBEffectHint) => [
+  ...(effect.changes ?? []),
+  ...(effect.midiChanges ?? []),
+  ...(effect.ac5eChanges ?? []),
+].map((change) => change.key);
+
+describe("AbilityDrain", () => {
+  const SHADOW = "Hit: 9 (2d6 + 2) necrotic damage, and the target's Strength score is reduced by 1d4. The target dies if this reduces its Strength to 0. Otherwise, the reduction lasts until the target finishes a short or long rest.";
+
+  it("matches the drain wording by text", () => {
+    expect(AbilityDrain.matches(SHADOW)).toBe(true);
+    expect(AbilityDrain.matches("its Wisdom score decreases by 2")).toBe(true);
+    expect(AbilityDrain.matches("Hit: 9 (2d6 + 2) necrotic damage.")).toBe(false);
+  });
+
+  it("rolls the reduction and builds one effect per amount, ending on a short rest", () => {
+    const e = feature(AbilityDrain, "Strength Drain", SHADOW);
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "STR Score -1d4", id: "ddbAbilityDrainS", type: "utility" });
+    expect(extra.build?.rollOverride).toMatchObject({ formula: "1d4" });
+    expect(e.effects.map((effect) => effect.name)).toEqual(["STR Score -1", "STR Score -2", "STR Score -3", "STR Score -4"]);
+    expect(e.effects[2].changes?.[0]).toMatchObject({ key: "system.abilities.str.value", value: "-3" });
+    expect(e.effects.every((effect) => effect.options?.expiry === "shortRest" && effect.activityMatch === "STR Score -1d4")).toBe(true);
+    expect(e.keepParsedActivities).toBe(true);
+  });
+
+  it("makes a fixed reduction one effect with no roll and no rest when none is given", () => {
+    const e = feature(AbilityDrain, "Mind Sip", "The target's Intelligence score is reduced by 2.");
+    expect(e.additionalActivities[0].build?.rollOverride).toBeUndefined();
+    expect(e.effects.map((effect) => [effect.name, effect.options?.expiry])).toEqual([["INT Score -2", null]]);
+  });
+});
+
+describe("SpellReflection", () => {
+  it("aims a redirect at one creature in the range it names, with no area", () => {
+    const e = feature(SpellReflection, "Spell Reflection", "If the test eye succeeds on a saving throw against a spell, the eye can choose another creature (including the spellcaster) it can see within 30 feet of it. The spell targets the chosen creature instead.");
+    expect(e.activity?.data?.range).toMatchObject({ override: true, value: "30", units: "ft" });
+    expect(e.activity?.data?.target?.affects).toMatchObject({ type: "creature", count: "1" });
+    expect(e.activity?.data?.target?.template?.type).toBe("");
+  });
+
+  it("gives a burst of the triggering spell's type every damage type", () => {
+    const e = feature(SpellReflection, "Spell Reflection", "Each creature within 10 feet of the test blob must take 11 (2d10) damage of the type dealt to the blob by the triggering spell.");
+    expect(e.activity?.removeDamageParts).toBe(true);
+    expect(e.activity?.damageParts?.[0]).toMatchObject({ number: 2, denomination: 10 });
+    expect((e.activity?.damageParts?.[0]?.types ?? []).length).toBeGreaterThan(10);
+  });
+
+  it("leaves a reflection that is its own save alone", () => {
+    const e = feature(SpellReflection, "Spell Reflection", "Each creature within 30 feet of it must make a DC 15 Dexterity saving throw.", { isSave: true });
+    expect(e.activity).toBeNull();
+  });
+});
+
+describe("Taunt", () => {
+  it("imposes the named disadvantages until the start of the taunter's next turn, as a bonus action", () => {
+    const e = feature(Taunt, "Taunt", "The test jester can use a bonus action to target one creature it can see within 30 feet of it. If the target can hear it, the target must succeed on a DC 13 Charisma saving throw or have disadvantage on ability checks, attack rolls, and saving throws until the start of the jester's next turn.");
+    expect(e.activity).toEqual({ activationType: "bonus", overrideActivation: true });
+    const [effect] = e.effects;
+    expect(effect.options?.expiry).toBe("sourceStart");
+    // the attack rule, then a check and a save mode for each of the six abilities
+    expect(keys(effect)).toHaveLength(13);
+  });
+
+  it("ends an attack-only taunt at the end of the target's own next turn, keeping the action", () => {
+    const e = feature(Taunt, "Taunt", "The test kobold shouts at a creature it can see within 60 feet of itself. The target must succeed on a DC 12 Wisdom saving throw or have disadvantage on attack rolls until the end of its next turn.");
+    expect(e.activity).toBeNull();
+    const [effect] = e.effects;
+    expect(effect.options?.expiry).toBe("targetEnd");
+    expect(keys(effect)).toHaveLength(1);
+  });
+});
+
+describe("Whirlwind", () => {
+  const FLUNG = "Each creature in the test vortex's space must make a DC 13 Strength saving throw. On a failure, a target takes 15 (3d8 + 2) bludgeoning damage and is flung up 20 feet away from the vortex in a random direction and knocked prone. If a thrown target strikes an object, such as a wall or floor, the target takes 3 (1d6) bludgeoning damage for every 10 feet it was thrown. If the target is thrown at another creature, that creature must succeed on a DC 13 Dexterity saving throw or take the same damage and be knocked prone.";
+
+  it("keeps the save's own damage and splits the surface strike and the struck creature's save", () => {
+    const e = feature(Whirlwind, "Whirlwind (Recharge 4-6)", FLUNG);
+    expect(e.activity).toMatchObject({ removeDamageParts: true, damageParts: [{ number: 3, denomination: 8 }] });
+    const [surface, struck] = e.additionalActivities ?? [];
+    expect(surface?.init).toMatchObject({ name: "Flung Into a Surface", type: "damage" });
+    expect(surface?.build?.damageParts).toEqual([expect.objectContaining({ number: 2, denomination: 6, types: ["bludgeoning"] })]);
+    expect(struck?.init).toMatchObject({ name: "Struck by a Flung Creature", type: "save" });
+    expect(struck?.build?.damageParts).toEqual([expect.objectContaining({ number: 3, denomination: 8 })]);
+    expect(struck?.build?.onSave).toBe("none");
+    expect(struck?.overrides?.noeffect).toBeUndefined();
+  });
+
+  it("keeps the StatusRider prone on a wording that flings no one", () => {
+    const e = feature(Whirlwind, "Whirlwind", "Strength Saving Throw: DC 13, one Medium or smaller creature in the test vortex's space. Failure: 24 (4d10 + 2) Thunder damage, and the target is pushed up to 20 feet straight away from the vortex and has the Prone condition.");
+    expect(e.additionalActivities ?? []).toEqual([]);
+    expect(e.effects.map((effect) => effect.statuses)).toEqual([["Prone"]]);
+  });
+});
+
+describe("AerialDefense", () => {
+  it.each([
+    "As long as the test glider is falling, gliding, or jumping, attacks made against it have disadvantage.",
+    "Creatures who attack Test Glider while he is falling, gliding, or jumping have disadvantage on their attack roll.",
+  ])("ships the grant as a disabled transfer toggle: %s", (text) => {
+    const [effect] = feature(AerialDefense, "Aerial Defense", text).effects;
+    expect(effect.options).toMatchObject({ transfer: true, disabled: true });
+    expect(keys(effect)).toEqual(["flags.midi-qol.grants.disadvantage.attack.all", "flags.automated-conditions-5e.grants.attack.disadvantage"]);
+  });
+});
+
+describe("BoneBlade", () => {
+  const LIMB = "The test horror's limb ends in a blade made of bone, which deals slashing damage instead of bludgeoning damage. In addition, it scores a critical hit on a roll of 19 or 20 and rolls the damage dice of a crit three times, instead of twice.";
+
+  it("sets the threshold and one more set of the Limbs dice on the actor, with no activity", () => {
+    const e = feature(BoneBlade, "Bone Blade", LIMB, {
+      ddbMonster: { source: { actionsDescription: "<p><strong>Limbs.</strong> Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 21 (3d10 + 5) bludgeoning damage.</p>" } },
+    });
+    expect(e.stopDefaultActivity).toBe(true);
+    expect(e.effects[0].changes?.map((change) => [change.key, change.value])).toEqual([
+      ["flags.dnd5e.weaponCriticalThreshold", "19"],
+      ["flags.dnd5e.meleeCriticalDamageDice", "3"],
+    ]);
+  });
+
+  it("leaves an attack of the same name alone", () => {
+    const e = feature(BoneBlade, "Bone Blade", "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.", { isAttack: true });
+    expect(e.stopDefaultActivity).toBe(false);
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("FelineAgility", () => {
+  it("doubles speed until the end of the turn from a self utility", () => {
+    const e = feature(FelineAgility, "Feline Agility", "When the test cat moves on its turn in combat, it can double its speed until the end of the turn. Once it uses this trait, the cat can't use it again until it moves 0 feet on one of its turns.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetSelf: true, activationType: "special" });
+    expect(e.effects[0].options?.expiry).toBe("turnEnd");
+  });
+
+  it("leaves the passive fall wording alone", () => {
+    const e = feature(FelineAgility, "Feline Agility", "When the test cat falls and doesn't have the Incapacitated condition, it always lands on its feet.");
+    expect([e.type, e.activity, e.effects]).toEqual([null, null, []]);
+  });
+});
+
+describe("GrappleConditions on a grasping limb", () => {
+  it("makes a limb option a utility used on the limb's hit, carrying Grappled", () => {
+    const e = feature(GrappleConditions, "Grasping Tentacle", "The test horror's limb is a grasping tentacle. When the horror hits a creature with this limb, the creature is also grappled (escape DC 16). The limb can have only one creature grappled at a time.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ activationType: "special" });
+    expect(e.effects).toEqual([expect.objectContaining({ statuses: ["Grappled"], activityTypesMatch: ["utility"] })]);
+  });
+
+  it("reads Restrained while Grappled on an attack", () => {
+    const e = feature(GrappleConditions, "Grasping Tentacle", "Hit: 11 (1d8 + 6) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 18). While Grappled the target has the Restrained condition.");
+    expect(e.type).toBeNull();
+    expect(e.effects[0].statuses).toEqual(["Grappled", "Restrained"]);
+  });
+});
+
+describe("StatusRider Corrupting Touch", () => {
+  it("poisons a slimed target and leaves other touches alone", () => {
+    const slimed = feature(StatusRider, "Corrupting Touch (Costs 2 Actions)", "Hit: 21 (4d6 + 7) poison damage, and the target is slimed. Until the slime is scraped off with an action, the target is poisoned.", { isAttack: true });
+    expect(slimed.effects.map((effect) => [effect.name, effect.statuses])).toEqual([["Corrupting Touch: Slimed", ["Poisoned"]]]);
+    const plain = feature(StatusRider, "Corrupting Touch", "Hit: 7 (1d8 + 3) Necrotic damage.", { isAttack: true });
+    expect(plain.effects).toEqual([]);
+  });
+});

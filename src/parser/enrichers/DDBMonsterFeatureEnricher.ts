@@ -141,6 +141,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     if (MonsterEnrichers.Generic.BasicActions.matches(this.name ?? "", text, activation)) {
       return "Basic Actions";
     }
+    if (MonsterEnrichers.Generic.AbilityDrain.matches(text)) return "Ability Drain";
     return null;
   }
 
@@ -315,6 +316,16 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Slowing Breath": "Slowing Breath",
     "Sneak Attack": "Sneak Attack",
     "Spell Reflection": "Spell Reflection",
+    "Soul Tattoo": "Summon Creatures",
+    "Taunt": "Taunt",
+    "Strength Drain": "Ability Drain",
+    "Draining Swipe": "Ability Drain",
+    "Aerial Defense": "Aerial Defense",
+    "Animate Trees": "Summon Creatures",
+    "Bone Blade": "Bone Blade",
+    "Corrupting Touch": "Status Rider",
+    "Feline Agility": "Feline Agility",
+    "Grasping Tentacle": "Grapple Conditions",
     "Suave Defense": "Suave Defense",
     "Surprise Attack": "Surprise Attack",
     "Sun Sickness": "Sunlight Sensitivity",
@@ -390,7 +401,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Water Jet": "Status Rider",
     "Web Strand": "Status Rider",
     "Weight of Years": "Status Rider",
-    "Whirlwind": "Status Rider",
+    "Whirlwind": "Whirlwind",
     "Whirlwind of Sand": "Status Rider",
     "World-Shaking Movement": "Status Rider",
     "Grasping Root": "Ongoing Damage",
@@ -824,6 +835,13 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Pounce": MonsterEnrichers.Generic.Pounce,
     "Rampage": MonsterEnrichers.Generic.Rampage,
     "Sneak Attack": MonsterEnrichers.Generic.SneakAttack,
+    "Spell Reflection": MonsterEnrichers.Generic.SpellReflection,
+    "Taunt": MonsterEnrichers.Generic.Taunt,
+    "Ability Drain": MonsterEnrichers.Generic.AbilityDrain,
+    "Whirlwind": MonsterEnrichers.Generic.Whirlwind,
+    "Aerial Defense": MonsterEnrichers.Generic.AerialDefense,
+    "Bone Blade": MonsterEnrichers.Generic.BoneBlade,
+    "Feline Agility": MonsterEnrichers.Generic.FelineAgility,
     "Dwarven Resilience": MonsterEnrichers.Generic.DwarvenResilience,
     "Evasion": MonsterEnrichers.Generic.Evasion,
     "Fey Ancestry": MonsterEnrichers.Generic.FeyAncestry,

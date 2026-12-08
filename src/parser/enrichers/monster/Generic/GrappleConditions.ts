@@ -10,13 +10,46 @@ export default class GrappleConditions extends _MonsterFeatureSupport {
     );
   }
 
+  /**
+   * A limb option that grapples on its Limbs attack's hit, "When the horror hits a creature with
+   * this limb, the creature is also grappled (escape DC 16)": no action of its own, so a utility
+   * used on that hit carries the Grappled beside the parser's escape check.
+   */
+  get limbGrapple(): boolean {
+    return (/\bhits a creature with this limb, the creature is also grappled\b/i).test(this.text);
+  }
+
+  override get type(): IDDBActivityType | null {
+    return this.limbGrapple ? "utility" : null;
+  }
+
+  override get activity(): IDDBActivityData | null {
+    if (!this.limbGrapple) return null;
+    return {
+      activationType: "special",
+      activationCondition: "When it hits a creature with this limb",
+      noTemplate: true,
+    };
+  }
+
   override get clearAutoEffects(): boolean {
-    return this.simpleGrapple;
+    return this.simpleGrapple || this.limbGrapple;
   }
 
   override get effects(): IDDBEffectHint[] {
+    if (this.limbGrapple) {
+      return [
+        {
+          name: "Grappled",
+          activityTypesMatch: ["utility"],
+          statuses: ["Grappled"],
+          options: { expiry: null, durationSeconds: null },
+        },
+      ];
+    }
     if (!this.simpleGrapple) return [];
-    const restrained = (/Restrained condition until the grapple ends/i).test(this.text);
+    // "it has the Restrained condition until the grapple ends", "While Grappled the target has the Restrained condition"
+    const restrained = (/Restrained condition until the grapple ends|While Grappled,? the target has the Restrained condition/i).test(this.text);
     return [
       {
         name: "Grapple Conditions",

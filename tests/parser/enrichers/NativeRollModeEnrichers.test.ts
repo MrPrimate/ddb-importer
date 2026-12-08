@@ -177,7 +177,11 @@ describe("whole-duration attack modes become native attack rules", () => {
     ["cleric Skein Weaver", () => build(ClassEnrichers.Cleric.SkeinWeaver).effects[0], "-1"],
     ["warlock Context Switch", () => build(ClassEnrichers.Warlock.ContextSwitch, { isAction: true }).effects[0], "-1"],
     ["Slasher: Enhanced Critical", () => build(FeatEnrichers.Slasher).effects.find((e: any) => e.name === "Slashed: Enhanced Critical"), "-1"],
-    ["monster Bard Taunt", () => build(MonsterEnrichers.Bard.Taunt).effects[0], "-1"],
+    ["monster Taunt", () => build(MonsterEnrichers.Generic.Taunt, {
+      name: "Taunt",
+      actions: null,
+      ddbParser: { strippedHtml: "The test bard targets one creature it can see. The target must succeed on a DC 12 Charisma saving throw or have disadvantage on ability checks, attack rolls, and saving throws until the start of the bard's next turn." },
+    }).effects[0], "-1"],
     ["ratatosk War Chatter", () => build(TraitEnrichers.Ratatosk.WarChatter, { isAction: true }).effects[0], "-1"],
     ["barbarian Maddening Fumes", () => build(ClassEnrichers.Barbarian.AugmentationCompoundsMaddeningFumes).effects[0], "-1"],
     ["Strike of the Giants: Storm Strike", () => build(FeatEnrichers.StrikeOfTheGiants, { name: "Strike of the Giants: Storm Strike", isAction: true }).effects.find((e: any) => e.name.startsWith("Storm Struck")), "-1"],
