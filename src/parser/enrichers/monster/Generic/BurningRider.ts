@@ -1,5 +1,7 @@
 import StatusRider from "./StatusRider";
 
+type TBurningRider = ReturnType<typeof StatusRider.burning>[number];
+
 /**
  * A feature whose text sets its target alight in the 2024 wording, whatever its name: "If the
  * target is a creature or a flammable object that isn't being worn or carried, it starts burning"
@@ -20,6 +22,21 @@ export default class BurningRider extends StatusRider {
 
   override get clearAutoEffects(): boolean {
     return false;
+  }
+
+  /** Whether a rider's wording is in the text, or, on a multi-mode feature, in any one option's. */
+  #riderApplies(rider: TBurningRider): boolean {
+    if (!rider.requires) return true;
+    const requires = rider.requires;
+    return requires.test(this.text) || this.parser.saveSectionActivityNames((text) => requires.test(text)).length > 0;
+  }
+
+  /**
+   * Both riders read per option on a feature offering a choice of saves, so one option's "(4d4
+   * Acid)" does not take the plain Burning status from another.
+   */
+  override get riders(): TBurningRider[] {
+    return this.riderEntry.filter((rider) => this.#riderApplies(rider));
   }
 
   /**

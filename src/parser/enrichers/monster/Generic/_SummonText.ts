@@ -288,7 +288,7 @@ export function parseSummon(source: string, selfName = "") {
 // "becomes a Werewolf under the DM's control", "rises 24 hours later as a Zombie under the wight's
 // control", "rises as a ghoul (see the Monster Manual ) under the nabassu's control", "rises as a
 // lemure 1 hour later under the control of the nearest non-lemure devil"
-const RISE = /\b(becomes?|rises?|reanimates?)\b(?: [^.;]{0,50}?)? (?:as )?an? ([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,4}?(?: \([^)]{1,40}\))?(?:;[A-Za-z'’ -]+?)?)(?: \d+ (?:minutes?|hours?|days?) later)? (?:that is )?under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
+const RISE = /\b(becomes?|rises?|reanimates?)\b(?: [^.;]{0,50}?)? (?:as )?an? ([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,4}?(?: \([^)]{1,40}\))?(?:;[A-Za-z'’ -]+?)?)(?: (?:\d+|an?|one|two|three|four|six|eight|twelve|twenty-four) (?:minutes?|hours?|days?) later)? (?:that is )?under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
 
 // what a victim turns into without naming a stat block
 const NOT_A_STAT_BLOCK = /^(?:creature|npc|construct|thrall|humanoid|undead|servant|minion)$/i;

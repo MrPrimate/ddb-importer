@@ -969,7 +969,7 @@ export default class DDBMonsterFeatureFactory {
    * legendary copy), the lead itself spends nothing so a use is not counted twice, and an option
    * with no area of its own takes the lead's ("Each creature within 500 feet of the sphinx ...
    * must make a saving throw", the hollyphant's 30-foot cone). Both apply to the activity that
-   * starts the option, not to a follow-up roll with a special activation.
+   * starts the option, never to a follow-up roll.
    */
   static linkLeadOptions(lead: I5eWeaponItem | I5eFeatItem, options: (I5eWeaponItem | I5eFeatItem)[]): void {
     const identifier = lead.system.identifier;
@@ -983,12 +983,12 @@ export default class DDBMonsterFeatureFactory {
       activity.consumption.targets = activity.consumption.targets.filter((consumption) => !(consumption.type === "itemUses" && !consumption.target));
     }
     for (const option of options) {
-      // only the roll that starts the option spends a use or takes the area: a later repeat save
-      // or ongoing damage (a special activation) follows from it
+      // only the roll that starts the option spends a use or takes the area, the parser's first
+      // activity: the save a hit calls for, a repeat save at the end of a turn or ongoing damage
+      // follows from it. One with a special activation is passed over for a later one with its own.
       const activities = Object.values(option.system.activities ?? {});
-      const initiating = activities.filter((activity) => activity.activation?.type !== "special");
-      for (const activity of initiating.length > 0 ? initiating : activities.slice(0, 1)) {
-        if (!activity.consumption) continue;
+      const activity = activities.find((entry) => entry.activation?.type !== "special") ?? activities[0];
+      if (activity?.consumption) {
         const targets = (activity.consumption.targets ?? []).filter((consumption) => !(consumption.type === "itemUses" && !consumption.target));
         activity.consumption.targets = [
           ...targets,

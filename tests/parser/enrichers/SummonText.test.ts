@@ -211,6 +211,7 @@ describe("a victim that rises under control", () => {
     ["A Humanoid that dies of the rot rises as a husk (see the Monster Manual ) under the rotlord's control.", "Husk", "rise"],
     ["A creature killed this way rises as a gloom shade under its control.", "Gloom Shade", "rise"],
     ["A creature slain by this attack rises as a lemure 1 hour later under the control of the devil.", "Lemure", "rise"],
+    ["A creature slain by this attack rises as a zombie one hour later under its control.", "Zombie", "rise"],
   ])("reads %s", (text, name, verb, sentence = text) => {
     expect(parseRise(`Bite. Hit: 5 (1d6 + 2) Piercing damage. ${text}`)).toEqual({ name, verb, sentence });
   });

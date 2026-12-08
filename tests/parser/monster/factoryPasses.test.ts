@@ -259,6 +259,24 @@ describe("DDBMonsterFeatureFactory lead options", () => {
     expect(sleep.data.system.activities.rep.target.template.type).toBe("");
   });
 
+  it("leaves the save a hit calls for to the hit, whatever its activation", () => {
+    const bite = feature("Venom Bite", "<p><strong>Venom Bite.</strong> Melee Weapon Attack. Hit: the target must make a DC 12 Constitution saving throw.</p>", { type: "attack" });
+    bite.data.system.activities.sav = {
+      type: "save",
+      activation: { type: "action" },
+      consumption: { targets: [], spellSlot: false },
+      target: { template: { type: "", size: "", units: "ft" }, affects: { type: "creature" } },
+      range: { units: "" },
+    };
+    lead([
+      feature("Venoms", "<p><strong>Venoms (Recharge 5-6).</strong> The test snake uses one of the following venoms.</p>", { uses: "1", type: "utility", consumption: [own] }),
+      feature("Spit Venom", "<p><strong>Spit Venom.</strong> The snake spits venom.</p>"),
+      bite,
+    ]);
+    expect(bite.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:venoms" }]);
+    expect(bite.data.system.activities.sav.consumption.targets).toEqual([]);
+  });
+
   it("gives options with no area the lead's, and reads 'as detailed below'", () => {
     const [, first, second] = lead([
       feature("Roar", "<p><strong>Roar (3/Day).</strong> The test sphinx roars, and the effect is different, as detailed below. Each creature within 30 feet must make a saving throw.</p>", { uses: "3", type: "utility", consumption: [own], template: "radius" }),

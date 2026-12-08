@@ -44,7 +44,8 @@ export default class StatusRider extends _MonsterFeatureSupport {
         name: "Burning",
         durationSeconds: null,
         description: "Burning, but taking the damage the feature names in parentheses at the start of each turn in place of 1d4 Fire. It ends as the Burning condition does.",
-        requires: /\b(?:is Burning|Burning condition) \(\d+d\d+(?:\s*[+-]\s*\d+)? \w+\)/i,
+        // "(2d4 Acid)", "(1d8)", "(4d6, same damage type)"
+        requires: /\b(?:is Burning|Burning condition) \(\d+d\d+[^)]*\)/i,
       },
     ];
   }

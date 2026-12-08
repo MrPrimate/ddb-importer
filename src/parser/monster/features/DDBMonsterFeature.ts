@@ -752,8 +752,10 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     const reduction = extraTypes.has("damage") ? undefined : sentences.find((part) => DDBMonsterFeature.HP_MAX_REDUCTION.test(part));
     // dnd5e clears a reduced maximum on a long rest; "lasts until the target finishes a short or
     // long rest" is left for the GM to read
-    const next = reduction ? sentences[sentences.indexOf(reduction) + 1] : undefined;
-    const lasts = next && (/\breduction lasts\b/i).test(next) ? next : undefined;
+    // the sentence after it, or after its paired "Success: Half damage only."
+    const following = reduction ? sentences.slice(sentences.indexOf(reduction) + 1) : [];
+    const skipped = following.findIndex((part) => !(/^Success:/i).test(part));
+    const lasts = skipped >= 0 && (/\breduction lasts\b/i).test(following[skipped]) ? following[skipped] : undefined;
     if (reduction && !Object.values(this.data.system.activities ?? {}).some((activity) =>
       "damage" in activity && (activity.damage?.parts ?? []).some((part) => [...(part.types ?? [])].includes("maximum")))) {
       this.additionalActivities.push({

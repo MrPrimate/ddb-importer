@@ -1481,7 +1481,8 @@ export default class DDBDescriptions {
    */
   static noReactions(text: string): IDDBNoReactions | null {
     const loses = "(?:(?:can't|cannot|can not) (?:take|use) (?:a |any )?(?:(?:bonus )?actions? or )?reactions?\\b|\\b(?:is|be|are) unable to (?:take|use) reactions\\b|\\bcan take no reactions\\b|\\bloses? the ability to (?:take|use) reactions\\b)";
-    return DDBDescriptions.#targetPenalty(text, loses);
+    const found = DDBDescriptions.#targetPenalty(text, loses);
+    return found ? found.penalty : null;
   }
 
   /**
@@ -1496,11 +1497,12 @@ export default class DDBDescriptions {
    */
   static attackDisadvantage(text: string): (IDDBNoReactions & { checks: boolean; saves: string[]; deathSaves: boolean }) | null {
     const list = "\\b(?:has|have) Disadvantage on attack rolls\\b(?! (?:made )?against\\b)(?![^.]*\\bchoice\\b)";
-    const penalty = DDBDescriptions.#targetPenalty(text, list);
-    if (!penalty) return null;
-    const clause = (new RegExp(`${list}([^.]*)`, "i")).exec(utils.nameString(text))?.[1] ?? "";
-    // the roll list ends where the sentence moves on to when or how long
-    const rolls = clause.split(/\b(?:until|for|while|made|before|as|unless)\b/i)[0];
+    const found = DDBDescriptions.#targetPenalty(text, list);
+    if (!found) return null;
+    const { penalty, after } = found;
+    // the roll list of the sentence the penalty was read from, which ends where it moves on to when
+    // or how long
+    const rolls = after.split(/[.!?]/)[0].split(/\b(?:until|for|while|made|before|as|unless)\b/i)[0];
     // "ability checks, and saving throws that use Strength" narrows the whole list
     const narrowed = (/\bthat\b/i).test(rolls);
     const abilities = DDBDescriptions.SAVE_ABILITY_NAMES;
@@ -1528,8 +1530,11 @@ export default class DDBDescriptions {
    */
   static GLUED_SENTENCE = /(?<=[a-z0-9)][.!?])(?=[A-Z])/g;
 
-  /** The target's penalty a sentence names with `loses`, its duration and any condition it rides on. */
-  static #targetPenalty(text: string, loses: string): IDDBNoReactions | null {
+  /**
+   * The target's penalty a sentence names with `loses`, its duration and any condition it rides on,
+   * with the rest of that sentence after the match.
+   */
+  static #targetPenalty(text: string, loses: string): { penalty: IDDBNoReactions; after: string } | null {
     const plain = utils.nameString(text).replace(DDBDescriptions.GLUED_SENTENCE, " ");
     const named = "(?:the target|the creature|each creature|that creature|a creature|the affected creature|an affected creature)";
     const regex = new RegExp(`(?:(?<subject>${named}|\\bit|\\bthey)(?: also)? )?${loses}`, "i");
@@ -1561,10 +1566,13 @@ export default class DDBDescriptions {
       const underNoun = (/\bunder (?:this|the|that) (\w+)\b[^,;]*$/i).exec(before)?.[1]?.toLowerCase();
       const underCondition = underNoun ? DDBDescriptions.#NOUN_CONDITIONS[underNoun] ?? null : null;
       return {
-        ridesOn: DDBDescriptions.#leadCondition(sentence) ?? underCondition
-          ?? (subjectCondition?.success ? subjectCondition.condition : null),
-        seconds: duration.seconds,
-        expiry: duration.expiry,
+        penalty: {
+          ridesOn: DDBDescriptions.#leadCondition(sentence) ?? underCondition
+            ?? (subjectCondition?.success ? subjectCondition.condition : null),
+          seconds: duration.seconds,
+          expiry: duration.expiry,
+        },
+        after,
       };
     }
     return null;

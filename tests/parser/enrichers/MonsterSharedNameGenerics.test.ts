@@ -285,6 +285,26 @@ describe("BurningRider", () => {
     expect(e.effects[0].statuses).toBeUndefined();
   });
 
+  it.each(["(1d8)", "(4d6, same damage type)"])("describes Burning %s as other damage", (damage) => {
+    const e = feature(BurningRider, "Trap", `Failure: The target has the Burning condition ${damage}.`, { saveSectionActivityNames: () => [] });
+    expect(e.effects).toHaveLength(1);
+    expect(e.effects[0].statuses).toBeUndefined();
+  });
+
+  it("keeps the plain Burning status on one option beside another's other damage", () => {
+    const sections: Record<string, string> = {
+      "Fire Spray": "Failure: 10 (3d6) Fire damage, and the target has the Burning condition.",
+      "Acid Spray": "Failure: 10 (3d6) Acid damage, and the target has the Burning condition (2d4 Acid).",
+    };
+    const e = feature(BurningRider, "Spray", `The spray takes one of the following forms. ${Object.values(sections).join(" ")}`, {
+      saveSectionActivityNames: (test: (text: string) => boolean) => Object.keys(sections).filter((name) => test(sections[name])),
+    });
+    expect(e.effects).toMatchObject([
+      { name: "Spray: Burning", statuses: ["Burning"], activitiesMatch: ["Fire Spray"] },
+      { name: "Spray: Burning", activitiesMatch: ["Acid Spray"] },
+    ]);
+  });
+
   it("links the rider to the options whose own text burns", () => {
     const sections: Record<string, string> = {
       "Acid Spray": "Failure: 10 (3d6) Acid damage, and the target has the Burning condition.",
