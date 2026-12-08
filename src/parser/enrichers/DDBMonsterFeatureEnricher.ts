@@ -162,6 +162,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     if (MonsterEnrichers.Generic.AbilityDrain.matches(text)) return "Ability Drain";
     if (MonsterEnrichers.Generic.RisesUnderControl.matches(text)) return "Rises Under Control";
     if (MonsterEnrichers.Generic.BurningRider.matches(text)) return "Burning Rider";
+    if (MonsterEnrichers.Generic.Elusive.matches(text)) return "Elusive";
     return null;
   }
 
@@ -303,6 +304,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Blurred Form": "Displacement",
     "Chameleon Skin": "Hide Advantage",
     "Chameleon Carapace": "Hide Advantage",
+    "Evil Eye": "Evil Eye",
+    "Limited Flight": "Limited Flight",
+    "Invisible in Water": "Invisible in Water",
     "Brave": "Brave",
     "Dark Devotion": "Dark Devotion",
     "Death Throes": "Death Throes",
@@ -862,6 +866,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Unyielding": MonsterEnrichers.Generic.Unyielding,
     "Aversion of Fire": MonsterEnrichers.Generic.AversionOfFire,
     "Hide Advantage": MonsterEnrichers.Generic.HideAdvantage,
+    "Evil Eye": MonsterEnrichers.Generic.EvilEye,
+    "Limited Flight": MonsterEnrichers.Generic.LimitedFlight,
+    "Invisible in Water": MonsterEnrichers.Generic.InvisibleInWater,
+    "Elusive": MonsterEnrichers.Generic.Elusive,
     "Brave": MonsterEnrichers.Generic.Brave,
     "Camouflage": MonsterEnrichers.Generic.Camouflage,
     "Dark Devotion": MonsterEnrichers.Generic.DarkDevotion,

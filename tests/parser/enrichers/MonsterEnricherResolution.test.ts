@@ -49,6 +49,41 @@ describe("monster enricher resolution", () => {
   });
 });
 
+describe("text-resolved generics", () => {
+  function textHint(name: string, text: string, type = "special"): string | null {
+    const enricher = new DDBMonsterFeatureEnricher({
+      activityGenerator: null as unknown as TActivityGenerator,
+    });
+    enricher.name = name;
+    enricher.ddbParser = { strippedHtml: text, type, actionData: {} } as any;
+    return enricher._genericTextHint();
+  }
+
+  /** The enricher a whole lookup loads: the name hints, the monster's group, then the generic fallback. */
+  function resolve(name: string, text: string, type = "special"): unknown {
+    const enricher = new DDBMonsterFeatureEnricher({
+      activityGenerator: null as unknown as TActivityGenerator,
+    });
+    enricher.monsterName = "Test Lookout";
+    enricher.name = name;
+    enricher.is2014 = false;
+    enricher.ddbParser = { strippedHtml: text, type, actionData: {} } as any;
+    enricher._getNameHint();
+    return enricher._loadEnricherData();
+  }
+
+  it("loads Elusive through the whole lookup, and Basic Actions for a Disengage or Hide bonus action", () => {
+    expect(resolve("Elusive", "No attack roll has advantage against the test lookout unless it is incapacitated.")).toBeInstanceOf(MonsterEnrichers.Generic.Elusive);
+    expect(resolve("Elusive", "The test lookout takes the Disengage or Hide action.", "bonus")).toBeInstanceOf(MonsterEnrichers.Generic.BasicActions);
+  });
+
+  it("resolves Elusive by what it does, leaving a Disengage or Hide bonus action to Basic Actions", () => {
+    expect(textHint("Elusive", "Elusive. No attack roll has advantage against the test spy unless it is incapacitated.")).toBe("Elusive");
+    expect(textHint("Elusive", "Elusive. The test drake has advantage on ability checks and saving throws made to avoid or escape an effect that would grapple it.")).toBe("Elusive");
+    expect(textHint("Elusive", "The test kender takes the Disengage or Hide action.", "bonus")).toBe("Basic Actions");
+  });
+});
+
 describe("Zikzokrishka lair actions", () => {
   const LairActions = MonsterEnrichers.Zikzokrishka.LairActions;
 

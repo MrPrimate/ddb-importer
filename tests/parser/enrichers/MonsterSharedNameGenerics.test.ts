@@ -36,6 +36,10 @@ import Unyielding from "../../../src/parser/enrichers/monster/Generic/Unyielding
 import AversionOfFire from "../../../src/parser/enrichers/monster/Generic/AversionOfFire";
 import HideAdvantage from "../../../src/parser/enrichers/monster/Generic/HideAdvantage";
 import Displacement from "../../../src/parser/enrichers/monster/Generic/Displacement";
+import EvilEye from "../../../src/parser/enrichers/monster/Generic/EvilEye";
+import LimitedFlight from "../../../src/parser/enrichers/monster/Generic/LimitedFlight";
+import InvisibleInWater from "../../../src/parser/enrichers/monster/Generic/InvisibleInWater";
+import Elusive from "../../../src/parser/enrichers/monster/Generic/Elusive";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -480,6 +484,123 @@ describe("Displacement for Blurred Form", () => {
     expect(e.ac5eValue).toBe("!opponentActor.statuses.incapacitated && (distance || 0) > 20; name=Blurred Form");
     expect(e.midiValue).toBe("getDistance(workflow.rangeDetails?.attackingToken ?? workflow.token, workflow.targets.tokens[0]) > 20");
     expect(feature(Displacement, "Displacement", "Attack rolls against the test cat have disadvantage.").midiValue).toBe("1");
+  });
+});
+
+describe("EvilEye", () => {
+  it("blinds the caster on its own special use when the target succeeds", () => {
+    const e = feature(EvilEye, "Evil Eye", "The test seer fixes a creature within 10 feet of it with a stare. If the target succeeds on its first save, the test seer is blinded for 1 minute.", { ddbMonster: { name: "Test Seer" } });
+    expect(e.clearAutoEffects).toBe(true);
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Evil Eye: Blinded", type: "utility" });
+    expect(extra.build?.targetOverride?.affects?.type).toBe("self");
+    expect(extra.build?.activationOverride).toMatchObject({ type: "special" });
+    expect(extra.build?.activationOverride?.condition).toBeTruthy();
+    expect(extra.overrides?.noeffect).toBe(false);
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Evil Eye: Blinded", activityMatch: "Evil Eye: Blinded", statuses: ["Blinded"] });
+    expect(effect.options?.durationSeconds).toBe(60);
+  });
+
+  it("leaves the blindness of the target or anyone else to the parser", () => {
+    for (const subject of ["the target", "it", "one of its allies", "a nearby raven", "the test seer's apprentice"]) {
+      const e = feature(EvilEye, "Evil Eye", `The test seer stares at a creature. If the target succeeds on its first save, ${subject} is blinded for 1 minute.`, { ddbMonster: { name: "Test Seer" } });
+      expect(e.clearAutoEffects).toBe(false);
+      expect(e.additionalActivities).toEqual([]);
+    }
+  });
+
+  it("leaves another Evil Eye to the parser", () => {
+    const e = feature(EvilEye, "Evil Eye", "The test giant glares at a creature within 30 feet of it, which must make a DC 12 Charisma saving throw, taking 9 (2d8) psychic damage on a failure.");
+    expect(e.clearAutoEffects).toBe(false);
+    expect(e.additionalActivities).toEqual([]);
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("LimitedFlight", () => {
+  it("gives a flying speed until the end of the turn on a bonus action", () => {
+    const e = feature(LimitedFlight, "Limited Flight", "Wings unfurl: the test acolyte can use a bonus action to gain a flying speed of 20 feet until the end of its turn.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetSelf: true, activationType: "bonus" });
+    const [effect] = e.effects;
+    expect(effect.changes?.[0]).toMatchObject({ key: "system.attributes.movement.speeds.fly", value: "20" });
+    // the turn edge alone ends it: a counted duration would outlast a turn change inside a round
+    expect(effect.options).toMatchObject({ expiry: "turnEnd", durationSeconds: null });
+  });
+
+  it("leaves a limit on an existing flying speed as text", () => {
+    expect(feature(LimitedFlight, "Limited Flight", "The test wurm tires after flying for 2 minutes and must land.").effects).toEqual([]);
+  });
+});
+
+describe("InvisibleInWater", () => {
+  const water = (text: string) => makeEnricherData(InvisibleInWater, { name: "Invisible in Water", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("is a disabled Invisible toggle", () => {
+    const [effect] = water("The test eel is invisible while fully immersed in water.").effects;
+    expect(effect).toMatchObject({ statuses: ["Invisible"], options: { transfer: true, disabled: true } });
+    expect(water("The test eel has the Invisible condition while fully immersed in brine.").effects).toHaveLength(1);
+    expect(water("The test eel swims quickly.").effects).toEqual([]);
+  });
+});
+
+describe("Elusive", () => {
+  const elusive = (text: string) => makeEnricherData(Elusive, { name: "Elusive", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("suppresses an attacker's advantage while the holder is not incapacitated", () => {
+    const [effect] = elusive("Attackers find the test spy hard to pin down: no attack roll has advantage against it unless it is incapacitated.").effects;
+    expect(effect.ac5eOnly).toBe(true);
+    expect(effect.ac5eChanges?.[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.grants.attack.noAdvantage",
+      value: "!opponentActor.statuses.incapacitated; name=Elusive",
+    });
+  });
+
+  it("reads the \"while she isn't incapacitated\" wording, and an ungated denial", () => {
+    expect(elusive("No attack roll can have advantage against the test scout while she isn't incapacitated.").effects[0].ac5eChanges?.[0].value)
+      .toBe("!opponentActor.statuses.incapacitated; name=Elusive");
+    expect(elusive("No attack roll has advantage against the test scout.").effects[0].ac5eChanges?.[0].value).toBe("true; name=Elusive");
+  });
+
+  it("protects only the holder, never a creature it carries or guards", () => {
+    expect(Elusive.matches("No attack roll can have advantage against its rider while the test mount moves.")).toBe(false);
+    expect(Elusive.matches("No attack roll has advantage against allies within 10 feet of the test banner.")).toBe(false);
+    expect(Elusive.matches("No attack roll has advantage against the test mount's rider while it moves.")).toBe(false);
+    expect(Elusive.matches("The test mount's rider has advantage on ability checks and saving throws made to avoid or escape a grapple.")).toBe(false);
+    expect(Elusive.matches("No attack roll can have advantage against her while she isn't incapacitated.")).toBe(true);
+  });
+
+  it("protects the holder it names, past a sentence about someone else", () => {
+    const named = (text: string) => makeEnricherData(Elusive, { name: "Elusive", actions: null, ddbParser: { strippedHtml: text, ddbMonster: { name: "Test Familiar" } } });
+    expect(named("No attack roll has advantage against the summoner.").effects).toEqual([]);
+    expect(named("No attack roll has advantage against the test familiar's apprentice.").effects).toEqual([]);
+    const [effect] = named("No attack roll has advantage against its rider. No attack roll has advantage against the test familiar unless it is incapacitated.").effects;
+    expect(effect.ac5eChanges?.[0].value).toBe("!opponentActor.statuses.incapacitated; name=Elusive");
+  });
+
+  it("reads the subject after an opening clause", () => {
+    expect(elusive("While in its lair, the test drake has advantage on ability checks and saving throws made to avoid or escape an effect that would grapple it.").saveAdvantageStatuses).toEqual(["grappled"]);
+  });
+
+  it("keeps both effects when the text has both wordings", () => {
+    const e = elusive("No attack roll has advantage against the test scout. The test scout has advantage on ability checks and saving throws made to avoid or escape an effect that would restrain it.");
+    expect(e.effects.map((effect) => effect.ac5eChanges?.[0].key)).toEqual([
+      "flags.automated-conditions-5e.grants.attack.noAdvantage",
+      expect.stringContaining("flags.automated-conditions-5e"),
+    ]);
+    expect(e.effects[1].ac5eChanges?.[0].value).toBe("riderStatuses.restrained");
+  });
+
+  it("reads the escaped conditions from the escape clause alone", () => {
+    const e = elusive("The test drake has advantage on ability checks and saving throws made to avoid or escape an effect that would grapple it. Its tail can restrain prey.");
+    expect(e.saveAdvantageStatuses).toEqual(["grappled"]);
+  });
+
+  it("gives save advantage against the grapple and restraint it escapes", () => {
+    const e = elusive("The test drake has advantage on ability checks and saving throws made to avoid or escape an effect that would grapple or restrain it.");
+    expect(e.saveAdvantageStatuses).toEqual(["grappled", "restrained"]);
+    expect(e.effects[0].ac5eChanges?.[0].value).toBe("riderStatuses.grappled || riderStatuses.restrained");
   });
 });
 
