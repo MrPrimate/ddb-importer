@@ -15202,13 +15202,14 @@ describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
     expect(activities.attack.name).toBe("");
   });
 
-  it("Hat of Many Spells spends its use from a separate activity after a successful Unknown Spell Check", () => {
+  it("Hat of Many Spells spends its use on the Unknown Spell Check and gives it back with a failure's Random Effect", () => {
     const hat = build(ItemEnrichers.HatOfManySpells, { name: "Hat of Many Spells" });
     const names = hat.additionalActivities.map((activity: any) => activity.init.name);
-    expect(names.slice(0, 4)).toEqual(["Unknown Spell Check", "Unknown Spell Cast", "Random Effect", "Random Spell"]);
-    const [check, cast] = hat.additionalActivities;
-    expect(check.overrides.addItemConsume).toBeFalsy();
-    expect(cast.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(names.slice(0, 3)).toEqual(["Unknown Spell Check", "Random Effect", "Random Spell"]);
+    const [check, effect, spell] = hat.additionalActivities;
+    expect(check.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(effect.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-1" });
+    expect(spell.overrides.addItemConsume).toBeFalsy();
   });
 });
 
