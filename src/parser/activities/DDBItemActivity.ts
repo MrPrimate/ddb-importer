@@ -16,6 +16,12 @@ export default class DDBItemActivity extends DDBBasicActivity {
   actionData: IActionData;
   declare ddbParent: DDBItem;
 
+  /** Whether an item has a pool of uses to spend: a max that is not blank or zero. */
+  static hasUsesPool(data: { system: object }): boolean {
+    const max = (data.system as { uses?: { max?: string | number | null } }).uses?.max;
+    return max !== undefined && max !== null && !["", "0"].includes(String(max));
+  }
+
   override _init() {
     logger.debug(`Generating DDBItemActivity ${this.name ?? this.type ?? "?"} for ${this.ddbParent.name}`);
   }
@@ -97,7 +103,7 @@ export default class DDBItemActivity extends DDBBasicActivity {
       });
     } else if (isStaff) {
       // no op
-    } else if ("uses" in this.ddbParent.data.system && !["", "0", null, undefined].includes(this.ddbParent.data.system.uses?.max)) {
+    } else if (DDBItemActivity.hasUsesPool(this.ddbParent.data)) {
       targets.push({
         type: consumptionType,
         target: "",
@@ -193,6 +199,10 @@ export default class DDBItemActivity extends DDBBasicActivity {
 
     if (generateCheck) this._generateCheck({ checkOverride });
 
+    // build data that replaces the targets (even with none) states them, so the activity no longer waits
+    // for a pool (mergeObject puts the data's own array in place)
+    const builtTargets = this.data.consumption?.targets;
+
     super.build({
       generateActivation,
       generateAttack,
@@ -254,6 +264,10 @@ export default class DDBItemActivity extends DDBBasicActivity {
           ? this.ddbParent.damageParts.slice(1)
           : this.ddbParent.damageParts,
     });
+
+    if (this.data._id && this.data.consumption?.targets !== builtTargets) {
+      this.ddbParent._activitiesAwaitingUses.delete(this.data._id);
+    }
 
     if (this.data.uses && (!this.data.uses?.max || this.data.uses?.max === "")) {
       this.data.uses.spent = null;

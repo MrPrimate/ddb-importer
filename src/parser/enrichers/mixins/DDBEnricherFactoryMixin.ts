@@ -531,11 +531,16 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
   }
 
   async _applyActivityDataOverride(activity: IActivityData, overrideData: IDDBActivityData): Promise<I5eActivity> {
+    // an item activity awaiting a pool follows the id the hint gives it (`id` or `data._id`), and stops
+    // waiting when anything in the hint replaces its targets, even with none (mergeObject and the
+    // setProperty calls below put a new array in place)
+    const builtTargets = foundry.utils.getProperty(activity, "consumption.targets");
     if (overrideData.name) activity.name = overrideData.name;
     if (overrideData.id) {
       this._rekeyItemAwaitingUses(activity._id, overrideData.id);
       activity._id = overrideData.id;
     }
+    const hintId = activity._id;
 
     if (overrideData.parent) {
       for (const parent of overrideData.parent) {
@@ -550,11 +555,6 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     }
 
     this._applyActivitySnippet(activity, overrideData);
-
-    // targets the hint's data states, even none, are the activity's own
-    if (activity._id && foundry.utils.getProperty(overrideData, "data.consumption.targets") !== undefined) {
-      this._itemAwaitingUses?.delete(activity._id);
-    }
 
     if (overrideData.noConsumeTargets) {
       foundry.utils.setProperty(activity, "consumption.targets", []);
@@ -846,6 +846,11 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
 
     if (overrideData.func) {
       await overrideData.func({ activity });
+    }
+
+    this._rekeyItemAwaitingUses(hintId, activity._id);
+    if (activity._id && foundry.utils.getProperty(activity, "consumption.targets") !== builtTargets) {
+      this._itemAwaitingUses?.delete(activity._id);
     }
 
     this._applyDefaultActivityVisibility(activity, overrideData);
@@ -1677,6 +1682,8 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
           cloneId = `${base}c${`${n}`.padStart(2, "0")}`;
         }
         activityClone._id = cloneId;
+        // the clone waits for the item's pool as its source does, unless its own overrides state targets
+        if (this._itemAwaitingUses?.has(key)) this._itemAwaitingUses.add(cloneId);
         activityData.activities[activityClone._id] = activityClone;
       } else if (actionActivity) {
         logger.debug(`Building activity from action ${actionActivity.name}`, { actionActivity, i });

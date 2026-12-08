@@ -5509,7 +5509,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       await this.enricher.addDocumentAdvancements();
       // only a pool the override brings retargets the activities built without one; a pool the parse
       // added after the activities were built (a carrier's single stored spell) is not theirs to spend
-      if (DDBItem.#hasPool(this.data)) this._activitiesAwaitingUses.clear();
+      if (DDBItemActivity.hasUsesPool(this.data)) this._activitiesAwaitingUses.clear();
       await this.enricher.addDocumentOverride();
 
       this.data.system.identifier = utils.referenceNameString(`${this.originalName.toLowerCase()}`);
@@ -5549,10 +5549,13 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * The enricher factory calls it once the override's pool is set and before the override's func, so a
    * func clearing an activity's targets (the Wyrmreaver Gauntlets' Spectral Shove) keeps them clear. A
    * func that sets the pool itself can call it again: the set is kept until a pool is found.
+   * An activity hint, or its build `data`, that replaces the activity's targets in any way takes it out
+   * of the set; the document override's `ignoredConsumptionActivities` names do not, so an item uses
+   * `noConsumeTargetActivities` to keep an activity free.
    */
   _reconcileDeferredItemConsumption(): void {
     if (this._activitiesAwaitingUses.size === 0) return;
-    if (!DDBItem.#hasPool(this.data) || !("activities" in this.data.system)) return;
+    if (!DDBItemActivity.hasUsesPool(this.data) || !("activities" in this.data.system)) return;
 
     const type = this.usesOnActivity ? "activityUses" : "itemUses";
     for (const activityId of this._activitiesAwaitingUses) {
@@ -5569,12 +5572,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       logger.debug(`Added deferred ${type} consumption to "${activity.name ?? activityId}" on ${this.name}`);
     }
     this._activitiesAwaitingUses.clear();
-  }
-
-  /** Whether the item has a pool of uses to spend. */
-  static #hasPool(data: { system: object }): boolean {
-    const max = (data.system as { uses?: { max?: string | number | null } }).uses?.max;
-    return max !== undefined && max !== null && !["", "0"].includes(String(max));
   }
 
   /**

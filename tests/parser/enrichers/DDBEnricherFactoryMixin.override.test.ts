@@ -1762,6 +1762,74 @@ describe("item activities awaiting a pool", () => {
     expect(ddbParser._activitiesAwaitingUses.size).toBe(0);
   });
 
+  it("leaves an activity whose targets any part of its hint replaces to those targets", async () => {
+    const hints: any[] = [
+      { data: { "consumption.targets": [] } },
+      { data: () => ({ consumption: { targets: [] } }) },
+      {
+        func: ({ activity }: any) => {
+          activity.consumption.targets = [];
+        },
+      },
+      { noConsumeTargets: true },
+    ];
+    for (const hint of hints) {
+      const ddbParser = itemParser(["activityAbc12345"]);
+      await makeEnricher({ ddbParser })._applyActivityDataOverride(makeActivity(), hint);
+      expect(ddbParser._activitiesAwaitingUses.size).toBe(0);
+    }
+  });
+
+  it("keeps waiting when the hint changes the consumption without its targets", async () => {
+    const ddbParser = itemParser(["activityAbc12345"]);
+    const e = makeEnricher({ ddbParser });
+    await e._applyActivityDataOverride(makeActivity(), { data: { consumption: { scaling: { allowed: true, max: "3" } } } });
+    expect([...ddbParser._activitiesAwaitingUses]).toEqual(["activityAbc12345"]);
+  });
+
+  it("follows an activity to the id its hint's data merges in", async () => {
+    const ddbParser = itemParser(["activityAbc12345"]);
+    await makeEnricher({ ddbParser })._applyActivityDataOverride(makeActivity(), { data: { _id: "dataIdActivity01" } });
+    expect([...ddbParser._activitiesAwaitingUses]).toEqual(["dataIdActivity01"]);
+
+    const both = itemParser(["activityAbc12345"]);
+    await makeEnricher({ ddbParser: both })._applyActivityDataOverride(makeActivity(), {
+      id: "nightStrike00001",
+      data: { _id: "dataIdActivity01" },
+    });
+    expect([...both._activitiesAwaitingUses]).toEqual(["dataIdActivity01"]);
+  });
+
+  it("follows an additional activity to the id its hint gives it", () => {
+    const ddbParser = itemParser([]);
+    class FakeGenerator {
+      data: any = { _id: "builtActivity001", consumption: { targets: [] } };
+      build() {
+        ddbParser._activitiesAwaitingUses.add(this.data._id);
+      }
+    }
+    const e = makeEnricher({ ddbParser, activityGenerator: FakeGenerator });
+    const result = e._getActivityDataFromDDBParent({ id: "hintActivity0001", init: {}, build: {} }, 0, ddbParser);
+    expect(Object.keys(result.activities)).toEqual(["hintActivity0001"]);
+    expect([...ddbParser._activitiesAwaitingUses]).toEqual(["hintActivity0001"]);
+  });
+
+  it("makes a duplicate of an activity awaiting a pool wait too, unless its overrides state targets", async () => {
+    const run = async (overrides?: any) => {
+      const ddbParser = itemParser(["activityAbc12345"]);
+      const e = makeEnricher({ ddbParser, activityGenerator: class {} });
+      e.data = { system: { activities: { activityAbc12345: makeActivity() } }, effects: [] };
+      Object.defineProperty(e, "additionalActivities", {
+        get: () => [{ duplicate: true, id: "cloneActivity001", overrides }],
+      });
+      await e._addActivityHintAdditionalActivities(ddbParser);
+      expect(Object.keys(e.data.system.activities)).toEqual(["activityAbc12345", "cloneActivity001"]);
+      return [...ddbParser._activitiesAwaitingUses].sort();
+    };
+    expect(await run()).toEqual(["activityAbc12345", "cloneActivity001"]);
+    expect(await run({ noConsumeTargets: true })).toEqual(["activityAbc12345"]);
+  });
+
   it("leaves a feature parser's own deferral alone", async () => {
     const awaiting = new Set(["activityAbc12345"]);
     const e = makeEnricher({ ddbParser: { _activitiesAwaitingUses: awaiting } });
