@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { DICTIONARY } from "../../../../config/_module";
 import { linkMonsterSummons, monsterSummon, monsterSummonData } from "../_MonsterSummons";
 import utils from "../../../../lib/Utils";
 import { monsterLinksToResidue, parseSummon } from "./_SummonText";
@@ -107,7 +108,8 @@ export default class SummonCreatures extends DDBEnricherData {
     if (this.isBeside) return {};
     return {
       noTemplate: true,
-      noeffect: true,
+      // the stat block's exceptions ride on the summon, onto the creature it places
+      noeffect: !this.exceptions,
       ...(this.condition ? { activationCondition: this.condition } : {}),
       data: {
         ...monsterSummonData({ creatures: this.creatures, challenge: summon.challenge }),
@@ -115,6 +117,52 @@ export default class SummonCreatures extends DDBEnricherData {
         ...(summon.duration ? { duration: { override: true, ...summon.duration } } : {}),
       },
     };
+  }
+
+  /**
+   * What the stand-in lacks of its stat block: "Each tree uses the Treant stat block, except it has
+   * Intelligence and Charisma scores of 1, it can't speak, and it lacks this action", or "a boulder
+   * has statistics like those of a galeb duhr, except it has Intelligence 1 and Charisma 1".
+   */
+  get exceptions(): { scores: Record<string, string>; mute: boolean; clause: string } | null {
+    const text = this.text.replace(/[’‘]/g, "'");
+    const shared = (/\bexcept (?:it|they) (?:has|have) ((?:\w+)(?:(?:,| and|, and) \w+)*) scores? of (\d+)\b/i).exec(text);
+    const each = shared ? null : (/\bexcept (?:it|they) (?:has|have) (\w+ \d+(?:(?:,| and|, and) \w+ \d+)*)/i).exec(text);
+    const match = shared ?? each;
+    if (!match) return null;
+    const abilityOf = (word: string) => DICTIONARY.actor.abilities
+      .find((ability) => ability.long.toLowerCase() === word.trim().toLowerCase())?.value;
+    const scores: Record<string, string> = {};
+    for (const piece of match[1].split(/,\s*(?:and\s+)?|\s+and\s+/)) {
+      const [word, score] = shared ? [piece, shared[2]] : [piece.replace(/\s+\d+$/, ""), piece.match(/\d+$/)?.[0] ?? ""];
+      const ability = abilityOf(word);
+      if (ability && score) scores[ability] = score;
+    }
+    if (Object.keys(scores).length === 0) return null;
+    const rest = text.slice(match.index, text.indexOf(".", match.index) + 1 || undefined);
+    return { scores, mute: (/\bcan(?:'t|not) speak\b/i).test(rest), clause: rest };
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    const exceptions = this.exceptions;
+    if (!exceptions || !this.summon || this.isBeside) return [];
+    return [
+      {
+        name: this.name.split("(")[0].trim(),
+        activityTypesMatch: [DDBEnricherData.ACTIVITY_TYPES.SUMMON],
+        changes: [
+          ...Object.entries(exceptions.scores).map(([ability, score]) =>
+            DDBEnricherData.ChangeHelper.overrideChange(score, 20, `system.abilities.${ability}.value`)),
+          ...(exceptions.mute
+            ? [DDBEnricherData.ChangeHelper.addChange("Can't speak", 20, "system.traits.languages.custom")]
+            : []),
+        ],
+        options: {
+          transfer: false,
+          description: exceptions.clause.replace(/^except (?:it|they) (?:has|have) /i, "The creature has "),
+        },
+      },
+    ];
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

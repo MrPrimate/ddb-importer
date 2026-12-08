@@ -26,18 +26,13 @@ interface IStatusRider {
  */
 export default class StatusRider extends _MonsterFeatureSupport {
 
-  static riders(): Record<string, IStatusRider[]> {
-    const C = DDBEnricherData.ChangeHelper;
-    const chaos = (): IStatusRider[] => [
-      { name: "Chaos: 1 Charmed", statuses: ["Charmed"], durationSeconds: 60, description: "Roll a d4: on a 1 the target is Charmed." },
-      { name: "Chaos: 2 Frightened", statuses: ["Frightened"], durationSeconds: 60, description: "Roll a d4: on a 2 the target is Frightened." },
-      { name: "Chaos: 3 Poisoned", statuses: ["Poisoned"], durationSeconds: 60, description: "Roll a d4: on a 3 the target is Poisoned." },
-      { name: "Chaos: 4 Incapacitated", statuses: ["Incapacitated"], durationSeconds: 60, description: "Roll a d4: on a 4 the target is Incapacitated." },
-    ];
-    // "is Burning (2d4 Acid)" and "has the Burning condition (2d4 Acid)" burn for other damage than
-    // the condition's 1d4 Fire, which the status's automation would roll, so those wordings get a
-    // described rider without the status
-    const burning = (): IStatusRider[] => [
+  /**
+   * "the target starts burning", "has the Burning condition". "is Burning (2d4 Acid)" and "has the
+   * Burning condition (2d4 Acid)" burn for other damage than the condition's 1d4 Fire, which the
+   * status's automation would roll, so those wordings get a described rider without the status.
+   */
+  static burning(): IStatusRider[] {
+    return [
       { name: "Burning", statuses: ["Burning"], requires: /starts burning|\bBurning condition\b(?! \(\d)|\bis Burning\b(?! \(\d)/i },
       {
         name: "Burning",
@@ -46,6 +41,17 @@ export default class StatusRider extends _MonsterFeatureSupport {
         requires: /\b(?:is Burning|Burning condition) \(\d+d\d+(?:\s*[+-]\s*\d+)? \w+\)/i,
       },
     ];
+  }
+
+  static riders(): Record<string, IStatusRider[]> {
+    const C = DDBEnricherData.ChangeHelper;
+    const chaos = (): IStatusRider[] => [
+      { name: "Chaos: 1 Charmed", statuses: ["Charmed"], durationSeconds: 60, description: "Roll a d4: on a 1 the target is Charmed." },
+      { name: "Chaos: 2 Frightened", statuses: ["Frightened"], durationSeconds: 60, description: "Roll a d4: on a 2 the target is Frightened." },
+      { name: "Chaos: 3 Poisoned", statuses: ["Poisoned"], durationSeconds: 60, description: "Roll a d4: on a 3 the target is Poisoned." },
+      { name: "Chaos: 4 Incapacitated", statuses: ["Incapacitated"], durationSeconds: 60, description: "Roll a d4: on a 4 the target is Incapacitated." },
+    ];
+    const burning = StatusRider.burning;
     return {
       "Baleful Command": [{ name: "Frightened and Incapacitated", statuses: ["Frightened", "Incapacitated"] }],
       "Brutal Gore": [{ name: "Prone", statuses: ["Prone"] }],
@@ -182,9 +188,14 @@ export default class StatusRider extends _MonsterFeatureSupport {
     });
   }
 
+  /** The table entry for this feature, before the ruleset and wording are checked. */
+  get riderEntry(): IStatusRider[] {
+    return StatusRider.riders()[this.riderKey] ?? [];
+  }
+
   /** The riders this feature carries: its name's entry, kept to this ruleset and wording. */
   get riders(): IStatusRider[] {
-    return (StatusRider.riders()[this.riderKey] ?? []).filter((rider) =>
+    return this.riderEntry.filter((rider) =>
       (!rider.only2024 || !this.is2014) && (!rider.requires || rider.requires.test(this.text))
       && this.#namesStatuses(rider));
   }

@@ -233,10 +233,11 @@ export function parseSummon(source: string, selfName = "") {
   }
 
   // "2d4 giant bees (use the statistics of a giant wasp)", "the mount uses the stat block of an elk"
-  // "These trees have the same statistics as a treant", "Each tree uses the Treant stat block"
+  // "These trees have the same statistics as a treant", "Each tree uses the Treant stat block",
+  // "A boulder has statistics like those of a galeb duhr"
   // a named stand-in may carry no article ("the same statistics as Oakheart"); "any beast" and "the
   // beast it is imitating" name no creature, so the first reference that does is taken
-  const standIn = [...text.matchAll(/(?:uses? the (?:statistics|stat block) of|ha(?:s|ve) the same statistics as) (?:an? |the )?([\w' -]+?)(?=[).,;]| \(| with | except)|uses? the ([\w' -]+?) stat ?block/gi)]
+  const standIn = [...text.matchAll(/(?:uses? the (?:statistics|stat block) of|ha(?:s|ve) the same statistics as|ha(?:s|ve) statistics like those of) (?:an? |the )?([\w' -]+?)(?=[).,;]| \(| with | except)|uses? the ([\w' -]+?) stat ?block/gi)]
     .find((match) => !(/^(?:any|its|his|her|their|this|that)\b|\b(?:it|he|she|they) (?:is|was|has|had|can|could|will|would|are|were)\b/i)
       .test(match[1] ?? match[2])) ?? null;
   const several = (/\bone or two\b/i).test(text);
@@ -281,5 +282,34 @@ export function parseSummon(source: string, selfName = "") {
     duration: parseSummonDuration(text),
     chance,
     delay,
+  };
+}
+
+// "becomes a Werewolf under the DM's control", "rises 24 hours later as a Zombie under the wight's
+// control", "rises as a ghoul (see the Monster Manual ) under the nabassu's control"
+const RISE = /\b(becomes?|rises?|reanimates?)\b(?: [^.;]{0,50}?)? (?:as )?an? ([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,4}?(?: \([^)]{1,40}\))?(?:;[A-Za-z'’ -]+?)?) (?:that is )?under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
+
+// what a victim turns into without naming a stat block
+const NOT_A_STAT_BLOCK = /^(?:creature|npc|construct|thrall|humanoid|undead|servant|minion)$/i;
+
+/**
+ * A creature that a kill or a curse turns into a new one under the monster's (or the DM's)
+ * control: "If the cursed target drops to 0 Hit Points, it instead becomes a Werewolf under the
+ * DM's control", "A Humanoid slain by this attack rises 24 hours later as a Zombie under the
+ * wight's control". `verb` is "become" or "rise", for the activity's name; `sentence` is the
+ * sentence that says when it happens.
+ */
+export function parseRise(source: string): { name: string; verb: "become" | "rise"; sentence: string } | null {
+  const text = source.replace(/\s+/g, " ").trim();
+  const match = RISE.exec(text);
+  if (!match) return null;
+  const { name } = creatureName(match[2].trim());
+  if (!name || NOT_A_STAT_BLOCK.test(name)) return null;
+  const start = Math.max(text.lastIndexOf(". ", match.index) + 2, 0);
+  const end = text.indexOf(".", match.index + match[0].length);
+  return {
+    name,
+    verb: (/^become/i).test(match[1]) ? "become" : "rise",
+    sentence: text.slice(start, end === -1 ? undefined : end + 1).trim(),
   };
 }

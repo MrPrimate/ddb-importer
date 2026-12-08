@@ -1,5 +1,5 @@
 import { DICTIONARY } from "../../../../config/_module";
-import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import RisesUnderControl from "./RisesUnderControl";
 
 interface IDrain {
   ability: string;
@@ -22,14 +22,14 @@ interface IDrain {
  * "until the target finishes a short or long rest" is dnd5e's shortRest expiry (a Long Rest ends
  * it too); a reduction with no end lasts until removed.
  */
-export default class AbilityDrain extends _MonsterFeatureSupport {
+export default class AbilityDrain extends RisesUnderControl {
 
   static DRAIN = new RegExp(
     `\\b(${DICTIONARY.actor.abilities.map((a) => a.long).join("|")}) score (?:is reduced|decreases|is decreased) by (\\d+d\\d+|\\d+)\\b`,
     "i",
   );
 
-  static matches(text: string): boolean {
+  static override matches(text: string): boolean {
     return AbilityDrain.DRAIN.test(text);
   }
 
@@ -61,7 +61,7 @@ export default class AbilityDrain extends _MonsterFeatureSupport {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const drain = this.drain;
-    if (!drain) return [];
+    if (!drain) return this.riseActivities;
     const rolled = drain.amounts.length > 1;
     const extra = this.extra(this.activityName, `ddbAbilityDrain${drain.label.charAt(0)}`, "utility", {
       ...(rolled
@@ -79,7 +79,8 @@ export default class AbilityDrain extends _MonsterFeatureSupport {
     // the effects are this activity's to apply, and only they: a condition the feature's own save
     // imposes stays on the save
     extra.overrides = { noConsumeTargets: true, namedEffectsOnly: true };
-    return [extra];
+    // "A Humanoid slain by this attack rises as a Shadow under the vampire's control"
+    return [extra, ...this.riseActivities];
   }
 
   override get keepParsedActivities(): boolean {

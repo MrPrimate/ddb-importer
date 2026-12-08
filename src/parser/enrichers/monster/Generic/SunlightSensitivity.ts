@@ -6,7 +6,8 @@ import DDBEnricherData from "../../data/DDBEnricherData";
  * disabled toggle carrying the Disadvantage the text names. The scope is read from the text, since
  * one name covers several printings: "attack rolls, as well as on Wisdom (Perception) checks that
  * rely on sight" (2014), "ability checks and attack rolls" (2024), "attack rolls, ability checks,
- * and saving throws" or "D20 Tests". Text naming no such roll gets no effect.
+ * and saving throws" or "D20 Tests". Text naming no such roll gets no effect. Other situational
+ * Disadvantage on the creature's own rolls (Aversion to Faith's consecrated ground) reads the same.
  */
 export default class SunlightSensitivity extends DDBEnricherData {
 
@@ -46,6 +47,8 @@ export default class SunlightSensitivity extends DDBEnricherData {
     if (changes.length === 0) return [];
 
     const light = (/bright light/i).test(this.text) && !(/sunlight/i).test(this.text) ? "bright light" : "sunlight";
+    // "while in a consecrated area or on attack rolls against a creature holding a Holy Symbol"
+    const lit = (/\blight\b|sunlight/i).test(this.text);
     return [
       {
         options: {
@@ -53,7 +56,9 @@ export default class SunlightSensitivity extends DDBEnricherData {
           disabled: true,
           // the trait's own text keeps its qualifiers: a sight-only Perception check, an eye patch,
           // "until the end of its next turn" after radiant damage
-          description: `<p>Enable this effect while the trait below applies (usually while the creature is in ${light}). No module can detect sunlight, only ambient light level.</p><p>${this.text}</p>`,
+          description: lit
+            ? `<p>Enable this effect while the trait below applies (usually while the creature is in ${light}). No module can detect sunlight, only ambient light level.</p><p>${this.text}</p>`
+            : `<p>Enable this effect while the trait below applies.</p><p>${this.text}</p>`,
         },
         name: this.name,
         changes,

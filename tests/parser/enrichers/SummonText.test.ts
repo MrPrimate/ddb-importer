@@ -4,7 +4,7 @@
  * tag, plain names after a count, book references, stand-in stat blocks and challenge ratings.
  * The real text is covered by the monsters audit.
  */
-import { monsterLinksToResidue, parseSummon, parseSummonDuration, parseSummonRange } from "../../../src/parser/enrichers/monster/Generic/_SummonText";
+import { monsterLinksToResidue, parseRise, parseSummon, parseSummonDuration, parseSummonRange } from "../../../src/parser/enrichers/monster/Generic/_SummonText";
 
 function names(text: string, self = ""): string[] {
   return (parseSummon(text, self)?.creatures ?? []).map((c) => `${c.upTo ? "<=" : ""}${c.count} ${c.name}`);
@@ -60,6 +60,11 @@ describe("names with no residue", () => {
   it("take a stand-in named by the same statistics", () => {
     expect(names("The elder magically animates one or two shrubs it can see within 30 feet of it. These shrubs have the same statistics as a bramble giant, except they can't speak. The shrub remains animate for 1 day or until it dies; or until the elder takes a bonus action to turn it back into an inanimate shrub."))
       .toEqual(["<=2 Bramble Giant"]);
+  });
+
+  it("take a stand-in named by statistics like another's", () => {
+    expect(names("The cairn magically animates up to two stones it can see within 60 feet of it. A stone has statistics like those of a cairn warden, except it has Intelligence 1 and Charisma 1."))
+      .toEqual(["<=2 Cairn Warden"]);
   });
 
   it("read any count word after a bare 'animate'", () => {
@@ -195,5 +200,27 @@ describe("monster links, as a monster fetched by id carries them", () => {
 
   it("leave text without links alone", () => {
     expect(monsterLinksToResidue("<p>1d4 cave rat;cave rats</p>")).toEqual({ html: "<p>1d4 cave rat;cave rats</p>", ids: new Map() });
+  });
+});
+
+describe("a victim that rises under control", () => {
+  it.each([
+    ["If the cursed target drops to 0 Hit Points, it instead becomes a Wereowl under the DM's control.", "Wereowl", "become"],
+    ["A Humanoid slain by this attack rises 12 hours later as a Mire Zombie under the bogwight's control.", "Mire Zombie", "rise"],
+    ["A creature slain by this bite rises the following dusk as a thrall wight;thrall wights under the crone's control.", "Thrall Wight", "rise"],
+    ["A Humanoid that dies of the rot rises as a husk (see the Monster Manual ) under the rotlord's control.", "Husk", "rise"],
+    ["A creature killed this way rises as a gloom shade under its control.", "Gloom Shade", "rise"],
+  ])("reads %s", (text, name, verb) => {
+    expect(parseRise(`Bite. Hit: 5 (1d6 + 2) Piercing damage. ${text}`)).toEqual({ name, verb, sentence: text });
+  });
+
+  it.each([
+    "If the target dies, it becomes a creature under the hag's control.",
+    "The cursed target becomes an NPC under the DM's control.",
+    "The target becomes a thrall under the quori's control.",
+    "A creature slain by this attack rises as a lemure 1 hour later under the control of the devil.",
+    "The creature becomes Charmed by the vampire.",
+  ])("reads no stat block in %s", (text) => {
+    expect(parseRise(text)).toBeNull();
   });
 });

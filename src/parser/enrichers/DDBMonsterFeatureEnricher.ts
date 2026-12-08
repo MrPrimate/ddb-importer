@@ -142,6 +142,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
       return "Basic Actions";
     }
     if (MonsterEnrichers.Generic.AbilityDrain.matches(text)) return "Ability Drain";
+    if (MonsterEnrichers.Generic.RisesUnderControl.matches(text)) return "Rises Under Control";
+    if (MonsterEnrichers.Generic.BurningRider.matches(text)) return "Burning Rider";
     return null;
   }
 
@@ -321,7 +323,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Strength Drain": "Ability Drain",
     "Draining Swipe": "Ability Drain",
     "Aerial Defense": "Aerial Defense",
+    "Aversion to Faith": "Sunlight Sensitivity",
     "Animate Trees": "Summon Creatures",
+    "Animate Boulders": "Summon Creatures",
     "Bone Blade": "Bone Blade",
     "Corrupting Touch": "Status Rider",
     "Feline Agility": "Feline Agility",
@@ -838,6 +842,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Spell Reflection": MonsterEnrichers.Generic.SpellReflection,
     "Taunt": MonsterEnrichers.Generic.Taunt,
     "Ability Drain": MonsterEnrichers.Generic.AbilityDrain,
+    "Rises Under Control": MonsterEnrichers.Generic.RisesUnderControl,
+    "Burning Rider": MonsterEnrichers.Generic.BurningRider,
     "Whirlwind": MonsterEnrichers.Generic.Whirlwind,
     "Aerial Defense": MonsterEnrichers.Generic.AerialDefense,
     "Bone Blade": MonsterEnrichers.Generic.BoneBlade,

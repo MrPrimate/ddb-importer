@@ -1,6 +1,7 @@
 /**
  * Shared-name monster generics: ability drains, spell reflection, taunts, the flung whirlwind,
- * aerial defense, bone blade, feline agility, the grasping limb option and the slime rider. All
+ * aerial defense, bone blade, feline agility, the grasping limb option, the slime rider, victims
+ * that rise under control, burning riders, stand-in exceptions and situational Disadvantage. All
  * wording is invented in the shape of the stat blocks; the real text is covered by the monsters
  * audit.
  */
@@ -14,6 +15,10 @@ import BoneBlade from "../../../src/parser/enrichers/monster/Generic/BoneBlade";
 import FelineAgility from "../../../src/parser/enrichers/monster/Generic/FelineAgility";
 import GrappleConditions from "../../../src/parser/enrichers/monster/Generic/GrappleConditions";
 import StatusRider from "../../../src/parser/enrichers/monster/Generic/StatusRider";
+import RisesUnderControl from "../../../src/parser/enrichers/monster/Generic/RisesUnderControl";
+import BurningRider from "../../../src/parser/enrichers/monster/Generic/BurningRider";
+import SummonCreatures from "../../../src/parser/enrichers/monster/Generic/SummonCreatures";
+import SunlightSensitivity from "../../../src/parser/enrichers/monster/Generic/SunlightSensitivity";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -220,5 +225,98 @@ describe("StatusRider Corrupting Touch", () => {
     expect(slimed.effects.map((effect) => [effect.name, effect.statuses])).toEqual([["Corrupting Touch: Slimed", ["Poisoned"]]]);
     const plain = feature(StatusRider, "Corrupting Touch", "Hit: 7 (1d8 + 3) Necrotic damage.", { isAttack: true });
     expect(plain.effects).toEqual([]);
+  });
+});
+
+describe("RisesUnderControl", () => {
+  const CURSE = "Hit: 6 (1d8 + 2) Piercing damage. Constitution Saving Throw: DC 12. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Wereowl under the DM's control and has 10 Hit Points.";
+
+  it("summons what the victim becomes beside the parsed attack", () => {
+    expect(RisesUnderControl.matches(CURSE)).toBe(true);
+    const e = feature(RisesUnderControl, "Talons", CURSE, { ddbMonster: { name: "Wereowl" } });
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Become Wereowl", type: "summon" });
+    expect(extra.build?.activationOverride).toMatchObject({
+      type: "special",
+      condition: "If the cursed target drops to 0 Hit Points, it instead becomes a Wereowl under the DM's control and has 10 Hit Points.",
+    });
+    expect((extra.overrides?.data as Partial<I5eSummonActivity>).profiles).toMatchObject([{ name: "Wereowl", count: "1" }]);
+    expect(e.keepParsedActivities).toBe(true);
+  });
+
+  it("names a risen creature after it, without its book", () => {
+    const e = feature(RisesUnderControl, "Bite", "Hit: 7 (2d6) Necrotic damage. A Humanoid slain by this bite rises the following dusk as a crypt spawn (KQ);crypt spawn under the ghast lord's control.");
+    expect(e.additionalActivities[0].init?.name).toBe("Crypt Spawn Rises");
+    expect((e.additionalActivities[0].overrides?.data as Partial<I5eSummonActivity>).profiles).toMatchObject([{ name: "Crypt Spawn (KQ)" }]);
+  });
+
+  it("keeps an ability drain's rise beside its reduction", () => {
+    const e = feature(AbilityDrain, "Shade Touch", "Hit: 9 (2d6 + 2) Necrotic damage, and the target's Strength score is reduced by 1d4. A Humanoid slain by this attack rises 24 hours later as a gloom shade under the vampire's control.");
+    expect(e.additionalActivities.map((extra) => extra.init?.name)).toEqual(["STR Score -1d4", "Gloom Shade Rises"]);
+  });
+});
+
+describe("BurningRider", () => {
+  it("matches a 2024 burning rider by text, never an immunity", () => {
+    expect(BurningRider.matches("Hit: 7 (2d4 + 2) Fire damage. If the target is a creature, it starts burning.")).toBe(true);
+    expect(BurningRider.matches("Failure: 10 (3d6) Fire damage, and the target has the Burning condition.")).toBe(true);
+    expect(BurningRider.matches("The cinder hound is immune to the Burning condition.")).toBe(false);
+    expect(BurningRider.matches("While burning, the hound sheds bright light.")).toBe(false);
+  });
+
+  it("carries the Burning status and leaves the parser's other effects", () => {
+    const e = feature(BurningRider, "Touch", "Hit: 7 (2d4 + 2) Fire damage. If the target is a creature, it starts burning.");
+    expect(e.effects).toMatchObject([{ name: "Touch: Burning", statuses: ["Burning"] }]);
+    expect(e.clearAutoEffects).toBe(false);
+  });
+});
+
+describe("SummonCreatures stand-in exceptions", () => {
+  function summon(name: string, text: string) {
+    const e = makeEnricherData(SummonCreatures, {
+      name,
+      actions: null,
+      ddbParser: { strippedHtml: text, actionData: { damageParts: [] }, ddbMonster: { name: "Cairn" } },
+    });
+    e.document = { system: { activities: {} }, effects: [] };
+    return e;
+  }
+
+  it("lowers the shared scores and silences the creature it places", () => {
+    const e = summon("Animate Stones", "Animate Stones (1/Day). The cairn magically animates up to two stones it can see within 60 feet of itself. Each stone uses the Cairn Warden stat block, except it has Intelligence and Charisma scores of 1, it can't speak, and it lacks this action.");
+    expect(e.activity).toMatchObject({ noeffect: false });
+    expect(e.effects).toMatchObject([{ name: "Animate Stones", activityTypesMatch: ["summon"] }]);
+    expect(e.effects[0].changes?.map((change) => [change.key, change.value, change.type])).toEqual([
+      ["system.abilities.int.value", "1", "override"],
+      ["system.abilities.cha.value", "1", "override"],
+      ["system.traits.languages.custom", "Can't speak", "add"],
+    ]);
+  });
+
+  it("reads each score given on its own", () => {
+    const e = summon("Animate Stones", "Animate Stones (1/Day). The cairn magically animates up to two stones it can see within 60 feet of it. A stone has statistics like those of a cairn warden, except it has Intelligence 1 and Charisma 2, and it lacks this action option.");
+    expect(e.effects[0].changes?.map((change) => [change.key, change.value])).toEqual([
+      ["system.abilities.int.value", "1"],
+      ["system.abilities.cha.value", "2"],
+    ]);
+  });
+
+  it("adds no effect to a summon without exceptions", () => {
+    const e = summon("Call Hounds", "Call Hounds (1/Day). The cairn magically calls 1d4 cave hound;cave hounds.");
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("SunlightSensitivity on other situations", () => {
+  it("describes a toggle with no light in its text by the trait alone", () => {
+    const e = makeEnricherData(SunlightSensitivity, {
+      name: "Aversion to Faith",
+      actions: null,
+      ddbParser: { strippedHtml: "The ghoulhound has Disadvantage on attack rolls while in a consecrated area." },
+    });
+    const [effect] = e.effects;
+    expect(effect.options).toMatchObject({ transfer: true, disabled: true });
+    expect(effect.options?.description).toBe("<p>Enable this effect while the trait below applies.</p><p>The ghoulhound has Disadvantage on attack rolls while in a consecrated area.</p>");
+    expect(keys(effect)).toEqual(["system.rolls.attack.mode"]);
   });
 });
