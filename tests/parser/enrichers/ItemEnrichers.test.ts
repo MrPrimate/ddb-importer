@@ -15176,8 +15176,10 @@ describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
   it("Torpor halves Speed in 2024 and incapacitates in 2014 on the Poisoned effect", () => {
     const modern = build(ItemEnrichers.Torpor, { name: "Torpor", is2014: false });
     expect(modern.clearAutoStatusEffect).toBe(true);
-    expect(modern.effects[0]).toMatchObject({ statuses: ["Poisoned"], options: { transfer: false } });
+    expect(modern.effects[0]).toMatchObject({ statuses: ["Poisoned"], activityTypesMatch: ["save"], options: { transfer: false } });
     expect(modern.effects[0].changes).toEqual([expect.objectContaining({ key: "system.attributes.movement.multiplier", value: "0.5" })]);
+    // a creature immune to Poisoned gets neither the status nor the halved Speed
+    expect(JSON.stringify(modern.effects[0].data.system.conditions)).toContain("traits.ci.value");
     const legacy = build(ItemEnrichers.Torpor, { name: "Torpor (Ingested)", is2014: true });
     expect(legacy.effects[0].statuses).toEqual(["Poisoned", "Incapacitated"]);
     expect(legacy.effects[0].changes).toEqual([]);
