@@ -13,6 +13,7 @@ import { findSRDItemSummon, srdCreatureKey } from "./SRDItemSummonTable";
  * ddb-proxy-private's module/ddb/monsters.js), or users without a Patreon key cannot fetch it.
  */
 const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
+  "Adult Gold Dragon": { "2014": "16769", "2024": "5194873" },
   "Air Elemental": { "2014": "16774", "2024": "5194878" },
   "Animated Broom": { "2014": "1528953", "2024": "5194894" },
   "Ape": { "2014": "16788", "2024": "4775801" },
@@ -68,6 +69,7 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Incubus": { "2014": "257235", "2024": "4904793" },
   "Iron Golem": { "2014": "16935", "2024": "5195090" },
   "Jackal": { "2014": "16936", "2024": "5195091" },
+  "Knight": { "2014": "16938", "2024": "4904816" },
   "Lion": { "2014": "16944", "2024": "4775826" },
   "Mastiff": { "2014": "16953", "2024": "4775828" },
   "Mummy": { "2014": "16961", "2024": "5195135" },
@@ -96,6 +98,7 @@ const CREATURE_IDS: Record<string, { "2014": string; "2024": string }> = {
   "Steam Mephit": { "2014": "17022", "2024": "5195218" },
   "Stone Golem": { "2014": "17025", "2024": "4904850" },
   "Succubus": { "2014": "17027", "2024": "4904865" },
+  "Swarm of Bats": { "2014": "17028", "2024": "5195222" },
   "Swarm of Poisonous Snakes": { "2014": "17030", "2024": "5195231" },
   "Swarm of Rats": { "2014": "17032", "2024": "5195228" },
   // the 2024 Monster Manual has one swarm of insects, without the 2014 variants
@@ -187,14 +190,60 @@ export async function getGiantInsect2014(_data: ICompanionData): Promise<ICompan
 
 /** Every actor an SRD summoning item places: its published creatures and its object tokens. */
 export async function getSRDItemSummons({ ddbParser }: ICompanionData): Promise<ICompanionResult> {
-  const entry = findSRDItemSummon(ddbParser.originalName);
+  // DDB's own name, as the enricher matched it, not a character import's nickname
+  const entry = findSRDItemSummon(String(foundry.utils.getProperty(ddbParser, "ddbName") ?? ddbParser.originalName));
   if (!entry) return {};
-  const creatures = entry.profiles.flatMap((profile) => (profile.creature ? [profile.creature] : []));
+  const creatures = entry.profiles.flatMap((profile) => (profile.creature && !profile.variant ? [profile.creature] : []));
   const objects = entry.profiles.flatMap((profile) => (profile.object ? [profile.object] : []));
+  const variants: ICompanionResult = {};
+  for (const profile of entry.profiles) {
+    if (profile.creature && profile.variant) Object.assign(variants, await getSRDCreatureVariant(profile.creature, profile.variant, ddbParser.is2014));
+  }
   return {
     ...(await getSRDCreatures(creatures, ddbParser.is2014)),
+    ...variants,
     ...(await getSRDObjects(objects)),
   };
+}
+
+/**
+ * An item's own copy of a published creature, under the variant's name and key, so the shared SRD
+ * actor stays as printed (the Gold Canary Figurine's adult gold dragon, which can't take legendary
+ * or lair actions).
+ */
+export async function getSRDCreatureVariant(creature: string, variant: ISRDCreatureVariant, is2014: boolean): Promise<ICompanionResult> {
+  const base = Object.values(await getSRDCreatures([creature], is2014))[0];
+  if (!base) return {};
+
+  const stub = foundry.utils.deepClone(base.data) as I5eMonsterData;
+  // keeps a suffix the parser added ("Adult Gold Dragon (Legacy)" with the legacy postfix setting on)
+  const parsed = stub.name ?? "";
+  stub.name = parsed.startsWith(creature) ? `${variant.name}${parsed.slice(creature.length)}` : variant.name;
+  foundry.utils.setProperty(stub, "prototypeToken.name", stub.name);
+  if (variant.withoutLegendary) stripLegendaryActions(stub);
+
+  return {
+    [srdCreatureKey(variant.name, is2014)]: { ...base, name: variant.name, data: stub },
+  };
+}
+
+/**
+ * Removes a parsed monster's legendary and lair actions, and the counts dnd5e tracks for them. A
+ * legendary copy of a normal action ("Tail Attack") is a clone carrying the action's flags, so it is
+ * found by its legendary activation instead.
+ */
+export function stripLegendaryActions(stub: I5eMonsterData): void {
+  const kinds = ["legendary", "lair"];
+  stub.items = stub.items.filter((item) => {
+    if (kinds.includes(String(foundry.utils.getProperty(item, "flags.monsterMunch.type") ?? ""))) return false;
+    const activities = Object.values((foundry.utils.getProperty(item, "system.activities") ?? {}) as Record<string, I5eActivity>);
+    return !activities.some((activity) => kinds.includes(activity.activation?.type ?? ""));
+  });
+  foundry.utils.setProperty(stub, "system.resources.legact", { value: 0, max: 0 });
+  foundry.utils.setProperty(stub, "system.resources.lair", { value: false, initiative: null });
+  if (foundry.utils.getProperty(stub, "prototypeToken.bar2.attribute") === "resources.legact") {
+    foundry.utils.setProperty(stub, "prototypeToken.bar2.attribute", null);
+  }
 }
 
 /** The bare tokens the object spells place. */

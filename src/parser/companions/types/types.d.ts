@@ -8,12 +8,23 @@ global {
   interface ISRDItemSummonProfile {
     /** a published creature (see CREATURE_IDS in SRDCreatures.ts) */
     creature?: string;
+    /**
+     * the item's own copy of `creature`, stored under this name so the shared actor stays as
+     * printed, for an item whose creature differs from the stat block
+     */
+    variant?: ISRDCreatureVariant;
     /** a bare object token (a key of SRD_OBJECTS in SRDObjects.ts) */
     object?: string;
     /** dnd5e rolls this, so dice are fine */
     count?: string;
     /** the 2024 printing's count, where it differs from the 2014 one */
     count2024?: string;
+  }
+
+  interface ISRDCreatureVariant {
+    name: string;
+    /** "it can't take legendary actions or lair actions": no legendary or lair action features */
+    withoutLegendary?: boolean;
   }
 
   /** An aura the summoned creature gives off, placed from the item onto the creature's token. */

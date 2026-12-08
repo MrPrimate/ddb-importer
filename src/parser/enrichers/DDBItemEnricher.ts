@@ -233,6 +233,11 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Foxfire Charm": "Foxfire Charm",
     "Heartless Cage Pendant": "Heartless Cage Pendant",
     "Horn of the Wild Hunt": "Horn of the Wild Hunt",
+    "Gold Canary Figurine of Wondrous Power": "Gold Canary Figurine of Wondrous Power",
+    "Iggwilv's Cauldron": "Iggwilv's Cauldron",
+    "Iggwilv's Cauldron (Gold)": "Iggwilv's Cauldron",
+    "Iggwilv's Cauldron (Iron)": "Iggwilv's Cauldron",
+    "Plate of Knight's Fellowship": "Plate of Knight's Fellowship",
     // the "Hellfire " include hint would otherwise send it to the Hellfire Weapon family
     "Hellfire Pitchfork": "Hellfire Pitchfork",
     // each weapon of the 2024 Sword of Vengeance table (item/SwordOfVengeance.ts); an include hint

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import DDBSummonsManager from "../../../src/parser/companions/DDBSummonsManager";
+import DDBMonsterFactory from "../../../src/parser/DDBMonsterFactory";
 import { legacySummonKeys, srdCreatureKey } from "../../../src/parser/companions/types/SRDItemSummonTable";
 
 /**
@@ -127,5 +128,60 @@ describe("DDBSummonsManager.addGeneratedSummons re-keying", () => {
     await DDBSummonsManager.addGeneratedSummons({ SRDCreatureMastiff2014: summon("Mastiff") });
     expect(updates).toEqual([]);
     expect(written).toEqual([]);
+  });
+});
+
+describe("getSRDCreatureVariant", () => {
+  it("stores a renamed, stripped copy under the variant's key, keeping a parsed suffix", async () => {
+    const creatures = await import("../../../src/parser/companions/types/SRDCreatures");
+    const original = DDBMonsterFactory.prototype.parse;
+    const fetch = DDBMonsterFactory.prototype.fetchDDBMonsterSourceData;
+    DDBMonsterFactory.prototype.fetchDDBMonsterSourceData = async function () {
+      return [];
+    } as any;
+    DDBMonsterFactory.prototype.parse = async function () {
+      return {
+        actors: [{
+          name: "Adult Gold Dragon (Legacy)",
+          flags: { ddbimporter: { id: 16769 } },
+          system: { resources: { legact: { value: 3, max: 3 } } },
+          items: [{ name: "Wing Attack", flags: { monsterMunch: { type: "legendary" } }, system: { activities: {} } }],
+        }],
+      };
+    } as any;
+    try {
+      const result = await creatures.getSRDCreatureVariant("Adult Gold Dragon", { name: "Adult Gold Dragon (Figurine)", withoutLegendary: true }, true);
+      const entry = result["SRDCreatureAdultGoldDragon(Figurine)2014"];
+      expect(entry.name).toBe("Adult Gold Dragon (Figurine)");
+      expect((entry.data as any).name).toBe("Adult Gold Dragon (Figurine) (Legacy)");
+      expect((entry.data as any).items).toEqual([]);
+    } finally {
+      DDBMonsterFactory.prototype.parse = original;
+      DDBMonsterFactory.prototype.fetchDDBMonsterSourceData = fetch;
+    }
+  });
+});
+
+describe("stripLegendaryActions", () => {
+  it("drops legendary and lair features and their counts, keeping the rest", async () => {
+    const { stripLegendaryActions } = await import("../../../src/parser/companions/types/SRDCreatures");
+    const item = (name: string, type: string, activation = "action") => ({
+      name,
+      flags: { monsterMunch: { type } },
+      system: { activities: { a: { activation: { type: activation } } } },
+    });
+    const stub = {
+      name: "Test Dragon",
+      system: { resources: { legact: { value: 3, max: 3 }, legres: { value: 3, max: 3 }, lair: { value: true, initiative: 20 } } },
+      // the legendary Tail Attack is a clone of Tail, with Tail's flags and a legendary activation
+      items: [item("Bite", "action"), item("Tail", "action"), item("Legendary Resistance", "special", "special"),
+        item("Legendary Actions", "legendary", "special"), item("Wing Attack", "legendary", "legendary"),
+        item("Tail Attack", "action", "legendary"), item("Lair Actions", "lair", "lair")],
+      prototypeToken: { bar2: { attribute: "resources.legact" } },
+    } as any;
+    stripLegendaryActions(stub);
+    expect(stub.items.map((i: any) => i.name)).toEqual(["Bite", "Tail", "Legendary Resistance"]);
+    expect(stub.system.resources).toEqual({ legact: { value: 0, max: 0 }, legres: { value: 3, max: 3 }, lair: { value: false, initiative: null } });
+    expect(stub.prototypeToken.bar2.attribute).toBeNull();
   });
 });

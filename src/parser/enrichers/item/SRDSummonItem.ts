@@ -20,14 +20,15 @@ import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
  */
 export default class SRDSummonItem extends DDBEnricherData {
 
+  /** The table entry for DDB's own name, so a character import's nickname does not change it. */
   get entry(): ISRDItemSummon | null {
-    return findSRDItemSummon(this.ddbParser?.originalName ?? this.data?.name);
+    return findSRDItemSummon(String(foundry.utils.getProperty(this.ddbParser, "ddbName") ?? this.ddbParser?.originalName ?? this.data?.name ?? ""));
   }
 
   get profileKeys(): IDDBSummonProfileKey[] {
     return (this.entry?.profiles ?? []).map((profile) => ({
       count: (!this.is2014 && profile.count2024) || profile.count || "1",
-      name: profile.creature ? srdCreatureKey(profile.creature, this.is2014) : profile.object ?? "",
+      name: profile.creature ? srdCreatureKey(profile.variant?.name ?? profile.creature, this.is2014) : profile.object ?? "",
     }));
   }
 
@@ -221,6 +222,12 @@ export default class SRDSummonItem extends DDBEnricherData {
             ...(entry.duration ? { duration: entry.duration } : {}),
             // without override dnd5e takes a weapon's own reach as the activity range
             ...(entry.range ? { range: { override: true, value: String(entry.range.value), units: entry.range.units } } : {}),
+            ...(entry.rangeSpecial
+              ? {
+                range: { override: true, value: null, units: "spec", special: entry.rangeSpecial },
+                target: { override: true, affects: { count: "1", type: "space", choice: false, special: entry.rangeSpecial } },
+              }
+              : {}),
           },
         },
       },

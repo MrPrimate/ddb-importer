@@ -305,6 +305,43 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     profiles: [{ creature: "Roc" }],
   },
   {
+    // Fizban's Treasury of Dragons; the giant canary (no SRD creature) and the dragon form's yearly use
+    // are item/GoldCanaryFigurineOfWondrousPower.ts, which extends the table's enricher
+    match: "Gold Canary Figurine of Wondrous Power",
+    activityName: "Gold Dragon Form",
+    placement: "additional",
+    activationType: "action",
+    activationCondition: "While you are missing half or more of your hit points, throw the figurine to a point within 60 feet: an adult gold dragon (no legendary or lair actions) that obeys you; once a year, restore the use by hand",
+    range: { value: 60, units: "ft" },
+    duration: { value: "1", units: "hour" },
+    // the figurine's own actor: the stock dragon would offer the legendary and lair actions it can't take
+    profiles: [{ creature: "Adult Gold Dragon", variant: { name: "Adult Gold Dragon (Gold Canary Figurine)", withoutLegendary: true } }],
+  },
+  {
+    // The Wild Beyond the Witchlight; the iron form's other properties and its once-per-dawn use are
+    // item/IggwilvsCauldron.ts, which extends the table's enricher (the gold form has no swarm)
+    match: "Iggwilv's Cauldron",
+    activityName: "Scream for Bats",
+    placement: "additional",
+    activationType: "action",
+    activationCondition: "Scream into the empty cauldron: a swarm of bats flies out of it, acts right after you in initiative and obeys you; it disappears after 1 minute",
+    rangeSpecial: "Out of the cauldron",
+    duration: { value: "1", units: "minute" },
+    profiles: [{ creature: "Swarm of Bats" }],
+  },
+  {
+    // The Book of Many Things; the armor's use per dawn
+    match: "Plate of Knight's Fellowship",
+    activityName: "Summon Spirit",
+    placement: "primary",
+    activationType: "bonus",
+    activationCondition: "While wearing the armor: a warrior spirit using the knight stat block in an unoccupied space within 30 feet, sharing your initiative and acting after you; with no command it Dodges",
+    charges: 1,
+    range: { value: 30, units: "ft" },
+    duration: { value: "1", units: "minute", special: "Or until it drops to 0 hit points" },
+    profiles: [{ creature: "Knight" }],
+  },
+  {
     // The Griffon's Saddlebag: Book Two; the heat tolerance and Sunlight Sensitivity immunity are text only
     match: "Dune Cowl",
     activityName: "Become Giant Scorpion",

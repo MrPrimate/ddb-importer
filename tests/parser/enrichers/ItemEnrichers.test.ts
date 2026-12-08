@@ -5195,13 +5195,21 @@ describe("Van Richten's Guide and The Wild Beyond the Witchlight item pass (2026
   });
 
   it("builds each cauldron form's properties on their own uses", () => {
-    const gold = named(ItemEnrichers.IggwilvsCauldron, "Test Cauldron (Gold)");
+    const gold = named(ItemEnrichers.IggwilvsCauldron, "Iggwilv's Cauldron (Gold)");
     expect(names(gold.additionalActivities)).toEqual(["Hearty Stew", "Fortifying Elixir", "Scrying Focus", "Broom of Flying"]);
     expect(activity(gold.additionalActivities, "Fortifying Elixir").build.healingPart).toMatchObject({ bonus: "10", types: ["temphp"] });
-    const iron = named(ItemEnrichers.IggwilvsCauldron, "Test Cauldron (Iron)");
+    const iron = named(ItemEnrichers.IggwilvsCauldron, "Iggwilv's Cauldron (Iron)");
     expect(names(iron.additionalActivities)).toEqual(["Scream for Bats", "Blood Sleep", "Wand of Polymorph", "Freeze Time"]);
     expect(activity(iron.additionalActivities, "Wand of Polymorph").overrides).toMatchObject({ activityConsumeValue: "8", data: { uses: { max: "8" } } });
-    expect(named(ItemEnrichers.IggwilvsCauldron, "Test Cauldron").additionalActivities).toHaveLength(8);
+    // the swarm of bats is the SRD summon table's, once per dawn on its own use; the gold form calls none
+    const bats = activity(iron.additionalActivities, "Scream for Bats");
+    expect(bats.init).toMatchObject({ type: "summon", id: "ddbItemScrForBat" });
+    expect(bats.overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(bats.overrides.addItemConsume).toBeUndefined();
+    expect(bats.overrides.data).toMatchObject({ range: { units: "spec", special: "Out of the cauldron" }, target: { affects: { type: "space" } } });
+    expect(bats.overrides.profileKeys[0].name).toMatch(/^SRDCreatureSwarmofBats/);
+    expect([iron.generateSummons, gold.generateSummons]).toEqual([true, false]);
+    expect(named(ItemEnrichers.IggwilvsCauldron, "Iggwilv's Cauldron").additionalActivities).toHaveLength(8);
     expect(iron.override.uses.max).toBe("");
     expect(iron.effects.map((effect: any) => effect.name)).toEqual(["Decrepit", "Blood Sleep: Unconscious", "Frozen in Time"]);
     expect(iron.effects[0].changes.filter((change: any) => change.key.includes("senses")).map((change: any) => [change.key.split(".").pop(), change.priority]))
@@ -5397,7 +5405,7 @@ describe("Fizban's Treasury of Dragons item pass (2026-12-01)", () => {
     named(ItemEnrichers.PlatinumScarf, "Test Scarf").override.func({ enricher: { data: scarfData } });
     expect(scarfData.system.proficient).toBe(0);
     expect(named(ItemEnrichers.RubyWeaveGem, "Test Gem").activity).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "3" });
-    expect(activity(named(ItemEnrichers.GoldCanaryFigurineOfWondrousPower, "Test Figurine").additionalActivities, "Gold Dragon Form").overrides).toMatchObject({ targetType: "space", data: { uses: { max: "1" } } });
+    expect(activity(named(ItemEnrichers.GoldCanaryFigurineOfWondrousPower, "Gold Canary Figurine of Wondrous Power").additionalActivities, "Gold Dragon Form").overrides).toMatchObject({ data: { uses: { max: "1" } } });
   });
 });
 
@@ -14829,6 +14837,25 @@ describe("Item pass loop-back fixes, set 1 (2026-12-08)", () => {
       expect.objectContaining({ key: "system.abilities.int.value", type: "add", value: "2<=30", priority: 1 }),
       expect.objectContaining({ key: "system.abilities.int.max", type: "upgrade", value: "30", priority: 3 }),
     ]);
+  });
+
+  it("summons the SRD adult gold dragon and knight from their items", () => {
+    const named = (Enricher: TEnricher, name: string) => build(Enricher, { name, is2014: true, ddbParser: { originalName: name } });
+    const canary = named(ItemEnrichers.GoldCanaryFigurineOfWondrousPower, "Gold Canary Figurine of Wondrous Power");
+    expect(canary.activity.name).toBe("Giant Canary Form");
+    const dragon = canary.additionalActivities.find((a: any) => a.init.name === "Gold Dragon Form");
+    expect(dragon.init).toMatchObject({ type: "summon", id: "ddbItemGolDraFor" });
+    // its own yearly use, restored by hand, not the canary's dawn use
+    // (the parsed item-use target cleared, so only the activity's own use is spent)
+    expect(dragon.overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: true, data: { uses: { max: "1", recovery: [] } } });
+    expect(dragon.overrides.addItemConsume).toBeUndefined();
+    // the figurine's own copy of the dragon, without legendary or lair actions
+    expect(dragon.overrides.profileKeys).toEqual([{ count: "1", name: "SRDCreatureAdultGoldDragon(GoldCanaryFigurine)2014" }]);
+    const plate = named(ItemEnrichers.PlateOfKnightsFellowship, "Plate of Knight's Fellowship");
+    expect(plate.type).toBe("summon");
+    expect(plate.activity).toMatchObject({ name: "Summon Spirit", activationType: "bonus", addItemConsume: true, itemConsumeValue: "1" });
+    expect(plate.activity.profileKeys).toEqual([{ count: "1", name: "SRDCreatureKnight2014" }]);
+    expect(plate.activity.data).toMatchObject({ range: { value: "30", units: "ft" }, duration: { value: "1", units: "minute" } });
   });
 
   it("aims every light source at its user", () => {

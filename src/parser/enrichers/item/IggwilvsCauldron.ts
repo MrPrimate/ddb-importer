@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
+import { itemActivity, itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
+import SRDSummonItem from "./SRDSummonItem";
 
 /**
  * Iggwilv's Cauldron (The Wild Beyond the Witchlight), an artifact: the root and the gold and iron
@@ -8,19 +9,24 @@ import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
  * both). A Humanoid attuning saves (DC 15 Constitution) or is aged to decrepitude: half speed and
  * Disadvantage on attacks, checks and saves. Gold: stew, a fortifying elixir (10 temporary hit
  * points, once per dawn), a scrying focus and a broom of flying (once per dawn). Iron: a swarm of
- * bats that obeys you (once per dawn; not summoned, as no SRD creature entry or proxy id exists for
- * it yet), blood that puts Humanoids to sleep for an hour (once per dawn), a wand of polymorph (once
- * per 8 days: 8 uses regaining one a day, all spent) and freezing time within 1,000 feet. Each
+ * bats that obeys you (once per dawn, the SRD summon table's swarm of bats), blood that puts
+ * Humanoids to sleep for an hour (once per dawn), a wand of polymorph (once per 8 days: 8 uses
+ * regaining one a day, all spent) and freezing time within 1,000 feet. Each
  * property has its own use; the item keeps none. The random artifact properties come from the
  * artifact property tables when munched.
  */
-export default class IggwilvsCauldron extends DDBEnricherData {
+export default class IggwilvsCauldron extends SRDSummonItem {
 
   get form(): "gold" | "iron" | null {
-    const name = this.ddbParser?.originalName ?? this.name;
+    const name = String(foundry.utils.getProperty(this.ddbParser, "ddbName") ?? this.ddbParser?.originalName ?? this.name);
     if ((/\(Gold\)/i).test(name)) return "gold";
     if ((/\(Iron\)/i).test(name)) return "iron";
     return null;
+  }
+
+  // the gold form has no swarm of bats
+  override get entry(): ISRDItemSummon | null {
+    return this.form === "gold" ? null : super.entry;
   }
 
   override get type(): IDDBActivityType | null {
@@ -88,13 +94,22 @@ export default class IggwilvsCauldron extends DDBEnricherData {
   }
 
   get ironActivities(): IDDBAdditionalActivity[] {
+    // the table's swarm of bats summon, once per dawn on its own use
+    const recovery: I5eSystemLimitedUses["recovery"] = [{ period: "dawn", type: "recoverAll", formula: "" }];
+    const bats = (super.additionalActivities ?? []).map((summon): IDDBAdditionalActivity => ({
+      ...summon,
+      // the id the activity had before it was the table's summon, so world copies keep it
+      init: summon.init ? { ...summon.init, id: itemActivityId(summon.init.name) } : undefined,
+      overrides: {
+        ...summon.overrides,
+        // the table's item-use target is replaced by the activity's own use
+        noConsumeTargets: true,
+        addActivityConsume: true,
+        data: { ...summon.overrides?.data, uses: { spent: 0, max: "1", recovery } },
+      },
+    }));
     return [
-      itemFeature("Scream for Bats", {
-        activationType: "action",
-        condition: "A swarm of bats flies out, acts right after you in initiative and obeys you; it disappears after 1 minute",
-        period: "dawn",
-        duration: { value: "1", units: "minute" },
-      }),
+      ...bats,
       itemActivity("Blood Sleep", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "minute",
         activationValue: 1,
