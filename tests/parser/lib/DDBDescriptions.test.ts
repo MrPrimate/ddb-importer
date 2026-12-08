@@ -1475,6 +1475,35 @@ describe("DDBDescriptions.attackDisadvantage", () => {
       .toMatchObject({ ridesOn: "cursed", deathSaves: true });
   });
 
+  it("reads a count-gated penalty that waits on a save", () => {
+    expect(DDBDescriptions.attackDisadvantage("If the same creature is hit twice with this attack on a turn, it must succeed on a DC 13 Constitution saving throw or have Disadvantage on attack rolls until the end of its next turn.")?.expiry).toBe("targetEnd");
+  });
+
+  it("reads a penalty the creatures that see the monster save against", () => {
+    expect(DDBDescriptions.attackDisadvantage("Each creature that can see the glarebeast must succeed on a DC 13 Wisdom saving throw or have Disadvantage on attack rolls until the end of its next turn.")?.expiry).toBe("targetEnd");
+  });
+
+  it("reads a penalty on all the creatures in the area", () => {
+    expect(DDBDescriptions.attackDisadvantage("Failure: All creatures in the cone have Disadvantage on attack rolls until the end of their next turn.")?.expiry).toBe("targetEnd");
+  });
+
+  it("reads a penalty on targets after a but", () => {
+    expect(DDBDescriptions.attackDisadvantage("Hit: The brute pushes each creature in the line, but the targets have Disadvantage on attack rolls until the end of their next turn.")).not.toBeNull();
+  });
+
+  it.each([
+    ["; it has", "Hit: 7 (2d6) Cold damage, and the target has Disadvantage on attack rolls; it has Advantage on saving throws until the end of its next turn.", []],
+    [", and that creature has", "Hit: 7 (2d6) Cold damage, and the target has Disadvantage on attack rolls, and that creature has Advantage on saving throws until the end of its next turn.", []],
+    [", and it has Disadvantage", "Hit: 7 (2d6) Cold damage, and the target has Disadvantage on attack rolls, and it has Disadvantage on Dexterity saving throws until the end of its next turn.", ["dex"]],
+  ])("ends the roll list at a clause of its own (%s)", (_label, text, saves) => {
+    expect(DDBDescriptions.attackDisadvantage(text)).toMatchObject({ saves, checks: false });
+  });
+
+  it("stops the roll list and its duration at a clause of its own", () => {
+    expect(DDBDescriptions.attackDisadvantage("Hit: 7 (2d6) Cold damage, and the target has Disadvantage on attack rolls; it has Advantage on saving throws until the end of its next turn."))
+      .toMatchObject({ saves: [], deathSaves: false, checks: false, seconds: null, expiry: null });
+  });
+
   it.each([
     ["Disadvantage against one creature", "Hit: 7 (2d6) Psychic damage, and the target has Disadvantage on attack rolls against the hag until the end of its next turn."],
     ["the monster's own penalty", "While in sunlight, the brute has Disadvantage on attack rolls."],
@@ -1485,6 +1514,10 @@ describe("DDBDescriptions.attackDisadvantage", () => {
     ["a penalty only some targets suffer", "Hit: 9 (2d6 + 2) Piercing damage. While missing half or more of its eyes, the target has disadvantage on attack rolls until its sight is restored."],
     ["a penalty for being hit twice", "Hit: 12 (2d8 + 3) Bludgeoning damage. If the same creature is hit twice with this attack on a turn, they have disadvantage on attack rolls until the end of their next turn."],
     ["someone other than the target", "Failure: The target drops one object it is holding. For 1 minute, the object burns and any creature holding the object has Disadvantage on attack rolls and saving throws."],
+    ["the creatures that see the monster", "Glare. All creatures that can see the glarebeast have Disadvantage on attack rolls while they stand within 20 feet of it."],
+    ["the monster's own penalty after a but", "Hit: The target takes 7 (2d6) Psychic damage but the brute has Disadvantage on attack rolls until the end of its next turn."],
+    ["a count of failed saves", "If the target fails its saving throw three times, it has Disadvantage on attack rolls until it finishes a Long Rest."],
+    ["a count with saves only in the penalty", "Hit: 12 (2d8 + 3) Bludgeoning damage. If the same creature is hit twice with this attack on a turn, the target has Disadvantage on attack rolls and Dexterity saves until the end of its next turn."],
   ])("reads nothing from %s", (_label, text) => {
     expect(DDBDescriptions.attackDisadvantage(text)).toBeNull();
   });

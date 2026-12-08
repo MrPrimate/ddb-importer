@@ -1500,9 +1500,8 @@ export default class DDBDescriptions {
     const found = DDBDescriptions.#targetPenalty(text, list);
     if (!found) return null;
     const { penalty, after } = found;
-    // the roll list of the sentence the penalty was read from, which ends where it moves on to when
-    // or how long
-    const rolls = after.split(/[.!?]/)[0].split(/\b(?:until|for|while|made|before|as|unless)\b/i)[0];
+    // the roll list of the penalty's own clause, which ends where it moves on to when or how long
+    const rolls = after.split(/\b(?:until|for|while|made|before|as|unless)\b/i)[0];
     // "ability checks, and saving throws that use Strength" narrows the whole list
     const narrowed = (/\bthat\b/i).test(rolls);
     const abilities = DDBDescriptions.SAVE_ABILITY_NAMES;
@@ -1534,9 +1533,22 @@ export default class DDBDescriptions {
    * The target's penalty a sentence names with `loses`, its duration and any condition it rides on,
    * with the rest of that sentence after the match.
    */
+  /** Who a penalty is put on, when a sentence names them: "the target", "each creature". */
+  static #PENALTY_SUBJECTS = "the target|the creature|each creature|that creature|a creature|the affected creature|an affected creature";
+
+  /**
+   * Where a penalty's clause ends in the rest of its sentence: at a semicolon, or at a clause about
+   * its subject that is no more of the same penalty ("; it has Advantage on saving throws until
+   * ...", ", and that creature has ..."), whose duration is not the penalty's either. ", and it has
+   * Disadvantage on ..." goes on with it.
+   */
+  static #penaltyClauseEnd(): RegExp {
+    return new RegExp(`;|,? (?:and |but )?(?:${DDBDescriptions.#PENALTY_SUBJECTS}|it|they) (?:has|have|is|are|can|must)\\b(?! Disadvantage\\b)`, "i");
+  }
+
   static #targetPenalty(text: string, loses: string): { penalty: IDDBNoReactions; after: string } | null {
     const plain = utils.nameString(text).replace(DDBDescriptions.GLUED_SENTENCE, " ");
-    const named = "(?:the target|the creature|each creature|that creature|a creature|the affected creature|an affected creature)";
+    const named = `(?:${DDBDescriptions.#PENALTY_SUBJECTS})`;
     const regex = new RegExp(`(?:(?<subject>${named}|\\bit|\\bthey)(?: also)? )?${loses}`, "i");
     for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
       if ((/success|^(?:Second|Third) Failure:/i).test(sentence)) continue;
@@ -1544,23 +1556,32 @@ export default class DDBDescriptions {
       if (!match) continue;
       const before = sentence.slice(0, match.index);
       if ((/\b(?:if|when|whenever|unless)\b[^,;]*$/i).test(before)) continue;
-      // someone other than the target: "any creature holding the object has Disadvantage"
-      if (!match.groups?.subject && (/\b(?:any|other) creatures?\b[^,;]*$|\bcreatures? (?:holding|wielding|carrying|touching)\b[^,;]*$/i).test(before)) continue;
-      // the monster's own penalty: "the sorrowsworn has disadvantage on attack rolls if ..."
-      // ("the cloud" in "Each creature within the cloud has" is no subject: it opens no clause)
-      if (!match.groups?.subject && (/(?:^|[,;:]\s*|\band\s+)the (?!target\b|creature\b)[\w'’-]+ $/i).test(before)) continue;
+      // someone other than the target: "any creature holding the object has Disadvantage", "All
+      // creatures that can see the blindheim have disadvantage" ("All creatures in the cone" are the
+      // targets); not when they make a save for it first ("Each creature that can see the eyes must
+      // succeed on ... or have Disadvantage")
+      if (!match.groups?.subject && (/\b(?:any|other) creatures?\b(?:(?!\b(?:must|saving throw|saves?)\b)[^,;])*$|\bcreatures? (?:holding|wielding|carrying|touching|(?:that|who) (?:can )?see)\b(?:(?!\b(?:must|saving throw|saves?)\b)[^,;])*$/i).test(before)) continue;
+      // the monster's own penalty: "the sorrowsworn has disadvantage on attack rolls if ...", "the
+      // target takes 7 Psychic damage but the brute has Disadvantage" ("the cloud" in "Each creature
+      // within the cloud has" is no subject: it opens no clause)
+      if (!match.groups?.subject && (/(?:^|[,;:]\s*|\b(?:and|but|while|whereas|then)\s+)the (?!targets?\b|creatures?\b)[\w'’-]+ $/i).test(before)) continue;
       // a penalty that waits on a count with no save of its own: "While missing half or less of its
       // eyes, the target has ...", "If the same creature is hit twice ..., they have ...". "If the
-      // target is hit three times ..., the target must succeed on a ... saving throw or" is the save's.
+      // target is hit three times ..., the target must succeed on a ... saving throw or" is the
+      // save's; a save only named in the penalty ("Disadvantage on attack rolls and Dexterity
+      // saves") or counted by the lead ("If the target fails its saving throw three times,") is not
+      // one
       const lead = (/^(?:If|While|When|Whenever)\b[^,]*,/i).exec(sentence)?.[0];
       if (lead && lead.length <= match.index && (/\b(?:twice|times|half|or (?:less|fewer|more))\b/i).test(lead)
-        && !(/\bsaving throw\b|\bsaves?\b/i).test(sentence)) continue;
-      const after = sentence.slice(match.index + match[0].length);
-      if ((/^(?:If|When|Whenever|Unless)\b/i).test(sentence) && (/^,\s*(?:it|they|the target|the creature|that creature)\b/i).test(after)) continue;
+        && !(/\bsaving throw\b|\bsaves?\b/i).test(before.slice(lead.length))) continue;
+      const rest = sentence.slice(match.index + match[0].length);
+      const after = rest.split(DDBDescriptions.#penaltyClauseEnd())[0];
+      if ((/^(?:If|When|Whenever|Unless)\b/i).test(sentence) && (/^,\s*(?:it|they|the target|the creature|that creature)\b/i).test(rest)) continue;
       if (!new RegExp(named, "i").test(match.groups?.subject ?? "")
         && !(/\b(?:target|creature|Failure:|fail(?:s|ed)?\b|saving throw\b(?!s))/i).test(before)) continue;
       // "made before the start of the songweaver's next turn" ends as "until the start of" does
-      const duration = DDBDescriptions.getDuration(sentence.replace(/\bbefore the (start|end) of\b/i, "until the $1 of"), false);
+      const own = `${sentence.slice(0, match.index + match[0].length)}${after}`;
+      const duration = DDBDescriptions.getDuration(own.replace(/\bbefore the (start|end) of\b/i, "until the $1 of"), false);
       const subjectWord = (/^The (\w+) (?:target|creature)\b/i).exec(sentence)?.[1];
       const subjectCondition = subjectWord ? DDBDescriptions.getConditionInfo(subjectWord) : null;
       // "Creatures under this curse have disadvantage" lasts as long as the curse
