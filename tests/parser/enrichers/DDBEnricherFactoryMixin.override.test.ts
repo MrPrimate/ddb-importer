@@ -1647,6 +1647,9 @@ describe("DDBEnricherFactoryMixin override spendOwnQuantity", () => {
     expect(e.document.system.activities.a1.consumption.targets).toEqual([material]);
     expect(e.document.system.activities.a2.consumption.targets).toEqual([material, other, activityUses]);
     expect(e.document.system.activities.a3.consumption.targets).toEqual([]);
+    expect(e.document.system.activities.a1.flags.ddbimporter.ownMaterial).toBe(true);
+    expect(e.document.system.activities.a2.flags.ddbimporter.ownMaterial).toBe(true);
+    expect(e.document.system.activities.a3.flags).toBeUndefined();
     expect(e.document.system.uses).toEqual({ max: "", spent: null, recovery: [], autoDestroy: false });
   });
 

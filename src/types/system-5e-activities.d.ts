@@ -213,6 +213,8 @@ global {
         joinConcentration?: boolean;
         /** Name of an effect on the item that CastLevelRider applies to the targets when this is used. */
         castLevelRider?: string;
+        /** Spends its own item's stack: the material target is bound to the stack in use (ownMaterialConsumption). */
+        ownMaterial?: boolean;
       };
       dnd5e?: {
         /** Id of the applied enchantment (same item) this rider activity was created for; removed with it. */

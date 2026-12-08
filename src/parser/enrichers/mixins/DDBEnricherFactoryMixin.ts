@@ -1326,8 +1326,9 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
    * Every activity spending this item's own uses spends a `material` target instead. That target has
    * to name an item on the actor, and the id changes when the item moves from a compendium to an
    * actor, so it names the item's identifier, which dnd5e re-links to the actor's copy when the
-   * activity is prepared. Two separate stacks of one item share the identifier, and dnd5e spends from
-   * the first.
+   * activity is prepared. Two separate stacks of one item share the identifier and dnd5e re-links it
+   * to the first, so each converted activity is flagged `ownMaterial` and
+   * `hooks/init/ownMaterialConsumption.ts` binds its target to the stack it belongs to.
    */
   _spendOwnQuantity(): void {
     const system = this.data.system as { uses?: I5eConsumableUses; activities?: Record<string, I5eActivityBase> };
@@ -1337,10 +1338,13 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     for (const activity of Object.values(system.activities ?? {})) {
       const consumption = activity.consumption;
       if (!consumption?.targets) continue;
-      consumption.targets = consumption.targets.map((target) =>
-        target.type === "itemUses" && (!target.target || target.target === this.data._id)
-          ? { type: "material", target: identifier, value: target.value, scaling: target.scaling }
-          : target);
+      let converted = false;
+      consumption.targets = consumption.targets.map((target) => {
+        if (target.type !== "itemUses" || (target.target && target.target !== this.data._id)) return target;
+        converted = true;
+        return { type: "material", target: identifier, value: target.value, scaling: target.scaling };
+      });
+      if (converted) foundry.utils.setProperty(activity, "flags.ddbimporter.ownMaterial", true);
     }
     system.uses = { ...system.uses, spent: null, max: "", recovery: [], autoDestroy: false };
   }

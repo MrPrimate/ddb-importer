@@ -19,6 +19,7 @@ import { anchorInjection } from "./hooks/ready/anchorInjection";
 import { pruneRegionTurnFlags } from "./hooks/ready/pruneRegionFlags";
 import DDBEffectHooks from "./hooks/init/DDBEffectHooks";
 import { preserveImportedGear } from "./hooks/init/preserveGear";
+import { bindOwnMaterialConsumption } from "./hooks/init/ownMaterialConsumption";
 import addRegionBehaviorHooks from "./hooks/regionBehaviors/loadBehaviors";
 import { setupRegionDisplayProfiles } from "./hooks/canvas/regionDisplaySetup";
 
@@ -61,6 +62,7 @@ export function init() {
   adventureImporter();
   DDBEffectHooks.loadHooks();
   preserveImportedGear();
+  bindOwnMaterialConsumption();
   addRegionBehaviorHooks();
   // after earlySettings(): the region display master switch is an early setting
   setupRegionDisplayProfiles();
