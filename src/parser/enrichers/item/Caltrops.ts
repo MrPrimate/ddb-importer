@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { bundleSize } from "./_ItemActivities";
+import { bagCost } from "./_ItemActivities";
 
 /**
  * Spreading the bag rolls nothing: it places a 5-foot square whose region fires the
  * "Caltrops Save" activity against each creature that enters, and that save carries the
  * speed rider for the creature that fails it. DDB counts the caltrops by the piece (a bag is 20),
- * so spreading spends a bag's worth of the item's own quantity, a second bag in the stack staying.
+ * so spreading spends a bag's worth of the item's own quantity (or what is left of a smaller stack),
+ * a second bag in the stack staying.
  */
 export default class Caltrops extends DDBEnricherData {
 
@@ -19,7 +20,7 @@ export default class Caltrops extends DDBEnricherData {
       targetType: "creature",
       activationType: "action",
       addItemConsume: true,
-      itemConsumeValue: `${bundleSize(this)}`,
+      itemConsumeValue: bagCost(this),
       data: {
         target: {
           override: true,

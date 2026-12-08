@@ -447,6 +447,15 @@ export function bundleSize(enricher: DDBEnricherData): number {
   return Number.isInteger(size) && size > 1 ? size : 1;
 }
 
+/**
+ * What using bundled gear a bag at a time spends from its own quantity: a bag, or the rest of a stack
+ * holding less (500 bearings still spill). An empty stack still costs one, so dnd5e refuses it.
+ */
+export function bagCost(enricher: DDBEnricherData): string {
+  const size = bundleSize(enricher);
+  return size > 1 ? `max(1, min(${size}, @item.quantity))` : "1";
+}
+
 /** The id `itemActivity` and `itemProperty` give the activity they build. */
 export function itemActivityId(name: string): string {
   return utils.namedIDStub(name, { prefix: "ddbItem" });
