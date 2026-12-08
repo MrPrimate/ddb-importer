@@ -314,8 +314,8 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     activationCondition: "While you are missing half or more of your hit points, throw the figurine to a point within 60 feet: an adult gold dragon (no legendary or lair actions) that obeys you; once a year, restore the use by hand",
     range: { value: 60, units: "ft" },
     duration: { value: "1", units: "hour" },
-    // the figurine's own actor: the stock dragon would offer the legendary and lair actions it can't take
-    profiles: [{ creature: "Adult Gold Dragon", variant: { name: "Adult Gold Dragon (Gold Canary Figurine)", withoutLegendary: true } }],
+    // the shared SRD dragon: its legendary and lair actions go unused, as the condition says
+    profiles: [{ creature: "Adult Gold Dragon" }],
   },
   {
     // The Wild Beyond the Witchlight; the iron form's other properties and its once-per-dawn use are

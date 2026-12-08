@@ -196,57 +196,12 @@ export async function getSRDItemSummons({ ddbParser }: ICompanionData): Promise<
   // DDB's own name, as the enricher matched it, not a character import's nickname
   const entry = findSRDItemSummon(String(foundry.utils.getProperty(ddbParser, "ddbName") ?? ddbParser.originalName));
   if (!entry) return {};
-  const creatures = entry.profiles.flatMap((profile) => (profile.creature && !profile.variant ? [profile.creature] : []));
+  const creatures = entry.profiles.flatMap((profile) => (profile.creature ? [profile.creature] : []));
   const objects = entry.profiles.flatMap((profile) => (profile.object ? [profile.object] : []));
-  const variants: ICompanionResult = {};
-  for (const profile of entry.profiles) {
-    if (profile.creature && profile.variant) Object.assign(variants, await getSRDCreatureVariant(profile.creature, profile.variant, ddbParser.is2014));
-  }
   return {
     ...(await getSRDCreatures(creatures, ddbParser.is2014)),
-    ...variants,
     ...(await getSRDObjects(objects)),
   };
-}
-
-/**
- * An item's own copy of a published creature, under the variant's name and key, so the shared SRD
- * actor stays as printed (the Gold Canary Figurine's adult gold dragon, which can't take legendary
- * or lair actions).
- */
-export async function getSRDCreatureVariant(creature: string, variant: ISRDCreatureVariant, is2014: boolean): Promise<ICompanionResult> {
-  const base = Object.values(await getSRDCreatures([creature], is2014))[0];
-  if (!base) return {};
-
-  const stub = foundry.utils.deepClone(base.data) as I5eMonsterData;
-  // keeps a suffix the parser added ("Adult Gold Dragon (Legacy)" with the legacy postfix setting on)
-  const parsed = stub.name ?? "";
-  stub.name = parsed.startsWith(creature) ? `${variant.name}${parsed.slice(creature.length)}` : variant.name;
-  foundry.utils.setProperty(stub, "prototypeToken.name", stub.name);
-  if (variant.withoutLegendary) stripLegendaryActions(stub);
-
-  return {
-    [srdCreatureKey(variant.name, is2014)]: { ...base, name: variant.name, data: stub },
-  };
-}
-
-/**
- * Removes a parsed monster's legendary and lair actions, and the counts dnd5e tracks for them. A
- * legendary copy of a normal action ("Tail Attack") is a clone carrying the action's flags, so it is
- * found by its legendary activation instead.
- */
-export function stripLegendaryActions(stub: I5eMonsterData): void {
-  const kinds = ["legendary", "lair"];
-  stub.items = stub.items.filter((item) => {
-    if (kinds.includes(String(foundry.utils.getProperty(item, "flags.monsterMunch.type") ?? ""))) return false;
-    const activities = Object.values((foundry.utils.getProperty(item, "system.activities") ?? {}) as Record<string, I5eActivity>);
-    return !activities.some((activity) => kinds.includes(activity.activation?.type ?? ""));
-  });
-  foundry.utils.setProperty(stub, "system.resources.legact", { value: 0, max: 0 });
-  foundry.utils.setProperty(stub, "system.resources.lair", { value: false, initiative: null });
-  if (foundry.utils.getProperty(stub, "prototypeToken.bar2.attribute") === "resources.legact") {
-    foundry.utils.setProperty(stub, "prototypeToken.bar2.attribute", null);
-  }
 }
 
 /** The bare tokens the object spells place. */

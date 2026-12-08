@@ -15219,8 +15219,7 @@ describe("Item pass loop-back fixes, set 1 (2026-12-08)", () => {
     // (the parsed item-use target cleared, so only the activity's own use is spent)
     expect(dragon.overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: true, data: { uses: { max: "1", recovery: [] } } });
     expect(dragon.overrides.addItemConsume).toBeUndefined();
-    // the figurine's own copy of the dragon, without legendary or lair actions
-    expect(dragon.overrides.profileKeys).toEqual([{ count: "1", name: "SRDCreatureAdultGoldDragon(GoldCanaryFigurine)2014" }]);
+    expect(dragon.overrides.profileKeys).toEqual([{ count: "1", name: "SRDCreatureAdultGoldDragon2014" }]);
     const plate = named(ItemEnrichers.PlateOfKnightsFellowship, "Plate of Knight's Fellowship");
     expect(plate.type).toBe("summon");
     expect(plate.activity).toMatchObject({ name: "Summon Spirit", activationType: "bonus", addItemConsume: true, itemConsumeValue: "1" });
