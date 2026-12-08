@@ -399,7 +399,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Dust of the Mummy (Inhaled)": "Dust of the Mummy",
     "Thessaltoxin (Ingested or Injury)": "Thessaltoxin",
     "Torpor (Ingested)": "Torpor",
-    // Dungeon Master's Guide: one record per weapon (an "Executioner's " include would reach other books' items)
+    // Dungeon Master's Guide: one record per weapon (an "Executioner's " include would also catch future items)
     ...Object.fromEntries(["Axe", "Battleaxe", "Greataxe", "Halberd", "Handaxe"].map((weapon) => [`Executioner's ${weapon}`, "Executioner's Weapon"])),
     // a poison with no enricher of its own; without this the "Whisper (" include hint gives it the
     // Whisper vestige's enricher and Shadow Merge
