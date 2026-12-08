@@ -1476,6 +1476,11 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       if (documentDescription.chat !== "") documentDescription.chat += description;
     }
 
+    // an item's activities built before this override's pool get their item-use targets here, before
+    // the func, so a func can still clear one (DDBItem._reconcileDeferredItemConsumption)
+    const parser = this.ddbParser as { _reconcileDeferredItemConsumption?: () => void } | null | undefined;
+    parser?._reconcileDeferredItemConsumption?.();
+
     if (override?.func) {
       await override.func({
         enricher: this,

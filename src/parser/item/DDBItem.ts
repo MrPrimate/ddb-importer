@@ -176,6 +176,9 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   /** The max of a character import's pool read from the text, or null (see _generateUses). */
   #textUsesMax: string | null = null;
+
+  /** Activities built while the item had no uses, revisited once the enricher's override is in. */
+  _activitiesAwaitingUses = new Set<string>();
   perSpell: IPerSpell;
   damageParts: I5eDamagePart[];
   healingParts: I5eDamagePart[];
@@ -5498,6 +5501,36 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       this.#removeDescriptionItemSpells();
     }
 
+  }
+
+  /**
+   * An enricher's `itemUses` override lands after the activities are built, so an activity that
+   * skipped its item-use target only for want of a pool (DDBItemActivity._generateConsumption) spends
+   * nothing, though the item ends up with uses (the Lucky Foot's one reroll). Give it the target it
+   * would have had with the pool in place, as DDBFeatureMixin._reconcileDeferredConsumption does.
+   * The enricher factory calls it once the override's pool is set and before the override's func, so a
+   * func clearing an activity's targets (the Wyrmreaver Gauntlets' Spectral Shove) keeps them clear.
+   */
+  _reconcileDeferredItemConsumption(): void {
+    if (this._activitiesAwaitingUses.size === 0) return;
+    if (!("uses" in this.data.system) || !("activities" in this.data.system)) return;
+    const max = this.data.system.uses?.max;
+    if (!max || max === "" || max === "0") return;
+
+    const type = this.usesOnActivity ? "activityUses" : "itemUses";
+    for (const activityId of this._activitiesAwaitingUses) {
+      const activity = this.data.system.activities[activityId] as I5eActivity | undefined;
+      if (!activity) continue;
+      const targets = activity.consumption?.targets ?? [];
+      if (targets.length > 0) continue;
+      foundry.utils.setProperty(activity, "consumption.targets", [{
+        type,
+        target: "",
+        value: 1,
+        scaling: { mode: "", formula: "" },
+      }]);
+    }
+    this._activitiesAwaitingUses.clear();
   }
 
   /**
