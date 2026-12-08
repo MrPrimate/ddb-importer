@@ -15192,6 +15192,7 @@ describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
     expect(heal.init).toMatchObject({ type: "heal", name: "Executioner's Temporary Hit Points" });
     expect(heal.build.healingPart).toMatchObject({ bonus: "0", types: ["temphp"] });
     expect(heal.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    expect(heal.build.targetOverride.affects.type).toBe("self");
     const activities: Record<string, any> = {
       attack: { type: "attack", name: "" },
       humanoid: { type: "attack", name: "Restriction: Any Humanoid", damage: { parts: [{ number: 2, denomination: 6, types: ["slashing"] }] } },
