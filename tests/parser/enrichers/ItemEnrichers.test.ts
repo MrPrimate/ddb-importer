@@ -3012,6 +3012,51 @@ describe("official item enchants", () => {
     ]);
   });
 
+  it("All-Purpose Tool is a proficient artisan's tool that transforms into any artisan's tool", () => {
+    const legacy = build(ItemEnrichers.AllPurposeTool, {
+      name: "All-Purpose Tool, +1",
+      data: { name: "All-Purpose Tool, +1" },
+      is2014: true,
+      ddbParser: { data: {}, ddbItem: {} },
+    });
+    expect(legacy.documentStub).toEqual({ documentType: "tool", parsingType: "tool", systemType: { value: "art", baseItem: "" } });
+    expect(legacy.override.data.system.proficient).toBe(1);
+    // DDB ships no uses for Channel Creative Forces
+    expect(legacy.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(legacy.activity.noConsumeTargets).toBe(true);
+    // the form sets the check ability on the item, which an activity ability would override
+    expect(legacy.activity.data.check).toMatchObject({ ability: "", associated: [] });
+    const [transform, channel] = legacy.additionalActivities;
+    expect(transform.init).toMatchObject({ name: "Transform", type: "enchant" });
+    expect(transform.overrides).toMatchObject({ activationType: "action", data: { enchant: { self: true }, restrictions: { type: "tool" } } });
+    expect(channel.init).toMatchObject({ name: "Channel Creative Forces", type: "utility" });
+    expect(channel.overrides).toMatchObject({ addItemConsume: true, data: { duration: { value: "8", units: "hour" } } });
+    expect(legacy.effects.filter((effect: any) => effect.type === "enchant")).toHaveLength(17);
+    const smith = legacy.effects.find((effect: any) => effect.name === "Transform: Smith's Tools");
+    expect(changeOf(smith, "name")).toBe("{} (Smith's Tools)");
+    expect(changeOf(smith, "system.type.baseItem")).toBe("smith");
+    expect(changeOf(smith, "system.ability")).toBe("dex");
+    expect(changeOf(smith, "system.activities.ddbItemTransform.name")).toBe("Change Tool");
+    expect(new Set(legacy.effects.map((effect: any) => effect.data._id)).size).toBe(34);
+    // dnd5e rolls the actor's own tool proficiency, so the form's rider grants it while applied
+    const rider = legacy.effects.find((effect: any) => effect.name === "Smith's Tools Proficiency");
+    expect(smith.data.flags.ddbimporter.effectRiders).toEqual([rider.data._id]);
+    expect(rider.options.transfer).toBe(true);
+    expect(rider.changes).toEqual([expect.objectContaining({ key: "system.tools.smith.value", value: "1" })]);
+  });
+
+  it("Manifold Tool transforms into any artisan's tool without the All-Purpose Tool's cantrip", () => {
+    const e = named(ItemEnrichers.ManifoldTool, "Manifold Tool");
+    expect(e.documentStub).toEqual({ documentType: "tool", parsingType: "tool", systemType: { value: "art", baseItem: "" } });
+    expect(e.override.data.system.proficient).toBe(1);
+    expect(e.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Transform"]);
+    expect(e.additionalActivities[0].overrides.activationCondition).toMatch(/^A Magic action: touch the tool/);
+    expect(e.effects.filter((effect: any) => effect.type === "enchant")).toHaveLength(17);
+    const glass = e.effects.find((effect: any) => effect.name === "Transform: Glassblower's Tools");
+    expect(changeOf(glass, "system.type.baseItem")).toBe("glassblower");
+    expect(changeOf(glass, "system.ability")).toBe("int");
+  });
+
   it("Staff of the Lost exhausts into a plain Quarterstaff with its spells hidden", () => {
     const e = named(ItemEnrichers.StaffOfTheLost, "Staff of the Lost");
     expect(e.additionalActivities[0].init.name).toBe("Exhaust Staff");

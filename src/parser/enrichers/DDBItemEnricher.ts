@@ -878,6 +878,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Couatl Herald’s Reach": "Couatl Herald's Reach",
     "Dragon Edge ": "Dragon Edge Weapon",
     "Dragonkin ": "Dragonkin Weapon",
+    // Tasha's Cauldron of Everything: the root and one record per bonus
+    "All-Purpose Tool": "All-Purpose Tool",
   };
 
   ENRICHERS: Record<string, EnricherConstructor> = {
@@ -956,6 +958,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Hungry Weapon": ItemEnrichers.HungryWeapon,
     "Resistance Breaker": ItemEnrichers.ResistanceBreaker,
     "Tools of the Master": ItemEnrichers.ToolsOfTheMaster,
+    "All-Purpose Tool": ItemEnrichers.AllPurposeTool,
     "Dinosaur Survey Tool": ItemEnrichers.DinosaurSurveyTool,
     "Araliaephyllum Healing Balm": ItemEnrichers.AraliaephyllumHealingBalm,
     "Cladophlebis Rhizome": ItemEnrichers.CladophlebisRhizome,
