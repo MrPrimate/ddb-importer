@@ -3084,11 +3084,33 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * on this item describes every other mode too.
    */
   get #primaryActivityOptions(): IDDBActivityBuild {
+    const onSave = this.#primaryOnSave;
+    const options: IDDBActivityBuild = onSave ? { onSave } : {};
     if (!this.#primaryIsFirstSection) {
       const flatTarget = this.#flatPrimaryTarget;
-      return flatTarget ? { targetOverride: flatTarget } : {};
+      return flatTarget ? { ...options, targetOverride: flatTarget } : options;
     }
-    return { data: { description: { value: this.multiSaveSections[0].slice.section } } };
+    return { ...options, data: { description: { value: this.multiSaveSections[0].slice.section } } };
+  }
+
+  /**
+   * What a success on the item's own save does to its damage. dnd5e reads a blank outcome as half, but
+   * an item's save halves only when its text says so ("or half as much damage on a successful one"):
+   * "succeed or take 2d6 poison damage" deals nothing on a success. On an item describing several saves,
+   * the save's own damage text can say half; with no half anywhere it is none, and half wording that
+   * follows another save leaves dnd5e's default, as the sentence may be either's (Skylit Greaves). Null
+   * also when the primary is not a save (a weapon's attack).
+   */
+  get #primaryOnSave(): "half" | "none" | null {
+    const save = this.actionData.save;
+    if (!save || ["weapon", "staff"].includes(this.parsingType ?? "")) return null;
+    const html = DDBDescriptions.stripTables(this.#primaryDescription);
+    const whole = DDBDescriptions.plainText(html);
+    const own = new Set(DDBDescriptions.parseSaves(html).map((parsed) => DDBDescriptions.saveKey(parsed))).size > 1
+      ? DDBDescriptions.saveDamageTexts(html).get(DDBDescriptions.saveKey(save)) ?? whole
+      : whole;
+    if (DDBDescriptions.halfOnSuccess(own) || DDBDescriptions.saveRiderOutcome(html, save)?.half === true) return "half";
+    return DDBDescriptions.halfOnSuccess(whole) ? null : "none";
   }
 
   /** Who a save in the item's text is aimed at, read from a piece of it; a save always affects a creature. */
