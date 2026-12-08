@@ -260,6 +260,7 @@ describe("DDBItem.restrictionIncludesBase", () => {
     expect(DDBItem.restrictionIncludesBase(tagged, "2d6", { damageTypes: ["cold"] })).toBe(true);
     // a minus before a number after a break is the formula's, not a bullet
     expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra 1d4<br>- 2 fire damage.</p>", "1d4 - 2")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra 1d4<br>-&nbsp;2 fire damage.</p>", "1d4 - 2")).toBe(true);
     // a flat amount is the damage, not any number in the sentence
     expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d6 fire damage for 2 rounds.</p>", "2")).toBe(false);
   });
@@ -2130,6 +2131,7 @@ describe("DDBItem save outcome wordings", () => {
     expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("On a success, the target moves half as much on its next turn.")).toBe(false);
     expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("The target moves half as much on a successful save.")).toBe(false);
     expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("It takes 2d6 fire damage, or half that much on a successful one.")).toBe(true);
+    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("It makes a DC 13 Dexterity saving throw, taking half damage from the blast on a success.")).toBe(true);
     expect(DDBItem.HALF_DAMAGE.test("or half as much on a successful one")).toBe(true);
     expect(DDBItem.HALF_DAMAGE.test("On a success, the target moves half as much")).toBe(false);
   });

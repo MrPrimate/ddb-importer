@@ -808,13 +808,13 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   static #restrictionText(description: string | null | undefined): string {
     const text = (description ?? "")
       .replace(/\s+/g, " ")
+      .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
       // a break after a full stop (closing tags between) or before a bullet still ends the line; a minus
       // before a number ("1d4<br>- 2") is the formula's
       .replace(/([.!?:])\s*(?:<\/[a-z][^>]*>\s*)*<br\b[^>]*>|<br\b[^>]*>(?=\s*(?:[●•*]|&bull;|-(?!\s*\d)))/gi, "$1\n")
       .replace(/<br\b[^>]*>/gi, " ")
       .replace(/<\/?(?:p|div|li|ul|ol|h\d|td|th|tr|table)\b[^>]*>/gi, "\n")
       .replace(/<[^>]+>/g, "")
-      .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
       .replace(/[^\S\n]+/g, " ");
     return DDBItem.#compactFormula(text).replace(/\s*\n\s*/g, "\n").trim();
   }
@@ -3161,10 +3161,11 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   /**
    * Half-damage wordings items use beyond `DDBDescriptions.halfOnSuccess`: "A successful DC 12 Dexterity
-   * saving throw halves the damage", "or half that much damage on a successful one", "On a successful
-   * save, a creature takes half as much poison and psychic damage".
+   * saving throw halves the damage", "taking half damage from the explosion on a success", "or half that
+   * much damage on a successful one", "On a successful save, a creature takes half as much poison and
+   * psychic damage".
    */
-  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\b(?:(?:or|and|takes?) half (?:as|that) much(?: damage)?|half (?:as|that) much (?:[a-z]+ )?damage)[^.]{0,20}? on a success|\bon a success(?:ful (?:save|saving throw|one))?,? [^.]{0,40}?\bhalf as much (?:[a-z]+ (?:and [a-z]+ )?)?damage\b/i;
+  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\btaking half (?:the )?damage\b[^.]{0,40}?\bon a success|\b(?:(?:or|and|takes?) half (?:as|that) much(?: damage)?|half (?:as|that) much (?:[a-z]+ )?damage)[^.]{0,20}? on a success|\bon a success(?:ful (?:save|saving throw|one))?,? [^.]{0,40}?\bhalf as much (?:[a-z]+ (?:and [a-z]+ )?)?damage\b/i;
 
   /**
    * Half of the damage, not of something else ("moves half as much"): "or half as much", "takes half the
