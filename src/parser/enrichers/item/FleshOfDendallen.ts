@@ -52,6 +52,8 @@ export default class FleshOfDendallen extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, type: "necrotic" })],
         selfTarget: true,
         noeffect: true,
+        // the curse comes with first wearing it, not with attunement
+        data: { visibility: { requireMagic: false } },
       }),
       ...castFallbacks([{ spell: "False Life", charges: 1, activationType: "bonus", condition: FleshOfDendallen.CAST_CONDITION }]),
     ];
