@@ -12,13 +12,6 @@ export default class StellarBodies extends DDBEnricherData {
       splitDamage: true,
       noeffect: true,
       targetType: "creature",
-      data: {
-        range: {
-          override: true,
-          units: "ft",
-          value: "120",
-        },
-      },
     };
   }
 

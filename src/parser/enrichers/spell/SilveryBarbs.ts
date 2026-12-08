@@ -19,14 +19,12 @@ export default class SilveryBarbs extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateActivation: true,
-          generateRange: true,
           noSpellslot: true,
           activationOverride: {
             type: "special",
             value: null,
-            condition: "After the reroll, choose a creature you can see within 60 feet",
+            condition: "After the reroll, choose a creature you can see within range",
           },
-          rangeOverride: { units: "ft", value: 60 },
           targetOverride: {
             override: true,
             affects: { count: "1", type: "creature", choice: false, special: "" },

@@ -12,12 +12,6 @@ export default class DimensionDoor extends DDBEnricherData {
       activationType: "action",
       overrideActivation: true,
       data: {
-        range: {
-          override: true,
-          value: "500",
-          units: "ft",
-          special: "",
-        },
         target: {
           override: true,
           prompt: false,

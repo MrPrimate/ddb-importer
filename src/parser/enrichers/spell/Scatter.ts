@@ -15,17 +15,11 @@ export default class Scatter extends DDBEnricherData {
           generateConsumption: true,
           generateDamage: false,
           generateDuration: true,
-          generateRange: true,
           generateSave: false,
           generateTarget: true,
           activationOverride: {
             type: "special",
             condition: "After resolving willing creatures and failed saves",
-          },
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-            special: "",
           },
           targetOverride: {
             prompt: false,

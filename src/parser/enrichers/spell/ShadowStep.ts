@@ -32,8 +32,6 @@ export default class ShadowStep extends DDBEnricherData {
         target: { ...SELF_TARGET, affects: { count: "1", type: "self" } },
         build: {
           noeffect: true,
-          generateRange: true,
-          rangeOverride: { value: "60", units: "ft", special: "" },
         },
       }),
     ];

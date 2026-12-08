@@ -18,11 +18,6 @@ export default class SongOfTheShieldWall extends DDBEnricherData {
       overrideTemplate: true,
       overrideTarget: true,
       data: {
-        range: {
-          override: true,
-          value: "30",
-          units: "ft",
-        },
         target: {
           override: true,
           affects: {

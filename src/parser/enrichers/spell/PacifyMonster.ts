@@ -16,7 +16,6 @@ export default class PacifyMonster extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        range: { override: true, value: "60", units: "ft" },
         target: {
           override: true,
           // one more creature per slot level above 4th

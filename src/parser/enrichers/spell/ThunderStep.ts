@@ -39,17 +39,11 @@ export default class ThunderStep extends DDBEnricherData {
           generateConsumption: true,
           generateDamage: false,
           generateDuration: true,
-          generateRange: true,
           generateSave: false,
           generateTarget: true,
           activationOverride: {
             type: "special",
             condition: "As part of casting Thunder Step",
-          },
-          rangeOverride: {
-            value: "90",
-            units: "ft",
-            special: "",
           },
           targetOverride: {
             prompt: false,

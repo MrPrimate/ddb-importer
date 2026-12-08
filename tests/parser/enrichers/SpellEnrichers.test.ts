@@ -783,11 +783,11 @@ describe("native teleport spell activities", () => {
     expect(e.activity.data).not.toHaveProperty("macro");
   });
 
-  it("builds Dimension Door as a 500 ft group-capable teleport", () => {
+  it("builds Dimension Door as a group-capable teleport at the spell's range", () => {
     const e = build(SpellEnrichers.DimensionDoor);
     expect(e.type).toBe("teleport");
     expect(e.activity).toMatchObject({ name: "Teleport", activationType: "action" });
-    expect(e.activity.data.range).toMatchObject({ override: true, value: "500", units: "ft" });
+    expect(e.activity.data.range).toBeUndefined();
     expect(e.activity.data.target).toMatchObject({
       override: true,
       prompt: false,
@@ -806,10 +806,11 @@ describe("native teleport spell activities", () => {
       generateConsumption: true,
       generateDamage: false,
       generateSave: false,
-      rangeOverride: { value: "90", units: "ft" },
       targetOverride: { prompt: false, affects: { count: "2", type: "willing" } },
       durationOverride: { units: "inst", concentration: false },
     });
+    // the spell's own 90 feet, so an item cast that changes it reaches the teleport
+    expect(teleport.build.rangeOverride).toBeUndefined();
     expect(teleport.overrides).toMatchObject({ noConsumeTargets: true, noSpellslot: true });
   });
 
@@ -837,10 +838,10 @@ describe("native teleport spell activities", () => {
     expect(teleport.build).toMatchObject({
       noSpellslot: true,
       generateSave: false,
-      // 30 ft is the spell's range, the distance travelled is the separate 120 ft teleport value
-      rangeOverride: { value: "30", units: "ft" },
       targetOverride: { prompt: false, affects: { count: "5", type: "creature" } },
     });
+    // the targets are within the spell's own 30 ft range; the distance travelled is the separate 120 ft
+    expect(teleport.build.rangeOverride).toBeUndefined();
     expect(teleport.overrides).toMatchObject({
       noConsumeTargets: true,
       noSpellslot: true,
@@ -4411,5 +4412,24 @@ describe("DetectThoughts", () => {
     expect(legacy.activity.noeffect).toBe(true);
     // the official 2014 order: Cast, Probe Deeper, Detect Presence
     expect([casts[0].overrides.data.sort, legacy.activity.data.sort, casts[1].overrides.data.sort]).toEqual([100000, 200000, 300000]);
+  });
+});
+
+describe("spell loop-back fixes, set 2 (2026-12-08)", () => {
+  it("leaves Control Weather on the spell's own range, so an item cast can set one", () => {
+    const enricher = build(SpellEnrichers.ControlWeather);
+    expect(enricher.activity.data?.range).toBeUndefined();
+    expect(enricher.override?.data?.["system.range"]).toBeUndefined();
+  });
+
+  it("leaves the spell's own range to the activities that repeated it", () => {
+    for (const name of ["DimensionDoor", "PacifyMonster", "SongOfTheShieldWall", "StellarBodies"] as const) {
+      expect(build(SpellEnrichers[name]).activity.data?.range, name).toBeUndefined();
+    }
+    const shadowStep = build(SpellEnrichers.ShadowStep).additionalActivities[0];
+    expect(shadowStep.build.rangeOverride).toBeUndefined();
+    const barbs = build(SpellEnrichers.SilveryBarbs).additionalActivities.find((a: any) => a.init.name === "Ally Advantage");
+    expect(barbs.build.rangeOverride).toBeUndefined();
+    expect(barbs.build.activationOverride.condition).toContain("within range");
   });
 });
