@@ -37,8 +37,8 @@ export default class CrownOfDaffodils extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
     const changes = [
-      helper.unsignedAddChange("+1", 20, "system.bonuses.abilities.check"),
-      helper.unsignedAddChange("+1", 20, "system.bonuses.abilities.save"),
+      helper.unsignedAddChange("+1", 20, "system.rolls.ability.check.bonus"),
+      helper.unsignedAddChange("+1", 20, "system.rolls.ability.save.bonus"),
     ];
     return [
       {

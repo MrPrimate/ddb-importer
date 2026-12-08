@@ -86,8 +86,8 @@ export default class AristaWandOfTheSpire extends DDBEnricherData {
         name: "Arista: Arcane Mastery",
         changes: [
           helper.unsignedAddChange(bonus, 20, "system.bonuses.spell.dc"),
-          helper.unsignedAddChange(bonus, 20, "system.bonuses.msak.attack"),
-          helper.unsignedAddChange(bonus, 20, "system.bonuses.rsak.attack"),
+          helper.unsignedAddChange(bonus, 20, "system.rolls.attack.msak.bonus"),
+          helper.unsignedAddChange(bonus, 20, "system.rolls.attack.rsak.bonus"),
         ],
         options: { ...variant, description: "Variant property (5th level): +1 to spell attack rolls and spell save DC, +2 at 9th level and +3 at 17th. Enable it while active." },
       },

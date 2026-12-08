@@ -79,7 +79,7 @@ export default class SwallowMagic extends DDBEnricherData {
           description: `${checkDescription} The bonus applies to every check while this lasts: remove it after the check you chose.`,
         },
         changes: [
-          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.bonuses.abilities.check"),
+          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.rolls.ability.check.bonus"),
         ],
         daeSpecialDurations: ["isCheck", "isSkill"],
       },

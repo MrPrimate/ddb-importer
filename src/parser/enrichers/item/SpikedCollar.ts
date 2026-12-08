@@ -15,8 +15,8 @@ export default class SpikedCollar extends BeastCollar {
   collarChanges(bonus: string): IActiveEffectChangeData[] {
     const helper = DDBEnricherData.ChangeHelper;
     return ["mwak", "rwak"].flatMap((attack) => [
-      helper.unsignedAddChange(bonus, 20, `system.bonuses.${attack}.attack`),
-      helper.unsignedAddChange(bonus, 20, `system.bonuses.${attack}.damage`),
+      helper.unsignedAddChange(bonus, 20, `system.rolls.attack.${attack}.bonus`),
+      helper.unsignedAddChange(bonus, 20, `system.rolls.damage.${attack}.bonus`),
     ]);
   }
 

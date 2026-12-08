@@ -16,7 +16,7 @@ export default class StuddedCollar extends BeastCollar {
     const helper = DDBEnricherData.ChangeHelper;
     return [
       helper.unsignedAddChange(bonus, 20, "system.attributes.ac.bonus"),
-      helper.unsignedAddChange(bonus, 20, "system.bonuses.abilities.save"),
+      helper.unsignedAddChange(bonus, 20, "system.rolls.ability.save.bonus"),
     ];
   }
 

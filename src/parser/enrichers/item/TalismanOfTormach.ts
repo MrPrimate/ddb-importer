@@ -34,7 +34,7 @@ export default class TalismanOfTormach extends DDBEnricherData {
     return [{
       name: "Talisman of Tormach: Gore",
       activityMatch: TalismanOfTormach.FEAST,
-      changes: [DDBEnricherData.ChangeHelper.unsignedAddChange("1d6[necrotic]", 20, "system.bonuses.mwak.damage")],
+      changes: [DDBEnricherData.ChangeHelper.unsignedAddChange("1d6[necrotic]", 20, "system.rolls.damage.mwak.bonus")],
       options: {
         transfer: false,
         durationSeconds: 60,

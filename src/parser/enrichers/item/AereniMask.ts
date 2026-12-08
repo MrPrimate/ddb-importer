@@ -30,7 +30,7 @@ export default class AereniMask extends DDBEnricherData {
       {
         name: AereniMask.NAME,
         ac5eNever: true,
-        changes: [helper.unsignedAddChange("1d4", 20, "system.bonuses.abilities.check")],
+        changes: [helper.unsignedAddChange("1d4", 20, "system.rolls.ability.check.bonus")],
         options: { transfer: true, disabled: true, durationSeconds: null, expiry: null, description: `${description} Enable this effect for a qualifying check.` },
       },
     ];

@@ -27,11 +27,11 @@ export default class GrowingBountifulHarvest extends DDBEnricherData {
         name: "Bountiful Harvest: Growing",
         options: { durationSeconds: 12, description: "Add 1d4 to attack rolls and ability checks until the end of the cleric's next turn." },
         changes: [
-          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.bonuses.mwak.attack"),
-          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.bonuses.rwak.attack"),
-          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.bonuses.msak.attack"),
-          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.bonuses.rsak.attack"),
-          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.bonuses.abilities.check"),
+          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.rolls.attack.mwak.bonus"),
+          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.rolls.attack.rwak.bonus"),
+          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.rolls.attack.msak.bonus"),
+          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.rolls.attack.rsak.bonus"),
+          DDBEnricherData.ChangeHelper.unsignedAddChange("+1d4", 20, "system.rolls.ability.check.bonus"),
         ],
       },
     ];

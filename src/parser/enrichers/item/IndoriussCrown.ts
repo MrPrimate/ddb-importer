@@ -81,8 +81,8 @@ export default class IndoriussCrown extends DDBEnricherData {
         name: `Indorius's Crown: ${IndoriussCrown.PRESENCE}`,
         activityMatch: IndoriussCrown.PRESENCE,
         changes: [
-          ...["mwak", "rwak", "msak", "rsak"].map((type) => helper.unsignedAddChange("1d4", 20, `system.bonuses.${type}.attack`)),
-          helper.unsignedAddChange("1d4", 20, "system.bonuses.abilities.save"),
+          ...["mwak", "rwak", "msak", "rsak"].map((type) => helper.unsignedAddChange("1d4", 20, `system.rolls.attack.${type}.bonus`)),
+          helper.unsignedAddChange("1d4", 20, "system.rolls.ability.save.bonus"),
         ],
         options: {
           transfer: false,

@@ -34,11 +34,11 @@ describe("monster Flammable", () => {
     expect(weapon.effects).toHaveLength(1);
     expect(weapon.effects[0]).toMatchObject({ name: "Flammable: Ignited", options: { transfer: true, disabled: true } });
     expect(weapon.effects[0].changes.map((c: any) => [c.key, c.value])).toEqual([
-      ["system.bonuses.mwak.damage", "1d6[fire]"],
-      ["system.bonuses.rwak.damage", "1d6[fire]"],
+      ["system.rolls.damage.mwak.bonus", "1d6[fire]"],
+      ["system.rolls.damage.rwak.bonus", "1d6[fire]"],
     ]);
     const melee = feature(Flammable, "Flammable", "When the test furnace ignites, its melee attacks deal an additional 10 (3d6) fire damage until the flame is put out.");
-    expect(melee.effects[0].changes.map((c: any) => c.key)).toEqual(["system.bonuses.mwak.damage", "system.bonuses.msak.damage"]);
+    expect(melee.effects[0].changes.map((c: any) => c.key)).toEqual(["system.rolls.damage.mwak.bonus", "system.rolls.damage.msak.bonus"]);
   });
 
   it("reads a run-together 'anadditional' and leaves named actions to the GM", () => {

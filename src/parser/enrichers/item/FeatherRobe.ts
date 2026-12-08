@@ -105,7 +105,7 @@ export default class FeatherRobe extends DDBEnricherData {
     return [
       {
         name: "Feather Robe",
-        changes: [helper.unsignedAddChange("+1", 20, "system.bonuses.abilities.save")],
+        changes: [helper.unsignedAddChange("+1", 20, "system.rolls.ability.save.bonus")],
         // a foe yet to act: first round, before its turn (as Wand Expert); spell attacks from feature
         // activities too, which AC5e's isSpell misses
         ac5eChanges: this.feather === "Corvum"

@@ -50,8 +50,8 @@ export default class MagebaneBomb extends DDBEnricherData {
         name: "Magebane: Weapon",
         activityMatch: MagebaneBomb.THROW,
         changes: ["mwak", "rwak"].flatMap((type) => [
-          helper.signedAddChange("-1", 20, `system.bonuses.${type}.attack`),
-          helper.signedAddChange("-1", 20, `system.bonuses.${type}.damage`),
+          helper.signedAddChange("-1", 20, `system.rolls.attack.${type}.bonus`),
+          helper.signedAddChange("-1", 20, `system.rolls.damage.${type}.bonus`),
         ]),
         options: { transfer: false, durationSeconds: null, expiry: null, description: `The targeted weapon takes a -1 penalty to attack and damage rolls. This effect applies it to every weapon attack: disable it while attacking with another weapon. ${untilRest}` },
       },
@@ -65,8 +65,8 @@ export default class MagebaneBomb extends DDBEnricherData {
         name: "Magebane: Spellcaster",
         activityMatch: MagebaneBomb.THROW,
         changes: [
-          helper.signedAddChange("-1", 20, "system.bonuses.msak.attack"),
-          helper.signedAddChange("-1", 20, "system.bonuses.rsak.attack"),
+          helper.signedAddChange("-1", 20, "system.rolls.attack.msak.bonus"),
+          helper.signedAddChange("-1", 20, "system.rolls.attack.rsak.bonus"),
           helper.signedAddChange("-1", 20, "system.bonuses.spell.dc"),
         ],
         options: { transfer: false, durationSeconds: 60, description: "-1 penalty to hit with spell attacks, and the DCs of saving throws against your spells decrease by 1." },

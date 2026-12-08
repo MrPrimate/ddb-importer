@@ -54,8 +54,8 @@ export default class HideOfTheFeralGuardian extends DDBEnricherData {
       {
         name: "Hide of the Feral Guardian: Transformed",
         changes: [
-          helper.unsignedAddChange(bonus, 20, "system.bonuses.mwak.attack"),
-          helper.unsignedAddChange(bonus, 20, "system.bonuses.mwak.damage"),
+          helper.unsignedAddChange(bonus, 20, "system.rolls.attack.mwak.bonus"),
+          helper.unsignedAddChange(bonus, 20, "system.rolls.damage.mwak.bonus"),
         ],
         options: {
           transfer: true,

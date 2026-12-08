@@ -108,11 +108,11 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
         name: "Pyxis of Pandemonium: Blessed",
         activityMatch: PyxisOfPandemonium.REST,
         changes: [
-          helper.unsignedAddChange("1d4", 20, "system.bonuses.abilities.save"),
-          helper.unsignedAddChange("1d4", 20, "system.bonuses.mwak.attack"),
-          helper.unsignedAddChange("1d4", 20, "system.bonuses.msak.attack"),
-          helper.unsignedAddChange("1d4", 20, "system.bonuses.rwak.attack"),
-          helper.unsignedAddChange("1d4", 20, "system.bonuses.rsak.attack"),
+          helper.unsignedAddChange("1d4", 20, "system.rolls.ability.save.bonus"),
+          helper.unsignedAddChange("1d4", 20, "system.rolls.attack.mwak.bonus"),
+          helper.unsignedAddChange("1d4", 20, "system.rolls.attack.msak.bonus"),
+          helper.unsignedAddChange("1d4", 20, "system.rolls.attack.rwak.bonus"),
+          helper.unsignedAddChange("1d4", 20, "system.rolls.attack.rsak.bonus"),
         ],
         options: {
           transfer: false,

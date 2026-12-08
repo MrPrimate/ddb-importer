@@ -33,8 +33,8 @@ export default class Flammable extends _MonsterFeatureSupport {
     const C = _MonsterFeatureSupport.ChangeHelper;
     const value = `${bonus.formula}[${bonus.type}]`;
     const keys = bonus.melee
-      ? ["system.bonuses.mwak.damage", "system.bonuses.msak.damage"]
-      : ["system.bonuses.mwak.damage", "system.bonuses.rwak.damage"];
+      ? ["system.rolls.damage.mwak.bonus", "system.rolls.damage.msak.bonus"]
+      : ["system.rolls.damage.mwak.bonus", "system.rolls.damage.rwak.bonus"];
     return [
       {
         name: `${this.key}: Ignited`,

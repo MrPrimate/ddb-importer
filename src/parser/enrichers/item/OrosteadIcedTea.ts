@@ -85,7 +85,7 @@ export default class OrosteadIcedTea extends DDBEnricherData {
     // only when the ability is your spellcasting ability
     const spellcasting = (ability: string) => {
       const conditions = helper.conditions({ k: "attributes.spellcasting", o: "exact", v: ability });
-      return ["system.bonuses.msak.attack", "system.bonuses.rsak.attack", "system.bonuses.spell.dc"]
+      return ["system.rolls.attack.msak.bonus", "system.rolls.attack.rsak.bonus", "system.bonuses.spell.dc"]
         .map((key) => ({ ...helper.unsignedAddChange("2", 20, key), conditions }));
     };
     const label: Record<string, string> = { str: "Strength", dex: "Dexterity", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };

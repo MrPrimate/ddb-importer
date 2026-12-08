@@ -96,11 +96,11 @@ export default class StatusRider extends _MonsterFeatureSupport {
       "Giggling Magic": [{
         name: "Giggling",
         changes: [
-          C.unsignedAddChange("-1d6", 20, "system.bonuses.abilities.check"),
-          C.unsignedAddChange("-1d6", 20, "system.bonuses.msak.attack"),
-          C.unsignedAddChange("-1d6", 20, "system.bonuses.mwak.attack"),
-          C.unsignedAddChange("-1d6", 20, "system.bonuses.rsak.attack"),
-          C.unsignedAddChange("-1d6", 20, "system.bonuses.rwak.attack"),
+          C.unsignedAddChange("-1d6", 20, "system.rolls.ability.check.bonus"),
+          C.unsignedAddChange("-1d6", 20, "system.rolls.attack.msak.bonus"),
+          C.unsignedAddChange("-1d6", 20, "system.rolls.attack.mwak.bonus"),
+          C.unsignedAddChange("-1d6", 20, "system.rolls.attack.rsak.bonus"),
+          C.unsignedAddChange("-1d6", 20, "system.rolls.attack.rwak.bonus"),
         ],
         durationSeconds: 60,
       }],

@@ -19,7 +19,7 @@ export default class FuriousTempo extends Generic {
           description: "Add your Charisma modifier to the damage of attacks you make.",
         },
         changes: ["mwak", "rwak", "msak", "rsak"].map((type) =>
-          DDBEnricherData.ChangeHelper.signedAddChange("@abilities.cha.mod", 20, `system.bonuses.${type}.damage`),
+          DDBEnricherData.ChangeHelper.signedAddChange("@abilities.cha.mod", 20, `system.rolls.damage.${type}.bonus`),
         ),
       },
     ];

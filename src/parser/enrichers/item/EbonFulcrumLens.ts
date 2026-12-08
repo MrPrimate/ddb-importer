@@ -73,9 +73,9 @@ export default class EbonFulcrumLens extends DDBEnricherData {
         name: "Ebon Fulcrum Lens: Unholy Power",
         activityMatch: EbonFulcrumLens.REJUVENATE,
         changes: [
-          helper.signedAddChange("1", 20, "system.bonuses.abilities.save"),
-          helper.signedAddChange("1", 20, "system.bonuses.msak.attack"),
-          helper.signedAddChange("1", 20, "system.bonuses.rsak.attack"),
+          helper.signedAddChange("1", 20, "system.rolls.ability.save.bonus"),
+          helper.signedAddChange("1", 20, "system.rolls.attack.msak.bonus"),
+          helper.signedAddChange("1", 20, "system.rolls.attack.rsak.bonus"),
         ],
         options: { transfer: false, durationSeconds: 86400, description: "A +1 bonus to saving throws and spell attack rolls for 24 hours after rejuvenating." },
       },

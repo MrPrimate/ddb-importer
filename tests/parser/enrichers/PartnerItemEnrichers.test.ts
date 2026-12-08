@@ -531,8 +531,8 @@ describe("small partner books item pass, third set (2026-12-06)", () => {
     }
     const spiked = named(ItemEnrichers.SpikedCollar, "Spiked Collar +3", 228).effects[0].changes;
     expect(spiked.map((change: any) => [change.key, change.value])).toEqual([
-      ["system.bonuses.mwak.attack", "+3"], ["system.bonuses.mwak.damage", "+3"],
-      ["system.bonuses.rwak.attack", "+3"], ["system.bonuses.rwak.damage", "+3"],
+      ["system.rolls.attack.mwak.bonus", "+3"], ["system.rolls.damage.mwak.bonus", "+3"],
+      ["system.rolls.attack.rwak.bonus", "+3"], ["system.rolls.damage.rwak.bonus", "+3"],
     ]);
     const studded = named(ItemEnrichers.StuddedCollar, "Studded Collar", 228).effects[0].changes;
     expect(studded.every((change: any) => change.value === "+1")).toBe(true);
@@ -1803,7 +1803,7 @@ describe("small partner books item pass, tenth set (2026-12-07)", () => {
     expect(sword.additionalActivities[2].overrides.data.damage.parts[0]).toMatchObject({ custom: { enabled: true, formula: "1" }, types: ["maximum"] });
     expect(sword.additionalActivities[3].build.saveOverride).toMatchObject({ ability: ["con"], dc: { formula: "20" } });
     expect(effect(sword, "Aspirant").changes.map((change: any) => change.key))
-      .toEqual(["system.bonuses.mwak.damage", "system.bonuses.rwak.damage", "system.abilities.con.save.roll.mode"]);
+      .toEqual(["system.rolls.damage.mwak.bonus", "system.rolls.damage.rwak.bonus", "system.abilities.con.save.roll.mode"]);
     expect(effect(sword, "Dämglesvir: Unmending").changes[0]).toMatchObject({ key: "system.traits.di.value", value: "healing" });
     sword.data.system.activities = {
       base: { type: "attack", name: "" },

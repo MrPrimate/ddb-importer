@@ -4839,7 +4839,7 @@ describe("Explorer's Guide to Wildemount item pass (2026-11-30)", () => {
     const venom = (stage: string) => named(staged(ItemEnrichers.SilkenSpite, stage).additionalActivities, "Spite Venom").build.saveOverride.dc.formula;
     expect([venom(" (Dormant)"), venom(" (Awakened)"), venom(" (Exalted)")]).toEqual(["13", "15", "17"]);
     expect(named(staged(ItemEnrichers.SilkenSpite, " (Exalted)").additionalActivities, "Shadow Step").init.type).toBe("teleport");
-    expect(staged(ItemEnrichers.HideOfTheFeralGuardian, " (Awakened)").effects[0].changes[0]).toMatchObject({ key: "system.bonuses.mwak.attack", value: "2" });
+    expect(staged(ItemEnrichers.HideOfTheFeralGuardian, " (Awakened)").effects[0].changes[0]).toMatchObject({ key: "system.rolls.attack.mwak.bonus", value: "2" });
     expect(named(staged(ItemEnrichers.Grovelthrash, " (Dormant)").additionalActivities, "Retaliation")).toBeUndefined();
     // its own once-per-dawn use: a munch that ships the spells clears the item's uses
     expect(named(staged(ItemEnrichers.Grovelthrash, " (Awakened)").additionalActivities, "Retaliation").overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });

@@ -78,8 +78,8 @@ export default class Damglesvir extends DDBEnricherData {
       {
         name: "Aspirant",
         changes: [
-          helper.unsignedAddChange("1d6[force]", 20, "system.bonuses.mwak.damage"),
-          helper.unsignedAddChange("1d6[force]", 20, "system.bonuses.rwak.damage"),
+          helper.unsignedAddChange("1d6[force]", 20, "system.rolls.damage.mwak.bonus"),
+          helper.unsignedAddChange("1d6[force]", 20, "system.rolls.damage.rwak.bonus"),
           helper.disadvantageAbilitySaveChange("con"),
         ],
         options: {

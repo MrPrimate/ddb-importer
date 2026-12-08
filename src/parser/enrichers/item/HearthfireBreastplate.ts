@@ -95,7 +95,7 @@ export default class HearthfireBreastplate extends DDBEnricherData {
         },
         changes: [
           helper.unsignedAddChange("2", 20, "system.attributes.ac.bonus"),
-          helper.unsignedAddChange("2", 20, "system.bonuses.abilities.save"),
+          helper.unsignedAddChange("2", 20, "system.rolls.ability.save.bonus"),
           helper.abilitySaveRollModeChange("dex", -1),
         ],
       },
