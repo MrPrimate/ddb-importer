@@ -3141,23 +3141,47 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   /**
+   * Half-damage wordings items use beyond `DDBDescriptions.halfOnSuccess`: "A successful DC 12 Dexterity
+   * saving throw halves the damage", "or half that much damage on a successful one".
+   */
+  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\bhalf (?:as|that) much(?: damage)?[^.]{0,20}? on a success/i;
+
+  /**
    * What a success on the item's own save does to its damage. dnd5e reads a blank outcome as half, but
    * an item's save halves only when its text says so ("or half as much damage on a successful one"):
-   * "succeed or take 2d6 poison damage" deals nothing on a success. On an item describing several saves,
-   * the save's own damage text can say half; with no half anywhere it is none, and half wording that
-   * follows another save leaves dnd5e's default, as the sentence may be either's (Skylit Greaves). Null
-   * also when the primary is not a save (a weapon's attack).
+   * "succeed or take 2d6 poison damage" deals nothing on a success. Damage taken before a save that only
+   * decides a condition ("you take 4d6 Poison damage and must succeed on a saving throw or have the
+   * Poisoned condition") is full either way. On an item describing several saves, the save's own damage
+   * text can say half; with no half anywhere it is none, and half wording that follows another save
+   * leaves dnd5e's default, as the sentence may be either's (Skylit Greaves). Null also when the primary
+   * is not a save (a weapon's attack, a tool's check, an enricher's other type).
    */
-  get #primaryOnSave(): "half" | "none" | null {
+  get #primaryOnSave(): "half" | "none" | "full" | null {
     const save = this.actionData.save;
-    if (!save || ["weapon", "staff"].includes(this.parsingType ?? "")) return null;
+    if (!save || this.documentType === "container" || ["tool", "weapon", "staff"].includes(this.parsingType ?? "")) return null;
+    const enricherType = this.enricher.type ?? this.enricher.activity?.type;
+    if (enricherType && enricherType !== "save") return null;
     const html = DDBDescriptions.stripTables(this.#primaryDescription);
     const whole = DDBDescriptions.plainText(html);
     const own = new Set(DDBDescriptions.parseSaves(html).map((parsed) => DDBDescriptions.saveKey(parsed))).size > 1
       ? DDBDescriptions.saveDamageTexts(html).get(DDBDescriptions.saveKey(save)) ?? whole
       : whole;
-    if (DDBDescriptions.halfOnSuccess(own) || DDBDescriptions.saveRiderOutcome(html, save)?.half === true) return "half";
-    return DDBDescriptions.halfOnSuccess(whole) ? null : "none";
+    const halves = (text: string) => DDBDescriptions.halfOnSuccess(text) || DDBItem.ITEM_HALF_ON_SUCCESS.test(text);
+    const rider = DDBDescriptions.saveRiderOutcome(html, save);
+    if (halves(own) || rider?.half === true) return "half";
+    if (rider && DDBItem.#damageBeforeConditionSave(rider)) return "full";
+    return halves(whole) ? null : "none";
+  }
+
+  /**
+   * Whether a save's sentence deals its damage before the save, untied to it, and the failure adds no
+   * damage of its own: the save only decides a condition, so the damage lands whatever the roll.
+   */
+  static #damageBeforeConditionSave(rider: { sentence: string; failure: string }): boolean {
+    const savePhrase = rider.sentence.search(/saving throw|\bsave\b/i);
+    if (savePhrase <= 0 || DDBDescriptions.SAVE_DAMAGE_TIE.test(rider.sentence)) return false;
+    if (DDBDescriptions.parseDamageParts(rider.sentence.slice(0, savePhrase)).parts.length === 0) return false;
+    return DDBDescriptions.parseDamageParts(rider.failure).parts.length === 0;
   }
 
   /** Who a save in the item's text is aimed at, read from a piece of it; a save always affects a creature. */

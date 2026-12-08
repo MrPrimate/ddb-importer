@@ -2,7 +2,8 @@
 /**
  * An item's own save deals half damage on a success only when its text says so: dnd5e reads a blank
  * outcome as half, so DDBItem sets the primary save's `damage.onSave` from the text ("succeed or take"
- * is none). Where half wording follows another of the item's saves, the outcome stays blank. Built on
+ * is none), and damage dealt before a save that only decides a condition is full. Where half wording
+ * follows another of the item's saves, the outcome stays blank. Built on
  * real DDB payloads from the private audit fixture submodule (tests/audit/fixtures/items). Skips when
  * the submodule is not populated.
  */
@@ -10,9 +11,12 @@ import { findItemDefinitions, importFixtureItems, itemFixturesPresent, setupItem
 
 // definition ids are only unique per entity type, so items are picked by DDB's definitionKey
 const POTION_OF_POISON = "112130694:9228937";
+const POTION_OF_POISON_2014 = "112130694:4712";
+const BEAD_OF_FORCE = "112130694:9180132";
 const DUST_OF_DRYNESS = "112130694:9228523";
+const GUNPOWDER_KEG = "2103445194:198";
 const SKYLIT_GREAVES = "112130694:9445503";
-const WANTED = [POTION_OF_POISON, DUST_OF_DRYNESS, SKYLIT_GREAVES];
+const WANTED = [POTION_OF_POISON, POTION_OF_POISON_2014, BEAD_OF_FORCE, DUST_OF_DRYNESS, GUNPOWDER_KEG, SKYLIT_GREAVES];
 
 describe.skipIf(!itemFixturesPresent())("an item's own save outcome", () => {
   let built = new Map<string, any>();
@@ -31,11 +35,17 @@ describe.skipIf(!itemFixturesPresent())("an item's own save outcome", () => {
   };
 
   it("deals nothing on a success when the text has no half", () => {
-    expect(outcomes(POTION_OF_POISON)).toEqual(["none"]);
+    expect(outcomes(BEAD_OF_FORCE)).toEqual(["none"]);
+  });
+
+  it("deals the damage either way when the save only decides a condition", () => {
+    expect(outcomes(POTION_OF_POISON)).toEqual(["full"]);
+    expect(outcomes(POTION_OF_POISON_2014)).toEqual(["full"]);
   });
 
   it("halves on a success when the text says so", () => {
     expect(outcomes(DUST_OF_DRYNESS)).toEqual(["half"]);
+    expect(outcomes(GUNPOWDER_KEG)).toEqual(["half"]);
   });
 
   it("leaves dnd5e's default when half wording follows another save", () => {
