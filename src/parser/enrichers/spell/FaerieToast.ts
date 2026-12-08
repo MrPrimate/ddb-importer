@@ -134,6 +134,8 @@ export default class FaerieToast extends DDBEnricherData {
           durationSeconds: 60,
           description: "A fly speed equal to your walking speed. If you are not standing on a horizontal surface at the end of your turn, you fall.",
         },
+        // the participant's walking speed: DAE's legacy application mode would fill @ from the caster
+        data: { flags: { dae: { applicationMode: "dnd5e" } } },
         changes: [
           DDBEnricherData.ChangeHelper.upgradeChange("@attributes.movement.speeds.walk", 20, "system.attributes.movement.speeds.fly"),
         ],

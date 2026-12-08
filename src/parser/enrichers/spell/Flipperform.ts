@@ -21,6 +21,8 @@ export default class Flipperform extends DDBEnricherData {
         options: {
           description: "You have webbed fingers and a swimming speed equal to your walking speed.",
         },
+        // the target's walking speed: DAE's legacy application mode would fill @ from the caster
+        data: { flags: { dae: { applicationMode: "dnd5e" } } },
         changes: [
           DDBEnricherData.ChangeHelper.upgradeChange("@attributes.movement.speeds.walk", 5, "system.attributes.movement.speeds.swim"),
         ],

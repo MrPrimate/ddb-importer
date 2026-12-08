@@ -127,6 +127,9 @@ export default abstract class GrimHollowCurse extends DDBEnricherData {
         expiry: effect.expiry ?? null,
         description: effect.description,
       },
+      // a curse's changes read the cursed creature's data (Ravenous Hunger's level): DAE's legacy
+      // application mode would fill @ from the caster
+      data: { flags: { dae: { applicationMode: "dnd5e" } } },
       ...(effect.changes ? { changes: effect.changes } : {}),
       ...(effect.midiChanges ? { midiChanges: effect.midiChanges } : {}),
       ...(effect.ac5eChanges ? { ac5eChanges: effect.ac5eChanges } : {}),

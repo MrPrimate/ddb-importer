@@ -4,6 +4,7 @@
  * application mode, which keeps `@` for the target instead of DAE's legacy mode filling it from the user.
  */
 import { DDBItemEnricher, ItemEnrichers } from "../../../src/parser/enrichers/_module";
+import * as SpellEnrichers from "../../../src/parser/enrichers/spell/_module";
 import DDBEnricherData from "../../../src/parser/enrichers/data/DDBEnricherData";
 import DDBItemActivity from "../../../src/parser/activities/DDBItemActivity";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
@@ -46,5 +47,18 @@ describe("DAE application mode on applied effects", () => {
     expect(gold.transfer).toBe(false);
     expect(gold.system!.changes![0]).toMatchObject({ key: "system.attributes.movement.speeds.climb", value: "@attributes.movement.speeds.walk" });
     expect(gold.flags?.dae?.applicationMode).toBe("dnd5e");
+  });
+
+  it.each([
+    ["Spider Climb", SpellEnrichers.SpiderClimb, undefined],
+    ["Syluns Viper", SpellEnrichers.SylunsViper, "Spectral Snake"],
+    ["Faerie Toast", SpellEnrichers.FaerieToast, "Faerie Toast: Gossamer Wings"],
+    ["Flipperform", SpellEnrichers.Flipperform, "Flipperform"],
+    ["Curse of Ravenous Hunger", SpellEnrichers.CurseOfRavenousHunger, "Curse of Ravenous Hunger: Stage 2"],
+  ])("%s reads the target's own data", (name, Enricher, effectName) => {
+    const hints = makeEnricherData(Enricher as unknown as TConstructor, { name, data: { name } }).effects;
+    const hint = hints.find((effect) => effect.name === effectName)!;
+    expect(hint.changes?.some((change) => String(change.value).includes("@"))).toBe(true);
+    expect(hint.data?.flags?.dae?.applicationMode).toBe("dnd5e");
   });
 });
