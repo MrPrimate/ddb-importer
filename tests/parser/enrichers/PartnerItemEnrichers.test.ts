@@ -2602,3 +2602,223 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", (
   });
 
 });
+
+describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", () => {
+
+  const ob = (Enricher: TEnricher, name: string, parsingType = "consumable") => named(Enricher, name, 160, {}, parsingType);
+  const changes = (hint: any) => hint.changes.map((change: any) => [change.key, change.value, change.type]);
+
+  it("tracks the long-lived flavour potions on the drinker", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.Paranoia, "Paranoia"],
+      [ItemEnrichers.Pathseeking, "Pathseeking"],
+      [ItemEnrichers.PerfectMemory, "Perfect Memory"],
+      [ItemEnrichers.Pigment, "Pigment"],
+      [ItemEnrichers.PocketStomach, "Pocket Stomach"],
+      [ItemEnrichers.PotionOfReprieve, "Potion of Reprieve"],
+      [ItemEnrichers.ProjectedThoughts, "Projected Thoughts"],
+      [ItemEnrichers.SimulacrumElixir, "Simulacrum Elixir"],
+      [ItemEnrichers.SpiritAppendage, "Spirit Appendage"],
+    ] as [TEnricher, string][]) {
+      const potion = ob(Enricher, name);
+      expect(potion.override.trackingEffect).toBe(true);
+      expect(potion.activity).toMatchObject({ name: "Drink", targetType: "self", rangeSelf: true });
+    }
+    expect(ob(ItemEnrichers.SpiritAppendage, "Spirit Appendage").activity.data.roll).toMatchObject({ formula: "1d12", name: "Days" });
+  });
+
+  it("applies the drunk benefits as timed effects on the drinker", () => {
+    expect(changes(effect(ob(ItemEnrichers.PotionOfSoftSteps, "Potion of Soft Steps"), "Potion of Soft Steps")))
+      .toEqual([["system.skills.ste.roll.bonus", "2", "add"]]);
+    expect(changes(effect(ob(ItemEnrichers.SharpMind, "Sharp Mind"), "Sharp Mind")))
+      .toEqual([["system.abilities.int.save.roll.bonus", "2", "add"], ["system.traits.dr.value", "psychic", "add"]]);
+    expect(changes(effect(ob(ItemEnrichers.SheepDragonBrew, "Sheep Dragon Brew"), "Sheep Dragon Brew")))
+      .toEqual([["system.attributes.ac.bonus", "+1", "add"], ["system.traits.dr.value", "cold", "add"]]);
+    expect(changes(effect(ob(ItemEnrichers.SkySwimming, "Sky Swimming"), "Sky Swimming")))
+      .toEqual([["system.attributes.movement.speeds.fly", "15", "upgrade"], ["system.attributes.movement.hover", "true", "override"]]);
+    expect(changes(effect(ob(ItemEnrichers.Slugskin, "Slugskin"), "Slugskin"))).toEqual([["system.traits.dr.value", "piercing", "add"]]);
+    expect(changes(effect(ob(ItemEnrichers.SoftPaw, "Soft Paw"), "Soft Paw"))[0][0]).toBe("system.abilities.dex.check.roll.mode");
+    for (const [Enricher, name, seconds] of [
+      [ItemEnrichers.PotionOfSoftSteps, "Potion of Soft Steps", 600],
+      [ItemEnrichers.SharpMind, "Sharp Mind", 28800],
+      [ItemEnrichers.SheepDragonBrew, "Sheep Dragon Brew", 3600],
+      [ItemEnrichers.SkySwimming, "Sky Swimming", 600],
+      [ItemEnrichers.Slugskin, "Slugskin", 60],
+      [ItemEnrichers.SoftPaw, "Soft Paw", 600],
+    ] as [TEnricher, string, number][]) {
+      const potion = ob(Enricher, name);
+      expect(potion.clearAutoEffects).toBe(true);
+      expect(potion.activity).toMatchObject({ name: "Drink", targetType: "self" });
+      expect(effect(potion, name).options).toMatchObject({ transfer: false, durationSeconds: seconds });
+    }
+    const salyri = ob(ItemEnrichers.SpiritOfSalyri, "Spirit of Salyri").effects;
+    expect(salyri.map((hint: any) => changes(hint)[0][1])).toEqual(["lgt", "med", "hvy", "shl"]);
+    expect(salyri[0]).toMatchObject({ name: "Spirit of Salyri: Light Armor", options: { durationSeconds: 86400 } });
+  });
+
+  it("gives the conditional Advantages as AC5e opt-ins on the skill", () => {
+    for (const [Enricher, name, skill] of [
+      [ItemEnrichers.ParadisePlumage, "Paradise Plumage", "prf"],
+      [ItemEnrichers.PigSnout, "Pig Snout", "prc"],
+      [ItemEnrichers.SuperSinging, "Super Singing", "prf"],
+    ] as [TEnricher, string, string][]) {
+      const hint = effect(ob(Enricher, name), name);
+      expect(hint.changes).toBeUndefined();
+      expect(hint.ac5eChanges[0]).toMatchObject({
+        key: "flags.automated-conditions-5e.skill.advantage",
+        value: expect.stringContaining(`optin; skill.${skill}; name=${name}`),
+      });
+    }
+  });
+
+  it("drinks the lasting potions as self-enchantments revealing their follow-ups", () => {
+    for (const [Enricher, name, rider, seconds] of [
+      [ItemEnrichers.PhotosyntheticSkin, "Photosynthetic Skin", "Sunlit Hour", "24"],
+      [ItemEnrichers.Prickleskin, "Prickleskin", "Spines", "1"],
+      [ItemEnrichers.RapidWithdrawal, "Rapid Withdrawal", "Withdraw", "1"],
+      [ItemEnrichers.PumpkinPatchGuard, "Pumpkin Patch Guard", "Lantern Gaze", "1"],
+      [ItemEnrichers.SeveredReaction, "Severed Reaction", "Second Reaction", ""],
+    ] as [TEnricher, string, string, string][]) {
+      const potion = ob(Enricher, name);
+      expect(potion.type).toBe("enchant");
+      expect(potion.activity.data.duration.value).toBe(seconds);
+      expect(potion.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId(rider)]);
+    }
+    expect(ob(ItemEnrichers.SeveredReaction, "Severed Reaction").activity.data.duration.units).toBe("perm");
+    expect(ob(ItemEnrichers.SeveredReaction, "Severed Reaction").additionalActivities[0].overrides.data.damage.parts[0].custom)
+      .toEqual({ enabled: true, formula: "floor(@details.level / 2)" });
+    expect(ob(ItemEnrichers.RapidWithdrawal, "Rapid Withdrawal").additionalActivities[0].overrides.activationType).toBe("reaction");
+
+    const pumpkin = ob(ItemEnrichers.PumpkinPatchGuard, "Pumpkin Patch Guard");
+    expect(pumpkin.additionalActivities[0].overrides.data.target.template).toMatchObject({ type: "cone", size: "15" });
+    const fire = effect(pumpkin, "Pumpkin Patch Guard: Faerie Fire");
+    expect(fire.activityMatch).toBe("Lantern Gaze");
+    expect(fire.ac5eChanges[0].key).toBe("flags.automated-conditions-5e.grants.attack.advantage");
+    expect(fire.midiChanges[0].key).toBe("flags.midi-qol.grants.advantage.attack.all");
+
+    const glow = ob(ItemEnrichers.RatatamsGlowskinElixir, "Ratatam's Glowskin Elixir");
+    expect(glow.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId("Intensify"), itemActivityId("Flare")]);
+    expect(changes(glow.effects[0])).toEqual([["token.light.dim", "10", "upgrade"]]);
+    const flare = glow.additionalActivities[1].overrides;
+    expect(flare.data).toMatchObject({
+      uses: { max: "1" },
+      save: { ability: ["con"], dc: { formula: "16" } },
+      target: { template: { type: "radius", size: "30" } },
+    });
+    expect(effect(glow, "Ratatam's Glowskin Elixir: Blinded")).toMatchObject({ statuses: ["Blinded"], options: { durationSeconds: 60 } });
+    expect(changes(effect(glow, "Ratatam's Glowskin Elixir: Intensified")))
+      .toEqual([["token.light.bright", "10", "upgrade"], ["token.light.dim", "20", "upgrade"]]);
+  });
+
+  it("throws and pours the potions at what they affect", () => {
+    const distress = ob(ItemEnrichers.RespiratoryDistress, "Respiratory Distress");
+    expect(distress.activity.data).toMatchObject({ range: { value: "60" }, target: { template: { type: "sphere", size: "15" } } });
+    expect(effect(distress, "Respiratory Distress: Coughing")).toMatchObject({ options: { expiry: "targetStart" } });
+    const smoke = ob(ItemEnrichers.SeekingSmoke, "Seeking Smoke");
+    expect(smoke.activity).toMatchObject({ targetType: "creature", data: { range: { value: "30" } } });
+    expect(changes(effect(smoke, "Coated in Smoke"))).toEqual([["system.skills.ste.roll.mode", "-1", "add"]]);
+    const repellent = ob(ItemEnrichers.SpiritRepellent, "Spirit Repellent");
+    expect(repellent.activity.data.target.template).toMatchObject({ type: "radius", size: "30" });
+    expect(repellent.additionalActivities[0]).toMatchObject({
+      init: { name: "Pour", type: "save" },
+      build: { saveOverride: { ability: ["cha"], dc: { formula: "15" } }, targetOverride: { template: { type: "sphere", size: "30" } } },
+      overrides: { addItemConsume: true, itemConsumeValue: "1" },
+    });
+    expect(effect(repellent, "Repelled by Spirit Repellent").activitiesMatch).toEqual(["Drink", "Pour"]);
+    const stink = ob(ItemEnrichers.StinkBrew, "Stink Brew");
+    expect(stink.activity.data).toMatchObject({ roll: { formula: "1d4" }, target: { template: { type: "radius", size: "15" } } });
+    for (const [Enricher, name, type] of [
+      [ItemEnrichers.PocketPortal, "Pocket Portal", "space"],
+      [ItemEnrichers.PotionOfAttunement, "Potion of Attunement", "object"],
+      [ItemEnrichers.PotionOfFreezing, "Potion of Freezing", "object"],
+      [ItemEnrichers.SecretPath, "Secret Path", "object"],
+    ] as [TEnricher, string, string][]) {
+      expect(ob(Enricher, name).activity.data.target.affects).toMatchObject({ type, count: "1" });
+    }
+    expect(ob(ItemEnrichers.SpiritualRebuke, "Spiritual Rebuke").activity.data).toMatchObject({
+      target: { template: { type: "cube", size: "10" } },
+      duration: { value: "1", units: "year" },
+    });
+    const sweets = ob(ItemEnrichers.SpiritSweets, "Spirit Sweets");
+    expect(sweets.activity.data.roll).toMatchObject({ formula: "1d4", name: "Days" });
+    expect(sweets.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("casts the potions' and the bike's spells, without the parse's bare utilities", () => {
+    for (const [Enricher, name, spell, activation] of [
+      [ItemEnrichers.RubyRedBike, "Ruby Red Bike", "Wall of Fire", "action"],
+      [ItemEnrichers.ShadowChild, "Shadow Child", "Unseen Servant", "bonus"],
+    ] as [TEnricher, string, string, string][]) {
+      const item = ob(Enricher, name, "wondrous");
+      expect(item.stopDefaultActivity).toBe(true);
+      expect(item.additionalActivities[0]).toMatchObject({
+        init: { name: spell, type: "cast" },
+        overrides: { addSpellUuid: spell, addItemConsume: true, itemConsumeValue: "1", data: { activation: { type: activation } } },
+      });
+      expect(item.additionalActivities[1].init.name).toBe(`Cast ${spell}`);
+    }
+    // DDB's item spell makes the bike per-spell, which clears the parsed dawn pool
+    expect(ob(ItemEnrichers.RubyRedBike, "Ruby Red Bike", "wondrous").override.uses)
+      .toMatchObject({ max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    const fog = ob(ItemEnrichers.PotionOfFog, "Potion of Fog");
+    expect(fog.stopDefaultActivity).toBe(true);
+    fog.data.system.activities = { cast: { type: "cast", name: "Fog Cloud (Potion of Fog)", spell: { properties: ["vocal", "somatic", "material"] } } };
+    return fog.cleanup().then(() => {
+      expect(fog.data.system.activities.cast.spell.properties).toEqual(["vocal", "somatic", "material", "concentration"]);
+      expect(fog.data.system.activities.cast.range).toMatchObject({ units: "self", override: true });
+    });
+  });
+
+  it("builds the wondrous items' uses, checks and attacks", () => {
+    const urn = ob(ItemEnrichers.RoakesClayUrn, "Roake's Clay Urn", "wondrous");
+    expect(urn.override.uses).toMatchObject({ max: "1", recovery: [] });
+    expect(urn.activity).toMatchObject({ itemConsumeValue: "99 * @item.uses.spent", data: { range: { value: "30" } } });
+    expect(urn.additionalActivities[0]).toMatchObject({ init: { name: "Spirit Sealed" }, overrides: { addItemConsume: true, itemConsumeValue: "1" } });
+
+    const scarf = ob(ItemEnrichers.ScarfOfMuffling, "Scarf of Muffling", "wondrous");
+    expect(scarf.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(scarf.activity).toMatchObject({ targetType: "creature", noTemplate: true, data: { range: { value: "60" } } });
+    expect(scarf.additionalActivities[0].build.checkOverride).toMatchObject({ ability: "str", dc: { formula: "14" } });
+    expect(effect(scarf, "Muffled").activityMatch).toBe("Throw the Scarf");
+
+    expect(ob(ItemEnrichers.PunchCard, "Punch Card", "wondrous").override.uses).toMatchObject({ max: "10", recovery: [] });
+
+    const cassettes = ob(ItemEnrichers.SunbakedCassettes, "Sunbaked Cassettes", "wondrous");
+    expect(cassettes.activity).toMatchObject({ noConsumeTargets: true, data: { roll: { formula: "1d4" } } });
+    expect(cassettes.additionalActivities[0].overrides).toMatchObject({
+      addItemConsume: true,
+      additionalConsumptionTargets: [{ type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level" } }],
+      data: { consumption: { scaling: { allowed: true, max: "3" } } },
+    });
+
+    expect(effect(ob(ItemEnrichers.ScuttlingLantern, "Scuttling Lantern", "wondrous"), "Scuttling Lantern").changes)
+      .toEqual([expect.objectContaining({ key: "token.light.bright", value: "30" }), expect.objectContaining({ key: "token.light.dim", value: "60" })]);
+
+    const boots = ob(ItemEnrichers.SeaSinkBoots, "Sea Sink Boots", "consumable");
+    expect(boots.documentStub).toMatchObject({ documentType: "equipment", parsingType: "wondrous" });
+    expect(boots.stopDefaultActivity).toBe(true);
+    expect(effect(boots, "Sea Sink Boots").options.transfer).toBe(true);
+    expect(effect(boots, "Sea Sink Boots").changes.filter((change: any) => change.type === "downgrade")).toHaveLength(5);
+
+    const lid = ob(ItemEnrichers.PotLid, "Pot Lid", "armor");
+    expect(lid.type).toBe("attack");
+    expect(lid.activity).toMatchObject({
+      activationType: "bonus",
+      data: { attack: { ability: "str" }, damage: { includeBase: false, parts: [{ custom: { formula: "1d4 + min(0, @mod)" }, types: ["bludgeoning"] }] } },
+    });
+    const hook = ob(ItemEnrichers.ShepherdCrook, "Shepherd Crook", "weapon").additionalActivities[0];
+    expect(hook).toMatchObject({
+      init: { name: "Hook", type: "check" },
+      build: { checkOverride: { ability: "str" }, activationOverride: { type: "bonus" } },
+      overrides: { data: { range: { value: "10", units: "ft" } } },
+    });
+
+    const split = ob(ItemEnrichers.SplinterWeapon, "Splinter Longbow", "weapon").additionalActivities[0];
+    expect(split).toMatchObject({
+      init: { name: "Split Shot", type: "attack" },
+      build: { includeBaseDamage: true },
+      overrides: { data: { target: { affects: { type: "creature", count: "2" } } } },
+    });
+  });
+
+});

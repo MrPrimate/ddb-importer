@@ -600,6 +600,42 @@ describe("Obojima: Tales from the Tall Grass Lunar weapons", () => {
   });
 });
 
+describe("Obojima: Tales from the Tall Grass Splinter weapons and gated names", () => {
+  function resolveFrom(name: string, sourceId: number): string | null {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    enricher.name = name;
+    enricher.is2014 = false;
+    enricher.isCustomAction = false;
+    enricher.ddbParser = { ddbDefinition: { isHomebrew: false, sources: [{ sourceId, sourceType: 1 }] } };
+    enricher._getNameHint();
+    return enricher._loadEnricherData()?.constructor?.name ?? null;
+  }
+
+  it("hints the five Splinter weapons to one enricher, leaving the family root", () => {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    for (const weapon of ["Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"]) {
+      expect(enricher.NAME_HINTS[`Splinter ${weapon}`]).toBe("Splinter Weapon");
+    }
+    expect(enricher.ENRICHERS["Splinter Weapon"]).toBe(ItemEnrichers.SplinterWeapon);
+    expect(enricher.NAME_HINTS["Splinter Bow"]).toBeUndefined();
+    expect(resolveFrom("Splinter Longbow", 160)).toBe("SplinterWeapon");
+    expect(resolveFrom("Splinter Longbow", 1)).toBeNull();
+    expect(resolveFrom("Splinter Bow", 160)).toBeNull();
+  });
+
+  it.each([["Paranoia", "Paranoia"], ["Pot Lid", "PotLid"], ["Potion of Fog", "PotionOfFog"], ["Slugskin", "Slugskin"]])(
+    "resolves %s only on an Obojima item", (name, expected) => {
+      expect(resolveFrom(name, 160)).toBe(expected);
+      expect(resolveFrom(name, 1)).toBeNull();
+    },
+  );
+
+  it("leaves the named potions no other book shares ungated", () => {
+    expect(resolveFrom("Ratatam's Glowskin Elixir", 1)).toBe("RatatamsGlowskinElixir");
+    expect(resolveFrom("Spirit of Salyri", 1)).toBe("SpiritOfSalyri");
+  });
+});
+
 describe("Book of Ebon Tides item families", () => {
   it("reaches each armor and weapon family's enricher from its variants", () => {
     const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;

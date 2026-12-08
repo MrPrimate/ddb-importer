@@ -33,6 +33,14 @@ const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
     "Heroism", "Hidden Hand", "Hindsight", "Homegrown", "Incredible Luck", "Invulnerability", "Iron Belly",
     "Iron Mind", "Language Lore", "Last Resort", "Lightning Breath", "Machine Oil", "Meditative Trance",
     "Merriment", "Mind Transfer", "New Life", "Static Shock",
+    "Paradise Plumage", "Paranoia", "Pathseeking", "Perfect Memory", "Photosynthetic Skin", "Pig Snout", "Pigment",
+    "Pocket Portal", "Pocket Stomach", "Pot Lid", "Potion of Attunement", "Potion of Exertion", "Potion of Fog",
+    "Potion of Freezing", "Potion of Reprieve", "Potion of Soft Steps", "Prickleskin", "Projected Thoughts",
+    "Pumpkin Patch Guard", "Punch Card", "Rapid Withdrawal", "Respiratory Distress", "Ruby Red Bike",
+    "Scarf of Muffling", "Scuttling Lantern", "Sea Sink Boots", "Secret Path", "Seeking Smoke", "Severed Reaction",
+    "Shadow Child", "Sharp Mind", "Shepherd Crook", "Sibling Purses", "Simulacrum Elixir", "Sky Swimming", "Slugskin",
+    "Soft Paw", "Spirit Appendage", "Spirit Repellent", "Spirit Sweets", "Spiritual Rebuke", "Splinter Weapon",
+    "Stink Brew", "Sunbaked Cassettes", "Super Singing",
   ].map((name) => [name, [160]])),
 };
 
@@ -446,6 +454,9 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Glaive", "Halberd", "Lance", "Lances", "Quarterstaff", "Spear"].map((weapon) => [`Lunar ${weapon}`, "Lunar Lances"])),
     // Obojima: Tales from the Tall Grass moonlight weapons (see LUNAR_WEAPONS)
     ...Object.fromEntries(LUNAR_WEAPONS.map((weapon) => [`Lunar ${weapon}`, "Lunar Weapon"])),
+    // Obojima: Tales from the Tall Grass bows and crossbows that split their ammunition (not the
+    // Splinter Bow family root)
+    ...Object.fromEntries(["Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((weapon) => [`Splinter ${weapon}`, "Splinter Weapon"])),
     ...Object.fromEntries(["Club", "Greatclub", "Light Hammer", "Mace", "Quarterstaff", "Warhammer", "Weapon"].map((weapon) => [`Scepter ${weapon}`, "Scepter Weapon"])),
     // Tales from the Shadows: one record per colour
     ...Object.fromEntries(["Bone", "Indigo", "Juniper", "Mustard", "Puce", "Slate", "Umber", "Violet"].map((colour) => [`Painted ${colour} Stone`, "Painted Stones"])),
@@ -1401,6 +1412,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Quickstep Weapon": ItemEnrichers.QuickstepWeapon,
     "Lunar Lances": ItemEnrichers.LunarLances,
     "Lunar Weapon": ItemEnrichers.LunarWeapon,
+    "Splinter Weapon": ItemEnrichers.SplinterWeapon,
     "Scepter Weapon": ItemEnrichers.ScepterWeapon,
     "Painted Stones": ItemEnrichers.PaintedStones,
     "True Name": ItemEnrichers.TrueName,

@@ -1,0 +1,28 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+
+/**
+ * Potion of Freezing (Obojima: Tales from the Tall Grass): poured into a liquid, it freezes up to a
+ * 20-foot cube of it solid for 1 hour, after which it thaws. Pour targets the liquid (the parse
+ * targeted a touched creature).
+ */
+export default class PotionOfFreezing extends DDBEnricherData {
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Pour",
+      activationType: "action",
+      overrideActivation: true,
+      overrideTarget: true,
+      noTemplate: true,
+      data: {
+        target: {
+          override: true,
+          affects: { type: "object", count: "1", choice: false, special: "A liquid, no more than a 20-foot cube of it" },
+          template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
+        },
+        duration: { value: "1", units: "hour", special: "", override: true },
+      } as Partial<I5eActivity>,
+    };
+  }
+
+}

@@ -1,0 +1,26 @@
+import DDBEnricherData from "../data/DDBEnricherData";
+import { setItemCastDetails } from "./_ItemActivities";
+
+/**
+ * Potion of Fog (Obojima: Tales from the Tall Grass): drinking it pours Fog Cloud from your mouth,
+ * centred on you and moving with you, without concentration, for 1 hour; as an action you can expel
+ * the rest so it stays where it is. DDB's Fog Cloud cast spends the potion: it is cast without
+ * concentration on the drinker, and the bare Drink utility the parse built beside it is not.
+ */
+export default class PotionOfFog extends DDBEnricherData {
+
+  override get stopDefaultActivity(): boolean {
+    return true;
+  }
+
+  override async cleanup(): Promise<void> {
+    setItemCastDetails(this.data, {
+      "Fog Cloud": {
+        activation: { type: "bonus", value: 1, condition: "Drink the potion: the cloud is centred on you and moves with you; as an action you can expel the rest so it stays in that space for the duration" },
+        range: { value: "", units: "self" },
+        ignoreProperties: ["concentration"],
+      },
+    });
+  }
+
+}
