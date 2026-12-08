@@ -1438,8 +1438,10 @@ export async function srdWeaponForms({ is2014, typeValues }: { is2014: boolean; 
           label: weapon.name,
           typeValue: weapon.system.type.value,
           baseItem: weapon.system.type.baseItem ?? "",
-          number: base?.number ?? 1,
-          denomination: base?.denomination ?? 4,
+          // a flat-damage weapon (Blowgun, 1) or one without damage (a 2014 Net) has no dice
+          number: base?.number ?? 0,
+          denomination: base?.denomination ?? 0,
+          bonus: base?.bonus ?? "",
           damageType: base?.types?.[0] ?? "",
           properties: properties.filter((property) => property !== "mgc"),
           mastery: weapon.system.mastery ?? "",

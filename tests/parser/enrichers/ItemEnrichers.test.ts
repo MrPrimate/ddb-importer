@@ -10222,6 +10222,69 @@ describe("The Griffon's Saddlebag: Book Two item pass, G (2026-12-06)", () => {
     }
   });
 
+  it("turns the Rod of Mercurial Form into any simple or martial weapon, ordinary and making its own ammunition", async () => {
+    const weapons = [
+      srdWeapon("a", "Longsword", "martialM", { damage: { base: { number: 1, denomination: 8, types: ["slashing"] } }, properties: ["ver"], range: { value: null, long: null } }),
+      srdWeapon("b", "Longbow", "martialR", { damage: { base: { number: 1, denomination: 8, types: ["piercing"] } }, properties: ["amm", "hvy", "two"], range: { value: 150, long: 600 } }),
+      srdWeapon("c", "Glaive", "martialM", { damage: { base: { number: 1, denomination: 10, types: ["slashing"] } }, properties: ["hvy", "rch", "two"], range: { value: null, long: null } }),
+      // the SRD shapes of a flat-damage weapon and of one without damage
+      srdWeapon("d", "Blowgun", "martialR", { damage: { base: { number: null, denomination: 0, bonus: "1", types: ["piercing"] } }, properties: ["amm", "lod"], range: { value: 25, long: 100 } }),
+      srdWeapon("e", "Net", "martialR", { damage: { base: { number: null, denomination: null, types: [] } }, properties: ["spc", "thr"], range: { value: 5, long: 15 } }),
+    ];
+    const pack = {
+      getIndex: async () => weapons.map(({ _id, name, type }) => ({ _id, name, type, system: { identifier: name.toLowerCase() } })),
+      getDocuments: async ({ _id__in }: { _id__in: string[] }) => weapons.filter((entry) => _id__in.includes(entry._id)),
+    };
+    const packs = (globalThis as any).game.packs;
+    const originalGet = packs.get;
+    packs.get = () => pack;
+    try {
+      const name = "Rod of Mercurial Form";
+      const data = { name, type: "weapon", system: { properties: ["mgc"] } };
+      const rod = build(ItemEnrichers.RodOfMercurialForm, {
+        name,
+        is2014: true,
+        data,
+        ddbParser: { ...parser, data, parsingType: "weapon", originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 123, sourceType: 1 }] } },
+      });
+      expect(rod.documentStub).toMatchObject({ documentType: "weapon", systemType: { value: "improv" } });
+      expect(rod.override.data.system).toMatchObject({ proficient: null, range: { reach: null } });
+      const [transform] = rod.additionalActivities;
+      expect(transform.overrides).toMatchObject({ activationType: "bonus", data: { enchant: { self: true } } });
+      await transform.overrides.func({ activity: {} });
+      const form = (label: string) => rod.effects.find((hint: any) => hint.name === `Mercurial Form: ${label}`);
+      const changes = (label: string) => Object.fromEntries(form(label).changes
+        .filter((change: any) => change.key !== "system.properties").map((change: any) => [change.key, change.value]));
+      const properties = (label: string) => form(label).changes
+        .filter((change: any) => change.key === "system.properties").map((change: any) => change.value);
+      expect(rod.effects.map((hint: any) => hint.name)).toEqual([
+        "Mercurial Form: Blowgun", "Mercurial Form: Glaive", "Mercurial Form: Longbow", "Mercurial Form: Longsword", "Mercurial Form: Net",
+      ]);
+      expect(changes("Blowgun")).toMatchObject({
+        "system.damage.base.number": "0", "system.damage.base.denomination": "0", "system.damage.base.bonus": "1", "system.damage.base.types": "piercing",
+      });
+      expect(changes("Net")).toMatchObject({ "system.damage.base.number": "0", "system.damage.base.denomination": "0" });
+      expect(changes("Net")["system.damage.base.bonus"]).toBeUndefined();
+      expect(changes("Net")["system.damage.base.types"]).toBeUndefined();
+      expect(changes("Longsword")).toMatchObject({ "system.damage.base.number": "1", "system.damage.base.denomination": "8" });
+      expect(changes("Longbow")).toMatchObject({
+        "name": "{} (Longbow)",
+        [`system.activities.${transform.init.id}.name`]: "Change Form or Revert",
+        "system.type.value": "martialR",
+        "system.type.baseItem": "longbow",
+        "system.range.value": "150",
+        "system.range.long": "600",
+        "activities[attack].attack.type.value": "ranged",
+      });
+      // its own ammunition, and an ordinary weapon is not magical
+      expect(properties("Longbow")).toEqual(["hvy", "two", "-mgc"]);
+      expect(properties("Glaive")).toEqual(["hvy", "rch", "two", "-mgc"]);
+      expect(changes("Longsword")["system.range.value"]).toBeUndefined();
+    } finally {
+      packs.get = originalGet;
+    }
+  });
+
   it("adds a use to the fighter's Second Wind and Action Surge through an imported enchantment", () => {
     const gladius = named(ItemEnrichers.GladiusOfTheEverfighter, "Gladius of the Everfighter", "weapon");
     expect(names(gladius)).toEqual(["Everfighter's Vigor", "Mutable Form"]);

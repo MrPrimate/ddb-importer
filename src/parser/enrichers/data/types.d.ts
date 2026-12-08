@@ -200,6 +200,8 @@ global {
     baseItem: string;
     number: number;
     denomination: number;
+    /** a flat damage bonus, the only damage of a Blowgun */
+    bonus?: string;
     damageType: string;
     versatile?: { number: number; denomination: number } | null;
     /** weapon properties without "mgc", which the magic bonus adds */

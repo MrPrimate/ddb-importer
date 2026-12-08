@@ -1779,6 +1779,7 @@ export { default as RodOfEndlessLight } from "./RodOfEndlessLight";
 export { default as RodOfFrostbite } from "./RodOfFrostbite";
 export { default as RodOfHellishFlames } from "./RodOfHellishFlames";
 export { default as RodOfLordlyMight } from "./RodOfLordlyMight";
+export { default as RodOfMercurialForm } from "./RodOfMercurialForm";
 export { default as RodOfRefstophobia } from "./RodOfRefstophobia";
 export { default as RodOfRetribution } from "./RodOfRetribution";
 export { default as RodOfReverberation } from "./RodOfReverberation";
