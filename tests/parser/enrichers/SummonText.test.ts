@@ -57,6 +57,28 @@ describe("names with no residue", () => {
       .toEqual(["1 Stone Elemental"]);
   });
 
+  it("take a stand-in named by the same statistics", () => {
+    expect(names("The elder magically animates one or two shrubs it can see within 30 feet of it. These shrubs have the same statistics as a bramble giant, except they can't speak. The shrub remains animate for 1 day or until it dies; or until the elder takes a bonus action to turn it back into an inanimate shrub."))
+      .toEqual(["<=2 Bramble Giant"]);
+  });
+
+  it("take a stand-in that uses a named stat block", () => {
+    const summon = parseSummon("The elder magically animates up to two shrubs it can see within 30 feet of itself. Each shrub uses the Bramble Giant stat block, except it can't speak. A shrub remains animate for 1 day.");
+    expect(summon?.creatures.map((c) => `${c.upTo ? "<=" : ""}${c.count} ${c.name}`)).toEqual(["<=2 Bramble Giant"]);
+    expect(summon?.range).toBe("30");
+    expect(summon?.duration).toEqual({ value: "1", units: "day" });
+  });
+
+  it("read what a calling turns its vessel into", () => {
+    expect(names("The test bloom animates one corpse in its stem, turning it into a ghoul (see the Big Book ). The ghoul appears in an unoccupied space within 5 feet of the bloom."))
+      .toEqual(["1 Ghoul"]);
+  });
+
+  it("skip the vessel a creature is made from", () => {
+    expect(names("The binder animates a rune on its arm that becomes a Wight;wight in an unoccupied space within 5 feet."))
+      .toEqual(["1 Wight"]);
+  });
+
   it("are refused when nothing arrives anywhere", () => {
     expect(parseSummon("The mage summons a cone of silver fire.")).toBeNull();
   });

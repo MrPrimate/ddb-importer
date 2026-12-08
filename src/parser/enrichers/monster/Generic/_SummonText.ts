@@ -38,7 +38,8 @@ const COUNT = "\\d+d\\d+(?: ?[+] ?\\d+)?|\\d+|an?|one|two|three|four|five|six|se
 
 // what the monster does to bring them: "summons", "magically calls", "animates", "disgorges",
 // "causes ... to appear", "chance of summoning", "shouts for aid and"
-const VERB = "summon(?:s|ing)?|calls?(?: forth| up(?! to))?|animates?|disgorges?|conjures?|releases?|caus(?:es?|ing)|shouts? for aid and";
+// "remains animate for 1 day" is the adjective, so a bare "animate" only calls when a count follows
+const VERB = "summon(?:s|ing)?|calls?(?: forth| up(?! to))?|animates|animate(?= (?:up to |\\d|an? |one |two |three |four |five |six ))|disgorges?|conjures?|releases?|caus(?:es?|ing)|shouts? for aid and";
 
 // a creature name runs until the list moves on or the sentence turns to something else
 const NAME_END = "(?=,|;\\s| or | and |\\.|\\s\\(|:| that | who | whom | which | in | into | to | with | made | bound | within | from | appears?\\b| arrives?\\b| under |$)";
@@ -206,6 +207,8 @@ export function parseSummon(source: string, selfName = "") {
       // first of a run of adjectives, not a name
       const after = clause.slice((match.index ?? 0) + match[0].length);
       if (!parsed.tagged && (/^[\w']+-[\w'-]+$/).test(raw) && after.startsWith(", ")) continue;
+      // "animates a soul tattoo on its body that becomes a Shadow": the vessel, not the creature
+      if ((/^ (?:that|which) (?:becomes?|turns? into|transforms? into)\b/i).test(after)) continue;
       if (!parsed.name || creatures.some((creature) => creature.name === parsed.name)) continue;
       // an "or" between two creatures shares the count in front of the first
       const count = match[2] ? toCount(match[2]) : lastCount ?? "1";
@@ -230,7 +233,8 @@ export function parseSummon(source: string, selfName = "") {
   }
 
   // "2d4 giant bees (use the statistics of a giant wasp)", "the mount uses the stat block of an elk"
-  const standIn = (/uses? the (?:statistics|stat block) of an? ([\w' -]+?)(?=[).,]| \(| with | except)|use the ([\w' -]+?) stat ?block/i).exec(text);
+  // "These trees have the same statistics as a treant", "Each tree uses the Treant stat block"
+  const standIn = (/(?:uses? the (?:statistics|stat block) of|ha(?:s|ve) the same statistics as) (?:an? )?([\w' -]+?)(?=[).,;]| \(| with | except)|uses? the ([\w' -]+?) stat ?block/i).exec(text);
   const several = (/\bone or two\b/i).test(text);
 
   if (creatures.length === 0 && !challenge && sentences.some((sentence) => verb.test(sentence) || appearing.test(sentence))) {
