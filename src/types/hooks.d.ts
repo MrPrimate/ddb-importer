@@ -114,8 +114,6 @@ declare module "fvtt-types/configuration" {
       "dnd5e.preCalculateDamage": (actor: Actor.Implementation, damages: DamageDescription[], options: DamageApplicationOptions) => boolean | void;
       "dnd5e.preConfigureInitiative": (actor: Actor.Implementation, rollConfig: { data: AnyMutableObject; parts: string[]; options: D20RollOptions }) => void;
       "dnd5e.preCreateActivityTemplate": (activity: Activity, templateData: MeasuredTemplateDocument.CreateData) => boolean | void;
-      // fires after dnd5e fills `messageConfig.data.system.effects` with the effects the card offers
-      "dnd5e.preCreateUsageMessage": (activity: Activity, messageConfig: AnyMutableObject) => void;
       "dnd5e.preCreateCombatMessage": (combatant: Combatant.Implementation, messageConfig: ICombatMessageConfig) => void;
       // dnd5e 6.0: activity templates are Regions; these hooks keep their names but carry region data
       "dnd5e.preCreateMeasuredTemplate": (activity: Activity, config: Record<string, unknown>) => boolean | void;

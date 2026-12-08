@@ -5747,7 +5747,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       // after the enricher, which may delete the utility outright (Helm of Telepathy)
       DDBItem.freeDuplicateUseUtility(this.data);
       this.#dropUnspentTextUses();
-      this.#flagMagicAppliedEffects();
 
     } catch (err) {
       logger.warn(
@@ -5800,29 +5799,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       logger.debug(`Added deferred ${type} consumption to "${activity.name ?? activityId}" on ${this.name}`);
     }
     this._activitiesAwaitingUses.clear();
-  }
-
-  /**
-   * On a weapon that requires attunement, an effect its attack applies is the item's magic, but the
-   * attack stays usable unattuned (DDBItemActivity and the enricher factory leave it visible), so the
-   * effect gets `flags.ddbimporter.requireMagic`, which the magicEffectGate hook reads to keep it off the
-   * card while the item's magic is unavailable. Any other visible activity on such an item is one an
-   * enricher kept usable before attunement (an attunement save, a curse), so an effect it also applies
-   * stays on every card.
-   */
-  #flagMagicAppliedEffects(): void {
-    if (this.data.type !== "weapon" || !this.requiresAttunement || !this.data.effects?.length) return;
-    const activities = Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
-    const linkedIds = (activity: I5eActivity) => ((activity.effects ?? []) as { _id?: string }[])
-      .map((effect) => effect._id)
-      .filter((id): id is string => Boolean(id));
-    const visible = activities.filter((activity) => !activity.visibility?.requireMagic && !activity.visibility?.requireAttunement);
-    const attackEffects = new Set(visible.filter((activity) => activity.type === "attack").flatMap(linkedIds));
-    const otherEffects = new Set(visible.filter((activity) => activity.type !== "attack").flatMap(linkedIds));
-    for (const effect of this.data.effects) {
-      if (effect.transfer || !effect._id || !attackEffects.has(effect._id) || otherEffects.has(effect._id)) continue;
-      foundry.utils.setProperty(effect, "flags.ddbimporter.requireMagic", true);
-    }
   }
 
   /**

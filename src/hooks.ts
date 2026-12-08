@@ -24,7 +24,6 @@ import { limitCastProfiles } from "./hooks/init/castProfiles";
 import { fixCastCheckDC } from "./hooks/init/castCheckDC";
 import { fixCastDuration } from "./hooks/init/castDuration";
 import { limitCoatings } from "./hooks/init/coatingEnchantment";
-import { gateMagicEffects } from "./hooks/init/magicEffectGate";
 import { skipFlaggedAmmunition } from "./hooks/init/attackAmmunition";
 import { rebaseSelfEnchantments } from "./hooks/init/selfEnchantOrigin";
 import addRegionBehaviorHooks from "./hooks/regionBehaviors/loadBehaviors";
@@ -74,7 +73,6 @@ export function init() {
   fixCastCheckDC();
   fixCastDuration();
   limitCoatings();
-  gateMagicEffects();
   skipFlaggedAmmunition();
   rebaseSelfEnchantments();
   addRegionBehaviorHooks();

@@ -50,16 +50,6 @@ describe("DDBCharacterImporter.mergeRetainedItemEffects", () => {
     expect(merged.map((e) => [e._id, e.img])).toEqual([["generatedFirst11", "first.webp"], ["generatedSecond1", "second.webp"]]);
   });
 
-  it("takes the generated magic gate over the retained effect's", () => {
-    const gate = { flags: { ddbimporter: { requireMagic: true } } };
-    const generated = [makeEffect("generatedHexed11", "Hexed", gate), makeEffect("generatedShield1", "Shield")];
-    const retained = [makeEffect("previousHexed111", "Hexed"), makeEffect("previousShield11", "Shield", gate)];
-
-    const merged = DDBCharacterImporter.mergeRetainedItemEffects(generated, retained);
-
-    expect(merged.map((e) => [e.name, e.flags?.ddbimporter?.requireMagic ?? null])).toEqual([["Hexed", true], ["Shield", null]]);
-  });
-
   it("does not mutate the retained source effects", () => {
     const retained = [makeEffect("previousShield11", "Shield")];
 

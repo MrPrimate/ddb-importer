@@ -215,8 +215,6 @@ global {
         itemRiders?: string[];
         /** A coating enchantment's limits per item type it coats (hooks/init/coatingEnchantment.ts). */
         coating?: Record<string, { maxQuantity?: number; damageTypes?: string[] }>;
-        /** Kept off the usage card while the item's magic is unavailable (hooks/init/magicEffectGate.ts). */
-        requireMagic?: boolean;
         effectIdLevel?: {
           min?: number | null;
           max?: number | null;
