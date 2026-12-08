@@ -1314,16 +1314,6 @@ export default class EffectGenerator {
     // from the user when the effect is applied; its dnd5e mode keeps @ for the drinker, as dnd5e does
     // without DAE. Set per effect, so it holds whatever the world's mode or whether DAE was active here.
     foundry.utils.setProperty(this.effect, "flags.dae.applicationMode", "dnd5e");
-    // DAE before 14.6 has no application modes and always fills @ from the user, but restores ## on the
-    // target, so the walking speed is deferred there (which only works while that DAE is active)
-    const dae = game.modules.get("dae");
-    if (dae?.active && dae.version && foundry.utils.isNewerVersion("14.6.0", dae.version)) {
-      for (const change of this.effect.system.changes) {
-        if (typeof change.value === "string") {
-          change.value = change.value.replaceAll("@attributes.movement.speeds.walk", "##attributes.movement.speeds.walk");
-        }
-      }
-    }
     if (foundry.utils.hasProperty(this.document.system, "uses")) {
       foundry.utils.setProperty(this.document, "system.uses.autoDestroy", true);
     }
