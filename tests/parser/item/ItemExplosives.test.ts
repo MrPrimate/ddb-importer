@@ -43,8 +43,9 @@ describe.skipIf(!itemFixturesPresent())("explosives", () => {
     expect(bundle.damage.parts).toEqual([expect.objectContaining({ number: 4, denomination: 6, types: [type] })]);
     expect(bundle.damage.parts[0].scaling).toMatchObject({ mode: "whole", number: 1 });
     expect(bundle.target.template).toMatchObject({ type: "sphere", size: "min(10 + 5 * @scaling.increase, 20)" });
-    // two sticks, then one per step to eight (10d6)
-    expect(bundle.consumption.scaling).toEqual({ allowed: true, max: "6" });
+    // the dialog's value v spends v + 1 sticks, so 7 reaches eight (10d6), and a stack offers no more than it holds
+    expect(bundle.consumption.scaling).toEqual({ allowed: true, max: "min(7, @item.quantity - 1)" });
+    expect((/1 minute/).test(bundle.activation.condition)).toBe(key === DYNAMITE);
     expect(bundle.consumption.targets).toEqual([expect.objectContaining({
       type: "material", target: doc.system.identifier, value: "2", scaling: { mode: "amount", formula: "1" },
     })]);
@@ -53,9 +54,9 @@ describe.skipIf(!itemFixturesPresent())("explosives", () => {
   });
 
   it.each([
-    [LAUNCHER, "1000", ["fragmentation-grenade", "smoke-grenade"]],
-    [LAUNCHER_2014, "120", ["grenade-fragmentation", "grenade-smoke"]],
-  ])("%s fires a carried grenade of its ruleset", (key, range, grenades) => {
+    [LAUNCHER, "1000", ["fragmentation-grenade", "smoke-grenade"], { value: "1", units: "minute" }],
+    [LAUNCHER_2014, "120", ["grenade-fragmentation", "grenade-smoke"], { units: "spec" }],
+  ])("%s fires a carried grenade of its ruleset", (key, range, grenades, smokeDuration) => {
     const [fragmentation, smoke] = activities(key);
     expect([fragmentation.name, smoke.name]).toEqual(["Fire Fragmentation Grenade", "Fire Smoke Grenade"]);
     for (const [activity, grenade] of [[fragmentation, grenades[0]], [smoke, grenades[1]]]) {
@@ -66,6 +67,7 @@ describe.skipIf(!itemFixturesPresent())("explosives", () => {
     expect(fragmentation.save.dc.formula).toBe("15");
     expect(fragmentation.damage.onSave).toBe("half");
     expect(fragmentation.damage.parts).toEqual([expect.objectContaining({ number: 5, denomination: 6, types: ["piercing"] })]);
-    expect(smoke.duration).toMatchObject({ value: "1", units: "minute" });
+    expect(fragmentation.duration.units).toBe("inst");
+    expect(smoke.duration).toMatchObject(smokeDuration);
   });
 });

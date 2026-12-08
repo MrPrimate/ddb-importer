@@ -47,9 +47,15 @@ export default class GrenadeLauncher extends DDBEnricherData {
         save: { ability: ["dex"], formula: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 6, types: ["piercing"] })],
         onSave: "half",
+        data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
       this.shot(GrenadeLauncher.SMOKE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, "Smoke", {
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        // the 2014 grenade starts its cloud a round after landing and lasts until wind disperses it
+        data: {
+          duration: this.is2014
+            ? { value: "", units: "spec", special: "From the round after it lands until wind disperses it", override: true }
+            : { value: "1", units: "minute", special: "", override: true },
+        },
       }),
     ];
   }
