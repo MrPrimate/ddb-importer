@@ -50,6 +50,10 @@ describe.skipIf(!itemFixturesPresent())("an item's own save outcome", () => {
       .map((activity: any) => [activity.name, activity.damage.parts.map((part: any) => `${part.number}d${part.denomination}`)]);
     expect(turnDamage(POTION_OF_POISON_2014)).toEqual([["Poison Each Turn", ["3d6"]]]);
     expect(turnDamage(POTION_OF_POISON)).toEqual([]);
+    // the emptied 2014 potion stays for that roll
+    const potion = built.get(POTION_OF_POISON_2014);
+    expect(potion.system.uses.autoDestroy).toBe(false);
+    expect(save.consumption.targets.map((target: any) => [target.type, target.target])).toEqual([["material", potion.system.identifier]]);
   });
 
   it("halves on a success when the text says so", () => {

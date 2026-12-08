@@ -5,9 +5,15 @@ import { itemActivity } from "./_ItemActivities";
  * Potion of Poison. The parser's save deals the drink's damage in full whatever the roll, as the save
  * only decides the Poisoned condition. The 2014 potion also deals 3d6 poison at the start of each of
  * the drinker's turns while it lasts, 1d6 less after each successful repeat save, which no save
- * activity can carry: that roll is a damage activity of its own, as the official 2014 copy has.
+ * activity can carry: that roll is a damage activity of its own, as the official 2014 copy has. Drinking
+ * spends the potion's own quantity rather than its use, so the emptied potion stays at quantity 0 with
+ * that roll instead of being deleted with it.
  */
 export default class PotionOfPoison extends DDBEnricherData {
+
+  override get override(): IDDBOverrideData | null {
+    return this.is2014 ? { spendOwnQuantity: true, trackingEffect: false } : null;
+  }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.is2014) return [];
