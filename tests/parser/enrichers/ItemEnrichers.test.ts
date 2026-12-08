@@ -5475,7 +5475,8 @@ describe("Strixhaven: A Curriculum of Chaos item pass (2026-12-01)", () => {
     const sixHours: any = Object.values(data.system.activities).find((entry: any) => entry.name === "Disguise Self (6 Hours)");
     expect(sixHours).toMatchObject({ type: "cast", duration: { value: "6", units: "hour", override: true }, consumption: { targets: [{ type: "itemUses", value: "1" }] } });
     expect(sixHours.spell.spellbook).toBe(false);
-    expect(sixHours.activation.condition).toMatch(/^Extend the Disguised effect to 6 hours by hand/);
+    expect(sixHours.activation.condition).toMatch(/^DC 13 to discern the disguise/);
+    expect(sixHours.spell.challenge).toMatchObject({ save: "13", override: true });
     const elixir = named(ItemEnrichers.MurgaxorsElixirOfLife, "Test Elixir");
     expect(elixir.activity).toMatchObject({ name: "Drink", targetType: "self" });
     expect(elixir.additionalActivities[0]).toMatchObject({ duplicate: true, overrides: { name: "Administer", targetType: "creature" } });

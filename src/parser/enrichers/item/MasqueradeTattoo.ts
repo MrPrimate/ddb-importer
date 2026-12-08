@@ -24,7 +24,7 @@ export default class MasqueradeTattoo extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    // the DC is for the Intelligence (Investigation) check, which the cast's save override does not reach
+    // the DC is for the Intelligence (Investigation) check, which the cached spell takes from the cast (`fixCastCheckDC`)
     setItemCastDetails(this.data, {
       "Disguise Self": { dc: 13, activation: { type: "action", value: 1, condition: "DC 13 to discern the disguise" } },
     });

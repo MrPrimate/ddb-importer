@@ -4,10 +4,9 @@ import { itemCast, itemCastSpellName, itemUses, setItemCastCharges, setItemCastD
 
 /**
  * Masque Charm (Strixhaven: A Curriculum of Chaos): disguise self as an action (DC 13 to discern the
- * disguise, in the condition: dnd5e's cast DC reaches only saves), once per sunset. A second cast
- * for the 6-hour option sets the spell's duration, but the transform clones Disguise Self's fixed
- * one-hour Disguised effect, so its condition says to extend that by hand; the charm turning
- * nonmagical is by hand too.
+ * disguise, the cast's DC), once per sunset. A second cast for the 6-hour option sets the spell's
+ * duration, which the cached spell's Disguised effect follows (the `fixCastDuration` hook); the charm
+ * turning nonmagical is by hand.
  */
 export default class MasqueCharm extends DDBEnricherData {
 
@@ -33,6 +32,8 @@ export default class MasqueCharm extends DDBEnricherData {
     setItemCastCharges(this.data, [{ spell: MasqueCharm.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {
       [MasqueCharm.SPELL]: {
+        // the DC of the check to discern the disguise (`fixCastCheckDC`)
+        dc: 13,
         activation: {
           type: "action",
           value: 1,
@@ -50,7 +51,7 @@ export default class MasqueCharm extends DDBEnricherData {
       name: `${MasqueCharm.SPELL} (6 Hours)`,
       sort: (cast.sort ?? 0) + 1,
       duration: { value: "6", units: "hour", special: "", override: true },
-      activation: { condition: "Extend the Disguised effect to 6 hours by hand; DC 13 to discern the disguise; the charm becomes nonmagical when it ends; removing the charm ends it" },
+      activation: { condition: "DC 13 to discern the disguise; the charm becomes nonmagical when it ends; removing the charm ends it" },
       // cast from the charm's labelled activity, not a second identical spellbook entry
       spell: { spellbook: false },
     }) as I5eActivity;
