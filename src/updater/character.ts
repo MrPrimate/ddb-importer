@@ -2,6 +2,7 @@ import { logger, utils, CompendiumHelper, DDBCampaigns, Secrets, DDBProxy, Patre
 import { DICTIONARY } from "../config/_module";
 import { isEqual } from "../../vendor/lowdash/_module.mjs";
 import { getActorConditionStates, getCondition } from "../parser/character/conditions";
+import { stateCopyGroups } from "../parser/character/stateCopies";
 import DDBCharacter, { type DDBCharacterImportOptions } from "../parser/DDBCharacter";
 import DDBPartyInventory from "../muncher/DDBPartyInventory";
 import { IDDBConditionMapping } from "../config/dictionary/actor/conditions";
@@ -874,6 +875,9 @@ async function addEquipment(actor: TSyncCharacterActor, ddbCharacter: DDBCharact
 
   const items = getFoundryItems(actor);
   const ddbInventoryIds = getDDBInventoryIds(ddbItems);
+  // a record the import leaves out (a state copy beside the one kept, an item in a missing container)
+  // is still on DDB, so an actor item holding it from an older import is not new
+  for (const dItem of ddbCharacter.source?.ddb?.character?.inventory ?? []) ddbInventoryIds.add(dItem.id);
   const candidates = items.filter((item) =>
     !(item.flags.ddbimporter?.action ?? false)
     && (!("quantity" in item.system) || item.system.quantity !== 0)
@@ -1010,6 +1014,17 @@ async function removeEquipment(actor: TSyncCharacterActor, ddbCharacter: DDBChar
   const partyDDBItemIds: Set<number> = partyContext?.partyDDBItemIds ?? new Set();
   const partyCampaignId = partyContext?.campaignId ?? null;
   const itemsToMoveToParty: IItemsToMoveEntry[] = [];
+  // the import keeps one copy of an item DDB ships per state: an actor holding another state's copy
+  // holds the one now kept as well (the attuned copy can change on DDB between imports). A second
+  // copy of the same state is a separate item (two plain Hoopaks).
+  const heldActorIds = new Set(actorItems
+    .filter((item) => item.system.quantity != 0)
+    .map((item) => Number(item.flags.ddbimporter?.id)));
+  const stateGroups = stateCopyGroups(ddbCharacter.source?.ddb?.character?.inventory ?? []);
+  const heldStateCopies = new Set(stateGroups
+    .flatMap((held) => held
+      .filter((copy) => held.some((other) => other.name !== copy.name && heldActorIds.has(other.id)))
+      .map((copy) => copy.id)));
 
   const itemsToRemove = ddbItems.filter((item) => {
     const ddbItemId = foundry.utils.getProperty(item, "flags.ddbimporter.id") as number;
@@ -1044,6 +1059,8 @@ async function removeEquipment(actor: TSyncCharacterActor, ddbCharacter: DDBChar
       }
     }
 
+    if (heldStateCopies.has(Number(ddbItemId))) return false;
+
     // no match, remove
     return true;
   });
@@ -1056,12 +1073,26 @@ async function removeEquipment(actor: TSyncCharacterActor, ddbCharacter: DDBChar
     return movePromise;
   }
 
+  // removing the kept state copy of a family the actor no longer holds removes the copies the import
+  // left out as well, or the next import brings one back in another state
+  const parsedIds = getDDBInventoryIds(ddbItems);
+  const removedIds = new Set(itemsToRemove.map((item) => Number(item.flags.ddbimporter?.id)));
+  const droppedCopyIds = stateGroups
+    .filter((held) => held.some((copy) => removedIds.has(copy.id)) && !held.some((copy) => heldActorIds.has(copy.id)))
+    .flatMap((held) => held.map((copy) => copy.id))
+    .filter((id) => !parsedIds.has(id) && !partyDDBItemIds.has(id));
+
   logger.debug(`Removing ${itemsToRemove.length} items, moving ${itemsToMoveToParty.length} to party`, {
     itemsToRemove,
+    droppedCopyIds,
     itemsToMoveToParty,
   });
-  const [moveResults, removeResults] = await Promise.all([movePromise, removeDDBEquipment(actor, itemsToRemove)]);
-  return [...(moveResults as any[]), ...(removeResults as any[])];
+  const [moveResults, removeResults, droppedResults] = await Promise.all([
+    movePromise,
+    removeDDBEquipment(actor, itemsToRemove),
+    Promise.all(droppedCopyIds.map((itemId) => updateCharacterCall(actor, "equipment/remove", { itemId }, "Removing equipment"))),
+  ]);
+  return [...(moveResults as any[]), ...(removeResults as any[]), ...droppedResults];
 }
 
 async function updateDDBEquipmentStatus(actor: TSyncCharacterActor, updateItemDetails: Record<string, I5eInventoryItem[]>, ddbItems: IDDBInventoryItem[]): Promise<ISyncResult[]> {
@@ -1292,6 +1323,21 @@ async function equipmentStatus(actor: TSyncCharacterActor, ddbCharacter: DDBChar
       && foundry.utils.getProperty(item, "system.quantity") !== dItem.quantity,
     ),
   ) as I5eInventoryItem[];
+  // the names already set on DDB: a state copy's enricher lookup runs on DDB's own name, so its
+  // originalName is not the nickname the item keeps
+  const ddbCustomNames = new Map(ddbCharacter.source.ddb.character.characterValues
+    .filter((value) => value.typeId === 8 && value.valueId !== null)
+    .map((value) => [Number(value.valueId), utils.nameString(String(value.value))]));
+  // the names the import gives each record: an enricher's family name (a Galvanized Claw state copy)
+  // is not a rename to send back
+  const importedNames = new Map((ddbCharacter.data?.inventory ?? [])
+    .filter((parsed) => parsed.flags.ddbimporter?.id)
+    .map((parsed) => [Number(parsed.flags.ddbimporter?.id), parsed.name]));
+  // a state copy the import now drops still bears the name its kept sibling is given
+  const stateSiblings = new Map(stateCopyGroups(ddbCharacter.source.ddb.character.inventory)
+    .flatMap((held) => held.map((copy) => [copy.id, held.map((other) => other.id)] as const)));
+  const isImportedName = (id: number, name: string) => (stateSiblings.get(id) ?? [id])
+    .some((sibling) => importedNames.get(sibling) === name);
   // this is for items that have been added and might have a different name
   const itemsToName: I5eInventoryItem[] = foundryItems.filter((item) =>
     foundry.utils.hasProperty(item, "flags.ddbimporter.id")
@@ -1301,7 +1347,9 @@ async function equipmentStatus(actor: TSyncCharacterActor, ddbCharacter: DDBChar
       foundry.utils.getProperty(item, "flags.ddbimporter.originalName") === dItem.definition.name
       && foundry.utils.getProperty(item, "flags.ddbimporter.originalName") !== (foundry.utils.getProperty(item, "name") as string).replaceAll("[Infusion]", "").replace(/\(Legacy\)$/, "").trim()
       && foundry.utils.getProperty(item, "flags.ddbimporter.id") === dItem.id
-      && (foundry.utils.getProperty(item, "name") as string).replaceAll("[Infusion]", "").replace(/\(Legacy\)$/, "").trim() !== dItem.definition.name,
+      && (foundry.utils.getProperty(item, "name") as string).replaceAll("[Infusion]", "").replace(/\(Legacy\)$/, "").trim() !== dItem.definition.name
+      && ddbCustomNames.get(dItem.id) !== (foundry.utils.getProperty(item, "name") as string).replaceAll("[Infusion]", "").replace(/\(Legacy\)$/, "").trim()
+      && !isImportedName(dItem.id, foundry.utils.getProperty(item, "name") as string),
     ),
   ) as I5eInventoryItem[];
 
