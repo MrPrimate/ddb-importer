@@ -22,4 +22,18 @@ export default class BurningRider extends StatusRider {
     return false;
   }
 
+  /**
+   * On a feature offering a choice of saves (the Tanker's Chemical Spray: Sulfuric Acid, Liquid
+   * Nitrogen, Chlorine Gas), each rider links only to the options whose own text sets the target
+   * alight, rather than to every option.
+   */
+  override get effects(): IDDBEffectHint[] {
+    const riders = this.riders;
+    return super.effects.map((effect, i) => {
+      const requires = riders[i]?.requires;
+      const names = requires ? this.parser.saveSectionActivityNames((text) => requires.test(text)) : [];
+      return names.length > 0 ? { ...effect, activitiesMatch: names } : effect;
+    });
+  }
+
 }

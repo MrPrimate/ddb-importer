@@ -210,15 +210,20 @@ describe("a victim that rises under control", () => {
     ["A creature slain by this bite rises the following dusk as a thrall wight;thrall wights under the crone's control.", "Thrall Wight", "rise"],
     ["A Humanoid that dies of the rot rises as a husk (see the Monster Manual ) under the rotlord's control.", "Husk", "rise"],
     ["A creature killed this way rises as a gloom shade under its control.", "Gloom Shade", "rise"],
+    ["A creature slain by this attack rises as a lemure 1 hour later under the control of the devil.", "Lemure", "rise"],
   ])("reads %s", (text, name, verb) => {
     expect(parseRise(`Bite. Hit: 5 (1d6 + 2) Piercing damage. ${text}`)).toEqual({ name, verb, sentence: text });
+  });
+
+  it("keeps the first sentence whole when the rise is in it", () => {
+    const text = "At the start of its turn, one corpse can rise as a zombie under its control.";
+    expect(parseRise(text)?.sentence).toBe(text);
   });
 
   it.each([
     "If the target dies, it becomes a creature under the hag's control.",
     "The cursed target becomes an NPC under the DM's control.",
     "The target becomes a thrall under the quori's control.",
-    "A creature slain by this attack rises as a lemure 1 hour later under the control of the devil.",
     "The creature becomes Charmed by the vampire.",
   ])("reads no stat block in %s", (text) => {
     expect(parseRise(text)).toBeNull();

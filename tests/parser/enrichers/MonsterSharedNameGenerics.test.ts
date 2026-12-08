@@ -265,9 +265,21 @@ describe("BurningRider", () => {
   });
 
   it("carries the Burning status and leaves the parser's other effects", () => {
-    const e = feature(BurningRider, "Touch", "Hit: 7 (2d4 + 2) Fire damage. If the target is a creature, it starts burning.");
+    const e = feature(BurningRider, "Touch", "Hit: 7 (2d4 + 2) Fire damage. If the target is a creature, it starts burning.", { saveSectionActivityNames: () => [] });
     expect(e.effects).toMatchObject([{ name: "Touch: Burning", statuses: ["Burning"] }]);
+    expect(e.effects[0].activitiesMatch).toBeUndefined();
     expect(e.clearAutoEffects).toBe(false);
+  });
+
+  it("links the rider to the options whose own text burns", () => {
+    const sections: Record<string, string> = {
+      "Acid Spray": "Failure: 10 (3d6) Acid damage, and the target has the Burning condition.",
+      "Cold Spray": "Failure: 10 (3d6) Cold damage.",
+    };
+    const e = feature(BurningRider, "Spray", `Each creature in a cone is subjected to one of the following. ${Object.values(sections).join(" ")}`, {
+      saveSectionActivityNames: (test: (text: string) => boolean) => Object.keys(sections).filter((name) => test(sections[name])),
+    });
+    expect(e.effects).toMatchObject([{ name: "Spray: Burning", activitiesMatch: ["Acid Spray"] }]);
   });
 });
 
@@ -298,6 +310,16 @@ describe("SummonCreatures stand-in exceptions", () => {
     expect(e.effects[0].changes?.map((change) => [change.key, change.value])).toEqual([
       ["system.abilities.int.value", "1"],
       ["system.abilities.cha.value", "2"],
+    ]);
+  });
+
+  it("makes the stand-in immune to the conditions it can't be given", () => {
+    const e = summon("Animate Stones", "Animate Stones (1/Day). The cairn magically animates up to two stones it can see within 60 feet of it. A stone has statistics like those of a cairn warden, except it has Intelligence 1 and Charisma 1, it can't be charmed or frightened, and it lacks this action option.");
+    expect(e.effects[0].changes?.map((change) => [change.key, change.value])).toEqual([
+      ["system.abilities.int.value", "1"],
+      ["system.abilities.cha.value", "1"],
+      ["system.traits.ci.value", "charmed"],
+      ["system.traits.ci.value", "frightened"],
     ]);
   });
 

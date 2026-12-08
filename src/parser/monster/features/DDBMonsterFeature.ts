@@ -750,6 +750,10 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     const special = (condition: string) => ({ type: "special", value: null, condition }) as I5eActivityActivation;
 
     const reduction = extraTypes.has("damage") ? undefined : sentences.find((part) => DDBMonsterFeature.HP_MAX_REDUCTION.test(part));
+    // dnd5e clears a reduced maximum on a long rest; "lasts until the target finishes a short or
+    // long rest" is left for the GM to read
+    const next = reduction ? sentences[sentences.indexOf(reduction) + 1] : undefined;
+    const lasts = next && (/\breduction lasts\b/i).test(next) ? next : undefined;
     if (reduction && !Object.values(this.data.system.activities ?? {}).some((activity) =>
       "damage" in activity && (activity.damage?.parts ?? []).some((part) => [...(part.types ?? [])].includes("maximum")))) {
       this.additionalActivities.push({
@@ -761,7 +765,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
           damageParts: [zeroPart("maximum")],
           includeBaseDamage: false,
           generateConsumption: false,
-          activationOverride: special(`${reduction.trim()} (enter the reduction as the situational bonus)`),
+          activationOverride: special(`${reduction.trim()}${lasts ? ` ${lasts.trim()}` : ""} (enter the reduction as the situational bonus)`),
         },
       });
     }
@@ -774,6 +778,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       name: "Regain Hit Points",
       type: "heal",
       options: {
+        noeffect: true,
         generateDamage: false,
         includeBaseDamage: false,
         generateHealing: true,
@@ -2349,6 +2354,20 @@ ${this.data.system.description.value}
   }
 
   /**
+   * The activity names of the save sections whose text (stripped, straight apostrophes) passes
+   * `test`, for an enricher effect that belongs to some modes only. Empty when the feature is not
+   * multi-mode or no section passes.
+   */
+  saveSectionActivityNames(test: (text: string) => boolean): string[] {
+    const sections = this.multiSaveSections.map(({ slice }) => slice);
+    if (sections.length < 2) return [];
+    return sections
+      .filter((slice) => test(utils.stripHtml(slice.section).replace(/[’‘]/g, "'")))
+      .map((slice) => DDBActivityFactoryMixin.multiSaveActivityName(slice.rawLabel))
+      .filter((name) => name !== "");
+  }
+
+  /**
    * The healing option of a feature that offers a choice of options, with the save option beside
    * it when it is the only one.
    *
@@ -2941,7 +2960,20 @@ ${this.data.system.description.value}
   #riderText(linkType: string): string {
     const linked = Object.values(this.data.system.activities ?? {}).find((activity) => activity.type === linkType);
     const section = linked?.description?.value;
-    return section ? utils.stripHtml(section) : this.strippedHtml;
+    return section ? utils.stripHtml(section) : this.#sharedOptionText;
+  }
+
+  /**
+   * The feature's text without its per-variant options when it offers one to each variant: the
+   * Animal Lord's Animal Spirit has "Fortify (Forager Only)", "Marked as Prey (Hunter Only)" and
+   * "Pesky Swarm (Sage Only)", and only the Sage's swarm gives the target Disadvantage. A lone
+   * "(Sage Only)" option, as the Sage's own stat block prints it, is kept.
+   */
+  get #sharedOptionText(): string {
+    const variants = DDBDescriptions.sections(this.html).filter((slice) => (/\(\s*[^()]+\bOnly\s*\)$/i).test(slice.rawLabel));
+    if (variants.length < 2) return this.strippedHtml;
+    const html = variants.reduce((text, slice) => text.replace(slice.section, ""), this.html);
+    return utils.stripHtml(html);
   }
 
   /** The effect #generateSpeedEffect built on its own, with the duration it read. */

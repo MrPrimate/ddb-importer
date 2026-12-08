@@ -206,9 +206,9 @@ describe("DDBMonsterFeatureFactory legendary copies", () => {
 });
 
 describe("DDBMonsterFeatureFactory lead options", () => {
-  const own = { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } };
+  const own: I5eConsumptionTarget = { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } };
 
-  function feature(name: string, html: string, { uses = null, type = "save", consumption = [] as any[], template = "" }: { uses?: string | null; type?: string; consumption?: any[]; template?: string } = {}): any {
+  function feature(name: string, html: string, { uses = null, type = "save", consumption = [], template = "" }: { uses?: string | null; type?: string; consumption?: I5eConsumptionTarget[]; template?: string } = {}): ReturnType<typeof action> {
     const built = action(name, { uses, consumption });
     built.html = html;
     const activity = built.data.system.activities.abc;
@@ -237,6 +237,26 @@ describe("DDBMonsterFeatureFactory lead options", () => {
       expect(option.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:breath-weapons" }]);
     }
     expect(shape.data.system.activities.abc.consumption.targets).toEqual([]);
+  });
+
+  it("spends the lead's use and takes its area on the option's first roll only, not on a repeat save", () => {
+    const sleep = feature("Sleep Breath", "<p><strong>Sleep Breath.</strong> The drake exhales sleep gas. It repeats the saving throw at the end of each of its turns.</p>");
+    sleep.data.system.activities.rep = {
+      type: "save",
+      activation: { type: "special" },
+      consumption: { targets: [], spellSlot: false },
+      target: { template: { type: "", size: "", units: "ft" }, affects: { type: "creature" } },
+      range: { units: "" },
+    };
+    lead([
+      feature("Breath Weapons", "<p><strong>Breath Weapons (Recharge 5-6).</strong> The drake uses one of the following breath weapons.</p>", { uses: "1", type: "utility", consumption: [own], template: "cone" }),
+      feature("Fire Breath", "<p><strong>Fire Breath.</strong> The drake exhales fire.</p>"),
+      sleep,
+    ]);
+    expect(sleep.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:breath-weapons" }]);
+    expect(sleep.data.system.activities.abc.target.template.type).toBe("cone");
+    expect(sleep.data.system.activities.rep.consumption.targets).toEqual([]);
+    expect(sleep.data.system.activities.rep.target.template.type).toBe("");
   });
 
   it("gives options with no area the lead's, and reads 'as detailed below'", () => {

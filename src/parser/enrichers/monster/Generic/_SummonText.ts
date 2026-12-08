@@ -286,8 +286,9 @@ export function parseSummon(source: string, selfName = "") {
 }
 
 // "becomes a Werewolf under the DM's control", "rises 24 hours later as a Zombie under the wight's
-// control", "rises as a ghoul (see the Monster Manual ) under the nabassu's control"
-const RISE = /\b(becomes?|rises?|reanimates?)\b(?: [^.;]{0,50}?)? (?:as )?an? ([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,4}?(?: \([^)]{1,40}\))?(?:;[A-Za-z'’ -]+?)?) (?:that is )?under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
+// control", "rises as a ghoul (see the Monster Manual ) under the nabassu's control", "rises as a
+// lemure 1 hour later under the control of the nearest non-lemure devil"
+const RISE = /\b(becomes?|rises?|reanimates?)\b(?: [^.;]{0,50}?)? (?:as )?an? ([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,4}?(?: \([^)]{1,40}\))?(?:;[A-Za-z'’ -]+?)?)(?: \d+ (?:minutes?|hours?|days?) later)? (?:that is )?under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
 
 // what a victim turns into without naming a stat block
 const NOT_A_STAT_BLOCK = /^(?:creature|npc|construct|thrall|humanoid|undead|servant|minion)$/i;
@@ -305,7 +306,8 @@ export function parseRise(source: string): { name: string; verb: "become" | "ris
   if (!match) return null;
   const { name } = creatureName(match[2].trim());
   if (!name || NOT_A_STAT_BLOCK.test(name)) return null;
-  const start = Math.max(text.lastIndexOf(". ", match.index) + 2, 0);
+  const stop = text.lastIndexOf(". ", match.index);
+  const start = stop === -1 ? 0 : stop + 2;
   const end = text.indexOf(".", match.index + match[0].length);
   return {
     name,

@@ -1521,15 +1521,22 @@ export default class DDBDescriptions {
       if (!match) continue;
       const before = sentence.slice(0, match.index);
       if ((/\b(?:if|when|whenever|unless)\b[^,;]*$/i).test(before)) continue;
+      // someone other than the target: "any creature holding the object has Disadvantage"
+      if (!match.groups?.subject && (/\b(?:any|other) creatures?\b[^,;]*$|\bcreatures? (?:holding|wielding|carrying|touching|within)\b[^,;]*$/i).test(before)) continue;
       const after = sentence.slice(match.index + match[0].length);
       if ((/^(?:If|When|Whenever|Unless)\b/i).test(sentence) && (/^,\s*(?:it|they|the target|the creature|that creature)\b/i).test(after)) continue;
       if (!new RegExp(named, "i").test(match.groups?.subject ?? "")
         && !(/\b(?:target|creature|Failure:|fail(?:s|ed)?\b|saving throw\b(?!s))/i).test(before)) continue;
-      const duration = DDBDescriptions.getDuration(sentence, false);
+      // "made before the start of the songweaver's next turn" ends as "until the start of" does
+      const duration = DDBDescriptions.getDuration(sentence.replace(/\bbefore the (start|end) of\b/i, "until the $1 of"), false);
       const subjectWord = (/^The (\w+) (?:target|creature)\b/i).exec(sentence)?.[1];
       const subjectCondition = subjectWord ? DDBDescriptions.getConditionInfo(subjectWord) : null;
+      // "Creatures under this curse have disadvantage" lasts as long as the curse
+      const underNoun = (/\bunder (?:this|the|that) (\w+)\b[^,;]*$/i).exec(before)?.[1]?.toLowerCase();
+      const underCondition = underNoun ? DDBDescriptions.#NOUN_CONDITIONS[underNoun] ?? null : null;
       return {
-        ridesOn: DDBDescriptions.#leadCondition(sentence) ?? (subjectCondition?.success ? subjectCondition.condition : null),
+        ridesOn: DDBDescriptions.#leadCondition(sentence) ?? underCondition
+          ?? (subjectCondition?.success ? subjectCondition.condition : null),
         seconds: duration.seconds,
         expiry: duration.expiry,
       };

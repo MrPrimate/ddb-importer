@@ -1450,12 +1450,22 @@ describe("DDBDescriptions.attackDisadvantage", () => {
     expect(DDBDescriptions.attackDisadvantage("Hit: 7 (2d6) Radiant damage, and the target has Disadvantage on attack rolls until the end of its next turn.")?.expiry).toBe("targetEnd");
   });
 
+  it("ends a penalty on rolls 'made before the start' of the monster's turn then", () => {
+    expect(DDBDescriptions.attackDisadvantage("Each target must make a DC 13 Charisma saving throw or have disadvantage on attack rolls and ability checks made before the start of the bard's next turn.")?.expiry).toBe("sourceStart");
+  });
+
+  it("ties a penalty on 'creatures under this curse' to the curse", () => {
+    expect(DDBDescriptions.attackDisadvantage("The target must succeed on a DC 13 Wisdom saving throw or become cursed until the end of the slime's next turn. Creatures under this curse have disadvantage on attack rolls and saving throws."))
+      .toMatchObject({ ridesOn: "cursed", saves: true });
+  });
+
   it.each([
     ["Disadvantage against one creature", "Hit: 7 (2d6) Psychic damage, and the target has Disadvantage on attack rolls against the hag until the end of its next turn."],
     ["the monster's own penalty", "While in sunlight, the brute has Disadvantage on attack rolls."],
     ["Disadvantage on attacks made against others", "Until the start of the ghoul's next turn, the target has Disadvantage on attack rolls made against creatures other than the ghoul."],
     ["a list the monster picks from", "The target must succeed on a DC 15 Wisdom saving throw or have Disadvantage on attack rolls, ability checks, or saving throws (the idol's choice) until the end of its next turn."],
     ["a success clause", "On a successful save, the target has Disadvantage on attack rolls until the end of its next turn."],
+    ["someone other than the target", "Failure: The target drops one object it is holding. For 1 minute, the object burns and any creature holding the object has Disadvantage on attack rolls and saving throws."],
   ])("reads nothing from %s", (_label, text) => {
     expect(DDBDescriptions.attackDisadvantage(text)).toBeNull();
   });

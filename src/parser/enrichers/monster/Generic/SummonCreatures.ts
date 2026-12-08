@@ -124,7 +124,7 @@ export default class SummonCreatures extends DDBEnricherData {
    * Intelligence and Charisma scores of 1, it can't speak, and it lacks this action", or "a boulder
    * has statistics like those of a galeb duhr, except it has Intelligence 1 and Charisma 1".
    */
-  get exceptions(): { scores: Record<string, string>; mute: boolean; clause: string } | null {
+  get exceptions(): { scores: Record<string, string>; mute: boolean; conditions: string[]; clause: string } | null {
     const text = this.text.replace(/[’‘]/g, "'");
     const shared = (/\bexcept (?:it|they) (?:has|have) ((?:\w+)(?:(?:,| and|, and) \w+)*) scores? of (\d+)\b/i).exec(text);
     const each = shared ? null : (/\bexcept (?:it|they) (?:has|have) (\w+ \d+(?:(?:,| and|, and) \w+ \d+)*)/i).exec(text);
@@ -140,7 +140,12 @@ export default class SummonCreatures extends DDBEnricherData {
     }
     if (Object.keys(scores).length === 0) return null;
     const rest = text.slice(match.index, text.indexOf(".", match.index) + 1 || undefined);
-    return { scores, mute: (/\bcan(?:'t|not) speak\b/i).test(rest), clause: rest };
+    // "it can't be charmed or frightened"
+    const immune = (/\bcan(?:'t|not) be (\w+)(?:,? (?:or|and) (\w+))?/i).exec(rest);
+    const conditions = (immune?.slice(1) ?? [])
+      .map((word) => word?.toLowerCase())
+      .filter((word): word is string => !!word && DICTIONARY.conditions.some((condition) => condition.foundry === word));
+    return { scores, mute: (/\bcan(?:'t|not) speak\b/i).test(rest), conditions, clause: rest };
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -156,6 +161,7 @@ export default class SummonCreatures extends DDBEnricherData {
           ...(exceptions.mute
             ? [DDBEnricherData.ChangeHelper.addChange("Can't speak", 20, "system.traits.languages.custom")]
             : []),
+          ...exceptions.conditions.map((condition) => DDBEnricherData.ChangeHelper.conditionImmunityChange(condition)),
         ],
         options: {
           transfer: false,
