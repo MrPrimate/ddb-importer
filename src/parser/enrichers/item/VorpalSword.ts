@@ -12,21 +12,35 @@ import { itemActivity } from "./_ItemActivities";
  * in 2014) lands with the hit. DDB's 2024 copies restrict it to the immunity wording alone, which the
  * parser makes an attack on any hit; that attack goes. As the parser treats natural-twenty damage, it
  * is the attacks' critical bonus with natural-twenty-damage-as-critical on (the official 2024 shape),
- * else a damage activity used after the roll (the official 2014 shape, which does not crit).
+ * else a damage activity used after the roll (the official 2014 shape, which does not crit, unlike the
+ * parser's own natural-twenty rolls). As a critical bonus it needs no attunement and lands on any
+ * critical hit (a Champion's 19), as the parser's natural-twenty bonuses and the official copy do.
  */
 export default class VorpalSword extends DDBEnricherData {
 
-  static EXTRA_DAMAGE = /\btakes an extra (\d+d\d+|\d+) slashing damage from the hit\b/i;
+  static EXTRA_DAMAGE = /\btakes\s+an\s+extra\s+(\d+d\d+|\d+)\s+slashing\s+damage\s+from\s+the\s+hit\b/i;
 
   /** DDB's restriction for the extra damage, which names only the creatures that keep their heads. */
   static IMMUNE_RESTRICTION = /^Restriction: .*\bImmune to Slashing\b/i;
 
-  /** The extra slashing damage the text gives a creature that keeps its head, on a weapon. */
+  /**
+   * The extra slashing damage the text gives a creature that keeps its head, on a weapon; DDB's
+   * restricted modifier when the text has other wording.
+   */
   get extraDamage(): string | null {
     if (this.data.type !== "weapon") return null;
+    const definition = (this.ddbParser as {
+      ddbDefinition?: { description?: string | null; grantedModifiers?: { type?: string; value?: number | null; restriction?: string | null }[] };
+    } | null)?.ddbDefinition;
     // DDB's own text: the built description is not there yet for the activities, and later holds roll markup
-    const description = (this.ddbParser as { ddbDefinition?: { description?: string | null } } | null)?.ddbDefinition?.description;
-    return (description ?? "").replace(/<[^>]+>/g, " ").match(VorpalSword.EXTRA_DAMAGE)?.[1] ?? null;
+    const text = (definition?.description ?? "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;|&#160;|\u00a0/gi, " ");
+    const read = text.match(VorpalSword.EXTRA_DAMAGE)?.[1];
+    if (read) return read;
+    const modifier = definition?.grantedModifiers?.find((mod) => mod.type === "damage"
+      && (/\bImmune to Slashing\b/i).test(mod.restriction ?? ""));
+    return modifier?.value ? `${modifier.value}` : null;
   }
 
   get extraAsCritical(): boolean {
@@ -43,7 +57,7 @@ export default class VorpalSword extends DDBEnricherData {
     return [
       itemActivity("Vorpal: Extra Damage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationType: "special",
-        activationCondition: "A 20 on the attack roll against a creature that keeps its head (Immunity to Slashing damage, no head, or too big)",
+        activationCondition: "After a 20 on the attack roll, when the target takes the extra damage instead of losing its head",
         data: {
           damage: { includeBase: false, critical: { allow: false }, parts: [part] },
           duration: { value: "", units: "inst", special: "", override: true },
@@ -84,12 +98,13 @@ export default class VorpalSword extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     const activities = foundry.utils.getProperty(this.data, "system.activities") as Record<string, I5eActivity> | undefined;
-    if (!activities) return;
+    const extra = this.extraDamage;
+    // with no amount the restriction attack stays, as the only place the damage is
+    if (!activities || !extra) return;
     for (const [id, activity] of Object.entries(activities)) {
       if (activity.type === "attack" && VorpalSword.IMMUNE_RESTRICTION.test(activity.name ?? "")) delete activities[id];
     }
-    const extra = this.extraDamage;
-    if (!extra || !this.extraAsCritical) return;
+    if (!this.extraAsCritical) return;
     for (const activity of Object.values(activities)) {
       if (activity.type !== "attack") continue;
       const existing = foundry.utils.getProperty(activity, "damage.critical.bonus") as string | undefined;
