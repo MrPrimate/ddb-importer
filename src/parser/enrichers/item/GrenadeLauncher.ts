@@ -53,7 +53,7 @@ export default class GrenadeLauncher extends DDBEnricherData {
         // the 2014 grenade starts its cloud a round after landing and lasts until wind disperses it
         data: {
           duration: this.is2014
-            ? { value: "", units: "spec", special: "From the round after it lands until wind disperses it", override: true }
+            ? { value: "", units: "spec", special: "From a round after it lands; a moderate wind disperses it in 4 rounds, a strong wind in 1", override: true }
             : { value: "1", units: "minute", special: "", override: true },
         },
       }),
