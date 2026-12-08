@@ -8,7 +8,7 @@
 // the lib barrel first, so the parser modules inventory.ts pulls in resolve in their usual order
 import "../../../src/lib/_module";
 import { removeLinkedItemSpells } from "../../../src/parser/character/inventory";
-import { droppedStateCopyIds, restoreStateCopyNames, stateCopyGroups } from "../../../src/parser/character/stateCopies";
+import { droppedStateCopyIds, restoreStateCopyNames } from "../../../src/parser/character/stateCopies";
 
 const item = (id: number, name: string, isAttuned = false) => ({ id, isAttuned, definition: { name } }) as any;
 const TRANSFORMED = "Galvanized Claw (Transformed)";
@@ -32,18 +32,6 @@ describe("restoreStateCopyNames", () => {
     restoreStateCopyNames(inventory);
     expect([...droppedStateCopyIds(inventory)]).toEqual([2]);
     expect(renamed.definition.name).toBe("Orphan's Cradle (Morningstar)");
-  });
-});
-
-describe("stateCopyGroups", () => {
-  it("groups the copies of each state family held more than once, by DDB's own name", () => {
-    const renamed = { id: 3, isAttuned: false, definition: { name: "Old Rusty", ddbName: TRANSFORMED } } as any;
-    const inventory = [item(1, UNTRANSFORMED), item(2, "Hoopak"), renamed, item(4, "Longsword"), item(5, "Hoopak")];
-    expect(stateCopyGroups(inventory)).toEqual([
-      [{ id: 1, name: UNTRANSFORMED }, { id: 3, name: TRANSFORMED }],
-      [{ id: 2, name: "Hoopak" }, { id: 5, name: "Hoopak" }],
-    ]);
-    expect(stateCopyGroups([item(1, UNTRANSFORMED), item(2, "Hoopak")])).toEqual([]);
   });
 });
 

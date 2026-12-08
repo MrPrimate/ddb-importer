@@ -42,18 +42,6 @@ function ddbName(item: Pick<IDDBInventoryItem, "definition">): string {
 }
 
 /**
- * The copies of each state family the character holds more than once, by DDB inventory id and DDB's
- * own name. The import keeps one, so the equipment sync treats the other states as on the actor too.
- */
-export function stateCopyGroups(inventory: Pick<IDDBInventoryItem, "id" | "definition">[]): { id: number; name: string }[][] {
-  return STATE_COPIES
-    .map((copies) => inventory
-      .filter((item) => copies.includes(ddbName(item)))
-      .map((item) => ({ id: item.id, name: ddbName(item) })))
-    .filter((held) => held.length > 1);
-}
-
-/**
  * DDB inventory ids of the state copies a character import should not keep. Copies are matched by
  * DDB's own name, which `definition.name` holds once restoreStateCopyNames has run.
  */
