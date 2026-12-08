@@ -290,6 +290,11 @@ export function parseSummon(source: string, selfName = "") {
 // lemure 1 hour later under the control of the nearest non-lemure devil"
 const RISE = /\b(becomes?|rises?|reanimates?)\b(?: [^.;]{0,50}?)? (?:as )?an? ([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,4}?(?: \([^)]{1,40}\))?(?:;[A-Za-z'’ -]+?)?)(?: (?:\d+|an?|one|two|three|four|six|eight|twelve|twenty-four) (?:minutes?|hours?|days?) later)? (?:that is )?under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
 
+// "an undead shadow rises from its corpse and acts immediately after the dragon in the initiative
+// count. The shadow is under the dragon's control": the creature first, its control said after (by
+// any short name, "The shade is under"); a linked name keeps its residue ("a gloom shade;Gloom Shade")
+const RISE_FROM = /\b(?:an?|one) (?:undead )?([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,2}?(?:;[A-Za-z'’ -]+?)?) (rises?) from (?:its|the|their|that) (?:corpse|body|remains)\b[^.]*\. The ([^.]{1,120}?) is under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
+
 // what a victim turns into without naming a stat block
 const NOT_A_STAT_BLOCK = /^(?:creature|npc|construct|thrall|humanoid|undead|servant|minion)$/i;
 
@@ -314,21 +319,36 @@ export function parseRises(source: string): { name: string; verb: "become" | "ri
   // paragraphs joined with no space ("reduced to 0.A humanoid slain") split as sentences
   const text = source.replace(/\s+/g, " ").replace(/(?<=[a-z0-9)][.!?])(?=[A-Z])/g, " ").trim();
   const rises: { name: string; verb: "become" | "rise"; sentence: string }[] = [];
-  for (const match of text.matchAll(new RegExp(RISE.source, "gi"))) {
-    const { name } = creatureName(match[2].trim());
+  const found = [
+    ...[...text.matchAll(new RegExp(RISE.source, "gi"))]
+      .map((match) => ({ index: match.index, length: match[0].length, verb: match[1], creature: match[2] })),
+    // the control sentence opens on the risen creature's noun ("The gloom shade", "The shade acts
+    // ... and", "The wight, acting ..."), not another creature's ("A ghoul rises ... The wight is
+    // under", "A frost wight rises ... The frost giant is under")
+    ...[...text.matchAll(new RegExp(RISE_FROM.source, "gi"))]
+      .filter((match) => {
+        const noun = match[1].split(";").pop()!.toLowerCase().split(/[^a-z'’-]+/).filter(Boolean).pop();
+        return !!noun && match[3].toLowerCase().split(/[^a-z'’-]+/).filter(Boolean).slice(0, 3).includes(noun);
+      })
+      .map((match) => ({ index: match.index, length: match[0].length, verb: match[2], creature: match[1] })),
+  ].sort((a, b) => a.index - b.index);
+  for (const match of found) {
+    const { name } = creatureName(match.creature.trim());
     if (!name || NOT_A_STAT_BLOCK.test(name)) continue;
     const stop = text.lastIndexOf(". ", match.index);
     const start = stop === -1 ? 0 : stop + 2;
-    const end = text.indexOf(".", match.index + match[0].length);
+    const end = text.indexOf(".", match.index + match.length);
     // a residue name ("specter (MCDM);specter") is quoted as the text shows it
-    const shown = match[2].includes(";") ? match[2].split(";").pop()!.trim() : match[2];
-    const sentence = text.slice(start, end === -1 ? undefined : end + 1).replace(match[2], shown).trim();
+    const shown = match.creature.includes(";") ? match.creature.split(";").pop()!.trim() : match.creature;
+    const sentence = text.slice(start, end === -1 ? undefined : end + 1).replace(match.creature, shown).trim()
+      // a 2024 outcome label opens the sentence ("Failure or Success: A Humanoid reduced to 0 ...")
+      .replace(/^(?:Failure or Success|Success or Failure|Failure|Success):\s*/i, "");
     const known = rises.find((rise) => rise.name.toLowerCase() === name.toLowerCase());
     if (known) {
       if (!known.sentence.includes(sentence)) known.sentence = `${known.sentence} ${sentence}`;
       continue;
     }
-    rises.push({ name, verb: (/^become/i).test(match[1]) ? "become" : "rise", sentence });
+    rises.push({ name, verb: (/^become/i).test(match.verb) ? "become" : "rise", sentence });
   }
   return rises;
 }

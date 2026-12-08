@@ -238,6 +238,35 @@ describe("a victim that rises under control", () => {
     ]);
   });
 
+  it("reads a creature rising from the corpse with its control said after", () => {
+    const rise = "A Humanoid slain by this breath dies, and an undead gloom shade rises from its corpse and acts right after the drake. The gloom shade is under the drake's control.";
+    expect(parseRise(`Gloom Breath. Each creature in that area takes 20 (6d6) Necrotic damage. ${rise}`)).toEqual({ name: "Gloom Shade", verb: "rise", sentence: rise });
+  });
+
+  it("reads a linked name's residue and a shortened control reference", () => {
+    expect(parseRise("A Humanoid slain by this breath dies, and a gloom shade;Gloom Shade rises from its corpse. The shade is under the drake's control.")?.name).toBe("Gloom Shade");
+  });
+
+  it("reads a control reference with other words before it", () => {
+    expect(parseRise("When the haunt drops a Humanoid to 0 hit points, the target dies and a wight rises from its corpse. The wight takes its turn right after the haunt's and is under the haunt's control for 1 hour.")?.name).toBe("Wight");
+  });
+
+  it.each([
+    "When the haunt drops a Humanoid to 0 hit points, a ghoul rises from its corpse. The wight is under the haunt's control.",
+    "When the haunt drops a Humanoid to 0 hit points, a frost wight rises from its corpse. The frost giant is under the haunt's control.",
+  ])("reads no rise when the control sentence names another creature: %s", (text) => {
+    expect(parseRise(text)).toBeNull();
+  });
+
+  it("reads the risen creature's noun before a comma", () => {
+    expect(parseRise("When the haunt drops a Humanoid to 0 hit points, a wight rises from its corpse. The wight, acting just after the haunt, is under the haunt's control.")?.name).toBe("Wight");
+  });
+
+  it("drops the 2024 outcome label before the rise", () => {
+    expect(parseRise("Failure: 20 (6d6) Necrotic damage. Failure or Success: A Humanoid slain by this damage dies, and a Gloom Shade rises from the corpse. The gloom shade is under the drake's control.")?.sentence)
+      .toBe("A Humanoid slain by this damage dies, and a Gloom Shade rises from the corpse. The gloom shade is under the drake's control.");
+  });
+
   it("keeps the first sentence whole when the rise is in it", () => {
     const text = "At the start of its turn, one corpse can rise as a zombie under its control.";
     expect(parseRise(text)?.sentence).toBe(text);
