@@ -25,8 +25,12 @@ export default class SpellReflection extends _MonsterFeatureSupport {
   override get activity(): IDDBActivityData | null {
     const range = this.redirectRange;
     if (range && this.parser.isSave !== true && this.parser.isAttack !== true) {
+      // "a spell which targets only it and does not have an area of effect" narrows the trigger
+      const onlyIt = (/\btargets? only (?:it|the [\w' -]+?) and (?:does not|doesn't) have an area of effect\b/i).test(this.text);
       return {
-        activationCondition: "Succeeds on a saving throw against a spell, or a spell attack misses it",
+        activationCondition: onlyIt
+          ? "Succeeds on a saving throw against a spell that targets only it and has no area of effect, or a spell attack misses it"
+          : "Succeeds on a saving throw against a spell, or a spell attack misses it",
         data: {
           target: {
             override: true,

@@ -62,6 +62,21 @@ describe("names with no residue", () => {
       .toEqual(["<=2 Bramble Giant"]);
   });
 
+  it("read any count word after a bare 'animate'", () => {
+    expect(names("The elder can animate seven shrubs it can see within 30 feet of it. Each shrub uses the Bramble Giant stat block."))
+      .toEqual(["7 Bramble Giant"]);
+  });
+
+  it("name no stand-in from 'any beast' or a creature it is imitating", () => {
+    expect(names("The elder animates two shrubs. Each shrub uses the statistics of any beast it has touched.")).toEqual([]);
+    expect(names("The elder animates two shrubs. Each shrub uses the stat block of the beast it is imitating.")).toEqual([]);
+  });
+
+  it("take a named stand-in whose name holds a pronoun, and a later reference after a descriptive one", () => {
+    expect(names("The elder animates two shrubs. Each shrub uses the He Who Watches stat block.")).toEqual(["2 He Who Watches"]);
+    expect(names("The elder animates two shrubs. A shrub uses the statistics of any beast it has eaten; otherwise it uses the Bramble Giant stat block.")).toEqual(["2 Bramble Giant"]);
+  });
+
   it("take a stand-in that uses a named stat block", () => {
     const summon = parseSummon("The elder magically animates up to two shrubs it can see within 30 feet of itself. Each shrub uses the Bramble Giant stat block, except it can't speak. A shrub remains animate for 1 day.");
     expect(summon?.creatures.map((c) => `${c.upTo ? "<=" : ""}${c.count} ${c.name}`)).toEqual(["<=2 Bramble Giant"]);

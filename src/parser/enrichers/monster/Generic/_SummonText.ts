@@ -39,7 +39,7 @@ const COUNT = "\\d+d\\d+(?: ?[+] ?\\d+)?|\\d+|an?|one|two|three|four|five|six|se
 // what the monster does to bring them: "summons", "magically calls", "animates", "disgorges",
 // "causes ... to appear", "chance of summoning", "shouts for aid and"
 // "remains animate for 1 day" is the adjective, so a bare "animate" only calls when a count follows
-const VERB = "summon(?:s|ing)?|calls?(?: forth| up(?! to))?|animates|animate(?= (?:up to |\\d|an? |one |two |three |four |five |six ))|disgorges?|conjures?|releases?|caus(?:es?|ing)|shouts? for aid and";
+const VERB = `summon(?:s|ing)?|calls?(?: forth| up(?! to))?|animates|animate(?= (?:up to )?(?:${COUNT}) )|disgorges?|conjures?|releases?|caus(?:es?|ing)|shouts? for aid and`;
 
 // a creature name runs until the list moves on or the sentence turns to something else
 const NAME_END = "(?=,|;\\s| or | and |\\.|\\s\\(|:| that | who | whom | which | in | into | to | with | made | bound | within | from | appears?\\b| arrives?\\b| under |$)";
@@ -234,7 +234,11 @@ export function parseSummon(source: string, selfName = "") {
 
   // "2d4 giant bees (use the statistics of a giant wasp)", "the mount uses the stat block of an elk"
   // "These trees have the same statistics as a treant", "Each tree uses the Treant stat block"
-  const standIn = (/(?:uses? the (?:statistics|stat block) of|ha(?:s|ve) the same statistics as) (?:an? )?([\w' -]+?)(?=[).,;]| \(| with | except)|uses? the ([\w' -]+?) stat ?block/i).exec(text);
+  // a named stand-in may carry no article ("the same statistics as Oakheart"); "any beast" and "the
+  // beast it is imitating" name no creature, so the first reference that does is taken
+  const standIn = [...text.matchAll(/(?:uses? the (?:statistics|stat block) of|ha(?:s|ve) the same statistics as) (?:an? |the )?([\w' -]+?)(?=[).,;]| \(| with | except)|uses? the ([\w' -]+?) stat ?block/gi)]
+    .find((match) => !(/^(?:any|its|his|her|their|this|that)\b|\b(?:it|he|she|they) (?:is|was|has|had|can|could|will|would|are|were)\b/i)
+      .test(match[1] ?? match[2])) ?? null;
   const several = (/\bone or two\b/i).test(text);
 
   if (creatures.length === 0 && !challenge && sentences.some((sentence) => verb.test(sentence) || appearing.test(sentence))) {

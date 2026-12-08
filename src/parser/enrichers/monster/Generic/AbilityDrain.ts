@@ -40,14 +40,17 @@ export default class AbilityDrain extends _MonsterFeatureSupport {
     if (!ability) return null;
     const dice = (/^(\d+)d(\d+)$/i).exec(match[2]);
     const maximum = dice ? Number(dice[1]) * Number(dice[2]) : Number(match[2]);
+    // the reduction's own end, read from its sentence and the two after it, never the monster's
+    // own use limit ("can't use this again until it finishes a Long Rest")
+    const after = this.sentences(this.text.slice(match.index)).slice(0, 3).join(" ");
     return {
       ability: ability.value,
       label: ability.value.toUpperCase(),
       formula: match[2],
       amounts: dice ? Array.from({ length: maximum }, (_, i) => i + 1) : [maximum],
-      rest: (/\buntil the (?:target|creature) finishes a short or long rest\b/i).test(this.text)
+      rest: (/\buntil (?:the target|the creature|it) finishes a short or long rest\b/i).test(after)
         ? "shortRest"
-        : (/\buntil the (?:target|creature) finishes a long rest\b/i).test(this.text) ? "longRest" : null,
+        : (/\buntil (?:the target|the creature|it) finishes a long rest\b/i).test(after) ? "longRest" : null,
     };
   }
 
@@ -73,8 +76,9 @@ export default class AbilityDrain extends _MonsterFeatureSupport {
         condition: "When the reduction applies; apply the effect for the amount rolled.",
       },
     });
-    // the effects are this activity's to apply
-    extra.overrides = { noConsumeTargets: true };
+    // the effects are this activity's to apply, and only they: a condition the feature's own save
+    // imposes stays on the save
+    extra.overrides = { noConsumeTargets: true, namedEffectsOnly: true };
     return [extra];
   }
 

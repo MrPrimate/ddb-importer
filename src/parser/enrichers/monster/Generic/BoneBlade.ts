@@ -4,9 +4,11 @@ import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 /**
  * The Unspeakable Horror's Bone Blade limb option: its Limbs attack "scores a critical hit on a roll
  * of 19 or 20 and rolls the damage dice of a crit three times, instead of twice". A trait with no
- * activity of its own, so the threshold and the extra crit dice go on the actor while the option
- * is kept. The extra dice are the attack's own dice count, read from the attack the text names.
- * Same-named attacks on other monsters keep what the parser made.
+ * activity of its own, so the threshold and the extra crit dice go on the actor as a toggle. The
+ * stat block lists every limb option and the horror has one of them, and dnd5e's flags reach every
+ * weapon attack the actor makes, so the effect ships disabled for the GM to enable on a horror that
+ * has bone blades. The extra dice are the attack's own dice count, read from the attack the text
+ * names. Same-named attacks on other monsters keep what the parser made.
  */
 export default class BoneBlade extends _MonsterFeatureSupport {
 
@@ -36,6 +38,11 @@ export default class BoneBlade extends _MonsterFeatureSupport {
     return this.isTrait;
   }
 
+  // the monster parser builds its default activity unless the type says there is none
+  override get type(): IDDBActivityType | null {
+    return this.isTrait ? "none" : null;
+  }
+
   override get effects(): IDDBEffectHint[] {
     if (!this.isTrait) return [];
     const C = DDBEnricherData.ChangeHelper;
@@ -45,8 +52,9 @@ export default class BoneBlade extends _MonsterFeatureSupport {
         name: this.key,
         options: {
           transfer: true,
+          disabled: true,
           durationSeconds: null,
-          description: `The Limbs attack deals Slashing damage instead of Bludgeoning, and scores a critical hit on a roll of ${this.threshold} or 20${this.tripleDice ? ", rolling the damage dice of a critical hit three times" : ""}. Change the Limbs damage type by hand.`,
+          description: `Enable this effect when the creature's limbs are bone blades. The Limbs attack deals Slashing damage instead of Bludgeoning, and scores a critical hit on a roll of ${this.threshold} or 20${this.tripleDice ? ", rolling the damage dice of a critical hit three times" : ""}. Change the Limbs damage type by hand.`,
         },
         changes: [
           C.overrideChange(`${this.threshold}`, 20, "flags.dnd5e.weaponCriticalThreshold"),

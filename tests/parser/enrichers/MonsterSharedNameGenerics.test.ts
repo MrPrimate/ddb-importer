@@ -61,6 +61,13 @@ describe("AbilityDrain", () => {
     expect(e.effects[2].changes?.[0]).toMatchObject({ key: "system.abilities.str.value", value: "-3" });
     expect(e.effects.every((effect) => effect.options?.expiry === "shortRest" && effect.activityMatch === "STR Score -1d4")).toBe(true);
     expect(e.keepParsedActivities).toBe(true);
+    // the feature's own conditions stay off the roll that picks a reduction
+    expect(extra.overrides).toMatchObject({ noConsumeTargets: true, namedEffectsOnly: true });
+  });
+
+  it("reads 'until it finishes a Short or Long Rest' as the short rest expiry", () => {
+    const e = feature(AbilityDrain, "Proboscis", "Hit: 14 (4d6) Psychic damage. Its Intelligence score is reduced by 1d4 until it finishes a Short or Long Rest.");
+    expect(e.effects.every((effect) => effect.options?.expiry === "shortRest")).toBe(true);
   });
 
   it("makes a fixed reduction one effect with no roll and no rest when none is given", () => {
@@ -76,6 +83,12 @@ describe("SpellReflection", () => {
     expect(e.activity?.data?.range).toMatchObject({ override: true, value: "30", units: "ft" });
     expect(e.activity?.data?.target?.affects).toMatchObject({ type: "creature", count: "1" });
     expect(e.activity?.data?.target?.template?.type).toBe("");
+    expect(e.activity?.activationCondition).toBe("Succeeds on a saving throw against a spell, or a spell attack misses it");
+  });
+
+  it("keeps a trigger limited to spells that target only the creature", () => {
+    const e = feature(SpellReflection, "Spell Reflection", "Trigger: The test flower succeeds on its save against a spell that targets only the test flower and doesn't have an area of effect, or a spell attack misses it. Response: The test flower chooses a creature it can see within 30 feet as the spell's new target.");
+    expect(e.activity?.activationCondition).toBe("Succeeds on a saving throw against a spell that targets only it and has no area of effect, or a spell attack misses it");
   });
 
   it("gives a burst of the triggering spell's type every damage type", () => {
@@ -118,7 +131,11 @@ describe("Whirlwind", () => {
     expect(e.activity).toMatchObject({ removeDamageParts: true, damageParts: [{ number: 3, denomination: 8 }] });
     const [surface, struck] = e.additionalActivities ?? [];
     expect(surface?.init).toMatchObject({ name: "Flung Into a Surface", type: "damage" });
-    expect(surface?.build?.damageParts).toEqual([expect.objectContaining({ number: 2, denomination: 6, types: ["bludgeoning"] })]);
+    // a die per 10 feet: one at the base, the scaling picks the distance up to the 20 feet flung
+    expect(surface?.build?.damageParts).toEqual([expect.objectContaining({
+      number: 1, denomination: 6, types: ["bludgeoning"], scaling: expect.objectContaining({ mode: "whole", number: 1 }),
+    })]);
+    expect(surface?.overrides).toMatchObject({ addConsumptionScalingMax: "2", noeffect: true });
     expect(struck?.init).toMatchObject({ name: "Struck by a Flung Creature", type: "save" });
     expect(struck?.build?.damageParts).toEqual([expect.objectContaining({ number: 3, denomination: 8 })]);
     expect(struck?.build?.onSave).toBe("none");
@@ -151,6 +168,9 @@ describe("BoneBlade", () => {
       ddbMonster: { source: { actionsDescription: "<p><strong>Limbs.</strong> Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 21 (3d10 + 5) bludgeoning damage.</p>" } },
     });
     expect(e.stopDefaultActivity).toBe(true);
+    expect(e.type).toBe("none");
+    // one limb option of several: the GM enables it on a horror that has bone blades
+    expect(e.effects[0].options).toMatchObject({ transfer: true, disabled: true });
     expect(e.effects[0].changes?.map((change) => [change.key, change.value])).toEqual([
       ["flags.dnd5e.weaponCriticalThreshold", "19"],
       ["flags.dnd5e.meleeCriticalDamageDice", "3"],
@@ -160,6 +180,7 @@ describe("BoneBlade", () => {
   it("leaves an attack of the same name alone", () => {
     const e = feature(BoneBlade, "Bone Blade", "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage.", { isAttack: true });
     expect(e.stopDefaultActivity).toBe(false);
+    expect(e.type).toBeNull();
     expect(e.effects).toEqual([]);
   });
 });
