@@ -38,13 +38,17 @@ describe.skipIf(!itemFixturesPresent())("an item's own save outcome", () => {
     expect(outcomes(BEAD_OF_FORCE)).toEqual(["none"]);
   });
 
-  it("deals the damage either way when the save only decides a condition", () => {
+  it("deals the damage either way when the save only decides a condition, and only that damage", () => {
     expect(outcomes(POTION_OF_POISON)).toEqual(["full"]);
     expect(outcomes(POTION_OF_POISON_2014)).toEqual(["full"]);
+    // the 2014 potion's later tick each turn is not the save's damage
+    const save: any = Object.values(built.get(POTION_OF_POISON_2014).system.activities).find((activity: any) => activity.type === "save");
+    expect(save.damage.parts.map((part: any) => `${part.number}d${part.denomination}`)).toEqual(["3d6"]);
   });
 
   it("halves on a success when the text says so", () => {
     expect(outcomes(DUST_OF_DRYNESS)).toEqual(["half"]);
+    // a wording check: DDB gives the keg no damage part
     expect(outcomes(GUNPOWDER_KEG)).toEqual(["half"]);
   });
 
