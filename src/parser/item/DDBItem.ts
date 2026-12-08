@@ -695,43 +695,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    */
   static CRIT_SUBSET_RESTRICTION = /\bcrit(?:ical hit)?\b.*?\b(?:vs\.?|against)\s+(?:an?\s+)?([a-z][a-z -]*?)(?=\s+when\b|\s+with\b|[.,;:]|$)/i;
 
-  /** A restriction for damage the wielder takes, or an area, rather than a weapon hit ("straight line" is a charge). */
-  static SELF_OR_AREA_RESTRICTION = /\bto self\b|\byou take\b|\btaken by you\b|(?<!straight )\bline\b|\bcone\b|\bcube\b|\bsphere\b|\bemanation\b|\bradius\b|\bin the area\b|\beach (?:other )?creatures? (?:of your choice )?(?:in|within)\b/i;
-
-  /** A save the restriction names. */
-  static RESTRICTION_SAVE = /\bsav(?:e|ing throw)\b/i;
-
-  /**
-   * A restriction's save that only decides a condition the hit imposes ("save or become restrained",
-   * "Fail: Poisoned 1 min", "Fail: Speed 0"), so the extra damage is still the hit's; a condition the
-   * save is named for ("if failed Grappled save") is not one.
-   */
-  static CONDITION_ONLY_SAVE = /\b(?:or|fail(?:ure)?:?|on (?:a )?failure,?|if failed,?)\s+(?:(?:the )?target\s+)?(?:be(?:come)?s?\s+|is\s+)?(?:knocked\s+)?(?:restrained|poisoned|frightened|prone|grappled|stunned|blinded|deafened|paralyzed|charmed|incapacitated)\b(?!\s+save)|\bspeed (?:reduced|becomes|0)\b|\bfail:\s*speed\b|\bor have its speed\b/i;
-
-  /**
-   * A restriction's save that decides the damage ("half damage on a success", "or take 1d8", "to avoid
-   * damage", "DC 15 unless the target is Deafened"), not a condition's immunity ("or be poisoned unless
-   * immune to poison").
-   */
-  static SAVE_DECIDES_DAMAGE = /\bhalf\b|\bunless\b(?![^.;]*\bimmune\b)|\bavoid damage\b|\bfull damage\b|\bor take\b|\bon a fail(?:ed save|ure)?,? [^.;]{0,30}\btakes?\b|\btakes? [^.;]{0,40}\b(?:damage|dmg) on a fail/i;
-
-  /**
-   * Text before an extra amount that makes it a save's damage ("On a failed save, a creature takes 4d8
-   * fire damage, plus an extra 2d8"; "must succeed on a saving throw or take an extra 2d8") or an area's.
-   */
-  static SAVE_OR_AREA_DAMAGE = /\b(?:failed|successful) save\b|\bon a (?:fail(?:ure|ed)?|success)\b|\bsav(?:e|ing throw) or take\b|\beach creature (?:in|within)\b/i;
-
-  /** Whether a restriction names damage that is not the weapon's hit: to the wielder, in an area, or decided by a save. */
-  static restrictionIsNotAHit(restriction: string | null | undefined): boolean {
-    const text = restriction ?? "";
-    if (DDBItem.SELF_OR_AREA_RESTRICTION.test(text)) return true;
-    // a save named by its DC alone ("DC 17 Constitution for Half Damage", "Success: Half damage", "Half
-    // damage on success"), not
-    // healing from the damage ("gain half damage as Temp HP")
-    if ((/\bfor half\b|\bsuccess\w*:?\s+half damage\b|\bhalf damage on (?:a )?success\b/i).test(text)) return true;
-    if (!DDBItem.RESTRICTION_SAVE.test(text)) return false;
-    return !DDBItem.CONDITION_ONLY_SAVE.test(text) || DDBItem.SAVE_DECIDES_DAMAGE.test(text);
-  }
+  /** A restriction for damage the wielder takes, or an area or save effect, rather than a weapon hit. */
+  static NOT_A_HIT_RESTRICTION = /\bto self\b|\byou take\b|\bline\b|\bcone\b|\bemanation\b|\bradius\b|\bwithin \d+ ?f(?:ee)?t\b|\bsav(?:e|ing)\b/i;
 
   /**
    * Whether a "Restriction:" attack also rolls the weapon's own damage: the text says a hit "takes",
@@ -739,9 +704,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * ("takes an extra 1d8 Force damage, or an extra 4d8 against a Giant"; "this extra damage increases to
    * 2d6"; a flat "an extra 2 fire damage"), or its die for each step of a scaling extra ("an extra 1d4
    * for each size larger, to a maximum of 3d4" gives the 2d4 tier). A sentence that names damage types
-   * must name one of the modifier's ("fire or lightning damage"; "cold iron" is no damage type). A
-   * restriction for damage to the wielder, an area or a save that decides the damage
-   * (`restrictionIsNotAHit`) rolls its own damage alone, as does damage named only outside such a
+   * must name one of the modifier's. A restriction for damage to the wielder, an area or a save ("To
+   * self", a line, a radius) rolls its own damage alone, as does damage named only outside such a
    * sentence ("Replaces d8").
    */
   static restrictionIncludesBase(
@@ -749,77 +713,49 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     damagePart: string,
     { restriction = "", damageTypes = [] }: { restriction?: string | null; damageTypes?: string[] } = {},
   ): boolean {
-    if (DDBItem.restrictionIsNotAHit(restriction)) return false;
+    if (DDBItem.NOT_A_HIT_RESTRICTION.test(restriction ?? "")) return false;
     const text = DDBItem.#restrictionText(description);
     if (!(/\b(?:takes?|taking|deals?|dealing|plus) an extra\b/i).test(text)) return false;
 
     const amount = DDBItem.#compactFormula(damagePart);
     const escaped = amount.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    // the whole expression ("2" is not the end of "1d4+2"), and a flat amount must be the damage, not
-    // any number in the sentence ("an extra 1-minute")
-    const whole = (pattern: string) => `(?<![\\w+-])${pattern}(?![\\w]|[+-]\\d)`;
-    const amountPattern = new RegExp((/d/i).test(amount)
-      ? whole(escaped)
-      : `${whole(escaped)}\\s+(?:[a-z]+\\s+)?damage\\b`, "i");
-    // a die named per step of a scale ("an extra 1d4 for each size larger, to a maximum of 3d4"), not
-    // a once-per-turn limit
+    // a flat amount must be the damage, not any number in the sentence ("an extra 1-minute")
+    const amountPattern = new RegExp((/d/i).test(amount) ? `\\b${escaped}\\b` : `\\b${escaped}\\s+(?:[a-z]+\\s+)?damage\\b`, "i");
     const perStepDie = amount.match(/^\d+d(\d+)$/i)?.[1];
-    const perStepPattern = perStepDie === undefined
-      ? null
-      : new RegExp(`${whole(`1d${perStepDie}`)}[^.]{0,80}?\\b(?:for each|for every|per (?!turn|round|day|rest|short|long|minute|hour))\\b|\\bmaximum of \\d+d${perStepDie}\\b`, "i");
+    const ownTypes = damageTypes.map((type) => type.toLowerCase());
     const allTypes = DICTIONARY.actions.damageType
       .map((type) => type.name)
       .filter((name): name is string => typeof name === "string" && name !== "");
-    // a subType that is no damage type ("melee-attacks") names nothing to match
-    const ownTypes = damageTypes.map((type) => type.toLowerCase()).filter((type) => allTypes.includes(type));
-    // a restriction offering a choice of types ("Cold or Fire your choice") switches the text's own type
-    const restrictionTypes = allTypes.filter((type) => new RegExp(`\\b${type}\\b`, "i").test(restriction ?? ""));
-    const restrictionNamesOwn = restrictionTypes.length > 1 && ownTypes.some((type) => restrictionTypes.includes(type));
-    const typeWord = `(?:\\d+d\\d+(?:[+-]\\d+)?\\s+)?(?:${allTypes.join("|")})`;
-    // types named as damage: "fire damage", "fire or lightning damage", "acid, cold, or fire damage",
-    // "1d6 Cold or 1d6 Fire damage"
-    const typeList = new RegExp(`\\b(?:${typeWord})\\b(?:\\s*,\\s*(?:or\\s+|and\\s+)?(?:${typeWord})\\b|\\s+(?:or|and)\\s+(?:${typeWord})\\b)*\\s+damage\\b`, "gi");
 
-    // a block ends a sentence, and so does a stop before a capital, so "5 ft. of it" and "vs. undead"
-    // stay whole
-    return text.split(/\s*\n\s*|(?<=[.!?])\s+(?=[A-Z])/).some((sentence) => {
-      const named = (sentence.match(typeList) ?? [])
-        .flatMap((list) => allTypes.filter((type) => new RegExp(`\\b${type}\\b`, "i").test(list)));
-      if (named.length > 0 && ownTypes.length > 0 && !restrictionNamesOwn
-        && !named.some((type) => ownTypes.includes(type))) return false;
-      // each extra up to the next: one added to a failed save's or an area's damage is not a hit's ("On a
-      // failed save, a creature takes 4d8 fire damage, plus an extra 2d8"; "or take an extra 2d6")
-      const extras = [...sentence.matchAll(/\bextra\b/gi)].map((match) => match.index);
-      return extras.some((start, i) => {
-        if (DDBItem.SAVE_OR_AREA_DAMAGE.test(sentence.slice(0, start))) return false;
-        const clause = sentence.slice(start, extras[i + 1] ?? sentence.length);
-        return amountPattern.test(clause) || (perStepPattern?.test(clause) ?? false);
-      });
+    return text.split(/(?<=[.!?])\s+/).some((sentence) => {
+      const extra = sentence.search(/\bextra\b/i);
+      if (extra < 0) return false;
+      const named = allTypes.filter((type) => new RegExp(`\\b${type}\\b`, "i").test(sentence));
+      if (named.length > 0 && ownTypes.length > 0 && !named.some((type) => ownTypes.includes(type))) return false;
+      const afterExtra = sentence.slice(extra);
+      if (amountPattern.test(afterExtra)) return true;
+      return perStepDie !== undefined
+        && new RegExp(`\\b1d${perStepDie}\\b`, "i").test(afterExtra)
+        && (/\bfor each\b|\bper\b|\bmaximum\b/i).test(sentence);
     });
   }
 
   /**
-   * A description as plain text, one line per block (paragraph, list item, heading, cell): inline markup
-   * goes, source line breaks, a soft break (`br`) inside a sentence and HTML spaces are spaces, and
-   * formulas lose the spaces round their signs ("1d4 + 2") within a line.
+   * A description as plain sentences: a block (paragraph, list item, heading, cell) ends a sentence, inline
+   * markup goes, HTML spaces are spaces and formulas lose the spaces round their signs ("1d4 + 2").
    */
   static #restrictionText(description: string | null | undefined): string {
     const text = (description ?? "")
-      .replace(/\s+/g, " ")
-      .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
-      // a break after a full stop (closing tags between) or before a bullet still ends the line; a minus
-      // before a number ("1d4<br>- 2") is the formula's
-      .replace(/([.!?:])\s*(?:<\/[a-z][^>]*>\s*)*<br\b[^>]*>|<br\b[^>]*>(?=\s*(?:[●•*]|&bull;|-(?!\s*\d)))/gi, "$1\n")
-      .replace(/<br\b[^>]*>/gi, " ")
-      .replace(/<\/?(?:p|div|li|ul|ol|h\d|td|th|tr|table)\b[^>]*>/gi, "\n")
+      .replace(/<\/?(?:p|div|li|ul|ol|h\d|td|th|tr|table|br)\b[^>]*>/gi, ". ")
       .replace(/<[^>]+>/g, "")
-      .replace(/[^\S\n]+/g, " ");
-    return DDBItem.#compactFormula(text).replace(/\s*\n\s*/g, "\n").trim();
+      .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
+      .replace(/\s+/g, " ");
+    return DDBItem.#compactFormula(text).replace(/(?:\.\s*){2,}/g, ". ").trim();
   }
 
-  /** A formula without the spaces round its signs: "1d4 + 2" is "1d4+2". A line break stays. */
+  /** A formula without the spaces round its signs: "1d4 + 2" is "1d4+2". */
   static #compactFormula(formula: string): string {
-    return formula.trim().replace(/(\w)[^\S\n]*([+-])[^\S\n]*(\d)/g, "$1$2$3");
+    return formula.trim().replace(/(\w)\s*([+-])\s*(\d)/g, "$1$2$3");
   }
 
   /**
