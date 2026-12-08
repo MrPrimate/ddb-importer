@@ -3074,6 +3074,17 @@ describe("official item enchants", () => {
     expect(cover.ac5eChanges[0].value).toMatch(/^bonus=\(max\(opponentActor\.attributes\.ac\.min, opponentActor\.attributes\.ac\.value - 2\) - opponentActor\.attributes\.ac\.value\); singleTarget && \(actionType\.msak \|\| actionType\.rsak\) && opponentActor\.attributes\.ac\.cover === 2 && opponentActor\.attributes\.ac\.override == null;/);
   });
 
+  it("Cuddly Strixhaven Mascot offers Fight Off Fear only while its use is left", () => {
+    const mascot = build(ItemEnrichers.CuddlyStrixhavenMascot, { name: "Cuddly Strixhaven Mascot", data: { name: "Cuddly Strixhaven Mascot" }, ddbParser: { data: {}, ddbItem: {} } });
+    const [fear] = mascot.effects;
+    const value = fear.ac5eChanges[0].value;
+    expect(value).toContain("optin; (riderStatuses.frightened || rollingActor.statuses.frightened) && rollingActor.items.some(");
+    // this copy's own use, not any mascot's
+    expect(value).toContain("i.id === originItem.id && i.uses.value > 0");
+    // the opt-in spends nothing: only a successful save spends the use
+    expect(value).not.toContain("usesCount");
+  });
+
   it("Staff of the Lost exhausts into a plain Quarterstaff with its spells hidden", () => {
     const e = named(ItemEnrichers.StaffOfTheLost, "Staff of the Lost");
     expect(e.additionalActivities[0].init.name).toBe("Exhaust Staff");
@@ -5458,7 +5469,7 @@ describe("Strixhaven: A Curriculum of Chaos item pass (2026-12-01)", () => {
     expect(activity(named(ItemEnrichers.CuddlyStrixhavenMascot, "Test Toy").additionalActivities, "Fight Off Fear").overrides).toMatchObject({ addItemConsume: true });
     expect(named(ItemEnrichers.CuddlyStrixhavenMascot, "Test Toy").effects[0].ac5eChanges[0]).toMatchObject({
       key: "flags.automated-conditions-5e.save.advantage",
-      value: "optin; riderStatuses.frightened || rollingActor.statuses.frightened; name=Fight Off Fear; description=A save to avoid or end the frightened condition",
+      value: "optin; (riderStatuses.frightened || rollingActor.statuses.frightened) && rollingActor.items.some((i) => i.id === originItem.id && i.uses.value > 0); name=Fight Off Fear; description=A save to avoid or end the frightened condition",
     });
     expect(data.system.activities.cast.activation).toMatchObject({ type: "action", override: true });
     const sixHours: any = Object.values(data.system.activities).find((entry: any) => entry.name === "Disguise Self (6 Hours)");

@@ -5,8 +5,9 @@ import { itemFeature, itemUses } from "./_ItemActivities";
  * Cuddly Strixhaven Mascot (Strixhaven: A Curriculum of Chaos): pressed to you as an action it stays
  * attached for an hour. Fight Off Fear: Advantage on a save to avoid or end the frightened condition
  * while it is on your person, decided before the roll, not again until a long rest once a save so
- * helped succeeds (the item's long rest use; with AC5e, an opt-in on the save). DDB's restricted
- * modifier built nothing.
+ * helped succeeds (the item's long rest use; with AC5e, an opt-in on the save, offered only while
+ * the mascot has its use left and spending nothing, since only a success spends it). DDB's
+ * restricted modifier built nothing.
  */
 export default class CuddlyStrixhavenMascot extends DDBEnricherData {
 
@@ -37,6 +38,9 @@ export default class CuddlyStrixhavenMascot extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     const name = "Fight Off Fear";
+    const helper = DDBEnricherData.ChangeHelper;
+    // this copy's own use: a second mascot with a use left must not offer a spent one's opt-in
+    const hasUse = "rollingActor.items.some((i) => i.id === originItem.id && i.uses.value > 0)";
     return [{
       name,
       ac5eOnly: true,
@@ -47,9 +51,9 @@ export default class CuddlyStrixhavenMascot extends DDBEnricherData {
         description: "Advantage on a saving throw to avoid or end the frightened condition. Track the once-per-long-rest use with the Fight Off Fear activity.",
       },
       ac5eChanges: [
-        DDBEnricherData.ChangeHelper.ac5eChange(
+        helper.ac5eChange(
           // a save that would frighten you, or one to end it while you are frightened
-          `optin; riderStatuses.frightened || rollingActor.statuses.frightened; name=${name}; description=A save to avoid or end the frightened condition`,
+          `optin; (riderStatuses.frightened || rollingActor.statuses.frightened) && ${hasUse}; name=${name}; description=A save to avoid or end the frightened condition`,
           20,
           "flags.automated-conditions-5e.save.advantage",
         ),
