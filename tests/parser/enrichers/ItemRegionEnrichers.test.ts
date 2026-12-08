@@ -582,6 +582,24 @@ describe("item region enter rules", () => {
   });
 });
 
+describe("Obojima: Tales from the Tall Grass Lunar weapons", () => {
+  it("hints Obojima's moonlight weapons to the Lunar Weapon, and its Fan and Frying Pan by name", () => {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    expect(enricher.NAME_HINTS["Lunar Battleaxe"]).toBe("Lunar Weapon");
+    expect(enricher.NAME_HINTS["Lunar Iron Tea Kettle"]).toBe("Lunar Weapon");
+    expect(enricher.ENRICHERS["Lunar Weapon"]).toBe(ItemEnrichers.LunarWeapon);
+    // the exact hints exist so another book's "Lunar" item is not caught
+    expect(enricher.NAME_HINTS["Ring of Lunar Might"]).toBeUndefined();
+    for (const [name, Enricher] of [["Lunar Fan", ItemEnrichers.LunarFan], ["Lunar Frying Pan", ItemEnrichers.LunarFryingPan]] as [string, unknown][]) {
+      expect(enricher.NAME_HINTS[name]).toBeUndefined();
+      // an include hint inside the name would beat the name loader
+      expect(Object.keys(enricher.NAME_HINT_INCLUDES).filter((key) => name.includes(key))).toEqual([]);
+      enricher.name = name;
+      expect(enricher._defaultNameLoader()).toBeInstanceOf(Enricher);
+    }
+  });
+});
+
 describe("Book of Ebon Tides item families", () => {
   it("reaches each armor and weapon family's enricher from its variants", () => {
     const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
