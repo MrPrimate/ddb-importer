@@ -2,8 +2,8 @@
 /**
  * An item's own save deals half damage on a success only when its text says so: dnd5e reads a blank
  * outcome as half, so DDBItem sets the primary save's `damage.onSave` from the text ("succeed or take"
- * is none), and damage dealt before a save that only decides a condition is full. Where half wording
- * follows another of the item's saves, the outcome stays blank. Built on
+ * is none), and the Potion of Poison's enricher makes its damage full, as its save only decides a
+ * condition. Where half wording follows another of the item's saves, the outcome stays blank. Built on
  * real DDB payloads from the private audit fixture submodule (tests/audit/fixtures/items). Skips when
  * the submodule is not populated.
  */
@@ -38,7 +38,7 @@ describe.skipIf(!itemFixturesPresent())("an item's own save outcome", () => {
     expect(outcomes(BEAD_OF_FORCE)).toEqual(["none"]);
   });
 
-  it("deals the damage either way when the save only decides a condition, and only that damage", () => {
+  it("deals the Potion of Poison's damage either way, and only the drink's", () => {
     expect(outcomes(POTION_OF_POISON)).toEqual(["full"]);
     expect(outcomes(POTION_OF_POISON_2014)).toEqual(["full"]);
     // the 2014 potion's later tick each turn is not the save's damage

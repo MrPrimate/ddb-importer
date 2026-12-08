@@ -2057,25 +2057,3 @@ describe("DDBItem.poisonSubtype", () => {
     expect(DDBItem.poisonSubtype("Drow Poison (Injury)", "")).toBe("");
   });
 });
-
-describe("DDBItem save outcome wordings", () => {
-  it("reads half on a success only for damage", () => {
-    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("On a successful save, a creature takes half as much fire and cold damage.")).toBe(true);
-    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("On a success, the target moves half as much on its next turn.")).toBe(false);
-    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("The target moves half as much on a successful save.")).toBe(false);
-    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("It takes 2d6 fire damage, or half that much on a successful one.")).toBe(true);
-    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("It makes a DC 13 Dexterity saving throw, taking half damage from the blast on a success.")).toBe(true);
-    expect(DDBItem.HALF_DAMAGE.test("or half as much on a successful one")).toBe(true);
-    expect(DDBItem.HALF_DAMAGE.test("On a success, the target moves half as much")).toBe(false);
-  });
-
-  it("ties earlier damage to a save only through an unless about the save", () => {
-    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage unless it succeeds on a DC 13 Dexterity saving throw.")).toBe(true);
-    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage and must save or be Restrained unless it is Huge.")).toBe(false);
-    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage unless it makes a DC 15 Con. saving throw.")).toBe(true);
-    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage and is Poisoned; neither happens unless it fails.")).toBe(true);
-    // an unless clause ends at a comma, so a save or roll after it is not what it is about
-    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage unless it is Huge, and must succeed on a DC 13 Strength saving throw or be Prone.")).toBe(false);
-    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 3d6 poison damage and must succeed on a DC 15 Constitution saving throw or be Poisoned unless immune, and can roll a Hit Die.")).toBe(false);
-  });
-});

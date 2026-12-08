@@ -3082,10 +3082,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * on this item describes every other mode too.
    */
   get #primaryActivityOptions(): IDDBActivityBuild {
-    const outcome = this.#primarySaveOutcome;
-    const options: IDDBActivityBuild = {};
-    if (outcome?.onSave) options.onSave = outcome.onSave;
-    if (outcome?.damageParts) options.damageParts = outcome.damageParts;
+    const onSave = this.#primaryOnSave;
+    const options: IDDBActivityBuild = onSave ? { onSave } : {};
     if (!this.#primaryIsFirstSection) {
       const flatTarget = this.#flatPrimaryTarget;
       return flatTarget ? { ...options, targetOverride: flatTarget } : options;
@@ -3095,40 +3093,20 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   /**
    * Half-damage wordings items use beyond `DDBDescriptions.halfOnSuccess`: "A successful DC 12 Dexterity
-   * saving throw halves the damage", "taking half damage from the explosion on a success", "or half that
-   * much damage on a successful one", "On a successful save, a creature takes half as much poison and
-   * psychic damage".
+   * saving throw halves the damage", "or half that much damage on a successful one".
    */
-  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\btaking half (?:the )?damage\b[^.]{0,40}?\bon a success|\b(?:(?:or|and|takes?) half (?:as|that) much(?: damage)?|half (?:as|that) much (?:[a-z]+ )?damage)[^.]{0,20}? on a success|\bon a success(?:ful (?:save|saving throw|one))?,? [^.]{0,40}?\bhalf as much (?:[a-z]+ (?:and [a-z]+ )?)?damage\b/i;
-
-  /**
-   * Half of the damage, not of something else ("moves half as much"): "or half as much", "takes half the
-   * damage", "half as much fire damage".
-   */
-  static HALF_DAMAGE = /\b(?:or|and|takes?) half (?:as much|the|that)\b|\bhalf (?:as much |the |that much )?(?:[a-z]+ (?:and [a-z]+ )?)?damage\b/i;
-
-  /**
-   * Wording that ties damage before a save to the save after all ("unless it succeeds", "unless it makes a
-   * DC 15 Con. saving throw", "neither happens unless it fails", "or half on a successful"); an "unless"
-   * about something else ("or be Restrained unless it is Huge", "unless immune, and can roll") does not,
-   * so its clause ends at a comma. A stop before a lowercase word is an abbreviation, not the sentence's end.
-   */
-  static SAVE_DECIDES_EARLIER_DAMAGE = /\bunless\b(?=(?:[^.;,]|\.(?=\s*[a-z]))*\b(?:succeed(?:s|ed)?|fail(?:s|ed)?|sav(?:e|es|ed|ing throw)|pass(?:es|ed)?)\b)|\bthat fails\b|\bfails? a\b|\bon a failed\b|\bhalf\b|\bsuccessful\b/i;
+  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\bhalf (?:as|that) much(?: damage)?[^.]{0,20}? on a success/i;
 
   /**
    * What a success on the item's own save does to its damage. dnd5e reads a blank outcome as half, but
    * an item's save halves only when its text says so ("or half as much damage on a successful one"):
-   * "succeed or take 2d6 poison damage" deals nothing on a success. Damage taken before a save that only
-   * decides a condition ("you take 4d6 Poison damage and must succeed on a saving throw or have the
-   * Poisoned condition") is full either way. On an item describing several saves, the save's own damage
-   * text can say half; with no half anywhere it is none, and half wording that follows another save
-   * leaves dnd5e's default, as the sentence may be either's (Skylit Greaves). Null also when the primary
-   * is not a save (a weapon's attack, a tool's check, an enricher's other type). A full outcome also
-   * names its damage: only what comes before the save, as later damage (a poison's tick each turn)
-   * would otherwise land in full on a success too. The item's own parts that match it are kept as they
-   * are, as the text drops what DDB's modifiers carry ("2d6 plus your Dexterity modifier").
+   * "succeed or take 2d6 poison damage" deals nothing on a success. On an item describing several saves,
+   * the save's own damage text can say half; with no half anywhere it is none, and half wording that
+   * follows another save leaves dnd5e's default, as the sentence may be either's (Skylit Greaves). Null
+   * also when the primary is not a save (a weapon's attack, a tool's check, an enricher's other type).
+   * Damage that lands whatever the roll (a Potion of Poison's) is the enricher's to set.
    */
-  get #primarySaveOutcome(): { onSave: "half" | "none" | "full" | null; damageParts?: I5eDamagePart[] } | null {
+  get #primaryOnSave(): "half" | "none" | null {
     const save = this.actionData.save;
     if (!save || this.documentType === "container" || ["tool", "weapon", "staff"].includes(this.parsingType ?? "")) return null;
     const enricherType = this.enricher.type ?? this.enricher.activity?.type;
@@ -3139,50 +3117,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       ? DDBDescriptions.saveDamageTexts(html).get(DDBDescriptions.saveKey(save)) ?? whole
       : whole;
     const halves = (text: string) => DDBDescriptions.halfOnSuccess(text) || DDBItem.ITEM_HALF_ON_SUCCESS.test(text);
-    const rider = DDBDescriptions.saveRiderOutcome(html, save);
-    // a half on the failure ("deals half damage with its own attacks") is not the save's, and a bare "or
-    // half as much" halves damage only when the failure deals some
-    const riderHalves = rider?.half === true && DDBItem.HALF_DAMAGE.test(rider.success)
-      && ((/\bdamage\b/i).test(rider.success) || DDBDescriptions.parseDamageParts(rider.failure).parts.length > 0);
-    if (halves(own) || riderHalves) return { onSave: "half" };
-    const before = rider ? DDBItem.#damageBeforeConditionSave(rider) : null;
-    if (before) {
-      // each part the text reads is one of the item's own when one matches (unused, in order), else the text's
-      const used: I5eDamagePart[] = [];
-      const parts = before.map((read) => {
-        const own = this.damageParts.find((part) => !used.includes(part) && DDBItem.#samePartAmount(part, read));
-        if (!own) return read;
-        used.push(own);
-        return own;
-      });
-      if (used.length === before.length && used.length === this.damageParts.length) return { onSave: "full" };
-      return { onSave: "full", damageParts: parts };
-    }
-    return { onSave: halves(whole) ? null : "none" };
-  }
-
-  /**
-   * The damage a save's sentence deals before the save, untied to it, when the failure adds none of its
-   * own: the save only decides a condition, so that damage lands whatever the roll. Null otherwise.
-   */
-  static #damageBeforeConditionSave(rider: { sentence: string; failure: string }): I5eDamagePart[] | null {
-    const savePhrase = rider.sentence.search(/saving throw|\bsave\b/i);
-    if (savePhrase <= 0 || DDBDescriptions.SAVE_DAMAGE_TIE.test(rider.sentence)
-      || DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test(rider.sentence)) return null;
-    const parts = DDBDescriptions.parseDamageParts(rider.sentence.slice(0, savePhrase)).parts;
-    if (parts.length === 0 || DDBDescriptions.parseDamageParts(rider.failure).parts.length > 0) return null;
-    return parts;
-  }
-
-  /** Whether two damage parts roll the same dice, or the same flat amount, of a shared type when both name one. */
-  static #samePartAmount(part: I5eDamagePart, read: I5eDamagePart): boolean {
-    const types = [...(part.types ?? [])];
-    const readTypes = [...(read.types ?? [])];
-    if (types.length > 0 && readTypes.length > 0 && !types.some((type) => readTypes.includes(type))) return false;
-    if (part.denomination || read.denomination) {
-      return Number(part.number) === Number(read.number) && Number(part.denomination) === Number(read.denomination);
-    }
-    return `${part.bonus ?? ""}`.trim() !== "" && `${part.bonus}`.trim() === `${read.bonus ?? ""}`.trim();
+    if (halves(own) || DDBDescriptions.saveRiderOutcome(html, save)?.half === true) return "half";
+    return halves(whole) ? null : "none";
   }
 
   /** Who a save in the item's text is aimed at, read from a piece of it; a save always affects a creature. */
