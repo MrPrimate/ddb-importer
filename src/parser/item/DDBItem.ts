@@ -808,8 +808,9 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   static #restrictionText(description: string | null | undefined): string {
     const text = (description ?? "")
       .replace(/\s+/g, " ")
-      // a break after a full stop or before a bullet still ends the line
-      .replace(/([.!?:])\s*<br\b[^>]*>|<br\b[^>]*>(?=\s*[●•*-])/gi, "$1\n")
+      // a break after a full stop (closing tags between) or before a bullet still ends the line; a minus
+      // before a number ("1d4<br>- 2") is the formula's
+      .replace(/([.!?:])\s*(?:<\/[a-z][^>]*>\s*)*<br\b[^>]*>|<br\b[^>]*>(?=\s*(?:[●•*]|&bull;|-(?!\s*\d)))/gi, "$1\n")
       .replace(/<br\b[^>]*>/gi, " ")
       .replace(/<\/?(?:p|div|li|ul|ol|h\d|td|th|tr|table)\b[^>]*>/gi, "\n")
       .replace(/<[^>]+>/g, "")
@@ -3174,10 +3175,10 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   /**
    * Wording that ties damage before a save to the save after all ("unless it succeeds", "unless it makes a
    * DC 15 Con. saving throw", "neither happens unless it fails", "or half on a successful"); an "unless"
-   * about the condition alone ("or be Restrained unless it is Huge") does not. A stop before a lowercase
-   * word is an abbreviation, not the sentence's end.
+   * about something else ("or be Restrained unless it is Huge", "unless immune, and can roll") does not,
+   * so its clause ends at a comma. A stop before a lowercase word is an abbreviation, not the sentence's end.
    */
-  static SAVE_DECIDES_EARLIER_DAMAGE = /\bunless\b(?=(?:[^.;]|\.(?=\s*[a-z]))*\b(?:succeed(?:s|ed)?|fail(?:s|ed)?|sav(?:e|es|ed|ing throw)|pass(?:es|ed)?|roll)\b)|\bthat fails\b|\bfails? a\b|\bon a failed\b|\bhalf\b|\bsuccessful\b/i;
+  static SAVE_DECIDES_EARLIER_DAMAGE = /\bunless\b(?=(?:[^.;,]|\.(?=\s*[a-z]))*\b(?:succeed(?:s|ed)?|fail(?:s|ed)?|sav(?:e|es|ed|ing throw)|pass(?:es|ed)?)\b)|\bthat fails\b|\bfails? a\b|\bon a failed\b|\bhalf\b|\bsuccessful\b/i;
 
   /**
    * What a success on the item's own save does to its damage. dnd5e reads a blank outcome as half, but
@@ -3204,7 +3205,10 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       : whole;
     const halves = (text: string) => DDBDescriptions.halfOnSuccess(text) || DDBItem.ITEM_HALF_ON_SUCCESS.test(text);
     const rider = DDBDescriptions.saveRiderOutcome(html, save);
-    const riderHalves = rider?.half === true && DDBItem.HALF_DAMAGE.test(`${rider.failure} ${rider.success}`);
+    // a half on the failure ("deals half damage with its own attacks") is not the save's, and a bare "or
+    // half as much" halves damage only when the failure deals some
+    const riderHalves = rider?.half === true && DDBItem.HALF_DAMAGE.test(rider.success)
+      && ((/\bdamage\b/i).test(rider.success) || DDBDescriptions.parseDamageParts(rider.failure).parts.length > 0);
     if (halves(own) || riderHalves) return { onSave: "half" };
     const before = rider ? DDBItem.#damageBeforeConditionSave(rider) : null;
     if (before) {

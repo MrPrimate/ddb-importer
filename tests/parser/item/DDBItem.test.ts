@@ -255,6 +255,11 @@ describe("DDBItem.restrictionIncludesBase", () => {
     // a break before a bullet still ends the line, so a failed save's line is not the next line's prefix
     const lines = "<p>On a failed save, it takes 2d6 cold damage<br>• a hit deals an extra 2d6 cold damage</p>";
     expect(DDBItem.restrictionIncludesBase(lines, "2d6", { damageTypes: ["cold"] })).toBe(true);
+    // so does a break after a stop with a closing tag between
+    const tagged = "<p>On a failed save, it takes 2d6 cold damage <em>and more:</em><br>a hit deals an extra 2d6 cold damage</p>";
+    expect(DDBItem.restrictionIncludesBase(tagged, "2d6", { damageTypes: ["cold"] })).toBe(true);
+    // a minus before a number after a break is the formula's, not a bullet
+    expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra 1d4<br>- 2 fire damage.</p>", "1d4 - 2")).toBe(true);
     // a flat amount is the damage, not any number in the sentence
     expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d6 fire damage for 2 rounds.</p>", "2")).toBe(false);
   });
@@ -2134,5 +2139,8 @@ describe("DDBItem save outcome wordings", () => {
     expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage and must save or be Restrained unless it is Huge.")).toBe(false);
     expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage unless it makes a DC 15 Con. saving throw.")).toBe(true);
     expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage and is Poisoned; neither happens unless it fails.")).toBe(true);
+    // an unless clause ends at a comma, so a save or roll after it is not what it is about
+    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage unless it is Huge, and must succeed on a DC 13 Strength saving throw or be Prone.")).toBe(false);
+    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 3d6 poison damage and must succeed on a DC 15 Constitution saving throw or be Poisoned unless immune, and can roll a Hit Die.")).toBe(false);
   });
 });
