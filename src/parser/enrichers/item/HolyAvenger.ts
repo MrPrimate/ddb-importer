@@ -3,6 +3,9 @@ import { regionPlacer } from "../data/RegionBuilders";
 
 const AURA = "Holy Avenger Aura";
 
+// "spells and other magical effects": magical items and features as well as spells
+const AC5E_SAVE_CONDITION = "isSpell || isMagical";
+
 /**
  * Every Holy Avenger, legacy and current, whatever weapon it is. While the weapon is drawn the
  * holder and friendly creatures within 10 feet have Advantage on saves against spells and other
@@ -11,7 +14,7 @@ const AURA = "Holy Avenger Aura";
  *
  * dnd5e gives a saving throw no sight of what forced it (the target rolls with its own roll data
  * and nothing about the spell), so no native rule condition can say "against spells". The effect
- * carries the two channels that can: midi's magic resistance flag and AC5e's `isSpell` condition.
+ * carries the two channels that can: midi's magic resistance flag and an AC5e spell or magic condition.
  * In a world with neither module it is a marker on the token for the table to read.
  */
 export default class HolyAvenger extends DDBEnricherData {
@@ -23,7 +26,7 @@ export default class HolyAvenger extends DDBEnricherData {
 
   /** AC5e's save condition for the aura. */
   get ac5eSaveCondition(): string {
-    return "isSpell";
+    return AC5E_SAVE_CONDITION;
   }
 
   /** The weapon as the aura's description names it. */
@@ -80,7 +83,7 @@ export default class HolyAvenger extends DDBEnricherData {
       }
 
       override get effects(): IDDBEffectHint[] {
-        return [...super.effects, HolyAvenger.auraEffect(AURA, "isSpell", "the Holy Avenger")];
+        return [...super.effects, HolyAvenger.auraEffect(AURA, AC5E_SAVE_CONDITION, "the Holy Avenger")];
       }
 
       override get override(): IDDBOverrideData {

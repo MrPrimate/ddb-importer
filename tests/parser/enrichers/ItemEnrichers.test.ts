@@ -5205,7 +5205,7 @@ describe("Van Richten's Guide and The Wild Beyond the Witchlight item pass (2026
     expect(necklace.effects[0].data).toEqual({ _id: "ddbHarkonsBiteFx" });
     expect(named(ItemEnrichers.Nepenthe, "Test Sword").effects[0].options.description).toContain("within Nepenthe's aura");
     expect(named(ItemEnrichers.Nepenthe, "Test Sword").ac5eSaveCondition).toBe("isSpell || isMagical");
-    expect(named(ItemEnrichers.HolyAvenger, "Test Sword").ac5eSaveCondition).toBe("isSpell");
+    expect(named(ItemEnrichers.HolyAvenger, "Test Sword").ac5eSaveCondition).toBe("isSpell || isMagical");
     const pad = named(ItemEnrichers.BobbingLilyPad, "Test Pad").effects[0];
     expect(pad.options.disabled).toBe(true);
     expect(pad.changes.filter((change: any) => change.type === "override").map((change: any) => change.key.split(".").pop()))

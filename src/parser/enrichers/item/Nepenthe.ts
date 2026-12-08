@@ -13,11 +13,6 @@ export default class Nepenthe extends HolyAvenger {
     return "Nepenthe Aura";
   }
 
-  // "spells and other magical effects": magical items and features as well as spells
-  override get ac5eSaveCondition(): string {
-    return "isSpell || isMagical";
-  }
-
   override get auraOwner(): string {
     return "Nepenthe";
   }
