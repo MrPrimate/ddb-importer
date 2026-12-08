@@ -330,6 +330,45 @@ describe("_multiSaveActivityGeneration - guards", () => {
     expect(generate(text, { skipFirstSection: false })).toHaveLength(8);
   });
 
+  it("reads a die-roll table's rows as lines of the roll above them", () => {
+    const text = "<p><em><strong>Dizzy Spores.</strong></em> A DC 12 Constitution saving throw, or the creature reels and must roll a d4 on each of its turns:</p>"
+      + "<p><em><strong>1-2.</strong></em> It staggers 10 feet.</p>"
+      + "<p><em><strong>3-4.</strong></em> It stands still and repeats the DC 12 Constitution saving throw, ending the effect on itself on a success.</p>";
+    const stub: any = { _saveBearingSections: (DDBActivityFactoryMixin.prototype as any)._saveBearingSections };
+    expect(stub._saveBearingSections(text)).toEqual([]);
+  });
+
+  it("keeps numbered modes when nothing rolls a die for them", () => {
+    const text = "<p><strong>1-4.</strong> Spend 1 to 4 charges: a DC 13 Dexterity saving throw.</p>"
+      + "<p><strong>5-8.</strong> Spend 5 to 8 charges: a DC 15 Strength saving throw.</p>";
+    const stub: any = { _saveBearingSections: (DDBActivityFactoryMixin.prototype as any)._saveBearingSections };
+    expect(stub._saveBearingSections(text)).toHaveLength(2);
+  });
+
+  it("reads a table's rows as lines of a roll printed with a die count", () => {
+    const text = "<p><em><strong>Woozy Gas.</strong></em> A DC 11 Wisdom saving throw, or the creature rolls 1d4 at the start of each of its turns:</p>"
+      + "<p><em><strong>1-2.</strong></em> It wanders 5 feet in a random direction.</p>"
+      + "<p><em><strong>3-4.</strong></em> It repeats the DC 11 Wisdom saving throw, ending the effect on itself on a success.</p>";
+    const stub: any = { _saveBearingSections: (DDBActivityFactoryMixin.prototype as any)._saveBearingSections };
+    expect(stub._saveBearingSections(text)).toEqual([]);
+  });
+
+  it("keeps numbered modes after a roll that ends its own sentence", () => {
+    const text = "<p>At dawn, roll a d6 to recover charges. Choose a mode:</p>"
+      + "<p><strong>1-2.</strong> Spend 2 charges: a DC 13 Dexterity saving throw.</p>"
+      + "<p><strong>3-6.</strong> Spend 3 charges: a DC 15 Strength saving throw.</p>";
+    const stub: any = { _saveBearingSections: (DDBActivityFactoryMixin.prototype as any)._saveBearingSections };
+    expect(stub._saveBearingSections(text)).toHaveLength(2);
+  });
+
+  it("keeps numbered modes when the die is rolled only after them", () => {
+    const text = "<p><strong>1-4.</strong> Spend 1 to 4 charges: a DC 13 Dexterity saving throw.</p>"
+      + "<p><strong>5-8.</strong> Spend 5 to 8 charges: a DC 15 Strength saving throw.</p>"
+      + "<p><strong>Recharge.</strong> At dawn, roll a d6 to see how many charges return.</p>";
+    const stub: any = { _saveBearingSections: (DDBActivityFactoryMixin.prototype as any)._saveBearingSections };
+    expect(stub._saveBearingSections(text)).toHaveLength(2);
+  });
+
   it("leaves a document with more sections than the ceiling to an enricher", () => {
     const text = Array.from({ length: 11 }, (_v, index) =>
       `<p><strong>Mode ${index}.</strong> a DC ${10 + index} Wisdom saving throw.</p>`).join("");

@@ -784,14 +784,30 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
   _saveBearingSections(text: string): { slice: ISectionSlice; save: IParsedSave }[] {
     if (!text?.trim()) return [];
     const source = DDBDescriptions.stripTables(text);
+    // a die-roll row ("1-4.", "5-6.": a d6 table of what the target does) that the roll introduces
+    // ("roll a d4 on each of its turns:", "Roll 1d6: on a"), or that follows another row of it, is a
+    // line of that roll, and the save it may name is the effect's repeat. A roll that ends its own
+    // sentence ("At dawn, roll a d6 to recover charges. Choose a mode:") introduces nothing.
+    const rollsDie = (html: string) => {
+      const text = utils.stripHtml(html).trim();
+      const sentences = text.split(/(?<=[.!?])\s+/);
+      // "roll a d6. On a" keeps the roll in the sentence before
+      const last = (/^on an?$/i).test(sentences.at(-1) ?? "") ? sentences.slice(-2).join(" ") : sentences.at(-1) ?? "";
+      return (/\brolls?\s+(?:(?:a|an|one|\d+)\s*)?d\d+\b/i).test(last) && (/(?::|\bon an?)$/i).test(last);
+    };
     const bearingIn = (sections: ISectionSlice[]) => {
       const bearing: { slice: ISectionSlice; save: IParsedSave }[] = [];
-      for (const slice of sections) {
+      let lastWasRow = false;
+      sections.forEach((slice, index) => {
+        const isRange = (/^\d+\s*[-\u2013\u2014]\s*\d+$/).test(slice.rawLabel.trim());
+        const before = source.slice(index > 0 ? sections[index - 1].start : 0, slice.start);
+        lastWasRow = isRange && (lastWasRow || rollsDie(before));
+        if (lastWasRow) return;
         // only the first save in a section counts: a repeat is the "repeat the save at the end of
         // each of its turns" restatement of the one the section already described
         const [save] = DDBDescriptions.parseSaves(slice.section);
         if (save) bearing.push({ slice, save });
-      }
+      });
       return bearing;
     };
     let bearing = bearingIn(DDBDescriptions.sections(source));
