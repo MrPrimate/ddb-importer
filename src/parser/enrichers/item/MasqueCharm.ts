@@ -5,8 +5,8 @@ import { itemCast, itemCastSpellName, itemUses, setItemCastCharges, setItemCastD
 /**
  * Masque Charm (Strixhaven: A Curriculum of Chaos): disguise self as an action (DC 13 to discern the
  * disguise, the cast's DC), once per sunset. A second cast for the 6-hour option sets the spell's
- * duration, which the cached spell's Disguised effect follows (the `fixCastDuration` hook); the charm
- * turning nonmagical is by hand.
+ * duration (the Disguised effect keeps the spell's hour, extended by hand); the charm turning
+ * nonmagical is by hand.
  */
 export default class MasqueCharm extends DDBEnricherData {
 
@@ -32,7 +32,7 @@ export default class MasqueCharm extends DDBEnricherData {
     setItemCastCharges(this.data, [{ spell: MasqueCharm.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {
       [MasqueCharm.SPELL]: {
-        // the DC of the check to discern the disguise (`fixCastCheckDC`)
+        // the DC of the check to discern the disguise
         dc: 13,
         activation: {
           type: "action",
