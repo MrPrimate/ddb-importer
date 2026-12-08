@@ -248,6 +248,10 @@ describe("DDBItem.restrictionIncludesBase", () => {
     expect(DDBItem.restrictionIncludesBase("<p>A hit takes&#160;an extra 1d6 cold damage.</p>", "1d6")).toBe(true);
     expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 2 fire damage.</p>", "2", { damageTypes: ["fire"] })).toBe(true);
     expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d4+2 fire damage.</p>", "1d4 + 2")).toBe(true);
+    // a soft break or a source line break inside the clause is a space; blocks never join a formula
+    expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra<br>1d8 fire damage.</p>", "1d8")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra\n1d8 fire damage.</p>", "1d8")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra 1d8</p><p>+ 2 when it glows.</p>", "1d8 + 2")).toBe(false);
     // a flat amount is the damage, not any number in the sentence
     expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d6 fire damage for 2 rounds.</p>", "2")).toBe(false);
   });
@@ -284,6 +288,10 @@ describe("DDBItem.restrictionIncludesBase", () => {
     expect(DDBItem.restrictionIsNotAHit("Each creature in the area must succeed on a save or be grappled")).toBe(true);
     expect(DDBItem.restrictionIsNotAHit("Taken by you if you fail")).toBe(true);
     expect(DDBItem.restrictionIsNotAHit("first hit each turn; gain half damage as Temp HP")).toBe(false);
+    expect(DDBItem.restrictionIsNotAHit("Con save; Half damage on success")).toBe(true);
+    // a condition's immunity and a hit on each creature are still the hit's
+    expect(DDBItem.restrictionIsNotAHit("DC 13 Con save or be poisoned unless immune to poison")).toBe(false);
+    expect(DDBItem.restrictionIsNotAHit("Once per turn against each creature you hit")).toBe(false);
     expect(DDBItem.restrictionIncludesBase(text, "1d8", { restriction: "DC 13 Con save or become poisoned", damageTypes: ["poison"] })).toBe(true);
     const charge = "<p>If you move 20 feet in a straight line and then hit, the target takes an extra 2d8 piercing damage.</p>";
     expect(DDBItem.restrictionIncludesBase(charge, "2d8", { restriction: "Move in a straight line first", damageTypes: ["piercing"] })).toBe(true);
@@ -2103,5 +2111,17 @@ describe("DDBItem.poisonSubtype", () => {
   it("is empty when the system registers no poison subtypes", () => {
     dnd5e.consumableTypes = {};
     expect(DDBItem.poisonSubtype("Drow Poison (Injury)", "")).toBe("");
+  });
+});
+
+describe("DDBItem save outcome wordings", () => {
+  it("reads half on a success only for damage", () => {
+    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("On a successful save, a creature takes half as much fire and cold damage.")).toBe(true);
+    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("On a success, the target moves half as much on its next turn.")).toBe(false);
+  });
+
+  it("ties earlier damage to a save only through an unless about the save", () => {
+    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage unless it succeeds on a DC 13 Dexterity saving throw.")).toBe(true);
+    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage and must save or be Restrained unless it is Huge.")).toBe(false);
   });
 });

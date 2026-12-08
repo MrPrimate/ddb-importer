@@ -698,7 +698,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   static CRIT_SUBSET_RESTRICTION = /\bcrit(?:ical hit)?\b.*?\b(?:vs\.?|against)\s+(?:an?\s+)?([a-z][a-z -]*?)(?=\s+when\b|\s+with\b|[.,;:]|$)/i;
 
   /** A restriction for damage the wielder takes, or an area, rather than a weapon hit ("straight line" is a charge). */
-  static SELF_OR_AREA_RESTRICTION = /\bto self\b|\byou take\b|\btaken by you\b|(?<!straight )\bline\b|\bcone\b|\bcube\b|\bsphere\b|\bemanation\b|\bradius\b|\bin the area\b|\beach creature\b/i;
+  static SELF_OR_AREA_RESTRICTION = /\bto self\b|\byou take\b|\btaken by you\b|(?<!straight )\bline\b|\bcone\b|\bcube\b|\bsphere\b|\bemanation\b|\bradius\b|\bin the area\b|\beach creature (?:in|within)\b/i;
 
   /** A save the restriction names. */
   static RESTRICTION_SAVE = /\bsav(?:e|ing throw)\b/i;
@@ -712,9 +712,10 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   /**
    * A restriction's save that decides the damage ("half damage on a success", "or take 1d8", "to avoid
-   * damage", "DC 15 unless the target is Deafened").
+   * damage", "DC 15 unless the target is Deafened"), not a condition's immunity ("or be poisoned unless
+   * immune to poison").
    */
-  static SAVE_DECIDES_DAMAGE = /\bhalf\b|\bunless\b|\bavoid damage\b|\bfull damage\b|\bor take\b|\bon a fail(?:ed save|ure)?,? [^.;]{0,30}\btakes?\b|\btakes? [^.;]{0,40}\b(?:damage|dmg) on a fail/i;
+  static SAVE_DECIDES_DAMAGE = /\bhalf\b|\bunless\b(?![^.;]*\bimmune\b)|\bavoid damage\b|\bfull damage\b|\bor take\b|\bon a fail(?:ed save|ure)?,? [^.;]{0,30}\btakes?\b|\btakes? [^.;]{0,40}\b(?:damage|dmg) on a fail/i;
 
   /**
    * Text before an extra amount that makes it a save's damage ("On a failed save, a creature takes 4d8
@@ -726,9 +727,10 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   static restrictionIsNotAHit(restriction: string | null | undefined): boolean {
     const text = restriction ?? "";
     if (DDBItem.SELF_OR_AREA_RESTRICTION.test(text)) return true;
-    // a save named by its DC alone ("DC 17 Constitution for Half Damage", "Success: Half damage"), not
+    // a save named by its DC alone ("DC 17 Constitution for Half Damage", "Success: Half damage", "Half
+    // damage on success"), not
     // healing from the damage ("gain half damage as Temp HP")
-    if ((/\bfor half\b|\bsuccess\w*:?\s+half damage\b/i).test(text)) return true;
+    if ((/\bfor half\b|\bsuccess\w*:?\s+half damage\b|\bhalf damage on (?:a )?success\b/i).test(text)) return true;
     if (!DDBItem.RESTRICTION_SAVE.test(text)) return false;
     return !DDBItem.CONDITION_ONLY_SAVE.test(text) || DDBItem.SAVE_DECIDES_DAMAGE.test(text);
   }
@@ -800,20 +802,23 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   /**
    * A description as plain text, one line per block (paragraph, list item, heading, cell): inline markup
-   * goes, HTML spaces are spaces and formulas lose the spaces round their signs ("1d4 + 2").
+   * goes, source line breaks, a soft break (`br`) and HTML spaces are spaces, and formulas lose the
+   * spaces round their signs ("1d4 + 2") within a line.
    */
   static #restrictionText(description: string | null | undefined): string {
     const text = (description ?? "")
-      .replace(/<\/?(?:p|div|li|ul|ol|h\d|td|th|tr|table|br)\b[^>]*>/gi, "\n")
+      .replace(/\s+/g, " ")
+      .replace(/<br\b[^>]*>/gi, " ")
+      .replace(/<\/?(?:p|div|li|ul|ol|h\d|td|th|tr|table)\b[^>]*>/gi, "\n")
       .replace(/<[^>]+>/g, "")
       .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
       .replace(/[^\S\n]+/g, " ");
     return DDBItem.#compactFormula(text).replace(/\s*\n\s*/g, "\n").trim();
   }
 
-  /** A formula without the spaces round its signs: "1d4 + 2" is "1d4+2". */
+  /** A formula without the spaces round its signs: "1d4 + 2" is "1d4+2". A line break stays. */
   static #compactFormula(formula: string): string {
-    return formula.trim().replace(/(\w)\s*([+-])\s*(\d)/g, "$1$2$3");
+    return formula.trim().replace(/(\w)[^\S\n]*([+-])[^\S\n]*(\d)/g, "$1$2$3");
   }
 
   /**
@@ -3156,10 +3161,13 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * saving throw halves the damage", "or half that much damage on a successful one", "On a successful
    * save, a creature takes half as much poison and psychic damage".
    */
-  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\bhalf (?:as|that) much(?: damage)?[^.]{0,20}? on a success|\bon a success(?:ful (?:save|saving throw|one))?,? [^.]{0,40}?\bhalf as much\b/i;
+  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\bhalf (?:as|that) much(?: damage)?[^.]{0,20}? on a success|\bon a success(?:ful (?:save|saving throw|one))?,? [^.]{0,40}?\bhalf as much (?:[a-z]+ (?:and [a-z]+ )?)?damage\b/i;
 
-  /** Wording that ties damage before a save to the save after all ("unless it succeeds", "or half on a successful"). */
-  static SAVE_DECIDES_EARLIER_DAMAGE = /\bunless\b|\bthat fails\b|\bfails? a\b|\bon a failed\b|\bhalf\b|\bsuccessful\b/i;
+  /**
+   * Wording that ties damage before a save to the save after all ("unless it succeeds", "or half on a
+   * successful"); an "unless" about the condition alone ("or be Restrained unless it is Huge") does not.
+   */
+  static SAVE_DECIDES_EARLIER_DAMAGE = /\bunless\b(?=[^.;]*\b(?:succeed|succeeds|sav(?:e|es|ing throw)|pass(?:es)?)\b)|\bthat fails\b|\bfails? a\b|\bon a failed\b|\bhalf\b|\bsuccessful\b/i;
 
   /**
    * What a success on the item's own save does to its damage. dnd5e reads a blank outcome as half, but
@@ -3171,7 +3179,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * leaves dnd5e's default, as the sentence may be either's (Skylit Greaves). Null also when the primary
    * is not a save (a weapon's attack, a tool's check, an enricher's other type). A full outcome also
    * names its damage: only what comes before the save, as later damage (a poison's tick each turn)
-   * would otherwise land in full on a success too.
+   * would otherwise land in full on a success too. The item's own parts that match it are kept as they
+   * are, as the text drops what DDB's modifiers carry ("2d6 plus your Dexterity modifier").
    */
   get #primarySaveOutcome(): { onSave: "half" | "none" | "full" | null; damageParts?: I5eDamagePart[] } | null {
     const save = this.actionData.save;
@@ -3187,7 +3196,16 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     const rider = DDBDescriptions.saveRiderOutcome(html, save);
     if (halves(own) || rider?.half === true) return { onSave: "half" };
     const before = rider ? DDBItem.#damageBeforeConditionSave(rider) : null;
-    if (before) return { onSave: "full", damageParts: before };
+    if (before) {
+      // each part the text reads keeps one of the item's own, in order
+      const kept: I5eDamagePart[] = [];
+      for (const read of before) {
+        const own = this.damageParts.find((part) => !kept.includes(part) && DDBItem.#samePartAmount(part, read));
+        if (own) kept.push(own);
+      }
+      if (kept.length === this.damageParts.length && kept.length > 0) return { onSave: "full" };
+      return { onSave: "full", damageParts: kept.length > 0 ? kept : before };
+    }
     return { onSave: halves(whole) ? null : "none" };
   }
 
@@ -3202,6 +3220,17 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     const parts = DDBDescriptions.parseDamageParts(rider.sentence.slice(0, savePhrase)).parts;
     if (parts.length === 0 || DDBDescriptions.parseDamageParts(rider.failure).parts.length > 0) return null;
     return parts;
+  }
+
+  /** Whether two damage parts roll the same dice, or the same flat amount, of a shared type when both name one. */
+  static #samePartAmount(part: I5eDamagePart, read: I5eDamagePart): boolean {
+    const types = [...(part.types ?? [])];
+    const readTypes = [...(read.types ?? [])];
+    if (types.length > 0 && readTypes.length > 0 && !types.some((type) => readTypes.includes(type))) return false;
+    if (part.denomination || read.denomination) {
+      return Number(part.number) === Number(read.number) && Number(part.denomination) === Number(read.denomination);
+    }
+    return `${part.bonus ?? ""}`.trim() !== "" && `${part.bonus}`.trim() === `${read.bonus ?? ""}`.trim();
   }
 
   /** Who a save in the item's text is aimed at, read from a piece of it; a save always affects a creature. */
