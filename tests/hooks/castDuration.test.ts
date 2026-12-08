@@ -4,8 +4,8 @@ const CAST_FOR = ".Item.charmIdIIIIIIIII.Activity.castDisguise6Hour";
 
 /** A cached one-hour spell being created for an item's cast with a duration override. */
 function cachedSpell(
-  { duration = { override: true, value: "6", units: "hour" }, importer = true, effects }:
-  { duration?: Record<string, any>; importer?: boolean; effects?: Record<string, any>[] } = {},
+  { duration = { override: true, value: "6", units: "hour" }, importer = true, effects, spellDuration }:
+  { duration?: Record<string, any>; importer?: boolean; effects?: Record<string, any>[]; spellDuration?: Record<string, any> } = {},
 ) {
   const activities = new Map([["castDisguise6Hour", { duration }]]);
   const item = { flags: importer ? { ddbimporter: {} } : {}, system: { activities } };
@@ -15,7 +15,7 @@ function cachedSpell(
       parent: { items: new Map([["charmIdIIIIIIIII", item]]) },
       _source: {
         flags: { dnd5e: { cachedFor: CAST_FOR } },
-        system: { duration: { value: "1", units: "hour" } },
+        system: { duration: spellDuration ?? { value: "1", units: "hour" } },
         effects: effects ?? [
           { _id: "disguised", duration: { value: 3600, units: "seconds", expiry: "turnStart" } },
           { _id: "rider", duration: { value: 1, units: "rounds" } },
@@ -38,21 +38,23 @@ describe("applyCastDuration", () => {
       ["rider", { value: 1, units: "rounds" }],
       ["open", { value: null, units: "seconds" }],
     ]);
-    // the effect's own duration, to put back
-    expect(updates[0].effects[0].flags.ddbimporter.castDuration).toEqual({ value: 3600, units: "seconds" });
+    // the effect's own duration, to put back, and the one given
+    expect(updates[0].effects[0].flags.ddbimporter.castDuration).toEqual({
+      value: 3600, units: "seconds", applied: { value: 6, units: "hours" },
+    });
   });
 
   it("follows a later change to the cast, and puts the effect's own duration back without an override", () => {
     const changed = [{
       _id: "disguised",
       duration: { value: 6, units: "hours", expiry: "turnStart" },
-      flags: { ddbimporter: { castDuration: { value: 3600, units: "seconds" } } },
+      flags: { ddbimporter: { castDuration: { value: 3600, units: "seconds", applied: { value: 6, units: "hours" } } } },
     }];
     const longer = cachedSpell({ duration: { override: true, value: "8", units: "hour" }, effects: changed }).spell;
     expect(castDurationUpdates(longer)).toEqual([{
       _id: "disguised",
       duration: { value: 8, units: "hours", expiry: "turnStart" },
-      "flags.ddbimporter.castDuration": { value: 3600, units: "seconds" },
+      "flags.ddbimporter.castDuration": { value: 3600, units: "seconds", applied: { value: 8, units: "hours" } },
     }]);
     // unchanged when the cast still gives the same duration
     expect(castDurationUpdates(cachedSpell({ effects: changed }).spell)).toEqual([]);
@@ -63,6 +65,40 @@ describe("applyCastDuration", () => {
         "flags.ddbimporter.castDuration": null,
       }]);
     }
+  });
+
+  it("leaves an effect edited on the copy since, and drops its record", () => {
+    const edited = [{
+      _id: "disguised",
+      duration: { value: 2, units: "hours" },
+      flags: { ddbimporter: { castDuration: { value: 3600, units: "seconds", applied: { value: 6, units: "hours" } } } },
+    }];
+    for (const duration of [{ override: true, value: "8", units: "hour" }, { override: false, value: "6", units: "hour" }]) {
+      expect(castDurationUpdates(cachedSpell({ duration, effects: edited }).spell)).toEqual([{
+        _id: "disguised",
+        "flags.ddbimporter.castDuration": null,
+      }]);
+    }
+  });
+
+  it("counts turns and rounds apart, and months by their count", () => {
+    const effects = [
+      { _id: "round", duration: { value: 1, units: "rounds" } },
+      { _id: "turn", duration: { value: 1, units: "turns" } },
+    ];
+    const rounds = cachedSpell({ duration: { override: true, value: "2", units: "round" }, spellDuration: { value: "1", units: "round" }, effects });
+    applyCastDuration(rounds.spell);
+    expect(rounds.updates[0].effects.map((effect: any) => [effect._id, effect.duration])).toEqual([
+      ["round", { value: 2, units: "rounds" }],
+      ["turn", { value: 1, units: "turns" }],
+    ]);
+    const months = cachedSpell({
+      duration: { override: true, value: "2", units: "month" },
+      spellDuration: { value: "1", units: "month" },
+      effects: [{ _id: "month", duration: { value: 1, units: "months" } }],
+    });
+    applyCastDuration(months.spell);
+    expect(months.updates[0].effects[0].duration).toEqual({ value: 2, units: "months" });
   });
 
   it("matches an effect stored in the spell's own unit", () => {

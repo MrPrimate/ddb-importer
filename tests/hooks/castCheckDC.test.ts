@@ -37,15 +37,16 @@ describe("applyCastCheckDC", () => {
     expect(updates).toEqual([{
       "system.activities.study.check.dc.calculation": "",
       "system.activities.study.check.dc.formula": "13",
-      "flags.ddbimporter.castCheckDC": [{ id: "study", formula: "" }],
+      "flags.ddbimporter.castCheckDC": [{ id: "study", formula: "", applied: "13" }],
     }]);
   });
 
   it("follows a later change to the cast's DC, and puts the actor's DC back when it is cleared", () => {
-    const given = { study: { calculation: "", formula: "13" }, marks: [{ id: "study", formula: "" }] };
+    const given = { study: { calculation: "", formula: "13" }, marks: [{ id: "study", formula: "", applied: "13" }] };
     expect(castCheckDCChanges(cachedSpell({ ...given, challenge: { override: true, save: "15" } }).spell)).toEqual({
       "system.activities.study.check.dc.calculation": "",
       "system.activities.study.check.dc.formula": "15",
+      "flags.ddbimporter.castCheckDC": [{ id: "study", formula: "", applied: "15" }],
     });
     expect(castCheckDCChanges(cachedSpell(given).spell)).toBeNull();
     for (const challenge of [{ override: false, save: "13" }, { override: true, save: "" }]) {
@@ -54,6 +55,13 @@ describe("applyCastCheckDC", () => {
         "system.activities.study.check.dc.formula": "",
         "flags.ddbimporter.castCheckDC": [],
       });
+    }
+  });
+
+  it("leaves a check whose DC was edited on the copy since, and drops it from the list", () => {
+    const edited = { study: { calculation: "", formula: "18" }, marks: [{ id: "study", formula: "", applied: "13" }] };
+    for (const challenge of [{ override: true, save: "15" }, { override: false, save: "13" }]) {
+      expect(castCheckDCChanges(cachedSpell({ ...edited, challenge }).spell)).toEqual({ "flags.ddbimporter.castCheckDC": [] });
     }
   });
 

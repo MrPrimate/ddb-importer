@@ -6,8 +6,10 @@ import { importerCastFor, onCastSpellRefresh } from "./_castCachedSpell";
  * Masque Charm's 6-hour disguise self still gave a one-hour Disguised effect. As an importer item's
  * cast caches its spell copy, the copy's effects that last exactly as long as the spell take the cast's
  * duration instead, and follow the cast when it later changes. Effects with another duration (a shorter
- * rider) are left alone. A changed effect keeps its own duration (`flags.ddbimporter.castDuration`) to
- * put back when the cast no longer overrides it.
+ * rider, or a turn where the spell lasts a round, as Foundry counts the two apart) are left alone. A
+ * changed effect keeps its own duration and the one given (`flags.ddbimporter.castDuration`) to put
+ * back when the cast no longer overrides it; an effect whose duration was edited on the copy since is
+ * left as it is.
  */
 export function fixCastDuration() {
   Hooks.on<"preCreateItem">("preCreateItem", (document) => {
@@ -15,7 +17,7 @@ export function fixCastDuration() {
   });
   onCastSpellRefresh((spell) => {
     const updates = castDurationUpdates(spell);
-    if (updates.length > 0) spell.updateEmbeddedDocuments("ActiveEffect", updates);
+    return updates.length > 0 ? spell.updateEmbeddedDocuments("ActiveEffect", updates) : null;
   });
 }
 
@@ -26,30 +28,42 @@ interface IEffectDuration {
   units?: string | null;
 }
 
-/** dnd5e's counted duration units, as Foundry 14 effect units and their length in seconds. */
-const UNITS: Record<string, { effect: string; seconds: number }> = {
-  turn: { effect: "turns", seconds: 6 },
-  round: { effect: "rounds", seconds: 6 },
+interface ICastDurationFlag extends IEffectDuration {
+  /** the duration the hook gave the effect */
+  applied?: IEffectDuration;
+}
+
+/** dnd5e's counted duration units: Foundry 14's effect unit for each, and its length when it is clock time. */
+const UNITS: Record<string, { effect: string; seconds?: number }> = {
+  turn: { effect: "turns" },
+  round: { effect: "rounds" },
   minute: { effect: "minutes", seconds: 60 },
   hour: { effect: "hours", seconds: 3600 },
   day: { effect: "days", seconds: 86400 },
+  month: { effect: "months" },
+  year: { effect: "years" },
 };
 
-const EFFECT_SECONDS: Record<string, number> = {
-  seconds: 1, turns: 6, rounds: 6, minutes: 60, hours: 3600, days: 86400,
-};
+/** Foundry 14 effect units of clock time with a fixed length in seconds. */
+const EFFECT_SECONDS: Record<string, number> = { seconds: 1, minutes: 60, hours: 3600, days: 86400 };
 
-/** A dnd5e duration's length in seconds, or null when it is not a plain count of a counted unit. */
-function dnd5eSeconds(duration?: { value?: string | number | null; units?: string | null }): number | null {
+/** A dnd5e duration as an effect duration, or null when it is not a plain count of a counted unit. */
+function asEffectDuration(duration?: { value?: string | number | null; units?: string | null }): { value: number; units: string } | null {
   const unit = UNITS[duration?.units ?? ""];
   const value = Number(duration?.value);
   if (!unit || !Number.isInteger(value) || value <= 0 || `${duration?.value}`.trim() === "") return null;
-  return value * unit.seconds;
+  return { value, units: unit.effect };
 }
 
-/** An effect duration's length in seconds. */
-function effectSeconds(duration?: IEffectDuration | null): number {
-  return (duration?.value ?? 0) * (EFFECT_SECONDS[duration?.units ?? ""] ?? 0);
+/**
+ * Whether two effect durations are the same length: clock time by its seconds (an hour is 3600
+ * seconds), and turns, rounds, months and years only as the same count of the same unit.
+ */
+function sameLength(a?: IEffectDuration | null, b?: IEffectDuration | null): boolean {
+  const aSeconds = EFFECT_SECONDS[a?.units ?? ""];
+  const bSeconds = EFFECT_SECONDS[b?.units ?? ""];
+  if (aSeconds && bSeconds) return (a?.value ?? 0) * aSeconds === (b?.value ?? 0) * bSeconds && (a?.value ?? 0) > 0;
+  return !!a?.units && a.units === b?.units && (a.value ?? 0) > 0 && a.value === b?.value;
 }
 
 /**
@@ -60,26 +74,29 @@ export function castDurationUpdates(document: unknown): Record<string, unknown>[
   const spell = document as TCachedSpell;
   const cast = importerCastFor(spell);
   if (!cast) return [];
-  const duration = cast.duration;
-  const castSeconds = duration?.override ? dnd5eSeconds(duration) : null;
-  const spellSeconds = dnd5eSeconds(spell._source?.system?.duration);
-  const target = castSeconds !== null && spellSeconds !== null && castSeconds !== spellSeconds
-    ? { value: Number(duration.value), units: UNITS[duration.units].effect }
-    : null;
+  const spellLength = asEffectDuration(spell._source?.system?.duration);
+  const castLength = cast.duration?.override ? asEffectDuration(cast.duration) : null;
+  const target = spellLength && castLength && !sameLength(castLength, spellLength) ? castLength : null;
 
   const updates: Record<string, unknown>[] = [];
   for (const effect of spell._source?.effects ?? []) {
     if (!effect._id) continue;
-    const own = effect.flags?.ddbimporter?.castDuration as IEffectDuration | null | undefined;
     const current = effect.duration as IEffectDuration | undefined;
-    if (target && effectSeconds(own ?? current) === spellSeconds) {
-      if (current?.value === target.value && current?.units === target.units) continue;
+    const flag = effect.flags?.ddbimporter?.castDuration as ICastDurationFlag | null | undefined;
+    // an effect no longer holding the duration the hook gave was edited on the copy
+    if (flag?.applied && !sameLength(flag.applied, current)) {
+      updates.push({ _id: effect._id, "flags.ddbimporter.castDuration": null });
+      continue;
+    }
+    const own: IEffectDuration = flag ? { value: flag.value ?? null, units: flag.units ?? null } : { ...current };
+    if (target && sameLength(own, spellLength)) {
+      if (flag?.applied && current?.value === target.value && current?.units === target.units) continue;
       updates.push({
         _id: effect._id,
         duration: { ...current, ...target },
-        "flags.ddbimporter.castDuration": own ?? { value: current?.value ?? null, units: current?.units ?? null },
+        "flags.ddbimporter.castDuration": { value: own.value ?? null, units: own.units ?? null, applied: target },
       });
-    } else if (own) {
+    } else if (flag) {
       updates.push({
         _id: effect._id,
         duration: { ...current, value: own.value ?? null, units: own.units ?? null },
@@ -100,7 +117,11 @@ export function applyCastDuration(document: unknown): void {
     if (!update) return effect;
     const castDuration = update["flags.ddbimporter.castDuration"];
     const flags = effect.flags ?? {};
-    return { ...effect, duration: update.duration, flags: { ...flags, ddbimporter: { ...flags.ddbimporter, castDuration } } };
+    return {
+      ...effect,
+      duration: update.duration ?? effect.duration,
+      flags: { ...flags, ddbimporter: { ...flags.ddbimporter, castDuration } },
+    };
   });
   spell.updateSource({ effects });
 }
