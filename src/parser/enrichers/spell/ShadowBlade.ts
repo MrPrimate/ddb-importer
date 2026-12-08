@@ -25,6 +25,8 @@ export default class ShadowBlade extends DDBEnricherData {
   static handlerOptions = {
     filterDuplicates: false,
     deleteBeforeUpdate: false,
+    // add-only: a character import must never let the DEV delete-all option empty the pack
+    allowDeleteAll: false,
     matchFlags: ["is2014", "is2024", "shadowBlade", "shadowBladeTier"],
     useCompendiumFolders: true,
     indexFilter: {

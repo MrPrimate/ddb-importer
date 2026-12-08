@@ -24,6 +24,8 @@ export default class EvolvedItem extends DDBEnricherData {
   static handlerOptions = {
     filterDuplicates: false,
     deleteBeforeUpdate: false,
+    // add-only: a character import must never let the DEV delete-all option empty the pack
+    allowDeleteAll: false,
     matchFlags: ["evolvedProperty"],
     useCompendiumFolders: true,
     indexFilter: {

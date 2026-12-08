@@ -984,6 +984,8 @@ export default class ArtifactProperties {
     await DDBItemImporter.buildHandler("items", hosts, updateBool, {
       filterDuplicates: false,
       deleteBeforeUpdate: false,
+      // add-only: a character import must never let the DEV delete-all option empty the pack
+      allowDeleteAll: false,
       matchFlags: ["artifactProperty", "is2014"],
       useCompendiumFolders: true,
       indexFilter: { fields: ["name", "flags.ddbimporter"] },

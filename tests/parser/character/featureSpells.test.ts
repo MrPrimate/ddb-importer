@@ -7,6 +7,10 @@ import DDBCharacter from "../../../src/parser/DDBCharacter";
 import GenericSpellFactory from "../../../src/parser/spells/GenericSpellFactory";
 import { describeKeptFeatureSpells, ensureFeatureSpellsInCompendium, findMissingFeatureSpells } from "../../../src/parser/character/featureSpells";
 import DDBEnricherFactoryMixin from "../../../src/parser/enrichers/mixins/DDBEnricherFactoryMixin";
+import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
+import * as SpellEnrichers from "../../../src/parser/enrichers/spell/_module";
+import * as TraitEnrichers from "../../../src/parser/enrichers/trait/_module";
+import * as ClassEnrichers from "../../../src/parser/enrichers/class/_module";
 import { makeDdbCharacterData } from "../../_fixtures/ddb/factories";
 
 // Features that cast a spell through a cast activity link the spells compendium's copy, and the
@@ -209,5 +213,27 @@ describe("DDBItemImporter allowDeleteAll", () => {
     foundry.utils.setProperty(CONFIG, "DDBI.DEV.deleteAllBeforeUpdate", true);
     expect(new DDBItemImporter("spells", [], { allowDeleteAll: false }).deleteAllBeforeUpdate).toBe(false);
     expect(new DDBItemImporter("spells", []).deleteAllBeforeUpdate).toBe(true);
+  });
+
+  it("carries the add-only write through buildHandler", async () => {
+    vi.spyOn(CompendiumHelper, "getCompendiumType").mockReturnValue({ configure: () => undefined, metadata: { id: "world.items" } } as any);
+    for (const method of ["init", "iconAdditions", "updateCompendium", "buildIndex"] as const) {
+      vi.spyOn(DDBItemImporter.prototype, method).mockResolvedValue(undefined as any);
+    }
+    foundry.utils.setProperty(CONFIG, "DDBI.DEV.deleteAllBeforeUpdate", true);
+    expect((await DDBItemImporter.buildHandler("items", [], false, { allowDeleteAll: false })).deleteAllBeforeUpdate).toBe(false);
+    expect((await DDBItemImporter.buildHandler("items", [], false, {})).deleteAllBeforeUpdate).toBe(true);
+  });
+
+  it("keeps every enricher that writes its own compendium documents add-only", () => {
+    for (const options of [
+      ItemEnrichers.EvolvedItem.handlerOptions,
+      ItemEnrichers.LifeSteal.handlerOptions,
+      SpellEnrichers.ShadowBlade.handlerOptions,
+      TraitEnrichers.Hexblood.EerieToken.handlerOptions,
+      ClassEnrichers.Artificer.ExperimentalElixir.featureHandlerOptions,
+    ]) {
+      expect(options.allowDeleteAll).toBe(false);
+    }
   });
 });

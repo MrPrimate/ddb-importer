@@ -248,6 +248,8 @@ global {
     matchFields?: string[];
     indexFilter?: CompendiumCollection.GetIndexOptions | null;
     deleteBeforeUpdate?: boolean | null;
+    // false keeps the DEV deleteAllBeforeUpdate option from emptying the pack (an add-only write)
+    allowDeleteAll?: boolean;
     filterDuplicates?: boolean;
     useCompendiumFolders?: boolean | null;
     updateIcons?: boolean;

@@ -1118,13 +1118,14 @@ ${item.system.description.chat}
 
   static async buildHandler<TType extends TDDBItemImporterDocument = TDDBItemImporterDocument>(type: TDDBImporterTypes, documents: TType[], updateBool: boolean,
     { ids = null, matchFlags = [], matchFields = [], indexFilter = null,
-      deleteBeforeUpdate = null, filterDuplicates = true, useCompendiumFolders = null, updateIcons = true, notifier = null, recursive = null }: IDDBItemImporterBuildHandlerOptions,
+      deleteBeforeUpdate = null, allowDeleteAll = true, filterDuplicates = true, useCompendiumFolders = null, updateIcons = true, notifier = null, recursive = null }: IDDBItemImporterBuildHandlerOptions,
     overrideHandler: DDBItemImporter | null = null,
   ): Promise<DDBItemImporter> {
     const handler = overrideHandler ?? new DDBItemImporter<TType>(type, documents, {
       matchFlags,
       matchFields,
       deleteBeforeUpdate,
+      allowDeleteAll,
       useCompendiumFolders,
       notifier,
       indexFilter,

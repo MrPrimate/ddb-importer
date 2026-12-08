@@ -22,6 +22,8 @@ export default class LifeSteal extends DDBEnricherData {
   static handlerOptions = {
     filterDuplicates: false,
     deleteBeforeUpdate: false,
+    // add-only: a character import must never let the DEV delete-all option empty the pack
+    allowDeleteAll: false,
     matchFlags: ["lifeStealPotion"],
     useCompendiumFolders: true,
     indexFilter: {
@@ -142,12 +144,7 @@ export default class LifeSteal extends DDBEnricherData {
     const updateBool = foundry.utils.getProperty(this.ddbParser?.ddbCharacter ?? {}, "updateCompendiumItems") as boolean | undefined
       ?? this.ddbParser?.ddbCharacter?.forceCompendiumUpdate
       ?? utils.getSetting<boolean>("character-update-policy-update-add-features-to-compendiums");
-    // add-only: the DEV delete-all-before-update option must never empty the pack for one potion
-    const { matchFlags, deleteBeforeUpdate, useCompendiumFolders, indexFilter } = LifeSteal.handlerOptions;
-    const writer = new DDBItemImporter<I5eConsumableItem>("items", [potion], {
-      matchFlags, deleteBeforeUpdate, useCompendiumFolders, indexFilter, allowDeleteAll: false,
-    });
-    const handler = await DDBItemImporter.buildHandler("items", [potion], updateBool, LifeSteal.handlerOptions, writer);
+    const handler = await DDBItemImporter.buildHandler("items", [potion], updateBool, LifeSteal.handlerOptions);
     // an existing copy under another id (a moved pack) is matched by its flag and kept; the macro
     // still checks the flag and the heal before it uses it
     return handler.compendiumIndex?.find((entry) => entry._id === potion._id)?.uuid
