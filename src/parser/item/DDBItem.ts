@@ -698,7 +698,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   static CRIT_SUBSET_RESTRICTION = /\bcrit(?:ical hit)?\b.*?\b(?:vs\.?|against)\s+(?:an?\s+)?([a-z][a-z -]*?)(?=\s+when\b|\s+with\b|[.,;:]|$)/i;
 
   /** A restriction for damage the wielder takes, or an area, rather than a weapon hit ("straight line" is a charge). */
-  static SELF_OR_AREA_RESTRICTION = /\bto self\b|\byou take\b|\btaken by you\b|(?<!straight )\bline\b|\bcone\b|\bcube\b|\bsphere\b|\bemanation\b|\bradius\b|\bin the area\b|\beach creature (?:in|within)\b/i;
+  static SELF_OR_AREA_RESTRICTION = /\bto self\b|\byou take\b|\btaken by you\b|(?<!straight )\bline\b|\bcone\b|\bcube\b|\bsphere\b|\bemanation\b|\bradius\b|\bin the area\b|\beach (?:other )?creatures? (?:of your choice )?(?:in|within)\b/i;
 
   /** A save the restriction names. */
   static RESTRICTION_SAVE = /\bsav(?:e|ing throw)\b/i;
@@ -802,12 +802,14 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   /**
    * A description as plain text, one line per block (paragraph, list item, heading, cell): inline markup
-   * goes, source line breaks, a soft break (`br`) and HTML spaces are spaces, and formulas lose the
-   * spaces round their signs ("1d4 + 2") within a line.
+   * goes, source line breaks, a soft break (`br`) inside a sentence and HTML spaces are spaces, and
+   * formulas lose the spaces round their signs ("1d4 + 2") within a line.
    */
   static #restrictionText(description: string | null | undefined): string {
     const text = (description ?? "")
       .replace(/\s+/g, " ")
+      // a break after a full stop or before a bullet still ends the line
+      .replace(/([.!?:])\s*<br\b[^>]*>|<br\b[^>]*>(?=\s*[●•*-])/gi, "$1\n")
       .replace(/<br\b[^>]*>/gi, " ")
       .replace(/<\/?(?:p|div|li|ul|ol|h\d|td|th|tr|table)\b[^>]*>/gi, "\n")
       .replace(/<[^>]+>/g, "")
@@ -3161,13 +3163,21 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * saving throw halves the damage", "or half that much damage on a successful one", "On a successful
    * save, a creature takes half as much poison and psychic damage".
    */
-  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\bhalf (?:as|that) much(?: damage)?[^.]{0,20}? on a success|\bon a success(?:ful (?:save|saving throw|one))?,? [^.]{0,40}?\bhalf as much (?:[a-z]+ (?:and [a-z]+ )?)?damage\b/i;
+  static ITEM_HALF_ON_SUCCESS = /\ba successful [^.]{0,60}?saving throw halves (?:the|this|that) damage\b|\b(?:(?:or|and|takes?) half (?:as|that) much(?: damage)?|half (?:as|that) much (?:[a-z]+ )?damage)[^.]{0,20}? on a success|\bon a success(?:ful (?:save|saving throw|one))?,? [^.]{0,40}?\bhalf as much (?:[a-z]+ (?:and [a-z]+ )?)?damage\b/i;
 
   /**
-   * Wording that ties damage before a save to the save after all ("unless it succeeds", "or half on a
-   * successful"); an "unless" about the condition alone ("or be Restrained unless it is Huge") does not.
+   * Half of the damage, not of something else ("moves half as much"): "or half as much", "takes half the
+   * damage", "half as much fire damage".
    */
-  static SAVE_DECIDES_EARLIER_DAMAGE = /\bunless\b(?=[^.;]*\b(?:succeed|succeeds|sav(?:e|es|ing throw)|pass(?:es)?)\b)|\bthat fails\b|\bfails? a\b|\bon a failed\b|\bhalf\b|\bsuccessful\b/i;
+  static HALF_DAMAGE = /\b(?:or|and|takes?) half (?:as much|the|that)\b|\bhalf (?:as much |the |that much )?(?:[a-z]+ (?:and [a-z]+ )?)?damage\b/i;
+
+  /**
+   * Wording that ties damage before a save to the save after all ("unless it succeeds", "unless it makes a
+   * DC 15 Con. saving throw", "neither happens unless it fails", "or half on a successful"); an "unless"
+   * about the condition alone ("or be Restrained unless it is Huge") does not. A stop before a lowercase
+   * word is an abbreviation, not the sentence's end.
+   */
+  static SAVE_DECIDES_EARLIER_DAMAGE = /\bunless\b(?=(?:[^.;]|\.(?=\s*[a-z]))*\b(?:succeed(?:s|ed)?|fail(?:s|ed)?|sav(?:e|es|ed|ing throw)|pass(?:es|ed)?|roll)\b)|\bthat fails\b|\bfails? a\b|\bon a failed\b|\bhalf\b|\bsuccessful\b/i;
 
   /**
    * What a success on the item's own save does to its damage. dnd5e reads a blank outcome as half, but
@@ -3194,17 +3204,20 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       : whole;
     const halves = (text: string) => DDBDescriptions.halfOnSuccess(text) || DDBItem.ITEM_HALF_ON_SUCCESS.test(text);
     const rider = DDBDescriptions.saveRiderOutcome(html, save);
-    if (halves(own) || rider?.half === true) return { onSave: "half" };
+    const riderHalves = rider?.half === true && DDBItem.HALF_DAMAGE.test(`${rider.failure} ${rider.success}`);
+    if (halves(own) || riderHalves) return { onSave: "half" };
     const before = rider ? DDBItem.#damageBeforeConditionSave(rider) : null;
     if (before) {
-      // each part the text reads keeps one of the item's own, in order
-      const kept: I5eDamagePart[] = [];
-      for (const read of before) {
-        const own = this.damageParts.find((part) => !kept.includes(part) && DDBItem.#samePartAmount(part, read));
-        if (own) kept.push(own);
-      }
-      if (kept.length === this.damageParts.length && kept.length > 0) return { onSave: "full" };
-      return { onSave: "full", damageParts: kept.length > 0 ? kept : before };
+      // each part the text reads is one of the item's own when one matches (unused, in order), else the text's
+      const used: I5eDamagePart[] = [];
+      const parts = before.map((read) => {
+        const own = this.damageParts.find((part) => !used.includes(part) && DDBItem.#samePartAmount(part, read));
+        if (!own) return read;
+        used.push(own);
+        return own;
+      });
+      if (used.length === before.length && used.length === this.damageParts.length) return { onSave: "full" };
+      return { onSave: "full", damageParts: parts };
     }
     return { onSave: halves(whole) ? null : "none" };
   }

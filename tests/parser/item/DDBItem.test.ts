@@ -252,6 +252,9 @@ describe("DDBItem.restrictionIncludesBase", () => {
     expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra<br>1d8 fire damage.</p>", "1d8")).toBe(true);
     expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra\n1d8 fire damage.</p>", "1d8")).toBe(true);
     expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra 1d8</p><p>+ 2 when it glows.</p>", "1d8 + 2")).toBe(false);
+    // a break before a bullet still ends the line, so a failed save's line is not the next line's prefix
+    const lines = "<p>On a failed save, it takes 2d6 cold damage<br>• a hit deals an extra 2d6 cold damage</p>";
+    expect(DDBItem.restrictionIncludesBase(lines, "2d6", { damageTypes: ["cold"] })).toBe(true);
     // a flat amount is the damage, not any number in the sentence
     expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d6 fire damage for 2 rounds.</p>", "2")).toBe(false);
   });
@@ -292,6 +295,8 @@ describe("DDBItem.restrictionIncludesBase", () => {
     // a condition's immunity and a hit on each creature are still the hit's
     expect(DDBItem.restrictionIsNotAHit("DC 13 Con save or be poisoned unless immune to poison")).toBe(false);
     expect(DDBItem.restrictionIsNotAHit("Once per turn against each creature you hit")).toBe(false);
+    expect(DDBItem.restrictionIsNotAHit("Each creature of your choice within 10 feet")).toBe(true);
+    expect(DDBItem.restrictionIsNotAHit("Each other creature within 5 feet of the target")).toBe(true);
     expect(DDBItem.restrictionIncludesBase(text, "1d8", { restriction: "DC 13 Con save or become poisoned", damageTypes: ["poison"] })).toBe(true);
     const charge = "<p>If you move 20 feet in a straight line and then hit, the target takes an extra 2d8 piercing damage.</p>";
     expect(DDBItem.restrictionIncludesBase(charge, "2d8", { restriction: "Move in a straight line first", damageTypes: ["piercing"] })).toBe(true);
@@ -2118,10 +2123,16 @@ describe("DDBItem save outcome wordings", () => {
   it("reads half on a success only for damage", () => {
     expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("On a successful save, a creature takes half as much fire and cold damage.")).toBe(true);
     expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("On a success, the target moves half as much on its next turn.")).toBe(false);
+    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("The target moves half as much on a successful save.")).toBe(false);
+    expect(DDBItem.ITEM_HALF_ON_SUCCESS.test("It takes 2d6 fire damage, or half that much on a successful one.")).toBe(true);
+    expect(DDBItem.HALF_DAMAGE.test("or half as much on a successful one")).toBe(true);
+    expect(DDBItem.HALF_DAMAGE.test("On a success, the target moves half as much")).toBe(false);
   });
 
   it("ties earlier damage to a save only through an unless about the save", () => {
     expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage unless it succeeds on a DC 13 Dexterity saving throw.")).toBe(true);
     expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage and must save or be Restrained unless it is Huge.")).toBe(false);
+    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage unless it makes a DC 15 Con. saving throw.")).toBe(true);
+    expect(DDBItem.SAVE_DECIDES_EARLIER_DAMAGE.test("It takes 2d6 fire damage and is Poisoned; neither happens unless it fails.")).toBe(true);
   });
 });
