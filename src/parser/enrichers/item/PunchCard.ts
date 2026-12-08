@@ -13,7 +13,7 @@ export default class PunchCard extends DDBEnricherData {
     return {
       name: "Punch",
       activationType: "special",
-      activationCondition: "When you are hit by an attack while carrying the card; the tenth hole reduces that attack's damage to 0 and the card's magic fades",
+      activationCondition: "When you are hit by an attack while carrying the card; the tenth hole reduces that attack's damage to 0 and the card's magic fades. A newly found card already has 1d6 holes: mark them spent",
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,

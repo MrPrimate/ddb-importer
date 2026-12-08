@@ -40,11 +40,12 @@ export default class SeveredReaction extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      itemActivity(SeveredReaction.REACTION, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
+      // a roll, not damage: applying damage would take it from temporary hit points first
+      itemActivity(SeveredReaction.REACTION, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "special",
-        activationCondition: "When you take a second Reaction this round: lose hit points equal to half your level (from your current hit points, not temporary hit points)",
+        activationCondition: "When you take a second Reaction this round: subtract the result from your current hit points (not temporary hit points)",
         data: {
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "floor(@details.level / 2)", types: [] })] },
+          roll: { formula: "floor(@details.level / 2)", name: "Hit Points Lost", prompt: false, visible: true },
           duration: { value: "", units: "inst", special: "", override: true },
         } as Partial<I5eActivity>,
       }),

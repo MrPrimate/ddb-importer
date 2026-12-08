@@ -16,7 +16,7 @@ export default class PotionOfFog extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Fog Cloud": {
-        activation: { type: "bonus", value: 1, condition: "Drink the potion: the cloud is centred on you and moves with you; as an action you can expel the rest so it stays in that space for the rest of the hour (detach the area from your token)" },
+        activation: { type: "bonus", value: 1, condition: "Drink the potion: place the cloud on your own token so it is centred on you and moves with you; as an action you can expel the rest so it stays in that space for the rest of the hour (detach the area from your token)" },
         range: { value: "", units: "self" },
         ignoreProperties: ["concentration"],
         duration: { value: "1", units: "hour", special: "" },

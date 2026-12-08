@@ -14,8 +14,10 @@ export default class SplinterWeapon extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const shot = weaponStrike("Split Shot", {
       parts: [],
-      condition: "Two creatures within 10 feet of each other, one attack roll for both. If it hits at least one, roll damage once: each target takes half, rounded down (apply it at x1/2; with Midi-QOL's automatic damage application, apply this attack's damage by hand)",
+      condition: "Two creatures within 10 feet of each other, one attack roll for both. If it hits at least one, roll damage once: each target takes half, rounded down (apply it at x1/2; with Midi-QOL, turn off its automatic damage application before rolling and apply it by hand)",
     });
+    // Midi's per-target attack setting would roll one attack per target; the shot is one roll
+    foundry.utils.setProperty(shot, "overrides.data.attackRollPerTarget", "never");
     foundry.utils.setProperty(shot, "overrides.data.target", {
       override: true,
       affects: { type: "creature", count: "2", choice: false, special: "Two creatures within 10 feet of each other" },

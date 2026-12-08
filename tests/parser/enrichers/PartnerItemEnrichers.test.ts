@@ -2694,8 +2694,15 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
       expect(potion.effects[1].data.flags.ddbimporter.activityRiders[0]).toBe(itemActivityId(rider));
     }
     expect(ob(ItemEnrichers.SeveredReaction, "Severed Reaction").activity.data.duration.units).toBe("perm");
-    expect(ob(ItemEnrichers.SeveredReaction, "Severed Reaction").additionalActivities[0].overrides.data.damage.parts[0].custom)
-      .toEqual({ enabled: true, formula: "floor(@details.level / 2)" });
+    // a roll subtracted from current hit points, not damage that temporary hit points would absorb
+    const second = ob(ItemEnrichers.SeveredReaction, "Severed Reaction").additionalActivities[0];
+    expect(second.init.type).toBe("utility");
+    expect(second.overrides.data.roll).toMatchObject({ formula: "floor(@details.level / 2)", visible: true });
+    const prickle = ob(ItemEnrichers.Prickleskin, "Prickleskin");
+    expect(prickle.effects[1].data.flags.ddbimporter.activityRiders)
+      .toEqual([itemActivityId("Spines"), itemActivityId("Spines (Grapple)")]);
+    expect(new Set(prickle.effects[1].data.flags.ddbimporter.activityRiders).size).toBe(2);
+    expect(prickle.additionalActivities.map((rider: any) => rider.overrides.activationType)).toEqual(["bonus", "special"]);
     expect(ob(ItemEnrichers.RapidWithdrawal, "Rapid Withdrawal").additionalActivities[0].overrides)
       .toMatchObject({ activationType: "reaction", midiUseCondition: "reaction == 'isDamaged'" });
 
@@ -2879,7 +2886,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
     expect(split).toMatchObject({
       init: { name: "Split Shot", type: "attack" },
       build: { includeBaseDamage: true },
-      overrides: { data: { target: { affects: { type: "creature", count: "2" } } } },
+      overrides: { data: { attackRollPerTarget: "never", target: { affects: { type: "creature", count: "2" } } } },
     });
   });
 

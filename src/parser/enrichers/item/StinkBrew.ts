@@ -54,7 +54,7 @@ export default class StinkBrew extends DDBEnricherData {
       }),
       itemActivity(StinkBrew.STINK, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "special",
-        activationCondition: "Each other creature within 15 feet of you after drinking, and again for each creature that comes within 15 feet while the smell lasts",
+        activationCondition: "Each other creature within 15 feet of you after drinking, then each creature that first comes within 15 feet while the smell lasts (once per creature); Repelled ends when the smell does",
         noeffect: false,
         noTemplate: false,
         data: {

@@ -628,7 +628,7 @@ describe("Obojima: Tales from the Tall Grass Splinter weapons and gated names", 
   });
 
   it.each([["Paranoia", "Paranoia"], ["Pot Lid", "PotLid"], ["Potion of Fog", "PotionOfFog"], ["Slugskin", "Slugskin"],
-    ["Potion of Healing Touch", "PotionOfHealingTouch"]])(
+    ["Potion of Healing Touch", "PotionOfHealingTouch"], ["Lunar Shepherd Crook", "LunarShepherdCrook"]])(
     "resolves %s only on an Obojima item", (name, expected) => {
       expect(resolveFrom(name, 160)).toBe(expected);
       expect(resolveFrom(name, 1)).toBeNull();

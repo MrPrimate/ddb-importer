@@ -9,7 +9,7 @@ import { regionPlacerData } from "../data/RegionBuilders";
  */
 export default class SpiritualRebuke extends DDBEnricherData {
 
-  static CONDITION = "The cube is void of magic, as if under the effects of Antimagic Field";
+  static CONDITION = "The cube is void of magic, as if under the effects of Antimagic Field (set the area's top to 10 feet above the ground); remove it after a year";
 
   get antimagicBehavior(): I5eActivityBehavior | null {
     return DDBEnricherData.BehaviorHelper.antimagic({ name: "Spiritual Rebuke" });

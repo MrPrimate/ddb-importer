@@ -63,7 +63,7 @@ export default class SunbakedCassettes extends DDBEnricherData {
       }),
       itemActivity(SunbakedCassettes.REGAIN_PACT, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "special",
-        activationCondition: "After rolling 1 to 3: only if your Pact Magic slot level is no higher than the roll, or is the next-highest level you have expended",
+        activationCondition: "After rolling 1 to 3: only if your expended Pact Magic slot is of the rolled level, or is the next-highest level you have expended",
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "min(1,max(0,@spells.pact.max - @spells.pact.value))",

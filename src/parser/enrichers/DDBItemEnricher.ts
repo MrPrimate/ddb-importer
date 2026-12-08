@@ -37,7 +37,7 @@ const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
     "Paradise Plumage", "Paranoia", "Pathseeking", "Perfect Memory", "Photosynthetic Skin", "Pig Snout", "Pigment",
     "Pocket Portal", "Pocket Stomach", "Pot Lid", "Potion of Attunement", "Potion of Exertion", "Potion of Fog",
     "Potion of Freezing", "Potion of Healing Touch", "Potion of Reprieve", "Potion of Soft Steps", "Prickleskin",
-    "Projected Thoughts",
+    "Projected Thoughts", "Lunar Shepherd Crook",
     "Pumpkin Patch Guard", "Punch Card", "Rapid Withdrawal", "Respiratory Distress", "Ruby Red Bike",
     "Scarf of Muffling", "Scuttling Lantern", "Sea Sink Boots", "Secret Path", "Seeking Smoke", "Severed Reaction",
     "Shadow Child", "Sharp Mind", "Shepherd Crook", "Sibling Purses", "Simulacrum Elixir", "Sky Swimming", "Slugskin",
