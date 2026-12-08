@@ -55,6 +55,11 @@ describe.skipIf(!itemFixturesPresent())("coating poisons enchant a weapon or amm
     expect(enchantments).toHaveLength(1);
     expect(enchantments[0].system.magical).toBe(false);
     expect(enchantments[0].flags.ddbimporter.activityRiders).toEqual([rider._id]);
+    // the limits hooks/init/coatingEnchantment.ts enforces: one weapon, the 2014 one slashing or piercing
+    expect(enchantments[0].flags.ddbimporter.coating).toEqual({
+      weapon: { maxQuantity: 1, ...(riderType === "save" ? { damageTypes: ["piercing", "slashing"] } : {}) },
+      consumable: { maxQuantity: 3 },
+    });
     for (const coat of coats) {
       expect(coat.effects.map((effect: any) => effect._id)).toEqual([enchantments[0]._id]);
     }

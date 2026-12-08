@@ -213,6 +213,8 @@ global {
         activityRiders?: string[];
         effectRiders?: string[];
         itemRiders?: string[];
+        /** A coating enchantment's limits per item type it coats (hooks/init/coatingEnchantment.ts). */
+        coating?: Record<string, { maxQuantity?: number; damageTypes?: string[] }>;
         effectIdLevel?: {
           min?: number | null;
           max?: number | null;

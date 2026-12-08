@@ -10,6 +10,9 @@ import { itemActivityId, itemProperty, itemText } from "./_ItemActivities";
  * an extra 1d4 poison once, when the coated item deals piercing or slashing damage. One enchantment
  * restriction cannot take both a weapon and ammunition, so each has its own activity. The vial stays
  * at quantity 0 once spent: dnd5e would otherwise delete the last vial before its coating applies.
+ * Coated ammunition carries the rider itself, which the firing weapon's attack never uses, so it is
+ * used from the ammunition after a hit. The coat's limits (stack size, the 2014 damage types, one
+ * target per use, a re-coat replacing the old one) are enforced by `hooks/init/coatingEnchantment.ts`.
  */
 const DURATION: I5eActivityDuration = { value: "1", units: "minute", special: "", override: true };
 
@@ -54,7 +57,7 @@ export default class BasicPoison extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: BasicPoison.WEAPON,
-      ...this.coat({ type: "weapon" }),
+      ...this.coat({ type: "weapon" }, this.is2014 ? "A slashing or piercing weapon" : ""),
     };
   }
 
@@ -87,7 +90,8 @@ export default class BasicPoison extends DDBEnricherData {
         build: { generateActivation: true, generateConsumption: false, generateRange: true },
         overrides: this.coat(
           { type: "consumable", categories: ["ammo"] },
-          "Up to three pieces of ammunition: split a larger stack first",
+          "Up to three pieces of ammunition (split a larger stack first); after a hit with one, use its "
+            + `${this.riderName} activity, as the firing weapon's attack does not`,
         ),
       },
       rider,
@@ -106,7 +110,14 @@ export default class BasicPoison extends DDBEnricherData {
       data: {
         system: { magical: false },
         flags: {
-          ddbimporter: riders({ activities: [itemActivityId(this.riderName)] }),
+          ddbimporter: {
+            ...riders({ activities: [itemActivityId(this.riderName)] }),
+            // hooks/init/coatingEnchantment.ts: one weapon (2014: slashing or piercing) or three pieces
+            coating: {
+              weapon: { maxQuantity: 1, ...(this.is2014 ? { damageTypes: ["piercing", "slashing"] } : {}) },
+              consumable: { maxQuantity: 3 },
+            },
+          },
         },
       },
     }];
