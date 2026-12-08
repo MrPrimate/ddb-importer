@@ -2943,6 +2943,30 @@ describe("official item enchants", () => {
     expect(changeOf(form, "activities[enchant].name")).toBe("Revert to Cane");
   });
 
+  it("Warrior's Passkey is a key weapon that transforms into a +1 force Longsword and casts knock as a key", async () => {
+    const e = named(ItemEnrichers.WarriorsPasskey, "Warrior's Passkey");
+    expect(e.documentStub).toEqual({ documentType: "weapon", parsingType: "weapon", systemType: { value: "improv", baseItem: "" } });
+    expect(e.override.data.system).toMatchObject({ magicalBonus: null, damage: { base: { number: 1, denomination: 4, types: ["bludgeoning"] } } });
+    expect(e.activity.data.damage).toEqual({ includeBase: true, parts: [] });
+    const [transform] = e.additionalActivities;
+    expect(transform.init).toMatchObject({ name: "Transform", type: "enchant" });
+    const [form] = e.effects;
+    expect(changeOf(form, "system.magicalBonus")).toBe("1");
+    expect(changeOf(form, "system.proficient")).toBe("1");
+    expect(changeOf(form, "system.damage.base.denomination")).toBe("10");
+    expect(changeOf(form, "activities[enchant].name")).toBe("Revert to Key");
+    expect(changeOf(form, "activities[cast].visibility.level.min")).toBe("1");
+    expect(changeOf(form, "activities[cast].visibility.level.max")).toBe("0");
+    const activities: Record<string, any> = { castKnockIIIIIII: { _id: "castKnockIIIIIII", type: "cast", name: "Knock (Warrior's Passkey)", consumption: { targets: [] } } };
+    const parser = { ddbItem: { chargesUsed: 0 }, raw: { itemSpells: [] } };
+    const effects = [{ name: "Longsword Form", system: { changes: form.changes.map((change: any) => ({ ...change })) } }];
+    await build(ItemEnrichers.WarriorsPasskey, { ddbParser: parser, data: { system: { activities }, effects } }).cleanup();
+    expect(activities.castKnockIIIIIII.activation).toMatchObject({ type: "action", condition: "While holding the key in its key form", override: true });
+    // retargeted at Knock's id, which a missing spell's utility fallback keeps
+    expect(changeOf(effects[0].system, "system.activities.castKnockIIIIIII.visibility.level.max")).toBe("0");
+    expect(effects[0].system.changes.some((change: any) => change.key.startsWith("activities[cast]"))).toBe(false);
+  });
+
   it("Staff of the Lost exhausts into a plain Quarterstaff with its spells hidden", () => {
     const e = named(ItemEnrichers.StaffOfTheLost, "Staff of the Lost");
     expect(e.additionalActivities[0].init.name).toBe("Exhaust Staff");
