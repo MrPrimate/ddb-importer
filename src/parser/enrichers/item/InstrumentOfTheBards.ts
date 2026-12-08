@@ -28,9 +28,12 @@ export default class InstrumentOfTheBards extends DDBEnricherData {
     return { retainActivityUseSpent: true };
   }
 
+  // the psychic damage save is for a creature playing the instrument without being attuned to it; dnd5e
+  // still hides the casts until it is attuned
   override get activity(): IDDBActivityData {
     return {
       noConsumeTargets: true,
+      data: { visibility: { requireMagic: false } },
     };
   }
 

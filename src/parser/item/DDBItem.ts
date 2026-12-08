@@ -3978,11 +3978,37 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   /** The item's attunement, or null when DDB says it takes none. */
   #attunementType(): "optional" | "required" | null {
-    // the printed heading wins over DDB's flag, which says some of these items can't be attuned
-    // (Longspike, Ring of Fungal Symbiosis)
-    if (DDBItem.optionalAttunementSections(this.ddbDefinition.description ?? "")) return "optional";
-    if (!this.ddbItem.isAttuned && !this.ddbDefinition.canAttune) return null;
-    return this.ddbName.startsWith("Spell Gem") ? "optional" : "required";
+    return DDBItem.attunementFor({
+      description: this.ddbDefinition.description,
+      isAttuned: this.ddbItem.isAttuned,
+      canAttune: this.ddbDefinition.canAttune,
+      ddbName: this.ddbName,
+    });
+  }
+
+  /**
+   * An item's attunement from DDB's flags and text, or null when it takes none. The printed optional
+   * heading wins over DDB's flag, which says some of these items can't be attuned (Longspike, Ring of
+   * Fungal Symbiosis), and a Spell Gem only takes optional attunement, whatever a character calls one.
+   */
+  static attunementFor({ description, isAttuned, canAttune, ddbName }: {
+    description?: string | null;
+    isAttuned?: boolean;
+    canAttune?: boolean;
+    ddbName: string;
+  }): "optional" | "required" | null {
+    if (DDBItem.optionalAttunementSections(description ?? "")) return "optional";
+    if (!isAttuned && !canAttune) return null;
+    return ddbName.startsWith("Spell Gem") ? "optional" : "required";
+  }
+
+  /**
+   * Whether the item's magic works only once attuned: its activities other than a weapon's attacks
+   * get `visibility.requireMagic` as they are built (DDBItemActivity, and the enricher factory's
+   * default), which dnd5e turns into requireAttunement.
+   */
+  get requiresAttunement(): boolean {
+    return this.#attunementType() === "required";
   }
 
   /**
@@ -4013,23 +4039,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         }
       }
       if (attuned) foundry.utils.setProperty(activity, "visibility.requireAttunement", true);
-    }
-  }
-
-  /**
-   * An unattuned item's magic does not work, and dnd5e hides only its casts. The enricher factory
-   * gates the activities it builds or overrides (`_applyDefaultActivityVisibility`); this gates the
-   * parser's own on an item that requires attunement (a reaction, a save, a utility), unless an
-   * enricher set the activity's `requireMagic` either way. Attacks stay usable, as an unattuned magic
-   * weapon still attacks as a weapon.
-   */
-  #requireAttunementForParsedActivities() {
-    if (this.#attunementType() !== "required") return;
-    const activities = Object.values((foundry.utils.getProperty(this.data, "system.activities") ?? {}) as Record<string, I5eActivity>);
-    for (const activity of activities) {
-      if (activity.type === "attack") continue;
-      if (foundry.utils.getProperty(activity, "visibility.requireMagic") !== undefined) continue;
-      foundry.utils.setProperty(activity, "visibility.requireMagic", true);
     }
   }
 
@@ -5518,7 +5527,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       await this.enricher.cleanup();
       // after the enricher, which may delete the utility outright (Helm of Telepathy)
       DDBItem.freeDuplicateUseUtility(this.data);
-      this.#requireAttunementForParsedActivities();
       this.#dropUnspentTextUses();
 
     } catch (err) {

@@ -28,6 +28,8 @@ export default class EyeOfDendallen extends SRDSummonItem {
       noTemplate: true,
       overrideTarget: true,
       data: {
+        // made as the creature attunes, so usable before the item is attuned
+        visibility: { requireMagic: false },
         uses: { spent: 0, max: "", recovery: [] },
         save: { ability: ["wis"], dc: { calculation: "", formula: "20" } },
         damage: { onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, type: "necrotic" })] },

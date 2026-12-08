@@ -214,6 +214,18 @@ describe("DDBItem.UNCONDITIONAL_RESTRICTION", () => {
   });
 });
 
+describe("DDBItem.attunementFor", () => {
+  it("requires attunement when DDB says the item takes it", () => {
+    expect(DDBItem.attunementFor({ canAttune: true, ddbName: "Wand of Paralysis" })).toBe("required");
+    expect(DDBItem.attunementFor({ isAttuned: true, ddbName: "Wand of Paralysis" })).toBe("required");
+    expect(DDBItem.attunementFor({ ddbName: "Rope" })).toBeNull();
+  });
+
+  it("makes a Spell Gem's attunement optional, by DDB's name whatever the nickname", () => {
+    expect(DDBItem.attunementFor({ canAttune: true, ddbName: "Spell Gem (Ruby)" })).toBe("optional");
+  });
+});
+
 describe("DDBItem.restrictionIncludesBase", () => {
   it("adds the weapon's damage when a sentence names the modifier's dice as extra damage", () => {
     expect(DDBItem.restrictionIncludesBase("<p>Against a goblin, the blade deals an extra 2d6 cold damage.</p>", "2d6")).toBe(true);

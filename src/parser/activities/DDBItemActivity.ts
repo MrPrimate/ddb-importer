@@ -199,6 +199,12 @@ export default class DDBItemActivity extends DDBBasicActivity {
 
     if (generateCheck) this._generateCheck({ checkOverride });
 
+    // an unattuned item's magic does not work, but dnd5e hides only its casts; flagged before the build
+    // data and the enricher's overrides, which can set it back
+    if (this.ddbParent.requiresAttunement && !(this.data.type === "attack" && this.ddbParent.data.type === "weapon")) {
+      foundry.utils.setProperty(this.data, "visibility.requireMagic", true);
+    }
+
     // build data that replaces the targets (even with none) states them, so the activity no longer waits
     // for a pool (mergeObject puts the data's own array in place)
     const builtTargets = this.data.consumption?.targets;

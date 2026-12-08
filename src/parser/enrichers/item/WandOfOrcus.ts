@@ -44,6 +44,8 @@ export default class WandOfOrcus extends DDBEnricherData {
         overrides: {
           targetType: "self",
           data: {
+            // made as the creature tries to attune, so usable before the wand is attuned
+            visibility: { requireMagic: false },
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({

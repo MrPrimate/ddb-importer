@@ -231,6 +231,8 @@ export default class Vestige {
       foundry.utils.mergeObject(activity.data, {
         enchant: { self: true },
         restrictions: { type: "", categories: [], properties: [], allowMagical: true },
+        // the GM raises the vestige's stage, which is not a power of the item, so attunement does not gate it
+        visibility: { requireMagic: false },
         // Linking the effect here rather than letting _activityEffectLinking do it: an activity
         // with an empty effects array collects every unmatched effect on the item, which would
         // hand this enchantment the item's unrelated ones (a rider status effect, say).

@@ -1841,44 +1841,39 @@ describe("item activities awaiting a pool", () => {
 // dnd5e hides an unattuned item's casts itself; enricher-built activities need requireMagic for the same.
 describe("item enricher default activity visibility", () => {
   const applyDefault = (DDBEnricherFactoryMixin.prototype as any)._applyDefaultActivityVisibility;
-  const enricherFor = (definition: Record<string, any>, ddbItem: Record<string, any> = {}) => ({
+  const enricherFor = (requiresAttunement: boolean, type = "equipment") => ({
     enricherType: "item",
-    ddbParser: { ddbDefinition: { name: "Test Wand", ...definition }, ddbItem },
+    data: { type },
+    ddbParser: { requiresAttunement },
   });
 
-  it("requires magic on activities of an item that needs attunement", () => {
+  it("requires magic on activities of an item that requires attunement, a non-weapon's attacks included", () => {
     const activity: any = { type: "save" };
-    applyDefault.call(enricherFor({ canAttune: true }), activity, {});
+    applyDefault.call(enricherFor(true), activity, {});
     expect(activity.visibility.requireMagic).toBe(true);
+
+    const bite: any = { type: "attack" };
+    applyDefault.call(enricherFor(true), bite, {});
+    expect(bite.visibility.requireMagic).toBe(true);
   });
 
-  it("leaves attacks, attunement-free items, Spell Gems and an explicit setting alone", () => {
+  it("leaves a weapon's attacks, items without required attunement and an explicit setting alone", () => {
     const attack: any = { type: "attack" };
-    applyDefault.call(enricherFor({ canAttune: true }), attack, {});
+    applyDefault.call(enricherFor(true, "weapon"), attack, {});
     expect(attack.visibility).toBeUndefined();
 
     const plain: any = { type: "damage" };
-    applyDefault.call(enricherFor({ canAttune: false }), plain, {});
+    applyDefault.call(enricherFor(false), plain, {});
     expect(plain.visibility).toBeUndefined();
 
-    const gem: any = { type: "utility" };
-    applyDefault.call(enricherFor({ canAttune: true, name: "Spell Gem (Ruby)" }), gem, {});
-    expect(gem.visibility).toBeUndefined();
-
-    // a character's nickname for the gem
-    const renamedGem: any = { type: "utility" };
-    const renamed = enricherFor({ canAttune: true, name: "Ruby" });
-    applyDefault.call({ ...renamed, ddbParser: { ...renamed.ddbParser, ddbName: "Spell Gem (Ruby)" } }, renamedGem, {});
-    expect(renamedGem.visibility).toBeUndefined();
-
     const optedOut: any = { type: "utility", visibility: { requireMagic: false } };
-    applyDefault.call(enricherFor({ canAttune: true }), optedOut, { data: { visibility: { requireMagic: false } } });
+    applyDefault.call(enricherFor(true), optedOut, { data: { visibility: { requireMagic: false } } });
     expect(optedOut.visibility.requireMagic).toBe(false);
   });
 
   it("does nothing outside items", () => {
     const activity: any = { type: "save" };
-    applyDefault.call({ enricherType: "class", ddbParser: { ddbDefinition: { canAttune: true }, ddbItem: {} } }, activity, {});
+    applyDefault.call({ enricherType: "class", data: { type: "feat" }, ddbParser: { requiresAttunement: true } }, activity, {});
     expect(activity.visibility).toBeUndefined();
   });
 });

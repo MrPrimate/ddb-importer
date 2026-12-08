@@ -59,6 +59,8 @@ export default abstract class _Talisman extends DDBEnricherData {
         targetOverride: { affects: { type: "creature", count: "1" } },
         noeffect: true,
       },
+      // burns whoever touches it, attuned or not
+      overrides: { data: { visibility: { requireMagic: false } } },
     }));
   }
 

@@ -19,6 +19,8 @@ export default class HelmOfDomination extends DDBEnricherData {
       targetType: "self",
       noConsumeTargets: true,
       data: {
+        // made as the creature attunes, so usable before the item is attuned
+        visibility: { requireMagic: false },
         save: { ability: ["cha"], dc: { calculation: "", formula: "18" } },
         damage: {
           onSave: "full",

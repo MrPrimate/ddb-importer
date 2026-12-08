@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * An unattuned item's magic does not work: DDBItem gates the parser's own non-attack activities on an
- * item that requires attunement (`visibility.requireMagic`), as the enricher factory does for the
- * activities it builds, unless an enricher sets it either way. Built on real DDB payloads from the
+ * An unattuned item's magic does not work: DDBItemActivity flags the parser's own activities on an
+ * item that requires attunement (`visibility.requireMagic`), a weapon's attacks aside, as the enricher
+ * factory does for the activities it builds, unless an enricher sets it either way. Built on real DDB payloads from the
  * private audit fixture submodule (tests/audit/fixtures/items). Skips when the submodule is not
  * populated.
  */
@@ -16,7 +16,9 @@ const HARNESS_MODULE = "../../audit/_classAuditHarness";
 // definition ids are only unique per entity type, so items are picked by DDB's definitionKey
 const WAND_OF_PARALYSIS = "112130694:9229190";
 const THORN_OF_KREN = "112130694:9625488";
-const WANTED = [WAND_OF_PARALYSIS, THORN_OF_KREN];
+const WAND_OF_ORCUS = "112130694:9229189";
+const DOSS_LUTE = "112130694:9228466";
+const WANTED = [WAND_OF_PARALYSIS, THORN_OF_KREN, WAND_OF_ORCUS, DOSS_LUTE];
 
 function fixturesPresent(): boolean {
   try {
@@ -42,6 +44,7 @@ function findDefinitions(): Map<string, any> {
 
 describe.skipIf(!fixturesPresent())("parsed activities on an item that requires attunement", () => {
   let built = new Map<string, any>();
+  let restoreToObject = () => undefined as void;
 
   const importItems = async (compendium: boolean): Promise<Map<string, any>> => {
     const { default: DDBCharacter } = await import("../../../src/parser/DDBCharacter");
@@ -106,8 +109,20 @@ describe.skipIf(!fixturesPresent())("parsed activities on an item that requires 
     harness.installDDBImporterGlobalStub();
     harness.installCompendiumStub({ spellNames: [], spellIndex: true, spellLevels: {} });
     await harness.setupClassAuditEnvironment();
+    // dnd5e's schema fills visibility.requireMagic with false on every new activity, so a gate that
+    // only fills an unset value never fires in Foundry; the stub document leaves it out
+    const documentClass = (globalThis as any).CONFIG.DND5E.activityTypes.utility.documentClass;
+    const toObject = documentClass.prototype.toObject;
+    restoreToObject = () => {
+      documentClass.prototype.toObject = toObject;
+    };
+    documentClass.prototype.toObject = function (this: unknown) {
+      return { ...toObject.call(this), visibility: { requireMagic: false } };
+    };
     built = await importItems(true);
   }, 120_000);
+
+  afterAll(() => restoreToObject());
 
   const visibility = (doc: any): Record<string, boolean | null> => Object.fromEntries(
     Object.values(doc.system.activities).map((activity: any) => [
@@ -122,9 +137,25 @@ describe.skipIf(!fixturesPresent())("parsed activities on an item that requires 
     expect(visibility(doc)).toEqual({ save: true });
   });
 
-  it("leaves attacks usable, and the save an enricher marks as usable before attunement", () => {
+  it("hides a non-weapon's attack, and leaves the save an enricher marks as usable before attunement", () => {
     const doc = built.get(THORN_OF_KREN);
     expect(doc, "The Thorn of Kren fixture").toBeDefined();
-    expect(visibility(doc)).toEqual({ "save": false, "Wis Save": true, "Bite": null });
+    expect(visibility(doc)).toEqual({ "save": false, "Wis Save": true, "Bite": true });
+  });
+
+  it("leaves a weapon's attack and a save made while attuning usable", () => {
+    const doc = built.get(WAND_OF_ORCUS);
+    expect(doc, "Wand of Orcus fixture").toBeDefined();
+    const flags = visibility(doc);
+    expect(flags["Save vs Attunement"]).toBe(false);
+    expect(Object.entries(flags).filter(([name]) => name !== "Save vs Attunement").map(([, flag]) => flag))
+      .toEqual([false]);
+  });
+
+  it("leaves the save for a creature playing an instrument unattuned usable", () => {
+    const doc = built.get(DOSS_LUTE);
+    expect(doc, "Doss Lute fixture").toBeDefined();
+    const saves = Object.values(doc.system.activities).filter((activity: any) => activity.type === "save");
+    expect(saves.map((activity: any) => activity.visibility?.requireMagic)).toEqual([false]);
   });
 });

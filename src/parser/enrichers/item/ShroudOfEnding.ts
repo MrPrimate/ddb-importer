@@ -28,6 +28,8 @@ export default class ShroudOfEnding extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
+        // made as the creature attunes, so usable before the item is attuned
+        visibility: { requireMagic: false },
         uses: { spent: 0, max: "", recovery: [] },
         duration: { value: "1", units: "hour", special: "", override: true },
       },

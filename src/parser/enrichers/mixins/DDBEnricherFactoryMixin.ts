@@ -865,25 +865,18 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
 
   /**
    * An unattuned item's magic does not work, but dnd5e only hides its cast activities (it forces
-   * requireMagic on those). Enricher-built activities on an item that needs attunement get
-   * requireMagic as well, which dnd5e turns into requireAttunement. An enricher that sets
-   * visibility.requireMagic keeps its own value, and attacks stay usable, since an unattuned magic
-   * weapon still attacks as a weapon.
+   * requireMagic on those). Enricher-built activities on an item that requires attunement
+   * (DDBItem.requiresAttunement) get requireMagic as well, as the parser's own do in DDBItemActivity,
+   * which dnd5e turns into requireAttunement. An enricher that sets visibility.requireMagic keeps its
+   * own value, and a weapon's attacks stay usable, since an unattuned magic weapon still attacks as a
+   * weapon.
    */
   _applyDefaultActivityVisibility(activity: IActivityData, overrideData: IDDBActivityData): void {
     if (this.enricherType !== "item") return;
-    if (activity.type === "attack") return;
+    if (activity.type === "attack" && this.data?.type === "weapon") return;
     if (foundry.utils.getProperty(overrideData, "data.visibility.requireMagic") !== undefined) return;
-    const parser = this.ddbParser as unknown as {
-      ddbName?: string;
-      ddbItem?: { isAttuned?: boolean };
-      ddbDefinition?: { canAttune?: boolean; name?: string };
-    } | undefined;
-    if (!parser?.ddbItem || !parser.ddbDefinition) return;
-    // mirrors DDBItem's attunement: Spell Gems only take optional attunement, whatever a character calls one
-    const requiresAttunement = (parser.ddbItem.isAttuned || parser.ddbDefinition.canAttune)
-      && !(parser.ddbName ?? parser.ddbDefinition.name)?.startsWith("Spell Gem");
-    if (!requiresAttunement) return;
+    const parser = this.ddbParser as { requiresAttunement?: boolean } | null | undefined;
+    if (!parser?.requiresAttunement) return;
     foundry.utils.setProperty(activity, "visibility.requireMagic", true);
   }
 
