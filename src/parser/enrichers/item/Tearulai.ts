@@ -1,19 +1,17 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SwordOfSharpness from "./SwordOfSharpness";
-import { itemActivity, itemUses, litWeaponEnchantment, setItemCastCharges } from "./_ItemActivities";
+import { itemActivity, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Tearulai (Waterdeep: Dungeon of the Mad Mage), a sentient sword of sharpness: hitting an object
  * maximises the weapon dice (the Sword of Sharpness enricher), and DDB's 14 slashing on a 20 is the
  * parser's natural-twenty handling, as on the other swords of sharpness (a critical bonus, or a
  * damage activity with the setting off); the follow-up d20 for a lost limb is its own roll. Its
- * command word toggles a light (bright 10 feet, dim 10 more). 6 charges (1d4 + 2 back at dawn) cast
+ * command word toggles the 2014 swords' light, in emerald. 6 charges (1d4 + 2 back at dawn) cast
  * fly (2), polymorph (3) or transport via plants (4), DDB's item spells or those read from the
  * description.
  */
 export default class Tearulai extends SwordOfSharpness {
-
-  static LIGHT = "Command Word Light";
 
   static CASTS = [
     { spell: "Fly", charges: 2 },
@@ -28,15 +26,6 @@ export default class Tearulai extends SwordOfSharpness {
       itemActivity("Lop Off a Limb", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After a 20 on the attack roll against a creature: on another 20 you lop off a limb (the GM's effect)",
         data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Lop Off a Limb" } },
-      }),
-      itemActivity(Tearulai.LIGHT, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
-        activationCondition: "Speak the sword's command word",
-        noeffect: false,
-        data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you speak the command word again or sheathe the sword" },
-        },
       }),
     ];
   }
@@ -57,18 +46,16 @@ export default class Tearulai extends SwordOfSharpness {
     });
   }
 
-  override get effects(): IDDBEffectHint[] {
-    return [
-      ...super.effects,
-      ...litWeaponEnchantment({
-        name: "Tearulai: Glow",
-        activity: Tearulai.LIGHT,
-        endName: "Put Out the Light",
-        changes: [],
-        light: { bright: 10, dim: 20, color: "#7fe0a0" },
-        description: "The emerald blade sheds bright light in a 10-foot radius and dim light for an additional 10 feet.",
-      }),
-    ];
+  override get hasCommandLight(): boolean {
+    return true;
+  }
+
+  override get commandLight(): { name: string; color?: string; description: string } {
+    return {
+      name: "Tearulai: Glow",
+      color: "#7fe0a0",
+      description: "The emerald blade sheds bright light in a 10-foot radius and dim light for an additional 10 feet.",
+    };
   }
 
   override get override(): IDDBOverrideData {

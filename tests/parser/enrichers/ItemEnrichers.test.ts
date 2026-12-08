@@ -3794,6 +3794,16 @@ describe("Waterdeep: Dungeon of the Mad Mage item pass (2026-11-29)", () => {
     const casts = await parsedCasts(ItemEnrichers.Tearulai, ["Fly", "Polymorph", "Transport via Plants"]);
     expect(Object.values(casts).map((cast: any) => cast.consumption.targets[0].value)).toEqual(["2", "3", "4"]);
     expect(sword.effects.some((e: any) => e.name === "Tearulai: Glow: Light")).toBe(true);
+    expect(names.filter((name: string) => name === "Command Word Light")).toHaveLength(1);
+  });
+
+  it("lights only the 2014 weapons of sharpness on their command word", () => {
+    const legacy = build(ItemEnrichers.SwordOfSharpness, { name: "Longsword of Sharpness", is2014: true });
+    expect(legacy.additionalActivities.map((a: any) => a.init.name)).toContain("Command Word Light");
+    expect(legacy.effects.find((e: any) => e.name === "Sharpness: Glow: Light")).toBeDefined();
+    const modern = build(ItemEnrichers.SwordOfSharpness, { name: "Longsword of Sharpness", is2014: false });
+    expect(modern.additionalActivities.map((a: any) => a.init.name)).not.toContain("Command Word Light");
+    expect(modern.effects.map((e: any) => e.name)).toEqual(["Sharpness: Objects"]);
   });
 
   it("the Tangler Grenade bursts in 10 feet at up to 60, and the Propeller Helm rolls for magic loss", () => {
