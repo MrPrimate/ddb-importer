@@ -235,3 +235,27 @@ describe("Hellfire Weapon family routing", () => {
     expect(enricher.firearmFallback).toBe(false);
   });
 });
+
+describe("renamed character items resolve by DDB's own name", () => {
+  function resolveRenamed(nickname: string, ddbName: string): string | null {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    enricher.name = nickname;
+    enricher.is2014 = false;
+    enricher.isCustomAction = false;
+    enricher.ddbParser = { name: nickname, originalName: nickname, ddbName, ddbDefinition: { isHomebrew: false } };
+    enricher._getNameHint();
+    return enricher._loadEnricherData()?.constructor?.name ?? null;
+  }
+
+  it.each([
+    // by class name, by an exact hint and by an include hint
+    ["Melter", "Acid (vial)", "AcidVial"],
+    ["Lucky Hat", "Hat of Many Spells", "HatOfManySpells"],
+    ["Chopper", "Executioner's Greataxe", "ExecutionersWeapon"],
+    ["Wet Coat", "Mariner's Leather Armor", "MarinersArmor"],
+    // a nickname naming another item's enricher does not reach it
+    ["Hat of Many Spells", "Bell", null],
+  ])("%s (%s) -> %s", (nickname, ddbName, expected) => {
+    expect(resolveRenamed(nickname, ddbName)).toBe(expected);
+  });
+});

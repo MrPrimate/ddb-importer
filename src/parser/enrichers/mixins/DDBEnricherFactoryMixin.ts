@@ -138,10 +138,19 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     this.loadedEnricher = loadedEnricher;
   }
 
+  /**
+   * The name enrichers are matched by: DDB's own name for an item, which a character import's
+   * nickname (in `name`) does not change, and `name` for every other document (only the item parser
+   * keeps DDB's name apart).
+   */
+  get lookupName(): string | null {
+    return (this.ddbParser as { ddbName?: string } | null | undefined)?.ddbName ?? this.name;
+  }
+
   _getNameHint(): void {
     if (this.isCustomAction) return;
-    const raw = (this.is2014 ? this.NAME_HINTS_2014[this.name!] : null)
-      ?? this.NAME_HINTS[this.name!];
+    const raw = (this.is2014 ? this.NAME_HINTS_2014[this.lookupName!] : null)
+      ?? this.NAME_HINTS[this.lookupName!];
     if (typeof raw === "string") {
       this.hintName = raw;
       return;
@@ -149,7 +158,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
 
     if (this.is2014) {
       const keys = Object.keys(this.NAME_HINT_2014_INCLUDES);
-      const hint = keys.find((key) => this.name!.includes(key));
+      const hint = keys.find((key) => this.lookupName!.includes(key));
       if (hint) {
         this.hintName = this.NAME_HINT_2014_INCLUDES[hint];
         return;
@@ -157,13 +166,13 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     }
 
     const keys = Object.keys(this.NAME_HINT_INCLUDES);
-    const hint = keys.find((key) => this.name!.includes(key));
+    const hint = keys.find((key) => this.lookupName!.includes(key));
     if (hint) {
       this.hintName = this.NAME_HINT_INCLUDES[hint];
       return;
     }
 
-    this.hintName = this.name;
+    this.hintName = this.lookupName;
   }
 
   async _prepare(): Promise<void> {

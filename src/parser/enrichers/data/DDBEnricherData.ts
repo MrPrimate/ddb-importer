@@ -75,6 +75,16 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
     this.manager = ddbEnricher.manager;
   }
 
+  /**
+   * DDB's own name for the document. A character import keeps a renamed item's nickname in `name`
+   * (and the parser's `originalName`), so variant, stage and rarity choices read this instead.
+   */
+  get ddbName(): string {
+    // only the item parser keeps DDB's name apart; other parsers' originalName is DDB's name
+    const parser = this.ddbParser as { ddbName?: string; originalName?: string } | null | undefined;
+    return parser?.ddbName ?? parser?.originalName ?? this.name;
+  }
+
   getFeatureActionsName({ type = null }: { type?: IActionTypes | null } = {}): IDDBFeatureActionMatches {
     return this.ddbEnricher.getFeatureActionsName({ type });
   }
