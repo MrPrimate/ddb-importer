@@ -107,7 +107,7 @@ export default class DDBItemActivity extends DDBBasicActivity {
           formula: "",
         },
       });
-    } else if (targetOverrides === null && this.data._id) {
+    } else if (targetOverrides === null && !additionalTargets?.length && this.data._id) {
       // no uses to spend yet; DDBItem revisits this once the enricher's override may have set some
       this.ddbParent._activitiesAwaitingUses.add(this.data._id);
     }

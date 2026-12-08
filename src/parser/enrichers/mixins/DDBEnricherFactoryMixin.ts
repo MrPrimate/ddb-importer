@@ -510,9 +510,32 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     if (!current.includes(value)) foundry.utils.setProperty(this.data, flag, [...current, value]);
   }
 
+  /**
+   * The item parser's activities built before the item had a pool, which
+   * DDBItem._reconcileDeferredItemConsumption revisits; undefined for other parsers, whose own
+   * deferral (DDBFeatureMixin._reconcileDeferredConsumption) keeps its older rules.
+   */
+  get _itemAwaitingUses(): Set<string> | undefined {
+    const parser = this.ddbParser as {
+      _activitiesAwaitingUses?: Set<string>;
+      _reconcileDeferredItemConsumption?: () => void;
+    } | null | undefined;
+    return parser?._reconcileDeferredItemConsumption ? parser._activitiesAwaitingUses : undefined;
+  }
+
+  /** Keeps an item activity awaiting a pool in the set under the id it takes after it was built. */
+  _rekeyItemAwaitingUses(builtId: string | null | undefined, finalId: string | null | undefined): void {
+    if (!builtId || !finalId || builtId === finalId) return;
+    const awaitingUses = this._itemAwaitingUses;
+    if (awaitingUses?.delete(builtId)) awaitingUses.add(finalId);
+  }
+
   async _applyActivityDataOverride(activity: IActivityData, overrideData: IDDBActivityData): Promise<I5eActivity> {
     if (overrideData.name) activity.name = overrideData.name;
-    if (overrideData.id) activity._id = overrideData.id;
+    if (overrideData.id) {
+      this._rekeyItemAwaitingUses(activity._id, overrideData.id);
+      activity._id = overrideData.id;
+    }
 
     if (overrideData.parent) {
       for (const parent of overrideData.parent) {
@@ -527,6 +550,11 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     }
 
     this._applyActivitySnippet(activity, overrideData);
+
+    // targets the hint's data states, even none, are the activity's own
+    if (activity._id && foundry.utils.getProperty(overrideData, "data.consumption.targets") !== undefined) {
+      this._itemAwaitingUses?.delete(activity._id);
+    }
 
     if (overrideData.noConsumeTargets) {
       foundry.utils.setProperty(activity, "consumption.targets", []);
@@ -1510,7 +1538,10 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     const activity = new ActivityGenerator(activationData);
     activity.build(activityHint.build);
 
-    if (activityHint.id) activity.data._id = activityHint.id;
+    if (activityHint.id) {
+      this._rekeyItemAwaitingUses(activity.data._id, activityHint.id);
+      activity.data._id = activityHint.id;
+    }
 
     const activityId = activity.data._id;
     if (!activityId) {

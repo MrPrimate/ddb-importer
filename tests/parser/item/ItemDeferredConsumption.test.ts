@@ -4,7 +4,9 @@
  * gives none) gets it after the activities are built; DDBItem._reconcileDeferredItemConsumption then
  * gives the activities that skipped an item-use target for want of a pool the target they would have
  * had. Built on real DDB payloads from the private audit fixture submodule (tests/audit/fixtures/items),
- * as a munch and as a character import. Skips when the submodule is not populated.
+ * as a munch and as a character import, both without DDB's limitedUse: a real munch passes the item
+ * list's (the Lucky Foot's carries one), so the munch route stands for a record DDB sends none for.
+ * Skips when the submodule is not populated.
  */
 import fs from "node:fs";
 import path from "node:path";

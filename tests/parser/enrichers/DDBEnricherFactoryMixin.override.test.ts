@@ -1743,6 +1743,33 @@ describe("DDBEnricherFactoryMixin consumable tracking effect", () => {
   });
 });
 
+// DDBItem._reconcileDeferredItemConsumption gives the activities built before an item had a pool its
+// item-use target; the factory keeps that set in step with the hints.
+describe("item activities awaiting a pool", () => {
+  const itemParser = (ids: string[]) => ({ _activitiesAwaitingUses: new Set(ids), _reconcileDeferredItemConsumption: () => undefined });
+
+  it("follows an activity to the id a hint gives it after it was built", async () => {
+    const ddbParser = itemParser(["activityAbc12345"]);
+    const e = makeEnricher({ ddbParser });
+    await e._applyActivityDataOverride(makeActivity(), { id: "nightStrike00001" });
+    expect([...ddbParser._activitiesAwaitingUses]).toEqual(["nightStrike00001"]);
+  });
+
+  it("leaves an activity whose hint states its targets, even none, to those targets", async () => {
+    const ddbParser = itemParser(["activityAbc12345"]);
+    const e = makeEnricher({ ddbParser });
+    await e._applyActivityDataOverride(makeActivity(), { data: { consumption: { targets: [] } } });
+    expect(ddbParser._activitiesAwaitingUses.size).toBe(0);
+  });
+
+  it("leaves a feature parser's own deferral alone", async () => {
+    const awaiting = new Set(["activityAbc12345"]);
+    const e = makeEnricher({ ddbParser: { _activitiesAwaitingUses: awaiting } });
+    await e._applyActivityDataOverride(makeActivity(), { id: "nightStrike00001", data: { consumption: { targets: [] } } });
+    expect([...awaiting]).toEqual(["activityAbc12345"]);
+  });
+});
+
 // dnd5e hides an unattuned item's casts itself; enricher-built activities need requireMagic for the same.
 describe("item enricher default activity visibility", () => {
   const applyDefault = (DDBEnricherFactoryMixin.prototype as any)._applyDefaultActivityVisibility;
