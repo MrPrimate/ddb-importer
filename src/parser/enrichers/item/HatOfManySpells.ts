@@ -5,9 +5,9 @@ import { castFallbacks, dropCastFallbacks, itemCast, itemCheck, itemFeature } fr
  * Hat of Many Spells (2024 Dungeon Master's Guide). Unknown Spell: an Intelligence (Arcana) check at
  * DC 10 plus the level of a Wizard spell you don't know, cast from your own slot; the spell level is
  * picked as the activity's scaling, as on the official item. A success casts the spell and the hat
- * can't do so again until a Short or Long Rest (DDB's one use, spent by hand on a success, since a
- * failure leaves it); a failure rolls on the d100 table, whose first band casts one of ten spells
- * (a d10). Those casts are free and use the caster's own save DC and attack bonus; a spell missing
+ * can't do so again until a Short or Long Rest: DDB's one use, spent by the Unknown Spell Cast
+ * activity rather than the check, since a failure leaves it. A failure rolls on the d100 table,
+ * whose first band casts one of ten spells (a d10). Those casts are free and use the caster's own save DC and attack bonus; a spell missing
  * from the compendium leaves a free "Cast <Spell>" utility in its place.
  */
 export default class HatOfManySpells extends DDBEnricherData {
@@ -39,11 +39,15 @@ export default class HatOfManySpells extends DDBEnricherData {
       dc: "10 + @scaling",
       self: true,
       activationType: "special",
-      condition: "Expend a spell slot of the spell's level and pick that level as the scaling. On a success you cast the spell and spend the hat's use; on a failure roll a Random Effect",
+      condition: "Expend a spell slot of the spell's level and pick that level as the scaling. On a success you cast the spell and use Unknown Spell Cast to spend the hat's use; on a failure roll a Random Effect",
     });
     foundry.utils.setProperty(check, "overrides.data.consumption.scaling", { allowed: true, max: "9" });
     return [
       check,
+      itemFeature("Unknown Spell Cast", {
+        condition: "After a successful Unknown Spell Check: you cast the spell with its normal casting time, and can't use this property again until you finish a Short or Long Rest",
+        charges: "1",
+      }),
       itemFeature("Random Effect", {
         condition: "After a failed Unknown Spell Check; on 01-50 roll a Random Spell",
         roll: { formula: "1d100", name: "Random Effect" },

@@ -15197,6 +15197,15 @@ describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
     expect(activities.humanoid.name).toBe("Against a Humanoid");
     expect(activities.attack.name).toBe("");
   });
+
+  it("Hat of Many Spells spends its use from a separate activity after a successful Unknown Spell Check", () => {
+    const hat = build(ItemEnrichers.HatOfManySpells, { name: "Hat of Many Spells" });
+    const names = hat.additionalActivities.map((activity: any) => activity.init.name);
+    expect(names.slice(0, 4)).toEqual(["Unknown Spell Check", "Unknown Spell Cast", "Random Effect", "Random Spell"]);
+    const [check, cast] = hat.additionalActivities;
+    expect(check.overrides.addItemConsume).toBeFalsy();
+    expect(cast.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+  });
 });
 
 describe("InstrumentOfTheBards", () => {
