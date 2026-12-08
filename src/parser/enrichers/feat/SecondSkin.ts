@@ -26,11 +26,15 @@ export default class SecondSkin extends DDBEnricherData {
           addSpellUuid: "Alter Self",
           data: {
             duration: {
+              value: "1",
+              units: "hour",
+              special: "",
               concentration: false,
               override: true,
             },
             spell: {
-              properties: [],
+              // no components or concentration; dnd5e 6.0 reads the latter only from the ignored properties
+              properties: ["vocal", "somatic", "material", "concentration"],
               spellbook: false,
             },
           },

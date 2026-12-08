@@ -35,13 +35,7 @@ export default class MantleOfMajesty extends DDBEnricherData {
           addSpellUuid: "Command",
           activationType: "bonus",
           data: {
-            duration: {
-              "value": "1",
-              "units": "minute",
-              "special": "",
-              "concentration": true,
-              "override": true,
-            },
+            // the mantle holds the concentration: a duration override would make dnd5e add it to Command
             spell: {
               spellbook: false,
             },

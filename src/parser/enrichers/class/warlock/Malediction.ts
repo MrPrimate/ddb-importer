@@ -201,6 +201,8 @@ export default class Malediction extends DDBEnricherData {
           },
           spell: {
             spellbook: false,
+            // dnd5e 6.0 keeps a cast spell's concentration under a duration override
+            properties: ["concentration"],
           },
           visibility: {
             identifier: this.classIdentifier("Warlock"),

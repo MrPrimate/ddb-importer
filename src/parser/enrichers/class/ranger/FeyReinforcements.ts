@@ -50,7 +50,8 @@ export default class FeyReinforcements extends DDBEnricherData {
             },
             spell: {
               spellbook: false,
-              properties: ["material"],
+              // dnd5e 6.0 keeps a cast spell's concentration under a duration override
+              properties: ["material", "concentration"],
             },
           },
         },

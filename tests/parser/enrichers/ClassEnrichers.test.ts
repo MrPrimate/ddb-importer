@@ -281,7 +281,16 @@ describe("no Concentration casts", () => {
       expect(cast.init.type).toBe("cast");
       expect(cast.overrides.addSpellUuid).toBe(spell);
       expect(cast.overrides.data.duration).toMatchObject({ value: "1", units: "minute", concentration: false, override: true });
+      // dnd5e 6.0 drops Concentration only for an ignored property
+      expect(cast.overrides.data.spell.properties).toEqual(["material", "concentration"]);
     }
+  });
+
+  it("lets Mantle of Majesty's Command keep the spell's duration, with the mantle holding the Concentration", () => {
+    const mantle = build(ClassEnrichers.Bard.MantleOfMajesty);
+    expect(mantle.activity.data.duration).toMatchObject({ concentration: true, override: true });
+    const command = mantle.additionalActivities.find((a: any) => a.init.name === "Cast Command");
+    expect(command.overrides.data.duration).toBeUndefined();
   });
 
   it("summons the 2024 thrall for a pact slot, without Concentration, with its temporary Hit Points", () => {
