@@ -916,6 +916,7 @@ export { default as GreavesOfDendallen } from "./GreavesOfDendallen";
 export { default as GreenDragonMask } from "./GreenDragonMask";
 export { default as GreenKnightsVow } from "./GreenKnightsVow";
 export { default as GreenRibbon } from "./GreenRibbon";
+export { default as GrenadeLauncher } from "./GrenadeLauncher";
 export { default as GrenadeOfRemorse } from "./GrenadeOfRemorse";
 export { default as GrievingTree } from "./GrievingTree";
 export { default as GriffonStarmetalRing } from "./GriffonStarmetalRing";
