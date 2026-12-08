@@ -149,8 +149,9 @@ export function removeItemSpellListEntries(enricher: DDBEnricherData, spells: st
 
 /**
  * Makes this item's DDB spells on the character's spell list at will. A spell the compendium lacks
- * gets no cast activity and stays on the spell list as its own document, carrying DDB's limited use;
- * run from `cleanup` beside `setItemCastUses` so that copy matches the cast. Linked spells are
+ * gets a "Cast <Spell>" utility on the item in place of its cast and also stays on the spell list as
+ * its own document, carrying DDB's limited use; run from `cleanup` beside `setItemCastUses` so that
+ * copy matches the cast. Linked spells are
  * cleared too, harmlessly: they leave the list once the inventory is parsed.
  */
 export function setItemSpellListAtWill(enricher: DDBEnricherData, spells: string[]): void {
@@ -958,7 +959,8 @@ export function ownUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): ID
  * that dawn use as the item's, spent by the parsed activity describing the invocation: once a
  * limited cast exists, EVERY non-cast activity stops spending item uses, the enricher's own
  * included, so an item whose other features spend its uses or charges cannot use this. Run from
- * `cleanup`.
+ * `cleanup`, after any `dropCastFallback`: a cast of a missing spell counts as present here, so a
+ * fallback named other than "Cast <Spell>" must remove it first or the item's use goes with it.
  */
 export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): void {
   const limited = casts.filter((cast) => !cast.atWill).map((cast) => cast.spell);
@@ -971,11 +973,13 @@ export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[
   }
   setItemCastDetails(enricher.data, Object.fromEntries(casts.map(({ spell, atWill: _atWill, period: _period, ...details }) => [spell, details])));
   const activities = Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
-  // a spell missing from the compendium builds no shipped cast and leaves ours unlinked: the item
-  // keeps its dawn use
+  // our own cast left unlinked by a missing spell leaves the item its dawn use; DDB's shipped spell
+  // the compendium lacks is a cast marked missingSpell, which the item parse turns into a "Cast
+  // <Spell>" utility keeping the cast's uses, so it takes the item's use like a linked cast
   const present = limited.filter((spell) => activities.some((activity) => activity.type === "cast"
     && itemCastSpellName(activity) === spell
-    && Boolean(foundry.utils.getProperty(activity, "spell.uuid"))));
+    && (Boolean(foundry.utils.getProperty(activity, "spell.uuid"))
+      || foundry.utils.hasProperty(activity, "flags.ddbimporter.missingSpell"))));
   if (present.length === 0) return;
   for (const activity of activities) {
     if (activity.type === "cast" || !activity.consumption?.targets?.length) continue;
@@ -1033,12 +1037,17 @@ export function ownUseCastFallbacks(casts: IOwnUseCast[]): IDDBAdditionalActivit
       cast.activation?.condition,
     ].filter(Boolean).join(": "),
     ...(cast.atWill ? {} : { period: cast.period ?? "dawn" }),
-  })));
+  }), cast.spell));
 }
 
-/** A fallback stands in for a cast, which dnd5e hides where the item's magic is unavailable. */
-function magicFallback(fallback: IDDBAdditionalActivity): IDDBAdditionalActivity {
+/**
+ * A fallback stands in for a cast, which dnd5e hides where the item's magic is unavailable. It
+ * names its spell, so a use spent on it carries over to the cast that replaces it on a re-import
+ * (DDBItemImporter.castSpellIdentity).
+ */
+function magicFallback(fallback: IDDBAdditionalActivity, spell: string): IDDBAdditionalActivity {
   foundry.utils.setProperty(fallback, "overrides.data.visibility.requireMagic", true);
+  foundry.utils.setProperty(fallback, "overrides.data.flags.ddbimporter.castSpell", { name: spell, level: null });
   return fallback;
 }
 
@@ -1087,7 +1096,7 @@ export function castFallbacks(
     targetCreature: cast.targetCreature,
     condition: [`Cast ${cast.spell.toLowerCase()}${cast.dc ? ` (save DC ${cast.dc})` : ""}`, cast.condition].filter(Boolean).join(": "),
     ...(cast.charges ? { charges: `${cast.charges}` } : {}),
-  })));
+  }), cast.spell));
 }
 
 /** Drops each `castFallbacks` utility whose spell's cast links, and each unlinked cast. */

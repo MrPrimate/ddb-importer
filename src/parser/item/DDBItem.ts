@@ -163,6 +163,9 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   // the cast activities built from DDB's item spells, as opposed to an enricher's own casts
   #itemSpellCastIds: string[] = [];
 
+  /** Casts of item spells missing from the spells compendium, which become utilities after the enricher's cleanup. */
+  #missingSpellCastIds: string[] = [];
+
   /** Whether this build's item spells were read from the description rather than shipped by DDB. */
   #descriptionSpellsAdded = false;
 
@@ -4494,64 +4497,18 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     ));
   }
 
-  async #addSpellAsCastActivity(spell: I5eSpellItem, otherSpellNames: string[] = [], otherLeveledSpellNames: string[] = []) {
-    logger.debug(`Adding spell ${spell.name} to item as spell link ${this.data.name}`);
-    const spellData = MagicItemMaker.buildMagicItemSpell(this.magicChargeType, spell);
-
-    const compendiumSpell = this.spellCompendium?.index
-      ? DDBItem.itemSpellCompendiumEntry(this.spellCompendium.index, spell, this.is2024)
-      : undefined;
-    // a 2014 item spell relinked to its 2024 printing drops the legacy marker from the activity name
-    const relinked2024 = Boolean(compendiumSpell)
-      && foundry.utils.getProperty(compendiumSpell!, "system.source.rules") === "2024"
-      && Boolean(spell.flags?.ddbimporter?.is2014);
-    // a character import suffixes a 2014 spell's name when 2024 spells are kept; on an item's cast
-    // the suffix follows its own setting
-    const legacySuffix = this.isMuncher || utils.getSetting<boolean>("character-update-policy-item-spell-legacy-postfix");
-    const { idName, activityName } = DDBItem.castActivityNames(spell.name, { relinked2024, legacySuffix });
-
-    if (!compendiumSpell) {
-      logger.warn(`Missing Spell ${spell.name} from Spells Compendium, please Munch Spells`, {
-        spell,
-        definitionId: foundry.utils.getProperty(spell, "flags.ddbimporter.definitionId"),
-      });
-      foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", false);
-      return false;
-    }
-
-    const challenge: NonNullable<I5eActivitySpell["challenge"]> = {
-      attack: undefined,
-      save: undefined,
-      override: false,
-    };
-    const ignoredProperties: I5eActivityCastSpellProperties[] = ["vocal", "somatic", "material"];
-    // ignoring concentration on a spell that never needed it is harmless, so a loose match is fine
-    if (DDBItem.spellIgnoresConcentration(this.ddbDefinition.description ?? "", spell.name, otherSpellNames)) {
-      ignoredProperties.push("concentration");
-    }
-    const spellOverride: I5eActivitySpell = {
-      uuid: compendiumSpell.uuid,
-      properties: ignoredProperties,
-      level: null,
-      challenge,
-      spellbook: true,
-    };
-
-    const castAtLevel = foundry.utils.getProperty(spell, "flags.ddbimporter.dndbeyond.castAtLevel") as number | null | undefined;
-    // The enricher's activities are already on the item. One that casts this spell at the same
-    // level owns it (Precipit's casts exist only in their state, as enchantment riders), so a
-    // second cast here would duplicate it, outside any state.
-    const existingActivities = Object.values(foundry.utils.getProperty(this.data, "system.activities") ?? {}) as I5eActivity[];
-    // a spell read from the description gives way to any enricher cast of it, whatever its level:
-    // the enricher's list is the hand-checked one
-    const enricherCast = foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell")
-      ? existingActivities.some((existing) => existing.type === "cast" && (existing as I5eCastActivity).spell?.uuid === compendiumSpell.uuid)
-      : DDBItem.enricherCastsSpell(existingActivities, compendiumSpell.uuid, castAtLevel, spell.system?.level);
-    if (enricherCast) {
-      foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", true);
-      return true;
-    }
-
+  /**
+   * The uses and consumption of an item spell's cast: its own per-spell uses, the item's uses or
+   * charges, or nothing for a cantrip or a free spell. A per-spell cast clears the item's uses, and a
+   * one-off cast marks the item to retain its activity's spent use.
+   */
+  #itemSpellCastConsumption(
+    spell: I5eSpellItem, spellData: ReturnType<typeof MagicItemMaker.buildMagicItemSpell>, otherLeveledSpellNames: string[],
+  ): {
+    generateActivityUses: boolean;
+    usesOverride: I5eSystemLimitedUses;
+    consumptionOverride: I5eActivityConsumption;
+  } {
     const usesOverride = {
       spent: 0,
       recovery: [] as I5eSystemLimitedUsesRecovery[],
@@ -4670,6 +4627,116 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         }
         : null;
 
+    // the item text describes extra charges for any spell it grants, so only a real DDB cost
+    // range may scale: a fixed-cost spell on the same staff must not. A per-spell item's casts spend
+    // their own single use, except one spending the charge pool the item keeps beside them.
+    const scalingAllowed = (!this.perSpell.isPerSpell || spendsPool)
+      && charges.variable
+      && DDBItem.textScalesSpellCharges(Vestige.descriptionAtStage(this.ddbDefinition.description ?? "", this.ddbName));
+
+    if (activityConsumptionTarget) {
+      consumptionOverride.targets = [activityConsumptionTarget];
+    }
+
+    if (scalingAllowed && charges.min !== null && charges.max !== null) {
+      consumptionOverride.scaling.allowed = true;
+      consumptionOverride.scaling.max = DDBItem.itemSpellChargeScalingMax(charges.min, charges.max);
+    }
+
+    return { generateActivityUses, usesOverride, consumptionOverride };
+  }
+
+  /** The spell's own name, without the item suffix or the legacy marker, with straight apostrophes. */
+  static missingSpellName(spell: I5eSpellItem): string {
+    return String(spell.flags?.ddbimporter?.originalName ?? spell.name).replace(/\s*\(Legacy\)\s*$/i, "")
+      .replace(/[\u2018\u2019]/g, "'").trim();
+  }
+
+  /**
+   * Whether the enricher already covers a spell the compendium lacks: its own "Cast <Spell>" fallback,
+   * or a cast it linked to the spell by name at the same level. An unlinked enricher cast does not
+   * count; it goes once the missing spell's fallback exists (#convertMissingSpellCasts).
+   */
+  #missingSpellCovered(spell: I5eSpellItem): boolean {
+    const key = DDBItem.missingSpellName(spell).toLowerCase();
+    const castAtLevel = foundry.utils.getProperty(spell, "flags.ddbimporter.dndbeyond.castAtLevel") as number | null | undefined;
+    const effectiveLevel = (level: number | null | undefined) => level ?? spell.system?.level ?? null;
+    const activities = Object.values((foundry.utils.getProperty(this.data, "system.activities") ?? {}) as Record<string, I5eActivity>);
+    return activities.some((activity) => {
+      if (activity.type !== "cast") return (activity.name ?? "").replace(/[\u2018\u2019]/g, "'").trim().toLowerCase() === `cast ${key}`;
+      const cast = activity as I5eCastActivity;
+      return Boolean(cast.spell?.uuid)
+        && DDBItem.castActivitySpellName(cast).trim().toLowerCase() === key
+        && effectiveLevel(cast.spell?.level) === effectiveLevel(castAtLevel);
+    });
+  }
+
+  async #addSpellAsCastActivity(spell: I5eSpellItem, otherSpellNames: string[] = [], otherLeveledSpellNames: string[] = []) {
+    logger.debug(`Adding spell ${spell.name} to item as spell link ${this.data.name}`);
+    const spellData = MagicItemMaker.buildMagicItemSpell(this.magicChargeType, spell);
+
+    const compendiumSpell = this.spellCompendium?.index
+      ? DDBItem.itemSpellCompendiumEntry(this.spellCompendium.index, spell, this.is2024)
+      : undefined;
+    // a 2014 item spell relinked to its 2024 printing drops the legacy marker from the activity name
+    const relinked2024 = Boolean(compendiumSpell)
+      && foundry.utils.getProperty(compendiumSpell!, "system.source.rules") === "2024"
+      && Boolean(spell.flags?.ddbimporter?.is2014);
+    // a character import suffixes a 2014 spell's name when 2024 spells are kept; on an item's cast
+    // the suffix follows its own setting
+    const legacySuffix = this.isMuncher || utils.getSetting<boolean>("character-update-policy-item-spell-legacy-postfix");
+    const { idName, activityName } = DDBItem.castActivityNames(spell.name, { relinked2024, legacySuffix });
+
+    if (!compendiumSpell) {
+      logger.warn(`Missing Spell ${spell.name} from Spells Compendium, please Munch Spells`, {
+        spell,
+        definitionId: foundry.utils.getProperty(spell, "flags.ddbimporter.definitionId"),
+      });
+      foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", false);
+      // an unlinked cast stands in, settled by the enricher's cast helpers, and becomes a utility
+      // after its cleanup (#convertMissingSpellCasts)
+      if (this.documentType === "container" || this.#missingSpellCovered(spell)) return false;
+    }
+
+    const challenge: NonNullable<I5eActivitySpell["challenge"]> = {
+      attack: undefined,
+      save: undefined,
+      override: false,
+    };
+    const ignoredProperties: I5eActivityCastSpellProperties[] = ["vocal", "somatic", "material"];
+    // ignoring concentration on a spell that never needed it is harmless, so a loose match is fine
+    if (DDBItem.spellIgnoresConcentration(this.ddbDefinition.description ?? "", spell.name, otherSpellNames)) {
+      ignoredProperties.push("concentration");
+    }
+    const spellOverride: I5eActivitySpell = {
+      uuid: compendiumSpell?.uuid ?? "",
+      properties: ignoredProperties,
+      level: null,
+      challenge,
+      spellbook: true,
+    };
+
+    const castAtLevel = foundry.utils.getProperty(spell, "flags.ddbimporter.dndbeyond.castAtLevel") as number | null | undefined;
+    // The enricher's activities are already on the item. One that casts this spell at the same
+    // level owns it (Precipit's casts exist only in their state, as enchantment riders), so a
+    // second cast here would duplicate it, outside any state.
+    const existingActivities = Object.values(foundry.utils.getProperty(this.data, "system.activities") ?? {}) as I5eActivity[];
+    // a spell read from the description gives way to any enricher cast of it, whatever its level:
+    // the enricher's list is the hand-checked one
+    const enricherCast = !compendiumSpell
+      ? false
+      : foundry.utils.getProperty(spell, "flags.ddbimporter.descriptionSpell")
+        ? existingActivities.some((existing) => existing.type === "cast" && (existing as I5eCastActivity).spell?.uuid === compendiumSpell.uuid)
+        : DDBItem.enricherCastsSpell(existingActivities, compendiumSpell.uuid, castAtLevel, spell.system?.level);
+    if (enricherCast) {
+      foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", true);
+      return true;
+    }
+
+    const { generateActivityUses, usesOverride, consumptionOverride } = this.#itemSpellCastConsumption(
+      spell, spellData, otherLeveledSpellNames,
+    );
+
     const saveDCOverride = foundry.utils.getProperty(spell, "flags.ddbimporter.dndbeyond.dc") as number ?? null;
     if (Number.isInteger(parseInt(String(saveDCOverride)))) {
       challenge.save = String(parseInt(String(saveDCOverride)));
@@ -4687,22 +4754,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     if (foundry.utils.hasProperty(spell, "flags.ddbimporter.dndbeyond.castAtLevel") && spell.system?.level !== 0) {
       // castData.level =  Number.parseInt(spellData.level);
       spellOverride.level = foundry.utils.getProperty(spell, "flags.ddbimporter.dndbeyond.castAtLevel") as number;
-    }
-
-    // the item text describes extra charges for any spell it grants, so only a real DDB cost
-    // range may scale: a fixed-cost spell on the same staff must not. A per-spell item's casts spend
-    // their own single use, except one spending the charge pool the item keeps beside them.
-    const scalingAllowed = (!this.perSpell.isPerSpell || spendsPool)
-      && charges.variable
-      && DDBItem.textScalesSpellCharges(Vestige.descriptionAtStage(this.ddbDefinition.description ?? "", this.ddbName));
-
-    if (activityConsumptionTarget) {
-      consumptionOverride.targets = [activityConsumptionTarget];
-    }
-
-    if (scalingAllowed && charges.min !== null && charges.max !== null) {
-      consumptionOverride.scaling.allowed = true;
-      consumptionOverride.scaling.max = DDBItem.itemSpellChargeScalingMax(charges.min, charges.max);
     }
 
     const options: TDDBActivityBuildOptions = {
@@ -4740,13 +4791,107 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     //   this: this,
     // });
 
+    if (!compendiumSpell) {
+      const activation = spell.system?.activation;
+      foundry.utils.setProperty(activity.data, "flags.ddbimporter.missingSpell", {
+        name: DDBItem.missingSpellName(spell),
+        baseLevel: spell.system?.level ?? null,
+        activation: { type: activation?.type || "action", value: activation?.value ?? 1, condition: activation?.condition ?? "" },
+      });
+    }
+
     this.activities.push(activity);
     foundry.utils.setProperty(this.data, `system.activities.${activity.data._id}`, activity.data);
-    if (activity.data._id) this.#itemSpellCastIds.push(activity.data._id);
+    if (activity.data._id) {
+      if (compendiumSpell) this.#itemSpellCastIds.push(activity.data._id);
+      else this.#missingSpellCastIds.push(activity.data._id);
+    }
 
-    foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", true);
+    if (compendiumSpell) foundry.utils.setProperty(spell, "flags.ddbimporter.removeSpell", true);
     return true;
 
+  }
+
+  /**
+   * Turns every cast left without a spell into a "Cast <Spell>" utility, since a cast without a spell
+   * throws when used: a spell DDB ships that the compendium lacks (built as a cast marked
+   * `missingSpell`, so the enricher's cast corrections settled it like any other), and an enricher's
+   * own cast the compendium could not link. The utility keeps the cast's id, uses, consumption and
+   * activation, so the cast that replaces it once the spell is munched takes its id and its spent
+   * use. Where the enricher has its own cast of a shipped spell, that one (with its activation,
+   * targeting and rider links) stands and DDB's goes.
+   */
+  #convertMissingSpellCasts(): void {
+    if (!this.data?.system || !("activities" in this.data.system)) return;
+    const activities = (this.data.system.activities ?? {}) as Record<string, I5eActivity>;
+    interface IMissingSpell {
+      name: string;
+      baseLevel?: number | null;
+      activation: { type: TActivationCost; value: number | null; condition: string };
+    }
+    const missingOf = (activity: I5eActivity) =>
+      foundry.utils.getProperty(activity, "flags.ddbimporter.missingSpell") as IMissingSpell | undefined;
+    const dropMarker = (activity: I5eActivity) => {
+      delete (activity.flags?.ddbimporter as Record<string, unknown> | undefined)?.missingSpell;
+    };
+    const spellName = (activity: I5eActivity) => missingOf(activity)?.name ?? DDBItem.castActivitySpellName(activity).trim();
+    const level = (activity: I5eActivity) => (activity as I5eCastActivity).spell?.level ?? null;
+    const unlinked = Object.entries(activities)
+      .filter(([, activity]) => activity.type === "cast" && !(activity as I5eCastActivity).spell?.uuid);
+    for (const activity of Object.values(activities)) {
+      if (activity.type === "cast" && (activity as I5eCastActivity).spell?.uuid) dropMarker(activity);
+    }
+
+    // levels compare as cast, a null one being the spell's own level, which the authored cast shares
+    // with DDB's; each authored cast stands in for one of DDB's
+    const shippedActivation = new Map<string, IMissingSpell["activation"]>();
+    for (const [id, activity] of unlinked) {
+      const missing = missingOf(activity);
+      if (!missing) continue;
+      const effective = (other: I5eActivity) => level(other) ?? missing.baseLevel ?? null;
+      const own = unlinked.find(([otherId, other]) => otherId !== id && !missingOf(other)
+        && !shippedActivation.has(otherId)
+        && spellName(other).toLowerCase() === missing.name.toLowerCase()
+        && (effective(other) === null || effective(activity) === null || effective(other) === effective(activity)));
+      if (!own) continue;
+      shippedActivation.set(own[0], missing.activation);
+      delete activities[id];
+    }
+
+    for (const [id, activity] of unlinked) {
+      if (!activities[id]) continue;
+      const cast = activity as I5eCastActivity;
+      const missing = missingOf(cast);
+      dropMarker(cast);
+      const spell = spellName(cast);
+      const fallbackActivation = missing?.activation ?? shippedActivation.get(id) ?? { type: "action" as TActivationCost, value: 1, condition: "" };
+      const challenge = cast.spell?.challenge;
+      const fixed = [
+        challenge?.override && challenge.attack ? `+${String(challenge.attack).replace(/^\+/, "")} to hit` : "",
+        challenge?.override && challenge.save ? `save DC ${challenge.save}` : "",
+      ].filter(Boolean).join(", ");
+      const castLevel = cast.spell?.level ? ` at level ${cast.spell.level}` : "";
+      const ownActivation = cast.activation?.override ? cast.activation : null;
+      const { spell: _spell, ...rest } = cast;
+      activities[id] = {
+        ...rest,
+        type: "utility",
+        name: (/^Cast\s/).test(cast.name ?? "") ? cast.name : `Cast ${cast.name || spell}`,
+        activation: {
+          type: ownActivation?.type ?? fallbackActivation.type,
+          value: ownActivation?.value ?? fallbackActivation.value,
+          // the spell's own trigger (a reaction's) follows, unless the enricher set its own activation
+          condition: [`Cast ${spell}${castLevel}${fixed ? ` (${fixed})` : ""}`, ownActivation ? ownActivation.condition : fallbackActivation.condition]
+            .filter(Boolean).join(": "),
+          override: true,
+        },
+        roll: { formula: "", name: "", prompt: false, visible: false },
+        visibility: { ...(cast.visibility ?? {}), requireMagic: true },
+        flags: foundry.utils.mergeObject(cast.flags ?? {}, {
+          ddbimporter: { castSpell: { name: spell, level: cast.spell?.level ?? null } },
+        }, { inplace: false }),
+      } as I5eActivity;
+    }
   }
 
   /**
@@ -4764,9 +4909,15 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     const carrier = DDBItem.spellCarrier(this.ddbName);
     if (!carrier || !this.spellCompendium?.index) return false;
     const activities = (foundry.utils.getProperty(this.data, "system.activities") ?? {}) as Record<string, I5eActivity>;
-    if (Object.values(activities).some((activity) => activity.type === "cast")) return false;
+    if (Object.entries(activities).some(([id, activity]) => activity.type === "cast" && !this.#missingSpellCastIds.includes(id))) return false;
 
-    const candidates = DDBItem.carrierSpellCandidates(this.name, this.ddbName, carrier);
+    // after the names the item's own name gives, the spells DDB shipped whose ids the compendium did
+    // not hold: DDB's own named record ("Spell Scroll of Fireball") gives no candidate once its name
+    // is stripped, and a nickname gives one that may not exist
+    const shippedNames = this.#missingSpellCastIds
+      .map((id) => (foundry.utils.getProperty(activities[id] ?? {}, "flags.ddbimporter.missingSpell.name") as string | undefined) ?? "")
+      .filter((name) => name !== "");
+    const candidates = [...new Set([...DDBItem.carrierSpellCandidates(this.name, this.ddbName, carrier), ...shippedNames])];
     if (candidates.length === 0) return false;
     const entry = DDBItem.carrierSpellEntry(this.spellCompendium.index, candidates, this.is2024);
     if (!entry) {
@@ -4942,6 +5093,22 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   /**
+   * The id of a spell potion's drink that its one cast can take over: a potion whose text casts the
+   * spell, with only the cast and an unnamed utility spending the potion. Null otherwise.
+   */
+  static spellPotionDrinkId(data: I5eInventoryItem, castId: string, description: string): string | null {
+    if (foundry.utils.getProperty(data, "system.type.value") !== "potion") return null;
+    if (!DDBItem.spellPotionSentence(description)) return null;
+    const activities = foundry.utils.getProperty(data, "system.activities") as Record<string, I5eActivity> | undefined;
+    if (!activities || activities[castId]?.type !== "cast") return null;
+    const others = Object.entries(activities).filter(([id]) => id !== castId);
+    if (others.length !== 1) return null;
+    const [drinkId, drink] = others[0];
+    const spendsPotion = (drink.consumption?.targets ?? []).some((target) => target.type === "itemUses" && !target.target);
+    return drink.type !== "utility" || drink.name || !spendsPotion ? null : drinkId;
+  }
+
+  /**
    * A potion whose drink is a spell is one cast that spends the potion, as the official potions
    * are (Potion of Speed, Potion of Clairvoyance): the parser's bare drink utility goes, and the
    * cast takes its activation (a Bonus Action under the 2024 rules), its consumption of the
@@ -4952,17 +5119,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    * id, or null when the item is left alone.
    */
   static foldSpellPotionDrink(data: I5eInventoryItem, castId: string, description: string): string | null {
-    if (foundry.utils.getProperty(data, "system.type.value") !== "potion") return null;
-    const sentence = DDBItem.spellPotionSentence(description);
-    if (!sentence) return null;
-    const activities = foundry.utils.getProperty(data, "system.activities") as Record<string, I5eActivity> | undefined;
-    const cast = activities?.[castId] as I5eCastActivity | undefined;
-    if (!activities || cast?.type !== "cast") return null;
-    const others = Object.entries(activities).filter(([id]) => id !== castId);
-    if (others.length !== 1) return null;
-    const [drinkId, drink] = others[0];
-    const spendsPotion = (drink.consumption?.targets ?? []).some((target) => target.type === "itemUses" && !target.target);
-    if (drink.type !== "utility" || drink.name || !spendsPotion) return null;
+    const drinkId = DDBItem.spellPotionDrinkId(data, castId, description);
+    if (!drinkId) return null;
+    const sentence = DDBItem.spellPotionSentence(description) ?? "";
+    const activities = foundry.utils.getProperty(data, "system.activities") as Record<string, I5eActivity>;
+    const cast = activities[castId] as I5eCastActivity;
+    const drink = activities[drinkId];
 
     const activation = drink.activation;
     if (activation?.type) {
@@ -5046,7 +5208,18 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   #foldSpellPotionDrink() {
-    if (this.#itemSpellCastIds.length !== 1 || this.perSpell.isPerSpell) return;
+    if (this.perSpell.isPerSpell) return;
+    // a spell potion whose spell the compendium lacks keeps its drink, which spends the potion, rather
+    // than a "Cast <Spell>" stand-in beside it
+    if (this.#itemSpellCastIds.length === 0 && this.#missingSpellCastIds.length === 1) {
+      const castId = this.#missingSpellCastIds[0];
+      if (!DDBItem.spellPotionDrinkId(this.data, castId, this.ddbDefinition.description ?? "")) return;
+      delete (this.data.system as { activities?: Record<string, I5eActivity> }).activities?.[castId];
+      this.activities = this.activities.filter((parsed) => parsed.data?._id !== castId);
+      this.#missingSpellCastIds = [];
+      return;
+    }
+    if (this.#itemSpellCastIds.length !== 1) return;
     const drinkId = DDBItem.foldSpellPotionDrink(this.data, this.#itemSpellCastIds[0], this.ddbDefinition.description ?? "");
     if (drinkId) this.activities = this.activities.filter((parsed) => parsed.data?._id !== drinkId);
   }
@@ -5124,7 +5297,14 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       const otherLeveledSpellNames = others.filter((other) => other.system?.level !== 0).map((other) => other.name);
       if (await this.#addSpellAsCastActivity(spell, otherSpellNames, otherLeveledSpellNames)) castsAdded += 1;
     }
-    if (castsAdded === 0) this.#addNamedCarrierSpell();
+    // a named carrier (Spell Scroll of Fireball) can still link a spell its DDB id missed
+    if (castsAdded === this.#missingSpellCastIds.length && this.#addNamedCarrierSpell()) {
+      const activities = (this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
+      for (const id of this.#missingSpellCastIds) delete activities[id];
+      this.activities = this.activities.filter((parsed) => !this.#missingSpellCastIds.includes(parsed.data?._id ?? ""));
+      castsAdded -= this.#missingSpellCastIds.length;
+      this.#missingSpellCastIds = [];
+    }
 
     // Per-spell charges live on the cast activities, so the item-level uses go. Only once a cast
     // exists, though: the same "can't be used again until the next dawn" wording marks a Pearl of
@@ -5306,6 +5486,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       );
       if (err instanceof Error) logger.error(err.stack);
     } finally {
+      // a parse that failed part way still ships its item, so no cast without a spell may be left on it
+      try {
+        this.#convertMissingSpellCasts();
+      } catch (err) {
+        logger.warn(`Unable to convert the unlinked casts of item: ${this.ddbDefinition.name}. ${utils.errorMessage(err)}`);
+      }
       this.#removeDescriptionItemSpells();
     }
 
@@ -5497,7 +5683,9 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   /** @override */
-  override _getUtilityActivity({ name = null, nameIdPostfix = null } = {}, options: IDDBItemActivityBuild = {}) {
+  override _getUtilityActivity(
+    { name = null, nameIdPostfix = null }: { name?: string | null; nameIdPostfix?: any } = {}, options: IDDBItemActivityBuild = {},
+  ) {
     const itemOptions: IDDBItemActivityBuild = foundry.utils.mergeObject({
       generateRange: !["weapon", "staff"].includes(this.parsingType ?? ""),
       includeBaseDamage: ["weapon", "staff"].includes(this.parsingType ?? ""),

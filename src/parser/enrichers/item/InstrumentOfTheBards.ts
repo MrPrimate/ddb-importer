@@ -43,8 +43,8 @@ export default class InstrumentOfTheBards extends DDBEnricherData {
   }
 
   // The swap is read from the text and the built casts: the wrong cast goes once the right one
-  // exists and links a spell. A right cast the compendium could not link goes instead, as a cast
-  // with no spell cannot be used.
+  // exists and links a spell, or when neither links. A right cast the compendium could not link
+  // goes when the wrong one links, which keeps a usable cast.
   override async cleanup(): Promise<void> {
     const text = itemText(this).toLowerCase();
     const activities = (this.data as { system?: { activities?: Record<string, I5eActivity> } }).system?.activities ?? {};
@@ -54,11 +54,15 @@ export default class InstrumentOfTheBards extends DDBEnricherData {
       .filter(([bad, right]) => !text.includes(bad.toLowerCase()) && text.includes(right.toLowerCase()));
     for (const [bad, right] of swaps) {
       const rightCasts = casts.filter(([, activity]) => itemCastSpellName(activity) === right);
+      const badCasts = casts.filter(([, activity]) => itemCastSpellName(activity) === bad);
       const rightLinked = rightCasts.some(([, activity]) => linked(activity));
-      const remove = rightLinked ? casts.filter(([, activity]) => itemCastSpellName(activity) === bad) : rightCasts;
+      // with neither spell linked, the right cast stays and the item parse makes it a "Cast <Spell>"
+      // utility (DDBItem #convertMissingSpellCasts), rather than the wrong spell's
+      const neitherLinked = !rightLinked && !badCasts.some(([, activity]) => linked(activity));
+      const remove = rightLinked || neitherLinked ? badCasts : rightCasts;
       for (const [id] of remove) delete activities[id];
       // DDB's wrong spell would stay on the spell list when the compendium lacks it
-      if (rightLinked) removeItemSpellListEntries(this, [bad]);
+      if (rightLinked || neitherLinked) removeItemSpellListEntries(this, [bad]);
     }
     // the text limits every spell, so a cantrip is once per dawn too (Fochlucan Bandore's Shillelagh)
     const atWill = Object.values(activities)

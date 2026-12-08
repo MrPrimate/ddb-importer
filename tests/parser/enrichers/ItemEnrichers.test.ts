@@ -14961,3 +14961,25 @@ describe("Item pass loop-back fixes, set 1 (2026-12-08)", () => {
     }
   });
 });
+
+describe("InstrumentOfTheBards", () => {
+  const Enricher = ItemEnrichers.InstrumentOfTheBards;
+  // DDB ships Control Water on the harp whose text names Control Weather
+  const harp = (water: boolean, weather: boolean) => {
+    const activities: Record<string, any> = {
+      water: { type: "cast", name: "Control Water", consumption: { targets: [] }, spell: { uuid: water ? "Compendium.test.spells.Item.water" : "", challenge: {} } },
+      weather: { type: "cast", name: "Control Weather", consumption: { targets: [] }, spell: { uuid: weather ? "Compendium.test.spells.Item.weather" : "", challenge: {} } },
+    };
+    const data = { name: "Ollamh Harp", system: { activities } };
+    const ddbParser = { data, ddbDefinition: { description: "You can use an action to cast control weather.", properties: [] }, raw: { itemSpells: [] } };
+    return { activities, enricher: build(Enricher, { name: "Ollamh Harp", data, ddbParser }) };
+  };
+
+  it("keeps the cast of the spell the text names, linked or not, unless only DDB's wrong spell links", async () => {
+    for (const [water, weather, kept] of [[false, false, "weather"], [false, true, "weather"], [true, false, "water"]] as const) {
+      const { activities, enricher } = harp(water, weather);
+      await enricher.cleanup();
+      expect(Object.keys(activities), `water ${water}, weather ${weather}`).toEqual([kept]);
+    }
+  });
+});

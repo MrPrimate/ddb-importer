@@ -34,8 +34,8 @@ export default class MagiciansJudge extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    finishOwnUseCasts(this, MagiciansJudge.CASTS);
     dropCastFallback(this, MagiciansJudge.CASTS[0].spell, MagiciansJudge.FALLBACK);
+    finishOwnUseCasts(this, MagiciansJudge.CASTS);
   }
 
   override get override(): IDDBOverrideData {

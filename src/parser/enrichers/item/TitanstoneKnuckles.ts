@@ -68,8 +68,8 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     if (this.stage < 1) return;
-    finishOwnUseCasts(this, this.casts);
     dropCastFallback(this, this.casts[0].spell, TitanstoneKnuckles.FALLBACK);
+    finishOwnUseCasts(this, this.casts);
   }
 
   override get effects(): IDDBEffectHint[] {

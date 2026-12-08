@@ -36,7 +36,8 @@ function applyItemOverride(
 
 /**
  * The character's item spells without the ones an item linked as a cast activity. One the spells
- * compendium lacks stays on the spell list so the sheet at least shows it. Run after every item is
+ * compendium lacks stays on the spell list so the sheet at least shows it, beside the item's "Cast
+ * <Spell>" utility. Run after every item is
  * parsed: DDB lists an item's spells once per definition, so a second copy of the item needs them
  * too.
  */

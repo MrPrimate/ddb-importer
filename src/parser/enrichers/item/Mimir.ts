@@ -48,8 +48,8 @@ export default class Mimir extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    finishOwnUseCasts(this, Mimir.CASTS);
     dropCastFallback(this, Mimir.CASTS[0].spell, Mimir.FALLBACK);
+    finishOwnUseCasts(this, Mimir.CASTS);
   }
 
   override get override(): IDDBOverrideData {
