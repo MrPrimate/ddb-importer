@@ -188,7 +188,9 @@ export class DDBMonsterDamage {
       // where saves.hit starts in the hit: after "At the <start|end> of"
       this.#savesOffset = this.hitsMatch[0].length + `At the ${this.hitsMatch[1]} of`.length;
     } else {
-      const saveRegex = /(saving throw)/ig;
+      // "must make the following saving throw. Constitution Saving Throw: DC 15. Failure: 36 (8d8)"
+      // announces the save the next one states: the split is at the stated one
+      const saveRegex = /(?<!\bthe following )(saving throw)/ig;
       this.hitsMatch = this.hit.split(saveRegex);
       // where saves.hit starts in the hit: after the first "saving throw"
       if (this.hitsMatch.length > 1) this.#savesOffset = this.hitsMatch[0].length + this.hitsMatch[1].length;
@@ -244,7 +246,8 @@ export class DDBMonsterDamage {
     this.missLabel = this.#miss.label;
     const clause = this.hit.slice(this.#miss.at).replace(/^[^:]*:\s*/, "");
     // "Hit or Miss: The fluxcharger takes 5 (1d10) force damage" hurts the monster itself
-    this.missSelf = (/^the (?!target\b)[\w'’ -]+? takes\b/i).test(clause);
+    // ("the creature takes" is the target)
+    this.missSelf = (/^the (?!target\b|creature\b)[\w'’ -]+? takes\b/i).test(clause);
   }
 
   /**

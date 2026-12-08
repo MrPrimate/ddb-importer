@@ -3685,7 +3685,8 @@ ${this.data.system.description.value}
 
     // a 2014 slot-free cast names its spell in lower case: "The keeper casts the command spell,
     // without expending a spell slot."
-    const slotFreeRegex = /\bcasts the (?<spells>[a-z][\w’' -]*?) spell,? without expending a spell slot\b/;
+    // "casts the same spell" names none
+    const slotFreeRegex = /\bcasts the (?<spells>(?!same\b)[a-z][\w’' -]*?) spell,? without expending a spell slot\b/;
 
     const matches = basicMatch ?? useMatch ?? canCastMatch ?? lairMatch ?? this.strippedHtml.match(bareRegex)
       ?? this.strippedHtml.match(slotFreeRegex);

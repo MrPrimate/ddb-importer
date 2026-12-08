@@ -57,9 +57,50 @@ describe("_multiSaveActivityGeneration - sectioned text", () => {
     expect(generate(ARCANE_CANNON).map((outline) => outline.options.generateConsumption)).toEqual([false, false]);
   });
 
-  it("spends the primary's use on each later mode when asked", () => {
-    expect(generate(ARCANE_CANNON, { sectionConsumption: true }).map((outline) => outline.options.generateConsumption))
+  it("spends the primary's use on each later mode when asked and the text offers them as alternatives", () => {
+    const modes = ARCANE_CANNON.replace("is imbued with magic.", "fires one of the following blasts.");
+    expect(generate(modes, { sectionConsumption: true }).map((outline) => outline.options.generateConsumption))
       .toEqual([true, true]);
+  });
+
+  it("spends nothing on sections that are not offered as alternatives", () => {
+    expect(generate(ARCANE_CANNON, { sectionConsumption: true }).map((outline) => outline.options.generateConsumption))
+      .toEqual([false, false]);
+  });
+
+  it("spends nothing on what happens to a target afterwards", () => {
+    const text = [
+      "<p>Each creature within 30 feet must succeed on a DC 13 Wisdom saving throw or be charmed for 1 minute.",
+      " When a creature is charmed this way, apply one of the effects below at random.</p>",
+      "<p><strong>Reeling.</strong> The creature has disadvantage on attack rolls.</p>",
+      "<p><strong>Wobbling.</strong> When the creature moves, it must succeed on a DC 13 Dexterity saving throw",
+      " or fall prone.</p>",
+    ].join("");
+    const outlines = generate(text, { sectionConsumption: true });
+    expect(outlines.length).toBeGreaterThan(0);
+    expect(outlines.every((outline) => outline.options.generateConsumption === false)).toBe(true);
+  });
+
+  it.each([
+    ["a menu whose first mode mentions later turns", "The test drake uses one of the following breath weapons. Ember Breath. Each creature in a 15-foot cone takes 2d6 fire damage on subsequent turns.", true],
+    ["a random mode the monster rolls", "The test storm creates one of the following effects at random (roll 1d4).", true],
+    ["a choice of effects on each creature", "Each creature in a 30-foot cone is subjected to one of the following effects of the test tank's choice.", true],
+    ["a random effect on the target", "The target suffers one of the following effects at random.", false],
+    ["no offer at all", "The test beast exhales a puff of gas at one creature within 5 feet of it.", false],
+  ])("reads alternatives from the offering sentence only: %s", (_label, leadIn, expected) => {
+    expect(DDBActivityFactoryMixin.sectionsAreAlternatives(leadIn)).toBe(expected);
+  });
+
+  it("spends nothing on modes the monster can pick again on later turns", () => {
+    const text = [
+      "<p>A cloud appears. When it appears, and as a bonus action on later turns, the caster can cause one of",
+      " the following effects beneath it.</p>",
+      "<p><strong>Hail.</strong> Each creature beneath must make a DC 15 Dexterity saving throw.</p>",
+      "<p><strong>Sleet.</strong> Each creature beneath must make a DC 15 Constitution saving throw.</p>",
+    ].join("");
+    expect(DDBActivityFactoryMixin.sectionsAreAlternatives("When it appears, and as a bonus action on later turns, it can cause one of the following effects")).toBe(false);
+    expect(generate(text, { sectionConsumption: true }).map((outline) => outline.options.generateConsumption))
+      .toEqual([false]);
   });
 
   it("never spends on sections beside an attack, which can be what a hit adds", () => {

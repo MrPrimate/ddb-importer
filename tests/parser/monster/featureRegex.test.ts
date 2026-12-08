@@ -748,6 +748,11 @@ describe("DDBMonsterFeature.prototype.getOtherCastSpells", () => {
     expect(mock.getOtherCastSpells().map((s: any) => s.name)).toEqual(["command"]);
   });
 
+  it("names no spell from 'casts the same spell, without expending a spell slot'", () => {
+    const mock = makeCastMock("When the test mage is hit, it casts the same spell, without expending a spell slot.");
+    expect(mock.getOtherCastSpells().map((s: any) => s.name)).not.toContain("same");
+  });
+
   it("drops the either from a choice of spells cast through Spellcasting", () => {
     const mock = makeCastMock("The jester uses Spellcasting to cast either Irresistible Dance or Vicious Mockery.");
     expect(mock.getOtherCastSpells().map((s: any) => s.name)).toEqual(["Irresistible Dance", "Vicious Mockery"]);

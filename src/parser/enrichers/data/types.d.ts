@@ -158,6 +158,8 @@ global {
     // Restrictions
     allowMagical?: boolean;
     noeffect?: boolean;
+    /** links only the effects that name this activity (activityMatch, activitiesMatch or a type match) */
+    namedEffectsOnly?: boolean;
 
     // Data merge & function
     data?: Partial<I5eActivity>;

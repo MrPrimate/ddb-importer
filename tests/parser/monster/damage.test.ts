@@ -476,6 +476,18 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     expect(dmg.missSelf).toBe(true);
   });
 
+  it("reads 'the creature takes' in a miss clause as the target, not the attacker", () => {
+    const dmg = makeDamage("Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage. Miss: The creature takes 3 (1d6) slashing damage.", { isAttack: true });
+    expect(dmg.missSelf).toBe(false);
+  });
+
+  it("keeps the stated save's roll after a hit-or-miss 'make the following saving throw'", () => {
+    const dmg = makeDamage("Melee Attack Roll: +6, reach 5 ft. Hit: 9 (2d6 + 2) Bludgeoning damage. Hit or Miss: Each creature in a 10-foot Emanation originating from the target must make the following saving throw. Dexterity Saving Throw: DC 13. Failure: 14 (4d6) Fire damage. Success: Half damage only.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["2d6 + 2"]);
+    expect(dmg.saveParts).toMatchObject([{ number: 4, denomination: 6, types: ["fire"] }]);
+    expect(dmg.missParts).toEqual([]);
+  });
+
   it("takes no flat number from a miss clause as a roll", () => {
     const dmg = makeDamage("Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage. Miss: The next attack gains a +1 bonus. Option one deals 2 (1d4) acid damage.", { isAttack: true });
     expect(dmg.missParts).toEqual([]);

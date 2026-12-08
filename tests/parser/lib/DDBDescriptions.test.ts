@@ -58,6 +58,17 @@ describe("DDBDescriptions.getDuration", () => {
     expect(result.seconds).toBe(600);
   });
 
+  it("reads the cap after a turn-end save that ends the condition", () => {
+    const result = DDBDescriptions.getDuration("The target has the Poisoned condition. At the end of each of its turns, the target makes a DC 12 Constitution saving throw, ending the condition on a success. After 1 minute, it succeeds automatically.");
+    expect(result.seconds).toBe(60);
+  });
+
+  it("reads no cap from an automatic success that ends no repeating save", () => {
+    const result = DDBDescriptions.getDuration("The glyph flares. After 1 minute, it succeeds automatically on any check to read the glyph.", false);
+    expect(result.value).toBeNull();
+    expect(result.seconds).toBeNull();
+  });
+
   it("parses 'for 3 round'", () => {
     const result = DDBDescriptions.getDuration("for 3 round");
     expect(result.type).toBe("round");
@@ -1132,6 +1143,12 @@ describe("DDBDescriptions.extraConditionClauses", () => {
     expect(clauses.map((clause) => [clause.status.condition, clause.qualifier])).toEqual([["restrained", "third failure"]]);
   });
 
+  it("reads a later stage's cap from the sentences after its own", () => {
+    const [clause] = DDBDescriptions.extraConditionClauses("Wisdom Saving Throw: DC 12, each creature in a 10-foot Cone. First Failure: The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure: The target has the Stunned condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.");
+    expect(clause?.status.condition).toBe("stunned");
+    expect(clause?.status.duration).toEqual({ value: 1, units: "minutes" });
+  });
+
   it("marks a 'fails by' condition that lasts as long as the first", () => {
     const [clause] = DDBDescriptions.extraConditionClauses("Wisdom Saving Throw: DC 11. Failure: The target has the Charmed condition until the end of its next turn. If the save fails by 5 or more, the target also has the Stunned condition for the same duration.");
     expect(clause).toMatchObject({ qualifier: "fails by 5 or more", sameDuration: true });
@@ -1452,6 +1469,12 @@ describe("DDBDescriptions.parseStatusCondition staged failures", () => {
     const result = DDBDescriptions.parseStatusCondition({ text: "Constitution Saving Throw: DC 13. First Failure: The creature has the Restrained condition. The target repeats the save at the end of its next turn. Second Failure: The target has the Stunned condition for 1 hour.", fallbacks: true });
     expect(result.condition).toBe("restrained");
     expect(result.duration.value).toBeNull();
+  });
+
+  it("keeps a later stage's automatic-success cap off the first failure's turn expiry", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Wisdom Saving Throw: DC 12, each creature in a 10-foot Cone. First Failure: The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure: The target has the Stunned condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.", fallbacks: true });
+    expect(result.duration.value).toBeNull();
+    expect(result.expiry).toBe("targetEnd");
   });
 
   it.each(["gains", "has"])("does not read a later stage's condition as the first failure's ('%s the')", (verb) => {

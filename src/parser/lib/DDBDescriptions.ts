@@ -1199,7 +1199,9 @@ export default class DDBDescriptions {
     // the 2024 repeat-save wording caps the effect without a "for": "it repeats the save at the end
     // of each of its turns ... After 1 minute, it succeeds automatically"
     const capped = /\bAfter (\d+) (minute|hour|round|turn|day|month|year)s?, (?:it|the target|the creature|that creature|they) succeeds? automatically/i;
-    const match = text.match(re) ?? text.match(capped);
+    // the cap is only the end of a repeating save, never an unrelated automatic success
+    const match = text.match(re)
+      ?? ((/\brepeats? the sav(?:e|ing throw)\b|\bending the (?:effect|condition)\b/i).test(text) ? text.match(capped) : null);
     if (match) {
       let seconds = parseInt(match[1]);
       const unit = match[2].toLowerCase();
@@ -1538,6 +1540,19 @@ export default class DDBDescriptions {
       if (stage) {
         const word = firstCondition(stage[2], /\b(?:has|gains?) the (\w+) condition/gi);
         const status = word ? DDBDescriptions.conditionStatusFor(word, stage[2]) : null;
+        if (status && status.duration.value === null) {
+          // the stage's time can follow its repeat save: "Second Failure: The target has the
+          // Paralyzed condition, and it repeats the save ... on a success. After 1 minute, it succeeds
+          // automatically."
+          const stageText = new RegExp(`\\b${stage[1]} Failure:(.*?)(?=\\b(?:First|Second|Third|Fourth) Failure:|\\bSuccess:|$)`, "is")
+            .exec(plain)?.[1] ?? "";
+          const duration = DDBDescriptions.getDuration(stageText, false);
+          if (duration.type && duration.value !== null) {
+            const normalised = AutoEffects.toEffectDuration(duration.value, duration.units);
+            status.duration.value = normalised.value;
+            status.duration.units = normalised.units;
+          }
+        }
         if (status) results.push({ status, qualifier: `${stage[1].toLowerCase()} failure`, sameDuration: false });
         continue;
       }
@@ -1945,10 +1960,11 @@ export default class DDBDescriptions {
       // the condition
       // the clause alone goes: "paralyzed for 1 minute, unless it is immune to cold damage" keeps its minute.
       // A later stage's time ("Second Failure: The target has the Paralyzed condition for 1 hour") is that
-      // stage's, never the primary condition's.
+      // stage's, never the primary condition's, and so is the cap that follows its repeat save ("...
+      // ending the effect on itself on a success. After 1 minute, it succeeds automatically.")
       const duration = DDBDescriptions.getDuration(parserText
         .replace(/\bimmune to\b[^.]*?\bfor \d+ \w+/gi, "")
-        .replace(/\b(?:Second|Third|Fourth) Failure:[^.]*\.?/gi, ""));
+        .replace(/\b(?:Second|Third|Fourth) Failure:[^.]*\.?(?:\s*After \d+ \w+, [\w ]+? succeeds? automatically\.?)?/gi, ""));
 
       if (duration.type && duration.value !== null) {
         const normalised = AutoEffects.toEffectDuration(duration.value, duration.units);

@@ -644,8 +644,11 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
       || (activity.type === "heal" && conditionCarriers.length > 0);
     for (const [activityId, activity] of eligible) {
       // A form-mode transform offers every linked effect as a selectable form, the first being the
-      // default, so it only takes effects that name it and never the document's unmatched ones.
-      const formMode = activity.type === "transform" && activity.transform?.mode === "form";
+      // default, so it only takes effects that name it and never the document's unmatched ones. An
+      // enricher can ask the same of any activity (namedEffectsOnly): a roll that picks between its
+      // own effects should not also offer the condition the feature's save imposes.
+      const namedOnly = (activity.type === "transform" && activity.transform?.mode === "form")
+        || foundry.utils.getProperty(activity, "flags.ddbimporter.namedEffectsOnly") === true;
       for (const effect of documentEffects) {
         const ignoreTransfer = foundry.utils.getProperty(effect, "flags.ddbimporter.ignoreTransfer") ?? false;
         if (effect.transfer && !ignoreTransfer) continue;
@@ -653,7 +656,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
         if (foundry.utils.getProperty(effect, "flags.ddbimporter.noeffect")) continue;
         const activityNamesRequired = namesRequired(effect);
         const type = resolvedType(effect);
-        if (formMode && activityNamesRequired.length === 0 && type === undefined) continue;
+        if (namedOnly && activityNamesRequired.length === 0 && type === undefined) continue;
         if (activityNamesRequired.length === 0 && type === undefined && Array.from(effect.statuses ?? []).length > 0
           && refusesCondition(activity)) continue;
         if (activityNamesRequired.length > 0 && !activityNamesRequired.includes(activity.name ?? "")) continue;
@@ -834,6 +837,28 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
   }
 
   /**
+   * Whether the text leading up to the second labelled section offers its sections as alternative
+   * uses of the feature, each one a use in its own right: "The dragon uses one of the following
+   * breath weapons", "choosing one of the following options", "uses the option that matches its
+   * incarnation", "the roar has a different effect, as detailed below". Sections that are what
+   * happens to a target afterwards ("apply one of the effects below at random", a d6 behaviour
+   * table, a repeat save) are not, and neither are modes the monster can pick again on later turns
+   * without spending anything ("as a bonus action on later turns ... one of the following effects").
+   * Only the sentence offering the choice is read, never the first mode's own rules.
+   */
+  static sectionsAreAlternatives(leadIn: string): boolean {
+    const offer = /\bone of the following\b|\bthe option that\b|\bas detailed below\b/i;
+    const sentence = leadIn.split(/(?<=[.!?])\s+/).find((part) => offer.test(part));
+    if (!sentence) return false;
+    if ((/\b(?:later|subsequent) turns?\b/i).test(sentence)) return false;
+    // "the target suffers one of the following effects at random" happens to a target; "each
+    // creature ... is subjected to one of the following effects of the tanker's choice" is a mode
+    if (!(/\bchoice\b/i).test(sentence)
+      && (/\b(?:target|creature)s?\b[^.]*?\bone of the following\b/i).test(sentence)) return false;
+    return true;
+  }
+
+  /**
    * Emit one save activity per property beyond the first for a document whose rules text
    * describes several saving throws.
    *
@@ -871,9 +896,10 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
     flatTargetFor?: ((text: string) => I5eActivityTarget) | null;
     maxExtras?: number;
     /**
-     * Labelled modes after the first spend what the first does. Only where the first section is
-     * the primary activity's own mode (`skipFirstSection`): beside an attack, a section can be what
-     * a hit adds rather than an alternative to it.
+     * Labelled modes after the first spend what the first does, when the text offers them as
+     * alternatives (`sectionsAreAlternatives`). Only where the first section is the primary
+     * activity's own mode (`skipFirstSection`): beside an attack, a section can be what a hit adds
+     * rather than an alternative to it.
      */
     sectionConsumption?: boolean;
   }): void {
@@ -888,12 +914,16 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
     const sections = this._saveBearingSections(text);
 
     if (sections.length >= 2) {
+      const modesSpend = sectionConsumption && skipFirstSection
+        && DDBActivityFactoryMixin.sectionsAreAlternatives(
+          DDBDescriptions.plainText(DDBDescriptions.stripTables(text).slice(0, sections[1].slice.start)),
+        );
       for (const { slice, save } of skipFirstSection ? sections.slice(1) : sections) {
         const name = DDBActivityFactoryMixin.multiSaveActivityName(slice.rawLabel)
           || DDBActivityFactoryMixin.multiSaveFallbackName(save);
         outlines.push(DDBActivityFactoryMixin.#multiSaveOutline({
           name, save, section: slice.section, noSpellslot, sectionDamage, targetOverrideForSection,
-          consumption: sectionConsumption && skipFirstSection,
+          consumption: modesSpend,
         }));
       }
     } else {

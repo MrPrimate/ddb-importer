@@ -803,6 +803,10 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       foundry.utils.setProperty(activity, "flags.ddbimporter.noeffect", true);
     }
 
+    if (overrideData.namedEffectsOnly) {
+      foundry.utils.setProperty(activity, "flags.ddbimporter.namedEffectsOnly", true);
+    }
+
     if (overrideData.func) {
       await overrideData.func({ activity });
     }
