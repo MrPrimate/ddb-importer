@@ -30,6 +30,12 @@ import CurlUp from "../../../src/parser/enrichers/monster/Generic/CurlUp";
 import ShadowBlend from "../../../src/parser/enrichers/monster/Generic/ShadowBlend";
 import RelentlessEndurance from "../../../src/parser/enrichers/monster/Generic/RelentlessEndurance";
 import SaveSuccessCondition from "../../../src/parser/enrichers/monster/Generic/SaveSuccessCondition";
+import TemporalStrike from "../../../src/parser/enrichers/monster/Generic/TemporalStrike";
+import ThreeHeads from "../../../src/parser/enrichers/monster/Generic/ThreeHeads";
+import Unyielding from "../../../src/parser/enrichers/monster/Generic/Unyielding";
+import AversionOfFire from "../../../src/parser/enrichers/monster/Generic/AversionOfFire";
+import HideAdvantage from "../../../src/parser/enrichers/monster/Generic/HideAdvantage";
+import Displacement from "../../../src/parser/enrichers/monster/Generic/Displacement";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -279,6 +285,201 @@ describe("RisesUnderControl", () => {
   it("keeps an ability drain's rise beside its reduction", () => {
     const e = feature(AbilityDrain, "Shade Touch", "Hit: 9 (2d6 + 2) Necrotic damage, and the target's Strength score is reduced by 1d4. A Humanoid slain by this attack rises 24 hours later as a gloom shade under the vampire's control.");
     expect(e.additionalActivities.map((extra) => extra.init?.name)).toEqual(["STR Score -1d4", "Gloom Shade Rises"]);
+  });
+});
+
+describe("RisesUnderControl raise-only uses", () => {
+  const RAISE = "The test wight points at a fresh corpse; it targets one corpse within 15 feet of it. The corpse rises as a Shade at the wight's side. The shade is under the wight's control.";
+
+  it("makes the summon the use itself when the text targets a corpse and rolls nothing", () => {
+    const e = feature(RisesUnderControl, "Raise Shade", RAISE, { type: "action" });
+    expect(e.raisesOnly).toBe(true);
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Shade Rises", type: "summon" });
+    expect(extra.build?.activationOverride).toMatchObject({ type: "action", condition: "" });
+    expect(extra.build?.rangeOverride).toMatchObject({ value: "15", units: "ft" });
+  });
+
+  it("reaches as far as the use, or where the creature appears when the use gives no reach", () => {
+    const text = "The test wight targets one dead soldier within 30 feet of it. It rises as a Shade on open ground within 5 feet. The shade is under the wight's control.";
+    expect(feature(RisesUnderControl, "Raise Shade", text, { type: "action" }).additionalActivities[0].build?.rangeOverride).toMatchObject({ value: "30" });
+    const placed = "The test wight targets one dead soldier it can see; allies within 60 feet hear a chime. It rises as a Shade on open ground within 5 feet. The shade is under the wight's control.";
+    expect(feature(RisesUnderControl, "Raise Shade", placed, { type: "action" }).additionalActivities[0].build?.rangeOverride).toMatchObject({ value: "5" });
+  });
+
+  it("spends the feature's uses when it has any", () => {
+    const e = makeEnricherData(RisesUnderControl, {
+      name: "Raise Shade",
+      actions: null,
+      data: { system: { uses: { max: "1", recovery: [{ period: "day", type: "recoverAll" }] } } },
+      ddbParser: { strippedHtml: RAISE, actionData: { damageParts: [] }, type: "action" },
+    });
+    e.document = { system: { activities: {} }, effects: [] };
+    const [extra] = e.additionalActivities;
+    expect(extra.overrides?.addItemConsume).toBe(true);
+    expect(extra.overrides?.noConsumeTargets).toBeUndefined();
+    expect(feature(RisesUnderControl, "Raise Shade", RAISE, { type: "action" }).additionalActivities[0].overrides?.noConsumeTargets).toBe(true);
+  });
+
+  it("keeps the parser's utility on a legendary printing, which carries the action cost", async () => {
+    const e = feature(RisesUnderControl, "Raise Shade", RAISE, { type: "legendary" });
+    expect(e.raisesOnly).toBe(false);
+    expect(e.additionalActivities[0].build?.activationOverride?.type).toBe("special");
+    const utility = { type: "utility", activation: { type: "legendary", value: 2, condition: "" } };
+    e.document = { system: { activities: { utility } }, effects: [] };
+    await e.cleanup();
+    expect(e.document.system.activities.utility).toEqual(utility);
+  });
+
+  it("gives the summon the reaction's trigger when the utility goes", async () => {
+    const e = feature(RisesUnderControl, "Raise Shade", RAISE, { type: "reaction" });
+    expect(e.raisesOnly).toBe(true);
+    e.document = {
+      system: {
+        activities: {
+          utility: { type: "utility", activation: { type: "reaction", condition: "A lantern goes out" } },
+          summon: { type: "summon", activation: { type: "reaction", condition: "" }, profiles: [] },
+        },
+      },
+      effects: [],
+    };
+    await e.cleanup();
+    expect(Object.keys(e.document.system.activities)).toEqual(["summon"]);
+    expect(e.document.system.activities.summon.activation.condition).toBe("A lantern goes out");
+  });
+
+  it("keeps a rise after a hit as a special follow-up", () => {
+    const text = "Hit: 7 (2d4 + 2) Bludgeoning damage. If the target dies, its head rises as a Grinning Skull in the space of its corpse. The skull is under the test knight's control.";
+    const e = feature(RisesUnderControl, "Head Blade", text, { type: "action" });
+    expect(e.raisesOnly).toBe(false);
+    expect(e.additionalActivities[0].init?.name).toBe("Grinning Skull Rises");
+    expect(e.additionalActivities[0].build?.activationOverride?.type).toBe("special");
+  });
+});
+
+describe("TemporalStrike", () => {
+  const AGING = "The test clockmaker winds back a creature it can see, which must make a DC 12 Constitution saving throw or age 4 (1d8) decades. Until a wish undoes it, the withered creature has disadvantage on attack rolls, ability checks, and saving throws that use Strength and Dexterity.";
+
+  it("rebuilds the aged effect from the abilities the text names", () => {
+    const e = feature(TemporalStrike, "Temporal Strike", AGING);
+    expect(e.clearAutoEffects).toBe(true);
+    const [effect] = e.effects;
+    expect(effect.name).toBe("Temporal Strike: Aged");
+    expect(effect.options?.description).toContain("<p>Until a wish undoes it, the withered creature has disadvantage");
+    expect(keys(effect)).toEqual([
+      "system.abilities.str.attack.roll.mode", "system.abilities.str.check.roll.mode", "system.abilities.str.save.roll.mode",
+      "system.abilities.dex.attack.roll.mode", "system.abilities.dex.check.roll.mode", "system.abilities.dex.save.roll.mode",
+    ]);
+  });
+
+  it("leaves a strike that ages nothing to the parser", () => {
+    const e = feature(TemporalStrike, "Temporal Strike", "Hit: 9 (2d6 + 2) psychic damage. The target must succeed on a DC 14 Wisdom saving throw or vanish until the end of its next turn.");
+    expect(e.clearAutoEffects).toBe(false);
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("ThreeHeads", () => {
+  // a save-advantage trait, not a _MonsterFeatureSupport one, so it is built directly
+  const heads = (text: string) => makeEnricherData(ThreeHeads, { name: "Three Heads", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("reads the conditions and senses its text names", () => {
+    const e = heads("Three Heads. The test hound has advantage on Wisdom (Perception) checks and on saving throws against being charmed, stunned, and knocked unconscious.");
+    expect(e.saveAdvantageStatuses).toEqual(["charmed", "stunned", "unconscious"]);
+    expect(e.effects.map((effect) => effect.name)).toEqual(["Three Heads", "Three Heads: Senses"]);
+  });
+
+  it("adds concentration advantage without condition saves", () => {
+    const e = heads("Three Heads. Its spare heads keep watch, so the test ettin rolls with advantage on Wisdom (Perception) checks; its other head keeps chanting, giving it advantage on saving throws made to maintain concentration.");
+    expect(e.saveAdvantageStatuses).toEqual([]);
+    expect(keys(e.effects[0])).toEqual(["system.skills.prc.roll.mode", "system.attributes.concentration.roll.mode"]);
+  });
+
+  it("drops only the threshold the parser read as damage", async () => {
+    const e = heads("Three Heads. Whenever the test hydra takes 30 damage or more in a single turn, one of its heads is severed and it takes 30 psychic damage.");
+    const part = (types: string[]) => ({ number: null, denomination: null, bonus: "30", types });
+    e.document = {
+      system: {
+        activities: {
+          threshold: { type: "damage", damage: { parts: [part([])] } },
+          mixed: { type: "damage", damage: { parts: [part([]), part(["psychic"])] } },
+        },
+      },
+      effects: [],
+    };
+    await e.cleanup();
+    const activities = e.document.system.activities;
+    expect(Object.keys(activities)).toEqual(["mixed"]);
+    expect(activities.mixed.damage.parts.map((p: { types: string[] }) => p.types)).toEqual([["psychic"]]);
+  });
+});
+
+describe("Unyielding", () => {
+  it("keeps no status effect on the reaction", () => {
+    const e = makeEnricherData(Unyielding, { name: "Unyielding", actions: null, ddbParser: { strippedHtml: "Failure: The test guard stays put and does not gain the Prone condition." } });
+    expect(e.clearAutoEffects).toBe(true);
+  });
+
+  it("clears a Prone the text denies", () => {
+    expect(feature(Unyielding, "Unyielding", "When the test guard is pushed, it can't be knocked prone.").clearAutoEffects).toBe(true);
+  });
+
+  it("keeps a Prone the reaction gives", () => {
+    expect(feature(Unyielding, "Unyielding", "When the test guard is pushed, it is not moved, and the pusher has the Prone condition.").clearAutoEffects).toBe(false);
+    expect(feature(Unyielding, "Unyielding", "When the test guard is pushed, it isn't moved and falls prone.").clearAutoEffects).toBe(false);
+    expect(feature(Unyielding, "Unyielding", "When the test guard is pushed, it isn't moved but falls prone.").clearAutoEffects).toBe(false);
+  });
+});
+
+describe("AversionOfFire", () => {
+  it("applies disadvantage to the monster on a special use when the damage lands", () => {
+    const e = feature(AversionOfFire, "Aversion of Fire", "Each time the test scarecrow takes cold damage, it has disadvantage on attack rolls and ability checks for 1 minute.");
+    expect(e.activity).toMatchObject({ targetSelf: true, activationType: "special", activationCondition: "Takes cold damage" });
+    const [effect] = e.effects;
+    expect(keys(effect)).toHaveLength(7);
+    expect(keys(effect)[0]).toBe("system.rolls.attack.mode");
+  });
+
+  it("reads a named monster's pronoun", () => {
+    const e = feature(AversionOfFire, "Aversion of Fire", "Whenever Testa takes acid damage, she has disadvantage on attack rolls and ability checks until the start of her next turn.");
+    expect(e.trigger?.damageType).toBe("acid");
+    expect(e.effects).toHaveLength(1);
+  });
+
+  it("adds nothing to another trait of the same name", () => {
+    expect(feature(AversionOfFire, "Aversion of Fire", "The test golem avoids open flames.").effects).toEqual([]);
+  });
+});
+
+describe("HideAdvantage", () => {
+  const SKIN = "The test lizard has advantage on Dexterity (Stealth) checks made to hide.";
+
+  it("is a standing effect on a trait", () => {
+    const [effect] = feature(HideAdvantage, "Chameleon Skin", SKIN, { type: "special" }).effects;
+    expect(effect.options?.transfer).toBe(true);
+    expect(keys(effect)).toEqual(["system.skills.ste.roll.mode"]);
+  });
+
+  it("is applied by the use on a bonus action printing", () => {
+    const [effect] = feature(HideAdvantage, "Chameleon Carapace", SKIN, { type: "bonus" }).effects;
+    expect(effect.options?.transfer).toBe(false);
+    expect(effect.activityTypesMatch).toEqual(["utility"]);
+  });
+
+  it("targets the monster itself on a use", () => {
+    expect(feature(HideAdvantage, "Chameleon Carapace", SKIN, { type: "bonus" }).activity).toMatchObject({ targetSelf: true });
+    expect(feature(HideAdvantage, "Chameleon Skin", SKIN, { type: "special" }).activity).toBeNull();
+  });
+});
+
+describe("Displacement for Blurred Form", () => {
+  it("reads 'are made with disadvantage' and gates on a near attacker", () => {
+    const e = feature(Displacement, "Blurred Form", "While the test haze drifts, attack rolls against it are made with disadvantage unless the attacker is within 20 feet of it.");
+    expect(e.grantsDisadvantage).toBe(true);
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.ac5eValue).toBe("!opponentActor.statuses.incapacitated && (distance || 0) > 20; name=Blurred Form");
+    expect(e.midiValue).toBe("getDistance(workflow.rangeDetails?.attackingToken ?? workflow.token, workflow.targets.tokens[0]) > 20");
+    expect(feature(Displacement, "Displacement", "Attack rolls against the test cat have disadvantage.").midiValue).toBe("1");
   });
 });
 

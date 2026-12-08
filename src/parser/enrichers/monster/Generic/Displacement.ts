@@ -9,13 +9,14 @@ import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
  * suppression sentence ("This trait is suppressed while the polyp has the Incapacitated or Restrained
  * conditions or is otherwise unable to move") off the holder at roll time, and skips attackers whose
  * Truesight reaches it when the text says they ignore it. A hit or damage disrupting the trait
- * until a later turn is left to the GM. midi-qol gets the plain grant with no gates, as the
- * effect's description says.
+ * until a later turn is left to the GM. midi-qol gets the plain grant, gated only on a near
+ * attacker's distance ("unless the attacker is within 15 feet"), as the effect's description says.
  */
 export default class Displacement extends _MonsterFeatureSupport {
 
   get grantsDisadvantage(): boolean {
-    return (/\battack rolls against (?:it|the [\w' -]+?|an? [\w' -]+?|him|her|them) (?:to )?have disadvantage\b|\bdisadvantage on attack rolls against\b/i).test(this.text);
+    // "Attack rolls against the eidolon are made with disadvantage" (Blurred Form)
+    return (/\battack rolls against (?:it|the [\w' -]+?|an? [\w' -]+?|him|her|them) (?:to )?(?:have|are made with) disadvantage\b|\bdisadvantage on attack rolls against\b/i).test(this.text);
   }
 
   /** "As a bonus action, the illusionist projects an illusion", "The effect lasts for 1 minute": a use, not a standing trait. */
@@ -54,6 +55,9 @@ export default class Displacement extends _MonsterFeatureSupport {
     if (this.suppressingSentences.some((sentence) => (/\bspeed (?:of|is|becomes) 0\b|\bunable to move\b/i).test(sentence))) {
       gates.push("opponentActor.canMove");
     }
+    // "unless the attacker is within 15 feet of the spectral cloud": a near attacker rolls normally
+    const near = this.nearAttackerFeet;
+    if (near) gates.push(`(distance || 0) > ${near}`);
     // truesight only helps an attacker within its range; with no measured distance it is assumed to
     // reach. AC5e's distance is in the scene's grid units and the sense in the actor's, which are
     // taken to be the same (feet, or metres throughout in a metric world)
@@ -64,11 +68,32 @@ export default class Displacement extends _MonsterFeatureSupport {
     return `${gates.join(" && ")}; name=${this.key}`;
   }
 
+  /** "unless the attacker is within 15 feet of the spectral cloud" */
+  get nearAttackerFeet(): string | undefined {
+    return (/\bunless the attacker is within (\d+) feet\b/i).exec(this.text)?.[1];
+  }
+
+  /**
+   * midi-qol's grant: plain, or past the near attacker's distance, in the form midi-qol's own
+   * condition rules use on this flag
+   */
+  get midiValue(): string {
+    const near = this.nearAttackerFeet;
+    return near
+      ? `getDistance(workflow.rangeDetails?.attackingToken ?? workflow.token, workflow.targets.tokens[0]) > ${near}`
+      : "1";
+  }
+
   get note(): string {
     // "it ends early if the mage takes damage" (MotM), "The effect ends if the illusionist takes damage" (MM 2014)
     if ((/\bends (?:early )?if\b/i).test(this.text)) return " Remove this effect by hand if it ends early.";
     const timed = (/\b(?:hit by an attack|takes damage)\b[^.]*\b(?:disrupted|does not apply|ceases to function)\b/i).test(this.text);
     return timed ? " Disable this effect by hand while the text says the trait is disrupted." : "";
+  }
+
+  /** A standing trait applies nothing on a use, so a condition its text names ("unless the mephit has the Incapacitated condition") is not an effect. */
+  override get clearAutoEffects(): boolean {
+    return this.grantsDisadvantage && !this.isUse;
   }
 
   override get type(): IDDBActivityType | null {
@@ -92,7 +117,7 @@ export default class Displacement extends _MonsterFeatureSupport {
           : { transfer: true, durationSeconds: null, expiry: null, description },
         ...(this.isUse ? { activityMatch: this.key } : {}),
         midiChanges: [
-          DDBEnricherData.ChangeHelper.customChange("1", 20, "flags.midi-qol.grants.disadvantage.attack.all"),
+          DDBEnricherData.ChangeHelper.customChange(this.midiValue, 20, "flags.midi-qol.grants.disadvantage.attack.all"),
         ],
         ac5eChanges: [
           DDBEnricherData.ChangeHelper.ac5eChange(this.ac5eValue, 20, "flags.automated-conditions-5e.grants.attack.disadvantage"),
