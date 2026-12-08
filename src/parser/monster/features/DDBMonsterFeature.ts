@@ -742,7 +742,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     const extraTypes = new Set((this.enricher.additionalActivities ?? []).map((extra) => extra.init?.type ?? ""));
     // a spell list's "(and the ghost regains hit points equal to ...)" note belongs to the spell
     if ((/^(?:Innate )?Spellcasting\b/).test(this.originalName)) return;
-    const sentences = this.strippedHtml.split(/(?<=[.!?])\s+/);
+    const sentences = this.strippedHtml.replace(DDBDescriptions.GLUED_SENTENCE, " ").split(/(?<=[.!?])\s+/);
     const zeroPart = (type: string): I5eDamagePart => ({
       ...SystemHelpers.buildDamagePart({ type }),
       custom: { enabled: true, formula: "0" },
@@ -3106,17 +3106,17 @@ ${this.data.system.description.value}
     const changes = [
       C.disadvantageAttackChange(),
       ...(penalty.checks ? DICTIONARY.actor.abilities.map((ability) => C.disadvantageAbilityCheckChange(ability.value)) : []),
-      ...(penalty.saves
-        ? [...DICTIONARY.actor.abilities.map((ability) => C.disadvantageAbilitySaveChange(ability.value)), C.disadvantageDeathSaveChange()]
-        : []),
+      ...penalty.saves.map((ability) => C.disadvantageAbilitySaveChange(ability)),
+      ...(penalty.deathSaves ? [C.disadvantageDeathSaveChange()] : []),
     ];
-    const label = penalty.checks || penalty.saves ? "Disadvantage" : "Attack Disadvantage";
+    const saves = penalty.saves.length > 0;
+    const label = penalty.checks || saves ? "Disadvantage" : "Attack Disadvantage";
     const carrier = penalty.ridesOn
       ? this.data.effects.find((effect) => (effect.statuses ?? []).includes(penalty.ridesOn as string))
       : undefined;
     if (carrier) {
       // a condition that already imposes it (Poisoned, Blinded) needs no second copy
-      if (!penalty.checks && !penalty.saves
+      if (!penalty.checks && !saves
         && ["poisoned", "blinded", "frightened", "restrained", "prone"].includes(penalty.ridesOn as string)) return;
       carrier.system ??= {};
       (carrier.system.changes ??= []).push(...changes);
@@ -3139,7 +3139,9 @@ ${this.data.system.description.value}
       description: `Has Disadvantage on ${[
         "attack rolls",
         ...(penalty.checks ? ["ability checks"] : []),
-        ...(penalty.saves ? ["saving throws"] : []),
+        ...(penalty.deathSaves
+          ? ["saving throws"]
+          : saves ? [`${penalty.saves.map((ability) => utils.capitalize(DICTIONARY.actor.abilities.find((entry) => entry.value === ability)?.long ?? ability)).join(" and ")} saving throws`] : []),
       ].join(", ")}.`,
     });
     effect.system.changes.push(...changes);

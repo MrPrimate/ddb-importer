@@ -1494,7 +1494,7 @@ export default class DDBDescriptions {
    * and saving throws in the same list ("Disadvantage on attack rolls and saving throws") are read
    * too, unless a "that" narrows them ("ability checks that rely on sight").
    */
-  static attackDisadvantage(text: string): (IDDBNoReactions & { checks: boolean; saves: boolean }) | null {
+  static attackDisadvantage(text: string): (IDDBNoReactions & { checks: boolean; saves: string[]; deathSaves: boolean }) | null {
     const list = "\\b(?:has|have) Disadvantage on attack rolls\\b(?! (?:made )?against\\b)(?![^.]*\\bchoice\\b)";
     const penalty = DDBDescriptions.#targetPenalty(text, list);
     if (!penalty) return null;
@@ -1503,16 +1503,34 @@ export default class DDBDescriptions {
     const rolls = clause.split(/\b(?:until|for|while|made|before|as|unless)\b/i)[0];
     // "ability checks, and saving throws that use Strength" narrows the whole list
     const narrowed = (/\bthat\b/i).test(rolls);
+    const abilities = DDBDescriptions.SAVE_ABILITY_NAMES;
+    // "Dexterity saving throws" is that ability's saves only
+    const named = new RegExp(`\\b((?:(?:${abilities})(?:,? (?:and|or) |, )?)+) saving throws\\b`, "i").exec(rolls);
+    const allSaves = !narrowed && !named && (/\bsaving throws\b/i).test(rolls);
+    const saves = narrowed
+      ? []
+      : named
+        ? DDBDescriptions.saveAbilityKeys(...(named[1].match(new RegExp(abilities, "gi")) ?? []))
+        : allSaves ? DICTIONARY.actor.abilities.map((ability) => ability.value) : [];
     return {
       ...penalty,
-      checks: !narrowed && (/\bability checks\b/i).test(rolls),
-      saves: !narrowed && (/\bsaving throws\b/i).test(rolls),
+      // "Strength ability checks" or "Wisdom (Perception) checks" are not every check
+      checks: !narrowed && !new RegExp(`\\b(?:${abilities})(?: \\([\\w ]+\\))? (?:ability )?checks\\b`, "i").test(rolls)
+        && (/\bability checks\b/i).test(rolls),
+      saves,
+      deathSaves: allSaves,
     };
   }
 
+  /**
+   * A sentence end with no space after it, where `textContent` joined two paragraphs ("psychic
+   * damage.On its turn"), for a space to be put back before splitting into sentences.
+   */
+  static GLUED_SENTENCE = /(?<=[a-z0-9)][.!?])(?=[A-Z])/g;
+
   /** The target's penalty a sentence names with `loses`, its duration and any condition it rides on. */
   static #targetPenalty(text: string, loses: string): IDDBNoReactions | null {
-    const plain = utils.nameString(text);
+    const plain = utils.nameString(text).replace(DDBDescriptions.GLUED_SENTENCE, " ");
     const named = "(?:the target|the creature|each creature|that creature|a creature|the affected creature|an affected creature)";
     const regex = new RegExp(`(?:(?<subject>${named}|\\bit|\\bthey)(?: also)? )?${loses}`, "i");
     for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
@@ -1523,6 +1541,14 @@ export default class DDBDescriptions {
       if ((/\b(?:if|when|whenever|unless)\b[^,;]*$/i).test(before)) continue;
       // someone other than the target: "any creature holding the object has Disadvantage"
       if (!match.groups?.subject && (/\b(?:any|other) creatures?\b[^,;]*$|\bcreatures? (?:holding|wielding|carrying|touching|within)\b[^,;]*$/i).test(before)) continue;
+      // the monster's own penalty: "the sorrowsworn has disadvantage on attack rolls if ..."
+      if (!match.groups?.subject && (/\bthe (?!target\b|creature\b)[\w'’-]+ $/i).test(before)) continue;
+      // a penalty that waits on a count with no save of its own: "While missing half or less of its
+      // eyes, the target has ...", "If the same creature is hit twice ..., they have ...". "If the
+      // target is hit three times ..., the target must succeed on a ... saving throw or" is the save's.
+      const lead = (/^(?:If|While|When|Whenever)\b[^,]*,/i).exec(sentence)?.[0];
+      if (lead && lead.length <= match.index && (/\b(?:twice|times|half|or (?:less|fewer|more))\b/i).test(lead)
+        && !(/\bsaving throw\b/i).test(sentence)) continue;
       const after = sentence.slice(match.index + match[0].length);
       if ((/^(?:If|When|Whenever|Unless)\b/i).test(sentence) && (/^,\s*(?:it|they|the target|the creature|that creature)\b/i).test(after)) continue;
       if (!new RegExp(named, "i").test(match.groups?.subject ?? "")

@@ -1435,15 +1435,22 @@ describe("DDBDescriptions.attackDisadvantage", () => {
     expect(result).toMatchObject({ ridesOn: null, expiry: "sourceStart" });
   });
 
+  const ALL = ["str", "dex", "con", "int", "wis", "cha"];
   it.each([
-    ["attack rolls and saving throws until the end of its next turn", false, true],
-    ["attack rolls, ability checks, and saving throws made before the start of the bard's next turn", true, true],
-    ["attack rolls and ability checks until the start of its next turn", true, false],
-    ["attack rolls and on ability checks that rely on sight", false, false],
-    ["attack rolls, ability checks, and saving throws that use Strength until the curse ends", false, false],
-  ])("reads the other rolls listed in 'Disadvantage on %s'", (list, checks, saves) => {
+    ["attack rolls and saving throws until the end of its next turn", false, ALL, true],
+    ["attack rolls, ability checks, and saving throws made before the start of the bard's next turn", true, ALL, true],
+    ["attack rolls and ability checks until the start of its next turn", true, [], false],
+    ["attack rolls and on ability checks that rely on sight", false, [], false],
+    ["attack rolls, ability checks, and saving throws that use Strength until the curse ends", false, [], false],
+    ["attack rolls and Dexterity saving throws", false, ["dex"], false],
+    ["attack rolls, Strength ability checks, and Strength and Constitution saving throws", false, ["str", "con"], false],
+  ])("reads the other rolls listed in 'Disadvantage on %s'", (list, checks, saves, deathSaves) => {
     expect(DDBDescriptions.attackDisadvantage(`Hit: 7 (2d6) Necrotic damage, and the target has Disadvantage on ${list}.`))
-      .toMatchObject({ checks, saves });
+      .toMatchObject({ checks, saves, deathSaves });
+  });
+
+  it("reads a penalty after 'If the target is a creature,'", () => {
+    expect(DDBDescriptions.attackDisadvantage("Hit: 7 (2d6) Cold damage. If the target is a creature, it has Disadvantage on attack rolls until the end of its next turn.")?.expiry).toBe("targetEnd");
   });
 
   it("reads a hit's Disadvantage", () => {
@@ -1456,7 +1463,7 @@ describe("DDBDescriptions.attackDisadvantage", () => {
 
   it("ties a penalty on 'creatures under this curse' to the curse", () => {
     expect(DDBDescriptions.attackDisadvantage("The target must succeed on a DC 13 Wisdom saving throw or become cursed until the end of the slime's next turn. Creatures under this curse have disadvantage on attack rolls and saving throws."))
-      .toMatchObject({ ridesOn: "cursed", saves: true });
+      .toMatchObject({ ridesOn: "cursed", deathSaves: true });
   });
 
   it.each([
@@ -1465,6 +1472,9 @@ describe("DDBDescriptions.attackDisadvantage", () => {
     ["Disadvantage on attacks made against others", "Until the start of the ghoul's next turn, the target has Disadvantage on attack rolls made against creatures other than the ghoul."],
     ["a list the monster picks from", "The target must succeed on a DC 15 Wisdom saving throw or have Disadvantage on attack rolls, ability checks, or saving throws (the idol's choice) until the end of its next turn."],
     ["a success clause", "On a successful save, the target has Disadvantage on attack rolls until the end of its next turn."],
+    ["the monster's own penalty in a paragraph glued to the hit's", "Hit: 5 (1d6 + 2) Piercing damage, and the target takes an extra 7 (2d6) Psychic damage.On its turn, the brute has disadvantage on attack rolls if no creature has damaged it."],
+    ["a penalty only some targets suffer", "Hit: 9 (2d6 + 2) Piercing damage. While missing half or more of its eyes, the target has disadvantage on attack rolls until its sight is restored."],
+    ["a penalty for being hit twice", "Hit: 12 (2d8 + 3) Bludgeoning damage. If the same creature is hit twice with this attack on a turn, they have disadvantage on attack rolls until the end of their next turn."],
     ["someone other than the target", "Failure: The target drops one object it is holding. For 1 minute, the object burns and any creature holding the object has Disadvantage on attack rolls and saving throws."],
   ])("reads nothing from %s", (_label, text) => {
     expect(DDBDescriptions.attackDisadvantage(text)).toBeNull();

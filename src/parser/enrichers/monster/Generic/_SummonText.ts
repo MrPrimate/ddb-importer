@@ -301,7 +301,8 @@ const NOT_A_STAT_BLOCK = /^(?:creature|npc|construct|thrall|humanoid|undead|serv
  * sentence that says when it happens.
  */
 export function parseRise(source: string): { name: string; verb: "become" | "rise"; sentence: string } | null {
-  const text = source.replace(/\s+/g, " ").trim();
+  // paragraphs joined with no space ("reduced to 0.A humanoid slain") split as sentences
+  const text = source.replace(/\s+/g, " ").replace(/(?<=[a-z0-9)][.!?])(?=[A-Z])/g, " ").trim();
   const match = RISE.exec(text);
   if (!match) return null;
   const { name } = creatureName(match[2].trim());
@@ -309,9 +310,11 @@ export function parseRise(source: string): { name: string; verb: "become" | "ris
   const stop = text.lastIndexOf(". ", match.index);
   const start = stop === -1 ? 0 : stop + 2;
   const end = text.indexOf(".", match.index + match[0].length);
+  // a residue name ("specter (MCDM);specter") is quoted as the text shows it
+  const shown = match[2].includes(";") ? match[2].split(";").pop()!.trim() : match[2];
   return {
     name,
     verb: (/^become/i).test(match[1]) ? "become" : "rise",
-    sentence: text.slice(start, end === -1 ? undefined : end + 1).trim(),
+    sentence: text.slice(start, end === -1 ? undefined : end + 1).replace(match[2], shown).trim(),
   };
 }

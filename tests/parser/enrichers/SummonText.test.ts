@@ -207,12 +207,17 @@ describe("a victim that rises under control", () => {
   it.each([
     ["If the cursed target drops to 0 Hit Points, it instead becomes a Wereowl under the DM's control.", "Wereowl", "become"],
     ["A Humanoid slain by this attack rises 12 hours later as a Mire Zombie under the bogwight's control.", "Mire Zombie", "rise"],
-    ["A creature slain by this bite rises the following dusk as a thrall wight;thrall wights under the crone's control.", "Thrall Wight", "rise"],
+    ["A creature slain by this bite rises the following dusk as a thrall wight;thrall wights under the crone's control.", "Thrall Wight", "rise", "A creature slain by this bite rises the following dusk as a thrall wights under the crone's control."],
     ["A Humanoid that dies of the rot rises as a husk (see the Monster Manual ) under the rotlord's control.", "Husk", "rise"],
     ["A creature killed this way rises as a gloom shade under its control.", "Gloom Shade", "rise"],
     ["A creature slain by this attack rises as a lemure 1 hour later under the control of the devil.", "Lemure", "rise"],
-  ])("reads %s", (text, name, verb) => {
-    expect(parseRise(`Bite. Hit: 5 (1d6 + 2) Piercing damage. ${text}`)).toEqual({ name, verb, sentence: text });
+  ])("reads %s", (text, name, verb, sentence = text) => {
+    expect(parseRise(`Bite. Hit: 5 (1d6 + 2) Piercing damage. ${text}`)).toEqual({ name, verb, sentence });
+  });
+
+  it("splits a paragraph glued to the one before", () => {
+    expect(parseRise("The target dies if its hit point maximum is reduced to 0.A humanoid slain by this attack rises as a zombie under its control.")?.sentence)
+      .toBe("A humanoid slain by this attack rises as a zombie under its control.");
   });
 
   it("keeps the first sentence whole when the rise is in it", () => {

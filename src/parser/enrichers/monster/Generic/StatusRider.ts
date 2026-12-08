@@ -33,7 +33,13 @@ export default class StatusRider extends _MonsterFeatureSupport {
    */
   static burning(): IStatusRider[] {
     return [
-      { name: "Burning", statuses: ["Burning"], requires: /starts burning|\bBurning condition\b(?! \(\d)|\bis Burning\b(?! \(\d)/i },
+      // a text that names other damage anywhere ("has the Burning condition (4d4 Acid) ... the Burning
+      // condition cannot be removed") takes only the described rider
+      {
+        name: "Burning",
+        statuses: ["Burning"],
+        requires: /^(?![\s\S]*\b(?:is Burning|Burning condition) \(\d)[\s\S]*(?:starts burning|\bBurning condition\b|\bis Burning\b)/i,
+      },
       {
         name: "Burning",
         durationSeconds: null,

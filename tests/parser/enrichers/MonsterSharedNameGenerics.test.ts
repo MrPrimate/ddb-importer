@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * Shared-name monster generics: ability drains, spell reflection, taunts, the flung whirlwind,
  * aerial defense, bone blade, feline agility, the grasping limb option, the slime rider, victims
@@ -250,6 +251,13 @@ describe("RisesUnderControl", () => {
     expect((e.additionalActivities[0].overrides?.data as Partial<I5eSummonActivity>).profiles).toMatchObject([{ name: "Crypt Spawn (KQ)" }]);
   });
 
+  it("quotes a linked creature by its label, not the link residue", () => {
+    const text = "Hit: 7 (2d6) Necrotic damage. A Humanoid slain by this bite rises the following dusk as a vampire spawn under the count's control.";
+    const html = text.replace("vampire spawn", `<a href="https://www.dndbeyond.com/monsters/123-vampire-spawn">vampire spawn</a>`);
+    const e = feature(RisesUnderControl, "Bite", text, { html });
+    expect(e.rise).toMatchObject({ name: "Vampire Spawn", ddbId: 123, sentence: "A Humanoid slain by this bite rises the following dusk as a vampire spawn under the count's control." });
+  });
+
   it("keeps an ability drain's rise beside its reduction", () => {
     const e = feature(AbilityDrain, "Shade Touch", "Hit: 9 (2d6 + 2) Necrotic damage, and the target's Strength score is reduced by 1d4. A Humanoid slain by this attack rises 24 hours later as a gloom shade under the vampire's control.");
     expect(e.additionalActivities.map((extra) => extra.init?.name)).toEqual(["STR Score -1d4", "Gloom Shade Rises"]);
@@ -269,6 +277,12 @@ describe("BurningRider", () => {
     expect(e.effects).toMatchObject([{ name: "Touch: Burning", statuses: ["Burning"] }]);
     expect(e.effects[0].activitiesMatch).toBeUndefined();
     expect(e.clearAutoEffects).toBe(false);
+  });
+
+  it("gives a text naming other damage for its burning only the described rider", () => {
+    const e = feature(BurningRider, "Fumes", "A creature that starts its turn within 10 feet of the ooze has the Burning condition (4d4 Acid). While the creature remains within 10 feet, the Burning condition cannot be removed.", { saveSectionActivityNames: () => [] });
+    expect(e.effects).toHaveLength(1);
+    expect(e.effects[0].statuses).toBeUndefined();
   });
 
   it("links the rider to the options whose own text burns", () => {
