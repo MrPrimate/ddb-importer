@@ -1818,7 +1818,16 @@ describe("DDBDescriptions monster magic wordings", () => {
     ["The warden's blades glow, and its Tail Spike attacks are magical.", ["tail spike"]],
     ["While its ember count is 3 or higher, the warden's weapon attacks are magical.", []],
     ["The warden has advantage on saving throws against spells.", []],
+    ["The warden's slam attacks are treated as magical for the purpose of bypassing resistance.", ["slam"]],
+    ["Until the start of the warden's next turn, the target's attacks are treated as magical.", []],
+    ["The warden touches an ally. The ally's attacks are treated as magical.", []],
   ])("reads the attacks a trait makes magical: %s", (text, scopes) => {
     expect(DDBDescriptions.magicalAttackScopes(text)).toEqual(scopes);
+  });
+
+  it("reads the attacks a trait makes adamantine", () => {
+    const text = "The warden's slam attacks are treated as magical and adamantine for the purpose of bypassing resistance.";
+    expect(DDBDescriptions.magicalAttackScopes(text, "adamantine")).toEqual(["slam"]);
+    expect(DDBDescriptions.magicalAttackScopes("The warden's slam attacks are treated as magical.", "adamantine")).toEqual([]);
   });
 });

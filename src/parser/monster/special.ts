@@ -42,20 +42,28 @@ function inMagicalAttackScope(item: I5eMonsterItem, scope: string): boolean {
 /**
  * Applies a creature's "weapon attacks are magical" traits (Magic Weapons, Angelic Weapons, "its
  * Slam attacks are magical") to the attack items they cover, so their damage overcomes resistance
- * to nonmagical attacks.
+ * to nonmagical attacks, and its "treated as magical and adamantine" ones (Ogrémoch's Empowered
+ * Attacks) the adamantine property as well.
  */
 function applyMagicalAttackTraits(monster: I5eMonsterData) {
   const scopes = new Set<string>();
+  const adamantine = new Set<string>();
   if (monster.items.some((item) => item.name === "Magic Weapons")) scopes.add("weapon");
   for (const item of monster.items) {
     const text = utils.stripHtml(`${item.system.description?.value ?? ""}`);
     DDBDescriptions.magicalAttackScopes(text).forEach((scope) => scopes.add(scope));
+    DDBDescriptions.magicalAttackScopes(text, "adamantine").forEach((scope) => adamantine.add(scope));
   }
-  if (scopes.size === 0) return;
+  if (scopes.size === 0 && adamantine.size === 0) return;
   for (const item of monster.items) {
-    if (![...scopes].some((scope) => inMagicalAttackScope(item, scope))) continue;
-    item.system.properties = utils.addToProperties(item.system.properties, "mgc");
-    foundry.utils.setProperty(item, "flags.midiProperties.magicdam", true);
+    if ([...scopes].some((scope) => inMagicalAttackScope(item, scope))) {
+      item.system.properties = utils.addToProperties(item.system.properties, "mgc");
+      foundry.utils.setProperty(item, "flags.midiProperties.magicdam", true);
+    }
+    // dnd5e takes the adamantine property on weapons only, not on an attack built as a feature
+    if (item.type === "weapon" && [...adamantine].some((scope) => inMagicalAttackScope(item, scope))) {
+      item.system.properties = utils.addToProperties(item.system.properties, "ada");
+    }
   }
 }
 

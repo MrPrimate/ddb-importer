@@ -2460,16 +2460,23 @@ export default class DDBDescriptions {
 
   /**
    * Reads the attacks a creature trait makes magical ("The golem's weapon attacks are magical",
-   * "Its Slam attacks are magical", "unarmed strikes are magical"). Returns the lower-case word(s)
-   * naming the attacks: "weapon", "unarmed", an attack's name, or "" for all of its attacks.
-   * Conditional sentences ("While ...", "If ...") are left out.
+   * "Its Slam attacks are magical", "unarmed strikes are magical", "Imix's slam attacks are treated
+   * as magical"), or with `material` "adamantine", adamantine ("Ogrémoch's slam attacks are treated
+   * as magical and adamantine"). Returns the lower-case word(s) naming the attacks: "weapon",
+   * "unarmed", an attack's name, or "" for all of its attacks. Conditional sentences ("While ...",
+   * "If ..."), a timed grant ("until the start of its next turn", "for 1 minute") and another
+   * creature's attacks ("the target's attacks are treated as magical") are left out.
    */
-  static magicalAttackScopes(text: string): string[] {
+  static magicalAttackScopes(text: string, material: "magical" | "adamantine" = "magical"): string[] {
     const scopes = new Set<string>();
+    const quality = material === "adamantine" ? "(?:magical and )?adamantine" : "magical";
     for (const sentence of text.split(/(?<=[.!?])\s+/)) {
       if ((/^\s*(?:while|if|when|as long as)\b/i).test(sentence)) continue;
-      const regex = /(?:[’'](?:s\b)?|\b(?:its|his|her|their)\b)\s+((?:[\w-]+ ){0,3}?)(?:attacks|strikes) are (?:considered )?magical\b/gi;
+      if ((/\buntil\b|\bfor (?:\d+|one|a|an) (?:rounds?|minutes?|hours?)\b/i).test(sentence)) continue;
+      const regex = new RegExp(`(?:[’'](?:s\\b)?|\\b(?:its|his|her|their)\\b)\\s+((?:[\\w-]+ ){0,3}?)(?:attacks|strikes) are (?:considered |treated as )?${quality}\\b`, "gi");
       for (const match of sentence.matchAll(regex)) {
+        const owner = sentence.slice(0, match.index).trim().split(/\s+/).pop() ?? "";
+        if ((/^(?:targets?|creatures?|ally|allies|enem(?:y|ies)|foes?)$/i).test(owner)) continue;
         scopes.add(match[1].trim().toLowerCase());
       }
     }
