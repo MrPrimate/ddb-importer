@@ -361,6 +361,14 @@ describe("DDBDescriptions.parseStatusCondition", () => {
     ["a joined pair of conditions", "The target must succeed on a DC 17 Constitution saving throw or have the poisoned and paralyzed conditions for 1 minute.", "poisoned", ["paralyzed"]],
     ["'is X and Y'", "Each creature must succeed on a DC 14 Dexterity saving throw. On a failed save, the creature is blinded and restrained until the end of its next turn.", "blinded", ["restrained"]],
     ["'is also Y'", "The target must succeed on a DC 14 Constitution saving throw or be poisoned for 1 minute. While poisoned in this way, the target is also paralyzed.", "poisoned", ["paralyzed"]],
+    ["'The X target is Y'", "The target must succeed on a DC 12 Wisdom saving throw or be charmed until the end of the test sprite's next turn. The charmed target is stunned.", "charmed", ["stunned"]],
+    ["nothing from 'If the X target is Y'", "The target must succeed on a DC 12 Wisdom saving throw or be frightened for 1 minute. If the frightened target is cursed by the test ghost, it also loses its reactions.", "frightened", []],
+    ["nothing from 'Whenever the X target is Y'", "The target must succeed on a DC 12 Wisdom saving throw or be charmed for 1 minute. Whenever the charmed target is unconscious, a bell rings.", "charmed", []],
+    ["nothing from a later 'the X target is Y'", "The target must succeed on a DC 12 Wisdom saving throw or be charmed for 1 minute. After three rounds, the charmed target is stunned.", "charmed", []],
+    ["'The X target is Y' after a non-condition one", "The target must succeed on a DC 12 Wisdom saving throw or be charmed for 1 minute. The charmed target is friendly to the test sprite. The charmed target is also incapacitated.", "charmed", ["incapacitated"]],
+    ["'The X target is Y' opening a paragraph", "<p>The target must succeed on a DC 12 Wisdom saving throw or be charmed for 1 minute (as if concentrating on a spell)</p><p>The charmed target is incapacitated and wanders toward the test sprite.</p>", "charmed", ["incapacitated"]],
+    ["nothing from a later stage's 'The X target'", "Wisdom Saving Throw: DC 12. First Failure: The target has the Charmed condition. Second Failure: The charmed target has the Stunned condition.", "charmed", []],
+    ["nothing from an emphasised later stage's 'The X target'", "<p>Wisdom Saving Throw: DC 12. <strong>First Failure:</strong> The target has the Charmed condition. <strong>Second Failure:</strong> The charmed target has the Stunned condition.</p>", "charmed", []],
     ["nothing from a 'fails by 5 or more' clause", "Constitution Saving Throw: DC 12. Failure: The target has the Poisoned condition for 1 hour. If the saving throw fails by 5 or more, the target also has the Unconscious condition while Poisoned in this way.", "poisoned", []],
   ])("adds the rider from %s", (_label, text, condition, riders) => {
     const result = DDBDescriptions.parseStatusCondition({ text });
@@ -1265,6 +1273,25 @@ describe("DDBDescriptions.dcParser prerequisite clauses", () => {
       const result = DDBDescriptions.parseStatusCondition({ text, fallbacks });
       expect(result.success).toBe(false);
     }
+  });
+
+  it.each([
+    ["a push and a fall", "Hit: 12 (2d8 + 3) Bludgeoning damage, and the target is pushed up to 10 feet away from the test ram and knocked prone."],
+    ["a fall alone", "Hit: 9 (2d6 + 2) Bludgeoning damage, and if the target is a creature, it is knocked prone."],
+  ])("reads a hit's Prone after %s", (_label, text) => {
+    const result = DDBDescriptions.parseStatusCondition({ text, fallbacks: true });
+    expect(result.success).toBe(true);
+    expect(result.condition).toBe("prone");
+  });
+
+  it("reads no Prone a later trigger imposes", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Hit: 5 (1d6 + 2) Bludgeoning damage, and whenever the target moves before its next turn, it is knocked prone.", fallbacks: true });
+    expect(result.condition).not.toBe("prone");
+  });
+
+  it("keeps a hit's Prone beside an independent later trigger", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Hit: 5 (1d6 + 2) Bludgeoning damage, and the target is knocked prone, and whenever it stands up, it takes 3 Cold damage.", fallbacks: true });
+    expect(result.condition).toBe("prone");
   });
 
   it("still reads the condition a size prerequisite leads into", () => {

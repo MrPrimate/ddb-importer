@@ -1375,6 +1375,17 @@ export default class DDBDescriptions {
     if (whileMatch?.groups) riders.push(whileMatch.groups.a ?? whileMatch.groups.b, whileMatch.groups.a2 ?? whileMatch.groups.b2);
     const afterMatch = read(new RegExp(`(?:has the (?<a>\\w+) condition|is (?:also )?(?<b>\\w+)) while ${name} in this way`, "i"));
     if (afterMatch?.groups) riders.push(afterMatch.groups.a ?? afterMatch.groups.b);
+    // "The charmed target is stunned", "The grappled target is also restrained", only opening a
+    // sentence: "If the Frightened target is cursed", "Whenever the charmed target is unconscious"
+    // and "After three rounds, the charmed target is stunned" are states or later outcomes. Every
+    // such sentence is read, so "The Charmed creature is Friendly" does not hide a later one. A
+    // paragraph's or list item's opening tag, or a line break, starts a sentence too; a label's colon
+    // does not, plain or emphasised ("<strong>Second Failure:</strong> The charmed target has the
+    // Stunned condition" is a later stage).
+    const theRegex = new RegExp(`(?:^|[.!?]\\s*|<(?:p|li|div|br)\\b[^>]*>\\s*|\\n\\s*)The ${name} (?:target|creature) (?:has the (?<a>\\w+) condition|is (?:also )?(?<b>\\w+))`, "gi");
+    for (let theMatch = theRegex.exec(text); theMatch; theMatch = theRegex.exec(text)) {
+      if (theMatch.groups && (includeConditional || !conditional(theMatch))) riders.push(theMatch.groups.a ?? theMatch.groups.b);
+    }
     // "have the poisoned and paralyzed conditions", "is blinded and restrained"
     const pairMatch = read(new RegExp(`(?:the (?<a1>\\w+) and ${name} conditions|the ${name} and (?<a2>\\w+) conditions|\\bis ${name} and (?<b>\\w+)\\b)`, "i"));
     if (pairMatch?.groups) riders.push(pairMatch.groups.a1 ?? pairMatch.groups.a2 ?? pairMatch.groups.b);
@@ -1899,16 +1910,19 @@ export default class DDBDescriptions {
         // creature"): "if the target is already prone, it is paralyzed" needs a state it may not have
         {
           name: "hitIsMatch",
-          regex: new RegExp(`\\bHit:[^.]*?\\b${PREREQUISITE_GUARD}(?:the target|it|the creature|that creature) (?:is|becomes) (?:also )?(?<condition>${CONDITION_WORDS})\\b(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"),
+          regex: new RegExp(`\\bHit:[^.]*?\\b${PREREQUISITE_GUARD}(?:the target|it|the creature|that creature) (?:is|becomes) (?:also )?(?:pushed (?:up to )?\\d+ feet[^.,;]*? and )?(?:knocked )?(?<condition>${CONDITION_WORDS})\\b(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"),
           strict: true,
           // the clauses before the condition and after it, to the sentence's end ("it is paralyzed if
           // it is already prone"); each may only name the creature, with nothing after "creature"
           reject: (found) => {
             const end = (found.index ?? 0) + found[0].length;
             const stop = found.input.indexOf(".", end);
-            const clauses = `${found[0]}${found.input.slice(end, stop < 0 ? undefined : stop)}`;
+            const after = found.input.slice(end, stop < 0 ? undefined : stop);
+            // a coordinated clause after it is its own ("..., and whenever it stands up, it takes ...")
+            const coordinated = (/,\s*(?:and|but|then)\s+|;/i).exec(after);
+            const clauses = `${found[0]}${coordinated ? after.slice(0, coordinated.index) : after}`;
             // "or 14 (2d10 + 3) slashing damage if used with two hands" is the weapon's grip, not the target's state
-            return [...clauses.matchAll(/\b(?:if|unless|while|when)\b(?! (?:used|wielded) with\b)([^,.]*)/gi)]
+            return [...clauses.matchAll(/\b(?:if|unless|while|when|whenever)\b(?! (?:used|wielded) with\b)([^,.]*)/gi)]
               .some((clause) => !targetIs.test(clause[1]));
           },
         },
