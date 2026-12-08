@@ -21,6 +21,35 @@ const LUNAR_WEAPONS = [
   "Tapper Sack", "Trident", "Umbrella", "Vaulter's Axe", "Vertebrae Sword", "War Pick", "Warhammer", "Whip",
 ];
 
+/**
+ * Enrichers matched by a name plain enough for another book's item to share it ("Fan", "Heroism"),
+ * kept to the books they were written for: an item from any other source gets none of them, however
+ * its name reached the enricher (a name hint, or the name convention on a renamed "heroism").
+ */
+const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
+  // Obojima: Tales from the Tall Grass
+  ...Object.fromEntries([
+    "Cat's Eye", "Displacement Field", "Durability", "Fan", "Fire Shield", "Frying Pan", "Glider", "Healing Gas",
+    "Heroism", "Hidden Hand", "Hindsight", "Homegrown", "Incredible Luck", "Invulnerability", "Iron Belly",
+    "Iron Mind", "Language Lore", "Last Resort", "Lightning Breath", "Machine Oil", "Meditative Trance",
+    "Merriment", "Mind Transfer", "New Life", "Static Shock",
+  ].map((name) => [name, [160]])),
+};
+
+/**
+ * The gated enrichers by their own constructor, built on first use: the item barrel is not fully
+ * evaluated while this module loads. Matched by identity, so a subclass (Lunar Fan) is not gated.
+ */
+let gatedEnricherBooks: Map<unknown, number[]> | null = null;
+
+function enricherBooks(enricher: DDBEnricherData): number[] | undefined {
+  gatedEnricherBooks ??= new Map(Object.entries(SOURCE_GATED_ENRICHERS).map(([name, books]) => [
+    (ItemEnrichers as unknown as Record<string, unknown>)[utils.pascalCase(name)],
+    books,
+  ]));
+  return gatedEnricherBooks.get(enricher.constructor);
+}
+
 export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
   constructor({
     activityGenerator,
@@ -1960,11 +1989,24 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
       : undefined;
   }
 
+  /** Whether the item comes from a book the enricher is kept to (SOURCE_GATED_ENRICHERS), or it is not gated. */
+  inEnricherSource(enricher: DDBEnricherData): boolean {
+    const bookIds = enricherBooks(enricher);
+    if (!bookIds) return true;
+    const sources = (foundry.utils.getProperty(this.ddbParser, "ddbDefinition.sources") ?? []) as IDDBSource[];
+    return sources.some((source) => bookIds.includes(source.sourceId));
+  }
+
+  override _loadEnricherData(): DDBEnricherData | null {
+    const loaded = this._loadNamedEnricher();
+    return loaded && this.inEnricherSource(loaded) ? loaded : null;
+  }
+
   /**
    * A weapon family enricher with a `withFirearm` composer (Hellfire Weapon) wraps the base
    * firearm's enricher on a firearm record, so the family's own effects come with the magazine.
    */
-  override _loadEnricherData(): DDBEnricherData | null {
+  _loadNamedEnricher(): DDBEnricherData | null {
     this.firearmFallback = false;
     const Family = this.ENRICHERS[this.hintName!] as
       (EnricherConstructor & { withFirearm?: (firearm: EnricherConstructor) => EnricherConstructor }) | undefined;

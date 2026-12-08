@@ -45,6 +45,37 @@ describe("book-suffixed item reprints reach the base enricher", () => {
   });
 });
 
+describe("enrichers kept to their book", () => {
+  function resolveFrom(name: string, sourceId: number | null): string | null {
+    const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    enricher.name = name;
+    enricher.is2014 = false;
+    enricher.isCustomAction = false;
+    enricher.ddbParser = { ddbDefinition: { isHomebrew: false, sources: sourceId ? [{ sourceId, sourceType: 1 }] : [] } };
+    enricher._getNameHint();
+    return enricher._loadEnricherData()?.constructor?.name ?? null;
+  }
+
+  it.each([["Fan", "Fan"], ["Heroism", "Heroism"], ["Fire Shield", "FireShield"], ["Invulnerability", "Invulnerability"]])(
+    "resolves %s only on an Obojima item", (name, expected) => {
+      expect(resolveFrom(name, 160)).toBe(expected);
+      expect(resolveFrom(name, 1)).toBeNull();
+      expect(resolveFrom(name, null)).toBeNull();
+    },
+  );
+
+  it("gates a name that reaches the enricher by the name convention", () => {
+    expect(resolveFrom("heroism", 160)).toBe("Heroism");
+    expect(resolveFrom("heroism", 1)).toBeNull();
+    expect(resolveFrom("Cat’s Eye", 160)).toBe("CatsEye");
+    expect(resolveFrom("Cat’s Eye", 1)).toBeNull();
+  });
+
+  it("leaves the Lunar Fan, which no other book names, ungated", () => {
+    expect(resolveFrom("Lunar Fan", 1)).toBe("LunarFan");
+  });
+});
+
 describe("The Gunslinger Class revolver magazine", () => {
   it("takes the six-shot magazine and both reload activities from source 197", () => {
     const enricher = Object.assign(Object.create(ItemEnrichers.Revolver.prototype), {
