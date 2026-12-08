@@ -2,7 +2,8 @@
 /**
  * Shared-name monster generics: ability drains, spell reflection, taunts, the flung whirlwind,
  * aerial defense, bone blade, feline agility, the grasping limb option, the slime rider, victims
- * that rise under control, burning riders, stand-in exceptions and situational Disadvantage. All
+ * that rise under control, burning riders, stand-in exceptions, situational Disadvantage, sorcery
+ * point pools and their options, and a light whose radius the monster picks. All
  * wording is invented in the shape of the stat blocks; the real text is covered by the monsters
  * audit.
  */
@@ -20,6 +21,9 @@ import RisesUnderControl from "../../../src/parser/enrichers/monster/Generic/Ris
 import BurningRider from "../../../src/parser/enrichers/monster/Generic/BurningRider";
 import SummonCreatures from "../../../src/parser/enrichers/monster/Generic/SummonCreatures";
 import SunlightSensitivity from "../../../src/parser/enrichers/monster/Generic/SunlightSensitivity";
+import SorceryPoints from "../../../src/parser/enrichers/monster/Generic/SorceryPoints";
+import MetamagicOption from "../../../src/parser/enrichers/monster/Generic/MetamagicOption";
+import Illumination from "../../../src/parser/enrichers/monster/Generic/Illumination";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -389,5 +393,55 @@ describe("SunlightSensitivity on other situations", () => {
     expect(effect.options).toMatchObject({ transfer: true, disabled: true });
     expect(effect.options?.description).toBe("<p>Enable this effect while the trait below applies.</p><p>The ghoulhound has Disadvantage on attack rolls while in a consecrated area.</p>");
     expect(keys(effect)).toEqual(["system.rolls.attack.mode"]);
+  });
+});
+
+describe("SorceryPoints", () => {
+  it("makes the points the pool's uses, regained on a long rest when the text says so", () => {
+    const e = feature(SorceryPoints, "Sorcery Points", "The test hexer has 6 sorcery points, and regains all expended sorcery points when it finishes a long rest. Its options follow:");
+    expect(e.override?.uses).toEqual({ spent: 0, max: "6", recovery: [{ period: "lr", type: "recoverAll" }] });
+  });
+
+  it("gives no recovery the text does not state", () => {
+    const e = feature(SorceryPoints, "Sorcery Points", "The test lizard has 2 sorcery points to use as it likes.");
+    expect(e.override?.uses).toEqual({ spent: 0, max: "2", recovery: [] });
+  });
+});
+
+describe("MetamagicOption", () => {
+  it("is a utility used as the monster casts", () => {
+    const e = feature(MetamagicOption, "Quickened Spell", "When the test hexer finishes casting a spell, it can spend 1 sorcery point to keep its hands free.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ activationType: "special", activationCondition: "When the test hexer finishes casting a spell", noConsumeTargets: true });
+  });
+
+  it("leaves an option that spends no points", () => {
+    const e = feature(MetamagicOption, "Quickened Spell (2/Day)", "When the test hexer finishes casting a spell, it keeps its hands free.");
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+  });
+
+  it("keeps the use of an option limited on its own", () => {
+    const text = "When the test hexer casts a spell, it can spend 2 sorcery points to cast it faster.";
+    const limited = feature(MetamagicOption, "Quickened Spell (2/Day)", text, { data: { system: { uses: { max: "2" } } } });
+    expect(limited.activity?.noConsumeTargets).toBe(false);
+    const open = feature(MetamagicOption, "Quickened Spell", text, { data: { system: { uses: { max: "" } } } });
+    expect(open.activity?.noConsumeTargets).toBe(true);
+  });
+});
+
+describe("Illumination with a radius the monster picks", () => {
+  const light = (text: string) => {
+    const e = makeEnricherData(Illumination, { name: "Variable Illumination", actions: null, ddbParser: { strippedHtml: text } });
+    return Object.fromEntries((e.effects[0]?.changes ?? []).map((change) => [change.key, change.value]));
+  };
+
+  it("lights the largest radius, with dim light as far again", () => {
+    expect(light("The bog lantern sheds bright light in a 10- to 30-foot radius and dim light for an additional number of feet equal to the chosen radius."))
+      .toMatchObject({ "token.light.bright": "30", "token.light.dim": "60" });
+  });
+
+  it("lights dim light alone at its largest", () => {
+    expect(light("The ember spirit sheds dim light in a 10- to 25-foot radius.")).toMatchObject({ "token.light.dim": "25" });
   });
 });

@@ -18,10 +18,12 @@ export default class Illumination extends DDBEnricherData {
     // The swarm sheds dim light from its brains in a 5-foot radius, increases the illumination to bright light in a 5- to 20-foot radius and dim light for an additional number of feet equal to the chosen radius, or extinguishes the light.
     // The sphere is bright light, sheds dim light for an additional 30 feet, and moves with the faerie
     // The faerie sheds dim light in a 15-foot radius.
-    const basicRegex = /sheds bright light in a (?<bright>\d+)-\s?foot radius and dim light (in a|for an additional) (?<dim>\d+)-?\s?(foot radius|feet)/i;
+    // a radius the monster picks ("in a 5- to 20-foot radius", Variable Illumination) is lit at its
+    // largest, and "dim light for an additional number of feet equal to the chosen radius" matches it
+    const basicRegex = /sheds bright light in a (?:\d+-\s?to )?(?<bright>\d+)-\s?foot radius and dim light (?:in a|for an additional) (?:(?<dim>\d+)-?\s?(?:foot radius|feet)|number of feet equal to the chosen radius)/i;
     const basicMatch = basicRegex.exec(this.ddbParser.strippedHtml ?? "");
 
-    const justDimRegex = /sheds dim light in a (?<dim>\d+)-\s?foot radius/i;
+    const justDimRegex = /sheds dim light in a (?:\d+-\s?to )?(?<dim>\d+)-\s?foot radius/i;
     const justDimMatch = justDimRegex.exec(this.ddbParser.strippedHtml ?? "");
 
     // console.warn("Illumination", {
@@ -48,8 +50,8 @@ export default class Illumination extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.upgradeChange(groups.bright, 10, "token.light.bright"),
         );
       }
-      if (groups.dim) {
-        const dim = groups.bright ? parseInt(groups.bright) + parseInt(groups.dim) : groups.dim;
+      if (groups.bright || groups.dim) {
+        const dim = groups.bright ? parseInt(groups.bright) + parseInt(groups.dim ?? groups.bright) : groups.dim;
         effect.changes.push(
           DDBEnricherData.ChangeHelper.upgradeChange(dim, 10, "token.light.dim"),
         );

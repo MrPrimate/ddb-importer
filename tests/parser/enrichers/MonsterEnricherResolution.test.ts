@@ -28,6 +28,25 @@ describe("monster enricher resolution", () => {
   it("keeps the generic enricher for a monster without its own", () => {
     expect(monsterHint("Test Wyrm", "Lair Actions")).toBe("Generic");
   });
+
+  function auraHint(text: string): string | null {
+    const enricher = new DDBMonsterFeatureEnricher({
+      activityGenerator: null as unknown as TActivityGenerator,
+    });
+    enricher.ddbParser = { strippedHtml: text } as any;
+    return enricher._genericFeatureHint("Cold Aura");
+  }
+
+  it.each([
+    ["the target's turn", "Any creature that starts its turn within 10 feet of the test toad takes 3 (1d6) Cold damage.", "Turn Start Aura Save"],
+    ["the monster's turn", "At the start of each of the test wight's turns, each creature within 5 feet of it takes 4 (1d8) Cold damage.", "Damage Aura"],
+    ["the monster's turn sparing its kind", "At the end of each of the test swarm's turns, each creature that isn't a test eel within 5 feet of it takes 4 (1d8) Cold damage.", "Turn Start Aura Save"],
+    ["the monster's turn on hostile creatures", "At the start of each of the test wight's turns, each hostile creature within 5 feet of it takes 4 (1d8) Cold damage.", "Turn Start Aura Save"],
+    ["the monster's turn on creatures of its choice", "At the start of each of the test wight's turns, each creature of its choice within 5 feet of it takes 4 (1d8) Cold damage.", "Turn Start Aura Save"],
+    ["the monster's turn with a save", "At the start of each of the test wight's turns, each creature within 15 feet of it must succeed on a DC 14 Constitution saving throw or take 7 (2d6) Cold damage.", "Turn Start Aura Save"],
+  ])("routes a shared aura name read on %s", (_label, text, hint) => {
+    expect(auraHint(text)).toBe(hint);
+  });
 });
 
 describe("Zikzokrishka lair actions", () => {

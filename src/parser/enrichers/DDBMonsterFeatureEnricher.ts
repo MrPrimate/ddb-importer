@@ -113,7 +113,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     const splitName = name.split("(")[0].trim();
     const exactHint = Object.keys(this.GENERIC_FEATURE_NAME)
       .find((key: string) => name === key || splitName === key);
-    if (exactHint) return this.GENERIC_FEATURE_NAME[exactHint];
+    if (exactHint) return this._ownerTurnAuraHint(this.GENERIC_FEATURE_NAME[exactHint]);
 
     const startsWithHint = Object.keys(this.GENERIC_FEATURE_NAME_STARTS_WITH)
       .find((key: string) => name.startsWith(key));
@@ -124,6 +124,24 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     if (includesHint) return this.GENERIC_FEATURE_NAME_INCLUDES[includesHint];
 
     return null;
+  }
+
+  /**
+   * A shared aura name read on the target's turn ("Any creature that starts its turn within 10 feet
+   * of the toad takes ...") that this monster prints on its own turn instead ("At the start of each
+   * of the drowned master's turns, each creature within 5 feet of it takes ...") is a damage aura.
+   * One whose turn sentence calls for a save (the thuellai's), or spares some creatures ("each
+   * creature that isn't a sarcopike", "each hostile creature", "each creature of its choice", which
+   * the region cannot tell apart), is left for the parser.
+   */
+  _ownerTurnAuraHint(hint: string): string {
+    if (hint !== "Turn Start Aura Save") return hint;
+    const text = ((this.ddbParser as DDBMonsterFeature | null)?.strippedHtml ?? "").replace(/[’‘]/g, "'");
+    if ((/\b(?:starts?|ends?) (?:its|their|each) turn\b/i).test(text)) return hint;
+    const ownerTurn = text.split(/[.!]/).find((sentence) => (/\bAt the (?:start|end) of each of .+?'s turns\b/i).test(sentence));
+    const damages = ownerTurn && (/\btakes? \d+ \(\d+d\d+/i).test(ownerTurn)
+      && !(/\bsaving throw\b|\bisn't an?\b|\bother than\b|\bexcept\b|\b(?:hostile|enemy|enemies|allied|ally|allies|friendly)\b|\bof (?:its|their|his|her|[^,]{1,40}?'s) choice\b/i).test(ownerTurn);
+    return damages ? "Damage Aura" : hint;
   }
 
   /**
@@ -262,6 +280,18 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Blood Frenzy": "Blood Frenzy",
     "Ambusher": "Ambusher",
     "Assassinate": "Ambusher",
+    "Battle Readiness": "Ambusher",
+    "Sorcery Points": "Sorcery Points",
+    "Metamagic": "Sorcery Points",
+    "Quickened Spell": "Metamagic Option",
+    "Twinned Spell": "Metamagic Option",
+    "Heightened Spell": "Metamagic Option",
+    "Subtle Spell": "Metamagic Option",
+    "Careful Spell": "Metamagic Option",
+    "Distant Spell": "Metamagic Option",
+    "Empowered Spell": "Metamagic Option",
+    "Extended Spell": "Metamagic Option",
+    "Variable Illumination": "Illumination",
     "Brave": "Brave",
     "Dark Devotion": "Dark Devotion",
     "Death Throes": "Death Throes",
@@ -810,6 +840,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Absorption": MonsterEnrichers.Generic.Absorption,
     "Blood Frenzy": MonsterEnrichers.Generic.BloodFrenzy,
     "Ambusher": MonsterEnrichers.Generic.Ambusher,
+    "Sorcery Points": MonsterEnrichers.Generic.SorceryPoints,
+    "Metamagic Option": MonsterEnrichers.Generic.MetamagicOption,
     "Brave": MonsterEnrichers.Generic.Brave,
     "Camouflage": MonsterEnrichers.Generic.Camouflage,
     "Dark Devotion": MonsterEnrichers.Generic.DarkDevotion,
