@@ -2374,6 +2374,12 @@ describe("magic bonus items", () => {
       expect(copy.documentStub).toMatchObject({ documentType: "weapon", parsingType: "wondrous", systemType: { value: "simpleM" } });
       expect(copy.override.data.name).toBe("Galvanized Claw");
     }
+    // a nickname stays the item's name
+    const nicknamed = build(ItemEnrichers.GalvanizedClaw, {
+      name: "Galvanized Claw (Transformed)",
+      ddbParser: { name: "Old Rusty", ddbName: "Galvanized Claw (Transformed)" },
+    });
+    expect(nicknamed.override.data.name).toBeUndefined();
   });
 
   it("only the Transformed copy enchants the Unarmed Strike on a character import", () => {
@@ -2440,6 +2446,8 @@ describe("Hoopak", () => {
     const munched = build(ItemEnrichers.Hoopak, { name: "Hoopak (Ranged)", ddbParser: { data, isMuncher: true } });
     expect(munched.override.data.name).toBeUndefined();
     expect(munched.override.data.system.type.value).toBe("martialM");
+    const nicknamed = build(ItemEnrichers.Hoopak, { name: "Hoopak (Ranged)", ddbParser: { data, name: "Pointy", ddbName: "Hoopak (Ranged)" } });
+    expect(nicknamed.override.data.name).toBeUndefined();
   });
 
   it("gives both Hoopak of Throne's Command copies the family's charges and bonus action casts", async () => {

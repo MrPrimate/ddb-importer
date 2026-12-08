@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { hasNickname } from "./_ItemActivities";
 
 /**
  * Galvanized Claw: a trick weapon whose Transformed state turns your Unarmed Strikes into a 1d8
@@ -11,8 +12,8 @@ import DDBEnricherData from "../data/DDBEnricherData";
  * DDB also ships the two states as their own items, "Galvanized Claw (Transformed)" and
  * "(Untransformed)", which it types as ammunition. Those import as weapons (the claw has no attack
  * of its own, the enchanted Unarmed Strike is the attack). On a character import they are named
- * "Galvanized Claw" - a character keeps only one copy (STATE_COPIES in
- * parser/character/inventory.ts) - and the Transformed copy carries a transfer flag so the
+ * "Galvanized Claw" unless nicknamed - a character keeps only one copy (STATE_COPIES in
+ * parser/character/stateCopies.ts) - and the Transformed copy carries a transfer flag so the
  * Unarmed Strike is enchanted straight away while the claw is equipped and attuned. Munched
  * copies keep DDB's names: the compendium matches items by name, type and ruleset, so two weapons
  * both named "Galvanized Claw" would collapse into one.
@@ -133,7 +134,7 @@ export default class GalvanizedClaw extends DDBEnricherData {
 
     return {
       data: {
-        ...(this.ddbParser.isMuncher ? {} : { name: "Galvanized Claw" }),
+        ...(this.ddbParser.isMuncher || hasNickname(this) ? {} : { name: "Galvanized Claw" }),
         system: {
           // DDB's ammunition typing leaves "ammunition" as the base item; the stub cannot clear it
           type: { value: "simpleM", baseItem: "" },

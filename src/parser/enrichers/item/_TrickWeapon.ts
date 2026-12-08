@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { itemActivity } from "./_ItemActivities";
+import { hasNickname, itemActivity } from "./_ItemActivities";
 
 /**
  * The trick weapons DDB ships as several items: a base copy (often a wondrous item with no weapon
@@ -11,7 +11,7 @@ import { itemActivity } from "./_ItemActivities";
  * effect riders that dnd5e creates with the enchantment.
  *
  * On a character import the copies take the weapon's name, the Transformed copy imports already
- * transformed, and only one copy is kept (STATE_COPIES in parser/character/inventory.ts). Munched
+ * transformed, and only one copy is kept (STATE_COPIES in parser/character/stateCopies.ts). Munched
  * copies keep DDB's names: the compendium matches items by name, type and ruleset, so same-named
  * weapons would collapse into one.
  */
@@ -36,7 +36,7 @@ export default abstract class TrickWeapon extends DDBEnricherData {
     return utils.namedIDStub(name, { prefix: "ddbItem" });
   }
 
-  /** The weapon's name, which every copy takes on a character import. */
+  /** The weapon's name, which every copy without a nickname takes on a character import. */
   abstract get weaponName(): string;
 
   abstract get untransformed(): ITrickWeaponForm;
@@ -264,7 +264,7 @@ export default abstract class TrickWeapon extends DDBEnricherData {
       : {};
     return {
       data: {
-        ...(this.ddbParser.isMuncher ? {} : { name: this.weaponName }),
+        ...(this.ddbParser.isMuncher || hasNickname(this) ? {} : { name: this.weaponName }),
         system: {
           type: { value: form.typeValue, baseItem: form.baseItem },
           damage: {

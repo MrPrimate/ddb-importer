@@ -7,11 +7,45 @@
  */
 // the lib barrel first, so the parser modules inventory.ts pulls in resolve in their usual order
 import "../../../src/lib/_module";
-import { droppedStateCopyIds, removeLinkedItemSpells } from "../../../src/parser/character/inventory";
+import { removeLinkedItemSpells } from "../../../src/parser/character/inventory";
+import { droppedStateCopyIds, restoreStateCopyNames, stateCopyGroups } from "../../../src/parser/character/stateCopies";
 
 const item = (id: number, name: string, isAttuned = false) => ({ id, isAttuned, definition: { name } }) as any;
 const TRANSFORMED = "Galvanized Claw (Transformed)";
 const UNTRANSFORMED = "Galvanized Claw (Untransformed)";
+
+describe("restoreStateCopyNames", () => {
+  it("gives a nicknamed state copy DDB's name back and leaves other nicknames alone", () => {
+    const claw = { id: 1, isAttuned: true, definition: { name: "Old Rusty", ddbName: UNTRANSFORMED } } as any;
+    const hoopak = { id: 2, isAttuned: false, definition: { name: "Pointy", ddbName: "Hoopak (Ranged)" } } as any;
+    const curly = { id: 3, isAttuned: false, definition: { name: "Cradle", ddbName: "Orphan’s Cradle (Morningstar)" } } as any;
+    const sword = { id: 4, isAttuned: false, definition: { name: "Kingslayer", ddbName: "Longsword" } } as any;
+    const plain = item(5, TRANSFORMED);
+    restoreStateCopyNames([claw, hoopak, curly, sword, plain]);
+    expect([claw, hoopak, curly, sword, plain].map((i) => i.definition.name))
+      .toEqual([UNTRANSFORMED, "Hoopak (Ranged)", "Orphan’s Cradle (Morningstar)", "Kingslayer", TRANSFORMED]);
+  });
+
+  it("keeps a renamed pair's kept copy under DDB's name, which the enricher lookup reads", () => {
+    const renamed = { id: 1, isAttuned: true, definition: { name: "Cradle", ddbName: "Orphan's Cradle (Morningstar)" } } as any;
+    const inventory = [renamed, item(2, "Orphan's Cradle (Transformed)")];
+    restoreStateCopyNames(inventory);
+    expect([...droppedStateCopyIds(inventory)]).toEqual([2]);
+    expect(renamed.definition.name).toBe("Orphan's Cradle (Morningstar)");
+  });
+});
+
+describe("stateCopyGroups", () => {
+  it("groups the copies of each state family held more than once, by DDB's own name", () => {
+    const renamed = { id: 3, isAttuned: false, definition: { name: "Old Rusty", ddbName: TRANSFORMED } } as any;
+    const inventory = [item(1, UNTRANSFORMED), item(2, "Hoopak"), renamed, item(4, "Longsword"), item(5, "Hoopak")];
+    expect(stateCopyGroups(inventory)).toEqual([
+      [{ id: 1, name: UNTRANSFORMED }, { id: 3, name: TRANSFORMED }],
+      [{ id: 2, name: "Hoopak" }, { id: 5, name: "Hoopak" }],
+    ]);
+    expect(stateCopyGroups([item(1, UNTRANSFORMED), item(2, "Hoopak")])).toEqual([]);
+  });
+});
 
 describe("droppedStateCopyIds", () => {
   it("keeps a lone copy whatever its attunement", () => {
@@ -22,6 +56,13 @@ describe("droppedStateCopyIds", () => {
   it("drops the copy that is not attuned", () => {
     expect([...droppedStateCopyIds([item(1, TRANSFORMED, true), item(2, UNTRANSFORMED)])]).toEqual([2]);
     expect([...droppedStateCopyIds([item(1, TRANSFORMED), item(2, UNTRANSFORMED, true)])]).toEqual([1]);
+  });
+
+  it("matches a renamed copy by DDB's own name", () => {
+    const renamed = { id: 2, isAttuned: false, definition: { name: "Old Rusty", ddbName: TRANSFORMED } } as any;
+    expect([...droppedStateCopyIds([item(1, UNTRANSFORMED, true), renamed])]).toEqual([2]);
+    const renamedKept = { id: 3, isAttuned: true, definition: { name: "Old Rusty", ddbName: TRANSFORMED } } as any;
+    expect([...droppedStateCopyIds([item(1, UNTRANSFORMED), renamedKept])]).toEqual([1]);
   });
 
   it("drops the Transformed copy when neither or both are attuned", () => {

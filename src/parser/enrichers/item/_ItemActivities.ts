@@ -913,6 +913,15 @@ export function moveItemUseToCast(enricher: DDBEnricherData, spell: string, spen
 }
 
 /**
+ * Whether a character import gave the item a nickname (DDB's custom name), which stays its name: an
+ * enricher that names the item after its family only does so without one.
+ */
+export function hasNickname(enricher: DDBEnricherData): boolean {
+  const parser = enricher.ddbParser as DDBItem | undefined;
+  return Boolean(parser?.ddbName && parser.name && parser.name !== parser.ddbName);
+}
+
+/**
  * The item's spent uses, or DDB's count when the parse already cleared the item's uses:
  * limitedUse.numberUsed on a character's item, chargesUsed on a party inventory item.
  */

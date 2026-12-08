@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { itemActivity, itemCast, itemProperty } from "./_ItemActivities";
+import { hasNickname, itemActivity, itemCast, itemProperty } from "./_ItemActivities";
 
 type TPrecipitState = "Gas" | "Liquid" | "Solid";
 
@@ -25,8 +25,8 @@ interface IPrecipitStateData {
  * ends it. The Reaction version (1 charge) forwards to the same activity.
  *
  * DDB ships a copy per state beside the base item. Every copy imports as the same staff; on a
- * character import the copies take the base name, a state copy arrives in its state (while
- * equipped and attuned) and only one copy is kept (STATE_COPIES in parser/character/inventory.ts).
+ * character import the copies take the base name (a nickname stays), a state copy arrives in its state (while
+ * equipped and attuned) and only one copy is kept (STATE_COPIES in parser/character/stateCopies.ts).
  * Munched copies keep DDB's names, as the compendium matches items by name, type and ruleset.
  *
  * Not automated: water breathing, moving through creatures and Disadvantage on Opportunity
@@ -355,7 +355,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
       : {};
     return {
       data: {
-        ...(this.ddbParser.isMuncher ? {} : { name: PrecipitTheFormless.BASE_NAME }),
+        ...(this.ddbParser.isMuncher || hasNickname(this) ? {} : { name: PrecipitTheFormless.BASE_NAME }),
         flags: {
           ddbimporter: flags,
         },

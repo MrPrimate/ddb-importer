@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import ThronesCommand from "./ThronesCommand";
+import { hasNickname } from "./_ItemActivities";
 
 /**
  * Hoopak (and Forcebreaker Hoopak, Hoopak of Throne's Command): one stick that is a melee weapon
@@ -11,8 +12,8 @@ import ThronesCommand from "./ThronesCommand";
  * weapon therefore stays the melee one and the Sling attack does not consume ammunition.
  *
  * The "(Ranged)" copy is reshaped into the same melee weapon, so either copy imports as the same
- * hoopak; on a character import it also takes the base name, and a character holding both copies
- * keeps only the melee one (STATE_COPIES in parser/character/inventory.ts). Munched copies keep
+ * hoopak; on a character import it also takes the base name (a nickname stays), and a character holding both copies
+ * keeps only the melee one (STATE_COPIES in parser/character/stateCopies.ts). Munched copies keep
  * DDB's names, as the compendium matches items by name, type and ruleset.
  */
 export default class Hoopak extends DDBEnricherData {
@@ -109,7 +110,7 @@ export default class Hoopak extends DDBEnricherData {
     return {
       ...thronesCommand,
       data: {
-        ...(this.ddbParser.isMuncher ? {} : { name }),
+        ...(this.ddbParser.isMuncher || hasNickname(this) ? {} : { name }),
         system: {
           type: { value: "martialM", baseItem: "hoopak" },
           damage: {

@@ -1,14 +1,14 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import type DDBItem from "../../item/DDBItem";
-import { itemProperty, setThrownAttackMode, thrownDamageAttack, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { hasNickname, itemProperty, setThrownAttackMode, thrownDamageAttack, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
 
 /**
  * Tordalfr's Rebuttal, a javelin that grows with the wielder's character level. DDB ships one
  * record per level ("(Lv. 13)") plus a parent describing every level, each carrying only its own
  * level's modifiers, so every record builds the same weapon from the text, gated by character
- * level, and a character import keeps one copy under the base name (STATE_COPIES in
- * parser/character/inventory.ts).
+ * level, and a character import keeps one copy under the base name or its nickname (STATE_COPIES in
+ * parser/character/stateCopies.ts).
  *
  * - 5th: the javelin reappears in the hand after a throw (Returning, a level-gated enchantment change).
  * - 9th: +1 to attack and damage rolls; thrown, an extra 1d6 lightning on a hit.
@@ -122,7 +122,7 @@ export default class TordalfrsRebuttal extends DDBEnricherData {
       // the activities carry their own uses; DDB's records put the bolt's limit on the item
       uses: { spent: 0, max: "", recovery: [] },
       data: {
-        ...(parser?.isMuncher ? {} : { name: TordalfrsRebuttal.BASE_NAME }),
+        ...(parser?.isMuncher || hasNickname(this) ? {} : { name: TordalfrsRebuttal.BASE_NAME }),
         ...(this.isAtgeirRecord ? { system: TordalfrsRebuttal.SNAERISPEAR_SYSTEM } : {}),
       },
       func: ({ enricher }) => {
