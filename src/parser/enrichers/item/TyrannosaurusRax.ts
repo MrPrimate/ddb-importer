@@ -1,5 +1,4 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import utils from "../../../lib/Utils";
 import { itemFeature } from "./_ItemActivities";
 
 /**
@@ -23,9 +22,9 @@ export default class TyrannosaurusRax extends DDBEnricherData {
     return true;
   }
 
-  /** The dnd5e identifier the parser gives this record, which the AC5e condition matches. */
+  /** The dnd5e identifier the parser gives this item (from a character's nickname), which the AC5e condition matches. */
   get axeIdentifier(): string {
-    return utils.referenceNameString(this.ddbName.toLowerCase());
+    return this.documentIdentifier;
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

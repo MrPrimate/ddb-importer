@@ -842,13 +842,14 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     if (activity.type === "attack") return;
     if (foundry.utils.getProperty(overrideData, "data.visibility.requireMagic") !== undefined) return;
     const parser = this.ddbParser as unknown as {
+      ddbName?: string;
       ddbItem?: { isAttuned?: boolean };
       ddbDefinition?: { canAttune?: boolean; name?: string };
     } | undefined;
     if (!parser?.ddbItem || !parser.ddbDefinition) return;
-    // mirrors DDBItem's attunement: Spell Gems only take optional attunement
+    // mirrors DDBItem's attunement: Spell Gems only take optional attunement, whatever a character calls one
     const requiresAttunement = (parser.ddbItem.isAttuned || parser.ddbDefinition.canAttune)
-      && !parser.ddbDefinition.name?.startsWith("Spell Gem");
+      && !(parser.ddbName ?? parser.ddbDefinition.name)?.startsWith("Spell Gem");
     if (!requiresAttunement) return;
     foundry.utils.setProperty(activity, "visibility.requireMagic", true);
   }

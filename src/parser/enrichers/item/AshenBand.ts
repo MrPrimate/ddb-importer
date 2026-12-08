@@ -20,8 +20,9 @@ export default class AshenBand extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     const name = this.data.name;
+    const variant = this.ddbName;
     const effects: IDDBEffectHint[] = [];
-    if ((/Might/).test(name)) {
+    if ((/Might/).test(variant)) {
       const bonus = (/\+(\d+) bonus to damage rolls for melee weapon attacks/i).exec(this.ringText)?.[1] ?? "1";
       effects.push({
         name: `${name}: Melee Damage`,
@@ -31,7 +32,7 @@ export default class AshenBand extends DDBEnricherData {
         ],
       });
     }
-    if ((/Vengeance/).test(name)) {
+    if ((/Vengeance/).test(variant)) {
       const bonus = (/\+(\d+) bonus to damage rolls made with ranged weapons/i).exec(this.ringText)?.[1] ?? "2";
       effects.push({
         name: `${name}: Ranged Damage`,
@@ -41,7 +42,7 @@ export default class AshenBand extends DDBEnricherData {
         ],
       });
     }
-    if ((/Courage/).test(name) && (/Advantage on saving throws/i).test(this.ringText)) {
+    if ((/Courage/).test(variant) && (/Advantage on saving throws/i).test(this.ringText)) {
       effects.push({
         name: `${name}: Courage`,
         ac5eOnly: true,

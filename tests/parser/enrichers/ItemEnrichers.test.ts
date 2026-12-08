@@ -15234,6 +15234,17 @@ describe("renamed character items read DDB's own name", () => {
     expect(renamed(ItemEnrichers.DragonhideBelt, "Belt +1", "Dragonhide Belt, +3").bonus).toBe("3");
   });
 
+  it("reads sizes, tiers and crystal types from DDB's name", () => {
+    expect(renamed(ItemEnrichers.TrollsBloodElixir, "Red Drink", "Troll's Blood Elixir (Supreme)").amount).toBe("8");
+    expect(renamed(ItemEnrichers.TrollsBloodElixir, "Troll's Blood Elixirs", "Troll's Blood Elixir (Greater)").isCatalog).toBe(false);
+    expect(renamed(ItemEnrichers.MindCrystal, "Thinky", "Mind Crystal (Quickened)").crystalType).toBe("Quickened");
+  });
+
+  it("matches the AC5e critical range to the identifier the parser gives a renamed axe", () => {
+    expect(renamed(ItemEnrichers.AxeOfTheGallopingHeadsman, "Chopper", "Axe of the Galloping Headsman, +3").axeIdentifier).toBe("chopper");
+    expect(renamed(ItemEnrichers.TyrannosaurusRax, "Rexy", "Tyrannosaurus Rax").axeIdentifier).toBe("rexy");
+  });
+
   it("reads a Beast from a nickname only when DDB's record names none", () => {
     expect(renamed(ItemEnrichers.NecklaceOfTheBeastlyFamiliar, "Necklace (Wolf)", "Necklace of the Beastly Familiar (Mammoth)").beastName).toBe("Mammoth");
     expect(renamed(ItemEnrichers.NecklaceOfTheBeastlyFamiliar, "Necklace (Wolf)", "Necklace of the Beastly Familiar").beastName).toBe("Wolf");

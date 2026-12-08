@@ -1,5 +1,4 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import type DDBItem from "../../item/DDBItem";
 import { itemUses } from "./_ItemActivities";
 
 /**
@@ -24,7 +23,7 @@ export default class MindCrystal extends DDBEnricherData {
 
   /** From DDB's own name, which a legacy postfix or a character's rename does not change. */
   get crystalType(): string | undefined {
-    const name = (this.ddbParser as DDBItem | undefined)?.ddbDefinition?.name ?? this.data.name ?? "";
+    const name = this.ddbName;
     return Object.keys(MindCrystal.EFFECTS).find((type) => name.includes(`(${type})`));
   }
 

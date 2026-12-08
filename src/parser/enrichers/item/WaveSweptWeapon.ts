@@ -1,5 +1,4 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
 
@@ -18,7 +17,7 @@ export default class WaveSweptWeapon extends DDBEnricherData {
     if (!hasItemSource(this, 301)) {
       return 0;
     }
-    const name = (this.ddbParser as DDBItem).ddbDefinition.name;
+    const name = this.ddbName;
     return ({ Barnacled: 1, Aquatic: 2, Ascendant: 3 } as Record<string, number>)[name.split(" ")[0]] ?? 0;
   }
 

@@ -1770,6 +1770,12 @@ describe("item enricher default activity visibility", () => {
     applyDefault.call(enricherFor({ canAttune: true, name: "Spell Gem (Ruby)" }), gem, {});
     expect(gem.visibility).toBeUndefined();
 
+    // a character's nickname for the gem
+    const renamedGem: any = { type: "utility" };
+    const renamed = enricherFor({ canAttune: true, name: "Ruby" });
+    applyDefault.call({ ...renamed, ddbParser: { ...renamed.ddbParser, ddbName: "Spell Gem (Ruby)" } }, renamedGem, {});
+    expect(renamedGem.visibility).toBeUndefined();
+
     const optedOut: any = { type: "utility", visibility: { requireMagic: false } };
     applyDefault.call(enricherFor({ canAttune: true }), optedOut, { data: { visibility: { requireMagic: false } } });
     expect(optedOut.visibility.requireMagic).toBe(false);

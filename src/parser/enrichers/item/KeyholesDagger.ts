@@ -1,5 +1,4 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import { hasItemSource, itemActivity, itemUses } from "./_ItemActivities";
 
@@ -19,7 +18,7 @@ export default class KeyholesDagger extends DDBEnricherData {
     if (!hasItemSource(this, 301)) {
       return 0;
     }
-    const name = (this.ddbParser as DDBItem).ddbDefinition.name;
+    const name = this.ddbName;
     return ({ Three: 1, Ten: 2, Many: 3 } as Record<string, number>)[name.split(" ")[0]] ?? 0;
   }
 

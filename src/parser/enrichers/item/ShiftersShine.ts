@@ -13,7 +13,7 @@ export default class ShiftersShine extends DDBEnricherData {
   static DRINK = "Drink";
 
   get hasAlterSelf(): boolean {
-    return recordRarity(this.data.name ?? "") !== "common";
+    return recordRarity(this.ddbName) !== "common";
   }
 
   override get stopDefaultActivity(): boolean {

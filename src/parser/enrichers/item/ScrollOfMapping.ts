@@ -13,7 +13,7 @@ export default class ScrollOfMapping extends DDBEnricherData {
   static LOCATE = "Locate on Map";
 
   get isVeryRare(): boolean {
-    return rarityAtLeast(this.data.name ?? "", "very rare", "uncommon");
+    return rarityAtLeast(this.ddbName, "very rare", "uncommon");
   }
 
   override get stopDefaultActivity(): boolean {

@@ -1,5 +1,4 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import utils from "../../../lib/Utils";
 
 /**
  * Axe of the Galloping Headsman: +1 Rare, +2 Very Rare, +3 Legendary, each tier adding properties.
@@ -41,9 +40,9 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
     return this.bonuses.length > 1;
   }
 
-  /** The dnd5e identifier the parser gives this record, which the AC5e condition matches. */
+  /** The dnd5e identifier the parser gives this item (from a character's nickname), which the AC5e condition matches. */
   get axeIdentifier(): string {
-    return utils.referenceNameString(this.ddbName.toLowerCase());
+    return this.documentIdentifier;
   }
 
   override get clearAutoEffects(): boolean {

@@ -19,7 +19,7 @@ export default class TrollsBloodElixir extends DDBEnricherData {
 
   // the sizes heal 2, 4, 6 and 8
   get amount(): string {
-    const name = this.data.name;
+    const name = this.ddbName;
     if (name.includes("(Supreme)")) return "8";
     if (name.includes("(Superior)")) return "6";
     if (name.includes("(Greater)")) return "4";
@@ -28,7 +28,7 @@ export default class TrollsBloodElixir extends DDBEnricherData {
 
   // the "Troll's Blood Elixirs" catalog entry is not a potion
   get isCatalog(): boolean {
-    return this.data.name.endsWith("Elixirs");
+    return this.ddbName.endsWith("Elixirs");
   }
 
   override get type(): IDDBActivityType | null {

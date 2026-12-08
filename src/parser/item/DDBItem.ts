@@ -122,6 +122,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   originalName: string;
   /** DDB's own item name: `originalName` is the custom name on a renamed character item. */
   ddbName: string;
+  /** DDB's own item name as DDB spells it (`ddbName` is normalised), for matching DDB's other names. */
+  rawDDBName: string;
   name: string;
   parsingType: string | null;
   overrides: {
@@ -228,7 +230,8 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     this.is2024 = !this.is2014;
 
     this.originalName = utils.nameString(ddbItem.definition.name);
-    this.ddbName = utils.nameString(ddbItem.definition.ddbName ?? ddbItem.definition.name);
+    this.rawDDBName = ddbItem.definition.ddbName ?? ddbItem.definition.name;
+    this.ddbName = utils.nameString(this.rawDDBName);
     this.name = DDBDataUtils.getName(this.ddbData, ddbItem, this.raw?.character);
     this.#generateItemFlags();
 
@@ -247,7 +250,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       ?? [];
     this.characterEffectAbilities = foundry.utils.getProperty(this.raw?.character, "flags.ddbimporter.dndbeyond.effectAbilities") as I5eAbilities;
 
-    this.isContainer = this.ddbDefinition.isContainer && !DDBItem.NON_CONTAINERS.includes(this.ddbDefinition.name);
+    this.isContainer = this.ddbDefinition.isContainer && !DDBItem.NON_CONTAINERS.includes(this.rawDDBName);
     this.isContainerTag = this.ddbDefinition.tags.includes("Container");
     this.isOuterwearTag = this.ddbDefinition.tags.includes("Outerwear")
       || this.ddbDefinition.tags.includes("Footwear");
@@ -1699,11 +1702,11 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         this.parsingType = "wondrous";
         this.overrides.ddbType = this.ddbDefinition.subType;
         this.overrides.earlyProperties.add("foc");
-        if (this.ddbDefinition.name.toLowerCase().includes("wand")) {
+        if (this.rawDDBName.toLowerCase().includes("wand")) {
           this.systemType.value = "wand";
-        } else if (this.ddbDefinition.name.toLowerCase().includes("rod")) {
+        } else if (this.rawDDBName.toLowerCase().includes("rod")) {
           this.systemType.value = "rod";
-        } else if (this.ddbDefinition.name.toLowerCase().includes("staff")) {
+        } else if (this.rawDDBName.toLowerCase().includes("staff")) {
           this.documentType = "weapon";
           this.systemType.value = "simpleM";
           this.systemType.baseItem = "quarterstaff";
@@ -1766,7 +1769,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     this.documentType = "loot";
 
     if (this.isContainer
-      || (!DDBItem.NON_CONTAINERS.includes(this.ddbDefinition.name) && (["Mount", "Vehicle"].includes(this.ddbDefinition.subType ?? "")
+      || (!DDBItem.NON_CONTAINERS.includes(this.rawDDBName) && (["Mount", "Vehicle"].includes(this.ddbDefinition.subType ?? "")
       || ["Vehicle", "Mount"].includes(typeHint ?? "")))
     ) {
       this.overrides.ddbType = typeHint;
@@ -1847,7 +1850,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   #fallbackType() {
-    if (this.ddbDefinition.name.includes(" Ring") || this.ddbDefinition.name.startsWith("Ring ")) {
+    if (this.rawDDBName.includes(" Ring") || this.rawDDBName.startsWith("Ring ")) {
       this.documentType = "equipment";
       this.systemType.value = "ring";
       this.overrides.armorType = "ring";
@@ -1922,7 +1925,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   #determineType() {
     if (!this.ddbDefinition.filterType) {
-      if (this.ddbDefinition.name.startsWith("Spell Scroll:")) {
+      if (this.rawDDBName.startsWith("Spell Scroll:")) {
         this.documentType = "consumable";
         this.systemType.value = "scroll";
         this.parsingType = "scroll";
@@ -1965,7 +1968,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
           "bead of",
           "dust of",
           "elemental gem",
-        ].some((consumablePrefix) => this.ddbDefinition.name.toLowerCase().startsWith(consumablePrefix.toLowerCase()))) {
+        ].some((consumablePrefix) => this.rawDDBName.toLowerCase().startsWith(consumablePrefix.toLowerCase()))) {
           this.documentType = "consumable";
           this.systemType.value = "wondrous";
           this.parsingType = "consumable";
@@ -2313,7 +2316,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     let rarities = ItemRarity.fromDDB(label, this.ddbDefinition.magic);
     if (rarities.length === 0 && label === "Varies") {
       const siblings = (this.ddbData?.character?.inventory ?? []).map((item) => item.definition);
-      rarities = ItemRarity.forVaries(this.ddbDefinition.name, this.ddbDefinition.description, siblings);
+      rarities = ItemRarity.forVaries(this.rawDDBName, this.ddbDefinition.description, siblings);
     }
     this.data.system.rarities = rarities;
     if (label) {
@@ -2452,7 +2455,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
           return prof;
         });
 
-      const baseTool = toolProficiencies.find((allProf) => allProf.name.toLowerCase() === this.ddbDefinition.name.toLowerCase());
+      const baseTool = toolProficiencies.find((allProf) => allProf.name.toLowerCase() === this.rawDDBName.toLowerCase());
       if (baseTool) {
         baseItem = DDBToolProficiencies.getToolKey(baseTool);
         toolType = baseTool.toolType;
@@ -2954,7 +2957,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     // Repellent, Tej)
     const spentTrinket = this.systemType.value === "trinket" && !this.ddbDefinition.magic
       && (this.ddbDefinition.tags.includes("Consumable") || this.ddbDefinition.tags.includes("Explosives")
-        || DDBItem.SPENT_TRINKETS.includes(this.ddbDefinition.name));
+        || DDBItem.SPENT_TRINKETS.includes(this.rawDDBName));
     const autoDestroyValue = !["wand", "trinket", "ring", "wondrous"].includes(this.systemType.value ?? "")
       || this.isSpellwrought || spentTrinket;
     foundry.utils.setProperty(this.data, "system.uses.autoDestroy", autoDestroyValue);
@@ -3583,18 +3586,18 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     // ammunition item we can't classify would be hidden from any weapon that
     // does have a type. Fall back to the name inference rather than leave it blank.
     const ammoType = DDBItem.getPublisherAmmunitionTypeByName(
-      this.ddbDefinition.name,
+      this.rawDDBName,
       DDBSources.getDocumentSourceCategoryId(this.data),
     )
       ?? DICTIONARY.actor.proficiencies
         .find((prof) =>
           prof.type === "Ammunition"
           && (
-            prof.name.toLowerCase() === this.ddbDefinition.name.toLowerCase().split(",")[0].trim()
-            || prof.name.toLowerCase() === this.ddbDefinition.name.toLowerCase().split(" ")[0].trim()
+            prof.name.toLowerCase() === this.rawDDBName.toLowerCase().split(",")[0].trim()
+            || prof.name.toLowerCase() === this.rawDDBName.toLowerCase().split(" ")[0].trim()
           ),
         )?.ammunitionType
-      ?? DDBItem.inferAmmunitionType(this.ddbDefinition.name);
+      ?? DDBItem.inferAmmunitionType(this.rawDDBName);
 
     if (ammoType) {
       foundry.utils.setProperty(this.data, "system.type.subtype", ammoType);
@@ -3714,7 +3717,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       ? DICTIONARY.actor.abilities.find((a) => a.long === stated.toLowerCase())?.value
       : undefined;
     if (statedAbility) return statedAbility as T5eAbility;
-    const tool = DICTIONARY.actor.proficiencies.find((prof) => prof.name === this.ddbDefinition.name);
+    const tool = DICTIONARY.actor.proficiencies.find((prof) => prof.name === this.rawDDBName);
     return tool ? utils.getToolAbility(tool, { is2014: this.is2014 }) : "dex";
   }
 
@@ -3723,7 +3726,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     this.actionData.ability = this.#getToolAbility();
     if ("proficient" in this.data.system) {
       this.data.system.proficient = this.ddbData
-        ? this.#getToolProficiency(this.ddbDefinition.name, this.actionData.ability)
+        ? this.#getToolProficiency(this.rawDDBName, this.actionData.ability)
         : 0;
     }
     this._generateUses();
@@ -3872,7 +3875,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     } else if (this.ddbDefinition.attackType === 2) {
       // ranged only: stops a melee weapon whose name happens to match a pattern
       // (a "Bowstaff") from being handed an ammunition type and property.
-      const inferredAmmunitionType = DDBItem.inferAmmunitionType(this.ddbDefinition.type, this.ddbDefinition.name);
+      const inferredAmmunitionType = DDBItem.inferAmmunitionType(this.ddbDefinition.type, this.rawDDBName);
       if (inferredAmmunitionType) {
         foundry.utils.setProperty(this.data, "system.ammunition.type", inferredAmmunitionType);
         // some third party firearms carry Firearm/Reload/Magazine but no DDB
@@ -3954,7 +3957,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     if (DDBItem.optionalAttunementSections(this.ddbDefinition.description ?? "")) {
       this.data.system.attunement = "optional";
     } else if (this.ddbItem.isAttuned || this.ddbDefinition.canAttune) {
-      if (this.ddbDefinition.name.startsWith("Spell Gem")) {
+      if (this.rawDDBName.startsWith("Spell Gem")) {
         this.data.system.attunement = "optional";
       } else {
         this.data.system.attunement = "required";
@@ -4068,7 +4071,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
 
   #generateFoodProperties() {
     if (this.documentType !== "consumable" || this.systemType.value !== "food") return;
-    const property = DDBItem.foodProperty(this.ddbDefinition.name);
+    const property = DDBItem.foodProperty(this.rawDDBName);
     if (property) this.data.system.properties = utils.addToProperties(this.data.system.properties, property);
   }
 

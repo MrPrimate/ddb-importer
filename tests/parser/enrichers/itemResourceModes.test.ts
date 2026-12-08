@@ -56,7 +56,7 @@ describe("Arcana evolving weapon source guards", () => {
     const prototype = name.startsWith("Many") ? KeyholesDagger.prototype : WaveSweptWeapon.prototype;
     for (const sources of [[], [{ sourceId: 999, sourceType: 1 }], [{ sourceId: 301, sourceType: 2 }]]) {
       const enricher = Object.assign(Object.create(prototype), {
-        ddbParser: { ddbDefinition: { name, sources } },
+        ddbParser: { ddbName: name, ddbDefinition: { name, sources } },
       });
       expect(enricher.tier).toBe(0);
       expect(enricher.useDefaultAdditionalActivities).toBe(true);
@@ -70,7 +70,7 @@ describe("Arcana evolving weapon source guards", () => {
 describe("Keyholes Dagger forms", () => {
   it("add Strength and Dexterity to each form's attack instead of overriding the whole set", () => {
     const enricher = Object.assign(Object.create(KeyholesDagger.prototype), {
-      ddbParser: { ddbDefinition: { name: "Many Keyholes Dagger", sources: [{ sourceId: 301, sourceType: 1 }] } },
+      ddbParser: { ddbName: "Many Keyholes Dagger", ddbDefinition: { name: "Many Keyholes Dagger", sources: [{ sourceId: 301, sourceType: 1 }] } },
       is2014: false,
     });
     const forms = enricher.effects.filter((effect: any) => effect.name?.startsWith("Keyholes Form:"));

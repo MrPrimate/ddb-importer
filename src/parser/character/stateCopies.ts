@@ -8,7 +8,7 @@ import utils from "../../lib/Utils";
  * when none is attuned. The Transformed copy of a trick weapon comes last, as the Transformed state
  * is then assumed not to be active. Copies sharing the kept copy's name are separate items (two
  * plain Hoopaks), so only the other states are dropped. A nicknamed copy takes DDB's name back
- * (restoreStateCopyNames), as the enricher lookup reads it; the document keeps the nickname, which
+ * (restoreStateCopyNames), so its `originalName` and identifier name the state; the document keeps the nickname, which
  * DDBItem reads from the character's custom values.
  */
 const STATE_COPIES = [

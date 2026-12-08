@@ -68,7 +68,10 @@ export default class NecklaceOfTheBeastlyFamiliar extends DDBEnricherData {
     const entry = pack.index.find((i) => i.name === beast
       && foundry.utils.getProperty(i, "system.source.rules") === "2024");
     if (!entry) {
-      logger.warn(`${this.name}: no 2024 ${beast} in the monster compendium; munch it and re-import to link the Beast Transformation form`);
+      const message = `${this.name}: no 2024 ${beast} in the monster compendium; munch it and re-import to link the Beast Transformation form`;
+      // a nickname's parenthetical ("Gran's Necklace (cursed)") need not name a Beast at all
+      if (this.ddbName.includes("(")) logger.warn(message);
+      else logger.debug(message);
       return;
     }
     transform.profiles = [{
