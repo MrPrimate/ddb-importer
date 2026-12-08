@@ -985,10 +985,20 @@ export default class DDBMonsterFeatureFactory {
     for (const option of options) {
       // only the roll that starts the option spends a use or takes the area, the parser's first
       // activity: the save a hit calls for, a repeat save at the end of a turn or ongoing damage
-      // follows from it. One with a special activation is passed over for a later one with its own.
+      // follows from it. One with a special activation is passed over for a later one with its own,
+      // but never for a follow-up (a roll at the start or end of a turn, or the check that ends it):
+      // a trait's options all start special. An attack comes first and starts it whatever its
+      // activation, as do its other modes ("Attack against Object", a conditional attack).
       const activities = Object.values(option.system.activities ?? {});
-      const activity = activities.find((entry) => entry.activation?.type !== "special") ?? activities[0];
-      if (activity?.consumption) {
+      const followUp = (entry: I5eActivity) => ["turnStart", "turnEnd"].includes(entry.activation?.type ?? "") || entry.type === "check";
+      const first = activities[0]?.type === "attack"
+        ? activities[0]
+        : activities.find((entry) => entry.activation?.type !== "special" && !followUp(entry)) ?? activities[0];
+      const starts = first?.type === "attack"
+        ? activities.filter((entry) => entry === first || (entry.type === "attack" && entry.activation?.type === first.activation?.type))
+        : [first];
+      for (const activity of starts) {
+        if (!activity?.consumption) continue;
         const targets = (activity.consumption.targets ?? []).filter((consumption) => !(consumption.type === "itemUses" && !consumption.target));
         activity.consumption.targets = [
           ...targets,

@@ -277,6 +277,66 @@ describe("DDBMonsterFeatureFactory lead options", () => {
     expect(bite.data.system.activities.sav.consumption.targets).toEqual([]);
   });
 
+  it("spends the lead's use from each of an attack's modes, never its save", () => {
+    const bite = feature("Venom Bite", "<p><strong>Venom Bite.</strong> Melee Weapon Attack. Hit: 7 (2d6) Poison damage, or 14 (4d6) Poison damage while enlarged, and the target must make a DC 12 Constitution saving throw.</p>", { type: "attack" });
+    const extra = (type: string) => ({
+      type,
+      activation: { type: "action" },
+      consumption: { targets: [], spellSlot: false },
+      target: { template: { type: "", size: "", units: "ft" }, affects: { type: "creature" } },
+      range: { units: "" },
+    });
+    bite.data.system.activities.big = extra("attack");
+    bite.data.system.activities.sav = extra("save");
+    lead([
+      feature("Venoms", "<p><strong>Venoms (Recharge 5-6).</strong> The test snake uses one of the following venoms.</p>", { uses: "1", type: "utility", consumption: [own] }),
+      feature("Spit Venom", "<p><strong>Spit Venom.</strong> The snake spits venom.</p>"),
+      bite,
+    ]);
+    for (const id of ["abc", "big"]) {
+      expect(bite.data.system.activities[id].consumption.targets).toEqual([{ ...own, target: "feat:venoms" }]);
+    }
+    expect(bite.data.system.activities.sav.consumption.targets).toEqual([]);
+  });
+
+  it("spends a special attack option's use on the attack, not the save its hit calls for", () => {
+    const bite = feature("Venom Bite", "<p><strong>Venom Bite.</strong> Melee Weapon Attack. Hit: the target must make a DC 12 Constitution saving throw.</p>", { type: "attack" });
+    bite.data.system.activities.abc.activation = { type: "special" };
+    bite.data.system.activities.sav = {
+      type: "save",
+      activation: { type: "action" },
+      consumption: { targets: [], spellSlot: false },
+      target: { template: { type: "", size: "", units: "ft" }, affects: { type: "creature" } },
+      range: { units: "" },
+    };
+    lead([
+      feature("Venoms", "<p><strong>Venoms (Recharge 5-6).</strong> The test snake uses one of the following venoms.</p>", { uses: "1", type: "utility", consumption: [own] }),
+      feature("Spit Venom", "<p><strong>Spit Venom.</strong> The snake spits venom.</p>"),
+      bite,
+    ]);
+    expect(bite.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:venoms" }]);
+    expect(bite.data.system.activities.sav.consumption.targets).toEqual([]);
+  });
+
+  it("spends a trait option's use on its own special roll, not a turn-end repeat", () => {
+    const sleep = feature("Sleep Breath", "<p><strong>Sleep Breath.</strong> The drake exhales sleep gas. It repeats the saving throw at the end of each of its turns.</p>");
+    sleep.data.system.activities.abc.activation = { type: "special" };
+    sleep.data.system.activities.rep = {
+      type: "save",
+      activation: { type: "turnEnd" },
+      consumption: { targets: [], spellSlot: false },
+      target: { template: { type: "", size: "", units: "ft" }, affects: { type: "creature" } },
+      range: { units: "" },
+    };
+    lead([
+      feature("Breath Weapons", "<p><strong>Breath Weapons (Recharge 5-6).</strong> The drake uses one of the following breath weapons.</p>", { uses: "1", type: "utility", consumption: [own] }),
+      feature("Fire Breath", "<p><strong>Fire Breath.</strong> The drake exhales fire.</p>"),
+      sleep,
+    ]);
+    expect(sleep.data.system.activities.abc.consumption.targets).toEqual([{ ...own, target: "feat:breath-weapons" }]);
+    expect(sleep.data.system.activities.rep.consumption.targets).toEqual([]);
+  });
+
   it("gives options with no area the lead's, and reads 'as detailed below'", () => {
     const [, first, second] = lead([
       feature("Roar", "<p><strong>Roar (3/Day).</strong> The test sphinx roars, and the effect is different, as detailed below. Each creature within 30 feet must make a saving throw.</p>", { uses: "3", type: "utility", consumption: [own], template: "radius" }),
