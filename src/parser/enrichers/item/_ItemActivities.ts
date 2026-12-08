@@ -438,6 +438,15 @@ export function objectFormTransform({ form, condition, activationType = "action"
   };
 }
 
+/**
+ * How many pieces DDB counts in one of the item's bundles (1,000 ball bearings, 20 caltrops): DDB's
+ * quantity counts the pieces, so gear used a bag at a time spends this many. 1 when it is no bundle.
+ */
+export function bundleSize(enricher: DDBEnricherData): number {
+  const size = Number(foundry.utils.getProperty(enricher.ddbParser?.ddbDefinition ?? {}, "bundleSize"));
+  return Number.isInteger(size) && size > 1 ? size : 1;
+}
+
 /** The id `itemActivity` and `itemProperty` give the activity they build. */
 export function itemActivityId(name: string): string {
   return utils.namedIDStub(name, { prefix: "ddbItem" });

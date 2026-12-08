@@ -1,10 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemFeature } from "./_ItemActivities";
+import { bundleSize, itemFeature } from "./_ItemActivities";
 
 /**
  * Spilling the bag rolls nothing: it places a 10-foot square whose region fires the
  * "Ball Bearings Save" activity against each creature that enters, and that save knocks the
- * creature that fails it Prone. The 2024 bearings are recovered in 10 minutes .
+ * creature that fails it Prone. The 2024 bearings are recovered in 10 minutes. DDB counts the
+ * bearings by the piece (a bag is 1,000), so a spill spends a bag's worth of the item's own
+ * quantity, a second bag in the stack staying for a second spill, and recovering gives it back.
  */
 export default class BallBearings extends DDBEnricherData {
 
@@ -18,6 +20,7 @@ export default class BallBearings extends DDBEnricherData {
       targetType: "creature",
       activationType: "action",
       addItemConsume: true,
+      itemConsumeValue: `${bundleSize(this)}`,
       data: {
         target: {
           override: true,
@@ -53,7 +56,7 @@ export default class BallBearings extends DDBEnricherData {
       : [itemFeature("Recover Ball Bearings", {
         activationType: "minute",
         activationValue: 10,
-        charges: "-1",
+        charges: `-${bundleSize(this)}`,
         condition: "Once the bearings are gathered up, delete the spilled area",
       })];
     return [
@@ -93,6 +96,10 @@ export default class BallBearings extends DDBEnricherData {
       },
       ...recover,
     ];
+  }
+
+  override get override(): IDDBOverrideData {
+    return { spendOwnQuantity: true, trackingEffect: false };
   }
 
   override get effects(): IDDBEffectHint[] {

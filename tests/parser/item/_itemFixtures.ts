@@ -53,7 +53,8 @@ export async function importFixtureItems(definitions: any[], compendium: boolean
     equipped: false,
     id: index + 1,
     isAttuned: false,
-    quantity: 1,
+    // a bundle by the piece, as the muncher's inventory (DDBItemsImporter.getCharacterInventory)
+    quantity: definition.bundleSize ? definition.bundleSize : 1,
     definition,
     limitedUse: null,
   }));
