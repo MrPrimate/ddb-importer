@@ -37,6 +37,8 @@ export default class MasqueradersBrooch extends DDBEnricherData {
       [MasqueradersBrooch.SPELL]: {
         activation: { type: "action", value: 1, condition: "While wearing or holding the brooch: the Change Appearance option only" },
         ignoreProperties: ["concentration"],
+        // the 2014 SRD spell names its effect "Changed Appearance"
+        profiles: ["Change Appearance", "Changed Appearance"],
       },
     });
   }

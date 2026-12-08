@@ -6875,6 +6875,7 @@ describe("Arcana Unleashed: Deadfall item pass (2026-12-03)", () => {
     await brooch.cleanup();
     expect(alter.spell.properties).toContain("concentration");
     expect(alter).toMatchObject({ activation: { type: "action", override: true }, uses: { max: "" }, consumption: { targets: [] } });
+    expect((alter as any).flags.ddbimporter.castProfiles).toEqual(["Change Appearance", "Changed Appearance"]);
   });
 
   it("casts the ring of candor's Zone of Truth once per dawn at DC 13", async () => {

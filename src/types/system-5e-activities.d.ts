@@ -215,6 +215,8 @@ global {
         castLevelRider?: string;
         /** Spends its own item's stack: the material target is bound to the stack in use (ownMaterialConsumption). */
         ownMaterial?: boolean;
+        /** A cast offering only these options of its spell (profile or activity names); see hooks/init/castProfiles. */
+        castProfiles?: string[];
       };
       dnd5e?: {
         /** Id of the applied enchantment (same item) this rider activity was created for; removed with it. */

@@ -771,6 +771,12 @@ interface IItemCastDetails {
   target?: Omit<I5eActivityTarget, "override">;
   /** false keeps the cast out of the spellbook, for a cast that is only a result of another activity */
   spellbook?: boolean;
+  /**
+   * the only options the cast spell offers (enchantment profile, activity or applied effect names),
+   * for an item limited to some of a spell's options (Alter Self's Change Appearance); applied to the
+   * cached spell when dnd5e creates it (`hooks/init/castProfiles.ts`)
+   */
+  profiles?: string[];
 }
 
 /**
@@ -804,6 +810,7 @@ export function setItemCastDetails(
     if (details.duration) foundry.utils.setProperty(activity, "duration", { ...details.duration, override: true });
     if (details.target) foundry.utils.setProperty(activity, "target", { ...details.target, override: true });
     if (details.spellbook !== undefined) foundry.utils.setProperty(activity, "spell.spellbook", details.spellbook);
+    if (details.profiles?.length) foundry.utils.setProperty(activity, "flags.ddbimporter.castProfiles", details.profiles);
   }
 }
 
