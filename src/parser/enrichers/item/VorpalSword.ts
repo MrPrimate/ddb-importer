@@ -40,7 +40,7 @@ export default class VorpalSword extends DDBEnricherData {
     if (read) return read;
     const modifier = definition?.grantedModifiers?.find((mod) => mod.type === "damage" && mod.subType === "slashing"
       && (/\bImmune to Slashing\b/i).test(mod.restriction ?? ""));
-    // dice, then the value, then the fixed value, as the parser reads a damage modifier
+    // dice, then the value, then the fixed value, as the item parser's getDamageParts reads a damage modifier
     const dice = (modifier?.dice ?? modifier?.die)?.diceString?.trim();
     if (dice) return dice;
     const flat = modifier?.value || modifier?.fixedValue;
@@ -105,8 +105,13 @@ export default class VorpalSword extends DDBEnricherData {
     const extra = this.extraDamage;
     // with no amount the restriction attack stays, as the only place the damage is
     if (!activities || !extra) return;
+    // only the slashing extra's attack: other damage sharing the restriction keeps its own
+    const slashingOnly = (activity: I5eActivity) => ((activity as { damage?: { parts?: I5eDamagePart[] } }).damage?.parts ?? [])
+      .every((part) => [...(part.types ?? [])].every((type) => type === "slashing"));
     for (const [id, activity] of Object.entries(activities)) {
-      if (activity.type === "attack" && VorpalSword.IMMUNE_RESTRICTION.test(activity.name ?? "")) delete activities[id];
+      if (activity.type === "attack" && VorpalSword.IMMUNE_RESTRICTION.test(activity.name ?? "") && slashingOnly(activity)) {
+        delete activities[id];
+      }
     }
     if (!this.extraAsCritical) return;
     for (const activity of Object.values(activities)) {

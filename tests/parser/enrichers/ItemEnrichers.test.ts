@@ -6660,8 +6660,10 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     const restriction = "Restriction: If the target is Immune to Slashing damage";
     const vorpalFor = (definition: Record<string, any>) => {
       const attack: any = { type: "attack", name: "", damage: { critical: { bonus: "1d4" }, parts: [] } };
-      const restricted: any = { type: "attack", name: restriction, damage: { parts: [] } };
-      const data = { name: "Vorpal Scimitar", type: "weapon", system: { activities: { attack, restricted } } };
+      const restricted: any = { type: "attack", name: restriction, damage: { parts: [{ types: ["slashing"] }] } };
+      // another damage DDB gave the same restriction keeps its attack
+      const radiant: any = { type: "attack", name: restriction, damage: { parts: [{ types: ["radiant"] }] } };
+      const data = { name: "Vorpal Scimitar", type: "weapon", system: { activities: { attack, restricted, radiant } } };
       const vorpal = named(ItemEnrichers.VorpalSword, "Vorpal Scimitar", data, definition);
       Object.defineProperty(vorpal, "extraAsCritical", { get: () => true });
       return { vorpal, data, attack };
@@ -6670,7 +6672,7 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     const dice = vorpalFor({ description: "<p>It instead takes an extra <strong>6d8</strong>&nbsp;slashing damage from the hit.</p>" });
     await dice.vorpal.cleanup();
     expect(dice.attack.damage.critical.bonus).toBe("1d4 + 6d8[slashing]");
-    expect(Object.keys(dice.data.system.activities)).toEqual(["attack"]);
+    expect(Object.keys(dice.data.system.activities)).toEqual(["attack", "radiant"]);
 
     const immune = "If the target is Immune to Slashing damage";
     // the slashing modifier, not another sharing its restriction
@@ -6694,7 +6696,7 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     // with no amount at all the restriction attack stays
     const none = vorpalFor({ description: "<p>Other wording.</p>" });
     await none.vorpal.cleanup();
-    expect(Object.keys(none.data.system.activities)).toEqual(["attack", "restricted"]);
+    expect(Object.keys(none.data.system.activities)).toEqual(["attack", "restricted", "radiant"]);
   });
 
   it("keeps the Hag Eye and Spirit Board description utilities free, with charged fallbacks for missing spells", () => {
