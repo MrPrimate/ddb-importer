@@ -698,6 +698,21 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   static CRIT_SUBSET_RESTRICTION = /\bcrit(?:ical hit)?\b.*?\b(?:vs\.?|against)\s+(?:an?\s+)?([a-z][a-z -]*?)(?=\s+when\b|\s+with\b|[.,;:]|$)/i;
 
   /**
+   * Whether a "Restriction:" attack also rolls the weapon's own damage: the text says a hit "takes" or
+   * "deals an extra" amount (or "deal", "dealing"), and one sentence names this modifier's dice after
+   * "extra" ("takes an extra 1d8 Force damage, or an extra 4d8 against a Giant"; "this extra damage
+   * increases to 2d6").
+   * A restriction for damage to yourself or from a separate effect names other dice ("you take 1d6",
+   * "Replaces d8"), so it rolls its own damage alone.
+   */
+  static restrictionIncludesBase(description: string | null | undefined, damagePart: string): boolean {
+    const text = (description ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ");
+    if (!(/\b(?:takes?|taking|deals?|dealing) an extra\b/i).test(text)) return false;
+    const dice = damagePart.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`\\bextra\\b[^.]*?\\b${dice}\\b`, "i").test(text);
+  }
+
+  /**
    * The damage activity name for extra critical hit damage against a kind of creature, "Extra
    * Crit Damage vs Undead"; null when the restriction is not one.
    */
@@ -1542,8 +1557,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
             });
             restrictions.push(mod.restriction);
           } else if (!viciousWeapon) {
-            const includeBaseRegex = /takes an extra/i;
-            const includeBaseDamage = includeBaseRegex.test(this.ddbDefinition.description);
+            const includeBaseDamage = DDBItem.restrictionIncludesBase(this.ddbDefinition.description, damagePart);
 
             const naturalTwenty = DDBItem.NATURAL_TWENTY_RESTRICTION.test(mod.restriction);
             const criticalBonus = naturalTwenty

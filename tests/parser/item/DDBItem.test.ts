@@ -214,6 +214,23 @@ describe("DDBItem.UNCONDITIONAL_RESTRICTION", () => {
   });
 });
 
+describe("DDBItem.restrictionIncludesBase", () => {
+  it("adds the weapon's damage when a sentence names the modifier's dice as extra damage", () => {
+    expect(DDBItem.restrictionIncludesBase("<p>Against a goblin, the blade deals an extra 2d6 cold damage.</p>", "2d6")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d4 fire damage.</p>", "1d4")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d6 force damage, or an extra 3d6 against a golem.</p>", "3d6")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d6 acid damage.</p><p>That extra damage increases to 2d6 at night.</p>", "2d6")).toBe(true);
+  });
+
+  it("rolls the restricted damage alone when the extra damage sentence names other dice, or none is extra", () => {
+    // damage to the wielder, or a separate effect DDB filed as a restriction
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d6 force damage. You take 4d6 force damage when it backfires.</p>", "4d6")).toBe(false);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d8 fire damage.</p>", "1")).toBe(false);
+    expect(DDBItem.restrictionIncludesBase("<p>Against a goblin, the blade deals 2d6 cold damage.</p>", "2d6")).toBe(false);
+    expect(DDBItem.restrictionIncludesBase(null, "2d6")).toBe(false);
+  });
+});
+
 describe("DDBItem.restrictionName", () => {
   it.each([
     ["if the target is a Construct, an Elemental, or a Giant.", "Restriction: targets a Construct, an Elemental, or a Giant."],
