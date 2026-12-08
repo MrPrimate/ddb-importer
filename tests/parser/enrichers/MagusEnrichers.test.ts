@@ -197,6 +197,11 @@ describe("Spell component items", () => {
     expect(effect.options.transfer).toBe(false);
     expect(effect.changes).toEqual([expect.objectContaining({ key: "system.attributes.ac.formulas", value: "15 + @abilities.dex.mod" })]);
   });
+
+  it("destroy themselves only when they parse as consumables", () => {
+    expect(build(AdamantScale, { name: "Adamant Scale", data: { type: "equipment" } }).override.uses).not.toHaveProperty("autoDestroy");
+    expect(build(AdamantScale, { name: "Adamant Scale", data: { type: "consumable" } }).override.uses.autoDestroy).toBe(true);
+  });
 });
 
 describe("Restless Cremains", () => {
