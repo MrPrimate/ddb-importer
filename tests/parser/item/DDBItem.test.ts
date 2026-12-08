@@ -298,7 +298,8 @@ describe("DDBItem.inferAmmunitionType", () => {
     ["Light Crossbow (Wooden Bolts)", "crossbowBolt"],
     ["Composite Longbow", "arrow"],
     ["Shortbow (Wooden Arrows)", "arrow"],
-    ["Tommybow, heavy", "arrow"],
+    // the tommybows are repeating crossbows (Heliana's Guide to Monster Hunting)
+    ["Tommybow, heavy", "crossbowBolt"],
     ["Hoopak", "slingBullet"],
     ["Repeater Needler", "blowgunNeedle"],
   ])("infers %s as %s", (name, expected) => {
