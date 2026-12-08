@@ -16,9 +16,15 @@ export default class PotionOfFog extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Fog Cloud": {
-        activation: { type: "bonus", value: 1, condition: "Drink the potion: the cloud is centred on you and moves with you; as an action you can expel the rest so it stays in that space for the duration" },
+        activation: { type: "bonus", value: 1, condition: "Drink the potion: the cloud is centred on you and moves with you; as an action you can expel the rest so it stays in that space for the rest of the hour (detach the area from your token)" },
         range: { value: "", units: "self" },
         ignoreProperties: ["concentration"],
+        duration: { value: "1", units: "hour", special: "" },
+        // a radius is an emanation that follows the drinker's token; expelling detaches it by hand
+        target: {
+          affects: { type: "creature", count: "", choice: false, special: "" },
+          template: { contiguous: false, type: "radius", size: "20", units: "ft", count: "1" },
+        },
       },
     });
   }

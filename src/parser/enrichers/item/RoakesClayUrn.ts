@@ -17,6 +17,7 @@ export default class RoakesClayUrn extends DDBEnricherData {
       name: "Seal a Spirit",
       activationCondition: "One spirit that can see or hear you; a spirit of challenge rating 3 or higher succeeds automatically. On a failed save use Spirit Sealed",
       targetType: "creature",
+      targetCount: "1",
       noTemplate: true,
       addItemConsume: true,
       // nothing while the urn is unused (dnd5e skips a zero cost); refused once a spirit is sealed

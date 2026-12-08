@@ -12,7 +12,7 @@ export default class ScuttlingLantern extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Light the Lantern",
-      activationCondition: "Touch the lantern; touch it again to snuff it out. Once on each of your turns command it to move up to 20 feet, or to follow within 10 feet of you",
+      activationCondition: "Touch the lantern; touch it again to snuff it out (delete the Scuttling Lantern effect). Once on each of your turns command it to move up to 20 feet, or to follow within 10 feet of you",
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },

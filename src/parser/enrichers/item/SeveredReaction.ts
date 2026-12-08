@@ -42,7 +42,7 @@ export default class SeveredReaction extends DDBEnricherData {
     return [
       itemActivity(SeveredReaction.REACTION, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationType: "special",
-        activationCondition: "When you take a second Reaction this round: lose hit points equal to half your level",
+        activationCondition: "When you take a second Reaction this round: lose hit points equal to half your level (from your current hit points, not temporary hit points)",
         data: {
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "floor(@details.level / 2)", types: [] })] },
           duration: { value: "", units: "inst", special: "", override: true },

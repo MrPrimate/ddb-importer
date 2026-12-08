@@ -98,8 +98,9 @@ export default class RatatamsGlowskinElixir extends DDBEnricherData {
         ],
         options: {
           transfer: false,
-          durationSeconds: null,
-          description: "Your glowing skin sheds bright light in a 10-foot radius and dim light for an additional 10 feet. Delete this effect to diminish the light again; it ends with the potion.",
+          // an applied effect, not one of the enchantment's riders, so it does not end with the potion
+          durationSeconds: 28800,
+          description: "Your glowing skin sheds bright light in a 10-foot radius and dim light for an additional 10 feet. Delete this effect to diminish the light again, and when the potion ends or after the flare.",
         },
       },
       {

@@ -583,14 +583,18 @@ describe("item region enter rules", () => {
 });
 
 describe("Obojima: Tales from the Tall Grass Lunar weapons", () => {
-  it("hints Obojima's moonlight weapons to the Lunar Weapon, and its Fan and Frying Pan by name", () => {
+  it("hints Obojima's moonlight weapons to the Lunar Weapon, and its Fan, Frying Pan and Shepherd Crook by name", () => {
     const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
     expect(enricher.NAME_HINTS["Lunar Battleaxe"]).toBe("Lunar Weapon");
     expect(enricher.NAME_HINTS["Lunar Iron Tea Kettle"]).toBe("Lunar Weapon");
     expect(enricher.ENRICHERS["Lunar Weapon"]).toBe(ItemEnrichers.LunarWeapon);
     // the exact hints exist so another book's "Lunar" item is not caught
     expect(enricher.NAME_HINTS["Ring of Lunar Might"]).toBeUndefined();
-    for (const [name, Enricher] of [["Lunar Fan", ItemEnrichers.LunarFan], ["Lunar Frying Pan", ItemEnrichers.LunarFryingPan]] as [string, unknown][]) {
+    for (const [name, Enricher] of [
+      ["Lunar Fan", ItemEnrichers.LunarFan],
+      ["Lunar Frying Pan", ItemEnrichers.LunarFryingPan],
+      ["Lunar Shepherd Crook", ItemEnrichers.LunarShepherdCrook],
+    ] as [string, unknown][]) {
       expect(enricher.NAME_HINTS[name]).toBeUndefined();
       // an include hint inside the name would beat the name loader
       expect(Object.keys(enricher.NAME_HINT_INCLUDES).filter((key) => name.includes(key))).toEqual([]);
@@ -623,7 +627,8 @@ describe("Obojima: Tales from the Tall Grass Splinter weapons and gated names", 
     expect(resolveFrom("Splinter Bow", 160)).toBeNull();
   });
 
-  it.each([["Paranoia", "Paranoia"], ["Pot Lid", "PotLid"], ["Potion of Fog", "PotionOfFog"], ["Slugskin", "Slugskin"]])(
+  it.each([["Paranoia", "Paranoia"], ["Pot Lid", "PotLid"], ["Potion of Fog", "PotionOfFog"], ["Slugskin", "Slugskin"],
+    ["Potion of Healing Touch", "PotionOfHealingTouch"]])(
     "resolves %s only on an Obojima item", (name, expected) => {
       expect(resolveFrom(name, 160)).toBe(expected);
       expect(resolveFrom(name, 1)).toBeNull();

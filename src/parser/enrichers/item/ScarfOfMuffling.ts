@@ -48,6 +48,8 @@ export default class ScarfOfMuffling extends DDBEnricherData {
       {
         name: "Muffled",
         activityMatch: "Throw the Scarf",
+        // Silenced is the status midi and AC5e read to stop Verbal spells
+        statuses: ["Silenced"],
         options: {
           transfer: false,
           durationSeconds: null,

@@ -74,6 +74,8 @@ export default class PumpkinPatchGuard extends DDBEnricherData {
         name: "Pumpkin Patch Guard: Faerie Fire",
         activityMatch: PumpkinPatchGuard.GAZE,
         changes: [
+          // can't benefit from being Invisible, as Starry Wisp and Faerie Fire do it
+          helper.conditionImmunityChange("invisible"),
           helper.upgradeChange("10", 20, "token.light.dim"),
           helper.overrideChange("#e8862a", 20, "token.light.color"),
           helper.overrideChange("0.65", 20, "token.light.alpha"),

@@ -9,15 +9,16 @@ import DICTIONARY from "../../config/dictionary/dictionary";
 /**
  * Obojima: Tales from the Tall Grass moonlight weapons hinted to item/LunarWeapon.ts. Its Glaive, Halberd,
  * Lance, Quarterstaff and Spear share the Book of Ebon Tides Lunar Lances names, which hand them on; its
- * Fan and Frying Pan resolve by name to item/LunarFan.ts and item/LunarFryingPan.ts, keeping the Fan's
- * Deflect reaction and the Frying Pan's Guard bonus action.
+ * Fan, Frying Pan and Shepherd Crook resolve by name to item/LunarFan.ts, item/LunarFryingPan.ts and
+ * item/LunarShepherdCrook.ts, keeping the Fan's Deflect reaction, the Frying Pan's Guard and the
+ * crook's Hook bonus actions.
  */
 const LUNAR_WEAPONS = [
   "Battleaxe", "Bellow Flute", "Blowgun", "Boat Oar", "Boomerang", "Butterfly Staff", "Candlemaker's Club", "Club",
   "Dagger", "Dandelion Spear", "Dart", "Drive Shaft", "Field Spear", "Flail", "Greataxe", "Greatclub", "Greatsword",
   "Hand Crossbow", "Handaxe", "Heavy Crossbow", "Iron Tea Kettle", "Javelin", "Light Crossbow", "Light Hammer",
   "Lom Lom Dagger", "Longbow", "Longsword", "Mace", "Maul", "Morningstar", "Nakudama Bubble Rod", "Pike", "Rapier",
-  "Scimitar", "Secret Stone Sword", "Shepherd Crook", "Shortbow", "Shortsword", "Shovel", "Sickle", "Sling",
+  "Scimitar", "Secret Stone Sword", "Shortbow", "Shortsword", "Shovel", "Sickle", "Sling",
   "Tapper Sack", "Trident", "Umbrella", "Vaulter's Axe", "Vertebrae Sword", "War Pick", "Warhammer", "Whip",
 ];
 
@@ -35,7 +36,8 @@ const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
     "Merriment", "Mind Transfer", "New Life", "Static Shock",
     "Paradise Plumage", "Paranoia", "Pathseeking", "Perfect Memory", "Photosynthetic Skin", "Pig Snout", "Pigment",
     "Pocket Portal", "Pocket Stomach", "Pot Lid", "Potion of Attunement", "Potion of Exertion", "Potion of Fog",
-    "Potion of Freezing", "Potion of Reprieve", "Potion of Soft Steps", "Prickleskin", "Projected Thoughts",
+    "Potion of Freezing", "Potion of Healing Touch", "Potion of Reprieve", "Potion of Soft Steps", "Prickleskin",
+    "Projected Thoughts",
     "Pumpkin Patch Guard", "Punch Card", "Rapid Withdrawal", "Respiratory Distress", "Ruby Red Bike",
     "Scarf of Muffling", "Scuttling Lantern", "Sea Sink Boots", "Secret Path", "Seeking Smoke", "Severed Reaction",
     "Shadow Child", "Sharp Mind", "Shepherd Crook", "Sibling Purses", "Simulacrum Elixir", "Sky Swimming", "Slugskin",

@@ -42,6 +42,7 @@ export default class RapidWithdrawal extends DDBEnricherData {
       itemActivity(RapidWithdrawal.WITHDRAW, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "reaction",
         activationCondition: "When you take damage from a hostile creature: teleport up to 15 feet to an unoccupied space you can see",
+        midiUseCondition: "reaction == 'isDamaged'",
         data: {
           range: { value: "15", units: "ft", special: "", override: true },
           duration: { value: "", units: "inst", special: "", override: true },

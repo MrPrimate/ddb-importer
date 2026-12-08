@@ -2431,6 +2431,10 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", (
     expect(pan.activity).toEqual({ additionalDamageIncludeBase: true });
     expect(effect(pan, "Frying Pan Guard").changes[0]).toMatchObject({ key: "system.attributes.ac.bonus" });
     expect(afterFunc(pan, restricted())[1]).toEqual(["attack", "At Night", "At night"]);
+    const crook = ob(ItemEnrichers.LunarShepherdCrook, "Lunar Shepherd Crook", "weapon");
+    expect(crook.activity).toEqual({ additionalDamageIncludeBase: true });
+    expect(crook.additionalActivities[0].init.name).toBe("Hook");
+    expect(afterFunc(crook, restricted())[1]).toEqual(["attack", "At Night", "At night"]);
   });
 
   it("gives Obojima's Lunar Glaive the night attack and leaves Ebon Tides' its reach", () => {
@@ -2610,7 +2614,6 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
 
   it("tracks the long-lived flavour potions on the drinker", () => {
     for (const [Enricher, name] of [
-      [ItemEnrichers.Paranoia, "Paranoia"],
       [ItemEnrichers.Pathseeking, "Pathseeking"],
       [ItemEnrichers.PerfectMemory, "Perfect Memory"],
       [ItemEnrichers.Pigment, "Pigment"],
@@ -2651,6 +2654,10 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
       expect(potion.activity).toMatchObject({ name: "Drink", targetType: "self" });
       expect(effect(potion, name).options).toMatchObject({ transfer: false, durationSeconds: seconds });
     }
+    const paranoia = ob(ItemEnrichers.Paranoia, "Paranoia");
+    expect(paranoia.override?.trackingEffect).toBeUndefined();
+    expect(changes(effect(paranoia, "Paranoia"))).toEqual([["system.traits.ci.value", "surprised", "add"]]);
+    expect(effect(paranoia, "Paranoia").options.durationSeconds).toBe(28800);
     const salyri = ob(ItemEnrichers.SpiritOfSalyri, "Spirit of Salyri").effects;
     expect(salyri.map((hint: any) => changes(hint)[0][1])).toEqual(["lgt", "med", "hvy", "shl"]);
     expect(salyri[0]).toMatchObject({ name: "Spirit of Salyri: Light Armor", options: { durationSeconds: 86400 } });
@@ -2678,21 +2685,25 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
       [ItemEnrichers.RapidWithdrawal, "Rapid Withdrawal", "Withdraw", "1"],
       [ItemEnrichers.PumpkinPatchGuard, "Pumpkin Patch Guard", "Lantern Gaze", "1"],
       [ItemEnrichers.SeveredReaction, "Severed Reaction", "Second Reaction", ""],
+      [ItemEnrichers.StinkBrew, "Stink Brew", "Smell Duration", "4"],
+      [ItemEnrichers.PotionOfHealingTouch, "Potion of Healing Touch", "Healing Touch", "1"],
     ] as [TEnricher, string, string, string][]) {
       const potion = ob(Enricher, name);
       expect(potion.type).toBe("enchant");
       expect(potion.activity.data.duration.value).toBe(seconds);
-      expect(potion.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId(rider)]);
+      expect(potion.effects[1].data.flags.ddbimporter.activityRiders[0]).toBe(itemActivityId(rider));
     }
     expect(ob(ItemEnrichers.SeveredReaction, "Severed Reaction").activity.data.duration.units).toBe("perm");
     expect(ob(ItemEnrichers.SeveredReaction, "Severed Reaction").additionalActivities[0].overrides.data.damage.parts[0].custom)
       .toEqual({ enabled: true, formula: "floor(@details.level / 2)" });
-    expect(ob(ItemEnrichers.RapidWithdrawal, "Rapid Withdrawal").additionalActivities[0].overrides.activationType).toBe("reaction");
+    expect(ob(ItemEnrichers.RapidWithdrawal, "Rapid Withdrawal").additionalActivities[0].overrides)
+      .toMatchObject({ activationType: "reaction", midiUseCondition: "reaction == 'isDamaged'" });
 
     const pumpkin = ob(ItemEnrichers.PumpkinPatchGuard, "Pumpkin Patch Guard");
     expect(pumpkin.additionalActivities[0].overrides.data.target.template).toMatchObject({ type: "cone", size: "15" });
     const fire = effect(pumpkin, "Pumpkin Patch Guard: Faerie Fire");
     expect(fire.activityMatch).toBe("Lantern Gaze");
+    expect(changes(fire)[0]).toEqual(["system.traits.ci.value", "invisible", "add"]);
     expect(fire.ac5eChanges[0].key).toBe("flags.automated-conditions-5e.grants.attack.advantage");
     expect(fire.midiChanges[0].key).toBe("flags.midi-qol.grants.advantage.attack.all");
 
@@ -2708,6 +2719,8 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
     expect(effect(glow, "Ratatam's Glowskin Elixir: Blinded")).toMatchObject({ statuses: ["Blinded"], options: { durationSeconds: 60 } });
     expect(changes(effect(glow, "Ratatam's Glowskin Elixir: Intensified")))
       .toEqual([["token.light.bright", "10", "upgrade"], ["token.light.dim", "20", "upgrade"]]);
+    // applied to the actor, so it cannot outlast the potion's 8 hours
+    expect(effect(glow, "Ratatam's Glowskin Elixir: Intensified").options.durationSeconds).toBe(28800);
   });
 
   it("throws and pours the potions at what they affect", () => {
@@ -2726,7 +2739,20 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
     });
     expect(effect(repellent, "Repelled by Spirit Repellent").activitiesMatch).toEqual(["Drink", "Pour"]);
     const stink = ob(ItemEnrichers.StinkBrew, "Stink Brew");
-    expect(stink.activity.data).toMatchObject({ roll: { formula: "1d4" }, target: { template: { type: "radius", size: "15" } } });
+    expect(stink.type).toBe("enchant");
+    expect(stink.effects[1].data.flags.ddbimporter.activityRiders).toEqual([itemActivityId("Smell Duration"), itemActivityId("Stink")]);
+    expect(stink.additionalActivities[0].overrides.data.roll).toMatchObject({ formula: "1d4", name: "Rounds" });
+    expect(stink.additionalActivities[1].overrides.data).toMatchObject({
+      save: { ability: ["con"], dc: { formula: "13" } },
+      target: { template: { type: "radius", size: "15" } },
+    });
+    expect(effect(stink, "Repelled by the Stink").activityMatch).toBe("Stink");
+    const touch = ob(ItemEnrichers.PotionOfHealingTouch, "Potion of Healing Touch").additionalActivities[0];
+    expect(touch).toMatchObject({
+      init: { name: "Healing Touch", type: "heal" },
+      build: { generateHealing: true, healingPart: { number: 2, denomination: 4 } },
+      overrides: { activationType: "bonus", data: { uses: { max: "1" }, range: { units: "touch" } } },
+    });
     for (const [Enricher, name, type] of [
       [ItemEnrichers.PocketPortal, "Pocket Portal", "space"],
       [ItemEnrichers.PotionOfAttunement, "Potion of Attunement", "object"],
@@ -2735,10 +2761,25 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
     ] as [TEnricher, string, string][]) {
       expect(ob(Enricher, name).activity.data.target.affects).toMatchObject({ type, count: "1" });
     }
+    setDnd5e61Features(false);
     expect(ob(ItemEnrichers.SpiritualRebuke, "Spiritual Rebuke").activity.data).toMatchObject({
       target: { template: { type: "cube", size: "10" } },
       duration: { value: "1", units: "year" },
     });
+    // dnd5e 6.1 places the cube with the system's antimagic behavior
+    setDnd5e61Features(true);
+    try {
+      const rebuke = ob(ItemEnrichers.SpiritualRebuke, "Spiritual Rebuke");
+      expect(rebuke.type).toBe("utility");
+      expect(rebuke.activity).toMatchObject({
+        name: "Pour",
+        addItemConsume: true,
+        data: { target: { template: { type: "cube", size: "10" } }, duration: { value: "1", units: "year" } },
+      });
+      expect(rebuke.activity.data.behaviors.map((behavior: any) => behavior.type)).toEqual(["antimagic"]);
+    } finally {
+      setDnd5e61Features(false);
+    }
     const sweets = ob(ItemEnrichers.SpiritSweets, "Spirit Sweets");
     expect(sweets.activity.data.roll).toMatchObject({ formula: "1d4", name: "Days" });
     expect(sweets.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
@@ -2766,20 +2807,23 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
     return fog.cleanup().then(() => {
       expect(fog.data.system.activities.cast.spell.properties).toEqual(["vocal", "somatic", "material", "concentration"]);
       expect(fog.data.system.activities.cast.range).toMatchObject({ units: "self", override: true });
+      // a radius follows the drinker's token
+      expect(fog.data.system.activities.cast.target.template).toMatchObject({ type: "radius", size: "20" });
+      expect(fog.data.system.activities.cast.duration).toMatchObject({ value: "1", units: "hour" });
     });
   });
 
   it("builds the wondrous items' uses, checks and attacks", () => {
     const urn = ob(ItemEnrichers.RoakesClayUrn, "Roake's Clay Urn", "wondrous");
     expect(urn.override.uses).toMatchObject({ max: "1", recovery: [] });
-    expect(urn.activity).toMatchObject({ itemConsumeValue: "99 * @item.uses.spent", data: { range: { value: "30" } } });
+    expect(urn.activity).toMatchObject({ itemConsumeValue: "99 * @item.uses.spent", targetCount: "1", data: { range: { value: "30" } } });
     expect(urn.additionalActivities[0]).toMatchObject({ init: { name: "Spirit Sealed" }, overrides: { addItemConsume: true, itemConsumeValue: "1" } });
 
     const scarf = ob(ItemEnrichers.ScarfOfMuffling, "Scarf of Muffling", "wondrous");
     expect(scarf.override.uses).toMatchObject({ max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] });
     expect(scarf.activity).toMatchObject({ targetType: "creature", noTemplate: true, data: { range: { value: "60" } } });
     expect(scarf.additionalActivities[0].build.checkOverride).toMatchObject({ ability: "str", dc: { formula: "14" } });
-    expect(effect(scarf, "Muffled").activityMatch).toBe("Throw the Scarf");
+    expect(effect(scarf, "Muffled")).toMatchObject({ activityMatch: "Throw the Scarf", statuses: ["Silenced"] });
 
     expect(ob(ItemEnrichers.PunchCard, "Punch Card", "wondrous").override.uses).toMatchObject({ max: "10", recovery: [] });
 
@@ -2787,9 +2831,27 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
     expect(cassettes.activity).toMatchObject({ noConsumeTargets: true, data: { roll: { formula: "1d4" } } });
     expect(cassettes.additionalActivities[0].overrides).toMatchObject({
       addItemConsume: true,
-      additionalConsumptionTargets: [{ type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level" } }],
-      data: { consumption: { scaling: { allowed: true, max: "3" } } },
+      itemConsumeValue: `(${ItemEnrichers.SunbakedCassettes.REFUND})`,
+      additionalConsumptionTargets: [{ type: "spellSlots", target: "1", value: `-(${ItemEnrichers.SunbakedCassettes.REFUND})`, scaling: { mode: "level" } }],
+      data: { consumption: { scaling: { allowed: true, max: "9" } } },
     });
+    expect(cassettes.additionalActivities[1]).toMatchObject({
+      init: { name: "Regain Pact Slot" },
+      overrides: { addItemConsume: true, additionalConsumptionTargets: [{ type: "attribute", target: "spells.pact.value" }] },
+    });
+
+    // the refund (and the dawn use) is 1 only when the picked level has an expended slot
+    const refund = (increase: number, slots: Record<number, [number, number]>) => {
+      const formula = (ItemEnrichers.SunbakedCassettes.REFUND as string)
+        .replaceAll("@scaling.increase", String(increase))
+        .replace(/@spells\.spell(\d)\.(max|value)/g, (_match, level, key) => String((slots[Number(level)] ?? [0, 0])[key === "max" ? 0 : 1]))
+        .replace(/\b(abs|min|max)\(/g, "Math.$1(");
+      return new Function(`return ${formula};`)();
+    };
+    expect(refund(2, { 3: [2, 1] })).toBe(1);
+    expect(refund(2, { 3: [2, 2], 4: [1, 0] })).toBe(0);
+    expect(refund(3, { 3: [2, 2], 4: [1, 0] })).toBe(1);
+    expect(refund(0, { 1: [4, 0] })).toBe(1);
 
     expect(effect(ob(ItemEnrichers.ScuttlingLantern, "Scuttling Lantern", "wondrous"), "Scuttling Lantern").changes)
       .toEqual([expect.objectContaining({ key: "token.light.bright", value: "30" }), expect.objectContaining({ key: "token.light.dim", value: "60" })]);

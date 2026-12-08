@@ -2,7 +2,8 @@ import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
  * Paranoia (Obojima: Tales from the Tall Grass): for 8 hours you can't be surprised. Drinking applies
- * the generic tracking effect for the potion's duration (surprise is by hand).
+ * an 8-hour effect on the drinker with immunity to dnd5e's Surprised status; surprise a table rules
+ * without that status is by hand.
  */
 export default class Paranoia extends DDBEnricherData {
 
@@ -12,11 +13,28 @@ export default class Paranoia extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
+      data: {
+        duration: { value: "8", units: "hour", special: "", override: true },
+      } as Partial<I5eActivity>,
     };
   }
 
-  override get override(): IDDBOverrideData {
-    return { trackingEffect: true };
+  override get clearAutoEffects(): boolean {
+    return true;
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    return [
+      {
+        name: "Paranoia",
+        changes: [DDBEnricherData.ChangeHelper.conditionImmunityChange("surprised")],
+        options: {
+          transfer: false,
+          durationSeconds: 28800,
+          description: "Heightened senses and the sneaking suspicion that you are being stalked: for 8 hours you can't be surprised.",
+        },
+      },
+    ];
   }
 
 }

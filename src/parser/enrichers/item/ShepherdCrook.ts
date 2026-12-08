@@ -13,7 +13,7 @@ export default class ShepherdCrook extends DDBEnricherData {
       ability: "str",
       dc: "",
       activationType: "bonus",
-      condition: "Contested by the target's Strength check; on a success move it to an unoccupied space within 5 feet of you",
+      condition: "A contest: the button rolls the targeted creature's Strength check, and you roll your own Strength check from your sheet; if you win, move it to an unoccupied space within 5 feet of you",
     });
     foundry.utils.setProperty(hook, "overrides.data.range", { value: "10", units: "ft", special: "", override: true });
     return [hook];

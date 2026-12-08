@@ -69,6 +69,12 @@ describe("activities linking alternative effects prompt for one under Midi", () 
     expect(e.effects.filter((effect: any) => effect.activityMatch === "Elemental Immunity")).toHaveLength(5);
   });
 
+  it("Spirit of Salyri offers one armor training", () => {
+    const e: any = makeEnricherData(ItemEnrichers.SpiritOfSalyri);
+    expect(e.activity.data).toMatchObject(CHOOSE);
+    expect(e.effects).toHaveLength(4);
+  });
+
   it("Cogwork Wings offers the flight of the wearer's weight band", () => {
     const e: any = makeEnricherData(ItemEnrichers.CogworkWings);
     expect(e.additionalActivities[0].overrides.data).toMatchObject(CHOOSE);

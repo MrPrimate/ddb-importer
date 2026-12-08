@@ -1,18 +1,44 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { regionPlacerData } from "../data/RegionBuilders";
 
 /**
  * Spiritual Rebuke (Obojima: Tales from the Tall Grass): poured, it stains the earth into a 10-foot
- * cube void of magic, as Antimagic Field, for 1 year. Pour places the cube (the parse targeted a
- * touched creature); the antimagic is by hand.
+ * cube void of magic, as Antimagic Field, for 1 year. On dnd5e 6.1 Pour places the cube with the
+ * system's antimagic behavior, as Antimagic Field does, spending the potion; earlier versions place the
+ * plain cube and the antimagic is by hand (the parse targeted a touched creature).
  */
 export default class SpiritualRebuke extends DDBEnricherData {
 
+  static CONDITION = "The cube is void of magic, as if under the effects of Antimagic Field";
+
+  get antimagicBehavior(): I5eActivityBehavior | null {
+    return DDBEnricherData.BehaviorHelper.antimagic({ name: "Spiritual Rebuke" });
+  }
+
+  override get type(): IDDBActivityType | null {
+    return this.antimagicBehavior ? DDBEnricherData.ACTIVITY_TYPES.UTILITY : null;
+  }
+
   override get activity(): IDDBActivityData {
+    const behavior = this.antimagicBehavior;
+    if (behavior) {
+      return regionPlacerData("Pour", {
+        template: { type: "cube", size: "10" },
+        affects: "creature",
+        rangeSpecial: "The ground where you pour the potion",
+        activationType: "action",
+        activationCondition: SpiritualRebuke.CONDITION,
+        duration: { value: "1", units: "year", special: "" },
+        consume: true,
+        consumeValue: "1",
+        behaviors: [behavior],
+      });
+    }
     return {
       name: "Pour",
       activationType: "action",
       overrideActivation: true,
-      activationCondition: "The cube is void of magic, as if under the effects of Antimagic Field",
+      activationCondition: SpiritualRebuke.CONDITION,
       overrideTarget: true,
       data: {
         target: {

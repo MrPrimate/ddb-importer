@@ -42,7 +42,7 @@ export default class Prickleskin extends DDBEnricherData {
     return [
       itemActivity(Prickleskin.SPINES, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationType: "bonus",
-        activationCondition: "A creature you have grappled",
+        activationCondition: "When you grapple a creature (no action needed), or as a Bonus Action while it remains grappled",
         targetType: "creature",
         targetCount: "1",
         data: {
