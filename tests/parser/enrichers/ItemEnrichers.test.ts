@@ -15164,6 +15164,7 @@ describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
   it("Spirit Armor gives an unarmored AC of 15 with no Dexterity in place of the parser's modifier effect", () => {
     const armor = build(ItemEnrichers.SpiritArmor, { name: "Spirit Armor" });
     expect(armor.clearAutoEffects).toBe(true);
+    expect(armor.activity.activationCondition).toContain("isn't wearing armor");
     const [effect] = armor.effects;
     expect(effect.options).toMatchObject({ transfer: false, durationSeconds: 3600 });
     expect(effect.changes).toEqual([expect.objectContaining({
