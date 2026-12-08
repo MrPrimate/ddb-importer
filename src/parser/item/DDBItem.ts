@@ -964,21 +964,13 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   /**
    * Gives the restricted-modifier activities their "Restriction:" names, keeping the generated ids.
    * They are attacks, except a roll of 20 kept out of the critical bonus, which is a damage roll.
-   * On an ammunition weapon, an attack rolling the extra damage alone adds to a shot the weapon's own
-   * attack fired, so it gets `flags.ddbimporter.noAmmunition` and the attackAmmunition hook spends no
-   * ammunition for it; one that includes the weapon's damage is the shot and spends it.
    */
   #renameRestrictionActivities(): void {
     if (!("activities" in this.data.system) || !this.data.system.activities) return;
-    const properties = "properties" in this.data.system ? this.data.system.properties as Iterable<string> | undefined : undefined;
-    const ammunitionWeapon = new Set(properties ?? []).has("amm");
     for (const activity of Object.values(this.data.system.activities as Record<string, I5eActivity>)) {
       if (activity.type !== "attack" && activity.type !== "damage") continue;
       if (!activity.name?.startsWith(DDBItem.RESTRICTION_ID_PREFIX)) continue;
       activity.name = DDBItem.restrictionName(activity.name.slice(DDBItem.RESTRICTION_ID_PREFIX.length));
-      if (ammunitionWeapon && activity.type === "attack" && !activity.damage?.includeBase) {
-        foundry.utils.setProperty(activity, "flags.ddbimporter.noAmmunition", true);
-      }
     }
   }
 
