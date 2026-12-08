@@ -24,11 +24,19 @@ export default class BurningRider extends StatusRider {
     return false;
   }
 
+  /**
+   * The parser's option names passing `test`; none for a vehicle component, which shares the
+   * monster feature enricher but has no save sections.
+   */
+  #sectionNames(test: (text: string) => boolean): string[] {
+    return "saveSectionActivityNames" in this.parser ? this.parser.saveSectionActivityNames(test) : [];
+  }
+
   /** Whether a rider's wording is in the text, or, on a multi-mode feature, in any one option's. */
   #riderApplies(rider: TBurningRider): boolean {
     if (!rider.requires) return true;
     const requires = rider.requires;
-    return requires.test(this.text) || this.parser.saveSectionActivityNames((text) => requires.test(text)).length > 0;
+    return requires.test(this.text) || this.#sectionNames((text) => requires.test(text)).length > 0;
   }
 
   /**
@@ -48,7 +56,7 @@ export default class BurningRider extends StatusRider {
     const riders = this.riders;
     return super.effects.map((effect, i) => {
       const requires = riders[i]?.requires;
-      const names = requires ? this.parser.saveSectionActivityNames((text) => requires.test(text)) : [];
+      const names = requires ? this.#sectionNames((text) => requires.test(text)) : [];
       return names.length > 0 ? { ...effect, activitiesMatch: names } : effect;
     });
   }

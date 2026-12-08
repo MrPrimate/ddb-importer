@@ -1545,15 +1545,16 @@ export default class DDBDescriptions {
       const before = sentence.slice(0, match.index);
       if ((/\b(?:if|when|whenever|unless)\b[^,;]*$/i).test(before)) continue;
       // someone other than the target: "any creature holding the object has Disadvantage"
-      if (!match.groups?.subject && (/\b(?:any|other) creatures?\b[^,;]*$|\bcreatures? (?:holding|wielding|carrying|touching|within)\b[^,;]*$/i).test(before)) continue;
+      if (!match.groups?.subject && (/\b(?:any|other) creatures?\b[^,;]*$|\bcreatures? (?:holding|wielding|carrying|touching)\b[^,;]*$/i).test(before)) continue;
       // the monster's own penalty: "the sorrowsworn has disadvantage on attack rolls if ..."
-      if (!match.groups?.subject && (/\bthe (?!target\b|creature\b)[\w'’-]+ $/i).test(before)) continue;
+      // ("the cloud" in "Each creature within the cloud has" is no subject: it opens no clause)
+      if (!match.groups?.subject && (/(?:^|[,;:]\s*|\band\s+)the (?!target\b|creature\b)[\w'’-]+ $/i).test(before)) continue;
       // a penalty that waits on a count with no save of its own: "While missing half or less of its
       // eyes, the target has ...", "If the same creature is hit twice ..., they have ...". "If the
       // target is hit three times ..., the target must succeed on a ... saving throw or" is the save's.
       const lead = (/^(?:If|While|When|Whenever)\b[^,]*,/i).exec(sentence)?.[0];
       if (lead && lead.length <= match.index && (/\b(?:twice|times|half|or (?:less|fewer|more))\b/i).test(lead)
-        && !(/\bsaving throw\b/i).test(sentence)) continue;
+        && !(/\bsaving throw\b|\bsaves?\b/i).test(sentence)) continue;
       const after = sentence.slice(match.index + match[0].length);
       if ((/^(?:If|When|Whenever|Unless)\b/i).test(sentence) && (/^,\s*(?:it|they|the target|the creature|that creature)\b/i).test(after)) continue;
       if (!new RegExp(named, "i").test(match.groups?.subject ?? "")

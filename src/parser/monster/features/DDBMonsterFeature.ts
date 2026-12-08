@@ -2357,16 +2357,21 @@ ${this.data.system.description.value}
 
   /**
    * The activity names of the save sections whose text (stripped, straight apostrophes) passes
-   * `test`, for an enricher effect that belongs to some modes only. Empty when the feature is not
-   * multi-mode or no section passes.
+   * `test`, for an enricher effect that belongs to some modes only, named as
+   * `#generateMultiSaveActivities` names them: the first section is the primary activity on a save
+   * feature (unnamed, "", when its label restates the feature's), and an unlabelled section takes
+   * its save's fallback name ("Dex Save"). Empty when the feature is not multi-mode or no section
+   * passes.
    */
   saveSectionActivityNames(test: (text: string) => boolean): string[] {
-    const sections = this.multiSaveSections.map(({ slice }) => slice);
+    const sections = this.multiSaveSections;
     if (sections.length < 2) return [];
-    return sections
-      .filter((slice) => test(utils.stripHtml(slice.section).replace(/[’‘]/g, "'")))
-      .map((slice) => DDBActivityFactoryMixin.multiSaveActivityName(slice.rawLabel))
-      .filter((name) => name !== "");
+    const primaryIsFirst = this.isSave && !this.isAttack;
+    return sections.flatMap(({ slice, save }, index) => {
+      if (!test(utils.stripHtml(slice.section).replace(/[’‘]/g, "'"))) return [];
+      if (index === 0 && primaryIsFirst) return [this.#primaryActivityName ?? ""];
+      return [DDBActivityFactoryMixin.multiSaveActivityName(slice.rawLabel) || DDBActivityFactoryMixin.multiSaveFallbackName(save)];
+    });
   }
 
   /**
@@ -2972,9 +2977,14 @@ ${this.data.system.description.value}
    * "(Sage Only)" option, as the Sage's own stat block prints it, is kept.
    */
   get #sharedOptionText(): string {
-    const variants = DDBDescriptions.sections(this.html).filter((slice) => (/\(\s*[^()]+\bOnly\s*\)$/i).test(slice.rawLabel));
+    const slices = DDBDescriptions.sections(this.html);
+    const variants = slices.filter((slice) => (/\(\s*[^()]+\bOnly\s*\)$/i).test(slice.rawLabel));
     if (variants.length < 2) return this.strippedHtml;
-    const html = variants.reduce((text, slice) => text.replace(slice.section, ""), this.html);
+    // cut each option from its label to the next section, last first so earlier offsets hold
+    const html = [...variants].reverse().reduce((text, slice) => {
+      const next = slices.find((other) => other.start > slice.start)?.start ?? text.length;
+      return `${text.slice(0, slice.start)}${text.slice(next)}`;
+    }, this.html);
     return utils.stripHtml(html);
   }
 

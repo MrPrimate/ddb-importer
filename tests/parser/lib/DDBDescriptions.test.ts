@@ -1449,6 +1449,10 @@ describe("DDBDescriptions.attackDisadvantage", () => {
       .toMatchObject({ checks, saves, deathSaves });
   });
 
+  it("reads an area's penalty on each creature within it", () => {
+    expect(DDBDescriptions.attackDisadvantage("Failure: Each creature within the cloud has Disadvantage on attack rolls until the end of its next turn.")?.expiry).toBe("targetEnd");
+  });
+
   it("reads the saves from the target's own sentence, not the monster's", () => {
     expect(DDBDescriptions.attackDisadvantage("The brute has Disadvantage on attack rolls and saving throws until its next turn. Hit: 7 (2d6) Cold damage, and the target has Disadvantage on attack rolls and Dexterity saving throws until the end of its next turn."))
       .toMatchObject({ saves: ["dex"], deathSaves: false });

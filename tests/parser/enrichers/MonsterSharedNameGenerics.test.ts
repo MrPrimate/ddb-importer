@@ -348,12 +348,13 @@ describe("SummonCreatures stand-in exceptions", () => {
   });
 
   it("makes the stand-in immune to the conditions it can't be given", () => {
-    const e = summon("Animate Stones", "Animate Stones (1/Day). The cairn magically animates up to two stones it can see within 60 feet of it. A stone has statistics like those of a cairn warden, except it has Intelligence 1 and Charisma 1, it can't be charmed or frightened, and it lacks this action option.");
+    const e = summon("Animate Stones", "Animate Stones (1/Day). The cairn magically animates up to two stones it can see within 60 feet of it. A stone has statistics like those of a cairn warden, except it has Intelligence 1 and Charisma 1, it can't be charmed, frightened, or poisoned, and it lacks this action option.");
     expect(e.effects[0].changes?.map((change) => [change.key, change.value])).toEqual([
       ["system.abilities.int.value", "1"],
       ["system.abilities.cha.value", "1"],
       ["system.traits.ci.value", "charmed"],
       ["system.traits.ci.value", "frightened"],
+      ["system.traits.ci.value", "poisoned"],
     ]);
   });
 
