@@ -28,7 +28,7 @@ export default class SRDSummonItem extends DDBEnricherData {
   get profileKeys(): IDDBSummonProfileKey[] {
     return (this.entry?.profiles ?? []).map((profile) => ({
       count: (!this.is2014 && profile.count2024) || profile.count || "1",
-      name: profile.creature ? srdCreatureKey(profile.variant?.name ?? profile.creature, this.is2014) : profile.object ?? "",
+      name: profile.creature ? srdCreatureKey(profile.creature, this.is2014) : profile.object ?? "",
     }));
   }
 
