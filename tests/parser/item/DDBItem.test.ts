@@ -241,6 +241,33 @@ describe("DDBItem.restrictionIncludesBase", () => {
     expect(DDBItem.restrictionIncludesBase("<p>Against a goblin, the blade deals 2d6 cold damage.</p>", "2d6")).toBe(false);
     expect(DDBItem.restrictionIncludesBase(null, "2d6")).toBe(false);
   });
+
+  it("reads \"plus an extra\", inline markup, HTML spaces, flat amounts and formula spacing", () => {
+    expect(DDBItem.restrictionIncludesBase("<p>A hit deals the axe's damage plus an extra 2d12 slashing damage to a troll.</p>", "2d12")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit deals <em>an extra</em> 1d6 cold damage.</p>", "1d6")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes&#160;an extra 1d6 cold damage.</p>", "1d6")).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 2 fire damage.</p>", "2", { damageTypes: ["fire"] })).toBe(true);
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d4+2 fire damage.</p>", "1d4 + 2")).toBe(true);
+    // a flat amount is the damage, not any number in the sentence
+    expect(DDBItem.restrictionIncludesBase("<p>A hit takes an extra 1d6 fire damage for 2 rounds.</p>", "2")).toBe(false);
+  });
+
+  it("finds a tier of a per-step extra die the text never prints", () => {
+    const text = "<p>A hit takes an extra 1d4 force damage for each size the target is larger than you, to a maximum of 3d4.</p>";
+    expect(DDBItem.restrictionIncludesBase(text, "2d4")).toBe(true);
+  });
+
+  it("keeps damage to the wielder, an area or a save, and another damage type, apart from the hit", () => {
+    // the same dice as the on-hit extra
+    const text = "<p>A hit deals an extra 1d6 piercing damage. On a miss, you take 1d6 acid damage.</p>";
+    expect(DDBItem.restrictionIncludesBase(text, "1d6", { restriction: "To self", damageTypes: ["acid"] })).toBe(false);
+    expect(DDBItem.restrictionIncludesBase(text, "1d6", { restriction: "Creatures in a 10-foot radius", damageTypes: ["fire"] })).toBe(false);
+    expect(DDBItem.restrictionIncludesBase(text, "1d6", { restriction: "On a failed Dexterity save", damageTypes: ["fire"] })).toBe(false);
+    expect(DDBItem.restrictionIncludesBase(text, "1d6", { restriction: "On a miss", damageTypes: ["acid"] })).toBe(false);
+    expect(DDBItem.restrictionIncludesBase(text, "1d6", { restriction: "Against a beast", damageTypes: ["piercing"] })).toBe(true);
+    // a sentence offering a choice of types names the modifier's
+    expect(DDBItem.restrictionIncludesBase("<p>A hit deals an extra 1d6 fire or lightning damage.</p>", "1d6", { damageTypes: ["lightning"] })).toBe(true);
+  });
 });
 
 describe("DDBItem.restrictionName", () => {

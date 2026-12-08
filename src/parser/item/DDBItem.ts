@@ -697,19 +697,67 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
    */
   static CRIT_SUBSET_RESTRICTION = /\bcrit(?:ical hit)?\b.*?\b(?:vs\.?|against)\s+(?:an?\s+)?([a-z][a-z -]*?)(?=\s+when\b|\s+with\b|[.,;:]|$)/i;
 
+  /** A restriction for damage the wielder takes, or an area or save effect, rather than a weapon hit. */
+  static NOT_A_HIT_RESTRICTION = /\bto self\b|\byou take\b|\bline\b|\bcone\b|\bemanation\b|\bradius\b|\bwithin \d+ ?f(?:ee)?t\b|\bsav(?:e|ing)\b/i;
+
   /**
-   * Whether a "Restriction:" attack also rolls the weapon's own damage: the text says a hit "takes" or
-   * "deals an extra" amount (or "deal", "dealing"), and one sentence names this modifier's dice after
-   * "extra" ("takes an extra 1d8 Force damage, or an extra 4d8 against a Giant"; "this extra damage
-   * increases to 2d6").
-   * A restriction for damage to yourself or from a separate effect names other dice ("you take 1d6",
-   * "Replaces d8"), so it rolls its own damage alone.
+   * Whether a "Restriction:" attack also rolls the weapon's own damage: the text says a hit "takes",
+   * "deals" or does "plus an extra" amount, and one sentence names this modifier's amount after "extra"
+   * ("takes an extra 1d8 Force damage, or an extra 4d8 against a Giant"; "this extra damage increases to
+   * 2d6"; a flat "an extra 2 fire damage"), or its die for each step of a scaling extra ("an extra 1d4
+   * for each size larger, to a maximum of 3d4" gives the 2d4 tier). A sentence that names damage types
+   * must name one of the modifier's. A restriction for damage to the wielder, an area or a save ("To
+   * self", a line, a radius) rolls its own damage alone, as does damage named only outside such a
+   * sentence ("Replaces d8").
    */
-  static restrictionIncludesBase(description: string | null | undefined, damagePart: string): boolean {
-    const text = (description ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ");
-    if (!(/\b(?:takes?|taking|deals?|dealing) an extra\b/i).test(text)) return false;
-    const dice = damagePart.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`\\bextra\\b[^.]*?\\b${dice}\\b`, "i").test(text);
+  static restrictionIncludesBase(
+    description: string | null | undefined,
+    damagePart: string,
+    { restriction = "", damageTypes = [] }: { restriction?: string | null; damageTypes?: string[] } = {},
+  ): boolean {
+    if (DDBItem.NOT_A_HIT_RESTRICTION.test(restriction ?? "")) return false;
+    const text = DDBItem.#restrictionText(description);
+    if (!(/\b(?:takes?|taking|deals?|dealing|plus) an extra\b/i).test(text)) return false;
+
+    const amount = DDBItem.#compactFormula(damagePart);
+    const escaped = amount.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // a flat amount must be the damage, not any number in the sentence ("an extra 1-minute")
+    const amountPattern = new RegExp((/d/i).test(amount) ? `\\b${escaped}\\b` : `\\b${escaped}\\s+(?:[a-z]+\\s+)?damage\\b`, "i");
+    const perStepDie = amount.match(/^\d+d(\d+)$/i)?.[1];
+    const ownTypes = damageTypes.map((type) => type.toLowerCase());
+    const allTypes = DICTIONARY.actions.damageType
+      .map((type) => type.name)
+      .filter((name): name is string => typeof name === "string" && name !== "");
+
+    return text.split(/(?<=[.!?])\s+/).some((sentence) => {
+      const extra = sentence.search(/\bextra\b/i);
+      if (extra < 0) return false;
+      const named = allTypes.filter((type) => new RegExp(`\\b${type}\\b`, "i").test(sentence));
+      if (named.length > 0 && ownTypes.length > 0 && !named.some((type) => ownTypes.includes(type))) return false;
+      const afterExtra = sentence.slice(extra);
+      if (amountPattern.test(afterExtra)) return true;
+      return perStepDie !== undefined
+        && new RegExp(`\\b1d${perStepDie}\\b`, "i").test(afterExtra)
+        && (/\bfor each\b|\bper\b|\bmaximum\b/i).test(sentence);
+    });
+  }
+
+  /**
+   * A description as plain sentences: a block (paragraph, list item, heading, cell) ends a sentence, inline
+   * markup goes, HTML spaces are spaces and formulas lose the spaces round their signs ("1d4 + 2").
+   */
+  static #restrictionText(description: string | null | undefined): string {
+    const text = (description ?? "")
+      .replace(/<\/?(?:p|div|li|ul|ol|h\d|td|th|tr|table|br)\b[^>]*>/gi, ". ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
+      .replace(/\s+/g, " ");
+    return DDBItem.#compactFormula(text).replace(/(?:\.\s*){2,}/g, ". ").trim();
+  }
+
+  /** A formula without the spaces round its signs: "1d4 + 2" is "1d4+2". */
+  static #compactFormula(formula: string): string {
+    return formula.trim().replace(/(\w)\s*([+-])\s*(\d)/g, "$1$2$3");
   }
 
   /**
@@ -1557,7 +1605,10 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
             });
             restrictions.push(mod.restriction);
           } else if (!viciousWeapon) {
-            const includeBaseDamage = DDBItem.restrictionIncludesBase(this.ddbDefinition.description, damagePart);
+            const includeBaseDamage = DDBItem.restrictionIncludesBase(this.ddbDefinition.description, damagePart, {
+              restriction: mod.restriction,
+              damageTypes: this.#modifierDamageTypes(mod),
+            });
 
             const naturalTwenty = DDBItem.NATURAL_TWENTY_RESTRICTION.test(mod.restriction);
             const criticalBonus = naturalTwenty
