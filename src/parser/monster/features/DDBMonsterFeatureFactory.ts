@@ -626,7 +626,7 @@ export default class DDBMonsterFeatureFactory {
     // the base feat pushed above guarantees a match
     let action: IFeatureBlock = this.featureBlocks[type].find((act) => act.name == "Legendary Actions") ?? feat;
 
-    dom.childNodes
+    DDBMonsterFeatureFactory.listItemsAsParagraphs(dom)
       .forEach((node) => {
       // check for action numbers
       // can take 3 legendary actions
@@ -666,6 +666,43 @@ export default class DDBMonsterFeatureFactory {
           }
         }
       });
+  }
+
+  /**
+   * A block's top-level nodes, each item of a top-level option list read as a paragraph of its own.
+   * A few stat blocks print their legendary options as a list ("<ul><li><em><strong>Saber.</strong>
+   * </em> The lord makes a saber attack.</li><li>..."), and the list as one node would hand every
+   * option's text to the first. Only a list whose every item opens with a bold heading is one; any
+   * other list (the steps of one option) stays whole with the option it follows.
+   */
+  static listItemsAsParagraphs(dom: DocumentFragment): ChildNode[] {
+    const nodes: ChildNode[] = [];
+    dom.childNodes.forEach((node) => {
+      if (node.nodeName !== "UL" && node.nodeName !== "OL") {
+        nodes.push(node);
+        return;
+      }
+      const items = Array.from((node as Element).children).filter((child) => child.nodeName === "LI");
+      const opensWithHeading = (item: Element) => {
+        const lead = item.children.length === 1 && item.firstElementChild?.nodeName === "P" ? item.firstElementChild : item;
+        const first = lead.firstChild;
+        const leadingText = first && first.nodeType === 3 ? (first.textContent ?? "").trim() : "";
+        return leadingText === "" && ["STRONG", "EM", "B"].includes(lead.firstElementChild?.nodeName ?? "")
+          && (lead.firstElementChild?.textContent ?? "").trim() !== "";
+      };
+      if (items.length === 0 || !items.every(opensWithHeading)) {
+        nodes.push(node);
+        return;
+      }
+      for (const item of items) {
+        const paragraph = item.ownerDocument.createElement("p");
+        // "<li><p>...</p></li>" keeps its one paragraph rather than nesting it
+        const lone = item.children.length === 1 && item.firstElementChild?.nodeName === "P" ? item.firstElementChild : null;
+        paragraph.innerHTML = (lone ?? item).innerHTML;
+        nodes.push(paragraph);
+      }
+    });
+    return nodes;
   }
 
   /**

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 vi.mock("../../../src/parser/monster/features/DDBMonsterFeature", () => ({
   default: class DDBMonsterFeature {},
 }));
@@ -85,6 +86,24 @@ describe("DDBMonsterFeatureFactory.namePassMatch", () => {
 // =============================================================================
 // splitName - extracts action name from concatenated formats
 // =============================================================================
+describe("DDBMonsterFeatureFactory.listItemsAsParagraphs", () => {
+  it("reads each top-level list item as a paragraph of its own", () => {
+    const template = document.createElement("template");
+    template.innerHTML = "<p>The test knight can take 3 legendary actions.</p><ul><li><em><strong>Strike.</strong></em> The knight attacks.</li><li><p><em><strong>Rally (2 actions).</strong></em> The knight shouts.</p></li></ul>";
+    const nodes = DDBMonsterFeatureFactory.listItemsAsParagraphs(template.content);
+    expect(nodes.map((node) => node.nodeName)).toEqual(["P", "P", "P"]);
+    expect(nodes.map((node) => (node.textContent ?? "").split(".")[0])).toEqual(["The test knight can take 3 legendary actions", "Strike", "Rally (2 actions)"]);
+    expect((nodes[2] as Element).innerHTML).not.toContain("<p>");
+  });
+
+  it("keeps a list whose items are not headed options with the option before it", () => {
+    const template = document.createElement("template");
+    template.innerHTML = "<p><strong>Absorb.</strong> The test knight picks one:</p><ol><li>It heals.</li><li><strong>Rally.</strong> It shouts.</li></ol>";
+    const nodes = DDBMonsterFeatureFactory.listItemsAsParagraphs(template.content);
+    expect(nodes.map((node) => node.nodeName)).toEqual(["P", "OL"]);
+  });
+});
+
 describe("DDBMonsterFeatureFactory.splitName", () => {
   it("drops a heading's closing colon", () => {
     expect(DDBMonsterFeatureFactory.splitName("Careful Spell:", "")).toBe("Careful Spell");
