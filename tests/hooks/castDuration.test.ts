@@ -1,0 +1,62 @@
+import { applyCastDuration } from "../../src/hooks/init/castDuration";
+
+const CAST_FOR = ".Item.charmIdIIIIIIIII.Activity.castDisguise6Hour";
+
+/** A cached one-hour spell being created for an item's cast with a duration override. */
+function cachedSpell(
+  { duration = { override: true, value: "6", units: "hour" }, importer = true, effects }:
+  { duration?: Record<string, any>; importer?: boolean; effects?: Record<string, any>[] } = {},
+) {
+  const activities = new Map([["castDisguise6Hour", { duration }]]);
+  const item = { flags: importer ? { ddbimporter: {} } : {}, system: { activities } };
+  const updates: Record<string, any>[] = [];
+  return {
+    spell: {
+      parent: { items: new Map([["charmIdIIIIIIIII", item]]) },
+      _source: {
+        flags: { dnd5e: { cachedFor: CAST_FOR } },
+        system: { duration: { value: "1", units: "hour" } },
+        effects: effects ?? [
+          { _id: "disguised", duration: { value: 3600, units: "seconds", expiry: "turnStart" } },
+          { _id: "rider", duration: { value: 1, units: "rounds" } },
+          { _id: "open", duration: { value: null, units: "seconds" } },
+        ],
+      },
+      updateSource: (changes: Record<string, any>) => updates.push(changes),
+    },
+    updates,
+  };
+}
+
+describe("applyCastDuration", () => {
+  it("gives the cast's duration to effects that last as long as the spell", () => {
+    const { spell, updates } = cachedSpell();
+    applyCastDuration(spell);
+    expect(updates).toHaveLength(1);
+    expect(updates[0].effects.map((effect: any) => [effect._id, effect.duration])).toEqual([
+      ["disguised", { value: 6, units: "hours", expiry: "turnStart" }],
+      ["rider", { value: 1, units: "rounds" }],
+      ["open", { value: null, units: "seconds" }],
+    ]);
+  });
+
+  it("matches an effect stored in the spell's own unit", () => {
+    const { spell, updates } = cachedSpell({ effects: [{ _id: "disguised", duration: { value: 1, units: "hours" } }] });
+    applyCastDuration(spell);
+    expect(updates[0].effects[0].duration).toEqual({ value: 6, units: "hours" });
+  });
+
+  it("leaves a cast without an override, a formula, another module's item and a spell with no matching effect alone", () => {
+    for (const options of [
+      { duration: { override: false, value: "6", units: "hour" } },
+      { duration: { override: true, value: "@prof", units: "hour" } },
+      { duration: { override: true, value: "", units: "spec" } },
+      { importer: false },
+      { effects: [{ _id: "rider", duration: { value: 1, units: "rounds" } }] },
+    ]) {
+      const { spell, updates } = cachedSpell(options);
+      applyCastDuration(spell);
+      expect(updates).toEqual([]);
+    }
+  });
+});
