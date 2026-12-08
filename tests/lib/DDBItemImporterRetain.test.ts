@@ -211,4 +211,161 @@ describe("DDBItemImporter.restoreActivityUseSpent", () => {
     expect(item.system.uses.spent).toBe(0);
   });
 
+  const cast = (id: string, name: string, spent: number, level: number | null = null) =>
+    ({ ...makeActivity({ id, name, max: "1", spent }), type: "cast", spell: { level } });
+  const fallback = (id: string, spell: string, spent: number, level: number | null = null) =>
+    ({ ...makeActivity({ id, name: `Cast ${spell}`, max: "1", spent }), type: "utility", flags: { ddbimporter: { castSpell: { name: spell, level } } } });
+
+  it("carries a missing spell's fallback use over to the cast that replaced it", () => {
+    const existing = makeItem({ activities: { utilityCaGaItem: fallback("utilityCaGaItem", "Gate", 1) } });
+    const item = makeItem({ activities: { castGateIIIIIIIII: cast("castGateIIIIIIIII", "Gate", 0) } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, true);
+
+    expect(item.system.activities.castGateIIIIIIIII.uses.spent).toBe(1);
+  });
+
+  it("reads a fallback saved before it named its spell from its name, as a utility only", () => {
+    const legacy = { ...makeActivity({ id: "utilityOld", name: "Cast Gate", max: "1", spent: 1 }), type: "utility" };
+    const item = makeItem({ activities: { castGate: cast("castGate", "Gate (Cubic Gate)", 0) } });
+    DDBItemImporter.restoreActivityUseSpent(makeItem({ activities: { utilityOld: legacy } }), item, true);
+    expect(item.system.activities.castGate.uses.spent).toBe(1);
+
+    const attack = { ...legacy, type: "attack" };
+    const other = makeItem({ activities: { castGate: cast("castGate", "Gate (Cubic Gate)", 0) } });
+    DDBItemImporter.restoreActivityUseSpent(makeItem({ activities: { utilityOld: attack } }), other, true);
+    expect(other.system.activities.castGate.uses.spent).toBe(0);
+  });
+
+  it("matches a cast DDB began shipping to the enricher's cast of the same spell", () => {
+    const existing = makeItem({ activities: { castBeacon: cast("castBeacon", "Beacon of Hope", 1) } });
+    const shipped = "Beacon of Hope (Armor of Safeguarding, Plate) (Legacy)";
+    const item = makeItem({ activities: { castBeOfHoArOf: cast("castBeOfHoArOf", shipped, 0) } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, true);
+
+    expect(item.system.activities.castBeOfHoArOf.uses.spent).toBe(1);
+  });
+
+  it("tells casts of one spell apart by level, and pairs nothing it cannot tell apart", () => {
+    const existing = makeItem({ activities: {
+      castFireball3: cast("castFireball3", "Fireball", 1, 3),
+      castFireball5: cast("castFireball5", "Fireball", 1, 5),
+    } });
+    const item = makeItem({ activities: {
+      castFiNew3: cast("castFiNew3", "Fireball (Wand)", 0, 3),
+      utilityFiNew: fallback("utilityFiNew", "Fireball", 0),
+    } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, true);
+
+    expect(item.system.activities.castFiNew3.uses.spent).toBe(1);
+    // the level-less fallback could be either remaining cast's continuation: one is left, so it pairs
+    expect(item.system.activities.utilityFiNew.uses.spent).toBe(1);
+  });
+
+  it("gives one previous activity's spent use to one replacement only", () => {
+    const existing = makeItem({ activities: { utilityFi: fallback("utilityFi", "Fireball", 1) } });
+    const item = makeItem({ activities: {
+      castFi3: cast("castFi3", "Fireball (Wand)", 0, 3),
+      castFi5: cast("castFi5", "Fireball (Wand)", 0, 5),
+    } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, { activityIds: ["utilityFi"] });
+
+    expect(item.system.activities.castFi3.uses.spent).toBe(0);
+    expect(item.system.activities.castFi5.uses.spent).toBe(0);
+  });
+
+  it("leaves a name shared by several activities to the spell pairing, which reads their levels", () => {
+    const existing = makeItem({ activities: {
+      old3: cast("old3", "Fireball (Wand)", 1, 3),
+      old5: cast("old5", "Fireball (Wand)", 0, 5),
+    } });
+    const item = makeItem({ activities: {
+      new5: cast("new5", "Fireball (Wand)", 0, 5),
+      new3: cast("new3", "Fireball (Wand)", 0, 3),
+    } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, true);
+
+    expect(item.system.activities.new3.uses.spent).toBe(1);
+    expect(item.system.activities.new5.uses.spent).toBe(0);
+  });
+
+  it("never pairs casts of one spell at two known levels, by id or by a remaining unique name", () => {
+    const existing = makeItem({ activities: {
+      castFi: cast("castFi", "Fireball (Wand)", 1, 3),
+      old5: cast("old5", "Fireball", 1, 5),
+    } });
+    const item = makeItem({ activities: {
+      castFi: cast("castFi", "Fireball (Wand)", 0, 5),
+      new7: cast("new7", "Fireball", 0, 7),
+    } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, true);
+
+    // the reused id now casts at 5th level, which continues the old 5th-level cast, not the 3rd
+    expect(item.system.activities.castFi.uses.spent).toBe(1);
+    expect(item.system.activities.new7.uses.spent).toBe(0);
+  });
+
+  it("applies a name remembered for a fallback to the cast that replaced it", () => {
+    const existing = makeItem({ activities: { utilityOld: fallback("utilityOld", "Gate", 1) } });
+    const item = makeItem({ activities: {
+      castGate: cast("castGate", "Gate (Cubic Gate)", 0),
+      other: makeActivity({ id: "other", name: "Other", max: "1", spent: 0 }),
+    } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, ["Cast Gate"]);
+
+    expect(item.system.activities.castGate.uses.spent).toBe(1);
+    expect(DDBItemImporter.forwardActivityNames(
+      ["Cast Gate"], Object.values(item.system.activities), Object.values(existing.system.activities),
+    )).toEqual(["Cast Gate", "Gate (Cubic Gate)"]);
+  });
+
+  it("never pairs an activity that is not a cast by its spell", () => {
+    const existing = makeItem({ activities: { castGate: cast("castGate", "Gate (Cubic Gate)", 1) } });
+    const item = makeItem({ activities: { utilityGate: { ...makeActivity({ id: "utilityGate", name: "Gate", max: "1" }), type: "utility" } } });
+
+    DDBItemImporter.restoreActivityUseSpent(existing, item, true);
+
+    expect(item.system.activities.utilityGate.uses.spent).toBe(0);
+  });
+});
+
+describe("DDBItemImporter.updateCharacterItemFlags", () => {
+  const inventoryItem = (uses: Record<string, unknown>, activities: Record<string, any> = {}) =>
+    ({ name: "Chromatic Rose", type: "equipment", flags: { ddbimporter: {} }, system: { uses, activities } }) as any;
+
+  it("gives a compendium copy of an inventory item the parsed spent count, clamped to the copy's maximum", () => {
+    const replaced = DDBItemImporter.updateCharacterItemFlags(
+      inventoryItem({ max: "5", spent: 4 }), inventoryItem({ max: "3", spent: 0 }),
+    ) as any;
+    expect(replaced.system.uses.spent).toBe(3);
+  });
+
+  it("leaves a copy without a pool alone, and keeps a count against a formula maximum", () => {
+    const noPool = DDBItemImporter.updateCharacterItemFlags(inventoryItem({ max: "3", spent: 2 }), inventoryItem({ max: "", spent: 0 })) as any;
+    expect(noPool.system.uses.spent).toBe(0);
+    const formula = DDBItemImporter.updateCharacterItemFlags(
+      inventoryItem({ max: "3", spent: 2 }), inventoryItem({ max: "@prof", spent: 0 }),
+    ) as any;
+    expect(formula.system.uses.spent).toBe(2);
+  });
+
+  it("gives the copy a zero DDB count, and leaves a copy alone when the parse has no pool", () => {
+    const zero = DDBItemImporter.updateCharacterItemFlags(inventoryItem({ max: "3", spent: 0 }), inventoryItem({ max: "3", spent: 2 })) as any;
+    expect(zero.system.uses.spent).toBe(0);
+    const poolless = DDBItemImporter.updateCharacterItemFlags(inventoryItem({ max: "", spent: 0 }), inventoryItem({ max: "3", spent: 2 })) as any;
+    expect(poolless.system.uses.spent).toBe(2);
+  });
+
+  it("leaves the copy's activity counts alone without a retain flag", () => {
+    const parsed = inventoryItem({ max: "", spent: 0 }, { castAAAAAAAAAAAAA: makeActivity({ id: "castAAAAAAAAAAAAA", name: "Fly", max: "1", spent: 0 }) });
+    const copy = inventoryItem({ max: "", spent: 0 }, { castAAAAAAAAAAAAA: makeActivity({ id: "castAAAAAAAAAAAAA", name: "Fly", max: "1", spent: 1 }) });
+    const replaced = DDBItemImporter.updateCharacterItemFlags(parsed, copy) as any;
+    expect(replaced.system.activities.castAAAAAAAAAAAAA.uses.spent).toBe(1);
+  });
 });

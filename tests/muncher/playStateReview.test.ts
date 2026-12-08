@@ -135,6 +135,18 @@ describe("PlayStateReview", () => {
       ]);
     });
 
+    it("lists a spent fallback's use against the cast that replaced it once the spell was munched", () => {
+      const fallback = { ...activity("utilityGateAAAAA", "Cast Gate", "1", 1), type: "utility", flags: { ddbimporter: { castSpell: { name: "Gate", level: null } } } };
+      const existing = liveItem({ spent: 0, activities: { utilityGateAAAAA: fallback } });
+      const item = parsedItem({
+        spent: 0,
+        activities: { castGateAAAAAAAA: { ...activity("castGateAAAAAAAA", "Gate (Cubic Gate)", "1", 0), type: "cast", spell: { level: null } } },
+      });
+
+      expect(PlayStateReview.itemRows([{ item, existing }], NO_DEFAULTS).map((row) => [row.key, row.foundry]))
+        .toEqual([["item:liveIdIIIIIIIIII:activity:castGateAAAAAAAA", "0/1 left (1 spent)"]]);
+    });
+
     it("leaves out an activity whose existing copy had no maximum of its own", () => {
       const existing = liveItem({
         spent: 0,

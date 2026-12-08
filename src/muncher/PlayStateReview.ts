@@ -79,22 +79,23 @@ export default class PlayStateReview {
         }
       }
 
-      // activity uses, matched by id and then by name as restoreActivityUseSpent does
+      // activity uses, paired with the previous activities as restoreActivityUseSpent pairs them
       const activityFlag = flagValue<boolean | string[]>("retainActivityUseSpent");
       if (activityFlag !== true && parsedSystem.activities && existingSystem.activities) {
-        const existingActivities = Object.values(existingSystem.activities as Record<string, any>);
-        for (const activity of Object.values(parsedSystem.activities as Record<string, any>)) {
+        const parsedActivities = Object.values(parsedSystem.activities as Record<string, any>);
+        const pairs = DDBItemImporter.pairPreviousActivities(parsedActivities, Object.values(existingSystem.activities as Record<string, any>));
+        for (const activity of parsedActivities) {
           if (!activity?.uses || !hasUsesMax(activity.uses.max)) continue;
-          if (Array.isArray(activityFlag) && activityFlag.includes(activity.name ?? "")) continue;
-          const original = existingSystem.activities[activity._id ?? ""]
-            ?? existingActivities.find((candidate) => Boolean(activity.name) && candidate.name === activity.name);
+          const original = pairs.get(activity);
+          if (Array.isArray(activityFlag)
+            && (activityFlag.includes(activity.name ?? "") || (original?.name && activityFlag.includes(original.name)))) continue;
           // an existing activity without a max of its own has no spent count to keep (restoreActivityUseSpent)
           if (!original?.uses || !hasUsesMax(original.uses.max)) continue;
           const foundrySpent = spentNumber(original.uses.spent);
           const ddbSpent = spentNumber(activity.uses.spent);
           if (foundrySpent === ddbSpent) continue;
           const liveActivityMax = (existing.system as unknown as IPreparedUsesHolder).activities
-            ?.get?.(original._id)?.uses?.max;
+            ?.get?.(original._id ?? "")?.uses?.max;
           rows.push({
             key: `item:${existingId}:activity:${activity._id}`,
             group,

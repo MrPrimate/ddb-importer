@@ -270,6 +270,94 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
   }
 
   /**
+   * The spell (lowercase) and cast level an item's cast casts, or that a "Cast <Spell>" utility stands
+   * in for: a fallback carries `flags.ddbimporter.castSpell`, and one saved before that flag is read
+   * from its name. "Beacon of Hope (Armor of Safeguarding, Plate) (Legacy)" and "Cast Beacon of Hope"
+   * both give "beacon of hope". Null for any other activity.
+   */
+  static castSpellIdentity(activity: I5eActivity): { key: string; level: number | null } | null {
+    const flagged = foundry.utils.getProperty(activity, "flags.ddbimporter.castSpell") as { name?: string; level?: number | null } | undefined;
+    const bare = (name: string) => name.replace(/^Cast\s+/, "").replace(/\s*\(.*\)\s*$/, "").replace(/[\u2018\u2019]/g, "'").trim().toLowerCase();
+    if (flagged?.name) return { key: bare(flagged.name), level: flagged.level ?? null };
+    const name = activity.name ?? "";
+    if (activity.type === "cast") {
+      const key = bare(name);
+      return key ? { key, level: (activity as I5eCastActivity).spell?.level ?? null } : null;
+    }
+    if (activity.type !== "utility" || !(/^Cast\s/).test(name)) return null;
+    const key = bare(name);
+    return key ? { key, level: null } : null;
+  }
+
+  /**
+   * Pairs each activity of a re-imported item with the previous activity it continues, one to one:
+   * by id, then by a name only one activity on each side has, then by the spell it casts, when the
+   * id and name both changed (DDB starting to ship a spell an enricher built, or a cast replacing its
+   * "Cast <Spell>" fallback once the spell is munched). A spell pairing needs a single candidate on
+   * each side, at the same level before an unknown level is matched to any.
+   */
+  static pairPreviousActivities(activities: I5eActivity[], previous: I5eActivity[]): Map<I5eActivity, I5eActivity> {
+    const pairs = new Map<I5eActivity, I5eActivity>();
+    const used = new Set<I5eActivity>();
+    const identities = new Map<I5eActivity, { key: string; level: number | null } | null>(
+      [...activities, ...previous].map((activity) => [activity, DDBItemImporter.castSpellIdentity(activity)]),
+    );
+    // casts of one spell at two known levels are never the same activity, whatever their ids and
+    // names say: generated ids follow DDB's order of same-named casts, which can change
+    const levelsDiffer = (a: I5eActivity, b: I5eActivity) => {
+      const left = identities.get(a);
+      const right = identities.get(b);
+      return Boolean(left && right && left.key === right.key
+        && left.level !== null && right.level !== null && left.level !== right.level);
+    };
+    const claim = (activity: I5eActivity, original: I5eActivity | undefined) => {
+      if (!original || used.has(original) || pairs.has(activity) || levelsDiffer(activity, original)) return;
+      pairs.set(activity, original);
+      used.add(original);
+    };
+    for (const activity of activities) {
+      claim(activity, previous.find((original) => Boolean(activity._id) && original._id === activity._id));
+    }
+    // a name shared by several activities on either side is left to the spell pairing, which reads levels
+    for (const activity of activities) {
+      if (!activity.name || pairs.has(activity)) continue;
+      const named = previous.filter((original) => !used.has(original) && original.name === activity.name);
+      const rivals = activities.filter((other) => !pairs.has(other) && other.name === activity.name);
+      if (named.length === 1 && rivals.length === 1) claim(activity, named[0]);
+    }
+    // equal levels first (an unknown level only equals another), then an unknown level against any
+    const matches = (a: I5eActivity, b: I5eActivity, loose: boolean) => {
+      const left = identities.get(a);
+      const right = identities.get(b);
+      if (!left || !right || left.key !== right.key) return false;
+      return left.level === right.level || (loose && (left.level === null || right.level === null));
+    };
+    for (const loose of [false, true]) {
+      for (const activity of activities) {
+        if (pairs.has(activity) || !identities.get(activity)) continue;
+        const candidates = previous.filter((original) => !used.has(original) && matches(activity, original, loose));
+        if (candidates.length !== 1) continue;
+        const rivals = activities.filter((other) => !pairs.has(other) && matches(other, candidates[0], loose));
+        if (rivals.length === 1) claim(activity, candidates[0]);
+      }
+    }
+    return pairs;
+  }
+
+  /**
+   * A list of retained activity names, with the name of each activity that pairs with a named
+   * previous one added, so a choice remembered for a "Cast <Spell>" fallback follows the cast that
+   * replaced it.
+   */
+  static forwardActivityNames(names: string[], activities: I5eActivity[], previous: I5eActivity[]): string[] {
+    const forwarded = new Set(names);
+    for (const [activity, original] of DDBItemImporter.pairPreviousActivities(activities, previous)) {
+      if (activity.name && original.name && names.includes(original.name)) forwarded.add(activity.name);
+    }
+    return [...forwarded];
+  }
+
+  /**
    * Copy activity level uses.spent over from the previously imported document.
    *
    * Independent of the item level retainUseSpent: an activity can carry its own uses
@@ -292,16 +380,17 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
     const ids = typeof selection === "object" && !Array.isArray(selection) ? selection.activityIds : null;
     if ((names && names.length === 0) || (ids && ids.length === 0)) return;
 
+    const pairs = DDBItemImporter.pairPreviousActivities(
+      Object.values(item.system.activities), Object.values(existingItem.system.activities),
+    );
     for (const activity of Object.values(item.system.activities)) {
-      if (names && !names.includes(activity.name ?? "")) continue;
+      const original = pairs.get(activity);
+      // a name remembered for the previous activity (a fallback a cast has replaced) still applies
+      if (names && !names.includes(activity.name ?? "") && !(original?.name && names.includes(original.name))) continue;
       // an activity with no max of its own has no meaningful spent value
       const max = activity.uses?.max;
       if (!activity.uses || max === undefined || max === null || `${max}`.trim() === "") continue;
 
-      const original = existingItem.system.activities[activity._id ?? ""]
-        ?? Object.values(existingItem.system.activities).find((existing) =>
-          Boolean(activity.name) && existing.name === activity.name,
-        );
       if (ids && !ids.includes(activity._id ?? "") && !ids.includes(original?._id ?? "")) continue;
       const spent = original?.uses?.spent;
       if (typeof spent !== "number") continue;
@@ -317,6 +406,24 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
         : Math.min(Math.max(spent, 0), literalMax);
       logger.debug(`Retaining activity uses for ${item.name}: ${activity.name} spent ${activity.uses.spent}`);
     }
+  }
+
+  /**
+   * A compendium copy of an inventory item keeps its own pool but takes the parsed item's spent
+   * count, clamped to the copy's maximum: a spent Chromatic Rose stays spent when an Override copy
+   * replaces it. Only a parse with a pool of its own has a count to give (DDB's charges, or the one a
+   * retain flag kept), zero included; without one the copy keeps its stored count.
+   */
+  static carryItemSpent(itemData: TAll5eDocuments, replaceData: TAll5eDocuments): void {
+    if (!("uses" in itemData.system) || !("uses" in replaceData.system)) return;
+    const parsed = itemData.system.uses;
+    const uses = replaceData.system.uses;
+    if (!parsed || !uses || typeof parsed.spent !== "number") return;
+    if (["", "0"].includes(`${parsed.max ?? ""}`.trim())) return;
+    const max = `${uses.max ?? ""}`.trim();
+    if (max === "" || max === "0") return;
+    const spent = Math.max(parsed.spent, 0);
+    uses.spent = (/^\d+$/).test(max) ? Math.min(spent, Number.parseInt(max)) : spent;
   }
 
   static updateCharacterItemFlags(itemData: TAll5eDocuments, replaceData: TAll5eDocuments): TAll5eDocuments {
@@ -343,6 +450,8 @@ export default class DDBItemImporter<TType extends TDDBItemImporterDocument = TD
     if (!DICTIONARY.types.inventory.includes(itemData.type)) {
       if ("uses" in itemData.system && "uses" in replaceData.system) replaceData.system.uses = itemData.system.uses;
       if ("ability" in itemData.system && "ability" in replaceData.system) replaceData.system.ability = itemData.system.ability;
+    } else {
+      DDBItemImporter.carryItemSpent(itemData, replaceData);
     }
     const retainActivitySpent = foundry.utils.getProperty(itemData, "flags.ddbimporter.retainActivityUseSpent") as boolean | string[] | undefined;
     if (retainActivitySpent && "activities" in itemData.system && "activities" in replaceData.system) {

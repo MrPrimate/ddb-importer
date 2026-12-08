@@ -59,6 +59,21 @@ describe("DDBCharacterImporter.restoreDDBMatchedFlags", () => {
     expect(item._id).toBe("figureIdIIIIIIII");
   });
 
+  it("carries a choice remembered for a fallback forward to the cast that replaced it", () => {
+    const fallback = {
+      ...makeActivityData({ id: "utilityCaGaItem", name: "Cast Gate", max: "1", spent: 1 }),
+      type: "utility", flags: { ddbimporter: { castSpell: { name: "Gate", level: null } } },
+    };
+    const existing = makeLiveItem({ activities: { utilityCaGaItem: fallback }, flags: { retainActivityUseSpent: ["Cast Gate"] } });
+    const cast = { ...makeActivityData({ id: "castGateIIIIIIIII", name: "Gate (Cubic Gate)", max: "1", spent: 0 }), type: "cast", spell: {} };
+    const item = makeParsedItem({ castGateIIIIIIIII: cast });
+
+    DDBCharacterImporter.restoreDDBMatchedFlags(existing, item);
+
+    expect(item.system.activities.castGateIIIIIIIII.uses.spent).toBe(1);
+    expect(item.flags.ddbimporter.retainActivityUseSpent).toEqual(["Cast Gate", "Gate (Cubic Gate)"]);
+  });
+
   it("restores activity consumption from a live matched document under retainResourceConsumption", () => {
     const original = makeActivityData({ id: "addCursedHunger1", name: "Cursed Hunger", max: "99", spent: 15 });
     original.consumption = { targets: [{ type: "itemUses", value: "1" } as any] };
