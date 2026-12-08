@@ -205,6 +205,24 @@ describe("linkMonsterSummons fills in the actors by name", () => {
       .toBe(`Compendium.world.monsters.Actor.${utils.namedIDStub("Test Hound", { postfix: 8 })}`);
   });
 
+  it("matches a name printed with a curly apostrophe, in the munch and the compendium", async () => {
+    useMonsterPack([]);
+    // the munched monster's id is built from DDB's own spelling, which the text's need not match
+    setMonsterBatch([{ id: 9, name: "Hag\u2019s McCat", isLegacy: false }]);
+    const straight = [{ name: "Hag's Mccat" }];
+    const item = builtItem(monsterSummon("Call Cat", { creatures: straight }));
+    await linkMonsterSummons(item, straight, true);
+    expect(item.system.activities.summon1.profiles[0].uuid)
+      .toBe(`Compendium.world.monsters.Actor.${utils.namedIDStub("Hag\u2019s McCat", { postfix: 9 })}`);
+    expect(utils.namedIDStub("Hag\u2019s McCat", { postfix: 9 })).not.toBe(utils.namedIDStub("Hag's Mccat", { postfix: 9 }));
+    const curly = entry("Hag\u2019s McCat", "2024");
+    useMonsterPack([curly]);
+    setMonsterBatch([]);
+    const munched = builtItem(monsterSummon("Call Cat", { creatures: straight }));
+    await linkMonsterSummons(munched, straight, true);
+    expect(munched.system.activities.summon1.profiles[0].uuid).toBe(curly.uuid);
+  });
+
   it("does nothing without a monster compendium", async () => {
     useMonsterPack(null);
     const item = builtItem(summon);

@@ -1,6 +1,6 @@
 import { CompendiumHelper, logger, utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { findInMonsterBatch, findInMonsterBatchById } from "../../monster/batch";
+import { findInMonsterBatch, findInMonsterBatchById, monsterNameKey } from "../../monster/batch";
 
 interface IMonsterSummonCreature {
   /** The creature's name as the monster compendium holds it. */
@@ -141,8 +141,8 @@ export async function linkMonsterSummons(
   const ownRules = is2024 ? "2024" : "2014";
 
   for (const creature of creatures) {
-    const wanted = printedName(creature.name).toLowerCase();
-    const named = index.filter((entry) => printedName(entry.name).toLowerCase() === wanted);
+    const wanted = monsterNameKey(printedName(creature.name));
+    const named = index.filter((entry) => monsterNameKey(printedName(entry.name)) === wanted);
     const byId = creature.ddbId
       ? index.find((entry) => Number(entry.flags?.ddbimporter?.id) === creature.ddbId)
       : undefined;

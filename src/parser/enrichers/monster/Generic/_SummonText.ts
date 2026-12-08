@@ -77,7 +77,9 @@ function toCount(raw: string): string {
 }
 
 function titleCase(name: string): string {
-  return name.replace(/\b([a-z])([\w']*)/g, (whole, first: string, rest: string) => {
+  return name.replace(/\b([a-z])(\w*)/g, (whole: string, first: string, rest: string, offset: number) => {
+    // a possessive "s" continues its word ("Death's Head", not "Death'S Head"); "O'Brien" does not
+    if (whole === "s" && (/['’]/).test(name[offset - 1] ?? "")) return whole;
     return ["of", "the", "and", "in"].includes(whole) ? whole : `${first.toUpperCase()}${rest}`;
   }).replace(/^./, (first) => first.toUpperCase());
 }
@@ -295,6 +297,23 @@ const RISE = /\b(becomes?|rises?|reanimates?)\b(?: [^.;]{0,50}?)? (?:as )?an? ([
 // any short name, "The shade is under"); a linked name keeps its residue ("a gloom shade;Gloom Shade")
 const RISE_FROM = /\b(?:an?|one) (?:undead )?([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,2}?(?:;[A-Za-z'’ -]+?)?) (rises?) from (?:its|the|their|that) (?:corpse|body|remains)\b[^.]*\. The ([^.]{1,120}?) is under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
 
+// "The target's spirit rises as a Specter in the space of its corpse or in the nearest unoccupied
+// space. The specter is under the wraith's control": the creature, then where it appears, with its
+// control in the next sentence, opened by the risen creature's noun ("The head is under", "This
+// specter is under")
+const RISE_AS = /\b(rises?|becomes?) as an? ([A-Za-z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,3}?(?:;[A-Za-z'’ -]+?)?) (?:in|at|on|within)\b[^.]*\. (?:The|This) ([^.]{1,120}?) is under (?:the control of\b|(?:his|her|its|their) control\b|[^.]{1,40}?['’]s?['’]? control\b)/i;
+
+// a 2024 outcome label opening a sentence
+const OUTCOME_LABEL = /^(?:Failure or Success|Success or Failure|Failure|Success):\s*/i;
+
+// a death that sets up the rise in the next sentence ("If the target is reduced to 0 Hit Points by
+// this attack, it dies and its head is lopped off. The head rises as ...")
+const RISE_PREREQUISITE = /^(?:If|When)\b[^.]*\b(?:dies|die|killed|slain|reduced to 0|drops? to 0)\b/i;
+
+// a rise sentence that gives its own condition ("If the moon is full, its shadow rises as ...", "A
+// creature slain by this attack rises as ...")
+const RISE_OWN_CONDITION = /^(?:If|When|Whenever)\b|\b(?:dies|killed|slain|reduced to 0)\b/i;
+
 // what a victim turns into without naming a stat block
 const NOT_A_STAT_BLOCK = /^(?:creature|npc|construct|thrall|humanoid|undead|servant|minion)$/i;
 
@@ -331,18 +350,34 @@ export function parseRises(source: string): { name: string; verb: "become" | "ri
         return !!noun && match[3].toLowerCase().split(/[^a-z'’-]+/).filter(Boolean).slice(0, 3).includes(noun);
       })
       .map((match) => ({ index: match.index, length: match[0].length, verb: match[2], creature: match[1] })),
+    // here the control sentence's subject ends on the risen creature's noun ("The head", "The
+    // haze husk"), not on a title holding it ("The frost wight hunter")
+    ...[...text.matchAll(new RegExp(RISE_AS.source, "gi"))]
+      .filter((match) => {
+        const noun = match[2].split(";").pop()!.toLowerCase().split(/[^a-z'’-]+/).filter(Boolean).pop();
+        return !!noun && match[3].split(",")[0].toLowerCase().split(/[^a-z'’-]+/).filter(Boolean).pop() === noun;
+      })
+      .map((match) => ({ index: match.index, length: match[0].length, verb: match[1], creature: match[2], prerequisite: true })),
   ].sort((a, b) => a.index - b.index);
   for (const match of found) {
     const { name } = creatureName(match.creature.trim());
     if (!name || NOT_A_STAT_BLOCK.test(name)) continue;
     const stop = text.lastIndexOf(". ", match.index);
-    const start = stop === -1 ? 0 : stop + 2;
+    let start = stop === -1 ? 0 : stop + 2;
+    // "If the target is reduced to 0 Hit Points by this attack, it dies and its head is lopped off.
+    // The head rises as ...": the sentence before gives the condition
+    const own = text.slice(start, text.indexOf(".", match.index) + 1 || undefined).replace(OUTCOME_LABEL, "");
+    if ("prerequisite" in match && stop !== -1 && !RISE_OWN_CONDITION.test(own)) {
+      const before = text.lastIndexOf(". ", stop - 1);
+      const previous = text.slice(before === -1 ? 0 : before + 2, stop + 1).replace(OUTCOME_LABEL, "");
+      if (RISE_PREREQUISITE.test(previous)) start = before === -1 ? 0 : before + 2;
+    }
     const end = text.indexOf(".", match.index + match.length);
     // a residue name ("specter (MCDM);specter") is quoted as the text shows it
     const shown = match.creature.includes(";") ? match.creature.split(";").pop()!.trim() : match.creature;
     const sentence = text.slice(start, end === -1 ? undefined : end + 1).replace(match.creature, shown).trim()
       // a 2024 outcome label opens the sentence ("Failure or Success: A Humanoid reduced to 0 ...")
-      .replace(/^(?:Failure or Success|Success or Failure|Failure|Success):\s*/i, "");
+      .replace(OUTCOME_LABEL, "");
     const known = rises.find((rise) => rise.name.toLowerCase() === name.toLowerCase());
     if (known) {
       if (!known.sentence.includes(sentence)) known.sentence = `${known.sentence} ${sentence}`;

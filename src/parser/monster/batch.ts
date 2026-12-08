@@ -14,12 +14,17 @@ interface IBatchMonster {
 const batch = new Map<string, IBatchMonster[]>();
 const batchById = new Map<number, IBatchMonster>();
 
+/** D&D Beyond prints some names with a curly apostrophe ("Death’s Head") and the text with a straight one. */
+export function monsterNameKey(name: string): string {
+  return name.replace(/[’‘]/g, "'").toLowerCase();
+}
+
 export function setMonsterBatch(monsters: { id: number; name: string; isLegacy?: boolean }[]): void {
   batch.clear();
   batchById.clear();
   for (const monster of monsters) {
     batchById.set(Number(monster.id), { id: monster.id, name: monster.name, isLegacy: Boolean(monster.isLegacy) });
-    const key = `${monster.name ?? ""}`.toLowerCase();
+    const key = monsterNameKey(`${monster.name ?? ""}`);
     if (!key) continue;
     const entries = batch.get(key) ?? [];
     entries.push({ id: monster.id, name: monster.name, isLegacy: Boolean(monster.isLegacy) });
@@ -32,7 +37,7 @@ export function setMonsterBatch(monsters: { id: number; name: string; isLegacy?:
  * `ownRulesOnly` refuses the other printing instead of falling back to it.
  */
 export function findInMonsterBatch(name: string, is2024: boolean, { ownRulesOnly = false } = {}): IBatchMonster | null {
-  const entries = batch.get(name.toLowerCase()) ?? [];
+  const entries = batch.get(monsterNameKey(name)) ?? [];
   const own = entries.find((entry) => entry.isLegacy !== is2024) ?? null;
   return own ?? (ownRulesOnly ? null : entries[0] ?? null);
 }

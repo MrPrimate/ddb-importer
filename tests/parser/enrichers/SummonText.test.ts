@@ -238,6 +238,37 @@ describe("a victim that rises under control", () => {
     ]);
   });
 
+  it("reads a creature rising as one in a place, with its control in the next sentence", () => {
+    const rise = "The target's spirit rises as a Shade in the space of its corpse. This shade is under the test wight's control.";
+    expect(parseRise(`Raise Shade. The test wight targets a corpse within 10 feet of itself. ${rise}`)).toEqual({ name: "Shade", verb: "rise", sentence: rise });
+    expect(parseRise("Its head rises as a Grinning Skull in the space of the target's corpse. The skull is under the knight's control.")?.name).toBe("Grinning Skull");
+    // the control sentence must open on the risen creature's noun
+    expect(parseRise("The target rises as a Shade in its space. The wight is under the lich's control.")).toBeNull();
+    // nor on a title that holds the noun
+    expect(parseRise("The corpse rises as a Pale Shade in the crypt. The pale shade hunter is under the lich's control.")).toBeNull();
+  });
+
+  it("keeps the sentence that sets the rise's condition", () => {
+    const text = "Hit: 7 (2d4 + 2) Bludgeoning damage. If the target drops to 0 Hit Points from this attack, it dies. Its head rises as a Grinning Skull in its space. The skull is under the knight's control.";
+    expect(parseRise(text)?.sentence).toBe("If the target drops to 0 Hit Points from this attack, it dies. Its head rises as a Grinning Skull in its space. The skull is under the knight's control.");
+    // behind an outcome label too
+    const failure = "Failure: If the victim dies, its soul escapes. The soul rises as a Wisp in its space. The wisp is under the lich's control.";
+    expect(parseRise(failure)?.sentence).toBe("If the victim dies, its soul escapes. The soul rises as a Wisp in its space. The wisp is under the lich's control.");
+    // a sentence that sets up something else is not the rise's condition
+    const unrelated = "If the bell rings, the crypt door opens. The corpse rises as a Wisp in its space. The wisp is under the lich's control.";
+    expect(parseRise(unrelated)?.sentence).toBe("The corpse rises as a Wisp in its space. The wisp is under the lich's control.");
+    // nor when the rise sentence gives its own
+    const own = "When the knight's squire dies, it shouts. If the target dies, its head rises as a Wisp in its space. The wisp is under the knight's control.";
+    expect(parseRise(own)?.sentence).toBe("If the target dies, its head rises as a Wisp in its space. The wisp is under the knight's control.");
+    const ownOther = "If the target is slain, its body stays. If the moon is full, its shadow rises as a Wisp in the crypt. The wisp is under the lich's control.";
+    expect(parseRise(ownOther)?.sentence).toBe("If the moon is full, its shadow rises as a Wisp in the crypt. The wisp is under the lich's control.");
+  });
+
+  it("capitalises a name's apostrophe word but not a possessive", () => {
+    expect(parseRise("Its head rises as a Death's Skull in its space. The skull is under the knight's control.")?.name).toBe("Death's Skull");
+    expect(parseRise("The corpse rises as an o'malley hound in its space. The hound is under the hag's control.")?.name).toBe("O'Malley Hound");
+  });
+
   it("reads a creature rising from the corpse with its control said after", () => {
     const rise = "A Humanoid slain by this breath dies, and an undead gloom shade rises from its corpse and acts right after the drake. The gloom shade is under the drake's control.";
     expect(parseRise(`Gloom Breath. Each creature in that area takes 20 (6d6) Necrotic damage. ${rise}`)).toEqual({ name: "Gloom Shade", verb: "rise", sentence: rise });
