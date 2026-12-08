@@ -66,6 +66,7 @@ const RULE_ADJUSTMENT: Record<string, string> = {
   "spellSchool": "spellSchools",
   "areaTargetType": "areaTargetTypes",
   "weaponMastery": "weaponMasteries",
+  "action": "actions",
 };
 
 const SUPER_LOOSE = [
@@ -264,7 +265,8 @@ function ruleReplacer(baseType: string, text: string, slug: string, forceTrimChe
   }
   const type = RULE_ADJUSTMENT[baseType] ?? baseType;
 
-  const rules = getRuleLookups()[type];
+  const lookups = getRuleLookups();
+  const rules = lookups[type];
   if (!rules) return text;
 
   // was includes("type") / type[trimmedSlug], literal string and string-index typos
@@ -281,6 +283,9 @@ function ruleReplacer(baseType: string, text: string, slug: string, forceTrimChe
     const result = `&Reference[${rules[slug].ruleKey ?? slug}]{${text}}`;
     return result;
   }
+
+  // DDB also tags terms its basic action list lacks as actions ("Reaction", "Unarmed Strike")
+  if (type === "actions" && lookups.rules[slug]?.reference) return `&Reference[${slug}]{${text}}`;
 
   return text;
 }

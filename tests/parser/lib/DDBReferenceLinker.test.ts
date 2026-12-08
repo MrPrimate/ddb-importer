@@ -162,6 +162,23 @@ describe("parseTags", () => {
       expect(parseTags("You have [rule]Advantage;advantage[/rule] on it.")).toBe("You have &Reference[advantage]{advantage} on it.");
     });
 
+    it("links DDB's action tags, by the action list or else the rules", () => {
+      expect(parseTags("Take the [action]Dash[/action] action.")).toBe("Take the &Reference[dash]{Dash} action.");
+      expect(parseTags("[action]Opportunity Attack;opportunity attacks[/action]"))
+        .toBe("&Reference[opportunityattacks]{opportunity attacks}");
+      expect(parseTags("a [action]Flourish[/action]")).toBe("a Flourish");
+    });
+
+    it("links an action tag DDB's action list lacks through the rules", () => {
+      // the shared mock leaves reaction out, so loose matching elsewhere is unchanged; the rule cache is rebuilt per test
+      globals.CONFIG.DND5E.rules.reaction = "Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.2VqLyxMyMxgXe2wC";
+      try {
+        expect(parseTags("<span>[action]Reaction[/action]</span>")).toBe("<span>&Reference[reaction]{Reaction}</span>");
+      } finally {
+        delete globals.CONFIG.DND5E.rules.reaction;
+      }
+    });
+
     it("links an action DDB names in the singular to dnd5e's plural rule key", () => {
       expect(parseTags("[actions]Opportunity Attack;Opportunity Attacks[/actions]"))
         .toBe("&Reference[opportunityattacks]{Opportunity Attacks}");
