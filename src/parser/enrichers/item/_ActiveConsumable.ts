@@ -84,7 +84,7 @@ export function activeConsumableEffects({
       type: "enchant",
       activityMatch: drinkName,
       changes: toggleOffChanges(endName),
-      options: { expiry: null },
+      options: { expiry: null, durationSeconds: null },
       data: {
         flags: {
           ddbimporter: riders({ activities: activityRiders, effects: [effectId] }),
