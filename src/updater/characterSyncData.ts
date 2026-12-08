@@ -71,21 +71,6 @@ export function setContainerDetails(
   return item;
 }
 
-/**
- * Whether an item that spends its own stack can fill it again (the 2024 Ball Bearings' Recover gives a
- * bag back). Its empty stack stays on DDB at quantity 0, as dynamic sync leaves it, so the quantity
- * sync can raise it again rather than name an inventory row the removal deleted.
- */
-export function restoresOwnQuantity(item: I5eItemData): boolean {
-  const system = item.system as unknown as { identifier?: string; activities?: Record<string, I5eActivityBase> };
-  // the target names the stack by identifier until dnd5e links it, then by the item's id
-  const own = [system.identifier, item._id].filter((key): key is string => Boolean(key));
-  return Object.values(system.activities ?? {}).some((activity) =>
-    foundry.utils.getProperty(activity, "flags.ddbimporter.ownMaterial") === true
-    && (activity.consumption?.targets ?? []).some((target) => target.type === "material"
-      && own.includes(`${target.target ?? ""}`) && `${target.value ?? ""}`.trim().startsWith("-")));
-}
-
 export function getFoundryItems(actor: TSyncCharacterActor): I5eItemData[] {
   const ddbContainers = getContainerItems(actor);
 

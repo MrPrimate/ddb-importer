@@ -16,7 +16,6 @@ import {
   generateItemsToAdd,
   hasDDBCampaign,
   isDynamicSyncActor,
-  restoresOwnQuantity,
 } from "../../src/updater/characterSyncData";
 
 const CHARACTER_ID = "1234567";
@@ -280,27 +279,3 @@ describe("dynamic sync campaign gate", () => {
   });
 });
 
-describe("restoresOwnQuantity", () => {
-  const withActivities = (activities: Record<string, any>): any => ({
-    _id: "bearingsIdIIIIII",
-    system: { quantity: 0, identifier: "ball-bearings", activities },
-  });
-  const own = (value: string, target = "ball-bearings") => ({
-    flags: { ddbimporter: { ownMaterial: true } },
-    consumption: { targets: [{ type: "material", target, value }] },
-  });
-
-  it("is true only for an item that gives its own stack back", () => {
-    expect(restoresOwnQuantity(withActivities({ spill: own("1000"), recover: own("-1000") }))).toBe(true);
-    expect(restoresOwnQuantity(withActivities({ recover: own("-1000", "bearingsIdIIIIII") }))).toBe(true);
-    expect(restoresOwnQuantity(withActivities({ spill: own("1000") }))).toBe(false);
-    // a refill edited to fill another stack
-    expect(restoresOwnQuantity(withActivities({ recover: own("-1000", "caltrops") }))).toBe(false);
-    // a refund of another item's stack, or of the item's uses, does not fill this one
-    expect(restoresOwnQuantity(withActivities({
-      refund: { consumption: { targets: [{ type: "material", target: "arrow", value: "-1" }] } },
-      charge: { flags: { ddbimporter: { ownMaterial: true } }, consumption: { targets: [{ type: "itemUses", target: "", value: "-1" }] } },
-    }))).toBe(false);
-    expect(restoresOwnQuantity({ system: { quantity: 0 } } as any)).toBe(false);
-  });
-});

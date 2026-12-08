@@ -13,7 +13,6 @@ import {
   getCharacterId,
   getDDBInventoryIds,
   getFoundryItems,
-  restoresOwnQuantity,
   getCustomItemDescription,
   getCurrencyValue,
   generateItemsToAdd,
@@ -1038,8 +1037,8 @@ async function removeEquipment(actor: TSyncCharacterActor, ddbCharacter: DDBChar
     // be replaced by an override of another type
     const actorItemMatch = actorItems.find((s) => Number(s.flags.ddbimporter?.id) === Number(ddbItemId));
     if (actorItemMatch) {
-      // found an item but zero quantity, remove, unless it can fill its stack again
-      if (actorItemMatch.system.quantity == 0) return !restoresOwnQuantity(actorItemMatch);
+      // found an item but zero quantity, remove
+      if (actorItemMatch.system.quantity == 0) return true;
       else return false;
     }
 
@@ -1313,8 +1312,7 @@ async function equipmentStatus(actor: TSyncCharacterActor, ddbCharacter: DDBChar
   }) as I5eInventoryItem[];
   const itemsToQuantity: I5eInventoryItem[] = foundryItems.filter((item) =>
     foundry.utils.hasProperty(item, "system.quantity")
-    // an empty stack is removed from DDB instead, unless it can fill again and stays there
-    && (foundry.utils.getProperty(item, "system.quantity") !== 0 || restoresOwnQuantity(item))
+    && foundry.utils.getProperty(item, "system.quantity") !== 0
     && !foundry.utils.getProperty(item, "system.armor.type")
     && ((foundry.utils.getProperty(item, "type") !== "weapon" && foundry.utils.getProperty(item, "type") !== "armor") || foundry.utils.getProperty(item, "flags.ddbimporter.dndbeyond.stackable"))
     && foundry.utils.hasProperty(item, "flags.ddbimporter.id")
