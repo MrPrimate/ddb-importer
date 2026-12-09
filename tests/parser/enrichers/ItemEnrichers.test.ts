@@ -12546,10 +12546,15 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 1 (2026-12-06)", (
     // scaled to every charge: dnd5e 6.1 rolls the heal from the item after the spend, the scaling survives
     expect(heal.build.healingPart.custom).toMatchObject({ enabled: true, formula: "2 * @scaling" });
     expect(heal.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1", addConsumptionScalingMax: "@item.uses.value" });
-    // found without charges: a munch and a character import both start empty
+    // found without charges: a munch and an untouched character's whip both start empty
     expect(scourge.override).toMatchObject({ retainUseSpent: true, uses: { max: "10", spent: 10, recovery: [{ period: "sr", type: "loseAll" }] } });
-    const munched = named(ItemEnrichers.ScarletScourge, "Scarlet Scourge", "weapon", { isMuncher: true });
+    const munched = named(ItemEnrichers.ScarletScourge, "Scarlet Scourge", "weapon", { isMuncher: true, ddbItem: { limitedUse: { numberUsed: 3 } } });
     expect(munched.override.uses.spent).toBe(10);
+    // a count the player ticked on DDB is kept, on a character's item or a party inventory item
+    const ticked = named(ItemEnrichers.ScarletScourge, "Scarlet Scourge", "weapon", { ddbItem: { limitedUse: { numberUsed: 3 } } });
+    expect(ticked.override.uses.spent).toBe(3);
+    const party = named(ItemEnrichers.ScarletScourge, "Scarlet Scourge", "weapon", { ddbItem: { chargesUsed: 7 } });
+    expect(party.override.uses.spent).toBe(7);
   });
 
   it("casts the scepter's spells at their printed speeds and shields allies by reaction", async () => {

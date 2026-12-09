@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import type DDBItem from "../../item/DDBItem";
 import { itemFeature, itemHeal, itemUses } from "./_ItemActivities";
 
 /**
@@ -6,7 +7,8 @@ import { itemFeature, itemHeal, itemUses } from "./_ItemActivities";
  * Small or larger living creature that is not a construct, ooze, plant or undead (Siphon Blood, a
  * negative charge spend), holding up to 10 and losing them all on a short or long rest. A bonus action
  * spends them all to heal you 2 hit points each (Blood Heal, scaled to every charge the whip has).
- * Every 5 charges add 5 feet to its reach, applied by hand. It starts with no charges.
+ * Every 5 charges add 5 feet to its reach, applied by hand. It starts with no charges unless the
+ * player has ticked charges used on DDB.
  */
 export default class ScarletScourge extends DDBEnricherData {
 
@@ -31,9 +33,12 @@ export default class ScarletScourge extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     const uses = itemUses(this, "10", [{ period: "sr", type: "loseAll" }]);
-    // found without charges; DDB counts uses spent, which a pool that fills on hits can't mirror, so a
-    // new import starts empty and a re-import keeps the count in Foundry (retainUseSpent)
-    if (uses.uses) uses.uses.spent = 10;
+    // found without charges, but DDB's untouched record reads as full (nothing used), so a munch or
+    // an untouched character's whip starts empty; a count the player ticked on DDB is kept as charges
+    // used, and a re-import keeps the count in Foundry (retainUseSpent)
+    const parser = this.ddbParser as DDBItem | undefined;
+    const ddbUsed = parser?.isMuncher ? 0 : Number(parser?.ddbItem?.limitedUse?.numberUsed || parser?.ddbItem?.chargesUsed || 0);
+    if (uses.uses) uses.uses.spent = ddbUsed > 0 ? Math.min(ddbUsed, 10) : 10;
     return uses;
   }
 
