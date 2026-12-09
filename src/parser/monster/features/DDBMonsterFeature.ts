@@ -2167,6 +2167,27 @@ ${this.data.system.description.value}
     return result;
   }
 
+  /**
+   * "the target takes an extra 7 (2d6) slashing damage. If the target is a creature, it must succeed
+   * on a DC 13 Strength saving throw or be knocked prone", or the same in one sentence ("takes an
+   * extra 18 (4d8) lightning damage, and the target must succeed on ... or be stunned"): the save
+   * decides only the condition, so the extra damage the save rolls lands in full on a success too,
+   * as the dnd5e SRD Boar's Charge has it. A save that itself deals the extra damage ("must succeed
+   * ... or take an extra 3 (1d6)") or that others make keeps "none".
+   */
+  get #extraDamageIgnoresSave(): boolean {
+    const text = this.strippedHtml.replace(DDBDescriptions.GLUED_SENTENCE, " ");
+    // 2014 "must succeed on a DC N <ability> saving throw or ...", 2024 "<Ability> Saving Throw: DC N,
+    // ... Failure: ..." with its failure sentence, which would name any damage the save deals
+    const save = (/\bmust (?:succeed on|make) an? DC \d+ \w+ saving throw\b[^.]*|\b\w+ Saving Throw: DC \d+[^.]*(?:\.\s*Failure:[^.]*)?/i).exec(text);
+    if (!save || (/\d+d\d+|\bdamage\b/i).test(save[0])) return false;
+    // a save made by a group ("each creature that can see the attack ... must succeed") is not the
+    // hit target's, so the extra damage is not what it rolls
+    const lead = text.slice(0, save.index);
+    if ((/\beach\b/i).test(lead.slice(lead.lastIndexOf(".") + 1))) return false;
+    return (/\b(?:takes?|deals?) an extra \d+ \(\d+d\d+/i).test(lead);
+  }
+
   override _getSaveActivity({ name = null, nameIdPostfix = null }: {
     name?: string | null;
     nameIdPostfix?: string | null;
@@ -2178,7 +2199,7 @@ ${this.data.system.description.value}
       damageParts: ownDamage ?? this.actionData.saveParts,
       // an empty list would fall back to the whole feature's damage
       ...(ownDamage?.length === 0 ? { generateDamage: false } : {}),
-      onSave: this.halfDamage ? "half" : "none",
+      onSave: this.halfDamage ? "half" : this.#extraDamageIgnoresSave ? "full" : "none",
     }, options);
 
     return super._getSaveActivity({ name, nameIdPostfix }, itemOptions);
