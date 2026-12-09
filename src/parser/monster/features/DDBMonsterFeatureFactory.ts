@@ -605,7 +605,7 @@ export default class DDBMonsterFeatureFactory {
           actionCopy: true,
           ...(cost ? { fullName: `${name} ${cost}` } : {}),
         });
-        dupFeature.data = foundry.utils.duplicate(actionMatch.data) as any;
+        dupFeature.data = foundry.utils.deepClone(actionMatch.data);
         dupFeature.data._id = foundry.utils.randomID();
         dupFeature.data.name = baseName; // the heading's name without its cost
         this.#legendaryCopies.push({ copy: dupFeature, original: actionMatch, optionHtml: DDBMonsterFeatureFactory.legendaryOptionHtml(node) });
