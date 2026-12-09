@@ -2345,11 +2345,12 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
   }
 
   #generateQuantity() {
-    this.data.system.quantity = this.ddbDefinition.quantity
-      ? this.ddbDefinition.quantity
-      : this.ddbItem.quantity
-        ? this.ddbItem.quantity
-        : 1;
+    // DDB keeps a used-up stack on the character at quantity 0 (the last dart thrown)
+    if (this.ddbItem.quantity === 0) {
+      this.data.system.quantity = 0;
+      return;
+    }
+    this.data.system.quantity = this.ddbDefinition.quantity || this.ddbItem.quantity || 1;
   }
 
   #getSingleItemWeight(): I5eItemWeight {

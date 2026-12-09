@@ -40,8 +40,15 @@ export async function setupItemFixtureEnvironment(): Promise<void> {
   await harness.setupClassAuditEnvironment();
 }
 
-/** The built items, keyed `entityTypeId:definitionId`. */
-export async function importFixtureItems(definitions: any[], compendium: boolean): Promise<Map<string, any>> {
+/**
+ * The built items, keyed `entityTypeId:definitionId`. `quantity` gives a character row's own count
+ * (DDB's 0 for a used-up stack); by default each row holds a bundle, as the muncher's inventory does.
+ */
+export async function importFixtureItems(
+  definitions: any[],
+  compendium: boolean,
+  quantity?: (definition: any) => number,
+): Promise<Map<string, any>> {
   const { default: DDBCharacter } = await import("../../../src/parser/DDBCharacter");
   const { SystemHelpers } = await import("../../../src/parser/lib/_module");
   const inventory = definitions.map((definition, index) => ({
@@ -54,7 +61,7 @@ export async function importFixtureItems(definitions: any[], compendium: boolean
     id: index + 1,
     isAttuned: false,
     // a bundle by the piece, as the muncher's inventory (DDBItemsImporter.getCharacterInventory)
-    quantity: definition.bundleSize ? definition.bundleSize : 1,
+    quantity: quantity ? quantity(definition) : definition.bundleSize ? definition.bundleSize : 1,
     definition,
     limitedUse: null,
   }));
