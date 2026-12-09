@@ -1271,3 +1271,30 @@ describe("SilveredWeapon", () => {
     expect(feat.system.properties).toEqual([]);
   });
 });
+
+describe("StatusRider spore and gaze riders", () => {
+  it("poisons each creature within 5 feet when the monster takes damage", () => {
+    const e = feature(StatusRider, "Poison Spores", "Anyone within 5 feet of the sporeling when this happens must succeed or be poisoned for 1 minute.");
+    expect(e.effects).toMatchObject([{ name: "Poison Spores: Poisoned", statuses: ["Poisoned"], options: { durationSeconds: 60 } }]);
+    expect(e.activity).toMatchObject({
+      activationCondition: "Whenever it takes damage",
+      primaryOnly: true,
+      data: { target: { template: { type: "radius", size: "5" } }, range: { units: "self" } },
+    });
+  });
+
+  it("leaves spores with another rider to the parser", () => {
+    const e = feature(StatusRider, "Poison Spores", "Each creature within 10 feet of the test sporeling must succeed on a DC 10 Constitution saving throw or be blinded for 1 minute.");
+    expect(e.effects).toEqual([]);
+    expect(e.activity).toBeNull();
+  });
+
+  it.each([
+    ["1 Beguiling Gaze", "The target is stunned until the start of the test lord's turn.", "Stunned"],
+    ["2 Hypnotic Gaze", "The target is charmed by the test lord until the start of the test lord's turn.", "Charmed"],
+  ])("gives the %s outcome its condition until the gazer's next turn", (name, text, status) => {
+    const e = feature(StatusRider, name, text);
+    expect(e.effects).toMatchObject([{ name: `${name}: ${status}`, statuses: [status], options: { expiry: "sourceStart" } }]);
+    expect(e.activity).toMatchObject({ activationCondition: "A target that failed the Gaze save" });
+  });
+});

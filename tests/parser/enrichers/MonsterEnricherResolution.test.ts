@@ -112,6 +112,9 @@ describe("text-resolved generics", () => {
     ["Undead Slayer", "CreatureTypeExtraDamage"],
     ["Soul Sentry", "CreatureTypeExtraDamage"],
     ["Silvered Rapier", "SilveredWeapon"],
+    ["Poison Spores", "StatusRider"],
+    ["1 Beguiling Gaze", "StatusRider"],
+    ["2 Hypnotic Gaze", "StatusRider"],
   ])("loads the shared enricher for %s", (name, enricher) => {
     const Generic = MonsterEnrichers.Generic as Record<string, new (...args: any[]) => unknown>;
     expect(resolve(name, "The test fiend has a trait.")).toBeInstanceOf(Generic[enricher]);

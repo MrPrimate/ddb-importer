@@ -7,6 +7,8 @@ interface IStatusRider {
   statuses?: string[];
   changes?: IActiveEffectChangeData[];
   durationSeconds?: number | null;
+  /** A turn-edge end, such as the start of the monster's next turn (`sourceStart`). */
+  expiry?: T5eEffectExpiry;
   description?: string;
   /**
    * The wording the feature must carry for the rider to apply, for a name that unrelated monsters
@@ -186,6 +188,32 @@ export default class StatusRider extends _MonsterFeatureSupport {
         condition: "The first time the zombie takes damage",
         emanation: { feet: "5", who: "Living creatures" },
       }],
+      "Poison Spores": [{
+        name: "Poisoned",
+        statuses: ["Poisoned"],
+        durationSeconds: 60,
+        description: "Poisoned for 1 minute. The creature repeats the save at the end of each of its turns, ending the effect on a success.",
+        requires: /\bwithin 5 feet of the \w+ when this happens must succeed\b[^.]*\bpoisoned for 1 minute\b/i,
+        condition: "Whenever it takes damage",
+        emanation: { feet: "5", who: "Each creature within 5 feet" },
+      }],
+      // Demogorgon's 2014 Gaze outcomes, which the parser splits into their own features
+      "1 Beguiling Gaze": [{
+        name: "Stunned",
+        statuses: ["Stunned"],
+        expiry: "sourceStart",
+        description: "Stunned until the start of Demogorgon's next turn or until he is no longer within line of sight.",
+        requires: /\bThe target is stunned until the start of\b/i,
+        condition: "A target that failed the Gaze save",
+      }],
+      "2 Hypnotic Gaze": [{
+        name: "Charmed",
+        statuses: ["Charmed"],
+        expiry: "sourceStart",
+        description: "Charmed by Demogorgon until the start of his next turn; he chooses how it uses its actions, reactions, and movement.",
+        requires: /\bThe target is charmed by [^.]+? until the start of\b/i,
+        condition: "A target that failed the Gaze save",
+      }],
       "Curse of the Evil Eye": [{
         name: "Cursed",
         statuses: ["Cursed"],
@@ -360,6 +388,7 @@ export default class StatusRider extends _MonsterFeatureSupport {
       changes: rider.changes,
       options: {
         ...(rider.durationSeconds !== undefined ? { durationSeconds: rider.durationSeconds } : {}),
+        ...(rider.expiry ? { expiry: rider.expiry } : {}),
         ...(rider.description ? { description: rider.description } : {}),
       },
     }));
