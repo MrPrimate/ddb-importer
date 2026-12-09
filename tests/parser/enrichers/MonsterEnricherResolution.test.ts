@@ -88,6 +88,16 @@ describe("text-resolved generics", () => {
     expect(textHint("Slam (Ghoul Form Only)", text)).toBe("Grapple Instead");
     expect(resolve("Slam (Ghoul Form Only)", text)).toBeInstanceOf(MonsterEnrichers.Generic.GrappleInstead);
   });
+
+  it("loads Save On Hit by text for a feature with no name row", () => {
+    const text = "Ranged Weapon Attack: +6 to hit, range 20/40 ft., one creature. Hit: The target must make a DC 13 Dexterity saving throw, taking 13 (3d8) acid damage on a failed save, or half as much damage on a successful one.";
+    expect(textHint("Spit Acid", text)).toBe("Save On Hit");
+    expect(resolve("Spit Acid", text)).toBeInstanceOf(MonsterEnrichers.Generic.SaveOnHit);
+  });
+
+  it("loads Two Heads for a Two-Headed trait", () => {
+    expect(resolve("Two-Headed", "The test dog has advantage on Wisdom (Perception) checks.")).toBeInstanceOf(MonsterEnrichers.Generic.TwoHeads);
+  });
 });
 
 describe("Zikzokrishka lair actions", () => {

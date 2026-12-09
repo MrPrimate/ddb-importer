@@ -47,6 +47,10 @@ import WhirlwindOfSand from "../../../src/parser/enrichers/monster/Generic/Whirl
 import Throw from "../../../src/parser/enrichers/monster/Generic/Throw";
 import GrappleInstead from "../../../src/parser/enrichers/monster/Generic/GrappleInstead";
 import Vigilant from "../../../src/parser/enrichers/monster/Generic/Vigilant";
+import IntoxicatingTouch from "../../../src/parser/enrichers/monster/Generic/IntoxicatingTouch";
+import SlayingLongbow from "../../../src/parser/enrichers/monster/Generic/SlayingLongbow";
+import SaveOnHit from "../../../src/parser/enrichers/monster/Generic/SaveOnHit";
+import TailSpike from "../../../src/parser/enrichers/monster/Generic/TailSpike";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -986,5 +990,56 @@ describe("SaveSuccessCondition", () => {
   it("adds nothing to a save whose failure gives the condition", () => {
     const e = feature(SaveSuccessCondition, "Howl", "The test wolf bays. Creatures it picks within 50 feet make a DC 12 Wisdom saving throw or become frightened for 1 minute.");
     expect(e.effects).toEqual([]);
+  });
+});
+
+describe("IntoxicatingTouch", () => {
+  it("curses the hit target with Disadvantage on the named save and every ability check", () => {
+    const [effect] = feature(IntoxicatingTouch, "Intoxicating Touch", "Hit: The target is magically cursed for 2 hours. Until the curse ends, the target has disadvantage on Charisma saving throws and all ability checks.").effects;
+    expect(effect).toMatchObject({ name: "Intoxicating Touch: Cursed", activityTypesMatch: ["attack"], statuses: ["Cursed"] });
+    expect(effect.options?.durationSeconds).toBe(7200);
+    expect(keys(effect)).toEqual([
+      "system.abilities.cha.save.roll.mode",
+      ...["str", "dex", "con", "int", "wis", "cha"].map((ability) => `system.abilities.${ability}.check.roll.mode`),
+    ]);
+    expect(feature(IntoxicatingTouch, "Intoxicating Touch", "Hit: The target is charmed for 1 hour.").effects).toEqual([]);
+  });
+});
+
+describe("SlayingLongbow", () => {
+  it("applies Dead on the failed save that kills", () => {
+    const [effect] = feature(SlayingLongbow, "Slaying Longbow", "Hit: 9 (2d8) piercing damage. If the target has 50 hit points or fewer, it must succeed on a DC 12 Constitution saving throw or die.").effects;
+    expect(effect).toMatchObject({ name: "Slaying Longbow: Slain", activityTypesMatch: ["save"], statuses: ["Dead"] });
+    expect(feature(SlayingLongbow, "Slaying Longbow", "Hit: 9 (2d8) piercing damage.").effects).toEqual([]);
+  });
+});
+
+describe("SaveOnHit", () => {
+  it("drops the attack's damage when the hit only calls for a save", () => {
+    const text = "Ranged Weapon Attack: +6 to hit, range 20/40 ft., one creature. Hit: The target must make a DC 13 Dexterity saving throw, taking 13 (3d8) acid damage on a failed save, or half as much damage on a successful one.";
+    expect(SaveOnHit.matches(text)).toBe(true);
+    expect(SaveOnHit.matches("Hit: 9 (2d8) piercing damage, and the target must make a DC 13 Constitution saving throw, taking 7 (2d6) poison damage on a failed save.")).toBe(false);
+    expect(feature(SaveOnHit, "Spit Acid", text).activity).toEqual({ removeDamageParts: true, primaryOnly: true });
+  });
+});
+
+describe("TailSpike", () => {
+  const spike = (traits: string) => feature(TailSpike, "Tail Spike", "Ranged Weapon Attack: +4 to hit, range 60/120 ft., one target. Hit: 6 (1d8 + 2) piercing damage.", {
+    ddbMonster: { source: { specialTraitsDescription: traits } },
+  });
+
+  it("counts the spikes from the regrowth trait as the attack's uses", () => {
+    expect(TailSpike.count("twenty-four")).toBe(24);
+    expect(TailSpike.count("twelve")).toBe(12);
+    expect(TailSpike.count("many")).toBeNull();
+    const e = spike("<p><strong>Tail Spike Regrowth.</strong> The test beast has twelve tail spikes. Used spikes regrow when the test beast finishes a long rest.</p>");
+    expect(e.override?.uses).toMatchObject({ max: "12", recovery: [{ period: "lr", type: "recoverAll" }] });
+    expect(e.activity).toEqual({ addItemConsume: true, primaryOnly: true });
+  });
+
+  it("leaves a tail spike with no counted spikes to the parser", () => {
+    const e = spike("<p><strong>Keen Smell.</strong> The test beast has advantage on Wisdom (Perception) checks that rely on smell.</p>");
+    expect(e.override).toBeNull();
+    expect(e.activity).toBeNull();
   });
 });

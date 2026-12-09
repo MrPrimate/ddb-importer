@@ -164,6 +164,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     if (MonsterEnrichers.Generic.BurningRider.matches(text)) return "Burning Rider";
     if (MonsterEnrichers.Generic.Elusive.matches(text)) return "Elusive";
     if (MonsterEnrichers.Generic.GrappleInstead.matches(text)) return "Grapple Instead";
+    if (MonsterEnrichers.Generic.SaveOnHit.matches(text)) return "Save On Hit";
     return null;
   }
 
@@ -458,6 +459,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Weight of Years": "Status Rider",
     "Whirlwind": "Whirlwind",
     "Whirlwind of Sand": "Whirlwind of Sand",
+    "Two-Headed": "Two Heads",
+    "Intoxicating Touch": "Intoxicating Touch",
+    "Slaying Longbow": "Slaying Longbow",
+    "Tail Spike": "Tail Spike",
     "World-Shaking Movement": "Status Rider",
     "Grasping Root": "Ongoing Damage",
     "Whelm": "Ongoing Damage",
@@ -883,6 +888,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Throw": MonsterEnrichers.Generic.Throw,
     "Vigilant": MonsterEnrichers.Generic.Vigilant,
     "Grapple Instead": MonsterEnrichers.Generic.GrappleInstead,
+    "Intoxicating Touch": MonsterEnrichers.Generic.IntoxicatingTouch,
+    "Slaying Longbow": MonsterEnrichers.Generic.SlayingLongbow,
+    "Tail Spike": MonsterEnrichers.Generic.TailSpike,
+    "Save On Hit": MonsterEnrichers.Generic.SaveOnHit,
     "Brave": MonsterEnrichers.Generic.Brave,
     "Camouflage": MonsterEnrichers.Generic.Camouflage,
     "Dark Devotion": MonsterEnrichers.Generic.DarkDevotion,

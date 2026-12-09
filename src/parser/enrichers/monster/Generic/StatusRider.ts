@@ -91,7 +91,9 @@ export default class StatusRider extends _MonsterFeatureSupport {
       ],
       "Fiendish Blood": [{ name: "Cursed", statuses: ["Cursed"], changes: [C.movementBonusChange("-10")], durationSeconds: null, only2024: true }],
       "First Roar": [{ name: "Frightened", statuses: ["Frightened"], durationSeconds: 60 }],
-      "Second Roar": [{ name: "Paralyzed", statuses: ["Paralyzed"], durationSeconds: 60 }],
+      // "deafened and frightened for 1 minute. A frightened creature is paralyzed and can repeat the
+      // saving throw, ending the effect on itself on a success": one effect, as the dnd5e SRD has it
+      "Second Roar": [{ name: "Deafened, Frightened and Paralyzed", statuses: ["Deafened", "Frightened", "Paralyzed"], durationSeconds: 60 }],
       "Third Roar": [{ name: "Prone", statuses: ["Prone"] }],
       "Freezing Burst": [{ name: "Speed 0", changes: [C.movementMultiplierChange("0")], durationSeconds: 6, only2024: true }],
       "Giggling Magic": [{
