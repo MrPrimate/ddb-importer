@@ -7,8 +7,9 @@ import StatusRider from "./StatusRider";
  * creature it is thrown at saves against "the same damage". The parser rolls the per-10-feet die
  * with the save's own damage and gives the struck creature's save none, so here the save keeps
  * its first damage, the surface strike is its own roll whose scaling picks the distance flung (one
- * die per 10 feet, up to the flung distance), and the struck creature's save deals the save's
- * damage, as the SRD Air Elemental does.
+ * die per 10 feet, up to the flung distance), and "the same damage" the struck creature's save
+ * deals is that collision damage, scaled the same way, as the SRD Air Elemental's Creature
+ * Collision Save is.
  */
 export default class Whirlwind extends StatusRider {
 
@@ -72,13 +73,22 @@ export default class Whirlwind extends StatusRider {
         saveOverride: save,
         generateDamage: true,
         damageParts: sameDamage
-          ? foundry.utils.deepClone(this.firstDamage)
+          ? [foundry.utils.deepClone(collision.part)]
           : this.damageTokens(struck).map((token) => token.part),
         onSave: (/\bhalf as much\b|\bhalf damage\b/i).test(struck) ? "half" : "none",
-        activationOverride: { type: "special", value: null, condition: "A creature a flung creature is thrown at." },
+        activationOverride: {
+          type: "special",
+          value: null,
+          condition: sameDamage
+            ? `A creature a flung creature is thrown at. Scale by the distance flung: one step per ${collision.stepFeet} feet, up to ${collision.steps * collision.stepFeet} feet.`
+            : "A creature a flung creature is thrown at.",
+        },
       });
       // the Prone rider links to it
-      extra.overrides = { noConsumeTargets: true };
+      extra.overrides = {
+        noConsumeTargets: true,
+        ...(sameDamage && collision.steps > 1 ? { addConsumptionScalingMax: `${collision.steps}` } : {}),
+      };
       activities.push(extra);
     }
     return activities;

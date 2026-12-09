@@ -177,7 +177,11 @@ describe("Whirlwind", () => {
     })]);
     expect(surface?.overrides).toMatchObject({ addConsumptionScalingMax: "2", noeffect: true });
     expect(struck?.init).toMatchObject({ name: "Struck by a Flung Creature", type: "save" });
-    expect(struck?.build?.damageParts).toEqual([expect.objectContaining({ number: 3, denomination: 8 })]);
+    // "the same damage" is the collision's, scaled by the distance flung as the surface strike is
+    expect(struck?.build?.damageParts).toEqual([expect.objectContaining({
+      number: 1, denomination: 6, types: ["bludgeoning"], scaling: expect.objectContaining({ mode: "whole", number: 1 }),
+    })]);
+    expect(struck?.overrides).toMatchObject({ noConsumeTargets: true, addConsumptionScalingMax: "2" });
     expect(struck?.build?.onSave).toBe("none");
     expect(struck?.overrides?.noeffect).toBeUndefined();
   });
