@@ -22,9 +22,14 @@ interface IStatusRider {
   self?: boolean;
   /**
    * An activation condition: for the self utility of a `self` rider, or else for the parser's
-   * activity, which applies the rider with no roll of its own.
+   * activity (the trigger of a trait's save, or the save another feature rolls).
    */
   condition?: string;
+  /**
+   * The parser's activity reaches every creature within this many feet of the monster, with a note
+   * of who may be affected (the ash zombie's puff, which the parser reads as one creature at 5 feet).
+   */
+  emanation?: { feet: string; who: string };
 }
 
 /**
@@ -155,10 +160,31 @@ export default class StatusRider extends _MonsterFeatureSupport {
       "Vile Curse": [{
         name: "Cursed",
         statuses: ["Cursed"],
-        changes: [C.disadvantageAttackChange(), ...ACTOR.abilities.map((ability) => C.disadvantageAbilitySaveChange(ability.value))],
+        // death saves are rolled apart from ability saves
+        changes: [
+          C.disadvantageAttackChange(),
+          ...ACTOR.abilities.map((ability) => C.disadvantageAbilitySaveChange(ability.value)),
+          C.disadvantageDeathSaveChange(),
+        ],
         durationSeconds: null,
         description: "Disadvantage on attack rolls and saving throws until the curse ends. The target repeats the save at the end of each of its turns.",
         requires: /\bdisadvantage on attack rolls and saving throws\b/i,
+      }],
+      "Ash Puff": [{
+        name: "Disadvantage",
+        changes: [
+          C.disadvantageAttackChange(),
+          ...ACTOR.abilities.flatMap((ability) => [
+            C.disadvantageAbilitySaveChange(ability.value),
+            C.disadvantageAbilityCheckChange(ability.value),
+          ]),
+          C.disadvantageDeathSaveChange(),
+        ],
+        durationSeconds: 60,
+        description: "Disadvantage on attack rolls, saving throws, and ability checks for 1 minute. The creature repeats the save at the end of each of its turns, ending the effect on a success.",
+        requires: /\bdisadvantage on attack rolls, saving throws, and ability checks\b/i,
+        condition: "The first time the zombie takes damage",
+        emanation: { feet: "5", who: "Living creatures" },
       }],
       "Curse of the Evil Eye": [{
         name: "Cursed",
@@ -274,9 +300,15 @@ export default class StatusRider extends _MonsterFeatureSupport {
     if (!this.#needsActivity) {
       // the table entry is checked first: reading `riders` can ask the parser for its save
       // sections, which reads this activity hint back (BurningRider)
-      if (!this.riderEntry.some((rider) => !rider.self && rider.condition)) return null;
-      const condition = this.riders.find((rider) => !rider.self && rider.condition)?.condition;
-      return condition ? { activationCondition: condition, primaryOnly: true } : null;
+      const shapesActivity = (rider: IStatusRider) => !rider.self && (!!rider.condition || !!rider.emanation);
+      if (!this.riderEntry.some(shapesActivity)) return null;
+      const rider = this.riders.find(shapesActivity);
+      if (!rider) return null;
+      return {
+        ...(rider.condition ? { activationCondition: rider.condition } : {}),
+        ...(rider.emanation ? { data: this.emanation(rider.emanation) } : {}),
+        primaryOnly: true,
+      };
     }
     return {
       type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
@@ -284,6 +316,13 @@ export default class StatusRider extends _MonsterFeatureSupport {
       noConsumeTargets: true,
       ...(this.riderKey === "Misty Escape" ? { targetSelf: true } : {}),
     };
+  }
+
+  /** A radius around the monster reaching every creature in it, with who may be affected as the target note. */
+  emanation({ feet, who }: { feet: string; who: string }): { target: I5eActivityTarget; range: I5eActivityRange } {
+    const target = _MonsterFeatureSupport.targetWith({ type: "creature", count: "" }, { type: "radius", size: feet });
+    if (target.affects) target.affects.special = who;
+    return { target, range: { value: null, units: "self" } };
   }
 
   override get additionalActivities(): Partial<IDDBAdditionalActivity>[] | null {

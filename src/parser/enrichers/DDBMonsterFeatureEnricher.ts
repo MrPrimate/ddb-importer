@@ -473,6 +473,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Slam (Bite in Spider Form)": "Form Damage Type",
     "Wounded Fury": "Wounded Fury",
     "Panpipes": "Panpipes",
+    "Ash Puff": "Status Rider",
     "World-Shaking Movement": "Status Rider",
     "Grasping Root": "Ongoing Damage",
     "Whelm": "Ongoing Damage",

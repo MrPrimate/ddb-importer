@@ -1063,7 +1063,9 @@ describe("StatusRider curses", () => {
     expect(keys(effect)).toEqual([
       "system.rolls.attack.mode",
       ...["str", "dex", "con", "int", "wis", "cha"].map((ability) => `system.abilities.${ability}.save.roll.mode`),
+      "system.attributes.death.roll.mode",
     ]);
+    expect(effect.changes?.every((change) => String(change.value) === "-1")).toBe(true);
     expect(feature(StatusRider, "Vile Curse", "The target must succeed on a DC 15 Wisdom saving throw or be cursed for 1 minute.").effects).toEqual([]);
   });
 
@@ -1174,5 +1176,39 @@ describe("Panpipes", () => {
     expect(e.activity).toBeNull();
     expect(e.additionalActivities).toEqual([]);
     expect(e.effects).toEqual([]);
+  });
+});
+
+describe("StatusRider area riders", () => {
+  const TEXT = "When the test husk first takes damage, any living creature within 5 feet of it must succeed on a DC 9 Constitution saving throw or have disadvantage on attack rolls, saving throws, and ability checks for 1 minute.";
+
+  it("builds a Disadvantage effect on every roll, and a radius around the zombie with its trigger, for the save", () => {
+    const e = feature(StatusRider, "Ash Puff", TEXT);
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Ash Puff: Disadvantage", options: { durationSeconds: 60 } });
+    expect(effect.statuses).toBeUndefined();
+    expect(keys(effect)).toEqual([
+      "system.rolls.attack.mode",
+      ...["str", "dex", "con", "int", "wis", "cha"].flatMap((ability) => [
+        `system.abilities.${ability}.save.roll.mode`,
+        `system.abilities.${ability}.check.roll.mode`,
+      ]),
+      "system.attributes.death.roll.mode",
+    ]);
+    expect(effect.changes?.every((change) => String(change.value) === "-1")).toBe(true);
+    expect(e.activity).toMatchObject({
+      activationCondition: "The first time the zombie takes damage",
+      primaryOnly: true,
+      data: {
+        target: { affects: { type: "creature", count: "", special: "Living creatures" }, template: { type: "radius", size: "5" } },
+        range: { units: "self" },
+      },
+    });
+  });
+
+  it("leaves a puff with another rider to the parser", () => {
+    const e = feature(StatusRider, "Ash Puff", "Each creature within 5 feet of the test husk must succeed on a DC 9 Constitution saving throw or be poisoned for 1 minute.");
+    expect(e.effects).toEqual([]);
+    expect(e.activity).toBeNull();
   });
 });
