@@ -82,6 +82,12 @@ describe("text-resolved generics", () => {
     expect(textHint("Elusive", "Elusive. The test drake has advantage on ability checks and saving throws made to avoid or escape an effect that would grapple it.")).toBe("Elusive");
     expect(textHint("Elusive", "The test kender takes the Disengage or Hide action.", "bonus")).toBe("Basic Actions");
   });
+
+  it("loads Grapple Instead by text for any feature name", () => {
+    const text = "Hit: 7 (1d8 + 3) bludgeoning damage. Instead of dealing damage, the test ghoul can grapple the target (escape DC 14).";
+    expect(textHint("Slam (Ghoul Form Only)", text)).toBe("Grapple Instead");
+    expect(resolve("Slam (Ghoul Form Only)", text)).toBeInstanceOf(MonsterEnrichers.Generic.GrappleInstead);
+  });
 });
 
 describe("Zikzokrishka lair actions", () => {

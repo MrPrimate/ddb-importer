@@ -1,6 +1,10 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import GrappleInstead from "./GrappleInstead";
 
-/** Only the simple on-hit grapple wording is shared safely by otherwise unrelated Claws/Grab attacks. */
+/**
+ * Only the simple on-hit grapple wording is shared safely by otherwise unrelated Claws/Grab attacks.
+ * A Claws that grapples "instead of dealing damage" (Vampire Spawn) gets the Grapple Instead use.
+ */
 export default class GrappleConditions extends _MonsterFeatureSupport {
   get simpleGrapple(): boolean {
     return (
@@ -36,7 +40,15 @@ export default class GrappleConditions extends _MonsterFeatureSupport {
     return this.simpleGrapple || this.limbGrapple;
   }
 
+  override get additionalActivities(): IDDBAdditionalActivity[] {
+    return GrappleInstead.insteadActivities(this);
+  }
+
   override get effects(): IDDBEffectHint[] {
+    return [...this.#grappleEffects(), ...GrappleInstead.insteadEffects(this)];
+  }
+
+  #grappleEffects(): IDDBEffectHint[] {
     if (this.limbGrapple) {
       return [
         {

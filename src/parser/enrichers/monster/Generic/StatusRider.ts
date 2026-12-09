@@ -157,16 +157,15 @@ export default class StatusRider extends _MonsterFeatureSupport {
       "Tentacle Slam": [{ name: "Stunned", statuses: ["Stunned"], durationSeconds: 6 }],
       "Thunderbolt": [{ name: "Blinded and Deafened", statuses: ["Blinded", "Deafened"], durationSeconds: 6, requires: /Blinded and Deafened conditions/i }],
       "Thunderous Bellow": [{ name: "Deafened and Frightened", statuses: ["Deafened", "Frightened"], durationSeconds: 60 }],
+      // the Human Brawler's "must succeed on a DC 13 Dexterity saving throw or take the same amount of
+      // damage and fall prone"; Adam's and Kishina's Prone is read by the parser
+      "Throw": [{ name: "Prone", statuses: ["Prone"], requires: /\bsaving throw or take the same amount of damage and fall prone\b/i }],
       "Unnerving Gaze": [{ name: "Frightened", statuses: ["Frightened"], durationSeconds: 6 }],
       "Warping Hex": [{ name: "Exhaustion", statuses: ["Exhaustion:1"], durationSeconds: null }],
       "Water Jet": [{ name: "Prone", statuses: ["Prone"], requires: /\bprone\b/i }],
       "Web Strand": [{ name: "Restrained", statuses: ["Restrained"], durationSeconds: null }],
       "Weight of Years": [{ name: "Exhaustion", statuses: ["Exhaustion:1"], durationSeconds: null }],
       "Whirlwind": [{ name: "Prone", statuses: ["Prone"], requires: /\bprone\b/i }],
-      "Whirlwind of Sand": [
-        { name: "AC +2", changes: [C.unsignedAddChange("2", 20, "system.attributes.ac.bonus")], durationSeconds: 6 },
-        { name: "Blinded", statuses: ["Blinded"], durationSeconds: 6 },
-      ],
       "World-Shaking Movement": [{ name: "Prone", statuses: ["Prone"] }],
     };
   }
@@ -187,7 +186,7 @@ export default class StatusRider extends _MonsterFeatureSupport {
   /**
    * Whether the text names every status a rider imposes. A name shared across printings or books
    * often means something else: the 2014 Bronze Dragon's Repulsion Breath pushes without knocking
-   * prone, and the 2014 Mummy Lord's Whirlwind of Sand blinds no one.
+   * prone.
    */
   #namesStatuses(rider: IStatusRider): boolean {
     return (rider.statuses ?? []).every((status) => {

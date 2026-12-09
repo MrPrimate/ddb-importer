@@ -43,6 +43,10 @@ import Elusive from "../../../src/parser/enrichers/monster/Generic/Elusive";
 import SpellTurning from "../../../src/parser/enrichers/monster/Generic/SpellTurning";
 import MountedAdept from "../../../src/parser/enrichers/monster/Generic/MountedAdept";
 import ShadowSword from "../../../src/parser/enrichers/monster/Generic/ShadowSword";
+import WhirlwindOfSand from "../../../src/parser/enrichers/monster/Generic/WhirlwindOfSand";
+import Throw from "../../../src/parser/enrichers/monster/Generic/Throw";
+import GrappleInstead from "../../../src/parser/enrichers/monster/Generic/GrappleInstead";
+import Vigilant from "../../../src/parser/enrichers/monster/Generic/Vigilant";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -630,6 +634,88 @@ describe("MountedAdept", () => {
     expect(effect).toMatchObject({ name: "Mounted Adept: Mounted", options: { transfer: true, disabled: true } });
     expect(effect.changes?.[0]).toMatchObject({ key: "system.abilities.dex.save.roll.mode", value: "1" });
     expect(adept("The test knight rides well.").effects).toEqual([]);
+  });
+});
+
+describe("Throw", () => {
+  it("drops the area from a throw to a landing space", () => {
+    const e = feature(Throw, "Throw", "The test ogre throws a creature it holds to an unoccupied space within 20 feet of it. Dexterity Saving Throw: DC 15, the thrown creature and any creature where it lands.");
+    expect(e.activity).toMatchObject({ noTemplate: true, data: { target: { override: true, affects: { type: "creature", count: "" } } } });
+    expect(e.additionalActivities ?? []).toEqual([]);
+  });
+
+  it("scales a per-distance collision on one roll shared by the thrown and the struck creature", () => {
+    const text = "The test wrestler throws one creature it is grappling up to 20 feet. If it hits a creature, the thrown target takes 2 (1d4) bludgeoning damage for every 5 feet it was thrown. A creature hit by the thrown target must succeed on a DC 12 Dexterity saving throw or take the same amount of damage and fall prone.";
+    const e = feature(Throw, "Throw", text);
+    expect(e.activity).toMatchObject({ removeDamageParts: true, addConsumptionScalingMax: "4" });
+    expect(e.activity?.activationCondition).toContain("one step per 5 feet, up to 20 feet; a throw under 5 feet deals no damage");
+    expect(e.activity?.damageParts?.[0]).toMatchObject({ number: 1, denomination: 4, types: ["bludgeoning"], scaling: { mode: "whole", number: 1 } });
+    expect(e.additionalActivities ?? []).toEqual([]);
+    expect(e.riders.map((rider) => rider.name)).toEqual(["Prone"]);
+  });
+
+  it("keeps the collision off a save that does not share its roll", () => {
+    const e = feature(Throw, "Throw", "The test wrestler throws a crate up to 20 feet, and the crate takes 2 (1d4) bludgeoning damage for every 5 feet it was thrown. Each creature within 10 feet of the wrestler must succeed on a DC 12 Wisdom saving throw or be frightened.");
+    expect(e.collision).toBeNull();
+  });
+});
+
+describe("GrappleInstead", () => {
+  it("grapples on its own use when the hit grapples instead of dealing damage", () => {
+    expect(GrappleInstead.matches("Hit: 7 (1d8 + 3) bludgeoning damage. Instead of dealing damage, the test ghoul can grapple the target (escape DC 14).")).toBe(true);
+    expect(GrappleInstead.matches("Hit: 7 (1d8 + 3) bludgeoning damage, and the target is grappled (escape DC 14).")).toBe(false);
+    const e = feature(GrappleInstead, "Slam", "Hit: 7 (1d8 + 3) bludgeoning damage. Instead of dealing damage, the test ghoul can grapple the target (escape DC 14).");
+    const [grapple] = e.additionalActivities;
+    expect(grapple.init).toMatchObject({ name: "Grapple Instead", type: "utility" });
+    expect(grapple.overrides?.noeffect).toBe(false);
+    expect(e.effects[0]).toMatchObject({ name: "Slam: Grappled", activityMatch: "Grapple Instead", statuses: ["Grappled"] });
+  });
+
+  it("gives a Claws taken by Grapple Conditions the same use", () => {
+    const e = feature(GrappleConditions, "Claws", "Hit: 6 (2d4 + 1) slashing damage. Instead of dealing damage, the test ghoul can grapple the target (escape DC 12).");
+    const [grapple] = e.additionalActivities;
+    expect(grapple.init).toMatchObject({ name: "Grapple Instead", type: "utility" });
+    expect(e.effects).toHaveLength(1);
+    expect(e.effects[0]).toMatchObject({ name: "Claws: Grappled", activityMatch: "Grapple Instead", statuses: ["Grappled"] });
+    expect(feature(GrappleConditions, "Claws", "Hit: 6 (2d4 + 1) slashing damage.").additionalActivities).toEqual([]);
+  });
+});
+
+describe("Vigilant", () => {
+  it("is immune to Surprised when it can't be surprised", () => {
+    const [effect] = feature(Vigilant, "Vigilant", "The test sentry can't be surprised.").effects;
+    expect(effect.options?.transfer).toBe(true);
+    expect(effect.changes?.[0]).toMatchObject({ key: "system.traits.ci.value", value: "surprised" });
+    expect(feature(Vigilant, "Vigilant", "When the test sentry rolls Initiative, it can draw a weapon.").effects).toEqual([]);
+  });
+});
+
+describe("WhirlwindOfSand", () => {
+  const REACTION = "Trigger: The test husk is hit. Response: The test husk adds 3 to its AC against the attack and teleports up to 40 feet. Each creature of its choice within 10 feet of its destination space has the Blinded condition until the end of the test husk's next turn.";
+
+  it("puts the AC bonus on the reaction's self use, the teleport and the blinding on their own uses", () => {
+    const e = feature(WhirlwindOfSand, "Whirlwind of Sand", REACTION);
+    expect(e.activity).toMatchObject({ name: "Whirlwind of Sand", targetSelf: true, rangeSelf: true, noTemplate: true });
+    const [teleport, blind] = e.additionalActivities;
+    expect(teleport.init).toMatchObject({ name: "Teleport", type: "teleport" });
+    expect(teleport.build?.rangeOverride).toMatchObject({ value: "40", units: "ft" });
+    expect(blind.init).toMatchObject({ name: "Whirlwind of Sand: Blinded", type: "utility" });
+    expect(blind.overrides?.noeffect).toBe(false);
+    expect(blind.build?.targetOverride).toMatchObject({ affects: { type: "creature", choice: true }, template: { type: "radius", size: "10", stationary: true } });
+    expect(blind.build?.rangeOverride).toMatchObject({ units: "self" });
+    const [ac, blinded] = e.effects;
+    expect(ac).toMatchObject({ name: "Whirlwind of Sand: Benefit", activityMatch: "Whirlwind of Sand", daeSpecialDurations: ["isAttacked"] });
+    expect(ac.options?.expiry).toBe("sourceStart");
+    expect(ac.changes?.[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "3" });
+    expect(blinded).toMatchObject({ name: "Whirlwind of Sand: Blinded", activityMatch: "Whirlwind of Sand: Blinded", statuses: ["Blinded"] });
+    expect(blinded.options?.expiry).toBe("sourceEnd");
+  });
+
+  it("leaves a whirlwind that moves and reverts within the action to the parser", () => {
+    const e = feature(WhirlwindOfSand, "Whirlwind of Sand", "The test husk becomes a whirl of grit, moves up to 40 feet, and reverts to its normal form.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+    expect(e.effects).toEqual([]);
   });
 });
 

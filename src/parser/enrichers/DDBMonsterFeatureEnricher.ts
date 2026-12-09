@@ -163,6 +163,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     if (MonsterEnrichers.Generic.RisesUnderControl.matches(text)) return "Rises Under Control";
     if (MonsterEnrichers.Generic.BurningRider.matches(text)) return "Burning Rider";
     if (MonsterEnrichers.Generic.Elusive.matches(text)) return "Elusive";
+    if (MonsterEnrichers.Generic.GrappleInstead.matches(text)) return "Grapple Instead";
     return null;
   }
 
@@ -310,6 +311,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Spell Turning": "Spell Turning",
     "Mounted Adept": "Mounted Adept",
     "Shadow Sword": "Shadow Sword",
+    "Vigilant": "Vigilant",
     "Brave": "Brave",
     "Dark Devotion": "Dark Devotion",
     "Death Throes": "Death Throes",
@@ -446,6 +448,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Stench Spray": "Status Rider",
     "Tendril": "Status Rider",
     "Tentacle Slam": "Status Rider",
+    "Throw": "Throw",
     "Thunderbolt": "Status Rider",
     "Thunderous Bellow": "Status Rider",
     "Unnerving Gaze": "Status Rider",
@@ -454,7 +457,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Web Strand": "Status Rider",
     "Weight of Years": "Status Rider",
     "Whirlwind": "Whirlwind",
-    "Whirlwind of Sand": "Status Rider",
+    "Whirlwind of Sand": "Whirlwind of Sand",
     "World-Shaking Movement": "Status Rider",
     "Grasping Root": "Ongoing Damage",
     "Whelm": "Ongoing Damage",
@@ -876,6 +879,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Spell Turning": MonsterEnrichers.Generic.SpellTurning,
     "Mounted Adept": MonsterEnrichers.Generic.MountedAdept,
     "Shadow Sword": MonsterEnrichers.Generic.ShadowSword,
+    "Whirlwind of Sand": MonsterEnrichers.Generic.WhirlwindOfSand,
+    "Throw": MonsterEnrichers.Generic.Throw,
+    "Vigilant": MonsterEnrichers.Generic.Vigilant,
+    "Grapple Instead": MonsterEnrichers.Generic.GrappleInstead,
     "Brave": MonsterEnrichers.Generic.Brave,
     "Camouflage": MonsterEnrichers.Generic.Camouflage,
     "Dark Devotion": MonsterEnrichers.Generic.DarkDevotion,
