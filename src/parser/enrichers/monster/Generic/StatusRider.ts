@@ -197,6 +197,15 @@ export default class StatusRider extends _MonsterFeatureSupport {
         condition: "Whenever it takes damage",
         emanation: { feet: "5", who: "Each creature within 5 feet" },
       }],
+      // the ray of frost is not on the shiver's spell list, so the utility only carries the rider
+      "Eye of Frost": [{
+        name: "Restrained",
+        statuses: ["Restrained"],
+        durationSeconds: null,
+        description: "Restrained until it uses an action to succeed on the Strength check.",
+        requires: /\bthe target is also restrained\b/i,
+        condition: "If the ray of frost hits",
+      }],
       // Demogorgon's 2014 Gaze outcomes, which the parser splits into their own features
       "1 Beguiling Gaze": [{
         name: "Stunned",

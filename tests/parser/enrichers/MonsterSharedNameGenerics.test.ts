@@ -1361,3 +1361,11 @@ describe("VilnTirin ScimitarOfSpeed", () => {
     expect(e.additionalActivities).toEqual([]);
   });
 });
+
+describe("StatusRider Eye of Frost", () => {
+  it("restrains the target of the ray when it hits", () => {
+    const e = feature(StatusRider, "Eye of Frost", "The test shiver fires a cold ray; on a hit the target is also restrained until it breaks free.");
+    expect(e.effects).toMatchObject([{ name: "Eye of Frost: Restrained", statuses: ["Restrained"], options: { durationSeconds: null } }]);
+    expect(e.activity).toMatchObject({ activationCondition: "If the ray of frost hits" });
+  });
+});
