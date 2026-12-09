@@ -863,7 +863,8 @@ describe("small partner books item pass, fifth set (2026-12-06)", () => {
       return [uses.max, uses.recovery.map((recovery: any) => recovery.period)];
     };
     expect(pool(ItemEnrichers.AmanitaRotgut, "Amanita Rotgut")).toEqual(["1", []]);
-    expect(pool(ItemEnrichers.PsilocybinKwikitrippiae, "Psilocybin Kwikitrippiae")).toEqual(["1", []]);
+    // eaten from the stack, kept at quantity 0 for the later save and Clarity
+    expect(named(ItemEnrichers.PsilocybinKwikitrippiae, "Psilocybin Kwikitrippiae", 224).override).toEqual({ spendOwnQuantity: true });
     expect(pool(ItemEnrichers.RagingHenbane, "Raging Henbane")).toEqual(["1", []]);
     expect(pool(ItemEnrichers.EyeOfTheTiger, "Eye of the Tiger (Very Rare)")).toEqual(["6", ["dawn"]]);
     expect(pool(ItemEnrichers.EyeOfTheTiger, "Eye of the Tiger")).toEqual(["5", ["dawn"]]);
@@ -1893,8 +1894,12 @@ describe("small partner books item pass, tenth set (2026-12-07)", () => {
   });
 
   it("throws the bombs from the stack and casts the single-use spells of the small items", async () => {
-    for (const Enricher of [ItemEnrichers.GrenadeOfRemorse, ItemEnrichers.ResuscitationBomb, ItemEnrichers.SizzlingSerum, ItemEnrichers.MagebaneBomb]) {
+    for (const Enricher of [ItemEnrichers.ResuscitationBomb, ItemEnrichers.MagebaneBomb]) {
       expect(gh(Enricher, "Bomb", "consumable").override).toEqual({ spendOwnQuantity: true });
+    }
+    // instant throws, so no effect tracks them
+    for (const Enricher of [ItemEnrichers.GrenadeOfRemorse, ItemEnrichers.SizzlingSerum]) {
+      expect(gh(Enricher, "Bomb", "consumable").override).toEqual({ spendOwnQuantity: true, trackingEffect: false });
     }
     expect(gh(ItemEnrichers.SizzlingSerum, "Sizzling Serum", "consumable").activity.targetType).toBe("creatureOrObject");
 

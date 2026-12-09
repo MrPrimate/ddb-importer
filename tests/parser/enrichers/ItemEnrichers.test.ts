@@ -5345,7 +5345,7 @@ describe("Van Richten's Guide and The Wild Beyond the Witchlight item pass (2026
     expect(red.type).toBe("save");
     expect(red.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 3, denomination: 10, types: ["fire"] }] });
     expect(red.activity.data.target.template).toMatchObject({ type: "cone", size: "20" });
-    expect(red.override.uses).toMatchObject({ max: "1", autoDestroy: false });
+    expect(red.override.uses).toMatchObject({ max: "1", autoDestroy: true });
     expect(named(ItemEnrichers.ChromaticRose, "Test Rose").activity.data.damage.parts[0].types).toEqual(["acid", "lightning", "poison", "fire", "cold"]);
     expect(red.clearAutoEffects).toBe(true);
     expect(red.effects[0].changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "fire", conditions: JSON.stringify({ k: "item.uses.spent", o: "exact", v: 0 }) });
@@ -15221,5 +15221,122 @@ describe("InstrumentOfTheBards", () => {
       await enricher.cleanup();
       expect(Object.keys(activities), `water ${water}, weather ${weather}`).toEqual([kept]);
     }
+  });
+});
+
+describe("used-up wondrous items import as consumables (2026-12-09)", () => {
+  const named = (Enricher: TEnricher, name: string, definition: Record<string, any> = {}) => {
+    const data = { name, type: "equipment", system: {} };
+    return build(Enricher, {
+      name,
+      data,
+      ddbParser: {
+        ddbItem: { chargesUsed: 0 },
+        raw: { itemSpells: [] },
+        data,
+        parsingType: "wondrous",
+        originalName: name,
+        ddbName: name,
+        ddbDefinition: { description: "", sources: [{ sourceId: 1, sourceType: 1 }], ...definition },
+      },
+    });
+  };
+  const trinket = { documentType: "consumable", parsingType: "consumable", systemType: { value: "trinket" } };
+  const food = { documentType: "consumable", parsingType: "consumable", systemType: { value: "food" } };
+
+  it("destroys each item with its last use", () => {
+    const cases: [TEnricher, string, typeof trinket, string][] = [
+      [ItemEnrichers.ArcaneChatelaine, "Arcane Chatelaine", trinket, "6"],
+      [ItemEnrichers.ChimeOfOpening, "Chime of Opening", trinket, "10"],
+      [ItemEnrichers.ChromaticRose, "Red Chromatic Rose", trinket, "1"],
+      [ItemEnrichers.EverlastingSugarbomb, "Everlasting Sugarbomb", trinket, "30"],
+      [ItemEnrichers.FirecrackerCrystals, "Firecracker Crystals", trinket, "12"],
+      [ItemEnrichers.GlowrunePigment, "Glowrune Pigment", trinket, "6"],
+      [ItemEnrichers.NecklaceOfFireballs, "Necklace of Fireballs", trinket, "9"],
+      [ItemEnrichers.SoulbondStone, "Soulbond Stone", trinket, "3"],
+      [ItemEnrichers.GreatHarvestApple, "Great Harvest Apple", food, "1"],
+      [ItemEnrichers.MushroomMelange, "Mushroom Mélange (Rare)", food, "1"],
+      [ItemEnrichers.Rakoyaki, "Rakoyaki (Rare)", food, "1"],
+      [ItemEnrichers.TarRasqueMarrowBroth, "Tar-rasque Marrow Broth (Rare)", food, "1"],
+    ];
+    for (const [Enricher, name, stub, max] of cases) {
+      const enricher = named(Enricher, name);
+      expect(enricher.documentStub, name).toEqual(stub);
+      expect(enricher.override.uses, name).toMatchObject({ max, recovery: [], autoDestroy: true });
+    }
+  });
+
+  it("keeps a used-up item whose later activities still need it", () => {
+    // the last petal may glimmer into an augury cast
+    const flower = named(ItemEnrichers.FortunesFlower, "Fortune's Flower");
+    expect(flower.documentStub).toEqual(trinket);
+    expect(flower.override.uses).toMatchObject({ max: "5", recovery: [], autoDestroy: false });
+    // the haste and confusion saves outlive the last mushroom eaten
+    for (const [Enricher, name] of [
+      [ItemEnrichers.NoradrenoMucorales, "Noradreno Mucorales"],
+      [ItemEnrichers.PsilocybinKwikitrippiae, "Psilocybin Kwikitrippiae"],
+    ] as [TEnricher, string][]) {
+      const enricher = named(Enricher, name);
+      expect(enricher.documentStub, name).toEqual(food);
+      expect(enricher.override, name).toEqual({ spendOwnQuantity: true });
+      expect(enricher.activity.addItemConsume, name).toBe(true);
+    }
+  });
+
+  it("takes DDB's spent charges over the consumable parse's default count", () => {
+    const party = named(ItemEnrichers.ArcaneChatelaine, "Arcane Chatelaine");
+    party.ddbParser.data.system = { uses: { spent: 0, max: "1" } };
+    party.ddbParser.ddbItem = { chargesUsed: 2 };
+    expect(party.override.uses).toMatchObject({ max: "6", spent: 2 });
+    const limited = named(ItemEnrichers.ArcaneChatelaine, "Arcane Chatelaine");
+    limited.ddbParser.data.system = { uses: { spent: 1, max: "6" } };
+    limited.ddbParser.ddbItem = { limitedUse: { numberUsed: 1 }, chargesUsed: 3 };
+    expect(limited.override.uses.spent).toBe(1);
+  });
+
+  it("applies the apple's acid resistance on eating it, not while it is carried", () => {
+    const apple = named(ItemEnrichers.GreatHarvestApple, "Great Harvest Apple");
+    expect(apple.clearAutoEffects).toBe(true);
+    expect(apple.effects[0]).toMatchObject({ activityMatch: "Eat", options: { transfer: false, durationSeconds: 86400 } });
+    expect(apple.effects[0].changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "acid" });
+  });
+
+  it("spends the thrown items from the stack, keeping a region's source at quantity 0", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.BlizzardSphere, "Blizzard Sphere"],
+      [ItemEnrichers.GrenadeOfRemorse, "Grenade of Remorse"],
+      [ItemEnrichers.MagebaneBomb, "Magebane Bomb"],
+      [ItemEnrichers.SizzlingSerum, "Sizzling Serum"],
+      [ItemEnrichers.WisteriaDragonPerfume, "Wisteria Dragon Perfume"],
+    ] as [TEnricher, string][]) {
+      const enricher = named(Enricher, name);
+      expect(enricher.documentStub, name).toEqual(trinket);
+      expect(enricher.override.spendOwnQuantity, name).toBe(true);
+      expect(enricher.activity.addItemConsume, name).toBe(true);
+    }
+  });
+
+  it("spends a use on each crystal, rune, minute of the sugarbomb and apple meal", () => {
+    expect(named(ItemEnrichers.FirecrackerCrystals, "Firecracker Crystals").activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    const pigment = named(ItemEnrichers.GlowrunePigment, "Glowrune Pigment");
+    expect(pigment.activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(pigment.activity.noConsumeTargets).toBeUndefined();
+    expect(pigment.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    const sugarbomb = named(ItemEnrichers.EverlastingSugarbomb, "Everlasting Sugarbomb");
+    expect(sugarbomb.activity.noConsumeTargets).toBe(true);
+    // the nausea save keeps its place, so its activity id is unchanged
+    expect(sugarbomb.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Nausea Save", "Dissolve"]);
+    expect(sugarbomb.additionalActivities[1].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
+    expect(named(ItemEnrichers.GreatHarvestApple, "Great Harvest Apple").activity)
+      .toMatchObject({ name: "Eat", activationType: "minute", activationValue: 10, addItemConsume: true });
+  });
+
+  it("drops the chime's bare utility only beside the 2024 Knock cast", () => {
+    expect(named(ItemEnrichers.ChimeOfOpening, "Chime of Opening").stopDefaultActivity).toBe(false);
+    const chime = named(ItemEnrichers.ChimeOfOpening, "Chime of Opening");
+    chime.ddbParser.ddbDefinition.id = 9228405;
+    chime.ddbParser.raw.itemSpells = [{ name: "Knock", flags: { ddbimporter: { originalName: "Knock", dndbeyond: { lookup: "item", lookupId: 9228405 } } } }];
+    expect(chime.stopDefaultActivity).toBe(true);
+    expect(named(ItemEnrichers.SoulbondStone, "Soulbond Stone").stopDefaultActivity).toBe(true);
   });
 });
