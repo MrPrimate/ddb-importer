@@ -51,6 +51,9 @@ import IntoxicatingTouch from "../../../src/parser/enrichers/monster/Generic/Int
 import SlayingLongbow from "../../../src/parser/enrichers/monster/Generic/SlayingLongbow";
 import SaveOnHit from "../../../src/parser/enrichers/monster/Generic/SaveOnHit";
 import TailSpike from "../../../src/parser/enrichers/monster/Generic/TailSpike";
+import FormDamageType from "../../../src/parser/enrichers/monster/Generic/FormDamageType";
+import WoundedFury from "../../../src/parser/enrichers/monster/Generic/WoundedFury";
+import Panpipes from "../../../src/parser/enrichers/monster/Generic/Panpipes";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1037,9 +1040,135 @@ describe("TailSpike", () => {
     expect(e.activity).toEqual({ addItemConsume: true, primaryOnly: true });
   });
 
+  it("counts spines that regrow by the time of a long rest", () => {
+    const e = spike("<p><strong>Limited Spines.</strong> The test devil has nine tail spines. Used spines regrow by the time it finishes a long rest.</p>");
+    expect(e.override?.uses).toMatchObject({ max: "9", recovery: [{ period: "lr", type: "recoverAll" }] });
+  });
+
   it("leaves a tail spike with no counted spikes to the parser", () => {
     const e = spike("<p><strong>Keen Smell.</strong> The test beast has advantage on Wisdom (Perception) checks that rely on smell.</p>");
     expect(e.override).toBeNull();
     expect(e.activity).toBeNull();
+  });
+});
+
+describe("StatusRider curses", () => {
+  it("gives the Vile Curse Disadvantage on attacks and every saving throw", () => {
+    const [effect] = feature(StatusRider, "Vile Curse (Costs 3 Actions)", "A creature failing a DC 12 Charisma saving throw is cursed: it has disadvantage on attack rolls and saving throws.").effects;
+    expect(effect).toMatchObject({ name: "Vile Curse: Cursed", statuses: ["Cursed"] });
+    expect(keys(effect)).toEqual([
+      "system.rolls.attack.mode",
+      ...["str", "dex", "con", "int", "wis", "cha"].map((ability) => `system.abilities.${ability}.save.roll.mode`),
+    ]);
+    expect(feature(StatusRider, "Vile Curse", "The target must succeed on a DC 15 Wisdom saving throw or be cursed for 1 minute.").effects).toEqual([]);
+  });
+
+  it("halves speed and hinders Strength and Dexterity rolls for the Curse of the Evil Eye", () => {
+    const [effect] = feature(StatusRider, "Curse of the Evil Eye (Recharges after a Short or Long Rest)", "A failed save leaves the creature twisted by a curse: its speed halved, it rolls with disadvantage on ability checks, saving throws, and attacks based on Strength or Dexterity.").effects;
+    expect(keys(effect)).toEqual([
+      "system.attributes.movement.multiplier",
+      ...["str", "dex"].flatMap((ability) => [
+        `system.abilities.${ability}.check.roll.mode`,
+        `system.abilities.${ability}.save.roll.mode`,
+        `system.abilities.${ability}.attack.roll.mode`,
+      ]),
+    ]);
+  });
+});
+
+describe("StatusRider self riders", () => {
+  it("puts Total Cover on a self utility, not on the creature the devourer takes over", () => {
+    const e = feature(StatusRider, "Body Thief", "The test devourer wins a contest against a helpless creature and hides inside it, with total cover against attacks from outside.");
+    const [extra] = e.additionalActivities ?? [];
+    expect(extra.init).toEqual({ name: "Body Thief: Total Cover", id: "ddbStatusRidSelf", type: "utility" });
+    expect(extra.build?.targetOverride?.affects?.type).toBe("self");
+    expect(extra.build?.activationOverride?.condition).toBe("While inside its host");
+    expect(extra.overrides?.noeffect).toBe(false);
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Body Thief: Total Cover", activityMatch: "Body Thief: Total Cover", statuses: ["coverTotal"] });
+    expect(e.activity).toBeNull();
+  });
+
+  it("gives a rider with no roll of its own its activation condition", () => {
+    const e = feature(StatusRider, "Curse of the Evil Eye", "A failed save leaves the creature twisted by a curse: its speed halved, it rolls with disadvantage on ability checks, saving throws, and attacks based on Strength or Dexterity.");
+    expect(e.activity).toEqual({ activationCondition: "Used with Evil Eye: the use is spent on either result, and the curse applies only on a failed save", primaryOnly: true });
+    expect(e.additionalActivities).toEqual([]);
+  });
+});
+
+describe("FormDamageType", () => {
+  const TEXT = "Melee Weapon Attack: +5 to hit, reach 10 ft., one creature. Hit: 9 (2d8) slashing (cold in frost form) damage plus 7 (2d6) acid damage.";
+
+  it("makes the form-typed dice the base and keeps the rest as extra parts", () => {
+    const e = feature(FormDamageType, "Slam (Bite in Spider Form)", TEXT);
+    expect(e.override?.data?.["system.damage.base"]).toMatchObject({ number: 2, denomination: 8, bonus: "", types: ["slashing", "cold"] });
+    expect((e.activity?.data as { damage?: unknown } | undefined)?.damage).toMatchObject({ includeBase: true, parts: [{ number: 2, denomination: 6, types: ["acid"] }] });
+  });
+
+  it("leaves an attack with one damage type to the parser", () => {
+    const e = feature(FormDamageType, "Claw", "Hit: 9 (2d8) slashing damage plus 7 (2d6) acid damage.");
+    expect(e.activity).toBeNull();
+    expect(e.override).toBeNull();
+  });
+});
+
+describe("WoundedFury", () => {
+  const TEXT = "While it has 5 hit points or fewer, the test brute has advantage on attack rolls and deals an extra 3 (1d6) damage to any target it hits with a melee attack.";
+
+  it("gates attack Advantage and melee extra damage on the monster's own hit points", () => {
+    const [effect] = feature(WoundedFury, "Wounded Fury", TEXT).effects;
+    expect(effect.options).toMatchObject({ transfer: true });
+    const [advantage, damage] = effect.changes ?? [];
+    expect(advantage).toMatchObject({ key: "attack", type: "dnd5e.advantage" });
+    expect(JSON.parse(String(advantage.conditions))).toEqual([{ k: "attributes.hp.value", o: "lte", v: 5 }]);
+    expect(damage).toMatchObject({ key: "damage", type: "dnd5e.bonus", value: "1d6" });
+    expect(JSON.parse(String(damage.conditions))).toEqual([
+      { k: "attributes.hp.value", o: "lte", v: 5 },
+      { k: "roll.attack.type", o: "exact", v: "melee" },
+    ]);
+  });
+
+  it("drops the parser's damage activity, which would roll the extra dice twice", async () => {
+    const e = feature(WoundedFury, "Wounded Fury", TEXT);
+    e.document = { system: { activities: { dmg: { type: "damage" }, use: { type: "utility" } } }, effects: [] };
+    await e.cleanup();
+    expect(Object.keys(e.document.system.activities)).toEqual(["use"]);
+  });
+
+  it("adds nothing without the hit point threshold", () => {
+    expect(feature(WoundedFury, "Wounded Fury", "The test brute deals an extra 3 (1d6) damage when it hits.").effects).toEqual([]);
+  });
+});
+
+describe("Panpipes", () => {
+  const TEXT = "The test piper plays one tune. Any creature within 30 feet of the test piper that hears it must succeed on a DC 11 Wisdom saving throw."
+    + "Charming Melody. Charmed for 1 minute.Frightening Strain. Frightened for 1 minute.Gentle Lullaby. Unconscious for 1 minute.";
+
+  it("builds one save per tune, each carrying its condition", () => {
+    const e = feature(Panpipes, "Panpipes", TEXT);
+    expect(e.activity?.name).toBe("Charming Melody");
+    // every listener in the radius, not one creature at range
+    const area = { target: { affects: { type: "creature", count: "" }, template: { type: "radius", size: "30", count: "1" } }, range: { units: "self" } };
+    expect(e.activity?.data).toMatchObject(area);
+    expect((e.activity?.data?.target as I5eActivityTarget | undefined)?.affects?.special).toBe(Panpipes.LISTENERS);
+    expect(e.additionalActivities.map((extra) => [extra.id, extra.overrides?.name])).toEqual([
+      ["ddbPanpipesFrigh", "Frightening Strain"],
+      ["ddbPanpipesLulla", "Gentle Lullaby"],
+    ]);
+    for (const extra of e.additionalActivities) expect(extra.overrides?.data).toMatchObject(area);
+    expect(e.effects.map((effect) => [effect.activityMatch, effect.statuses, effect.options?.durationSeconds])).toEqual([
+      ["Charming Melody", ["Charmed"], 60],
+      ["Frightening Strain", ["Frightened"], 60],
+      ["Gentle Lullaby", ["Unconscious"], 60],
+    ]);
+    expect(e.effects[2].daeSpecialDurations).toEqual(["isDamaged"]);
+    expect(e.clearAutoEffects).toBe(true);
+  });
+
+  it("leaves pipes without all three tunes to the parser", () => {
+    const e = feature(Panpipes, "Panpipes", "The test satyr plays a tune. Each creature within 60 feet must succeed on a DC 13 Wisdom saving throw or be charmed for 1 minute.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+    expect(e.effects).toEqual([]);
   });
 });

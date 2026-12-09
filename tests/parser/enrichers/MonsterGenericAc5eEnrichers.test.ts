@@ -410,6 +410,8 @@ describe("Monster generic AC5e trait enrichers", () => {
     const [immune] = ac5eChangesFor(TurnResistance, "Turn Immunity", "The lurker is immune to effects that turn Undead.");
     expect(immune.key).toBe("flags.automated-conditions-5e.save.success");
     expect(immune.value).toBe(TurnResistance.condition);
+    const [feature] = ac5eChangesFor(TurnResistance, "Turning Immunity", "The lurker is immune to features that turn undead.");
+    expect(feature.key).toBe("flags.automated-conditions-5e.save.success");
     const [resistant] = ac5eChangesFor(TurnResistance, "Turn Resistance", "The lurker has advantage on saving throws against any effect that turns undead.");
     expect(resistant.key).toBe("flags.automated-conditions-5e.save.advantage");
   });

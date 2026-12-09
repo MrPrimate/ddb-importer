@@ -98,6 +98,20 @@ describe("text-resolved generics", () => {
   it("loads Two Heads for a Two-Headed trait", () => {
     expect(resolve("Two-Headed", "The test dog has advantage on Wisdom (Perception) checks.")).toBeInstanceOf(MonsterEnrichers.Generic.TwoHeads);
   });
+
+  it.each([
+    ["Turning Immunity", "TurnResistance"],
+    ["Heart of Hruggek", "ConditionSaveAdvantage"],
+    ["Eerie Resemblance", "ObserverCheck"],
+    ["Tail Spine", "TailSpike"],
+    ["Vile Curse", "StatusRider"],
+    ["Slam (Bite in Spider Form)", "FormDamageType"],
+    ["Wounded Fury", "WoundedFury"],
+    ["Panpipes", "Panpipes"],
+  ])("loads the shared enricher for %s", (name, enricher) => {
+    const Generic = MonsterEnrichers.Generic as Record<string, new (...args: any[]) => unknown>;
+    expect(resolve(name, "The test fiend has a trait.")).toBeInstanceOf(Generic[enricher]);
+  });
 });
 
 describe("Zikzokrishka lair actions", () => {

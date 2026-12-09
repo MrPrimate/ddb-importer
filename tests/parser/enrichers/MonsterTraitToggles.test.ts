@@ -163,6 +163,8 @@ describe("monster ConditionSaveAdvantage", () => {
     expect(gug.effects[0].ac5eChanges[0].value).toBe("riderStatuses.charmed || riderStatuses.frightened");
     const reader = feature(ConditionSaveAdvantage, "Alien Mind", "If a creature tries to read the test horror's thoughts, that creature must succeed on a DC 15 Intelligence saving throw or be stunned for 1 minute.");
     expect(reader.effects).toEqual([]);
+    const chief = feature(ConditionSaveAdvantage, "Heart of Hruggek", "The test chief has advantage on saving throws against being stunned, paralyzed, or put to sleep.");
+    expect(chief.effects[0].ac5eChanges[0].value).toBe("riderStatuses.stunned || riderStatuses.paralyzed");
   });
 });
 
