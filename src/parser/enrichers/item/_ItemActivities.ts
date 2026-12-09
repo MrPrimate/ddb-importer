@@ -523,7 +523,9 @@ export function itemUses(
   recovery: I5eSystemLimitedUses["recovery"] = [],
 ): IDDBOverrideData {
   const parser = enricher.ddbParser as DDBItem;
-  const spent = foundry.utils.getProperty(parser.data, "system.uses.spent") as number | null | undefined;
+  const parsed = foundry.utils.getProperty(parser.data, "system.uses.spent") as number | null | undefined;
+  // without a DDB limitedUse the consumable parse defaults the count to 0, which is not DDB's
+  const spent = parser.ddbItem?.limitedUse ? parsed : (parsed || null);
   return {
     retainUseSpent: true,
     // the uses parse (or a per-spell item, which clears them) can leave no spent count; DDB has it on
