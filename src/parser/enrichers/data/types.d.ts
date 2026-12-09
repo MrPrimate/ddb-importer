@@ -426,6 +426,9 @@ global {
     // true covers every activity with its own uses, an array selects them by name
     retainActivityUseSpent?: boolean | string[];
     uses?: I5eSystemLimitedUses | I5eConsumableUses;
+    // the item's uses are the enricher's own pool (a firearm's magazine): a per-spell item's casts
+    // take their own uses without moving the activities that spend the pool onto uses of their own
+    itemUsesPool?: boolean;
     // drinks and other uses take one from the stack's quantity instead of spending the item's use,
     // and the item stays at quantity 0 so its follow-up activities outlive the last one
     spendOwnQuantity?: boolean;

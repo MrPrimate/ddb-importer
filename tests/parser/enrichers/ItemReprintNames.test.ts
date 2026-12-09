@@ -174,7 +174,7 @@ describe("magic firearm copies take their base firearm's enricher", () => {
       properties: [{ name: "Reload", description: "Reload" }],
     };
     const factory = new DDBItemEnricher({ activityGenerator: null as any }) as any;
-    factory.name = "Oceanic Laser Pistol";
+    factory.name = "Test Laser Pistol";
     factory.is2014 = false;
     factory.isCustomAction = false;
     factory.ddbParser = {
@@ -206,6 +206,40 @@ describe("magic firearm copies take their base firearm's enricher", () => {
   });
 });
 
+
+  it("gives an Oceanic firearm the magazine and water breathing a dawn use of its own", async () => {
+    const attack = { _id: "attack", type: "attack", name: "", consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] } };
+    const cast: any = { _id: "cast", type: "cast", name: "Water Breathing (Oceanic Laser Pistol)", consumption: { targets: [] } };
+    const data = { system: { uses: { spent: 0 }, activities: { attack, cast } } };
+    const factory = new DDBItemEnricher({ activityGenerator: null as any }) as any;
+    factory.name = "Oceanic Laser Pistol";
+    factory.is2014 = false;
+    factory.isCustomAction = false;
+    factory.ddbParser = {
+      ddbDefinition: {
+        isHomebrew: false,
+        filterType: "Weapon",
+        type: "Laser Pistol",
+        sources: [{ sourceId: 123, sourceType: 1 }],
+        description: "<p>You can use an action to cast the water breathing spell. Once this property is used, it can't be used again until the next dawn.</p>",
+        properties: [{ name: "Reload", description: "Reload" }],
+      },
+      ddbItem: { chargesUsed: 0 },
+      data,
+    };
+    factory._getNameHint();
+    factory._getEnricherMatches();
+    const enricher = factory.loadedEnricher;
+    expect(enricher.supported).toBe(true);
+    expect(enricher.override).toMatchObject({ uses: { max: "50" }, retainActivityUseSpent: true });
+    expect(enricher.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Reload (Action)", "Reload (Bonus Action)"]);
+    await enricher.cleanup();
+    expect(cast.uses).toEqual({ spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] });
+    expect(cast.consumption.targets).toEqual([{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+    expect(cast.activation).toMatchObject({ type: "action", value: 1, override: true });
+    // the shot still spends the magazine
+    expect(attack.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1" }]);
+  });
 describe("Hellfire Weapon family routing", () => {
   function load(name: string, definition: Record<string, unknown>): any {
     const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;

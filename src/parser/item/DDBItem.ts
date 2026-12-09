@@ -5438,7 +5438,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     // exists, though: the same "can't be used again until the next dawn" wording marks a Pearl of
     // Power or Cape of the Mountebank as per-spell, and an item whose spells are not in the
     // compendium would otherwise keep an activity spending item uses that no longer exist.
-    if (this.perSpell.isPerSpell && castsAdded > 0 && !this.#keepChargePool) {
+    if (this.perSpell.isPerSpell && castsAdded > 0 && !this.#keepChargePool && !this.enricher.override?.itemUsesPool) {
       if ("uses" in this.data.system) {
         this.data.system.uses = {
           spent: null,

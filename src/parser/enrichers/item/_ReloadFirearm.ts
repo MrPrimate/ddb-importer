@@ -24,13 +24,20 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
     return shots > 0 ? shots : this.capacity;
   }
 
+  /**
+   * A magic copy with charges or a once-per-dawn property of its own (Enspelled, of Throne's
+   * Command) keeps those item uses, as the magazine would take them over. A family that moves its
+   * property onto an activity's own use (Oceanic) returns false.
+   */
+  get keepsOwnItemUses(): boolean {
+    return (/\b\d+ charges\b|until the next dawn|can[’']t be used again/i).test(itemText(this));
+  }
+
   get supported(): boolean {
     // a magic copy loaded through its base firearm (DDBItemEnricher.FIREARM_FALLBACK_ENRICHERS)
     // is that DMG firearm whichever book prints the copy
     const fallback = (this.ddbEnricher as { firearmFallback?: boolean } | undefined)?.firearmFallback === true;
-    // a copy with charges or a once-per-dawn property of its own (Enspelled, of Throne's Command,
-    // Oceanic) keeps those item uses; the magazine would take them over
-    if (fallback && (/\b\d+ charges\b|until the next dawn|can[’']t be used again/i).test(itemText(this))) return false;
+    if (fallback && this.keepsOwnItemUses) return false;
     return (
       (fallback || hasItemSource(this, 3, 146, 162, 197, 224)) &&
       (/reload/i).test(itemText(this)) &&
@@ -54,7 +61,11 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
 
   override get override(): IDDBOverrideData | null {
     if (!this.supported) return null;
-    return { ...itemUses(this, String(this.magazine)), func: ({ enricher }) => restrictedAttacksSpendShot(enricher.data) };
+    return {
+      ...itemUses(this, String(this.magazine)),
+      itemUsesPool: true,
+      func: ({ enricher }) => restrictedAttacksSpendShot(enricher.data),
+    };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
