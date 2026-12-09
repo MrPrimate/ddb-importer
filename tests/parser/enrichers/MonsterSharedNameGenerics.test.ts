@@ -10,6 +10,7 @@
  * audit.
  */
 import { setMockSettings } from "../../_setup/foundryMocks";
+import ChangeHelper from "../../../src/parser/enrichers/effects/ChangeHelper";
 import AbilityDrain from "../../../src/parser/enrichers/monster/Generic/AbilityDrain";
 import SpellReflection from "../../../src/parser/enrichers/monster/Generic/SpellReflection";
 import Taunt from "../../../src/parser/enrichers/monster/Generic/Taunt";
@@ -61,6 +62,13 @@ import Disintegrate from "../../../src/parser/enrichers/monster/QuenthelBaenre/D
 import CreateGreenSlime from "../../../src/parser/enrichers/monster/PuddingKing/CreateGreenSlime";
 import Wounded from "../../../src/parser/enrichers/monster/GashTheGnoll/Wounded";
 import ScimitarOfSpeed from "../../../src/parser/enrichers/monster/VilnTirin/ScimitarOfSpeed";
+import BlackEarthRod from "../../../src/parser/enrichers/monster/Stonemelder/BlackEarthRod";
+import SharktoothedLongsword from "../../../src/parser/enrichers/monster/CrushingWaveReaver/SharktoothedLongsword";
+import FlamingWeapon from "../../../src/parser/enrichers/monster/EternalFlameGuardian/FlamingWeapon";
+import GuidingWind from "../../../src/parser/enrichers/monster/HowlingHatredInitiate/GuidingWind";
+import IlluminatingCrystals from "../../../src/parser/enrichers/monster/Ogremoch/IlluminatingCrystals";
+import WaterToAcid from "../../../src/parser/enrichers/monster/Olhydra/WaterToAcid";
+import PealOfThunder from "../../../src/parser/enrichers/monster/YanCBin/PealOfThunder";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1367,5 +1375,127 @@ describe("StatusRider Eye of Frost", () => {
     const e = feature(StatusRider, "Eye of Frost", "The test shiver fires a cold ray; on a hit the target is also restrained until it breaks free.");
     expect(e.effects).toMatchObject([{ name: "Eye of Frost: Restrained", statuses: ["Restrained"], options: { durationSeconds: null } }]);
     expect(e.activity).toMatchObject({ activationCondition: "If the ray of frost hits" });
+  });
+});
+
+describe("Stonemelder BlackEarthRod", () => {
+  const TEXT = "Hit: 4 (1d6 + 1) cold damage. The test mage can also expend a spell slot to deal extra damage, dealing 3d6 cold damage for a 1st level slot, plus an additional 1d6 for each level of the slot above 1st.";
+
+  it("moves the slot dice off the hit to a damage roll spending a scaling spell slot", () => {
+    const e = feature(BlackEarthRod, "Black Earth Rod", TEXT);
+    expect(e.activity).toEqual({ removeDamageParts: true });
+    const [slot] = e.additionalActivities;
+    expect(slot.init).toMatchObject({ name: "Spell Slot Damage", id: "ddbBlkEarthSlot1", type: "damage" });
+    expect(slot.init?.id).toHaveLength(16);
+    expect(slot.build?.damageParts).toMatchObject([{ number: 3, denomination: 6, types: ["cold"], scaling: { mode: "whole", number: 1 } }]);
+    expect(slot.overrides?.data?.consumption).toMatchObject({
+      targets: [{ type: "spellSlots", value: "1", target: "1", scaling: { mode: "level" } }],
+      scaling: { allowed: true },
+    });
+  });
+
+  it("leaves a rod whose added dice differ from the base dice to the parser", () => {
+    const e = feature(BlackEarthRod, "Black Earth Rod", TEXT.replace("additional 1d6", "additional 1d8"));
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+  });
+});
+
+describe("CrushingWaveReaver SharktoothedLongsword", () => {
+  const damageOf = (activity: IDDBAdditionalActivity) => (activity.overrides?.data as { damage?: I5eActivityDamage } | undefined)?.damage;
+
+  it("asks for one- and two-handed copies with one more weapon die against an unarmored target", () => {
+    const e = feature(SharktoothedLongsword, "Sharktoothed Longsword", "Hit: 5 (1d6 + 2) slashing damage, or 6 (1d8 + 2) slashing damage if used with two hands. Against a target wearing no armor, the raider deals an extra die of damage with this blade.");
+    expect(e.additionalActivities.map((a) => [a.overrides?.name, damageOf(a)?.parts?.[0]?.number, damageOf(a)?.parts?.[0]?.denomination])).toEqual([
+      ["No Armor", 2, 6],
+      ["No Armor, Two Hands", 2, 8],
+    ]);
+    expect(e.additionalActivities.every((a) => a.duplicate && damageOf(a)?.includeBase === false)).toBe(true);
+  });
+
+  it("keeps the hit's @mod on both copies", () => {
+    const e = feature(SharktoothedLongsword, "Sharktoothed Longsword", "Hit: 5 (1d6 + 2) slashing damage, or 6 (1d8 + 2) slashing damage if used with two hands. Against a target wearing no armor, the raider deals an extra die of damage with this blade.", {
+      actionData: {
+        baseAbility: "str",
+        damageParts: [
+          {
+            damageString: "1d6 + @mod",
+            damageTypes: ["slashing"],
+            damageHasMod: true,
+            part: { number: 1, denomination: 6, bonus: "@mod", types: ["slashing"] },
+          },
+        ],
+      },
+      ddbMonster: { npc: { system: { abilities: { str: { value: 14 } } } } },
+    });
+    expect(e.additionalActivities.map((a) => damageOf(a)?.parts?.[0]?.bonus)).toEqual(["@mod", "@mod"]);
+  });
+
+  it("leaves a sword with no unarmored rider to the parser", () => {
+    expect(feature(SharktoothedLongsword, "Sharktoothed Longsword", "Hit: 5 (1d6 + 2) slashing damage.").additionalActivities).toEqual([]);
+  });
+});
+
+describe("EternalFlameGuardian FlamingWeapon", () => {
+  it("makes the bonus action a self use adding the fire dice to melee weapon damage until the end of its next turn", () => {
+    const e = feature(FlamingWeapon, "Flaming Weapon", "The test guard sets its blade alight; while lit, the weapon deals an extra 4 (1d8) fire damage on a hit.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetType: "self", rangeSelf: true });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Flaming Weapon", options: { expiry: "sourceEnd" } });
+    expect(effect.changes?.[0]).toEqual(ChangeHelper.ruleBonusChange("damage", "1d8[fire]", { conditions: ChangeHelper.MELEE_WEAPON_ATTACK_FILTER }));
+  });
+});
+
+describe("HowlingHatredInitiate GuidingWind", () => {
+  it("gives advantage on the next ranged attack, ending after one attack under midi-qol or AC5e", () => {
+    const [effect] = feature(GuidingWind, "Guiding Wind", "The test scout gains advantage on the next ranged attack roll it makes this round.").effects;
+    expect(effect).toMatchObject({ name: "Guiding Wind", daeSpecialDurations: ["1Attack:rwak", "1Attack:rsak"], options: { expiry: "sourceEnd" } });
+    expect(effect.changes?.[0]).toEqual(ChangeHelper.ruleAdvantageChange("attack", { conditions: ChangeHelper.RANGED_ATTACK_FILTER }));
+    expect(effect.ac5eChanges?.[0].value).toBe("once; actionType.rwak || actionType.rsak");
+  });
+});
+
+describe("Ogremoch IlluminatingCrystals", () => {
+  it("outlines every creature in the radius around the monster in dim light that grants advantage", () => {
+    const e = feature(IlluminatingCrystals, "Illuminating Crystals", "Each creature within 20 feet of the test titan becomes outlined in orange light, shedding dim light in a 5-foot radius.");
+    expect(e.activity?.data).toMatchObject({ target: { template: { type: "radius", size: "20" } }, range: { units: "self" } });
+    const [effect] = e.effects;
+    expect(effect.changes?.find((change) => change.key === "token.light.dim")?.value).toBe("5");
+    expect(effect.midiChanges?.[0].key).toBe("flags.midi-qol.grants.advantage.attack.all");
+    expect(effect.ac5eChanges?.[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.advantage", value: "canSee" });
+  });
+});
+
+describe("YanCBin PealOfThunder", () => {
+  it("centres the radius on the monster", () => {
+    const e = feature(PealOfThunder, "Peal of Thunder", "The test storm booms across 200 feet. Each creature within 15 feet of the test storm takes 4 (1d8) thunder damage.");
+    expect(e.activity?.data).toMatchObject({ target: { template: { type: "radius", size: "15" } }, range: { units: "self" } });
+  });
+});
+
+describe("Olhydra WaterToAcid", () => {
+  const TEXT = "The test spirit turns to acid until its next turn. Any creature that comes into contact with the test spirit takes 5 (1d10) acid damage. Any creature grappled by the test spirit takes 11 (2d10) acid damage at the start of its turn.";
+
+  it("makes the legendary action a self use with free contact and grappled-creature damage rolls", () => {
+    const e = feature(WaterToAcid, "Water to Acid", TEXT);
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, targetType: "self" });
+    const [contact, grappled] = e.additionalActivities;
+    expect(contact.init).toMatchObject({ name: "Acid Contact", id: "ddbWaterAcidCnt1", type: "damage" });
+    expect(contact.init?.id).toHaveLength(16);
+    expect(contact.build?.damageParts).toMatchObject([{ number: 1, denomination: 10, types: ["acid"] }]);
+    expect(contact.overrides).toMatchObject({ noConsumeTargets: true });
+    expect(grappled.init).toMatchObject({ name: "Ongoing Damage", id: "ddbWaterAcidGrp1", type: "damage" });
+    expect(grappled.init?.id).toHaveLength(16);
+    expect(grappled.build?.activationOverride?.type).toBe("turnStart");
+    expect(grappled.build?.damageParts).toMatchObject([{ number: 2, denomination: 10, types: ["acid"] }]);
+    expect(grappled.overrides).toMatchObject({ noConsumeTargets: true });
+  });
+
+  it("leaves a body with no contact damage to the parser", () => {
+    const e = feature(WaterToAcid, "Water to Acid", "The test spirit turns to acid until its next turn.");
+    expect(e.type).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
   });
 });

@@ -142,6 +142,20 @@ describe("Vladimir Horngaard", () => {
   });
 });
 
+describe("Ogrémoch", () => {
+  it("loads Illuminating Crystals through the monster table, as the accented name has no folder form", () => {
+    const enricher = new DDBMonsterFeatureEnricher({
+      activityGenerator: null as unknown as TActivityGenerator,
+    });
+    enricher.monsterName = "Ogrémoch";
+    enricher.name = "Illuminating Crystals";
+    enricher.is2014 = true;
+    enricher.ddbParser = { strippedHtml: "The crystals flare.", type: "legendary", actionData: {} } as any;
+    enricher._getNameHint();
+    expect(enricher._loadEnricherData()).toBeInstanceOf(MonsterEnrichers.Ogremoch.IlluminatingCrystals);
+  });
+});
+
 describe("Zikzokrishka lair actions", () => {
   const LairActions = MonsterEnrichers.Zikzokrishka.LairActions;
 
