@@ -204,8 +204,6 @@ describe("magic firearm copies take their base firearm's enricher", () => {
       expect(factory.loadedEnricher.additionalActivities).toEqual([]);
     }
   });
-});
-
 
   it("gives an Oceanic firearm the magazine and water breathing a dawn use of its own", async () => {
     const attack = { _id: "attack", type: "attack", name: "", consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] } };
@@ -240,6 +238,8 @@ describe("magic firearm copies take their base firearm's enricher", () => {
     // the shot still spends the magazine
     expect(attack.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "1" }]);
   });
+});
+
 describe("Hellfire Weapon family routing", () => {
   function load(name: string, definition: Record<string, unknown>): any {
     const enricher = new DDBItemEnricher({ activityGenerator: null as any }) as any;
