@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCast, itemUses, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * Fortune's Flower (The Griffon's Saddlebag: Book Two): five petals, the item's uses, never regained.
@@ -33,7 +33,6 @@ export default class FortunesFlower extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks([{ spell: FortunesFlower.SPELL, activationType: "special", condition: FortunesFlower.CONDITION }]),
       ...(shippedItemSpellNames(this).includes(FortunesFlower.SPELL) ? [] : [itemCast(FortunesFlower.SPELL)]),
     ];
   }
@@ -44,10 +43,8 @@ export default class FortunesFlower extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: [FortunesFlower.SPELL] });
-    dropCastFallbacks(this, [FortunesFlower.SPELL]);
     setItemCastDetails(this.data, {
       [FortunesFlower.SPELL]: { activation: { type: "special", value: null, condition: FortunesFlower.CONDITION } },
     });
   }
-
 }

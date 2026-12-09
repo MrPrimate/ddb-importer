@@ -1,14 +1,19 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks, dropAutoChanges, dropCastFallbacks, itemCheck, itemFeature, itemUses, setItemCastCharges,
-  setItemCastDetails, setItemCastUses,
+  dropAutoChanges,
+  itemCheck,
+  itemFeature,
+  itemUses,
+  setItemCastCharges,
+  setItemCastDetails,
+  setItemCastUses,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
  * Book of Ebon Tides (Book of Ebon Tides): 15 charges regaining 2d6 + 3 before dawn. Its spells cast
- * with your own spell save DC (DDB's item spells or the casts read from the description; a Cast
- * utility per spell stands in when the spell is not in the compendium), douse light and minor illusion for free; spending the last charge risks the Spells
+ * with your own spell save DC (DDB's item spells or the casts read from the description),
+ * douse light and minor illusion for free; spending the last charge risks the Spells
  * property on a d20. Ebon Tides (after 100 hours of study) spends 5 charges and a minute to reshape
  * Shadow Realm terrain, an Intelligence (Arcana) check read against the book's table. Shadow Lore
  * (10 minutes of research) gives 24 hours of proficiency, or double proficiency, on Arcana, History and
@@ -63,7 +68,6 @@ export default class BookOfEbonTides extends DDBEnricherData {
         activationType: "action",
         condition: "Rip the book in half, destroying it: four 10-foot cubes of shadow move out 20 feet a round, as creeping darkness with 1d6 more necrotic damage per remaining charge (or at the GM's choice a necrotic incendiary cloud centered on you, 1d4 more per charge)",
       }),
-      ...castFallbacks(BookOfEbonTides.CASTS),
       bookChargeCheck,
     ];
   }
@@ -91,7 +95,6 @@ export default class BookOfEbonTides extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: BookOfEbonTides.CASTS.filter((cast) => cast.charges === 0).map((cast) => cast.spell) });
     // "you can use an action to expend 1 or more of its charges to cast": not the spells' own times
     setItemCastDetails(this.data, Object.fromEntries(BookOfEbonTides.CASTS.map((cast) => [cast.spell, { activation: { type: "action", value: 1, condition: "" } }])));
-    dropCastFallbacks(this, BookOfEbonTides.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
@@ -106,5 +109,4 @@ export default class BookOfEbonTides extends DDBEnricherData {
       },
     };
   }
-
 }

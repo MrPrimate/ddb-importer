@@ -1,6 +1,6 @@
 import type DDBItem from "../../item/DDBItem";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemFeature, ownUseCastFallbacks } from "./_ItemActivities";
+import { finishOwnUseCasts, itemFeature } from "./_ItemActivities";
 
 /**
  * Spymaster's Signet, a Seal of Drakkenheim (Dungeons of Drakkenheim): disguise self at will (DDB's
@@ -19,7 +19,6 @@ export default class SpymastersSignet extends SealOfDrakkenheim {
 
   override get sealActivities(): IDDBAdditionalActivity[] {
     return [
-      ...ownUseCastFallbacks(SpymastersSignet.CASTS),
       itemFeature(SpymastersSignet.INVISIBLE, {
         activationType: "action",
         condition: "A bonus action makes you visible again",
@@ -47,7 +46,6 @@ export default class SpymastersSignet extends SealOfDrakkenheim {
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, SpymastersSignet.CASTS);
-    dropOwnUseCastFallbacks(this, SpymastersSignet.CASTS);
     const system = this.data.system as { activities?: Record<string, I5eActivity> };
     const invisible = Object.values(system.activities ?? {}).find((activity) => activity.name === SpymastersSignet.INVISIBLE);
     const ddbItem = (this.ddbParser as DDBItem | undefined)?.ddbItem;
@@ -58,5 +56,4 @@ export default class SpymastersSignet extends SealOfDrakkenheim {
   override get override(): IDDBOverrideData {
     return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
   }
-
 }

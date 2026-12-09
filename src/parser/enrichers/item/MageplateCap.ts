@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 const SELF_ONLY = "Targeting only yourself. Your base AC becomes 15 plus your Dexterity modifier instead of the AC the spell normally provides";
 
@@ -9,12 +9,6 @@ const SELF_ONLY = "Targeting only yourself. Your base AC becomes 15 plus your De
  * AC 15 plus your Dexterity modifier (Platelike Armor, a disabled toggle to enable with the spell).
  */
 export default class MageplateCap extends DDBEnricherData {
-
-  static CASTS = [{ spell: "Mage Armor", charges: 1, condition: SELF_ONLY }];
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks(MageplateCap.CASTS);
-  }
 
   override get effects(): IDDBEffectHint[] {
     return [{
@@ -38,7 +32,5 @@ export default class MageplateCap extends DDBEnricherData {
         target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
       },
     });
-    dropCastFallbacks(this, ["Mage Armor"]);
   }
-
 }

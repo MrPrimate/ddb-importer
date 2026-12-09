@@ -1,7 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  dropCastFallback, finishOwnUseCasts, itemCast, itemCastSpellName, itemFeature, itemUses, ownUseCastFallbacks, ownUseCasts,
-  setItemCastDetails, shippedItemSpellNames,
+  finishOwnUseCasts,
+  itemCast,
+  itemCastSpellName,
+  itemUses,
+  ownUseCasts,
+  setItemCastDetails,
+  shippedItemSpellNames,
 } from "./_ItemActivities";
 
 /**
@@ -34,29 +39,10 @@ export default class TheBorealus extends DDBEnricherData {
     };
   }
 
-  /**
-   * Glacial Prison's fallback, for wall of ice missing from the compendium: a single use with no
-   * recovery, as the cleaned-up cast has, hidden where the item's magic is unavailable.
-   */
-  static prisonFallback(activity: IDDBAdditionalActivity): IDDBAdditionalActivity {
-    const uses: I5eActivity["uses"] = { spent: 0, max: "1", recovery: [] };
-    foundry.utils.setProperty(activity, "overrides.noConsumeTargets", false);
-    foundry.utils.setProperty(activity, "overrides.addActivityConsume", true);
-    foundry.utils.setProperty(activity, "overrides.data.uses", uses);
-    foundry.utils.setProperty(activity, "overrides.data.visibility.requireMagic", true);
-    return activity;
-  }
-
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const shipped = shippedItemSpellNames(this);
     return [
-      ...ownUseCastFallbacks(TheBorealus.CANTRIPS),
       ...ownUseCasts(this, TheBorealus.CANTRIPS),
-      TheBorealus.prisonFallback(itemFeature(`Cast ${TheBorealus.PRISON}`, {
-        activationType: "action",
-        condition: `Cast wall of ice at 6th level (save DC 18) within 200 feet: ${TheBorealus.PRISON_DETAILS.activation.condition}`,
-        range: TheBorealus.PRISON_DETAILS.range,
-      })),
       ...(shipped.includes(TheBorealus.PRISON)
         ? []
         : [itemCast(TheBorealus.PRISON, { dc: 18, level: 6 })]),
@@ -85,8 +71,6 @@ export default class TheBorealus extends DDBEnricherData {
     }
     finishOwnUseCasts(this, TheBorealus.CANTRIPS);
     setItemCastDetails(this.data, { [TheBorealus.PRISON]: TheBorealus.PRISON_DETAILS });
-    for (const cast of TheBorealus.CANTRIPS) dropCastFallback(this, cast.spell, `Cast ${cast.spell}`);
-    dropCastFallback(this, TheBorealus.PRISON, `Cast ${TheBorealus.PRISON}`);
   }
 
   override get override(): IDDBOverrideData {
@@ -96,5 +80,4 @@ export default class TheBorealus extends DDBEnricherData {
       retainActivityUseSpent: true,
     };
   }
-
 }

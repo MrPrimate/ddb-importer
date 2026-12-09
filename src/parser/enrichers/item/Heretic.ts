@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Heretic (Quests from the Infinite Staircase): a +3 longsword (DDB's) with 6 charges, 1d4 + 1 at dawn
@@ -33,7 +33,6 @@ export default class Heretic extends DDBEnricherData {
         charges: "1",
         data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } as I5eActivity["duration"] },
       }),
-      ...castFallbacks(Heretic.CASTS.map((cast) => ({ ...cast, condition: "While holding the sword" }))),
     ];
   }
 
@@ -64,7 +63,6 @@ export default class Heretic extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, Heretic.CASTS);
-    dropCastFallbacks(this, Heretic.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
@@ -79,5 +77,4 @@ export default class Heretic extends DDBEnricherData {
       },
     };
   }
-
 }

@@ -1,11 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast } from "./_ItemActivities";
+import { itemCast } from "./_ItemActivities";
 
 /**
  * Shadow Child (Obojima: Tales from the Tall Grass): an apparition of a young girl emerges from you,
  * seen only by you and unable to speak, and functions as the Unseen Servant spell for 1 hour. Drinking
- * is the Unseen Servant cast, spending the potion (the parse had a touch-range utility), with a Cast
- * Unseen Servant utility in its place when the spell is missing from the compendium.
+ * is the Unseen Servant cast, spending the potion (the parse had a touch-range utility).
  */
 export default class ShadowChild extends DDBEnricherData {
 
@@ -27,12 +26,6 @@ export default class ShadowChild extends DDBEnricherData {
           data: { activation: { type: "bonus", value: 1, condition: ShadowChild.CONDITION, override: true } },
         },
       },
-      ...castFallbacks([{ spell: ShadowChild.SPELL, charges: 1, activationType: "bonus", condition: ShadowChild.CONDITION }]),
     ];
   }
-
-  override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, [ShadowChild.SPELL]);
-  }
-
 }

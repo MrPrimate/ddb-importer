@@ -1,17 +1,17 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Crystal Ball of Ominous Portent (Arcana Unleashed: Deadfall, and the "(DMAU)" play-along reprint):
- * Hex and Scrying (save DC 17) at will while touching the orb, casts read from the description,
- * with "Cast <Spell>" utilities when a spell is missing from the compendium. Ominous Portent (turn
+ * Hex and Scrying (save DC 17) at will while touching the orb, casts read from the description.
+ * Ominous Portent (turn
  * a creature's successful D20 Test into a 1) is a Reaction once per dawn on its own use: DDB ships no
  * limited use for the orb, so only a munch would read the item's dawn use from the text.
  */
 export default class CrystalBallOfOminousPortent extends DDBEnricherData {
 
   static CASTS = [
-    // Hex has no save, so its fallback names no DC
+    // Hex has no save, so its cast names no DC
     { spell: "Hex", activationType: "bonus" as const },
     { spell: "Scrying", dc: 17, activationType: "minute" as const, activationValue: 10 },
   ];
@@ -30,12 +30,7 @@ export default class CrystalBallOfOminousPortent extends DDBEnricherData {
     };
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks(CrystalBallOfOminousPortent.CASTS.map((cast) => ({ ...cast, condition: "While touching the orb" })));
-  }
-
   override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, CrystalBallOfOminousPortent.CASTS.map((cast) => cast.spell));
     // a cast DDB ships carries no save DC
     setItemCastUses(this.data, { unlimited: CrystalBallOfOminousPortent.CASTS.map((cast) => cast.spell) });
     setItemCastDetails(this.data, Object.fromEntries(CrystalBallOfOminousPortent.CASTS
@@ -51,5 +46,4 @@ export default class CrystalBallOfOminousPortent extends DDBEnricherData {
       retainActivityUseSpent: true,
     };
   }
-
 }

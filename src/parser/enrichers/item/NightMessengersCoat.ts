@@ -1,7 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  castFallbacks, dropCastFallbacks, optinSaveAdvantage, optinSkillAdvantage, setItemCastDetails, setItemCastUses,
-} from "./_ItemActivities";
+import { optinSaveAdvantage, optinSkillAdvantage, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Night Messenger's Coat (Tales from the Shadows), worn:
@@ -22,10 +20,6 @@ export default class NightMessengersCoat extends DDBEnricherData {
 
   override get stopDefaultActivity(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks([{ spell: NightMessengersCoat.SPELL, condition: NightMessengersCoat.CONDITION }]);
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -49,7 +43,5 @@ export default class NightMessengersCoat extends DDBEnricherData {
     setItemCastDetails(this.data, {
       [NightMessengersCoat.SPELL]: { activation: { type: "action", value: 1, condition: NightMessengersCoat.CONDITION } },
     });
-    dropCastFallbacks(this, [NightMessengersCoat.SPELL]);
   }
-
 }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { itemFeature, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Zafu of the Wandering Mind (The Griffon's Saddlebag: Book One): settling into a meditation on the
@@ -36,7 +36,6 @@ export default class ZafuOfTheWanderingMind extends DDBEnricherData {
         activationType: "bonus",
         condition: "Within 100 feet of at least one of the pillows, speak the command word: they are shunted into a pocket dimension. Repeating it returns them softly to an unoccupied space within 5 feet of you",
       }),
-      ...castFallbacks([{ spell: "Arcane Eye", charges: 1, condition: ZafuOfTheWanderingMind.CONDITION }]),
     ];
   }
 
@@ -46,7 +45,5 @@ export default class ZafuOfTheWanderingMind extends DDBEnricherData {
         activation: { type: "action", value: 1, condition: ZafuOfTheWanderingMind.CONDITION },
       },
     });
-    dropCastFallbacks(this, ["Arcane Eye"]);
   }
-
 }

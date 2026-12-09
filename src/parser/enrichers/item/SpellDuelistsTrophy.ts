@@ -1,7 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks,
-  dropCastFallbacks,
   itemCastSpellName,
   itemUses,
   setItemCastCharges,
@@ -15,7 +13,7 @@ import {
  * item use back at dawn, which the Dispel Magic cast spends, and no parsed utility. DDB's munched
  * record ships both casts once per dawn on their own uses; its character record carries the item use,
  * spent by the cast and by a parsed utility as well. The casts are DDB's item spells or the ones
- * read from the description, with "Cast <Spell>" utilities when a spell is missing from the compendium. Helping Hand is text.
+ * read from the description. Helping Hand is text.
  */
 export default class SpellDuelistsTrophy extends DDBEnricherData {
 
@@ -27,13 +25,6 @@ export default class SpellDuelistsTrophy extends DDBEnricherData {
     return true;
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks([
-      { spell: SpellDuelistsTrophy.HAND },
-      { spell: SpellDuelistsTrophy.DISPEL, charges: 1, activationType: "special", targetCreature: true, condition: "When you hit a creature with a melee spell attack, targeting that creature" },
-    ]);
-  }
-
   override async cleanup(): Promise<void> {
     const data = this.data as { system?: { uses?: Partial<I5eSystemLimitedUses>; activities?: Record<string, I5eActivity> } };
     // a munched record spends Dispel Magic's own use, which becomes the item's
@@ -41,7 +32,6 @@ export default class SpellDuelistsTrophy extends DDBEnricherData {
       .find((activity) => activity.type === "cast" && itemCastSpellName(activity) === SpellDuelistsTrophy.DISPEL);
     const castSpent = Number(dispel?.uses?.spent ?? 0);
     if (data.system?.uses && castSpent > Number(data.system.uses.spent ?? 0)) data.system.uses.spent = Math.min(castSpent, 1);
-    dropCastFallbacks(this, [SpellDuelistsTrophy.HAND, SpellDuelistsTrophy.DISPEL]);
     setItemCastUses(data, { unlimited: [SpellDuelistsTrophy.HAND] });
     setItemCastCharges(data, [{ spell: SpellDuelistsTrophy.DISPEL, charges: 1 }]);
     setItemCastDetails(data, {
@@ -59,5 +49,4 @@ export default class SpellDuelistsTrophy extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return itemUses(this, "1", [{ period: "dawn", type: "recoverAll", formula: "" }]);
   }
-
 }

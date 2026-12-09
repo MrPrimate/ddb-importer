@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallbacks, itemCast, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { itemCast, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Arcane Mirror (The Griffon's Saddlebag: Book One): a Shield with 10 charges, 1d6 + 4 back at dawn
  * (DDB's). A reaction when you're hit by an attack casts shield from it once per short or long rest
- * (its own use, a fallback standing in for a spell missing from the compendium). When you succeed on
+ * (its own use). When you succeed on
  * a save against a spell targeting only you, or a spell attack misses you, a reaction and charges
  * equal to the spell's level (up to 6) reflect it: the caster makes a DC 16 Dexterity save, taking
  * 1d8 radiant damage per charge, half on a success (Reflect Spell, consumption scaling).
@@ -40,13 +40,10 @@ export default class ArcaneMirror extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemCast("Shield", { perPeriod: "sr" }),
-      ...ownUseCastFallbacks([{ spell: "Shield", period: "sr", activation: ArcaneMirror.SHIELD_ACTIVATION }]),
     ];
   }
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, { Shield: { activation: ArcaneMirror.SHIELD_ACTIVATION } });
-    dropCastFallbacks(this, ["Shield"]);
   }
-
 }

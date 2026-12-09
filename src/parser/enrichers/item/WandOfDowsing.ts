@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
@@ -13,7 +13,6 @@ export default class WandOfDowsing extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks(WandOfDowsing.CASTS.map((cast) => ({ ...cast, condition: "While holding the wand; the range is 10 miles to detect water" }))),
       lastChargeCheck("After spending the last charge; on a 1, the wand bursts into a cloud of harmless steam: remove it manually"),
     ];
   }
@@ -23,11 +22,9 @@ export default class WandOfDowsing extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Locate Object": { activation: { type: "action", value: 1, condition: "While holding the wand; the range is 10 miles to detect water" } },
     });
-    dropCastFallbacks(this, WandOfDowsing.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "3", [{ period: "dawn", type: "formula", formula: "1d3" }]);
   }
-
 }

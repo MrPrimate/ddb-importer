@@ -1,20 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import utils from "../../../lib/Utils";
-import {
-  dropCastFallbacks,
-  itemFeature,
-  itemProperty,
-  offMidiHitPath,
-  ownUseCastFallbacks,
-  setItemCastUses,
-  setItemSpellListAtWill,
-} from "./_ItemActivities";
+import { itemFeature, itemProperty, offMidiHitPath, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
 
 /**
  * Reap and Sew (The Griffon's Saddlebag: Book One): a +2 light crossbow dealing Force damage (DDB's) whose
  * bound bolt reloads itself, so it ignores Loading (the property removed), with the Mending cantrip at will
- * (DDB's cast, its charge cost removed, or a Cast Mending fallback where the spell is not found). 4 charges, 1d4 back at dawn (DDB's): a charge on a hit with the
+ * (DDB's cast, its charge cost removed). 4 charges, 1d4 back at dawn (DDB's): a charge on a hit with the
  * bolt tethers a Large or smaller target near where it stands (Tether); moving more than 10 feet from that
  * point before the end of its next turn needs a DC 15 Strength save or its Speed drops to 0 until the start
  * of its next turn (Strain Against the Tether). Curse: a DC 12 Wisdom save as you try to begin a rest, or
@@ -50,7 +42,6 @@ export default class ReapAndSew extends WeaponProperties {
         noeffect: true,
         data: { duration: { value: "", units: "inst", special: "", override: true } },
       })),
-      ...ownUseCastFallbacks([{ spell: "Mending", atWill: true, activation: { type: "minute", value: 1, condition: "" } }]).map(offMidiHitPath),
     ];
   }
 
@@ -94,7 +85,5 @@ export default class ReapAndSew extends WeaponProperties {
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: ["Mending"] });
     setItemSpellListAtWill(this, ["Mending"]);
-    dropCastFallbacks(this, ["Mending"]);
   }
-
 }

@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Sun Eater Staff (Where Evil Lives): a +2 quarterstaff with 10 charges regaining 1d6 + 4 at midnight
  * (DDB's, as a daily recovery). Charges cast acid arrow (2), blight (4), darkness (1), fog cloud (1)
  * or wall of force (5) with your own spell save DC (DDB's item spells or the casts read from the
- * description; a Cast utility per spell stands in when the spell is not in the compendium); a charge extinguishes lights within 120 feet, and a charge as a reaction
+ * description); a charge extinguishes lights within 120 feet, and a charge as a reaction
  * to fire damage grants fire immunity until the start of your next turn, against that damage too.
  */
 export default class SunEaterStaff extends DDBEnricherData {
@@ -22,7 +22,6 @@ export default class SunEaterStaff extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks(SunEaterStaff.CASTS),
       itemFeature("Consume Light", {
         activationType: "action",
         condition: "Extinguish any light sources of your choice that you can see",
@@ -51,12 +50,10 @@ export default class SunEaterStaff extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, SunEaterStaff.CASTS);
-    dropCastFallbacks(this, SunEaterStaff.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     // DDB sends the item no limited use, so on a character import these are its only uses
     return itemUses(this, "10", [{ period: "day", type: "formula", formula: "1d6 + 4" }]);
   }
-
 }

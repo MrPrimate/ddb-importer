@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
 
 const MASK_CAST = "Advantage on Constitution saves to maintain Concentration on it (the Mask Concentration toggle)";
 
@@ -59,7 +59,7 @@ export default class MaskOfDendallen extends DDBEnricherData {
       }),
     ];
     curse.forEach((activity) => foundry.utils.setProperty(activity, "overrides.data.visibility.requireMagic", false));
-    return [...curse, ...castFallbacks(MaskOfDendallen.CASTS)];
+    return [...curse];
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -90,7 +90,5 @@ export default class MaskOfDendallen extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(MaskOfDendallen.CASTS.map((cast) => [cast.spell, { dc: 16 }])));
-    dropCastFallbacks(this, MaskOfDendallen.CASTS.map((cast) => cast.spell));
   }
-
 }

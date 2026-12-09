@@ -2803,7 +2803,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
         init: { name: spell, type: "cast" },
         overrides: { addSpellUuid: spell, addItemConsume: true, itemConsumeValue: "1", data: { activation: { type: activation } } },
       });
-      expect(item.additionalActivities[1].init.name).toBe(`Cast ${spell}`);
+      expect(item.additionalActivities).toHaveLength(1);
     }
     // DDB's item spell makes the bike per-spell, which clears the parsed dawn pool
     expect(ob(ItemEnrichers.RubyRedBike, "Ruby Red Bike", "wondrous").override.uses)

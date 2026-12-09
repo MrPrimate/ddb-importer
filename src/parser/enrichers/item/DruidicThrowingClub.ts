@@ -1,6 +1,6 @@
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
-import { dropCastFallbacks, itemCastSpellName, offMidiHitPath, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Druidic Throwing Club (The Griffon's Saddlebag: Book One): a +1 club (DDB's bonus) with the Thrown
@@ -19,16 +19,6 @@ export default class DruidicThrowingClub extends WeaponProperties {
     };
   }
 
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks([{ spell: "Shillelagh", atWill: true, activation: { type: "bonus", value: 1, condition: "While attuned to the club. The spell doesn't end when the club is thrown" } }])
-      .map(offMidiHitPath);
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return this.castFallbackActivities;
-  }
-
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Shillelagh": { activation: { type: "bonus", value: 1, condition: "While attuned to the club. The spell doesn't end when the club is thrown" } },
@@ -37,7 +27,5 @@ export default class DruidicThrowingClub extends WeaponProperties {
     for (const activity of Object.values(this.data.system?.activities ?? {}) as I5eActivity[]) {
       if (activity.type === "cast" && itemCastSpellName(activity) === "Shillelagh") foundry.utils.setProperty(activity, "spell.properties", []);
     }
-    dropCastFallbacks(this, ["Shillelagh"]);
   }
-
 }

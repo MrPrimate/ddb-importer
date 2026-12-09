@@ -1,8 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import {
-  castFallbacks, dropCastFallbacks, itemHeal, offMidiHitPath, setItemCastDetails, weaponStrike,
-} from "./_ItemActivities";
+import { itemHeal, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
 
 /**
  * Purity Spear (The Griffon's Saddlebag: Book One): a +2 spear with 10 charges, 1d6 + 4 back at dawn
@@ -40,7 +38,6 @@ export default class PuritySpear extends WeaponProperties {
         range: { value: null, units: "touch" },
         charges: "1",
       })),
-      ...castFallbacks(PuritySpear.CASTS).map(offMidiHitPath),
     ];
   }
 
@@ -67,7 +64,5 @@ export default class PuritySpear extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(PuritySpear.CASTS.map((cast) => [cast.spell, { dc: 17 }])));
-    dropCastFallbacks(this, PuritySpear.CASTS.map((cast) => cast.spell));
   }
-
 }

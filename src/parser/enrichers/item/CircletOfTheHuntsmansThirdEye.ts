@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropAutoChanges, dropCastFallbacks, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { dropAutoChanges, itemProperty, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Circlet of the Huntsman's Third Eye (The Griffon's Saddlebag: Book One): Advantage on Wisdom
@@ -66,21 +66,14 @@ export default class CircletOfTheHuntsmansThirdEye extends DDBEnricherData {
     };
   }
 
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks([{ spell: "Hunter's Mark", charges: 1, activationType: "bonus", condition: CircletOfTheHuntsmansThirdEye.CAST_CONDITION }]);
-  }
-
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
-    return [...this.itemActivities, ...this.castFallbackActivities];
+    return this.itemActivities;
   }
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Hunter's Mark": { activation: { type: "bonus", value: 1, condition: CircletOfTheHuntsmansThirdEye.CAST_CONDITION } },
     });
-    dropCastFallbacks(this, ["Hunter's Mark"]);
   }
-
 }

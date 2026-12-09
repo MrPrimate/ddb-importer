@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { castFallbacks, dropCastFallbacks, itemFeature, itemProperty, offMidiHitPath, ownUseCastFallbacks, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { itemFeature, itemProperty, offMidiHitPath, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Festerwood's Light (The Griffon's Saddlebag: Book One): a +1 rapier with 5 charges, 1d3 + 2 back at
@@ -14,8 +14,6 @@ import { castFallbacks, dropCastFallbacks, itemFeature, itemProperty, offMidiHit
 export default class FesterwoodsLight extends WeaponProperties {
 
   static WAVE = "Spore Wave";
-
-  static LEVEL_4 = ["Charm Person", "Moonbeam"];
 
   static SPELLS = ["Charm Person", "Compulsion", "Confusion", "Contagion", "Faerie Fire", "Locate Animals or Plants", "Moonbeam"];
 
@@ -37,13 +35,6 @@ export default class FesterwoodsLight extends WeaponProperties {
         targetCreature: true,
         range: { value: "", units: "touch" },
       }),
-      ...castFallbacks(FesterwoodsLight.SPELLS.map((spell) => ({
-        spell,
-        charges: 1,
-        dc: 17,
-        ...(FesterwoodsLight.LEVEL_4.includes(spell) ? { condition: "As a level 4 spell" } : {}),
-      }))),
-      ...ownUseCastFallbacks([{ spell: "Dancing Lights", atWill: true, activation: { type: "action", value: 1, condition: "While holding the rapier" } }]),
     ].map(offMidiHitPath);
   }
 
@@ -75,7 +66,5 @@ export default class FesterwoodsLight extends WeaponProperties {
       "Moonbeam": { dc: 17, level: 4 },
     });
     setItemCastUses(this.data, { unlimited: ["Dancing Lights"] });
-    dropCastFallbacks(this, [...FesterwoodsLight.SPELLS, "Dancing Lights"]);
   }
-
 }

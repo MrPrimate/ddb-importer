@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { dropCastFallbacks, itemProperty, offMidiHitPath, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Dragon Tamer Lance (The Griffon's Saddlebag: Book One): a +1 lance (DDB's bonus); you know Draconic
@@ -56,22 +56,14 @@ export default class DragonTamerLance extends WeaponProperties {
     }];
   }
 
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks([{ spell: "Find Steed", activation: { type: "action", value: 1, condition: DragonTamerLance.STEED_CONDITION } }])
-      .map(offMidiHitPath);
-  }
-
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
-    return [...this.itemActivities, ...this.castFallbackActivities];
+    return this.itemActivities;
   }
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Find Steed": { activation: { type: "action", value: 1, condition: DragonTamerLance.STEED_CONDITION } },
     });
-    dropCastFallbacks(this, ["Find Steed"]);
   }
-
 }

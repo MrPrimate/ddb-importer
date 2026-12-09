@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Sandstorm Dancer (The Griffon's Saddlebag: Book One): 8 charges, 1d6 + 2 back at dawn (DDB's), casting
@@ -14,13 +14,7 @@ export default class SandstormDancer extends DDBEnricherData {
     { spell: "Hallucinatory Terrain", charges: 4, dc: 15 },
   ];
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks(SandstormDancer.CASTS);
-  }
-
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(SandstormDancer.CASTS.map((cast) => [cast.spell, { dc: 15 }])));
-    dropCastFallbacks(this, SandstormDancer.CASTS.map((cast) => cast.spell));
   }
-
 }

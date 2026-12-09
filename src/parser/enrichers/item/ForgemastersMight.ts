@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
-import { dropCastFallbacks, litWeaponEnchantment, offMidiHitPath, ownUseCastFallbacks, setItemCastDetails, weaponStrike } from "./_ItemActivities";
+import { litWeaponEnchantment, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
 
 /**
  * Forgemaster's Might (The Griffon's Saddlebag: Book One, the maul and warhammer records): a +2 hammer
@@ -32,8 +32,7 @@ export default class ForgemastersMight extends WeaponProperties {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const fallbacks = ownUseCastFallbacks(ForgemastersMight.CASTS);
-    if (!this.isWeapon) return fallbacks;
+    if (!this.isWeapon) return [];
     return [
       offMidiHitPath({
         init: { name: ForgemastersMight.LIGHT, type: DDBEnricherData.ACTIVITY_TYPES.ENCHANT },
@@ -57,7 +56,6 @@ export default class ForgemastersMight extends WeaponProperties {
         condition: "An attack with the hammer against a Construct or a structure",
         requireMagic: true,
       }),
-      ...fallbacks.map(offMidiHitPath),
     ];
   }
 
@@ -88,7 +86,5 @@ export default class ForgemastersMight extends WeaponProperties {
       Fabricate: { activation: ForgemastersMight.CASTS[1].activation },
       Mending: { activation: ForgemastersMight.CASTS[2].activation },
     });
-    dropCastFallbacks(this, ForgemastersMight.CASTS.map((cast) => cast.spell));
   }
-
 }

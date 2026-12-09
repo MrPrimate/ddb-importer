@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCastSpellName, setItemCastSpellSlot } from "./_ItemActivities";
+import { itemCastSpellName, setItemCastSpellSlot } from "./_ItemActivities";
 
 /**
  * Abjurer's Gilder (The Griffon's Saddlebag: Book One, attunement by a wizard): shield is always
@@ -12,22 +12,6 @@ export default class AbjurersGilder extends DDBEnricherData {
   static SPELL = "Shield";
 
   static CONDITION = "You are hit by an attack roll or targeted by magic missile: a special Reaction, before or after your normal one but not on the same turn, once until the start of your next turn";
-
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links; like the cast, it spends one of
-  // your own level 1 slots
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks([{ spell: AbjurersGilder.SPELL, activationType: "reaction", condition: AbjurersGilder.CONDITION }])
-      .map((fallback) => {
-        foundry.utils.setProperty(fallback, "overrides.additionalConsumptionTargets", [
-          { type: "spellSlots", target: "1", value: "1", scaling: { mode: "", formula: "" } },
-        ]);
-        return fallback;
-      });
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return this.castFallbackActivities;
-  }
 
   override async cleanup(): Promise<void> {
     setItemCastSpellSlot(this.data, { [AbjurersGilder.SPELL]: 1 });
@@ -42,7 +26,5 @@ export default class AbjurersGilder extends DDBEnricherData {
         override: true,
       });
     }
-    dropCastFallbacks(this, [AbjurersGilder.SPELL]);
   }
-
 }

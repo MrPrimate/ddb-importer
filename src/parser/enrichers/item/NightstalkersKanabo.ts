@@ -1,8 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import {
-  castFallbacks, dropCastFallbacks, itemProperty, offMidiHitPath, setItemCastDetails, weaponStrike,
-} from "./_ItemActivities";
+import { itemProperty, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
 
 /**
  * Nightstalker's Kanabo (The Griffon's Saddlebag: Book One): a +1 greatclub. Hits against an Unconscious
@@ -14,11 +12,6 @@ import {
 export default class NightstalkersKanabo extends WeaponProperties {
 
   static SLUMBER = "Slumber";
-
-  static CASTS = [
-    { spell: "Invisibility", charges: 1, activationType: "bonus" as TActivationCost, condition: "Targeting only yourself" },
-    { spell: "Sleep", charges: 1, activationType: "bonus" as TActivationCost },
-  ];
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
@@ -34,7 +27,6 @@ export default class NightstalkersKanabo extends WeaponProperties {
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: { value: "1", units: "round", special: "", override: true } },
       })),
-      ...castFallbacks(NightstalkersKanabo.CASTS).map(offMidiHitPath),
     ];
   }
 
@@ -68,7 +60,5 @@ export default class NightstalkersKanabo extends WeaponProperties {
       },
       Sleep: { activation: { type: "bonus", value: 1, condition: "" } },
     });
-    dropCastFallbacks(this, NightstalkersKanabo.CASTS.map((cast) => cast.spell));
   }
-
 }

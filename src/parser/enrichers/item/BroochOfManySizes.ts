@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallbacks, itemFeature, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { itemFeature, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Brooch of Many Sizes (The Griffon's Saddlebag: Book One): once per dawn (DDB's cast use), turning
- * the dial casts enlarge/reduce on yourself (retargeted here, a fallback for a missing spell).
+ * the dial casts enlarge/reduce on yourself (retargeted here).
  * Under it, a bonus action overloads the brooch for a second size step and a second instance of the
  * spell's damage and weight change, no larger than Huge or smaller than Tiny (Overload, its own
  * use, never regained: the brooch rests 7 days, by hand). Returning to your size afterwards leaves
@@ -33,7 +33,6 @@ export default class BroochOfManySizes extends DDBEnricherData {
     };
     return [
       overload,
-      ...ownUseCastFallbacks([{ spell: "Enlarge/Reduce", activation: BroochOfManySizes.CAST_ACTIVATION }]),
       itemFeature(BroochOfManySizes.BACKLASH, {
         condition: "When you return to your original size after overloading the brooch",
         duration: { value: "", units: "spec", special: "Until the end of your next turn" },
@@ -67,7 +66,5 @@ export default class BroochOfManySizes extends DDBEnricherData {
         } as Omit<I5eActivityTarget, "override">,
       },
     });
-    dropCastFallbacks(this, ["Enlarge/Reduce"]);
   }
-
 }

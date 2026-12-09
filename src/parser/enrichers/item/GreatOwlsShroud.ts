@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCast, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * Great Owl's Shroud (The Griffon's Saddlebag: Book Two): 10 charges, all back at dawn (DDB's). When
@@ -38,15 +38,6 @@ export default class GreatOwlsShroud extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks([{ spell: GreatOwlsShroud.SPELL, activationType: "reaction", condition: `${GreatOwlsShroud.CONDITION}, once per dawn` }])
-        .map((fallback) => {
-          foundry.utils.mergeObject(fallback.overrides ?? {}, {
-            noConsumeTargets: false,
-            addActivityConsume: true,
-            data: { uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] } },
-          });
-          return fallback;
-        }),
       ...(shippedItemSpellNames(this).includes(GreatOwlsShroud.SPELL) ? [] : [itemCast(GreatOwlsShroud.SPELL, { perPeriod: "dawn" })]),
     ];
   }
@@ -72,7 +63,6 @@ export default class GreatOwlsShroud extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, [GreatOwlsShroud.SPELL]);
     setItemCastDetails(this.data, {
       [GreatOwlsShroud.SPELL]: {
         activation: { type: "reaction", value: 1, condition: GreatOwlsShroud.CONDITION },
@@ -81,5 +71,4 @@ export default class GreatOwlsShroud extends DDBEnricherData {
       },
     });
   }
-
 }

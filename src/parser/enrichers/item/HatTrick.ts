@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Hat Trick (The Griffon's Saddlebag: Book One): 3 charges, 1 back at dawn (DDB's). A charge casts find
@@ -13,13 +13,6 @@ export default class HatTrick extends DDBEnricherData {
 
   static TRICK = "Only the sensory effect or minor creation (illusory image) options";
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks([
-      { spell: "Find Familiar", charges: 1, condition: `${HatTrick.FAMILIAR}. It lasts up to 1 minute` },
-      { spell: "Prestidigitation", condition: HatTrick.TRICK },
-    ]);
-  }
-
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Find Familiar": {
@@ -31,7 +24,5 @@ export default class HatTrick extends DDBEnricherData {
       },
     });
     setItemCastUses(this.data, { unlimited: ["Prestidigitation"] });
-    dropCastFallbacks(this, ["Find Familiar", "Prestidigitation"]);
   }
-
 }

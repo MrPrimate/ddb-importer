@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
+import { litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
 
 const ABLAZE = "While the shield is ablaze";
 
@@ -13,11 +13,6 @@ const ABLAZE = "While the shield is ablaze";
 export default class InfernalAegis extends DDBEnricherData {
 
   static IGNITE = "Ignite the Shield";
-
-  static CASTS = [
-    { spell: "Fire Shield", charges: 2, condition: `${ABLAZE}. Warm shield only` },
-    { spell: "Hellish Rebuke", charges: 1, dc: 16, activationType: "reaction" as TActivationCost, condition: ABLAZE },
-  ];
 
   override get type(): IDDBActivityType {
     return DDBEnricherData.ACTIVITY_TYPES.ENCHANT;
@@ -42,10 +37,6 @@ export default class InfernalAegis extends DDBEnricherData {
     };
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks(InfernalAegis.CASTS);
-  }
-
   override get effects(): IDDBEffectHint[] {
     return litWeaponEnchantment({
       name: "Infernal Aegis: Ablaze",
@@ -65,7 +56,5 @@ export default class InfernalAegis extends DDBEnricherData {
         activation: { type: "reaction", value: 1, condition: `${ABLAZE}: you take damage from a creature you can see within 60 feet` },
       },
     });
-    dropCastFallbacks(this, InfernalAegis.CASTS.map((cast) => cast.spell));
   }
-
 }

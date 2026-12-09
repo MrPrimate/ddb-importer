@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { artifactStage, dropOwnUseCastFallbacks, fillUnstagedMagicalBonus, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
+import { artifactStage, fillUnstagedMagicalBonus, finishOwnUseCasts } from "./_ItemActivities";
 
 /**
  * Armor of the Valiant Soul, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -10,8 +10,7 @@ import { artifactStage, dropOwnUseCastFallbacks, fillUnstagedMagicalBonus, finis
  * or a Valiant Presence area applying the immunity without it, removed by hand). The unsuffixed
  * record's effect had both acid resistance and immunity, so the effects are rebuilt per stage, and
  * it gets the exalted +3 DDB left off. The command cast is DDB's item spell or the one read from
- * the description; a Cast Command utility on its own long-rest use stands in when the spell is not
- * in the compendium.
+ * the description, on its own long-rest use.
  */
 export default class ArmorOfTheValiantSoul extends DDBEnricherData {
 
@@ -66,13 +65,8 @@ export default class ArmorOfTheValiantSoul extends DDBEnricherData {
     };
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks(this.casts);
-  }
-
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, this.casts);
-    dropOwnUseCastFallbacks(this, this.casts);
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -136,5 +130,4 @@ export default class ArmorOfTheValiantSoul extends DDBEnricherData {
       func: ({ enricher }) => fillUnstagedMagicalBonus(enricher, 3),
     };
   }
-
 }

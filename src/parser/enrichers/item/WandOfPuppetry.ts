@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemFeature, itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { itemFeature, itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
@@ -84,7 +84,6 @@ export default class WandOfPuppetry extends DDBEnricherData {
         targetCreature: true,
         rangeSpecial: strung,
       }),
-      ...castFallbacks(WandOfPuppetry.CASTS.map((cast) => ({ ...cast, condition: "While holding the wand" }))),
       lastChargeCheck("After spending the last charge; on a 1, the wand becomes nonmagical: adjust it manually"),
     ];
   }
@@ -142,11 +141,9 @@ export default class WandOfPuppetry extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, WandOfPuppetry.CASTS);
-    dropCastFallbacks(this, WandOfPuppetry.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "7", [{ period: "dawn", type: "formula", formula: "1d6 + 1" }]);
   }
-
 }

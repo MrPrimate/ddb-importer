@@ -1,11 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { itemProperty, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Boots of Dendallen (The Griffon's Saddlebag: Book One): a Fly Speed equal to your Speed and
  * hover, up to 20 feet up, and 10 extra feet on a Dash (the worn effect, the height and Dash by
  * hand). 4 charges, 1d3 + 1 back at dusk (DDB's): a bonus action and a charge cast expeditious
- * retreat or misty step (DDB's casts, retimed; fallbacks for a missing spell). Curse: pulling them
+ * retreat or misty step (DDB's casts, retimed). Curse: pulling them
  * on the first time calls for a DC 16 Wisdom save; on a failure you take 4d8 necrotic damage and
  * can't remove them without remove curse (Curse, no charge), and while cursed you have Disadvantage
  * on Dexterity (Acrobatics) checks and Dexterity saves (the Cursed effect the failed save applies,
@@ -54,7 +54,6 @@ export default class BootsOfDendallen extends DDBEnricherData {
         // the curse binds before attunement, so tearing the boots off can come first
         data: { visibility: { requireMagic: false } },
       }),
-      ...castFallbacks(["Expeditious Retreat", "Misty Step"].map((spell) => ({ spell, charges: 1, activationType: "bonus" as const }))),
     ];
   }
 
@@ -91,7 +90,5 @@ export default class BootsOfDendallen extends DDBEnricherData {
       "Expeditious Retreat": { activation: BootsOfDendallen.CAST_ACTIVATION },
       "Misty Step": { activation: BootsOfDendallen.CAST_ACTIVATION },
     });
-    dropCastFallbacks(this, ["Expeditious Retreat", "Misty Step"]);
   }
-
 }

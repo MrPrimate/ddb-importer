@@ -1,7 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  castFallbacks, dropCastFallbacks, itemActivityId, itemCast, itemFeature, setItemCastUses, shippedItemSpellNames,
-} from "./_ItemActivities";
+import { itemActivityId, itemCast, itemFeature, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * The Luminous Codex (Tales from the Shadows), attuned by a wizard:
@@ -31,7 +29,6 @@ export default class TheLuminousCodex extends DDBEnricherData {
         period: "sr",
         condition: "When you cast a spell, change the type of its damage to radiant; later damage from the same casting (a wall's or an aura's) is radiant too, converted by hand",
       }),
-      ...castFallbacks(TheLuminousCodex.CASTS.map((spell) => ({ spell }))),
       ...TheLuminousCodex.CASTS.filter((spell) => !shipped.includes(spell)).map((spell) => itemCast(spell)),
     ];
   }
@@ -59,7 +56,6 @@ export default class TheLuminousCodex extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: TheLuminousCodex.CASTS });
-    dropCastFallbacks(this, TheLuminousCodex.CASTS);
   }
 
   override get override(): IDDBOverrideData {
@@ -68,5 +64,4 @@ export default class TheLuminousCodex extends DDBEnricherData {
       uses: { spent: 0, max: "", recovery: [] },
     };
   }
-
 }

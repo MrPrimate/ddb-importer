@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemProperty, ownUseCastFallbacks } from "./_ItemActivities";
+import { finishOwnUseCasts, itemProperty } from "./_ItemActivities";
 
 /**
  * Xibalban Blade (The Griffon's Saddlebag: Book Two): a +1 longsword (DDB's bonus) dealing an extra
@@ -8,8 +8,7 @@ import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemProperty, ownUseCastFal
  * activity for those hits, in place of DDB's restricted attack). If it dealt that damage in the past
  * hour, an action summons a blood elemental as conjure elemental (DDB's cast, once per dawn): a water
  * elemental that also resists necrotic damage and is neutral evil, healed by the necrotic damage the
- * sword deals while it is under your control within 120 feet. A Cast Conjure Elemental utility on
- * that dawn use stands in when the spell is missing from the compendium.
+ * sword deals while it is under your control within 120 feet.
  */
 export default class XibalbanBlade extends WeaponProperties {
 
@@ -34,12 +33,10 @@ export default class XibalbanBlade extends WeaponProperties {
     // it follows only some hits; midi would otherwise roll it against constructs, plants and undead
     foundry.utils.setProperty(drinker, "overrides.data.midiProperties", { otherActivityCompatible: false });
     foundry.utils.setProperty(drinker, "overrides.allowCritical", true);
-    return [drinker, ...ownUseCastFallbacks(XibalbanBlade.CASTS)];
+    return [drinker];
   }
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, XibalbanBlade.CASTS);
-    dropOwnUseCastFallbacks(this, XibalbanBlade.CASTS);
   }
-
 }

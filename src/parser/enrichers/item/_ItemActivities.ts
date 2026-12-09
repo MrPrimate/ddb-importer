@@ -984,8 +984,8 @@ export function ownUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): ID
  * that dawn use as the item's, spent by the parsed activity describing the invocation: once a
  * limited cast exists, EVERY non-cast activity stops spending item uses, the enricher's own
  * included, so an item whose other features spend its uses or charges cannot use this. Run from
- * `cleanup`, after any `dropCastFallback`: a cast of a missing spell counts as present here, so a
- * fallback named other than "Cast <Spell>" must remove it first or the item's use goes with it.
+ * `cleanup`. A cast of a spell missing from the compendium counts as present: the item parse turns it
+ * into a "Cast <Spell>" utility that keeps the cast's uses.
  */
 export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[]): void {
   const limited = casts.filter((cast) => !cast.atWill).map((cast) => cast.spell);
@@ -998,135 +998,18 @@ export function finishOwnUseCasts(enricher: DDBEnricherData, casts: IOwnUseCast[
   }
   setItemCastDetails(enricher.data, Object.fromEntries(casts.map(({ spell, atWill: _atWill, period: _period, ...details }) => [spell, details])));
   const activities = Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
-  // our own cast left unlinked by a missing spell leaves the item its dawn use; DDB's shipped spell
-  // the compendium lacks is a cast marked missingSpell, which the item parse turns into a "Cast
-  // <Spell>" utility keeping the cast's uses, so it takes the item's use like a linked cast
-  const present = limited.filter((spell) => activities.some((activity) => activity.type === "cast"
-    && itemCastSpellName(activity) === spell
-    && (Boolean(foundry.utils.getProperty(activity, "spell.uuid"))
-      || foundry.utils.hasProperty(activity, "flags.ddbimporter.missingSpell"))));
+  const present = limited.filter((spell) => activities.some((activity) => activity.type === "cast" && itemCastSpellName(activity) === spell));
   if (present.length === 0) return;
   for (const activity of activities) {
     if (activity.type === "cast" || !activity.consumption?.targets?.length) continue;
     activity.consumption.targets = activity.consumption.targets.filter((target) => target.type !== "itemUses");
   }
   // DDB's one use can stand for several casts: hand its spent count out one per spell, in order,
-  // rather than marking every cast spent; a spell missing from the compendium takes its share on
-  // its "Cast <Spell>" fallback, which dropOwnUseCastFallbacks then keeps
+  // rather than marking every cast spent
   const spent = itemSpentCount(enricher);
-  // a cast still spending item uses keeps the item's count (moveItemUseToCast leaves it), so no
-  // fallback may take a share of it as well
-  const itemKeepsUses = activities.some((activity) => activity.consumption?.targets?.some((target) => target.type === "itemUses"));
   limited.forEach((spell, index) => {
-    const share = index < spent ? 1 : 0;
-    if (present.includes(spell)) {
-      moveItemUseToCast(enricher, spell, share);
-      return;
-    }
-    if (itemKeepsUses) return;
-    const fallback = activities.find((activity) => activity.type !== "cast" && activity.name === `Cast ${spell}`);
-    if (fallback?.uses) fallback.uses.spent = share;
+    if (present.includes(spell)) moveItemUseToCast(enricher, spell, index < spent ? 1 : 0);
   });
-}
-
-/**
- * Keeps either the spell's cast or the named fallback activity (a utility describing the casting
- * and spending what the cast would): once a cast, built or shipped, links to a spell the fallback
- * goes; without the spell in the compendium the unlinked cast goes instead (a cast with no spell
- * throws when used) and the fallback keeps the item usable. Run from `cleanup`.
- */
-export function dropCastFallback(enricher: DDBEnricherData, spell: string, fallback: string): void {
-  const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
-  const isCast = (activity: I5eActivity) => activity.type === "cast" && itemCastSpellName(activity) === spell;
-  const linked = (activity: I5eActivity) => Boolean(foundry.utils.getProperty(activity, "spell.uuid"));
-  const resolved = Object.values(activities).some((activity) => isCast(activity) && linked(activity));
-  for (const [id, activity] of Object.entries(activities)) {
-    const unlinkedCast = isCast(activity) && !linked(activity);
-    const spentFallback = resolved && activity.type !== "cast" && activity.name === fallback;
-    if (unlinkedCast || spentFallback) delete activities[id];
-  }
-}
-
-/**
- * A "Cast <Spell>" utility per `ownUseCasts` cast, a limited one on its own use with the cast's
- * period and an at-will one spending nothing, to stand in for a spell missing from the compendium
- * (DDB's shipped cast then builds no activity, and ours stays unlinked). Pair with
- * `dropOwnUseCastFallbacks` in `cleanup`, after `finishOwnUseCasts`.
- */
-export function ownUseCastFallbacks(casts: IOwnUseCast[]): IDDBAdditionalActivity[] {
-  return casts.map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
-    activationType: cast.activation?.type ?? "action",
-    ...(cast.activation?.value ? { activationValue: Number(cast.activation.value) } : {}),
-    condition: [
-      `Cast ${cast.spell.toLowerCase()}${cast.atWill ? " at will" : ""}${cast.dc ? ` (save DC ${cast.dc})` : ""}`,
-      cast.activation?.condition,
-    ].filter(Boolean).join(": "),
-    ...(cast.atWill ? {} : { period: cast.period ?? "dawn" }),
-  }), cast.spell));
-}
-
-/**
- * A fallback stands in for a cast, which dnd5e hides where the item's magic is unavailable. It
- * names its spell, so a use spent on it carries over to the cast that replaces it on a re-import
- * (DDBItemImporter.castSpellIdentity).
- */
-function magicFallback(fallback: IDDBAdditionalActivity, spell: string): IDDBAdditionalActivity {
-  foundry.utils.setProperty(fallback, "overrides.data.visibility.requireMagic", true);
-  foundry.utils.setProperty(fallback, "overrides.data.flags.ddbimporter.castSpell", { name: spell, level: null });
-  return fallback;
-}
-
-/**
- * Drops each `ownUseCastFallbacks` utility whose spell's cast links, and each unlinked cast. When no
- * cast linked, `finishOwnUseCasts` left the item's use in place with nothing spending it: its spent
- * count goes to the fallbacks instead, one each in order, and the item's use is cleared.
- */
-export function dropOwnUseCastFallbacks(enricher: DDBEnricherData, casts: IOwnUseCast[]): void {
-  for (const cast of casts) dropCastFallback(enricher, cast.spell, `Cast ${cast.spell}`);
-  const limited = casts.filter((entry) => !entry.atWill);
-  const activities = Object.values((enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {});
-  if (activities.some((activity) => activity.type === "cast" && limited.some((cast) => cast.spell === itemCastSpellName(activity)))) return;
-  const fallbacks = limited
-    .map((cast) => activities.find((activity) => activity.type !== "cast" && activity.name === `Cast ${cast.spell}`))
-    .filter((activity): activity is I5eActivity => Boolean(activity?.uses));
-  if (fallbacks.length === 0) return;
-  const spent = itemSpentCount(enricher);
-  fallbacks.forEach((activity, index) => {
-    activity.uses!.spent = index < spent ? 1 : 0;
-  });
-  const system = enricher.data.system as { uses?: Partial<I5eSystemLimitedUses> };
-  system.uses = { spent: 0, max: "", recovery: [] };
-  // the parsed utility that spent the cleared pool would fail for want of uses; it stays as a
-  // description. A spend on another item (a named target) is left alone.
-  for (const activity of activities) {
-    if (!activity.consumption?.targets?.length) continue;
-    activity.consumption.targets = activity.consumption.targets.filter((target) => target.type !== "itemUses" || Boolean(target.target));
-  }
-}
-
-/**
- * A "Cast <Spell>" utility per spell an item casts on its charges or for free, for a spell missing
- * from the compendium (DDB's shipped cast then builds no activity); `charges` is what the cast
- * spends. Pair with `dropCastFallbacks` in `cleanup`.
- */
-export function castFallbacks(
-  casts: {
-    spell: string; charges?: number; dc?: number; condition?: string;
-    activationType?: TActivationCost; activationValue?: number; targetCreature?: boolean;
-  }[],
-): IDDBAdditionalActivity[] {
-  return casts.map((cast) => magicFallback(itemFeature(`Cast ${cast.spell}`, {
-    activationType: cast.activationType ?? "action",
-    ...(cast.activationValue ? { activationValue: cast.activationValue } : {}),
-    targetCreature: cast.targetCreature,
-    condition: [`Cast ${cast.spell.toLowerCase()}${cast.dc ? ` (save DC ${cast.dc})` : ""}`, cast.condition].filter(Boolean).join(": "),
-    ...(cast.charges ? { charges: `${cast.charges}` } : {}),
-  }), cast.spell));
-}
-
-/** Drops each `castFallbacks` utility whose spell's cast links, and each unlinked cast. */
-export function dropCastFallbacks(enricher: DDBEnricherData, spells: string[]): void {
-  for (const spell of spells) dropCastFallback(enricher, spell, `Cast ${spell}`);
 }
 
 /**

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * Sceptre of Saint Vitruvio, a Relic of Saint Vitruvio (Dungeons of Drakkenheim): a +2 quarterstaff
@@ -23,18 +23,15 @@ export default class SceptreOfSaintVitruvio extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const shipped = shippedItemSpellNames(this);
     return [
-      ...castFallbacks(SceptreOfSaintVitruvio.CASTS.map((cast) => ({ ...cast, condition: "While holding the sceptre" }))),
       ...SceptreOfSaintVitruvio.CASTS.filter((cast) => !shipped.includes(cast.spell)).map((cast) => itemCast(cast.spell, { charges: cast.charges })),
     ];
   }
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, SceptreOfSaintVitruvio.CASTS);
-    dropCastFallbacks(this, SceptreOfSaintVitruvio.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "10", [{ period: "dawn", type: "formula", formula: "1d6 + 4" }]);
   }
-
 }

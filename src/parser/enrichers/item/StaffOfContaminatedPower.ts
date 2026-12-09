@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemActivity, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Staff of Contaminated Power (Dungeons of Drakkenheim): a +2 quarterstaff (DDB's) with 20 charges
@@ -31,10 +31,6 @@ export default class StaffOfContaminatedPower extends DDBEnricherData {
       itemConsumeValue: value,
     });
     return [
-      ...castFallbacks(StaffOfContaminatedPower.CASTS.map((cast) => ({
-        ...cast,
-        condition: StaffOfContaminatedPower.NO_CONTAMINATION,
-      }))),
       regain("Recharge With Crystal", "Touch a delerium crystal to the staff; the crystal crumbles to dust", "-min(2d8 + 4, @item.uses.spent)"),
       regain("Rest in the Deep Haze", "Each hour the staff rests in the Deep Haze", "-min(1, @item.uses.spent)"),
       itemActivity("Last Charge", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -50,11 +46,9 @@ export default class StaffOfContaminatedPower extends DDBEnricherData {
     setItemCastDetails(this.data, Object.fromEntries(StaffOfContaminatedPower.CASTS.map((cast) => [
       cast.spell, { activation: { type: "action", value: 1, condition: StaffOfContaminatedPower.NO_CONTAMINATION } },
     ])));
-    dropCastFallbacks(this, StaffOfContaminatedPower.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "20");
   }
-
 }

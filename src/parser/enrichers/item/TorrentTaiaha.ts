@@ -1,6 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { ACTOR_PROF_ATTACK_BONUS, castFallbacks, dropCastFallbacks, itemActivity, noExtraAttackDamage, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import {
+  ACTOR_PROF_ATTACK_BONUS,
+  itemActivity,
+  noExtraAttackDamage,
+  offMidiHitPath,
+  setItemCastDetails,
+} from "./_ItemActivities";
 
 /**
  * Torrent Taiaha (The Griffon's Saddlebag: Book One): a +1 Quarterstaff whose water can lash out in a
@@ -42,7 +48,6 @@ export default class TorrentTaiaha extends WeaponProperties {
     return [
       TorrentTaiaha.lash("Water Lash", "str", "Lash out with the staff's water; the water shrinks back to the staff after the attack"),
       TorrentTaiaha.lash("Water Lash (Wisdom)", "wis", "Lash out with the staff's water using your Wisdom modifier instead of Strength"),
-      ...castFallbacks([{ spell: "Control Water", charges: 1, condition: TorrentTaiaha.CONDITION }]).map(offMidiHitPath),
     ];
   }
 
@@ -52,7 +57,5 @@ export default class TorrentTaiaha extends WeaponProperties {
         activation: { type: "action", value: 1, condition: TorrentTaiaha.CONDITION },
       },
     });
-    dropCastFallbacks(this, ["Control Water"]);
   }
-
 }

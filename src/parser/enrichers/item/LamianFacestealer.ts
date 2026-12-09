@@ -1,8 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { DICTIONARY } from "../../../config/_module";
 import {
-  castFallbacks,
-  dropCastFallbacks,
   itemCast,
   itemActivityId,
   itemCheck,
@@ -35,7 +33,6 @@ export default class LamianFacestealer extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks([{ spell: LamianFacestealer.SPELL, charges: 1, activationType: "special", condition: LamianFacestealer.CAST_CONDITION }]),
       ...(shippedItemSpellNames(this).includes(LamianFacestealer.SPELL) ? [] : [itemCast(LamianFacestealer.SPELL, { charges: 1 })]),
       itemProperty(LamianFacestealer.STOLEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], formula: "15" },
@@ -75,7 +72,6 @@ export default class LamianFacestealer extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, [LamianFacestealer.SPELL]);
     const check = this.data.system?.activities?.[itemActivityId("See Through the Stolen Face")] as I5eActivity | undefined;
     // otherwise the check would take the thrown dagger's range
     if (check) foundry.utils.setProperty(check, "range", { value: null, units: "spec", special: "A creature inspecting you", override: true });
@@ -83,5 +79,4 @@ export default class LamianFacestealer extends DDBEnricherData {
       [LamianFacestealer.SPELL]: { activation: { type: "special", value: null, condition: LamianFacestealer.CAST_CONDITION } },
     });
   }
-
 }

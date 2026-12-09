@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemFeature, itemHeal, setItemCastDetails } from "./_ItemActivities";
+import { itemFeature, itemHeal, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Edible Book of Recipes (The Griffon's Saddlebag: Book One): a minute writing a simple recipe makes a
@@ -45,7 +45,6 @@ export default class EdibleBookOfRecipes extends DDBEnricherData {
         condition: "You remove the last page or try to rebind the book: on a 1 it bursts into flame, and after 1 minute its remains become a heroes' feast. Otherwise it can be rebound with fine paper (5 GP a page)",
         roll: { formula: "1d20", name: "Last Page" },
       }),
-      ...castFallbacks([{ spell: "Heroes' Feast", activationType: "special", condition: EdibleBookOfRecipes.FEAST }]),
     ];
   }
 
@@ -53,7 +52,5 @@ export default class EdibleBookOfRecipes extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Heroes' Feast": { activation: { type: "special", value: null, condition: EdibleBookOfRecipes.FEAST } },
     });
-    dropCastFallbacks(this, ["Heroes' Feast"]);
   }
-
 }

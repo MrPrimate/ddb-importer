@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCastSpellName, itemFeature, offMidiHitPath } from "./_ItemActivities";
+import { itemCastSpellName, itemFeature, offMidiHitPath } from "./_ItemActivities";
 
 /**
  * Staff of the Mirage (The Griffon's Saddlebag: Book One, attunement by a Wizard): 10 charges, 1d6 + 4 back
@@ -13,18 +13,8 @@ export default class StaffOfTheMirage extends DDBEnricherData {
 
   static CONDITION = "+2 to the spell's save DC, including the DC of checks to see through its illusions";
 
-  static CASTS = [
-    { spell: "Disguise Self", charges: 1 },
-    { spell: "Hallucinatory Terrain", charges: 4, activationType: "minute" as TActivationCost, activationValue: 10 },
-    { spell: "Invisibility", charges: 2 },
-    { spell: "Mirror Image", charges: 2 },
-    { spell: "Mislead", charges: 5 },
-    { spell: "Silent Image", charges: 1 },
-  ];
-
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks(StaffOfTheMirage.CASTS.map((cast) => ({ ...cast, condition: StaffOfTheMirage.CONDITION }))).map(offMidiHitPath),
       offMidiHitPath(itemFeature("Last Charge", {
         condition: "You expend the staff's last charge: on a 1, it vanishes and is lost",
         roll: { formula: "1d20", name: "Last Charge" },
@@ -46,7 +36,5 @@ export default class StaffOfTheMirage extends DDBEnricherData {
         override: true,
       });
     }
-    dropCastFallbacks(this, StaffOfTheMirage.CASTS.map((cast) => cast.spell));
   }
-
 }

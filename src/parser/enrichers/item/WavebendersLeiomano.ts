@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Wavebender's Leiomano (The Griffon's Saddlebag: Book One): a +1 Glaive that casts control water once
@@ -10,17 +10,11 @@ export default class WavebendersLeiomano extends DDBEnricherData {
 
   static CONDITION = "Redirect flow only. The spell ends early if you are no longer holding the weapon";
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks([{ spell: "Control Water", charges: 1, condition: WavebendersLeiomano.CONDITION }]).map(offMidiHitPath);
-  }
-
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Control Water": {
         activation: { type: "action", value: 1, condition: WavebendersLeiomano.CONDITION },
       },
     });
-    dropCastFallbacks(this, ["Control Water"]);
   }
-
 }

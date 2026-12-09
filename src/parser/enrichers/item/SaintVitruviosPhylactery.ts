@@ -1,5 +1,5 @@
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { finishOwnUseCasts, ownUseCasts } from "./_ItemActivities";
 
 /**
  * Saint Vitruvio's Phylactery, a Seal of Drakkenheim and a Relic of Saint Vitruvio (Dungeons of
@@ -19,16 +19,14 @@ export default class SaintVitruviosPhylactery extends SealOfDrakkenheim {
     .map((spell) => ({ spell, activation: { type: "action" as const, value: 1, condition: "" } }));
 
   override get sealActivities(): IDDBAdditionalActivity[] {
-    return [...ownUseCastFallbacks(SaintVitruviosPhylactery.CASTS), ...ownUseCasts(this, SaintVitruviosPhylactery.CASTS)];
+    return [...ownUseCasts(this, SaintVitruviosPhylactery.CASTS)];
   }
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, SaintVitruviosPhylactery.CASTS);
-    dropOwnUseCastFallbacks(this, SaintVitruviosPhylactery.CASTS);
   }
 
   override get override(): IDDBOverrideData {
     return { retainActivityUseSpent: true };
   }
-
 }

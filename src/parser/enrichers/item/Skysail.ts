@@ -1,19 +1,16 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
+import { finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
 
 /**
  * Skysail (Tal'Dorei Campaign Setting Reborn): with its wings open and riding it, you glide with a
  * flying speed of 60 feet, descending at least 10 feet each turn and never gaining altitude (an effect
  * you apply while riding: DDB's flight was always on). While in contact with it, fly on yourself as an
- * action for 1 minute without concentration, once per dawn (its own use; the Cast Fly utility spends
- * the item's use, kept spent across a re-import, when the spell is not in the compendium). Retracted,
- * its pole is a quarterstaff (by hand).
+ * action for 1 minute without concentration, once per dawn (its own use). Retracted, its pole is a
+ * quarterstaff (by hand).
  */
 export default class Skysail extends DDBEnricherData {
 
   static GLIDE = "Glide";
-
-  static FALLBACK = "Cast Fly";
 
   static CASTS = [{
     spell: "Fly",
@@ -29,19 +26,6 @@ export default class Skysail extends DDBEnricherData {
 
   override get clearAutoEffects(): boolean {
     return true;
-  }
-
-  override get activity(): IDDBActivityData {
-    return {
-      name: Skysail.FALLBACK,
-      activationType: "action",
-      activationCondition: "Cast fly on yourself for 1 minute without concentration, while in contact with the skysail",
-      addItemConsume: true,
-      targetSelf: true,
-      rangeSelf: true,
-      noTemplate: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
-    };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -66,11 +50,9 @@ export default class Skysail extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, Skysail.CASTS);
-    dropCastFallback(this, Skysail.CASTS[0].spell, Skysail.FALLBACK);
   }
 
   override get override(): IDDBOverrideData {
     return { ...itemUses(this, "1", [{ period: "dawn", type: "recoverAll", formula: "" }]), retainActivityUseSpent: true };
   }
-
 }

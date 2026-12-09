@@ -1,5 +1,5 @@
 import WeaponProperties from "./_WeaponProperties";
-import { castFallbacks, dropCastFallbacks, itemFeature, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import { itemFeature, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Sword of the Spelldrinker (The Griffon's Saddlebag: Book One): a +3 longsword with 2 charges, 1d2 back
@@ -20,7 +20,6 @@ export default class SwordOfTheSpelldrinker extends WeaponProperties {
         activationType: "action",
         condition: "While holding the sword: release the absorbed spell (a Bonus Action if that is its casting time), using the original caster's slot level, spell save DC, spell attack bonus and spellcasting ability",
       })),
-      ...castFallbacks([{ spell: "Counterspell", charges: 1, activationType: "reaction", condition: SwordOfTheSpelldrinker.COUNTER }]).map(offMidiHitPath),
     ];
   }
 
@@ -34,7 +33,5 @@ export default class SwordOfTheSpelldrinker extends WeaponProperties {
         },
       },
     });
-    dropCastFallbacks(this, ["Counterspell"]);
   }
-
 }

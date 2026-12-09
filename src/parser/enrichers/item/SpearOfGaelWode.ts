@@ -1,10 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Spear of Gael Wode (Where Evil Lives): +3, piercing resistance and 5 charges regaining 1d4 + 1 at
  * dawn (all DDB's). A charge casts tree stride (DDB's item spell or the cast read from the
- * description; a Cast utility stands in when the spell is not in the compendium), it ignores difficult terrain, and a charge on a weapon attack makes vines grasp the target and each enemy within 5
+ * description), it ignores difficult terrain, and a charge on a weapon attack makes vines grasp the target and each enemy within 5
  * feet of it (the parsed DC 20 Strength save, Restrained); the parsed DC 20 Strength check frees a
  * creature.
  */
@@ -15,10 +15,6 @@ export default class SpearOfGaelWode extends DDBEnricherData {
   // the parse's vines save and escape check are dropped for an enricher with activities of its own
   override get keepParsedActivities(): boolean {
     return true;
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks(SpearOfGaelWode.CASTS);
   }
 
   override async cleanup(): Promise<void> {
@@ -40,7 +36,6 @@ export default class SpearOfGaelWode extends DDBEnricherData {
       vines.visibility = { ...(vines.visibility ?? {}), requireMagic: true } as I5eActivity["visibility"];
     }
     setItemCastCharges(this.data, SpearOfGaelWode.CASTS);
-    dropCastFallbacks(this, SpearOfGaelWode.CASTS.map((cast) => cast.spell));
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -59,5 +54,4 @@ export default class SpearOfGaelWode extends DDBEnricherData {
     // DDB sends the item no limited use, so on a character import these are its only uses
     return itemUses(this, "5", [{ period: "dawn", type: "formula", formula: "1d4 + 1" }]);
   }
-
 }

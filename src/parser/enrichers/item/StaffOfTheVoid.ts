@@ -1,12 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges, setItemCastUses } from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastUses } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
  * Staff of the Void (Book of Ebon Tides): psychic resistance while held (DDB's modifier). Its 10
  * charges cast life drain (5), living shadows (4), maddening whispers (2) or void strike (3) with your
  * own spell save DC, and word of misfortune for free (DDB's item spells or the ones read from the
- * description; a Cast utility per spell stands in when the spell is not in the compendium). It regains 1d6 + 4 at midnight (a daily recovery); spending the last
+ * description). It regains 1d6 + 4 at midnight (a daily recovery); spending the last
  * charge risks the staff on a d20.
  */
 export default class StaffOfTheVoid extends DDBEnricherData {
@@ -21,7 +21,6 @@ export default class StaffOfTheVoid extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks(StaffOfTheVoid.CASTS),
       lastChargeCheck(),
     ];
   }
@@ -30,12 +29,10 @@ export default class StaffOfTheVoid extends DDBEnricherData {
     setItemCastCharges(this.data, StaffOfTheVoid.CASTS.filter((cast) => cast.charges > 0));
     // a free cast comes with the item-spell path's charge cost
     setItemCastUses(this.data, { unlimited: StaffOfTheVoid.CASTS.filter((cast) => cast.charges === 0).map((cast) => cast.spell) });
-    dropCastFallbacks(this, StaffOfTheVoid.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     // DDB sends the item no limited use, so on a character import these are its only uses
     return itemUses(this, "10", [{ period: "day", type: "formula", formula: "1d6 + 4" }]);
   }
-
 }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
+import { finishOwnUseCasts } from "./_ItemActivities";
 
 /**
  * Wing Crest Shield (Humblewood Campaign Setting): +1 AC (DDB's) and, as an action, gust of wind
@@ -12,13 +12,8 @@ export default class WingCrestShield extends DDBEnricherData {
     { spell: "Gust of Wind", dc: 15 },
   ];
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks(WingCrestShield.CASTS);
-  }
-
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, WingCrestShield.CASTS);
-    dropOwnUseCastFallbacks(this, WingCrestShield.CASTS);
   }
 
   override get override(): IDDBOverrideData {
@@ -27,5 +22,4 @@ export default class WingCrestShield extends DDBEnricherData {
       retainActivityUseSpent: true,
     };
   }
-
 }

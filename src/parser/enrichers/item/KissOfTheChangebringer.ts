@@ -1,5 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { artifactStage, dropCastFallback, itemCast, itemFeature, itemUses, moveItemUseToCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import {
+  artifactStage,
+  itemCast,
+  itemUses,
+  moveItemUseToCast,
+  setItemCastDetails,
+  setItemCastUses,
+  shippedItemSpellNames,
+} from "./_ItemActivities";
 
 /**
  * Kiss of the Changebringer, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -8,15 +16,11 @@ import { artifactStage, dropCastFallback, itemCast, itemFeature, itemUses, moveI
  * on yourself as an action, once per long rest (its own use). Exalted: roll an additional d20 for an
  * attack roll, ability check or saving throw before the outcome and choose which to use, once per
  * short or long rest (the item's use; with AC5e an Advantage opt-in spending it). The unsuffixed
- * record's save bonus was 0, so the effects are rebuilt per stage. When the spell is not in the
- * compendium a Cast Blink utility stands in: the awakened record's parsed utility on the item's use,
- * the exalted one's on a long-rest use of its own.
+ * record's save bonus was 0, so the effects are rebuilt per stage.
  */
 export default class KissOfTheChangebringer extends DDBEnricherData {
 
   static SPELL = "Blink";
-
-  static FALLBACK = "Cast Blink";
 
   get stage(): number {
     return artifactStage(this.ddbName);
@@ -31,15 +35,7 @@ export default class KissOfTheChangebringer extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    if (this.stage < 1) return {};
-    if (this.stage === 1) {
-      return {
-        name: KissOfTheChangebringer.FALLBACK,
-        activationType: "action",
-        activationCondition: "Cast blink on yourself",
-        addItemConsume: true,
-      };
-    }
+    if (this.stage < 2) return {};
     return {
       name: "Changebringer's Fortune",
       activationType: "special",
@@ -56,13 +52,7 @@ export default class KissOfTheChangebringer extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stage < 1) return [];
-    return [
-      // the exalted amulet's use is the extra d20's, so its blink fallback keeps a use of its own
-      ...(this.stage >= 2
-        ? [itemFeature(KissOfTheChangebringer.FALLBACK, { activationType: "action", condition: "Cast blink on yourself", period: "lr" })]
-        : []),
-      ...(shippedItemSpellNames(this).includes(KissOfTheChangebringer.SPELL) ? [] : [itemCast(KissOfTheChangebringer.SPELL, { perPeriod: "lr" })]),
-    ];
+    return shippedItemSpellNames(this).includes(KissOfTheChangebringer.SPELL) ? [] : [itemCast(KissOfTheChangebringer.SPELL, { perPeriod: "lr" })];
   }
 
   override async cleanup(): Promise<void> {
@@ -79,7 +69,6 @@ export default class KissOfTheChangebringer extends DDBEnricherData {
         } as Omit<I5eActivityTarget, "override">,
       },
     });
-    dropCastFallback(this, KissOfTheChangebringer.SPELL, KissOfTheChangebringer.FALLBACK);
     // the awakened amulet's one use is blink's; the exalted amulet keeps its use for the extra d20
     if (this.stage === 1) moveItemUseToCast(this, KissOfTheChangebringer.SPELL);
   }
@@ -122,5 +111,4 @@ export default class KissOfTheChangebringer extends DDBEnricherData {
       retainActivityUseSpent: true,
     };
   }
-
 }

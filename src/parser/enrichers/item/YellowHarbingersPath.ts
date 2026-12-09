@@ -1,13 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  castFallbacks,
-  dropCastFallbacks,
-  itemCast,
-  itemCastId,
-  itemFeature,
-  itemProperty,
-  itemUses,
-} from "./_ItemActivities";
+import { itemCast, itemCastId, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
 
 /**
  * Yellow Harbinger's Path (The Griffon's Saddlebag: Book Two), the root and one record per armor (the
@@ -106,16 +98,6 @@ export default class YellowHarbingersPath extends DDBEnricherData {
       YellowHarbingersPath.markCast(YellowHarbingersPath.MARK, 1),
       YellowHarbingersPath.markCast(`${YellowHarbingersPath.MARK} (3rd Level)`, 2, 3),
       YellowHarbingersPath.markCast(`${YellowHarbingersPath.MARK} (5th Level)`, 3, 5),
-      // one charge per scaling step: 2 for the 3rd-level version, 3 for the 5th
-      ...castFallbacks([{
-        spell: YellowHarbingersPath.MARK,
-        charges: 1,
-        activationType: "bonus",
-        condition: "There Is No Escape! While wearing the armor: 1 charge, 2 for the 3rd-level version or 3 for the 5th-level version (set the scaling to the charges)",
-      }]).map((fallback) => ({
-        ...fallback,
-        overrides: { ...fallback.overrides, addScalingMode: "amount", addConsumptionScalingMax: "3" },
-      })),
     ];
   }
 
@@ -148,9 +130,4 @@ export default class YellowHarbingersPath extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return itemUses(this, "7", [{ period: "dawn", type: "recoverAll" }]);
   }
-
-  override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, [YellowHarbingersPath.MARK]);
-  }
-
 }

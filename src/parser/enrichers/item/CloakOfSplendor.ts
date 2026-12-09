@@ -1,4 +1,4 @@
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemFeature, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { finishOwnUseCasts, itemFeature, ownUseCasts } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
@@ -27,18 +27,15 @@ export default class CloakOfSplendor extends DDBEnricherData {
         period: "day",
         duration: { value: "", units: "spec", special: "Until a light winks out" },
       }),
-      ...ownUseCastFallbacks(CloakOfSplendor.CASTS),
       ...ownUseCasts(this, CloakOfSplendor.CASTS),
     ];
   }
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, CloakOfSplendor.CASTS);
-    dropOwnUseCastFallbacks(this, CloakOfSplendor.CASTS);
   }
 
   override get override(): IDDBOverrideData {
     return { retainActivityUseSpent: true };
   }
-
 }

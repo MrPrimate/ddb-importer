@@ -1,6 +1,14 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { ACTOR_PROF_ATTACK_BONUS, castFallbacks, dropCastFallbacks, itemActivity, itemFeature, itemProperty, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
+import {
+  ACTOR_PROF_ATTACK_BONUS,
+  itemActivity,
+  itemFeature,
+  itemProperty,
+  offMidiHitPath,
+  setItemCastDetails,
+  weaponStrike,
+} from "./_ItemActivities";
 
 /**
  * Thunderous Flail (The Griffon's Saddlebag: Book One): 3 charges, 1d3 back at dawn (DDB's). While it
@@ -8,7 +16,7 @@ import { ACTOR_PROF_ATTACK_BONUS, castFallbacks, dropCastFallbacks, itemActivity
  * Strike, in place of DDB's Restriction attack; Thunderous Strike: Released Ball for the ball). Its ball
  * can be released for a proficient ranged attack, range 20/60, with Strength, 1d8 Bludgeoning (Release
  * the Ball), and pulled back up to 20 feet as a Bonus Action (Recall the Ball). A charge casts
- * thunderwave at save DC 15 (DDB's cast, with a fallback), or as a Bonus Action right after a melee attack
+ * thunderwave at save DC 15 (DDB's cast), or as a Bonus Action right after a melee attack
  * with it; with the ball detached it centers on the ball as a 10-foot Sphere.
  */
 export default class ThunderousFlail extends WeaponProperties {
@@ -46,7 +54,6 @@ export default class ThunderousFlail extends WeaponProperties {
         noeffect: true,
         data: { visibility: { requireMagic: true }, duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
       })),
-      ...castFallbacks([{ spell: "Thunderwave", charges: 1, dc: 15, condition: ThunderousFlail.THUNDERWAVE }]).map(offMidiHitPath),
       offMidiHitPath(itemFeature("Recall the Ball", {
         activationType: "bonus",
         condition: "The ball is within 60 feet: pull it up to 20 feet toward you, bouncing harmlessly off anything in its path. It reattaches when it enters your space",
@@ -65,7 +72,5 @@ export default class ThunderousFlail extends WeaponProperties {
         },
       },
     });
-    dropCastFallbacks(this, ["Thunderwave"]);
   }
-
 }

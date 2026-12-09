@@ -1,7 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks, dropCastFallback, dropCastFallbacks, itemFeature, itemUses, optinCheckAdvantage, setItemCastCharges,
-  setItemCastDetails, setItemCastUses,
+  itemUses,
+  optinCheckAdvantage,
+  setItemCastCharges,
+  setItemCastDetails,
+  setItemCastUses,
 } from "./_ItemActivities";
 
 /**
@@ -20,20 +23,6 @@ export default class HecatesDagger extends DDBEnricherData {
     { spell: "Dimension Door", charges: 1 },
   ];
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    // geas keeps its own 1-minute casting time
-    const geasFallback = itemFeature(`Cast ${HecatesDagger.GEAS}`, {
-      activationType: "minute",
-      condition: "Cast geas on a cleric, paladin, or devout follower of Hecate",
-      period: "day",
-    });
-    foundry.utils.setProperty(geasFallback, "overrides.data.visibility.requireMagic", true);
-    return [
-      geasFallback,
-      ...castFallbacks(HecatesDagger.SHADOWS.map((cast) => ({ ...cast, condition: "Control Shadows: ebon tide or dimension door, once per day between them" }))),
-    ];
-  }
-
   override get effects(): IDDBEffectHint[] {
     return optinCheckAdvantage(
       "Hecate's Dagger: Hecate's Name",
@@ -50,8 +39,6 @@ export default class HecatesDagger extends DDBEnricherData {
     setItemCastDetails(this.data, {
       [HecatesDagger.GEAS]: { activation: { type: "minute", value: 1, condition: "Only on a cleric, paladin, or devout follower of Hecate" } },
     });
-    dropCastFallback(this, HecatesDagger.GEAS, `Cast ${HecatesDagger.GEAS}`);
-    dropCastFallbacks(this, HecatesDagger.SHADOWS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
@@ -61,5 +48,4 @@ export default class HecatesDagger extends DDBEnricherData {
       retainActivityUseSpent: true,
     };
   }
-
 }

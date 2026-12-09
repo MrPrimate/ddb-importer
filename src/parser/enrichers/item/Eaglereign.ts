@@ -1,5 +1,5 @@
 import SRDSummonItem from "./SRDSummonItem";
-import { dropCastFallbacks, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Eaglereign (The Griffon's Saddlebag: Book One): an hour focusing on the glove summons a giant eagle
@@ -21,15 +21,6 @@ export default class Eaglereign extends SRDSummonItem {
     };
   }
 
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks([{ spell: "Find Familiar", activation: { type: "action", value: 1, condition: Eaglereign.FAMILIAR_CONDITION } }]);
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [...(super.additionalActivities ?? []), ...this.castFallbackActivities];
-  }
-
   override async cleanup(): Promise<void> {
     await super.cleanup();
     // the per-spell pass moves the familiar's dawn use onto every non-cast activity after the
@@ -45,7 +36,5 @@ export default class Eaglereign extends SRDSummonItem {
     setItemCastDetails(this.data, {
       "Find Familiar": { activation: { type: "action", value: 1, condition: Eaglereign.FAMILIAR_CONDITION } },
     });
-    dropCastFallbacks(this, ["Find Familiar"]);
   }
-
 }

@@ -2962,7 +2962,7 @@ describe("official item enchants", () => {
     const effects = [{ name: "Longsword Form", system: { changes: form.changes.map((change: any) => ({ ...change })) } }];
     await build(ItemEnrichers.WarriorsPasskey, { ddbParser: parser, data: { system: { activities }, effects } }).cleanup();
     expect(activities.castKnockIIIIIII.activation).toMatchObject({ type: "action", condition: "While holding the key in its key form", override: true });
-    // retargeted at Knock's id, which a missing spell's utility fallback keeps
+    // retargeted at Knock's id, which the item parse keeps when a missing spell turns the cast into a utility
     expect(changeOf(effects[0].system, "system.activities.castKnockIIIIIII.visibility.level.max")).toBe("0");
     expect(effects[0].system.changes.some((change: any) => change.key.startsWith("activities[cast]"))).toBe(false);
   });
@@ -5862,19 +5862,17 @@ describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
   const activity = (activities: any[], name: string) => activities.find((entry) => entry.init?.name === name);
 
   it("builds once-per-dawn and at-will casts, and settles shipped ones", async () => {
-    // a "Cast" utility per spell stands in for one missing from the compendium
-    const fallbacks = (Enricher: TEnricher, name: string, type = "equipment") => named(Enricher, name, type).additionalActivities
-      .filter((entry: any) => entry.init?.name?.startsWith("Cast "))
-      .map((entry: any) => entry.init.name);
-    expect(fallbacks(ItemEnrichers.LucentDestroyer, "Test Musket", "weapon")).toEqual(["Cast Dancing Lights", "Cast Sunbeam"]);
-    expect(fallbacks(ItemEnrichers.SanctumAmulet, "Test Amulet")).toEqual(["Cast Spare the Dying"]);
-    expect(fallbacks(ItemEnrichers.BigbysBeneficentBracelet, "Test Bracelet")).toEqual(["Cast Mage Hand", "Cast Bigby's Hand"]);
     for (const [Enricher, name, type] of [
+      [ItemEnrichers.LucentDestroyer, "Test Musket", "weapon"],
+      [ItemEnrichers.SanctumAmulet, "Test Amulet", "equipment"],
       [ItemEnrichers.AdzeOfAnnam, "Test Adze", "weapon"],
       [ItemEnrichers.HelmOfPerfectPotential, "Test Helm", "equipment"],
     ] as const) {
       expect(named(Enricher, name, type).additionalActivities).toBeNull();
     }
+    // DDB ships no item spell for the bracelet's mage hand, so the enricher builds that cast
+    expect(named(ItemEnrichers.BigbysBeneficentBracelet, "Test Bracelet").additionalActivities.map((entry: any) => [entry.init.name, entry.init.type]))
+      .toEqual([["Mage Hand", "cast"]]);
     const charges = async (Enricher: TEnricher, name: string, spells: string[]) => Object.fromEntries(
       Object.entries(await parsedCasts(Enricher, spells, { name, ddbParser: { ...parser, originalName: name } }))
         .map(([spell, entry]) => [spell, entry.consumption.targets[0]?.value]),
@@ -5891,7 +5889,6 @@ describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
         activities: {
           sun: { type: "cast", name: "Sunbeam (Test)", spell: { uuid: "Compendium.test.spells.Item.sunbeam" }, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } },
           lights: { type: "cast", name: "Dancing Lights (Test)", spell: { uuid: "Compendium.test.spells.Item.lights" }, consumption: { targets: [{ type: "itemUses", value: "1" }] }, uses: { spent: 0, max: "", recovery: [] } },
-          sunFallback: { type: "utility", name: "Cast Sunbeam", consumption: { targets: [] }, uses: { spent: 0, max: "1", recovery: [] } },
           // DDB's live record can spend the dawn use from the parsed activity describing the invocation
           use: { type: "utility", name: "Use", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
         },
@@ -5902,21 +5899,17 @@ describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
     expect(shipped.system.activities.lights.consumption.targets).toEqual([]);
     expect(shipped.system.activities.use.consumption.targets).toEqual([]);
     expect(shipped.system.uses).toMatchObject({ spent: 0, max: "" });
-    expect(shipped.system.activities.sunFallback).toBeUndefined();
-    // a spell missing from the compendium: its unlinked cast goes and the fallback takes the spent dawn use
+    // a spell missing from the compendium: its unlinked cast takes the spent dawn use too, which the
+    // item parse's "Cast <Spell>" utility keeps
     const missing: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] }, activities: {
       sun: { type: "cast", name: "Sunbeam (Test)", spell: {}, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } },
-      sunFallback: { type: "utility", name: "Cast Sunbeam", consumption: { targets: [] }, uses: { spent: 0, max: "1", recovery: [] } },
     } } };
     await build(ItemEnrichers.LucentDestroyer, { name: "Test", data: missing, ddbParser: { ...parser, data: missing, originalName: "Test" } }).cleanup();
-    expect(Object.keys(missing.system.activities)).toEqual(["sunFallback"]);
-    expect(missing.system.activities.sunFallback.uses.spent).toBe(1);
+    expect(missing.system.activities.sun.uses).toMatchObject({ spent: 1, max: "1" });
     expect(missing.system.uses).toMatchObject({ spent: 0, max: "" });
-    // only a cast that exists takes the dawn use: an unresolved spell leaves the item's use and its spend
+    // only a cast that exists takes the dawn use: with none, the item keeps its use and its spend
     const unresolved: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] }, activities: {
       use: { type: "utility", name: "Use", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
-      // a cast whose spell did not resolve
-      wall: { type: "cast", name: "Wind Wall", spell: {}, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] } },
     } } };
     await build(ItemEnrichers.ZephyrArmor, { name: "Test", data: unresolved, ddbParser: { ...parser, data: unresolved, originalName: "Test" } }).cleanup();
     expect(unresolved.system.uses).toMatchObject({ spent: 1, max: "1" });
@@ -6028,33 +6021,36 @@ describe("Legendary Magic Items, Shattered Obelisk, Planescape and Minecraft ite
     type: "cast", name, spell: uuid ? { uuid } : {}, consumption: { targets: [] }, uses: { spent: 0, max: "", recovery: [] },
   });
 
-  it("keeps a fallback utility until the item's cast resolves", async () => {
+  it("settles the tablet's, mimir's and war pick's casts on the item's use", async () => {
     const tablet = named(ItemEnrichers.TabletOfReawakening, "Test Tablet");
-    expect(tablet.activity).toMatchObject({ name: "Use the Tablet", addItemConsume: true });
     expect(tablet.override.uses).toMatchObject({ max: "1", recovery: [] });
+    expect(tablet.activity).toMatchObject({ name: "Use the Tablet", addItemConsume: true });
+    const use = () => ({ type: "utility", name: "Use the Tablet", consumption: { targets: [{ type: "itemUses", value: "1" }] } });
     const resolved: any = { name: "Test", system: { activities: {
-      use: { type: "utility", name: "Use the Tablet", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
+      use: use(),
       cast: cast("True Resurrection", "Compendium.test.spells.Item.true"),
     } } };
     await settle(ItemEnrichers.TabletOfReawakening, resolved);
-    expect(Object.keys(resolved.system.activities)).toEqual(["cast"]);
     expect(resolved.system.activities.cast).toMatchObject({
       activation: { type: "action", value: 1, override: true },
       consumption: { targets: [{ type: "itemUses", value: "1" }] },
     });
-    const unresolved: any = { name: "Test", system: { activities: {
-      use: { type: "utility", name: "Ask a Question", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
-      cast: cast("Augury"),
-    } } };
-    await settle(ItemEnrichers.StatuetteOfAugury, unresolved);
-    // the unlinked cast would throw when used, so only the fallback stays
-    expect(Object.keys(unresolved.system.activities)).toEqual(["use"]);
-    // the mimir's legend lore takes the item's dawn use; its fallback spends that use until the spell resolves
+    // the parsed utility stays as a description once a cast spends the use, linked or not
+    expect(resolved.system.activities.use.consumption.targets).toEqual([]);
+    const castless: any = { name: "Test", system: { activities: { use: use() } } };
+    await settle(ItemEnrichers.TabletOfReawakening, castless);
+    expect(castless.system.activities.use.consumption.targets).toMatchObject([{ type: "itemUses" }]);
+    const askQuestion = () => ({ type: "utility", name: "Ask a Question", consumption: { targets: [{ type: "itemUses", value: "1" }] } });
+    const statuette: any = { name: "Test", system: { activities: { ask: askQuestion(), cast: cast("Augury") } } };
+    await settle(ItemEnrichers.StatuetteOfAugury, statuette);
+    expect(statuette.system.activities.ask.consumption.targets).toEqual([]);
+    expect(statuette.system.activities.cast.consumption.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+    // the mimir's legend lore takes the item's dawn use, linked or not: the item parse turns an
+    // unlinked cast into a "Cast <Spell>" utility keeping the cast's uses
     const mimir = named(ItemEnrichers.Mimir, "Test Skull");
     expect(mimir.activity.noConsumeTargets).toBe(true);
     const lore = (uuid?: string): any => ({ name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "dawn" }] }, activities: {
       toss: { type: "utility", name: "Toss the Mimir", consumption: { targets: [] } },
-      fallback: { type: "utility", name: "Esoteric Knowledge", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
       cast: cast("Legend Lore", uuid),
     } } });
     const linked = lore("Compendium.test.spells.Item.lore");
@@ -6063,27 +6059,17 @@ describe("Legendary Magic Items, Shattered Obelisk, Planescape and Minecraft ite
     expect(linked.system.activities.cast).toMatchObject({ uses: { spent: 1, max: "1" }, consumption: { targets: [{ type: "activityUses" }] } });
     const unlinked = lore();
     await settle(ItemEnrichers.Mimir, unlinked);
-    expect(unlinked.system.activities.fallback.consumption.targets).toMatchObject([{ type: "itemUses" }]);
-    expect(Object.keys(unlinked.system.activities)).toEqual(["toss", "fallback"]);
-    expect(unlinked.system.uses).toMatchObject({ spent: 1, max: "1" });
-    // the fallback's spend of the item's dawn use is kept across a re-import
+    expect(unlinked.system.activities.cast).toMatchObject({ uses: { spent: 1, max: "1" } });
+    expect(unlinked.system.uses).toMatchObject({ spent: 0, max: "" });
+    // the cast's spend of the dawn use is kept across a re-import
     expect(mimir.override).toMatchObject({ retainUseSpent: true, retainActivityUseSpent: true, uses: { max: "1" } });
     const pick = named(ItemEnrichers.LuminousWarPick, "Test Pick", "weapon");
-    expect(pick.additionalActivities.map((entry: any) => [entry.init.name, entry.init.type])).toEqual([["Cast Daylight", "utility"]]);
+    expect(pick.additionalActivities).toBeNull();
     const daylight: any = { name: "Test", system: { uses: { spent: 0, max: "1", recovery: [{ period: "dawn" }] }, activities: {
-      fallback: { type: "utility", name: "Cast Daylight", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
       cast: cast("Daylight", "Compendium.test.spells.Item.daylight"),
     } } };
     await settle(ItemEnrichers.LuminousWarPick, daylight);
-    expect(Object.keys(daylight.system.activities)).toEqual(["cast"]);
-    // a linked and an unlinked cast of the same spell: the unlinked one goes with the fallback
-    const mixed: any = { name: "Test", system: { activities: {
-      use: { type: "utility", name: "Use the Tablet", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
-      shipped: cast("True Resurrection (Test) (Legacy)", "Compendium.test.spells.Item.true"),
-      built: cast("True Resurrection"),
-    } } };
-    await settle(ItemEnrichers.TabletOfReawakening, mixed);
-    expect(Object.keys(mixed.system.activities)).toEqual(["shipped"]);
+    expect(daylight.system.activities.cast).toMatchObject({ uses: { max: "1" }, activation: { type: "bonus" } });
   });
 
   it("reshapes the parsed weapon activities", async () => {
@@ -6245,31 +6231,27 @@ describe("Tal'Dorei Campaign Setting Reborn item pass (2026-12-02)", () => {
     expect(named(ItemEnrichers.Agony, "Test Flail (Exalted)", "weapon").additionalActivities.map((entry: any) => entry.init.name)).not.toContain("Against a Marked Creature");
   });
 
-  it("hands a shared spent use to one cast, and keeps a fallback per spell until it links", async () => {
+  it("hands a shared spent use to one cast, linked or not", async () => {
     const shared: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "sr" }] }, activities: {
       fog: cast("Fog Cloud", "Compendium.test.spells.Item.fog"),
       silence: cast("Silence", "Compendium.test.spells.Item.silence"),
-      fogFallback: { type: "utility", name: "Cast Fog Cloud", consumption: { targets: [] } },
-      silenceFallback: { type: "utility", name: "Cast Silence", consumption: { targets: [] } },
     } } };
     await settle(ItemEnrichers.Condemner, "Test Crossbow (Dormant)", shared);
     expect(Object.keys(shared.system.activities)).toEqual(["fog", "silence"]);
     expect([shared.system.activities.fog.uses.spent, shared.system.activities.silence.uses.spent]).toEqual([1, 0]);
     const condemner = named(ItemEnrichers.Condemner, "Test Crossbow (Dormant)", "weapon");
-    expect(condemner.additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Cast Fog Cloud", "Cast Silence", "Fog Cloud", "Silence"]);
+    expect(condemner.additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Fog Cloud", "Silence"]);
     expect(condemner.additionalActivities[0].overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
-    // no spell resolved: the item's spent count moves to the fallbacks, and the item's use goes
+    // a spell missing from the compendium: its unlinked cast still takes the spent count, which the
+    // item parse's "Cast <Spell>" utility keeps, and the item's use goes
     const missing: any = { name: "Test", system: { uses: { spent: 1, max: "1", recovery: [{ period: "sr" }] }, activities: {
       fog: cast("Fog Cloud"),
-      fogFallback: { type: "utility", name: "Cast Fog Cloud", consumption: { targets: [] }, uses: { spent: 0, max: "1", recovery: [{ period: "sr" }] } },
-      silenceFallback: { type: "utility", name: "Cast Silence", consumption: { targets: [] }, uses: { spent: 0, max: "1", recovery: [{ period: "sr" }] } },
     } } };
     await settle(ItemEnrichers.Condemner, "Test Crossbow (Dormant)", missing);
-    expect(Object.keys(missing.system.activities)).toEqual(["fogFallback", "silenceFallback"]);
-    expect([missing.system.activities.fogFallback.uses.spent, missing.system.activities.silenceFallback.uses.spent]).toEqual([1, 0]);
+    expect(missing.system.activities.fog.uses).toMatchObject({ spent: 1, max: "1" });
     expect(missing.system.uses.max).toBe("");
     expect(named(ItemEnrichers.KissOfTheChangebringer, "Test Amulet (Exalted)").additionalActivities[0]).toMatchObject({
-      init: { name: "Cast Blink" },
+      init: { name: "Blink" },
       overrides: { data: { uses: { recovery: [{ period: "lr" }] } } },
     });
   });
@@ -6290,9 +6272,8 @@ describe("Tal'Dorei Campaign Setting Reborn item pass (2026-12-02)", () => {
       target: { affects: { count: "3" }, override: true },
       spell: { challenge: { save: "16" } },
     });
-    // the awakened amulet's fallback spends the item's use until blink links
+    // the awakened amulet's use is blink's, linked or not
     const blink = (uuid?: string): any => ({ name: "Test", system: { uses: { spent: 0, max: "1", recovery: [{ period: "lr" }] }, activities: {
-      fallback: { type: "utility", name: "Cast Blink", consumption: { targets: [{ type: "itemUses", value: "1" }] } },
       cast: cast("Blink", uuid),
     } } });
     const linked = blink("Compendium.test.spells.Item.blink");
@@ -6301,8 +6282,8 @@ describe("Tal'Dorei Campaign Setting Reborn item pass (2026-12-02)", () => {
     expect(linked.system.uses.max).toBe("");
     const unlinked = blink();
     await settle(ItemEnrichers.KissOfTheChangebringer, "Test Amulet (Awakened)", unlinked);
-    expect(Object.keys(unlinked.system.activities)).toEqual(["fallback"]);
-    expect(unlinked.system.uses.max).toBe("1");
+    expect(Object.keys(unlinked.system.activities)).toEqual(["cast"]);
+    expect(unlinked.system.uses.max).toBe("");
   });
 
   it("reshapes the parsed weapon and explosive activities", () => {
@@ -6331,7 +6312,7 @@ describe("Tal'Dorei Campaign Setting Reborn item pass (2026-12-02)", () => {
     expect(named(ItemEnrichers.StinkBomb, "Test Bomb", "consumable").override).toMatchObject({ spendOwnQuantity: true });
     expect(named(ItemEnrichers.CoatOfTheCrest, "Test Coat").effects).toHaveLength(ItemEnrichers.CoatOfTheCrest.allDamageTypes().length);
     expect(named(ItemEnrichers.StormriderBoots, "Test Boots").effects[0].options.expiry).toBe("turnEnd");
-    expect(named(ItemEnrichers.OceanicWeapon, "Test Weapon", "weapon").additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Cast Water Breathing"]);
+    expect(named(ItemEnrichers.OceanicWeapon, "Test Weapon", "weapon").additionalActivities).toBeNull();
     const bolt = named(ItemEnrichers.TinkertopBoltblaster1000, "Test Crossbow", "weapon").additionalActivities[0];
     expect(bolt.overrides.data.visibility.requireMagic).toBe(true);
     expect(bolt.build.rangeOverride).toMatchObject({ override: true, units: "ft" });
@@ -6349,19 +6330,16 @@ describe("Vecna, Tsojcanth and Infinite Staircase item pass (2026-12-02)", () =>
 
   it("casts each rod piece's spell on its own use and the whole rod's on charges", async () => {
     const third = named(ItemEnrichers.RodOfSevenParts, "Test Rod (Third Piece)");
-    expect(third.additionalActivities.map((entry: any) => [entry.init.name, entry.init.type])).toEqual([
-      ["Cast Reverse Gravity", "utility"], ["Reverse Gravity", "cast"],
-    ]);
-    expect(third.additionalActivities[1].build.spellOverride.challenge.save).toBe("18");
+    expect(third.additionalActivities.map((entry: any) => [entry.init.name, entry.init.type])).toEqual([["Reverse Gravity", "cast"]]);
+    expect(third.additionalActivities[0].build.spellOverride.challenge.save).toBe("18");
     const rod = named(ItemEnrichers.RodOfSevenParts, "Test Rod", "weapon");
     expect(rod.additionalActivities.filter((entry: any) => entry.init.type === "cast").map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue ?? "free"])).toEqual([
       ["Commune", "1"], ["Arcane Gate", "1"], ["Reverse Gravity", "1"], ["Regenerate", "1"],
       ["Find the Path", "1"], ["Mirage Arcane", "1"], ["Simulacrum", "1"], ["Detect Evil and Good", "free"],
     ]);
     expect(rod.override.uses).toMatchObject({ max: "7", recovery: [{ period: "dawn", formula: "1d4 + 3" }] });
-    // a fallback per spell on the same cost, for a spell missing from the compendium
-    expect(rod.additionalActivities.filter((entry: any) => entry.init.type === "utility").map((entry: any) => entry.overrides.itemConsumeValue ?? "free")).toEqual(["1", "1", "1", "1", "1", "1", "1", "free"]);
-    expect(named(ItemEnrichers.IggwilvsHorn, "Test Horn").additionalActivities.filter((entry: any) => entry.init.type === "cast")).toEqual([]);
+    expect(rod.additionalActivities.filter((entry: any) => entry.init.type === "utility")).toEqual([]);
+    expect(named(ItemEnrichers.IggwilvsHorn, "Test Horn").additionalActivities).toBeNull();
     const horn = await parsedCasts(ItemEnrichers.IggwilvsHorn, ItemEnrichers.IggwilvsHorn.CASTS.map((cast) => cast.spell), { name: "Test Horn", ddbParser: { ...parser, originalName: "Test Horn" } });
     expect(Object.values(horn).map((entry: any) => entry.spell.challenge.save)).toEqual(["13", "13", "13", "13"]);
   });
@@ -6378,7 +6356,7 @@ describe("Vecna, Tsojcanth and Infinite Staircase item pass (2026-12-02)", () =>
     expect(staff.effects[0]).toMatchObject({ statuses: ["Deafened", "Frightened"], options: { expiry: "sourceEnd" } });
     const heretic = named(ItemEnrichers.Heretic, "Test Sword", "weapon");
     expect(heretic.additionalActivities.map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue])).toEqual([
-      ["Destroy Devotion", "1"], ["Cast Detect Evil and Good", "1"], ["Cast Fly", "2"], ["Cast True Seeing", "3"],
+      ["Destroy Devotion", "1"],
     ]);
     expect(heretic.effects[0].ac5eChanges[0].value).toContain("rollingActor.creatureType.includes('celestial')");
   });
@@ -6408,11 +6386,6 @@ describe("Vecna, Tsojcanth and Infinite Staircase item pass (2026-12-02)", () =>
       ["Polychromy", "Drink", 3600], ["Polychromy: Blending In", "Drink", 3600],
     ]);
     expect(named(ItemEnrichers.StaffOfRuling, "Staff of Ruling", "weapon").additionalActivities[0].build.targetOverride.affects.type).toBe("space");
-    expect(named(ItemEnrichers.IggwilvsHorn, "Test Horn").additionalActivities[0]).toMatchObject({
-      init: { name: "Cast Arms of Hadar" },
-      overrides: { data: { visibility: { requireMagic: true } } },
-    });
-    expect(named(ItemEnrichers.IggwilvsHorn, "Test Horn").additionalActivities[0].build.activationOverride.condition).toContain("DC 13");
   });
 });
 
@@ -6499,18 +6472,13 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
 
   it("spends the cube's use on each summon cast at level 5, DC 17, +9, without Concentration", async () => {
     const cast = { type: "cast", name: "Summon Fey (Cube of Summoning)", consumption: { targets: [] }, spell: { uuid: "Compendium.x.spells.Item.fey", properties: ["vocal", "somatic", "material"] } };
-    const unlinked = { type: "cast", name: "Summon Beast (Cube of Summoning)", spell: {} };
-    const fallback = { type: "utility", name: "Cast Summon Fey" };
-    const beastFallback = { type: "utility", name: "Cast Summon Beast" };
-    const data: any = { name: "Cube of Summoning", type: "equipment", system: { activities: { cast, unlinked, fallback, beastFallback } } };
+    const data: any = { name: "Cube of Summoning", type: "equipment", system: { activities: { cast } } };
     const cube = named(ItemEnrichers.CubeOfSummoning, "Cube of Summoning", data);
     expect(cube.stopDefaultActivity).toBe(true);
     await cube.cleanup();
     expect(cast.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
     expect(cast).toMatchObject({ spell: { level: 5, challenge: { save: "17", attack: "9", override: true } }, activation: { type: "action" } });
     expect(cast.spell.properties).toContain("concentration");
-    // a linked cast drops its fallback; an unlinked cast goes and its fallback stays
-    expect(Object.keys(data.system.activities)).toEqual(["cast", "beastFallback"]);
   });
 
   it("checks Arcana against 10 plus the picked spell level for the hat's unknown spell", () => {
@@ -6700,11 +6668,11 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     expect(Object.keys(none.data.system.activities)).toEqual(["attack", "restricted", "radiant", "untyped"]);
   });
 
-  it("keeps the Hag Eye and Spirit Board description utilities free, with charged fallbacks for missing spells", () => {
+  it("keeps the Hag Eye and Spirit Board description utilities free", () => {
     expect(named(ItemEnrichers.HagEye, "Hag Eye").activity).toEqual({ noConsumeTargets: true });
     const board = named(ItemEnrichers.SpiritBoard, "Spirit Board");
     expect(board.activity).toEqual({ noConsumeTargets: true });
-    expect(board.additionalActivities.map((entry: any) => [entry.init.name, entry.overrides.itemConsumeValue])).toEqual([["Cast Augury", "1"], ["Cast Commune", "3"]]);
+    expect(board.additionalActivities).toBeNull();
   });
 
   it("gives Niko's Mace's summon cast the printed +9 attack", async () => {
@@ -6815,7 +6783,7 @@ describe("Heroes of the Borderlands, Hellfire Club and Faerûn item pass (2026-1
     expect(named(ItemEnrichers.YellowDeath, "Yellow Death").activity.data.damage.onSave).toBe("half");
   });
 
-  it("keeps the Crown of Horns saves, unlinks Frightened from the cone and limits its cast fallbacks to once per dawn or 7 days", () => {
+  it("keeps the Crown of Horns saves and unlinks Frightened from the cone", () => {
     const crown = named(ItemEnrichers.CrownOfHorns, "Crown of Horns");
     expect(crown.keepParsedActivities).toBe(true);
     const cone = { type: "save", name: "Cone of Undeath", effects: [{ _id: "x" }], duration: { units: "day", value: "365" } };
@@ -6823,11 +6791,7 @@ describe("Heroes of the Borderlands, Hellfire Club and Faerûn item pass (2026-1
     crown.override.func({ enricher: { data: { system: { activities: { cone, aura } } } } });
     expect(cone).toMatchObject({ effects: [], duration: { units: "inst" } });
     expect(aura).toMatchObject({ effects: [{ _id: "x" }], activation: { type: "special" } });
-    expect(crown.additionalActivities.map((entry: any) => entry.init.name)).toEqual(["Cast Power Word Kill", "Cast Teleport"]);
-    // the fallbacks for a missing spell keep the casts' limits
-    const fallbacks = Object.fromEntries(crown.additionalActivities.filter((entry: any) => entry.init.name.startsWith("Cast ")).map((entry: any) => [entry.init.name, entry.overrides.data.uses]));
-    expect(fallbacks["Cast Power Word Kill"]).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
-    expect(fallbacks["Cast Teleport"]).toEqual({ spent: 0, max: "1", recovery: [] });
+    expect(crown.additionalActivities).toBeNull();
   });
 
   it("gives the Crown of Horns casts the same limits", async () => {
@@ -6979,18 +6943,18 @@ describe("Netheril's Fall, Lorwyn, Drops and play-along item pass (2026-12-03)",
     expect(globe).toMatchObject({ uses: { spent: 0 } });
   });
 
-  it("shares the idol's spent count with the fallback of a spell missing from the compendium", async () => {
-    const augury = { type: "cast", name: "Augury (Golden Idol of Good Fortunes)", consumption: { targets: [{ type: "itemUses", value: "1" }] } };
-    const fallback = { type: "utility", name: "Cast Augury", uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } };
+  it("shares the idol's spent count with the unlinked cast of a spell missing from the compendium", async () => {
+    // the item parse turns the unlinked cast into a "Cast <Spell>" utility keeping its uses
+    const augury: any = { type: "cast", name: "Augury (Golden Idol of Good Fortunes)", consumption: { targets: [{ type: "itemUses", value: "1" }] } };
     const globe = { type: "cast", name: "Globe of Invulnerability (Golden Idol of Good Fortunes)", spell: { uuid: "Compendium.x.spells.Item.globe" }, consumption: { targets: [{ type: "itemUses", value: "1" }] } };
     const idol = named(ItemEnrichers.GoldenIdolOfGoodFortunes, "Golden Idol of Good Fortunes", {
       name: "Golden Idol of Good Fortunes",
       type: "equipment",
-      system: { uses: { spent: 2, max: "2", recovery: [{ period: "dawn", type: "recoverAll" }] }, activities: { augury, fallback, globe } },
+      system: { uses: { spent: 2, max: "2", recovery: [{ period: "dawn", type: "recoverAll" }] }, activities: { augury, globe } },
     });
     await idol.cleanup();
-    expect(Object.keys(idol.data.system.activities)).toEqual(["fallback", "globe"]);
-    expect(fallback.uses.spent).toBe(1);
+    expect(Object.keys(idol.data.system.activities)).toEqual(["augury", "globe"]);
+    expect(augury).toMatchObject({ uses: { spent: 1, max: "1" } });
     expect(globe).toMatchObject({ uses: { spent: 1 } });
     expect(idol.data.system.uses.max).toBe("");
   });
@@ -7046,8 +7010,6 @@ describe("Arcana Unleashed item pass (2026-12-03)", () => {
     const dispel = { type: "cast", name: "Dispel Magic (Spell Duelist's Trophy)", spell: { uuid: "Compendium.x.spells.Item.dispel" }, uses: { spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } };
     const trophy = named(ItemEnrichers.SpellDuelistsTrophy, "Spell Duelist's Trophy", { name: "Spell Duelist's Trophy", type: "equipment", system: { uses: { spent: 0, max: "1", recovery: [] }, activities: { hand, dispel } } });
     expect(trophy.stopDefaultActivity).toBe(true);
-    const fallback = trophy.additionalActivities.find((activity: any) => activity.init.name === "Cast Dispel Magic");
-    expect(fallback.build).toMatchObject({ activationOverride: { type: "special" }, targetOverride: { affects: { count: "1", type: "creature" } } });
     expect(trophy.override).toMatchObject({ retainUseSpent: true, uses: { max: "1", recovery: [{ period: "dawn" }] } });
     await trophy.cleanup();
     expect(hand).toMatchObject({ uses: { max: "" }, consumption: { targets: [] } });
@@ -7107,7 +7069,7 @@ describe("Arcana Unleashed: Deadfall item pass (2026-12-03)", () => {
     data,
     ddbParser: { ...parser, data, originalName: name, ddbName: name, ddbDefinition: {} },
   });
-  const castNames = (enricher: any) => enricher.additionalActivities
+  const castNames = (enricher: any) => (enricher.additionalActivities ?? [])
     .filter((activity: any) => activity.init.type === "cast")
     .map((activity: any) => activity.init.name);
 
@@ -7122,9 +7084,6 @@ describe("Arcana Unleashed: Deadfall item pass (2026-12-03)", () => {
     });
     expect(ball.override).toMatchObject({ retainActivityUseSpent: true });
     expect(castNames(ball)).toEqual([]);
-    const fallback = (name: string) => ball.additionalActivities.find((activity: any) => activity.init.name === name).build.activationOverride;
-    expect(fallback("Cast Hex")).toMatchObject({ type: "bonus" });
-    expect(fallback("Cast Scrying")).toMatchObject({ type: "minute", value: 10 });
     const casts = await parsedCasts(ItemEnrichers.CrystalBallOfOminousPortent, ["Hex", "Scrying"], {
       name: "Crystal Ball of Ominous Portent",
       ddbParser: { ...parser, originalName: "Crystal Ball of Ominous Portent", ddbName: "Crystal Ball of Ominous Portent", ddbDefinition: {} },
@@ -7151,7 +7110,7 @@ describe("Arcana Unleashed: Deadfall item pass (2026-12-03)", () => {
 
   it("casts the ring of candor's Zone of Truth once per dawn at DC 13", async () => {
     const ring = named(ItemEnrichers.RingOfCandor, "Ring of Candor");
-    expect(ring.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Cast Zone of Truth"]);
+    expect(ring.additionalActivities).toBeNull();
     const { "Zone of Truth": cast } = await parsedCasts(ItemEnrichers.RingOfCandor, ["Zone of Truth"], {
       name: "Ring of Candor",
       ddbParser: { ...parser, originalName: "Ring of Candor", ddbName: "Ring of Candor", ddbDefinition: {} },
@@ -7300,7 +7259,7 @@ describe("Lairs of Etharis item pass (2026-12-03)", () => {
   it("casts the wand's Silence at DC 15 for a charge and checks the last charge", async () => {
     const wand = named(ItemEnrichers.WandOfSilence, "Wand of Silence");
     const names = wand.additionalActivities.map((activity: any) => activity.init.name);
-    expect(names).toEqual(["Cast Silence", "Last Charge Check"]);
+    expect(names).toEqual(["Last Charge Check"]);
     const { Silence: cast } = await parsedCasts(ItemEnrichers.WandOfSilence, ["Silence"], {
       name: "Wand of Silence",
       ddbParser: { ...parser, originalName: "Wand of Silence", ddbName: "Wand of Silence", ddbDefinition: { description: "" } },
@@ -7319,7 +7278,7 @@ describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
     ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
   });
   const weapon = (Enricher: TEnricher, name: string) => named(Enricher, name, { data: { name, type: "weapon", system: {} }, parsingType: "weapon" });
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init.name);
 
   it("gives every seal the guardians' rebuke, replacing the parsed utility unless the seal is a weapon", () => {
     const crest = named(ItemEnrichers.ChancellorsCrest, "Chancellor's Crest");
@@ -7336,9 +7295,7 @@ describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
   });
 
   it("casts the seals' spells on their own dawn uses or at will", async () => {
-    expect(names(named(ItemEnrichers.ChancellorsCrest, "Chancellor's Crest"))).toEqual([
-      "Cast Detect Thoughts", "Cast Sending", "Cast Rary's Telepathic Bond", "Rebuke Guardians",
-    ]);
+    expect(names(named(ItemEnrichers.ChancellorsCrest, "Chancellor's Crest"))).toEqual(["Rebuke Guardians"]);
     const seal = named(ItemEnrichers.StewardsSeal, "Steward's Seal");
     expect(names(seal)).not.toContain("Mage Hand");
     const sealCasts = await parsedCasts(ItemEnrichers.StewardsSeal, ["Mage Hand", "Telekinesis"], {
@@ -7347,13 +7304,11 @@ describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
     });
     expect(sealCasts["Mage Hand"]).toMatchObject({ uses: { max: "" }, consumption: { targets: [] } });
     expect(sealCasts.Telekinesis).toMatchObject({ uses: { max: "1", recovery: [{ period: "dawn" }] }, consumption: { targets: [{ type: "activityUses" }] } });
-    expect(names(seal)).toContain("Cast Mage Hand");
     expect(seal.override).toEqual({ retainActivityUseSpent: true });
     const signet = named(ItemEnrichers.SpymastersSignet, "Spymaster's Signet");
-    expect(names(signet)).toEqual(["Cast Disguise Self", "Turn Invisible", "Rebuke Guardians"]);
-    // an at-will fallback spends nothing; Turn Invisible holds its own dawn use on either spell path
-    expect(signet.additionalActivities[0].overrides).toMatchObject({ noConsumeTargets: true, data: { visibility: { requireMagic: true } } });
-    expect(signet.additionalActivities[1].overrides).toMatchObject({ addActivityConsume: true, addItemConsume: false, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(names(signet)).toEqual(["Turn Invisible", "Rebuke Guardians"]);
+    // Turn Invisible holds its own dawn use on either spell path
+    expect(signet.additionalActivities[0].overrides).toMatchObject({ addActivityConsume: true, addItemConsume: false, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
     expect(signet.override).toEqual({ retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } });
     expect(signet.effects[0]).toMatchObject({ activityMatch: "Turn Invisible", statuses: ["Invisible"], options: { durationSeconds: 60 } });
     // DDB's count of the dawn use seeds Turn Invisible's own
@@ -7389,7 +7344,6 @@ describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
     expect(regain.overrides.itemConsumeValue).toBe("-min(1d10, @item.uses.spent)");
     const contaminated = weapon(ItemEnrichers.StaffOfContaminatedPower, "Staff of Contaminated Power");
     expect(names(contaminated)).toContain("Recharge With Crystal");
-    expect(contaminated.additionalActivities.find((activity: any) => activity.init.name === "Cast Ray of Contamination").overrides.itemConsumeValue).toBe("6");
     expect(staff.override).toMatchObject({ retainUseSpent: true, uses: { max: "20", recovery: [{ period: "dawn", formula: "2d10" }] } });
     expect(contaminated.override).toMatchObject({ retainUseSpent: true, uses: { max: "20" } });
     const orbData = { name: "Staff of Contaminated Power", type: "weapon", system: { activities: { o: { type: "cast", name: "Delerium Orb", spell: { uuid: "x" } } } } };
@@ -7419,16 +7373,10 @@ describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
     expect(lance.override).toMatchObject({ retainUseSpent: true, retainActivityUseSpent: true, uses: { max: "5" } });
     const data = { name: "Flame Lance", type: "weapon", system: { activities: { a: { type: "cast", name: "Burning Hands", spell: { uuid: "x" } } } } };
     const built = named(ItemEnrichers.FlameLance, "Flame Lance", { data, parsingType: "weapon" });
-    // without the spell the fallback stays, and spends charges the way the cast would
-    const fallbackData = { name: "Flame Lance", type: "weapon", system: { activities: { f: { type: "utility", name: "Cast Burning Hands" } } } };
-    const fallback = named(ItemEnrichers.FlameLance, "Flame Lance", { data: fallbackData, parsingType: "weapon" });
-    return Promise.all([built.cleanup(), fallback.cleanup()]).then(() => {
+    return built.cleanup().then(() => {
       expect(data.system.activities.a).toMatchObject({
         consumption: { targets: [{ type: "itemUses", value: "1", scaling: { mode: "amount" } }], scaling: { allowed: true, max: "@item.uses.value" } },
         spell: { challenge: { save: "15", override: true } },
-      });
-      expect(fallbackData.system.activities.f).toMatchObject({
-        consumption: { targets: [{ type: "itemUses", value: "1", scaling: { mode: "amount" } }], scaling: { allowed: true, max: "@item.uses.value" } },
       });
     });
   });
@@ -7459,7 +7407,7 @@ describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
 
   it("sets Ignacious ablaze for 4d6 radiant and casts zone of truth when drawn", () => {
     const sword = weapon(ItemEnrichers.IgnaciousTheSwordOfBurningTruth, "Ignacious, the Sword of Burning Truth");
-    expect(names(sword)).toEqual(["Ablaze", "Cast Zone of Truth", "Zone of Truth"]);
+    expect(names(sword)).toEqual(["Ablaze", "Zone of Truth"]);
     const [ablaze, light] = sword.effects;
     expect(ablaze.changes[0]).toMatchObject({ key: "damage", value: "4d6[radiant]" });
     expect(light.tokenChanges.map((change: any) => [change.key, change.value])).toContainEqual(["token.light.dim", "80"]);
@@ -7521,7 +7469,7 @@ describe("Dungeons of Drakkenheim item pass (2026-12-03)", () => {
   it("brings the shield's counterspell charges and the starcrossed charges back at dawn", () => {
     const shield = named(ItemEnrichers.TheShieldOfSacredFlame, "The Shield of Sacred Flame");
     expect(shield.override).toMatchObject({ uses: { max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] } });
-    expect(names(shield)).toEqual(["Cast Counterspell", "Counterspell"]);
+    expect(names(shield)).toEqual(["Counterspell"]);
     const starcrossed = weapon(ItemEnrichers.StarcrossedWeapon, "Starcrossed Longbow");
     expect(starcrossed.override).toMatchObject({ uses: { max: "3", recovery: [{ period: "dawn", type: "recoverAll" }] } });
     expect(starcrossed.additionalActivities[0].build.targetOverride.template).toMatchObject({ type: "sphere", size: "10" });
@@ -7542,17 +7490,14 @@ describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
     ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
   });
   const weapon = (Enricher: TEnricher, name: string) => named(Enricher, name, { data: { name, type: "weapon", system: {} }, parsingType: "weapon" });
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init.name);
 
   it("casts spike growth on a charge, centred on the wielder, with two charges regaining one at dawn", async () => {
     const blade = weapon(ItemEnrichers.BladeOfTheWood, "Longsword of the Wood");
-    expect(names(blade)).toEqual(["Cast Spike Growth"]);
-    expect(blade.additionalActivities[0].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
-    expect(blade.additionalActivities[0].overrides.data.visibility.requireMagic).toBe(true);
+    expect(names(blade)).toEqual([]);
     expect(blade.override).toMatchObject({ retainUseSpent: true, uses: { max: "2", recovery: [{ period: "dawn", type: "formula", formula: "1" }] } });
     const data = { name: "Longsword of the Wood", type: "weapon", system: { activities: {
       c: { type: "cast", name: "Spike Growth", spell: { uuid: "x" } },
-      f: { type: "utility", name: "Cast Spike Growth" },
     } } };
     const built = named(ItemEnrichers.BladeOfTheWood, "Longsword of the Wood", { data, parsingType: "weapon" });
     await built.cleanup();
@@ -7568,19 +7513,11 @@ describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
   it("gives each feather its two spells at one and two charges, and the unsuffixed helm all of them", () => {
     const corvum = named(ItemEnrichers.FeatheredHelm, "Corvum Feathered Helm");
     expect(corvum.casts).toEqual([
-      { spell: "Tasha's Hideous Laughter", save: true, charges: 1, dc: 16 },
-      { spell: "Detect Thoughts", save: true, charges: 2, dc: 16 },
+      { spell: "Tasha's Hideous Laughter", charges: 1, dc: 16 },
+      { spell: "Detect Thoughts", charges: 2, dc: 16 },
     ]);
     // DDB's parsed charge use stays, hidden until attuned
     expect(corvum.activity).toEqual({ data: { visibility: { requireMagic: true } } });
-    // a bonus-action spell's fallback keeps its casting time
-    const raptor = named(ItemEnrichers.FeatheredHelm, "Raptor Feathered Helm");
-    const mark = raptor.additionalActivities.find((activity: any) => activity.init.name === "Cast Hunter's Mark");
-    expect(mark.build.activationOverride).toMatchObject({ type: "bonus" });
-    // only a spell with a save names the helm's DC on its fallback
-    expect(mark.build.activationOverride.condition).not.toContain("DC");
-    const laughter = corvum.additionalActivities.find((activity: any) => activity.init.name === "Cast Tasha's Hideous Laughter");
-    expect(laughter.build.activationOverride.condition).toContain("save DC 16");
     expect(names(corvum)).not.toContain("Random Sorcerer Spell");
     const root = named(ItemEnrichers.FeatheredHelm, "Feathered Helm");
     expect(root.casts.map((cast: any) => cast.spell)).toEqual([
@@ -7594,7 +7531,6 @@ describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
     const data = { name: "Gallus Feathered Helm", type: "equipment", system: { activities: {
       a: { type: "cast", name: "Aid (Gallus Feathered Helm) (Legacy)", spell: { uuid: "a" }, uses: { spent: 0, max: "1" } },
       b: { type: "cast", name: "Bless (Gallus Feathered Helm) (Legacy)", spell: { uuid: "b" } },
-      f: { type: "utility", name: "Cast Aid" },
     } } };
     await named(ItemEnrichers.FeatheredHelm, "Gallus Feathered Helm", { data }).cleanup();
     const activities = data.system.activities as Record<string, any>;
@@ -7666,25 +7602,25 @@ describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
     ]);
   });
 
-  it("leaves no parsed activity spending the shield's dawn use once its fallback takes it", async () => {
-    // a live munch that ships gust of wind, with the spell missing from the compendium
+  it("leaves no parsed activity spending the shield's dawn use once a missing spell's cast takes it", async () => {
+    // a live munch that ships gust of wind, with the spell missing from the compendium: the cast is
+    // unlinked until the item parse turns it into a "Cast <Spell>" utility
     const data = { name: "Wing Crest Shield", type: "equipment", system: {
       uses: { spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] },
       activities: {
         u: { type: "utility", name: "", consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] } },
-        f: { type: "utility", name: "Cast Gust of Wind", uses: { spent: 0, max: "1" }, consumption: { targets: [{ type: "activityUses", target: "", value: "1" }] } },
+        c: { type: "cast", name: "Gust of Wind (Wing Crest Shield)", spell: {}, flags: { ddbimporter: { missingSpell: true } }, uses: { spent: 0, max: "" }, consumption: { targets: [] } },
       },
     } };
     await named(ItemEnrichers.WingCrestShield, "Wing Crest Shield", { data }).cleanup();
     expect(data.system.uses).toEqual({ spent: 0, max: "", recovery: [] });
     expect(data.system.activities.u.consumption.targets).toEqual([]);
-    expect(data.system.activities.f).toMatchObject({ uses: { spent: 1 }, consumption: { targets: [{ type: "activityUses" }] } });
+    expect(data.system.activities.c).toMatchObject({ uses: { spent: 1, max: "1" }, consumption: { targets: [{ type: "activityUses" }] } });
   });
 
   it("casts the shield's gust of wind once per dawn on its own use", async () => {
     const shield = named(ItemEnrichers.WingCrestShield, "Wing Crest Shield");
-    expect(names(shield)).toEqual(["Cast Gust of Wind"]);
-    expect(shield.additionalActivities[0].overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(names(shield)).toEqual([]);
     const { "Gust of Wind": gust } = await parsedCasts(ItemEnrichers.WingCrestShield, ["Gust of Wind"], {
       name: "Wing Crest Shield",
       is2014: true,
@@ -7696,8 +7632,7 @@ describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
 
   it("gives the Borealus its breath on the dawn use, ray of frost at will and the prison on a use restored by hand", async () => {
     const staff = weapon(ItemEnrichers.TheBorealus, "The Borealus");
-    expect(names(staff)).toEqual(["Cast Ray of Frost", "Ray of Frost", "Cast Wall of Ice", "Wall of Ice"]);
-    expect(staff.additionalActivities[2].overrides).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] }, visibility: { requireMagic: true } } });
+    expect(names(staff)).toEqual(["Ray of Frost", "Wall of Ice"]);
     expect(staff.activity).toMatchObject({ data: { duration: { units: "inst", override: true } } });
     expect(staff.override).toMatchObject({ retainUseSpent: true, retainActivityUseSpent: true, uses: { max: "1", recovery: [{ period: "dawn" }] } });
     const data = { name: "The Borealus", type: "weapon", system: { activities: {
@@ -7706,8 +7641,6 @@ describe("Humblewood Campaign Setting item pass (2026-12-03)", () => {
       s: { type: "save", name: "Save", consumption: { targets: [] } },
       r: { type: "cast", name: "Ray of Frost", spell: { uuid: "r" } },
       w: { type: "cast", name: "Wall of Ice (Item)", spell: { uuid: "w" }, uses: { spent: 1, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] } },
-      rf: { type: "utility", name: "Cast Ray of Frost" },
-      wf: { type: "utility", name: "Cast Wall of Ice" },
     } } };
     const built = named(ItemEnrichers.TheBorealus, "The Borealus", { data, parsingType: "weapon" });
     await built.cleanup();
@@ -7749,7 +7682,7 @@ describe("Flee, Mortals! item pass (2026-12-03)", () => {
     ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
   });
   const weapon = (Enricher: TEnricher, name: string) => named(Enricher, name, { data: { name, type: "weapon", system: {} }, parsingType: "weapon" });
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init.name);
 
   it("gives every soulbinder item its curse as a self save spending nothing, draining a point of Wisdom", () => {
     for (const [Enricher, name] of [
@@ -7791,7 +7724,7 @@ describe("Flee, Mortals! item pass (2026-12-03)", () => {
 
   it("casts the crown's and the boots' spells on charges", async () => {
     const crown = named(ItemEnrichers.CrownOfMajesty, "Crown of Majesty");
-    expect(names(crown)).toEqual(["Cast Command", "Cast Charm Person"]);
+    expect(names(crown)).toEqual([]);
     expect(crown.override).toMatchObject({ retainUseSpent: true, uses: { max: "3", recovery: [{ period: "dawn", formula: "1d3" }] } });
     const crownCasts = await parsedCasts(ItemEnrichers.CrownOfMajesty, ["Command", "Charm Person"], {
       name: "Crown of Majesty",
@@ -7800,18 +7733,8 @@ describe("Flee, Mortals! item pass (2026-12-03)", () => {
     });
     expect(Object.values(crownCasts).map((cast: any) => [cast.consumption.targets[0].value, cast.spell.challenge.save])).toEqual([["1", "18"], ["1", "18"]]);
     const boots = named(ItemEnrichers.PathfindersBoots, "Pathfinder's Boots");
-    expect(names(boots)).toEqual(["Cast Feather Fall", "Cast Jump", "Cast Shield"]);
+    expect(names(boots)).toEqual([]);
     expect(boots.override).toMatchObject({ uses: { max: "7", recovery: [{ period: "dawn", formula: "1d6 + 1" }] } });
-  });
-
-  it("drops the crown's fallback for a spell it casts, keeping the fallback for the rest", async () => {
-    const data = { name: "Crown of Majesty", type: "equipment", system: { activities: {
-      command: { type: "cast", name: "Command (Crown of Majesty)", spell: { uuid: "Compendium.test.spells.Item.command" }, consumption: { targets: [] } },
-      commandFallback: { type: "utility", name: "Cast Command", consumption: { targets: [] } },
-      charmFallback: { type: "utility", name: "Cast Charm Person", consumption: { targets: [] } },
-    } } };
-    await named(ItemEnrichers.CrownOfMajesty, "Crown of Majesty", { data }).cleanup();
-    expect(Object.keys(data.system.activities)).toEqual(["command", "charmFallback"]);
   });
 
   it("gives the visionary's cloak truesight only through raising the hood", () => {
@@ -7945,7 +7868,7 @@ describe("Where Evil Lives item pass (2026-12-03)", () => {
     ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
   });
   const weapon = (Enricher: TEnricher, name: string, system: Record<string, any> = {}) => named(Enricher, name, { data: { name, type: "weapon", system }, parsingType: "weapon" });
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init.name);
 
   it("gives the WEL items DDB sends no limited use their text's pools, for character imports", () => {
     for (const [Enricher, name, max, recovery, isWeapon] of [
@@ -8000,11 +7923,10 @@ describe("Where Evil Lives item pass (2026-12-03)", () => {
 
   it("drops the crucible's +11 from every melee attack, keeping it on the lava's own attack", async () => {
     const crucible = named(ItemEnrichers.LavaCrucible, "Lava Crucible");
-    expect(names(crucible)).toEqual(["Fill with Lava", "Lava Attack", "Cast Scrying", "Cast Conjure Elemental"]);
+    expect(names(crucible)).toEqual(["Fill with Lava", "Lava Attack"]);
     expect(crucible.additionalActivities[1].overrides.data.attack).toMatchObject({ bonus: "11", flat: true });
     expect(crucible.additionalActivities[1].build.targetOverride.affects.type).toBe("creatureOrObject");
-    // the casts keep their casting times, and scrying saves against the crucible's DC 20, not the caster's
-    expect(crucible.additionalActivities[2].build.activationOverride).toMatchObject({ type: "minute", value: 10 });
+    // scrying saves against the crucible's DC 20, not the caster's
     const crucibleCasts = await parsedCasts(ItemEnrichers.LavaCrucible, ["Scrying", "Conjure Elemental"], {
       name: "Lava Crucible",
       is2014: true,
@@ -8022,7 +7944,7 @@ describe("Where Evil Lives item pass (2026-12-03)", () => {
 
   it("casts the rod's spells once each per dusk, and speak with dead at will", async () => {
     const rod = named(ItemEnrichers.RodOfTheSovereignsServant, "Rod of the Sovereigns' Servant");
-    expect(rod.additionalActivities.filter((activity: any) => activity.init.type === "cast")).toEqual([]);
+    expect(rod.additionalActivities).toBeNull();
     const casts = Object.values(await parsedCasts(ItemEnrichers.RodOfTheSovereignsServant, ["Speak with Dead", "Animate Dead", "Bestow Curse", "Geas", "Raise Dead"], {
       name: "Rod of the Sovereigns' Servant",
       is2014: true,
@@ -8030,9 +7952,6 @@ describe("Where Evil Lives item pass (2026-12-03)", () => {
     }));
     expect(casts[0]).toMatchObject({ uses: { max: "" }, consumption: { targets: [] } });
     expect(casts[1].spell.level).toBe(5);
-    // a fallback shows the spell's own casting time
-    const fallbacks = rod.additionalActivities.filter((activity: any) => activity.init.name.startsWith("Cast "));
-    expect(fallbacks.find((activity: any) => activity.init.name === "Cast Raise Dead").build.activationOverride).toMatchObject({ type: "hour", value: 1 });
     for (const cast of casts.slice(1)) {
       expect(cast.uses).toMatchObject({ max: "1", recovery: [{ period: "dusk" }] });
     }
@@ -8040,8 +7959,7 @@ describe("Where Evil Lives item pass (2026-12-03)", () => {
 
   it("casts the wand's restorations and the staff's spells on charges", async () => {
     const wand = named(ItemEnrichers.WandOfRestoration, "Wand of Restoration");
-    expect(names(wand)).toEqual(["Cast Lesser Restoration", "Cast Greater Restoration", "Last Charge Check"]);
-    expect(wand.additionalActivities[1].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "4" });
+    expect(names(wand)).toEqual(["Last Charge Check"]);
     const { "Greater Restoration": greater } = await parsedCasts(ItemEnrichers.WandOfRestoration, ["Greater Restoration"], {
       name: "Wand of Restoration",
       is2014: true,
@@ -8049,7 +7967,6 @@ describe("Where Evil Lives item pass (2026-12-03)", () => {
     });
     expect(greater.consumption.targets).toMatchObject([{ type: "itemUses", value: "4" }]);
     const staff = weapon(ItemEnrichers.SunEaterStaff, "Sun Eater Staff");
-    expect(names(staff)).toContain("Cast Melf's Acid Arrow");
     expect(names(staff)).not.toContain("Melf's Acid Arrow");
     const immunity = staff.effects.find((effect: any) => effect.activityMatch === "Fire Immunity");
     expect(immunity).toMatchObject({ options: { transfer: false, expiry: "sourceStart" } });
@@ -8059,7 +7976,7 @@ describe("Where Evil Lives item pass (2026-12-03)", () => {
   it("keeps the spear's parsed vines save and escape check beside its tree stride", () => {
     const spear = weapon(ItemEnrichers.SpearOfGaelWode, "Spear of Gael Wode");
     expect(spear.keepParsedActivities).toBe(true);
-    expect(names(spear)).toEqual(["Cast Tree Stride"]);
+    expect(names(spear)).toEqual([]);
     expect(spear.effects[0].changes).toEqual([expect.objectContaining({ key: "system.attributes.movement.ignoredDifficultTerrain", value: "all" })]);
   });
 
@@ -8168,7 +8085,7 @@ describe("Grim Hollow: Player Pack item pass (2026-12-03)", () => {
     ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "" } },
   });
   const weapon = (Enricher: TEnricher, name: string, is2014 = true) => named(Enricher, name, { data: { name, type: "weapon", system: {} }, parsingType: "weapon", is2014 });
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name ?? activity.overrides?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name ?? activity.overrides?.name);
 
   it("gives the charged items DDB sends no limited use their text's pools", () => {
     for (const [Enricher, name, is2014, max, recovery] of [
@@ -8332,7 +8249,7 @@ describe("Book of Ebon Tides item pass (2026-12-03)", () => {
     data,
     ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId, sourceType: 1 }] } },
   });
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name ?? activity.overrides?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name ?? activity.overrides?.name);
 
   it("gives the charged items DDB sends no limited use their text's pools", () => {
     for (const [Enricher, name, max, recovery] of [
@@ -8471,7 +8388,7 @@ describe("Book of Ebon Tides item pass (2026-12-03)", () => {
       ["system.skills.arc.bonuses.check", "@prof"], ["system.skills.his.bonuses.check", "@prof"], ["system.skills.rel.bonuses.check", "@prof"],
     ]);
     const dagger = named(ItemEnrichers.HecatesDagger, "Hecate's Dagger");
-    expect(dagger.additionalActivities.find((activity: any) => activity.init?.type === "cast" && activity.init.name === "Geas")).toBeUndefined();
+    expect((dagger.additionalActivities ?? []).find((activity: any) => activity.init?.type === "cast" && activity.init.name === "Geas")).toBeUndefined();
     const { Geas: geas } = await parsedCasts(ItemEnrichers.HecatesDagger, ["Geas"], {
       name: "Hecate's Dagger",
       is2014: true,
@@ -8553,8 +8470,6 @@ describe("Book of Ebon Tides item pass (2026-12-03)", () => {
     const data = { name: "Wand of Shadows", system: { activities: { cast: { type: "cast", name: "Darkbolt", spell: { uuid: "x" }, consumption: {} } } } };
     await build(ItemEnrichers.WandOfShadows, { name: data.name, is2014: true, data, ddbParser: { ...parser, data, parsingType: "wand", originalName: data.name, ddbName: data.name, ddbDefinition: { description: "" } } }).cleanup();
     expect(data.system.activities.cast).toMatchObject({ spell: { challenge: { save: "15", override: true } } });
-    const fallback = named(ItemEnrichers.WandOfShadows, "Wand of Shadows").additionalActivities.find((activity: any) => activity.init?.name === "Cast Darkbolt");
-    expect(fallback.overrides).toMatchObject({ addScalingMode: "amount", addConsumptionScalingMax: "5", itemConsumeValue: "1" });
     const mark = named(ItemEnrichers.ScepterWeapon, "Scepter Mace").additionalActivities.find((activity: any) => activity.init?.name === "Glowing Mark");
     expect(mark.build.targetOverride.affects.type).toBe("creatureOrObject");
     const frost = named(ItemEnrichers.FrostglowWeapon, "Frostglow Dagger").effects;
@@ -8589,7 +8504,7 @@ describe("Tales from the Shadows and The Lord of the Rings Roleplaying item pass
     data,
     ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId, sourceType: 1 }] } },
   });
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name ?? activity.overrides?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name ?? activity.overrides?.name);
 
   it("sets the pools DDB sends no limited use for, and clears the text pools each property replaces with its own", () => {
     expect(named(ItemEnrichers.CombinedMirrorShards, "Combined Mirror Shards").override).toMatchObject({ retainUseSpent: true, uses: { max: "3", recovery: [{ period: "day" }] } });
@@ -8626,10 +8541,10 @@ describe("Tales from the Shadows and The Lord of the Rings Roleplaying item pass
   it("gives Liliana's Rose its light, free spare the dying and once-per-long-rest properties", () => {
     const rose = named(ItemEnrichers.LilianasRose, "Liliana's Rose");
     expect(rose.activity).toMatchObject({ name: "Rose of Radiance", activationType: "bonus" });
-    expect(names(rose)).toEqual(["Cast Spare the Dying", "Spare the Dying", "Shared Suffering: Prick", "Shared Suffering: Heal", "Shared Suffering: Temporary Hit Points", "Inspiration of the Muse"]);
-    const prick = rose.additionalActivities[2];
+    expect(names(rose)).toEqual(["Spare the Dying", "Shared Suffering: Prick", "Shared Suffering: Heal", "Shared Suffering: Temporary Hit Points", "Inspiration of the Muse"]);
+    const prick = rose.additionalActivities[1];
     expect(prick.overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "lr" }] });
-    expect(rose.additionalActivities[4].overrides.data.healing).toMatchObject({ number: 2, denomination: 6, types: ["temphp"] });
+    expect(rose.additionalActivities[3].overrides.data.healing).toMatchObject({ number: 2, denomination: 6, types: ["temphp"] });
     expect(rose.effects.map((effect: any) => [effect.name, effect.options.transfer])).toEqual([
       ["Liliana's Rose: Candle Light", true],
       ["Liliana's Rose: Lantern Light", false],
@@ -8639,7 +8554,7 @@ describe("Tales from the Shadows and The Lord of the Rings Roleplaying item pass
   it("casts find steed at will from the coat and opts in to its Advantages", () => {
     const coat = named(ItemEnrichers.NightMessengersCoat, "Night Messenger's Coat");
     expect(coat.stopDefaultActivity).toBe(true);
-    expect(names(coat)).toEqual(["Cast Find Steed"]);
+    expect(names(coat)).toEqual([]);
     const [skill, , save] = coat.effects;
     expect(skill.ac5eChanges[0].value).toMatch(/^optin; skill\.sur;/);
     expect(save.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.save.advantage" });
@@ -8648,7 +8563,7 @@ describe("Tales from the Shadows and The Lord of the Rings Roleplaying item pass
 
   it("spends Radiant Blast's own use from the codex's AC5e damage type override", () => {
     const codex = named(ItemEnrichers.TheLuminousCodex, "The Luminous Codex");
-    expect(names(codex)).toEqual(["Radiant Blast", "Cast Light", "Cast Daylight", "Light", "Daylight"]);
+    expect(names(codex)).toEqual(["Radiant Blast", "Light", "Daylight"]);
     expect(codex.additionalActivities[0].overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "sr" }] });
     const [blast] = codex.effects;
     expect(blast.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.damage.typeOverride" });
@@ -8749,7 +8664,7 @@ describe("The Illrigger Revised item pass (2026-12-03)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 155, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
 
   it("reads the True Name tier from the record name, with or without DDB's comma", () => {
     expect(named(ItemEnrichers.TrueName, "True Name Longsword").tier).toBe(0);
@@ -8880,7 +8795,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, A and B (2026-12-03)", ()
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
 
   it("sets the pools DDB's payload has no limited use for", () => {
     const pool = (Enricher: TEnricher, name: string, parsingType?: string) => {
@@ -9413,7 +9328,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, C (2026-12-05)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("sets the pools DDB's payload has no limited use for", () => {
@@ -9691,7 +9606,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, D (2026-12-05)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("sets the pools DDB's payload has no limited use for", () => {
@@ -9960,7 +9875,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, E (2026-12-06)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("sets the pools DDB's payload has no limited use for", () => {
@@ -10104,14 +10019,16 @@ describe("The Griffon's Saddlebag: Book Two item pass, F (2026-12-06)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
-  it("sets the pools DDB's payload has no limited use for", () => {
+  it("sets the pools DDB's payload has no limited use for", async () => {
     // five petals and a single book, never regained
     expect(named(ItemEnrichers.FortunesFlower, "Fortune's Flower").override.uses).toMatchObject({ max: "5", recovery: [] });
-    // the glimmer is the petal's own action, so augury (or its fallback) takes none
-    expect(named(ItemEnrichers.FortunesFlower, "Fortune's Flower").additionalActivities[0].build.activationOverride.type).toBe("special");
+    // the glimmer is the petal's own action, so augury takes none
+    expect(names(named(ItemEnrichers.FortunesFlower, "Fortune's Flower"))).toEqual(["Augury"]);
+    const augury = await parsedCasts(ItemEnrichers.FortunesFlower, ["Augury"], { name: "Fortune's Flower" });
+    expect(augury.Augury.activation).toMatchObject({ type: "special", override: true });
     expect(named(ItemEnrichers.FocusBreaker, "Focus Breaker", "weapon").override.uses).toMatchObject({ max: "1", recovery: [] });
   });
 
@@ -10201,8 +10118,8 @@ describe("The Griffon's Saddlebag: Book Two item pass, F (2026-12-06)", () => {
 
   it("casts the flamebreather's burning hands at DC 13 on the item's dawn use", async () => {
     const staff = named(ItemEnrichers.FlamebreatherStaff, "Flamebreather Staff", "weapon");
-    expect(staff.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Cast Burning Hands", "Burning Hands"]);
-    expect(staff.additionalActivities[1].overrides).toMatchObject({ addSpellUuid: "Burning Hands", addItemConsume: true, itemConsumeValue: "1" });
+    expect(staff.additionalActivities.map((activity: any) => activity.init.name)).toEqual(["Burning Hands"]);
+    expect(staff.additionalActivities[0].overrides).toMatchObject({ addSpellUuid: "Burning Hands", addItemConsume: true, itemConsumeValue: "1" });
     const casts = await parsedCasts(ItemEnrichers.FlamebreatherStaff, ["Burning Hands"], { name: "Flamebreather Staff" });
     expect(casts["Burning Hands"].spell.challenge).toMatchObject({ save: "13", override: true });
     expect(casts["Burning Hands"].consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
@@ -10226,7 +10143,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, F (2026-12-06)", () => {
     expect(shaken).toMatchObject({ ac5eNever: true, activityTypesMatch: ["attack"], changes: [{ key: "system.attributes.concentration.roll.mode", value: "-1" }] });
     // the save the hit forces comes at once, so the rider lapses with the wielder's turn
     expect(shaken.options).toMatchObject({ durationSeconds: 6, expiry: "sourceEnd" });
-    expect(maul.additionalActivities[1]).toMatchObject({ init: { name: "Dispel Magic" }, build: { spellOverride: { level: 5 } } });
+    expect(maul.additionalActivities[0]).toMatchObject({ init: { name: "Dispel Magic" }, build: { spellOverride: { level: 5 } } });
     const casts = await parsedCasts(ItemEnrichers.FocusBreaker, ["Dispel Magic"], { name: "Focus Breaker" });
     expect(casts["Dispel Magic"]).toMatchObject({ range: { units: "self" }, target: { template: { type: "radius", size: "60" } }, spell: { level: 5 } });
   });
@@ -10296,7 +10213,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, G (2026-12-06)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("passes the gauntlets' stored condition until the end of your next turn", () => {
@@ -10673,9 +10590,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, G (2026-12-06)", () => {
     expect(shroud.activity.data.attack).toMatchObject({ bonus: "5", flat: true, type: { value: "ranged", classification: "spell" } });
     expect(shroud.activity.data.damage.parts[0]).toMatchObject({ number: 2, denomination: 4, bonus: "3", types: ["force"] });
     expect(shroud.activity.data.visibility).toEqual({ requireMagic: true });
-    expect(names(shroud)).toEqual(["Cast Feather Fall", "Feather Fall"]);
-    // the fallback has the cast's once-a-dawn use, not the cloak's charges
-    expect(shroud.additionalActivities[0].overrides).toMatchObject({ addActivityConsume: true, noConsumeTargets: false, data: { uses: { max: "1", recovery: [{ period: "dawn" }] } } });
+    expect(names(shroud)).toEqual(["Feather Fall"]);
     expect(effect(shroud, "Great Owl's Shroud: Feather Range").ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.range", value: "short=30; long=120; item.identifier === 'ddbimporter-self-identifier'" });
     const casts = await parsedCasts(ItemEnrichers.GreatOwlsShroud, ["Feather Fall"], { name: "Great Owl's Shroud" });
     expect(casts["Feather Fall"]).toMatchObject({ activation: { type: "reaction" }, range: { units: "self" }, target: { affects: { type: "self" } } });
@@ -10716,7 +10631,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, H (2026-12-06)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("splatters the quill's ink to blind until the end of the target's next turn", () => {
@@ -11021,7 +10936,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, I to K (2026-12-06)", () 
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("spends one of the silverware's three charges per poisoned dish, with no recovery period", () => {
@@ -11146,7 +11061,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, L (2026-12-06)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("calls the ghost ship without DDB's template and sends it back by command phrase", () => {
@@ -11158,11 +11073,11 @@ describe("The Griffon's Saddlebag: Book Two item pass, L (2026-12-06)", () => {
   it("steals a face with a disguise self cast and a Wisdom save against every check", () => {
     const dagger = named(ItemEnrichers.LamianFacestealer, "Lamian Facestealer", "weapon");
     expect(dagger.addAutoAdditionalActivities).toBe(false);
-    expect(names(dagger)).toEqual(["Cast Disguise Self", "Disguise Self", "Stolen Face", "See Through the Stolen Face"]);
-    expect(dagger.additionalActivities[3].build.checkOverride).toMatchObject({ ability: "int", associated: ["inv"], dc: { formula: "15" } });
+    expect(names(dagger)).toEqual(["Disguise Self", "Stolen Face", "See Through the Stolen Face"]);
+    expect(dagger.additionalActivities[2].build.checkOverride).toMatchObject({ ability: "int", associated: ["inv"], dc: { formula: "15" } });
     // the dagger's check carries the DC 15, so the cast sets none
-    expect(dagger.additionalActivities[1].build.spellOverride.challenge).toMatchObject({ override: false });
-    const stolen = dagger.additionalActivities[2];
+    expect(dagger.additionalActivities[0].build.spellOverride.challenge).toMatchObject({ override: false });
+    const stolen = dagger.additionalActivities[1];
     expect(stolen.build.saveOverride).toMatchObject({ ability: ["wis"], dc: { formula: "15" } });
     const face = effect(dagger, "Lamian Facestealer: Stolen Face");
     expect(face.activityMatch).toBe("Stolen Face");
@@ -11260,7 +11175,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, M (2026-12-06)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("telescopes the priest's mace into a quarterstaff", () => {
@@ -11313,9 +11228,9 @@ describe("The Griffon's Saddlebag: Book Two item pass, M (2026-12-06)", () => {
 
   it("disguises with the vanity's 3 uses and carries its own DC 13 check", () => {
     const vanity = named(ItemEnrichers.MagnificentPocketVanity, "Magnificent Pocket Vanity");
-    expect(names(vanity)).toEqual(["Cast Disguise Self", "Disguise Self", "Random Appearance", "See Through the Disguise"]);
+    expect(names(vanity)).toEqual(["Disguise Self", "Random Appearance", "See Through the Disguise"]);
     expect(vanity.override.uses).toMatchObject({ max: "3", recovery: [] });
-    expect(vanity.additionalActivities[3].build.checkOverride).toMatchObject({ ability: "int", associated: ["inv"], dc: { formula: "13" } });
+    expect(vanity.additionalActivities[2].build.checkOverride).toMatchObject({ ability: "int", associated: ["inv"], dc: { formula: "13" } });
   });
 
   it("grips with the mandible bident and clamps down on the held creature", () => {
@@ -12057,7 +11972,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, N and O (2026-12-06)", ()
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("starts the nightmare flask empty and gains a nightmare as a negative spend", () => {
@@ -12209,7 +12124,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, P and Q (2026-12-06)", ()
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("throws six revisibility bombs that reveal the invisible", () => {
@@ -12339,7 +12254,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, R (2026-12-06)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("restores spent hit dice by rarity with a negative hit dice spend", () => {
@@ -12527,7 +12442,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 1 (2026-12-06)", (
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] }, ...extra },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
   it("keeps the sagittarian vestments' touch unattuned and curses the wearer on attuning", async () => {
@@ -12766,7 +12681,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 2 (2026-12-07)", (
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
   const runFunc = (enricher: any, activities: Record<string, any>, system: Record<string, any> = {}): any => {
     const data = { name: enricher.name, system: { ...system, activities } };
@@ -13012,7 +12927,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, T (2026-12-07)", () => {
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
   const runFunc = (enricher: any, activities: Record<string, any>, system: Record<string, any> = {}): any => {
     const data = { name: enricher.name, system: { ...system, activities } };
@@ -13144,7 +13059,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, U and V (2026-12-07)", ()
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }], ...definition } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
   const changeValue = (hint: any, key: string) => hint.changes.find((change: any) => change.key === key)?.value;
 
@@ -13320,7 +13235,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
@@ -13375,8 +13290,6 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
     expect(ranged.build.spellOverride.spellbook).toBe(false);
     expect(ranged.overrides).toMatchObject({ addSpellUuid: "Inflict Wounds", itemConsumeValue: "2", addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value - 1" });
     expect(ranged.overrides.data.range).toMatchObject({ value: "30", units: "ft" });
-    // the fallback, kept when the spell does not link, scales its charges the same way
-    expect(activity(wand, "Cast Inflict Wounds").overrides).toMatchObject({ itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value" });
     const resistance = effect(wand, "Wand of Necrosis: Necrotic Resistance");
     expect(resistance.options.transfer).toBe(true);
     expect(JSON.parse(resistance.data.system.conditions)).toEqual({ k: "item.uses.spent", o: "lt", v: 7 });
@@ -13385,7 +13298,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
   it("strings a puppet with one charge per string and an effect per strung place", () => {
     const wand = named(ItemEnrichers.WandOfPuppetry, "Wand of Puppetry");
     expect(wand.activity.name).toBe("Break Free");
-    expect(names(wand)).toEqual(["Attach Strings", "Strung Arm", "Drop Items", "Force Speech", "Cast Dominate Person", "Last Charge Check"]);
+    expect(names(wand)).toEqual(["Attach Strings", "Strung Arm", "Drop Items", "Force Speech", "Last Charge Check"]);
     const attach = activity(wand, "Attach Strings");
     // as many strings as the target has limbs and charges allow; midi asks which effect to apply
     expect(attach.overrides).toMatchObject({ itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "@item.uses.value", noeffect: false });
@@ -13434,19 +13347,20 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
     const anchor = named(ItemEnrichers.WarpAnchor, "Warp Anchor");
     expect(anchor.activity.name).toBe("Split or Recombine");
     expect(anchor.override.retainActivityUseSpent).toBe(true);
-    expect(activity(anchor, "Cast Teleport").overrides.data.uses).toEqual({ spent: 0, max: "1", recovery: [] });
-    // the fallback left when the spell is missing keeps the id a linked cast would have
+    expect(anchor.additionalActivities).toBeNull();
+    // the cast takes one stable id, which the item parse keeps when it turns a missing spell's cast
+    // into a "Cast Teleport" utility, so a spent use carries over either way
     const anchorData: any = {
       name: "Warp Anchor",
       type: "equipment",
-      system: { activities: { fallback0000000: { _id: "fallback0000000", type: "utility", name: "Cast Teleport", uses: { spent: 1, max: "1", recovery: [] } } } },
+      system: { activities: { cast00000000000: { _id: "cast00000000000", type: "cast", name: "Teleport (Warp Anchor)", spell: {}, uses: { spent: 0, max: "", recovery: [] } } } },
     };
     const unlinked = build(ItemEnrichers.WarpAnchor, { name: "Warp Anchor", is2014: true, data: anchorData, ddbParser: { ...parser, data: anchorData, originalName: "Warp Anchor" } });
     await unlinked.cleanup();
     const [stableId, survivor] = Object.entries(anchorData.system.activities)[0] as [string, any];
     expect(Object.keys(anchorData.system.activities)).toHaveLength(1);
-    expect(survivor).toMatchObject({ _id: stableId, name: "Cast Teleport", uses: { spent: 1 } });
-    expect(stableId).not.toBe("fallback0000000");
+    expect(stableId).toBe(itemActivityId("Warp Anchor Teleport"));
+    expect(survivor).toMatchObject({ _id: stableId, type: "cast", uses: { max: "1", recovery: [] }, range: { units: "self" } });
 
     const skin = named(ItemEnrichers.WaterskinOfVoices, "Waterskin of Voices");
     expect(skin.override.uses).toMatchObject({ max: "10", recovery: [] });
@@ -13491,7 +13405,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 2 (2026-12-07)", (
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 156, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
   const midiOff = (enricher: any) => enricher.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false);
@@ -13607,7 +13521,6 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 2 (2026-12-07)", (
   it("casts the harbinger's hunter's mark at three levels and leads the hunt on hit dice", () => {
     const armor = named(ItemEnrichers.YellowHarbingersPath, "Yellow Harbinger's Path (Hide)");
     const casts = armor.additionalActivities.filter((candidate: any) => candidate.init?.type === "cast");
-    expect(activity(armor, "Cast Hunter's Mark").overrides).toMatchObject({ itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "3" });
     expect(casts.map((cast: any) => [cast.init.name, cast.overrides.itemConsumeValue, cast.build.spellOverride.level, cast.build.spellOverride.spellbook])).toEqual([
       ["Hunter's Mark", "1", null, true],
       ["Hunter's Mark (3rd Level)", "2", 3, false],
@@ -13629,13 +13542,12 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 2 (2026-12-07)", (
 
     const blade = named(ItemEnrichers.XibalbanBlade, "Xibalban Blade", "weapon");
     expect(activity(blade, "Blood Drinker").overrides).toMatchObject({ allowCritical: true, data: { midiProperties: { otherActivityCompatible: false } } });
-    expect(names(blade)).toEqual(["Blood Drinker", "Cast Conjure Elemental"]);
+    expect(names(blade)).toEqual(["Blood Drinker"]);
 
     expect(named(ItemEnrichers.WyrmlingWristlet, "Wyrmling Wristlet").override.uses).toMatchObject({ max: "9", recovery: [] });
     const boots = named(ItemEnrichers.WindRiders, "Wind Riders");
     expect(boots.stopDefaultActivity).toBe(true);
     expect(boots.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
-    expect(activity(boots, "Cast Gaseous Form").overrides.data.duration).toMatchObject({ value: "1", units: "minute", concentration: true });
     expect(named(ItemEnrichers.WindUpMerchant, "Wind-Up Merchant").activity.data.roll.formula).toBe("3d12");
     expect(named(ItemEnrichers.WispCloak, "Wisp Cloak").activity.data.range).toMatchObject({ value: "10", units: "ft" });
     expect(named(ItemEnrichers.WhispergustMote, "Whispergust Mote").activity.targetType).toBe("self");
@@ -13653,7 +13565,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
       ddbParser: { ...parser, data, parsingType, originalName: name, ddbName: name, ddbDefinition: { description: "", sources: [{ sourceId: 229, sourceType: 1 }] } },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
   const midiOff = (enricher: any) => enricher.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false);
@@ -13737,7 +13649,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     const mirror = named(ItemEnrichers.ArcaneMirror, "Arcane Mirror");
     expect(mirror.activity).toMatchObject({ activationType: "reaction", addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "6" });
     expect(mirror.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 1, denomination: 8, scaling: { mode: "whole", number: 1 } }] });
-    expect(names(mirror)).toEqual(["Shield", "Cast Shield"]);
+    expect(names(mirror)).toEqual(["Shield"]);
     expect(activity(mirror, "Shield").overrides.data.uses.recovery).toEqual([{ period: "sr", type: "recoverAll" }]);
     const casts = await parsedCasts(ItemEnrichers.ArcaneMirror, ["Shield"]);
     expect(casts.Shield.activation).toMatchObject({ type: "reaction", override: true });
@@ -13758,7 +13670,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     // the curse strikes when the boots go on, before attunement
     expect(boots.activity).toMatchObject({ name: "Curse", noConsumeTargets: true, data: { visibility: { requireMagic: false }, damage: { onSave: "none" } } });
     expect(boots.activity.data.damage.parts).toHaveLength(1);
-    expect(names(boots)).toEqual(["Tear Free", "Cast Expeditious Retreat", "Cast Misty Step"]);
+    expect(names(boots)).toEqual(["Tear Free"]);
     // cursed boots can come off before they are ever attuned
     expect(activity(boots, "Tear Free").overrides.data.visibility).toEqual({ requireMagic: false });
     // the curse penalties come with the failed save, not with wearing the boots
@@ -13775,7 +13687,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     expect(bird.clearAutoEffects).toBe(true);
     expect(bird.activity).toMatchObject({ addActivityConsume: true, data: { uses: { max: "1", recovery: [] }, duration: { concentration: true } } });
     const brooch = named(ItemEnrichers.BroochOfManySizes, "Brooch of Many Sizes");
-    expect(names(brooch)).toEqual(["Overload", "Cast Enlarge/Reduce", "Overload Backlash"]);
+    expect(names(brooch)).toEqual(["Overload", "Overload Backlash"]);
     expect(activity(brooch, "Overload").overrides).toMatchObject({ noConsumeTargets: false, addActivityConsume: true, data: { uses: { max: "1", recovery: [] } } });
     expect(effect(brooch, "Brooch of Many Sizes: Overload Backlash")).toMatchObject({ statuses: ["Incapacitated"], options: { expiry: "sourceEnd" } });
     const band = named(ItemEnrichers.BandOfMirroredEssence, "Band of Mirrored Essence");
@@ -13819,15 +13731,12 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     expect(doc.system.activities.d.attack).toMatchObject({ bonus: "", type: { classification: "weapon" } });
   });
 
-  it("leaves a fallback for every cast the circlet, goggles and pendant make", async () => {
-    expect(names(named(ItemEnrichers.AvianCirclet, "Avian Circlet"))).toEqual(["Cast Animal Messenger", "Cast Speak with Animals"]);
+  it("limits the circlet's casts to creatures with a Fly Speed, and builds no activities for DDB's casts", async () => {
+    expect(names(named(ItemEnrichers.AvianCirclet, "Avian Circlet"))).toEqual([]);
     const avianCasts = await parsedCasts(ItemEnrichers.AvianCirclet, ["Animal Messenger", "Speak with Animals"]);
     for (const cast of Object.values(avianCasts)) expect(cast.activation.condition).toContain("Fly Speed");
-    const goggles = named(ItemEnrichers.BloodscryerOculus, "Bloodscryer Oculus");
-    expect(names(goggles)).toEqual(["Cast Hunter's Mark", "Cast Locate Creature", "Cast Scrying"]);
-    expect(activity(goggles, "Cast Scrying").overrides.data.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
-    const pendant = named(ItemEnrichers.BorealPendant, "Boreal Pendant");
-    expect(pendant.additionalActivities.map((cast: any) => cast.overrides.itemConsumeValue)).toEqual(["1", "1", "3", "4"]);
+    expect(names(named(ItemEnrichers.BloodscryerOculus, "Bloodscryer Oculus"))).toEqual([]);
+    expect(names(named(ItemEnrichers.BorealPendant, "Boreal Pendant"))).toEqual([]);
   });
 
   it("deploys the net on a primed hit with no action and frees creatures from the net and the rope", () => {
@@ -13898,7 +13807,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
       },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
   // "a Fly Speed of 30 feet, or 30 more": add covers both
@@ -13943,7 +13852,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
 
   it("lets the bowstaff become a longbow and strike with Intelligence", () => {
     const staff = named(ItemEnrichers.ArcanistsBowstaff, "Arcanist's Bowstaff", "weapon");
-    expect(names(staff)).toEqual(["Bow Form", "Intelligence Strike", "Cast Magic Missile"]);
+    expect(names(staff)).toEqual(["Bow Form", "Intelligence Strike"]);
     // an optional ability is its own attack, never an override of the staff's
     expect(activity(staff, "Intelligence Strike").overrides.data.attack.ability).toBe("int");
     expect(activity(staff, "Bow Form").overrides.data).toMatchObject({ enchant: { self: true }, visibility: { requireMagic: true } });
@@ -14073,7 +13982,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
     }
   });
 
-  it("colours the chromacloth's sling damage and leaves its fallbacks to the faefly's casts", () => {
+  it("colours the chromacloth's sling damage and builds the faefly's casts", () => {
     const cloth = named(ItemEnrichers.Chromacloth, "Chromacloth", "weapon");
     const doc = { system: { damage: { base: { number: 1, denomination: 4, types: ["bludgeoning"] } } } };
     cloth.override.func({ enricher: { data: doc } });
@@ -14086,8 +13995,8 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
     expect(new Set(cloth.effects.map((profile: any) => profile.data._id)).size).toBe(4);
     const faefly = named(ItemEnrichers.ClockworkFaefly, "Clockwork Faefly");
     expect(faefly.activity).toMatchObject({ name: "Wind Up", activationType: "bonus" });
-    // DDB ships no casts for the faefly, so the enricher builds both and a fallback for each
-    expect(names(faefly)).toEqual(["Fly", "Cast Light", "Cast Faerie Fire", "Light", "Faerie Fire"]);
+    // DDB ships no casts for the faefly, so the enricher builds both
+    expect(names(faefly)).toEqual(["Fly", "Light", "Faerie Fire"]);
   });
 
   it("keeps every weapon side activity off midi's hit path", () => {
@@ -14101,7 +14010,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
       [ItemEnrichers.DragonTamerLance, "Dragon Tamer Lance"],
       [ItemEnrichers.CryptKeeperGlaive, "Crypt Keeper Glaive"],
       [ItemEnrichers.CinnabarRapier, "Cinnabar Rapier"],
-      [ItemEnrichers.ArchitectsDisdain, "Architect's Disdain"],
     ] as const) {
       const weapon = named(Enricher, name, "weapon");
       const sides = weapon.additionalActivities.filter((candidate: any) => !["attack", "cast", "ddbmacro"].includes(candidate.init.type));
@@ -14144,43 +14052,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
     expect(names(crook)).toContain("Transform");
   });
 
-  it("stands a Cast X utility in for each DDB cast, dropped once the spell links", async () => {
-    const expected: [TEnricher, string, string, string, string, boolean][] = [
-      [ItemEnrichers.AbjurersGilder, "Abjurer's Gilder", "wondrous", "Shield", "reaction", false],
-      [ItemEnrichers.CircletOfTheHuntsmansThirdEye, "Circlet of the Huntsman's Third Eye", "wondrous", "Hunter's Mark", "bonus", true],
-      [ItemEnrichers.CoilCrook, "Coil Crook", "weapon", "Rope Trick", "action", false],
-      [ItemEnrichers.CouatlHeraldsRadiance, "Couatl Herald's Radiance", "weapon", "Shield", "reaction", true],
-      [ItemEnrichers.CouatlHeraldsRadiance, "Couatl Herald's Radiance", "weapon", "Sanctuary", "bonus", true],
-      [ItemEnrichers.CrownOfDeepWinter, "Crown of Deep Winter", "wondrous", "Fire Shield", "action", false],
-      [ItemEnrichers.DarkFathomArmor, "Dark Fathom Armor", "armor", "Evard's Black Tentacles", "action", false],
-      [ItemEnrichers.DirestoneDwarvenPick, "Direstone Dwarven Pick", "weapon", "Stone Shape", "action", true],
-      [ItemEnrichers.DragonTamerLance, "Dragon Tamer Lance", "weapon", "Find Steed", "action", false],
-      [ItemEnrichers.DruidicThrowingClub, "Druidic Throwing Club", "weapon", "Shillelagh", "bonus", false],
-    ];
-    for (const [Enricher, name, parsingType, spell, activation, charge] of expected) {
-      const fallback = activity(named(Enricher, name, parsingType), `Cast ${spell}`);
-      expect(fallback, name).toBeDefined();
-      expect(fallback.build.activationOverride.type, name).toBe(activation);
-      expect(fallback.overrides, name).toMatchObject({ addItemConsume: charge, data: { visibility: { requireMagic: true } } });
-      if (parsingType === "weapon") expect(fallback.overrides.data.midiProperties.otherActivityCompatible, name).toBe(false);
-    }
-    // like the linked cast, the gilder's fallback spends one of your own level 1 slots
-    expect(activity(named(ItemEnrichers.AbjurersGilder, "Abjurer's Gilder"), "Cast Shield").overrides.additionalConsumptionTargets)
-      .toEqual([expect.objectContaining({ type: "spellSlots", target: "1", value: "1" })]);
-    // own-use casts recover with the item's period; at-will ones spend nothing
-    expect(activity(named(ItemEnrichers.DarkFathomArmor, "Dark Fathom Armor", "armor"), "Cast Evard's Black Tentacles").overrides.data.uses.recovery[0].period).toBe("dusk");
-    expect(activity(named(ItemEnrichers.DruidicThrowingClub, "Druidic Throwing Club", "weapon"), "Cast Shillelagh").overrides.data.uses).toBeUndefined();
-    expect(names(named(ItemEnrichers.CouatlHeraldsRadiance, "Couatl Herald's Radiance"))).toHaveLength(6);
-
-    const activities: Record<string, any> = {
-      cast0: { type: "cast", name: "Find Steed (Dragon Tamer Lance)", consumption: { targets: [] }, spell: { uuid: "Compendium.test.spells.Item.cast0", challenge: {} } },
-      fallback: { type: "utility", name: "Cast Find Steed" },
-    };
-    const data = { name: "Dragon Tamer Lance", system: { activities } };
-    await build(ItemEnrichers.DragonTamerLance, { data, ddbParser: { data } }).cleanup();
-    expect(Object.keys(activities)).toEqual(["cast0"]);
-  });
-
   it("clears the bowstaff's attack type so Bow Form's ranged type applies", async () => {
     const activities: Record<string, any> = {
       attack: { type: "attack", name: "", attack: { type: { value: "melee", classification: "weapon" } } },
@@ -14218,7 +14089,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", ()
       },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
@@ -14270,7 +14141,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", ()
     expect(galea.activity.data.uses).toEqual({ spent: 0, max: "2", recovery: [{ period: "day", type: "formula", formula: "1" }] });
     expect(galea.activity.data.target.template).toMatchObject({ type: "radius", size: "10" });
     expect(activity(galea, "From the Ashes: Healing").build.healingPart).toMatchObject({ bonus: "14", types: ["healing"] });
-    expect(names(galea)).toEqual(expect.arrayContaining(["Cast Death Ward", "Cast Flame Strike", "Cast Healing Word", "Cast Fire Shield"]));
     expect(effect(galea, "Galea of the Soulfire Phoenix: Flames").options.disabled).toBe(true);
     const casts = await parsedCasts(ItemEnrichers.GaleaOfTheSoulfirePhoenix, ["Healing Word", "Fire Shield"]);
     expect(casts["Healing Word"].spell).toMatchObject({ level: 2, challenge: { save: "18", override: true } });
@@ -14377,10 +14247,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", ()
     expect(lance.Thunderwave.spell).toMatchObject({ level: 3, challenge: { save: "16" } });
     const hat = await parsedCasts(ItemEnrichers.HatTrick, ["Prestidigitation"]);
     expect(hat.Prestidigitation.consumption.targets).toEqual([]);
-    // Cast X fallbacks stand in for retimed casts whose spell is missing
-    expect(names(named(ItemEnrichers.HatTrick, "Hat Trick"))).toEqual(["Cast Find Familiar", "Cast Prestidigitation"]);
-    expect(names(named(ItemEnrichers.HandOfTheMaster, "Hand of the Master"))).toEqual(["Cast Mage Hand"]);
-    expect(names(named(ItemEnrichers.EdibleBookOfRecipes, "Edible Book of Recipes"))).toContain("Cast Heroes' Feast");
   });
 
   it("drops DDB's always-on stand-ins for the ear cuff's bite and the eye's darkvision", () => {
@@ -14453,7 +14319,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", ()
     expect(strike.overrides.data.damage).toMatchObject({ includeBase: true, parts: [{ custom: { formula: "1" }, types: ["slashing"] }] });
     expect(activity(axe, "Hold the Hex").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
     const lance = named(ItemEnrichers.HurricaneLance, "Hurricane Lance", "weapon");
-    expect(names(lance)).toContain("Cast Thunderwave");
     for (const side of lance.additionalActivities) expect(side.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
   });
 
@@ -14491,7 +14356,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 4 (2026-12-07)", ()
       },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
@@ -14622,7 +14487,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 4 (2026-12-07)", ()
     for (const name of ["Curse: Rolled a 1", "Changed Voice"]) {
       expect(activity(mask, name).overrides.data.visibility.requireMagic, name).toBe(false);
     }
-    expect(activity(mask, "Cast Fear").overrides.data?.visibility?.requireMagic).not.toBe(false);
     const periapt = named(ItemEnrichers.PeriaptOfReflection, "Periapt of Reflection", "wondrous", "equipment", true);
     expect(activity(periapt, "Curse: Insecurity").overrides.data.visibility.requireMagic).toBe(false);
   });
@@ -14704,7 +14568,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 5 (2026-12-07)", ()
       },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
 
@@ -14752,7 +14616,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 5 (2026-12-07)", ()
     const weapon = { system: { properties: ["amm", "lod", "two", "mgc"] } };
     crossbow.override.func({ enricher: { data: weapon } });
     expect(weapon.system.properties).toEqual(["amm", "two", "mgc"]);
-    expect(names(crossbow)).toEqual(["Tether", "Strain Against the Tether", "Curse: Urge to Craft", "Cast Mending"]);
+    expect(names(crossbow)).toEqual(["Tether", "Strain Against the Tether", "Curse: Urge to Craft"]);
     expect(activity(crossbow, "Tether").overrides.itemConsumeValue).toBe("1");
   });
 
@@ -14817,7 +14681,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 5 (2026-12-07)", ()
     expect(effect(ink, "Retaliating Shield of Ink: Blinded").activitiesMatch).toHaveLength(2);
   });
 
-  it("makes reviewed activations, uses and fallbacks match the text", () => {
+  it("makes reviewed activations and uses match the text", () => {
     const pierce = activity(named(ItemEnrichers.PlanarRapier, "Planar Rapier", "weapon", "weapon", true), "Pierce Through");
     expect(pierce.build.activationOverride).toMatchObject({ type: "special", value: null });
     expect(pierce.overrides.data.range).toMatchObject({ value: "10", units: "ft" });
@@ -14831,8 +14695,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 5 (2026-12-07)", ()
     const pipe = named(ItemEnrichers.ShadowsmokeDragonPipe, "Shadowsmoke Dragon Pipe", "wondrous", "equipment", true);
     expect(activity(pipe, "Use the Smoke Ring").build.activationOverride.type).toBe("bonus");
     expect(effect(pipe, "Shadowsmoke Dragon Pipe: Vanished").activitiesMatch).toEqual(["Blow a Smoke Ring", "Use the Smoke Ring"]);
-    expect(names(named(ItemEnrichers.RingsOfFireIceStoneAndWind, "Ring of Ice", "wondrous", "equipment", true))).toEqual(["Cast Wall of Ice"]);
-    expect(names(named(ItemEnrichers.RingsOfFireIceStoneAndWind, "Rings of Fire, Ice, Stone, and Wind", "wondrous", "equipment", true))).toHaveLength(4);
     const seething = named(ItemEnrichers.RingOfSeething, "Ring of Seething", "wondrous", "equipment", true);
     expect(seething.effects.filter((candidate: any) => candidate.name === "Ring of Seething: Curse: Wary")).toHaveLength(2);
   });
@@ -14844,7 +14706,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 5 (2026-12-07)", ()
     expect(activity(quickdraw, "Quick Shot").build.activationOverride.type).toBe("reaction");
     expect(activity(quickdraw, "Reload and Reset the Rings").overrides.itemConsumeValue).toBe("-@item.uses.spent");
     expect(activity(quickdraw, "Quick Shot").build.generateRange).toBe(false);
-    expect(names(named(ItemEnrichers.RingOfGestures, "Ring of Gestures"))).toEqual(["Cast Minor Illusion"]);
   });
 });
 
@@ -14866,7 +14727,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 6 (2026-12-07)", ()
       },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
   const keys = (hint: any) => hint.changes.map((change: any) => change.key);
@@ -14974,7 +14835,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 6 (2026-12-07)", ()
     expect(offMidi(named(ItemEnrichers.Snuff, "Snuff", "weapon", "weapon", true), "Snuff Out the Light")).toBe(false);
     expect(offMidi(named(ItemEnrichers.Thwackstaff, "Thwackstaff", "weapon", "weapon", true), "Punishing Parry")).toBe(false);
     const flail = named(ItemEnrichers.ThunderousFlail, "Thunderous Flail", "weapon", "weapon", true);
-    expect(names(flail)).toEqual(expect.arrayContaining(["Thunderous Strike: Released Ball", "Cast Thunderwave"]));
+    expect(names(flail)).toEqual(expect.arrayContaining(["Thunderous Strike: Released Ball"]));
     expect(offMidi(flail, "Recall the Ball")).toBe(false);
   });
 
@@ -15017,16 +14878,12 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 6 (2026-12-07)", ()
     expect(activity(net, "Touch the Net").overrides.data.visibility?.requireMagic).toBeUndefined();
   });
 
-  it("targets the shield's throws, sizes the quiver and falls back for the staff's and wand's casts", () => {
+  it("targets the shield's throws, sizes the quiver and times the wand's heroism hit points", () => {
     const shield = named(ItemEnrichers.StarmetalShield, "Starmetal Shield", "armor", "equipment", true);
     expect(activity(shield, names(shield)[0]).build.targetOverride.affects).toMatchObject({ count: "3", type: "any" });
     expect(activity(shield, names(shield)[0]).overrides.data.visibility.requireMagic).toBe(true);
     expect(named(ItemEnrichers.TethervineQuiver, "Tethervine Quiver", "wondrous", "container").override.data.system.capacity.count).toBe(20);
-    const mirage = named(ItemEnrichers.StaffOfTheMirage, "Staff of the Mirage", "staff", "weapon", true);
-    expect(activity(mirage, "Cast Hallucinatory Terrain").build.activationOverride).toMatchObject({ type: "minute", value: 10 });
-    expect(activity(mirage, "Cast Mislead").overrides.itemConsumeValue).toBe("5");
     const wand = named(ItemEnrichers.TalyardTheGreatsWandOfPower, "Talyard the Great's Wand of Power");
-    expect(names(wand)).toEqual(expect.arrayContaining(["Cast Heroism", "Cast Lesser Restoration", "Cast Thaumaturgy"]));
     expect(activity(wand, "Heroism: Temporary Hit Points").build.activationOverride.type).toBe("special");
     const timber = named(ItemEnrichers.Timber, "Timber", "weapon", "weapon", true);
     expect(activity(timber, "Lose the Charges").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
@@ -15051,7 +14908,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 7 (2026-12-07)", ()
       },
     });
   };
-  const names = (enricher: any) => enricher.additionalActivities.map((activity: any) => activity.init?.name);
+  const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
   const offMidi = (enricher: any, name: string) => activity(enricher, name).overrides.data.midiProperties.otherActivityCompatible;
@@ -15109,9 +14966,9 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 7 (2026-12-07)", ()
     expect(activity(lantern, "Reveal Last Moments").build.targetOverride.affects).toMatchObject({ count: "1", type: "object" });
   });
 
-  it("keeps windrazor's reactions off midi's hit path and falls back for its casts", () => {
+  it("keeps windrazor's reactions off midi's hit path", () => {
     const sword = named(ItemEnrichers.Windrazor, "Windrazor", "weapon", "weapon", true);
-    expect(names(sword)).toEqual(expect.arrayContaining(["Air Rend", "Sudden Storm", "Cast Heroism", "Cast Wind Wall"]));
+    expect(names(sword)).toEqual(expect.arrayContaining(["Air Rend", "Sudden Storm"]));
     expect(offMidi(sword, "Deflect the Projectile")).toBe(false);
     expect(activity(sword, "Sudden Storm").build.activationOverride.type).toBe("reaction");
     expect(activity(sword, "Heroism: Temporary Hit Points").build.activationOverride.type).toBe("special");
@@ -15172,8 +15029,6 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 7 (2026-12-07)", ()
     expect(activity(helm, "Overload").overrides.data.visibility.requireMagic).toBe(false);
     const trident = named(ItemEnrichers.TridentOfTheHydra, "Trident of the Hydra", "weapon", "weapon");
     expect(activity(trident, "Hydra Throw").build.generateRange).toBe(false);
-    const taiaha = named(ItemEnrichers.TorrentTaiaha, "Torrent Taiaha", "weapon", "weapon", true);
-    expect(offMidi(taiaha, "Cast Control Water")).toBe(false);
     const vigilus = named(ItemEnrichers.Vigilus, "Vigilus", "weapon", "weapon", true);
     expect(activity(vigilus, "Turret Shot").overrides.data.range).toMatchObject({ value: null, long: null, units: "spec" });
     const tub = named(ItemEnrichers.TubOfChurningAndFermentation, "Tub of Churning and Fermentation", "wondrous", "container");

@@ -1,8 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import {
-  castFallbacks,
-  dropCastFallbacks,
   itemActivity,
   itemCast,
   litWeaponEnchantment,
@@ -50,12 +48,6 @@ export default class IgnaciousTheSwordOfBurningTruth extends WeaponProperties {
           duration: { value: "", units: "spec", special: "Until you douse the blade, or drop or sheathe the sword" },
         },
       }),
-      ...castFallbacks([{
-        spell: IgnaciousTheSwordOfBurningTruth.SPELL,
-        dc: 20,
-        activationType: "special",
-        condition: IgnaciousTheSwordOfBurningTruth.DRAWN,
-      }]),
       ...(shippedItemSpellNames(this).includes(IgnaciousTheSwordOfBurningTruth.SPELL)
         ? []
         : [itemCast(IgnaciousTheSwordOfBurningTruth.SPELL, { dc: 20 })]),
@@ -77,7 +69,6 @@ export default class IgnaciousTheSwordOfBurningTruth extends WeaponProperties {
         },
       },
     });
-    dropCastFallbacks(this, [IgnaciousTheSwordOfBurningTruth.SPELL]);
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -90,5 +81,4 @@ export default class IgnaciousTheSwordOfBurningTruth extends WeaponProperties {
       description: "Radiant flames erupt from the blade, shedding bright light in a 40-foot radius and dim light for an additional 40 feet. While ablaze, the sword deals an extra 4d6 radiant damage to any target it hits.",
     });
   }
-
 }

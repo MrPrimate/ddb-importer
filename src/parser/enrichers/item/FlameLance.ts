@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemActivity, itemUses } from "./_ItemActivities";
+import { itemActivity, itemUses } from "./_ItemActivities";
 
 /**
  * Flame Lance (Dungeons of Drakkenheim): a +1 lance (DDB's) with a 5-charge tank (DDB's) that
@@ -13,7 +13,6 @@ export default class FlameLance extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks([{ spell: FlameLance.SPELL, charges: 1, dc: 15, condition: "1 charge for 1st level, a level higher for each additional charge" }]),
       itemActivity("Refill the Tank", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "action",
         activationCondition: "Pour a vial of alchemist's fire into the tank",
@@ -31,24 +30,18 @@ export default class FlameLance extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     const activities = (this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
     for (const activity of Object.values(activities)) {
-      const isCast = activity.type === "cast" && (activity.name ?? "").startsWith(FlameLance.SPELL);
-      // the fallback stands in for the cast when the spell is missing, so it spends charges alike
-      const isFallback = activity.type !== "cast" && activity.name === `Cast ${FlameLance.SPELL}`;
-      if (!isCast && !isFallback) continue;
+      if (activity.type !== "cast" || !(activity.name ?? "").startsWith(FlameLance.SPELL)) continue;
       foundry.utils.setProperty(activity, "consumption.targets", [
         { type: "itemUses", target: "", value: "1", scaling: { mode: "amount", formula: "" } },
       ]);
       foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "@item.uses.value" });
-      if (!isCast) continue;
       // a cast can carry a per-spell use of its own; the charges are the only cost
       activity.uses = { spent: 0, max: "", recovery: [] };
       foundry.utils.setProperty(activity, "spell.challenge", { save: "15", attack: null, override: true });
     }
-    dropCastFallbacks(this, [FlameLance.SPELL]);
   }
 
   override get override(): IDDBOverrideData {
     return { ...itemUses(this, "5"), retainActivityUseSpent: true };
   }
-
 }

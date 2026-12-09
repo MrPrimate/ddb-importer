@@ -1,13 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemFeature, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import { finishOwnUseCasts, itemFeature, ownUseCasts } from "./_ItemActivities";
 
 /**
  * Ardor and Zeal, twin artifact weapons in two printings: the Player Pack (150, 2014 rules) and the
  * Campaign Guide (208, 2024 rules), told apart by `is2014`. The +3, the extra damage and the condition
  * immunities are DDB's. A bonus action releases the weapon to hover, and while it hovers a bonus
  * action sends it up to 50 feet to make one attack (a copy of the weapon's attack on a bonus action)
- * or back to your hand. Its save spells are at DC 18, each spell once per dawn on its own use; a Cast utility per
- * spell stands in when the spell is not in the compendium. Each twin can be damaged only by the other
+ * or back to your hand. Its save spells are at DC 18, each spell once per dawn on its own use.
+ * Each twin can be damaged only by the other
  * (AC 21, 300 hit points), which stays in the description.
  */
 export default abstract class FatedTwinWeapon extends DDBEnricherData {
@@ -57,18 +57,15 @@ export default abstract class FatedTwinWeapon extends DDBEnricherData {
           },
         },
       },
-      ...ownUseCastFallbacks(this.casts),
       ...ownUseCasts(this, this.casts.filter((cast) => !FatedTwinWeapon.DESCRIPTION_SPELLS.includes(cast.spell))),
     ];
   }
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, this.casts);
-    dropOwnUseCastFallbacks(this, this.casts);
   }
 
   override get override(): IDDBOverrideData {
     return { retainActivityUseSpent: true };
   }
-
 }

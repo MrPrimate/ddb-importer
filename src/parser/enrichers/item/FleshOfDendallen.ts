@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemHeal, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { itemHeal, itemProperty, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Flesh of Dendallen (The Griffon's Saddlebag: Book One): 6 charges, 1d4 + 2 back at dusk (DDB's). A
@@ -55,7 +55,6 @@ export default class FleshOfDendallen extends DDBEnricherData {
         // the curse comes with first wearing it, not with attunement
         data: { visibility: { requireMagic: false } },
       }),
-      ...castFallbacks([{ spell: "False Life", charges: 1, activationType: "bonus", condition: FleshOfDendallen.CAST_CONDITION }]),
     ];
   }
 
@@ -73,7 +72,5 @@ export default class FleshOfDendallen extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, { "False Life": { activation: { type: "bonus", value: 1, condition: FleshOfDendallen.CAST_CONDITION } } });
-    dropCastFallbacks(this, ["False Life"]);
   }
-
 }

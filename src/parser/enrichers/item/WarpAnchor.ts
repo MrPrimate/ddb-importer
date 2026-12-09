@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemActivityId, itemCastSpellName, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
+import { itemActivityId, itemCastSpellName, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
 
 /**
  * Warp Anchor (The Griffon's Saddlebag: Book Two): the rod's first command word splits it into two
@@ -30,18 +30,6 @@ export default class WarpAnchor extends DDBEnricherData {
     };
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    const [fallback] = castFallbacks([{ spell: WarpAnchor.SPELL, condition: WarpAnchor.CONDITION }]);
-    // a fallback stands in for the cast, its one use restored by hand
-    fallback.overrides = {
-      ...fallback.overrides,
-      noConsumeTargets: false,
-      addActivityConsume: true,
-      data: { ...fallback.overrides?.data, uses: { spent: 0, max: "1", recovery: [] } },
-    };
-    return [fallback];
-  }
-
   override get override(): IDDBOverrideData {
     return { retainActivityUseSpent: true };
   }
@@ -55,24 +43,20 @@ export default class WarpAnchor extends DDBEnricherData {
         target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
       },
     });
-    dropCastFallbacks(this, [WarpAnchor.SPELL]);
     this.rekeyTeleport();
   }
 
   /**
-   * Gives whichever activity survives (the cast, or its fallback when the spell is missing) one
-   * stable id, as a re-import restores a spent use by id or name and the two differ in both.
+   * Gives the cast one stable id, which the item parse's stand-in for a missing spell keeps, as a
+   * re-import restores a spent use by id or name and the two differ in both.
    */
   rekeyTeleport(): void {
     const activities = (this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
-    const entry = Object.entries(activities).find(([, activity]) =>
-      (activity.type === "cast" && itemCastSpellName(activity) === WarpAnchor.SPELL) || activity.name === `Cast ${WarpAnchor.SPELL}`,
-    );
+    const entry = Object.entries(activities).find(([, activity]) => activity.type === "cast" && itemCastSpellName(activity) === WarpAnchor.SPELL);
     if (!entry) return;
     const [id, activity] = entry;
     const stable = itemActivityId("Warp Anchor Teleport");
     delete activities[id];
     activities[stable] = { ...activity, _id: stable };
   }
-
 }

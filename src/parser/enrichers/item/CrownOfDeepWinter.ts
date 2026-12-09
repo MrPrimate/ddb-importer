@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallbacks, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Crown of Deep Winter (The Griffon's Saddlebag: Book One): Resistance to cold damage (DDB's). Once per
@@ -29,20 +29,9 @@ export default class CrownOfDeepWinter extends DDBEnricherData {
     };
   }
 
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks([{ spell: "Fire Shield", activation: { type: "action", value: 1, condition: "The chill shield only" } }]);
-  }
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return this.castFallbackActivities;
-  }
-
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Fire Shield": { activation: { type: "action", value: 1, condition: "The chill shield only" } },
     });
-    dropCastFallbacks(this, ["Fire Shield"]);
   }
-
 }

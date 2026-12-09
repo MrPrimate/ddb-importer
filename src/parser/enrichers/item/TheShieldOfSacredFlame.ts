@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * The Shield of Sacred Flame, a Relic of Saint Vitruvio (Dungeons of Drakkenheim): 3 charges
@@ -25,7 +25,6 @@ export default class TheShieldOfSacredFlame extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const shipped = shippedItemSpellNames(this);
     return [
-      ...castFallbacks(TheShieldOfSacredFlame.CASTS.map((cast) => ({ ...cast, activationType: "reaction" as const, condition: TheShieldOfSacredFlame.TRIGGER }))),
       ...TheShieldOfSacredFlame.CASTS.filter((cast) => !shipped.includes(cast.spell)).map((cast) => itemCast(cast.spell, { charges: cast.charges })),
     ];
   }
@@ -35,11 +34,9 @@ export default class TheShieldOfSacredFlame extends DDBEnricherData {
     setItemCastDetails(this.data, {
       Counterspell: { activation: { type: "reaction", value: 1, condition: TheShieldOfSacredFlame.TRIGGER } },
     });
-    dropCastFallbacks(this, TheShieldOfSacredFlame.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "3", [{ period: "dawn", type: "recoverAll" }]);
   }
-
 }

@@ -1,15 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, finishOwnUseCasts, itemUses } from "./_ItemActivities";
+import { finishOwnUseCasts, itemUses } from "./_ItemActivities";
 
 /**
  * Boots of Haste (Tal'Dorei Campaign Setting Reborn): click the heels together to cast haste on
  * yourself as a bonus action once per dawn (its own use), without the lethargy when it ends; the
- * cast is DDB's item spell or the one read from the description. The parsed utility spends the item's dawn use instead (kept spent across a re-import) when the spell
- * is not in the compendium.
+ * cast is DDB's item spell or the one read from the description.
  */
 export default class BootsOfHaste extends DDBEnricherData {
-
-  static FALLBACK = "Cast Haste";
 
   static CASTS = [{
     spell: "Haste",
@@ -22,25 +19,11 @@ export default class BootsOfHaste extends DDBEnricherData {
     } as Omit<I5eActivityTarget, "override">,
   }];
 
-  override get activity(): IDDBActivityData {
-    return {
-      name: BootsOfHaste.FALLBACK,
-      activationType: "bonus",
-      activationCondition: "Cast haste on yourself; you don't suffer the lethargy when it ends",
-      addItemConsume: true,
-      targetSelf: true,
-      rangeSelf: true,
-      noTemplate: true,
-    };
-  }
-
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, BootsOfHaste.CASTS);
-    dropCastFallback(this, BootsOfHaste.CASTS[0].spell, BootsOfHaste.FALLBACK);
   }
 
   override get override(): IDDBOverrideData {
     return { ...itemUses(this, "1", [{ period: "dawn", type: "recoverAll", formula: "" }]), retainActivityUseSpent: true };
   }
-
 }

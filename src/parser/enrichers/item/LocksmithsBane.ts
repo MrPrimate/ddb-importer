@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 const NATURAL_ONE = "You roll a 1 on a Dexterity (Sleight of Hand) check to pick a lock with the lock pick: it casts knock on the lock, then turns to dust. If you change that roll, it becomes nonmagical instead and casts nothing";
 
@@ -9,12 +9,6 @@ const NATURAL_ONE = "You roll a 1 on a Dexterity (Sleight of Hand) check to pick
  * lock and destroys the pick (DDB's cast, made a special activation).
  */
 export default class LocksmithsBane extends DDBEnricherData {
-
-  static CASTS = [{ spell: "Knock", activationType: "special" as TActivationCost, condition: NATURAL_ONE }];
-
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks(LocksmithsBane.CASTS);
-  }
 
   override get effects(): IDDBEffectHint[] {
     return [{
@@ -37,7 +31,5 @@ export default class LocksmithsBane extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, { Knock: { activation: { type: "special", value: null, condition: NATURAL_ONE } } });
-    dropCastFallbacks(this, ["Knock"]);
   }
-
 }

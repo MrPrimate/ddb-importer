@@ -1,12 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  castFallbacks,
-  dropCastFallbacks,
-  itemHeal,
-  optinSaveAdvantage,
-  ownUseCastFallbacks,
-  setItemCastDetails,
-} from "./_ItemActivities";
+import { itemHeal, optinSaveAdvantage, setItemCastDetails } from "./_ItemActivities";
 
 const HEALING_WORD = "At level 2. The healing adds a +5 spellcasting ability modifier, not yours (by hand)";
 
@@ -28,17 +21,6 @@ export default class GaleaOfTheSoulfirePhoenix extends DDBEnricherData {
   static ASHES = "From the Ashes";
 
   static WINGS = "Flaming Wings";
-
-  static CHARGE_SPELLS = [
-    { spell: "Death Ward", charges: 3 },
-    { spell: "Flame Strike", charges: 4, dc: 18 },
-    { spell: "Healing Word", charges: 1, activationType: "bonus" as TActivationCost, activationValue: 1, condition: HEALING_WORD },
-  ];
-
-  static IGNITE = [{
-    spell: "Fire Shield",
-    activation: { type: "bonus" as TActivationCost, value: 1, condition: "Warm shield only: flaming wings give you a Fly Speed of 30 feet for the spell's duration" },
-  }];
 
   override get activity(): IDDBActivityData {
     return {
@@ -72,8 +54,6 @@ export default class GaleaOfTheSoulfirePhoenix extends DDBEnricherData {
         selfTarget: true,
         data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
-      ...castFallbacks(GaleaOfTheSoulfirePhoenix.CHARGE_SPELLS),
-      ...ownUseCastFallbacks(GaleaOfTheSoulfirePhoenix.IGNITE),
     ];
   }
 
@@ -112,8 +92,5 @@ export default class GaleaOfTheSoulfirePhoenix extends DDBEnricherData {
       },
       "Fire Shield": { dc: 18, activation: { type: "bonus", value: 1, condition: "Warm shield only" } },
     });
-    // DDB ships fire shield with its own dawn use, so the fallback only stands in for a missing spell
-    dropCastFallbacks(this, [...GaleaOfTheSoulfirePhoenix.CHARGE_SPELLS, ...GaleaOfTheSoulfirePhoenix.IGNITE].map((cast) => cast.spell));
   }
-
 }

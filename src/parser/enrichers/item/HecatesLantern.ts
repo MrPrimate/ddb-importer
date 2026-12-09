@@ -1,7 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  castFallbacks, dropCastFallbacks, itemFeature, itemProperty, itemUses, setItemCastCharges, setItemCastDetails,
-} from "./_ItemActivities";
+import { itemFeature, itemProperty, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
@@ -9,8 +7,7 @@ import { lastChargeCheck } from "./_LastChargeCheck";
  * Create Mire (5 charges) makes shadow mire in a 40-foot radius centred on you; Force Shift (3) forces
  * a shapeshifter within 120 feet to change form (DC 13 Charisma save if unwilling, the parsed save);
  * it casts moonbeam (2, at any point you can see) and child of light and darkness (8), DDB's item
- * spells or those read from the description, with a Cast utility per spell standing in when the
- * spell is not in the compendium. Spending the last charge risks the lantern vanishing on a d20.
+ * spells or those read from the description. Spending the last charge risks the lantern vanishing on a d20.
  */
 export default class HecatesLantern extends DDBEnricherData {
 
@@ -47,7 +44,6 @@ export default class HecatesLantern extends DDBEnricherData {
         noeffect: true,
         data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
-      ...castFallbacks(HecatesLantern.CASTS),
       lastChargeCheck(),
     ];
   }
@@ -55,12 +51,10 @@ export default class HecatesLantern extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, HecatesLantern.CASTS);
     setItemCastDetails(this.data, { Moonbeam: { range: { value: "", units: "spec", special: "Any point you can see" } } });
-    dropCastFallbacks(this, HecatesLantern.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     // DDB sends the item no limited use, so on a character import these are its only uses
     return itemUses(this, "12", [{ period: "dawn", type: "formula", formula: "1d12 + 1" }]);
   }
-
 }

@@ -1,12 +1,8 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
 
 interface IFeatherSpell {
   spell: string;
-  /** the 2014 spell's casting time, for its "Cast <Spell>" fallback */
-  activationType?: TActivationCost;
-  /** the spell calls for a saving throw, so its fallback names the helm's DC */
-  save?: boolean;
 }
 
 interface IFeatherCast extends IFeatherSpell {
@@ -19,16 +15,15 @@ interface IFeatherCast extends IFeatherSpell {
  * dawn (DDB's) spent on the gifting birdfolk's spells, with save DC 16 for any spell the helm casts.
  * The Luma feather casts a random 1st-level sorcerer spell, then a d20: a 20 refunds the charge, a 1
  * also targets you. DDB's unsuffixed record carries every feather, so it gets every feather's
- * spells. The casts are DDB's item spells or those read from the description, with a Cast utility
- * per spell standing in when the spell is not in the compendium.
+ * spells. The casts are DDB's item spells or those read from the description.
  */
 export default class FeatheredHelm extends DDBEnricherData {
 
   static FEATHERS: Record<string, IFeatherSpell[]> = {
-    Corvum: [{ spell: "Tasha's Hideous Laughter", save: true }, { spell: "Detect Thoughts", save: true }],
+    Corvum: [{ spell: "Tasha's Hideous Laughter" }, { spell: "Detect Thoughts" }],
     Gallus: [{ spell: "Bless" }, { spell: "Aid" }],
-    Raptor: [{ spell: "Hunter's Mark", activationType: "bonus" }, { spell: "Magic Weapon", activationType: "bonus" }],
-    Strig: [{ spell: "Divine Favor", activationType: "bonus" }, { spell: "Pass without Trace" }],
+    Raptor: [{ spell: "Hunter's Mark" }, { spell: "Magic Weapon" }],
+    Strig: [{ spell: "Divine Favor" }, { spell: "Pass without Trace" }],
   };
 
   static LUMA = "Random Sorcerer Spell";
@@ -94,19 +89,14 @@ export default class FeatheredHelm extends DDBEnricherData {
         }),
       ]
       : [];
-    return [
-      ...castFallbacks(this.casts.map(({ save, dc, ...cast }) => ({ ...cast, ...(save ? { dc } : {}), condition: "While wearing the helm" }))),
-      ...luma,
-    ];
+    return luma;
   }
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, this.casts);
-    dropCastFallbacks(this, this.casts.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "3", [{ period: "dawn", type: "formula", formula: "1d3" }]);
   }
-
 }

@@ -1,7 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  castFallbacks, dropCastFallbacks, itemCastSpellName, itemUses, optinSkillAdvantage, setItemCastDetails,
-} from "./_ItemActivities";
+import { itemCastSpellName, itemUses, optinSkillAdvantage, setItemCastDetails } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
@@ -17,12 +15,6 @@ export default class WandOfShadows extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks([{ spell: WandOfShadows.SPELL, charges: 1, dc: 15, condition: "2nd level, one level higher for each additional charge" }])
-        .map((fallback) => {
-          // the extra charges for a higher level, as on the linked cast
-          foundry.utils.mergeObject(fallback.overrides ?? {}, { addScalingMode: "amount", addScalingFormula: "", addConsumptionScalingMax: "5" });
-          return fallback;
-        }),
       lastChargeCheck(),
     ];
   }
@@ -37,7 +29,6 @@ export default class WandOfShadows extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, [WandOfShadows.SPELL]);
     for (const activity of Object.values(this.data.system?.activities ?? {}) as I5eActivity[]) {
       if (activity.type !== "cast" || itemCastSpellName(activity) !== WandOfShadows.SPELL) continue;
       // each further charge raises the spell a level, as dnd5e casts at the spell's level plus the scaling
@@ -56,5 +47,4 @@ export default class WandOfShadows extends DDBEnricherData {
     // DDB sends the item no limited use, so on a character import these are its only uses
     return itemUses(this, "5", [{ period: "day", type: "formula", formula: "1d6 + 1" }]);
   }
-
 }

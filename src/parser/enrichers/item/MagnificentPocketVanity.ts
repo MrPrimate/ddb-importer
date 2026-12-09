@@ -1,7 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks,
-  dropCastFallbacks,
   itemCast,
   itemCheck,
   itemFeature,
@@ -29,7 +27,6 @@ export default class MagnificentPocketVanity extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks([{ spell: MagnificentPocketVanity.SPELL, charges: 1, condition: MagnificentPocketVanity.CONDITION, targetCreature: true }]),
       ...(shippedItemSpellNames(this).includes(MagnificentPocketVanity.SPELL) ? [] : [itemCast(MagnificentPocketVanity.SPELL, { charges: 1 })]),
       itemFeature("Random Appearance", {
         condition: "Roll on the vanity's table when you apply the makeup",
@@ -50,7 +47,6 @@ export default class MagnificentPocketVanity extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, [MagnificentPocketVanity.SPELL]);
     setItemCastDetails(this.data, {
       [MagnificentPocketVanity.SPELL]: {
         activation: { type: "action", value: 1, condition: MagnificentPocketVanity.CONDITION },
@@ -59,5 +55,4 @@ export default class MagnificentPocketVanity extends DDBEnricherData {
       },
     });
   }
-
 }

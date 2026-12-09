@@ -1,18 +1,15 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { artifactStage, dropCastFallback, finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
+import { artifactStage, finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
 
 /**
  * Titanstone Knuckles, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened,
  * Exalted, the unsuffixed record carrying the exalted text): your Strength score becomes 22, 24 or
  * 26 while worn; weapon attacks deal double damage to objects (by hand). Awakened: enlarge/reduce on
- * yourself, enlarge only, as an action for 10 minutes, once per long rest (its own use; the parsed
- * utility spends the item's use instead when the spell is not in the compendium). Exalted: while so
- * enlarged, resistance to cold, fire, lightning and thunder damage. The unsuffixed record's Strength
- * change had no value, so the effect is rebuilt per stage.
+ * yourself, enlarge only, as an action for 10 minutes, once per long rest (its own use). Exalted:
+ * while so enlarged, resistance to cold, fire, lightning and thunder damage. The unsuffixed record's
+ * Strength change had no value, so the effect is rebuilt per stage.
  */
 export default class TitanstoneKnuckles extends DDBEnricherData {
-
-  static FALLBACK = "Cast Enlarge";
 
   static RESIST = "Titanic Resilience";
 
@@ -39,19 +36,6 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
     return true;
   }
 
-  override get activity(): IDDBActivityData {
-    if (this.stage < 1) return {};
-    return {
-      name: TitanstoneKnuckles.FALLBACK,
-      activationType: "action",
-      activationCondition: "Cast enlarge/reduce on yourself (enlarge only) for 10 minutes",
-      addItemConsume: true,
-      targetSelf: true,
-      rangeSelf: true,
-      noTemplate: true,
-    };
-  }
-
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stage < 1) return [];
     return [
@@ -68,7 +52,6 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     if (this.stage < 1) return;
-    dropCastFallback(this, this.casts[0].spell, TitanstoneKnuckles.FALLBACK);
     finishOwnUseCasts(this, this.casts);
   }
 
@@ -96,5 +79,4 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
     if (this.stage < 1) return { retainActivityUseSpent: true };
     return { ...itemUses(this, "1", [{ period: "lr", type: "recoverAll", formula: "" }]), retainActivityUseSpent: true };
   }
-
 }

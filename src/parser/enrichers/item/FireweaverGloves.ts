@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { itemFeature, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Fireweaver Gloves (The Griffon's Saddlebag: Book One): produce flame at will from the gloves (DDB's
@@ -36,7 +36,6 @@ export default class FireweaverGloves extends DDBEnricherData {
         condition: "You take Fire damage while wearing the gloves and have a free hand: reduce the damage by the roll",
         roll: { formula: "1d8 + 2", name: "Damage Reduced" },
       }),
-      ...castFallbacks([{ spell: "Produce Flame", activationType: "bonus", condition: FireweaverGloves.CAST_CONDITION }]),
     ];
   }
 
@@ -48,7 +47,5 @@ export default class FireweaverGloves extends DDBEnricherData {
         activation: { type: "bonus", value: 1, condition: FireweaverGloves.CAST_CONDITION },
       },
     });
-    dropCastFallbacks(this, ["Produce Flame"]);
   }
-
 }

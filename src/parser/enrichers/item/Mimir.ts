@@ -1,17 +1,14 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallback, finishOwnUseCasts, itemFeature, itemUses } from "./_ItemActivities";
+import { finishOwnUseCasts, itemFeature, itemUses } from "./_ItemActivities";
 
 /**
  * Mimir (Planescape: Adventures in the Multiverse): toss it as a bonus action and it floats near
  * you (a creature can grab it with an action: an unarmed strike against AC 22 or a DC 22
  * Dexterity (Acrobatics) check); seize and stow it as a bonus action. While it floats it answers
  * questions about the planes, and casts legend lore as an action once per dawn (DDB's item spell or
- * the one read from the description, with DDB's dawn use moved onto the cast). Without the spell in the compendium, an Esoteric Knowledge utility spends
- * the item's use instead.
+ * the one read from the description, with DDB's dawn use moved onto the cast).
  */
 export default class Mimir extends DDBEnricherData {
-
-  static FALLBACK = "Esoteric Knowledge";
 
   static CASTS = [{
     spell: "Legend Lore",
@@ -39,22 +36,14 @@ export default class Mimir extends DDBEnricherData {
         activationType: "bonus",
         condition: "Seize and stow the floating mimir",
       }),
-      itemFeature(Mimir.FALLBACK, {
-        activationType: "action",
-        condition: "While the mimir floats: cast legend lore; it speaks the lore aloud",
-        charges: "1",
-      }),
     ];
   }
 
   override async cleanup(): Promise<void> {
-    dropCastFallback(this, Mimir.CASTS[0].spell, Mimir.FALLBACK);
     finishOwnUseCasts(this, Mimir.CASTS);
   }
 
   override get override(): IDDBOverrideData {
-    // the fallback spends the item's dawn use, kept spent across a re-import until the cast takes it
     return { ...itemUses(this, "1", [{ period: "dawn", type: "recoverAll", formula: "" }]), retainActivityUseSpent: true };
   }
-
 }

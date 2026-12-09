@@ -1,11 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
+import { finishOwnUseCasts } from "./_ItemActivities";
 
 /**
  * Ring of Candor (Arcana Unleashed: Deadfall): +5 to Wisdom (Insight) checks (DDB's modifier) and
  * Zone of Truth (save DC 13) once per dawn: the cast read from the description on its own dawn
- * use, or a "Cast Zone of Truth" utility on the same use when the spell is missing from the
- * compendium.
+ * use.
  */
 export default class RingOfCandor extends DDBEnricherData {
 
@@ -13,13 +12,8 @@ export default class RingOfCandor extends DDBEnricherData {
     { spell: "Zone of Truth", dc: 13 },
   ];
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks(RingOfCandor.CASTS);
-  }
-
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, RingOfCandor.CASTS);
-    dropOwnUseCastFallbacks(this, RingOfCandor.CASTS);
   }
 
   override get override(): IDDBOverrideData {
@@ -28,5 +22,4 @@ export default class RingOfCandor extends DDBEnricherData {
       retainActivityUseSpent: true,
     };
   }
-
 }

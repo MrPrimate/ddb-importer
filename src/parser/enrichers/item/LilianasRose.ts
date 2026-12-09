@@ -1,6 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks, dropCastFallbacks, itemActivity, itemCast, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames,
+  itemActivity,
+  itemCast,
+  itemFeature,
+  setItemCastDetails,
+  setItemCastUses,
+  shippedItemSpellNames,
 } from "./_ItemActivities";
 
 /**
@@ -41,12 +46,6 @@ export default class LilianasRose extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks([{ spell: LilianasRose.SPELL, condition: "Touch the creature with the rose", targetCreature: true }])
-        .map((fallback) => {
-          // the linked cast's touch range
-          foundry.utils.setProperty(fallback, "build.rangeOverride", { override: true, value: null, units: "touch", special: "" });
-          return fallback;
-        }),
       ...(shippedItemSpellNames(this).includes(LilianasRose.SPELL) ? [] : [itemCast(LilianasRose.SPELL)]),
       itemActivity(LilianasRose.PRICK, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         addActivityConsume: true,
@@ -121,7 +120,6 @@ export default class LilianasRose extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: [LilianasRose.SPELL] });
     setItemCastDetails(this.data, { [LilianasRose.SPELL]: { range: { value: "", units: "touch" } } });
-    dropCastFallbacks(this, [LilianasRose.SPELL]);
   }
 
   override get override(): IDDBOverrideData {
@@ -130,5 +128,4 @@ export default class LilianasRose extends DDBEnricherData {
       uses: { spent: 0, max: "", recovery: [] },
     };
   }
-
 }

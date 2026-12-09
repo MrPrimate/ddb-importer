@@ -1,5 +1,11 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { artifactStage, dropOwnUseCastFallbacks, fillUnstagedMagicalBonus, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts, weaponRange } from "./_ItemActivities";
+import {
+  artifactStage,
+  fillUnstagedMagicalBonus,
+  finishOwnUseCasts,
+  ownUseCasts,
+  weaponRange,
+} from "./_ItemActivities";
 
 /**
  * Condemner, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -7,8 +13,7 @@ import { artifactStage, dropOwnUseCastFallbacks, fillUnstagedMagicalBonus, finis
  * an extra 1d4, 1d6 or 1d8 poison (DDB's). On a hit, in place of the damage, it casts fog cloud or
  * silence centered on the target's space; awakened adds hold person (DC 15, 17 exalted), exalted
  * blight (DC 17), each at the crossbow's range. Each effect has its own use, back after a short or
- * long rest; DDB gave the item one use shared between them, and a "Cast" utility per spell stands in
- * when the spell is not in the compendium. The unsuffixed record gets the exalted +3 and 1d8 poison
+ * long rest; DDB gave the item one use shared between them. The unsuffixed record gets the exalted +3 and 1d8 poison
  * DDB left off.
  */
 export default class Condemner extends DDBEnricherData {
@@ -32,12 +37,11 @@ export default class Condemner extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    return [...ownUseCastFallbacks(this.casts), ...ownUseCasts(this, this.casts)];
+    return [...ownUseCasts(this, this.casts)];
   }
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, this.casts);
-    dropOwnUseCastFallbacks(this, this.casts);
   }
 
   override get override(): IDDBOverrideData {
@@ -56,5 +60,4 @@ export default class Condemner extends DDBEnricherData {
       },
     };
   }
-
 }

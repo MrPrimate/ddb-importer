@@ -1,8 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import {
-  castFallbacks, dropCastFallbacks, itemFeature, itemProperty, offMidiHitPath, setItemCastDetails,
-} from "./_ItemActivities";
+import { itemFeature, itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Pike of the Forgotten Legion (The Griffon's Saddlebag: Book One): a +2 pike with 6 charges, 1d4 + 2
@@ -50,7 +48,6 @@ export default class PikeOfTheForgottenLegion extends WeaponProperties {
         charges: "3",
         data: { duration: { value: "1", units: "round", special: "", override: true } },
       })),
-      ...castFallbacks(PikeOfTheForgottenLegion.CASTS).map(offMidiHitPath),
     ];
   }
 
@@ -83,7 +80,5 @@ export default class PikeOfTheForgottenLegion extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(PikeOfTheForgottenLegion.CASTS.map((cast) => [cast.spell, { dc: 17 }])));
-    dropCastFallbacks(this, PikeOfTheForgottenLegion.CASTS.map((cast) => cast.spell));
   }
-
 }

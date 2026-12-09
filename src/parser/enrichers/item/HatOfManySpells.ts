@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemCheck, itemFeature } from "./_ItemActivities";
+import { itemCast, itemCheck, itemFeature } from "./_ItemActivities";
 
 /**
  * Hat of Many Spells (2024 Dungeon Master's Guide). Unknown Spell: an Intelligence (Arcana) check at
@@ -10,8 +10,7 @@ import { castFallbacks, dropCastFallbacks, itemCast, itemCheck, itemFeature } fr
  * gives it back (a refund at full uses is clamped, not refused). dnd5e has no hook for a failed check
  * alone, so a Random Effect rolled after a success would refund the use too; its text limits it to
  * failures. The d100 table's first band casts one of ten spells (a d10). Those casts are free and use
- * the caster's own save DC and attack bonus; a spell missing from the compendium leaves a free
- * "Cast <Spell>" utility in its place.
+ * the caster's own save DC and attack bonus.
  */
 export default class HatOfManySpells extends DDBEnricherData {
 
@@ -57,13 +56,7 @@ export default class HatOfManySpells extends DDBEnricherData {
         condition: "1 Enlarge/Reduce (enlarge), 2 Enlarge/Reduce (reduce), 3 Faerie Fire, 4 Fireball, 5 Gust of Wind, 6 Invisibility (on yourself), 7 Lightning Bolt, 8 Phantasmal Force, 9 Polymorph, 10 Stinking Cloud",
         roll: { formula: "1d10", name: "Random Spell" },
       }),
-      ...castFallbacks(HatOfManySpells.RANDOM_SPELLS.map((spell) => ({ spell, condition: "a Random Spell result, at your own spell save DC" }))),
       ...HatOfManySpells.RANDOM_SPELLS.map((spell) => itemCast(spell)),
     ];
   }
-
-  override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, HatOfManySpells.RANDOM_SPELLS);
-  }
-
 }

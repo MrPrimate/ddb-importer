@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropAutoChanges, dropOwnUseCastFallbacks, finishOwnUseCasts, itemFeature, ownUseCastFallbacks } from "./_ItemActivities";
+import { dropAutoChanges, finishOwnUseCasts, itemFeature } from "./_ItemActivities";
 
 /**
  * Cloak of the Raven (Book of Ebon Tides): Advantage on Perception checks (DDB's modifier). In dim
@@ -28,7 +28,6 @@ export default class CloakOfTheRaven extends DDBEnricherData {
         duration: { value: "", units: "spec", special: "While you grip the cloak in dim light or sunlight" },
         effects: true,
       }),
-      ...ownUseCastFallbacks(CloakOfTheRaven.CASTS),
     ];
   }
 
@@ -45,7 +44,6 @@ export default class CloakOfTheRaven extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, CloakOfTheRaven.CASTS);
-    dropOwnUseCastFallbacks(this, CloakOfTheRaven.CASTS);
   }
 
   override get override(): IDDBOverrideData {
@@ -56,5 +54,4 @@ export default class CloakOfTheRaven extends DDBEnricherData {
       },
     };
   }
-
 }

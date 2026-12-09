@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { attunedChange, dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts, weaponDamageEnchantment } from "./_ItemActivities";
+import { attunedChange, finishOwnUseCasts, ownUseCasts, weaponDamageEnchantment } from "./_ItemActivities";
 
 /**
  * Windswept Wyvernplate (The Griffon's Saddlebag: Book One's Half Plate): holding your breath at any
@@ -28,7 +28,6 @@ export default class WindsweptWyvernplate extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       ...ownUseCasts(this, WindsweptWyvernplate.CASTS),
-      ...ownUseCastFallbacks(WindsweptWyvernplate.CASTS),
     ];
   }
 
@@ -44,7 +43,5 @@ export default class WindsweptWyvernplate extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, WindsweptWyvernplate.CASTS);
-    dropOwnUseCastFallbacks(this, WindsweptWyvernplate.CASTS);
   }
-
 }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
-import { castFallbacks, dropCastFallbacks, itemActivity, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 
 /**
  * Inscrutable Staff, a Seal of Drakkenheim (Dungeons of Drakkenheim): a +2 quarterstaff giving +2
@@ -33,7 +33,6 @@ export default class InscrutableStaff extends SealOfDrakkenheim {
 
   override get sealActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks(InscrutableStaff.CASTS.map((cast) => ({ ...cast, condition: "While holding the staff" }))),
       itemActivity(InscrutableStaff.LAST_CHARGE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After spending the last charge: on a 1 the staff triggers an arcane anomaly; on a 20 it regains 1d10 charges (Regain Charges)",
         data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Last Charge" }, duration: { value: "", units: "inst", special: "", override: true } },
@@ -58,11 +57,9 @@ export default class InscrutableStaff extends SealOfDrakkenheim {
     setItemCastUses(this.data, { unlimited: InscrutableStaff.CASTS.filter((cast) => cast.charges === 0).map((cast) => cast.spell) });
     // every spell takes the staff's action, Misty Step's bonus action included
     setItemCastDetails(this.data, Object.fromEntries(InscrutableStaff.CASTS.map((cast) => [cast.spell, { activation: { type: "action", value: 1, condition: "" } }])));
-    dropCastFallbacks(this, InscrutableStaff.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "20", [{ period: "dawn", type: "formula", formula: "2d10" }]);
   }
-
 }

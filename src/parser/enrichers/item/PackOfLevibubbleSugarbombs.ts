@@ -1,7 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges, setItemCastDetails,
-} from "./_ItemActivities";
+import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 
 const BUBBLE = "After chewing a piece for 1 minute, blow a bubble: the levitate effect needs no Concentration but ends, dropping you, if you pop it as an action or the bubble takes damage. Stick the Bubble moves it to another creature or object instead";
 
@@ -13,8 +11,6 @@ const BUBBLE = "After chewing a piece for 1 minute, blow a bubble: the levitate 
  * Dexterity save (Stick the Bubble).
  */
 export default class PackOfLevibubbleSugarbombs extends DDBEnricherData {
-
-  static CASTS = [{ spell: "Levitate", charges: 1, condition: BUBBLE }];
 
   override get activity(): IDDBActivityData {
     return {
@@ -35,10 +31,6 @@ export default class PackOfLevibubbleSugarbombs extends DDBEnricherData {
     };
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks(PackOfLevibubbleSugarbombs.CASTS);
-  }
-
   override get override(): IDDBOverrideData {
     return itemUses(this, "5");
   }
@@ -54,7 +46,5 @@ export default class PackOfLevibubbleSugarbombs extends DDBEnricherData {
         ignoreProperties: ["concentration"],
       },
     });
-    dropCastFallbacks(this, ["Levitate"]);
   }
-
 }

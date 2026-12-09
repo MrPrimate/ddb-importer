@@ -1,13 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallbacks, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Rings of Fire, Ice, Stone, and Wind (The Griffon's Saddlebag: Book One), and the four single rings:
  * once per dawn (DDB's per-cast use) each casts its elemental wall at its own save DC: wall of fire (15),
  * wall of ice (16), wall of stone (15) or wind wall (13). The wall fills a stationary 10-foot Emanation
  * around you, its height and thickness set per ring (the cast's condition, with a self range; the wall
- * spells' own areas are placed by hand). A Cast X utility on its own dawn use stands in for each wall
- * whose spell is missing.
+ * spells' own areas are placed by hand).
  */
 export default class RingsOfFireIceStoneAndWind extends DDBEnricherData {
 
@@ -30,14 +29,6 @@ export default class RingsOfFireIceStoneAndWind extends DDBEnricherData {
     return `The wall appears in a stationary 10-foot Emanation originating from you, ${RingsOfFireIceStoneAndWind.WALLS[spell].shape}`;
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks(this.walls.map((spell) => ({
-      spell,
-      dc: RingsOfFireIceStoneAndWind.WALLS[spell].dc,
-      activation: { type: "action", value: 1, condition: RingsOfFireIceStoneAndWind.condition(spell) },
-    })));
-  }
-
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(Object.entries(RingsOfFireIceStoneAndWind.WALLS).map(([spell, wall]) => [spell, {
       dc: wall.dc,
@@ -45,7 +36,5 @@ export default class RingsOfFireIceStoneAndWind extends DDBEnricherData {
       // the wall spells' own activities override their targets, so only the range reaches them
       range: { value: "", units: "self" },
     }])));
-    dropCastFallbacks(this, this.walls);
   }
-
 }

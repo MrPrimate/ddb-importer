@@ -1,5 +1,5 @@
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks } from "./_ItemActivities";
+import { finishOwnUseCasts } from "./_ItemActivities";
 
 /**
  * Chancellor's Crest, a Seal of Drakkenheim (Dungeons of Drakkenheim): read all writing and speak
@@ -17,17 +17,11 @@ export default class ChancellorsCrest extends SealOfDrakkenheim {
     activation: { type: "action" as const, value: 1, condition: ChancellorsCrest.ABILITY },
   }));
 
-  override get sealActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks(ChancellorsCrest.CASTS);
-  }
-
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, ChancellorsCrest.CASTS);
-    dropOwnUseCastFallbacks(this, ChancellorsCrest.CASTS);
   }
 
   override get override(): IDDBOverrideData {
     return { retainActivityUseSpent: true };
   }
-
 }

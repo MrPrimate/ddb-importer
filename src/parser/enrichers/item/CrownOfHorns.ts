@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallbacks, itemCastSpellName, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Crown of Horns (Forgotten Realms: Adventures in Faerûn), Myrkul's artifact. DDB's Cone of Undeath
@@ -8,8 +8,7 @@ import { dropCastFallbacks, itemCastSpellName, ownUseCastFallbacks, setItemCastD
  * transformation as a duration, and linked the Fear Aura's Frightened to the cone too; the aura's save
  * is triggered, not an action. Myrkul's Hand casts power word kill once per dawn and Teleportation
  * casts teleport once per 7 days (its own use, restored by hand): each a cast on its own use, DDB's
- * item spell or the one read from the description, with a "Cast <Spell>" utility when the spell is
- * missing from the compendium.
+ * item spell or the one read from the description.
  */
 export default class CrownOfHorns extends DDBEnricherData {
 
@@ -20,19 +19,9 @@ export default class CrownOfHorns extends DDBEnricherData {
     return true;
   }
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    // the fallbacks keep the casts' limits: once per dawn, and once per 7 days restored by hand
-    const [killFallback, teleportFallback] = ownUseCastFallbacks([
-      { spell: "Power Word Kill", activation: { type: "action", value: 1, condition: "a Humanoid killed rises as a Wraith at the start of your next turn" } },
-      { spell: "Teleport", activation: { type: "action", value: 1, condition: "not again until 7 days have passed (restore the use by hand)" } },
-    ]);
-    foundry.utils.setProperty(teleportFallback, "overrides.data.uses", { spent: 0, max: "1", recovery: [] });
-    return [killFallback, teleportFallback];
-  }
-
   override get override(): IDDBOverrideData {
     return {
-      // the casts' and fallbacks' own uses survive a re-import (Teleport's 7 days)
+      // the casts' own uses survive a re-import (Teleport's 7 days)
       retainActivityUseSpent: true,
       func: ({ enricher }) => {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
@@ -62,7 +51,6 @@ export default class CrownOfHorns extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, CrownOfHorns.CASTS);
     // the casts carry no limit of their own: once per dawn, and Teleport's one use restored by hand
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     for (const activity of Object.values(data.system?.activities ?? {})) {
@@ -80,5 +68,4 @@ export default class CrownOfHorns extends DDBEnricherData {
       "Teleport": { activation: { type: "action", value: 1, condition: "While wearing the crown; not again until 7 days have passed (restore the use by hand)" } },
     });
   }
-
 }

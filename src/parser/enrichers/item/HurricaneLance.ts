@@ -1,5 +1,5 @@
 import WeaponProperties from "./_WeaponProperties";
-import { dropCastFallbacks, itemFeature, offMidiHitPath, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { itemFeature, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Hurricane Lance (The Griffon's Saddlebag: Book One): a +2 lance (DDB's) with 4 charges, 1d4 back at
@@ -28,12 +28,6 @@ export default class HurricaneLance extends WeaponProperties {
         targetCreature: true,
         rangeSpecial: "The mount you're riding",
       })),
-      // stands in for DDB's dawn cast when the spell is missing, dropped in cleanup when it links
-      ...ownUseCastFallbacks([{
-        spell: "Thunderwave",
-        dc: 16,
-        activation: { type: "action", value: 1, condition: "As a level 3 spell" },
-      }]).map(offMidiHitPath),
     ];
   }
 
@@ -52,7 +46,5 @@ export default class HurricaneLance extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, { Thunderwave: { dc: 16, level: 3 } });
-    dropCastFallbacks(this, ["Thunderwave"]);
   }
-
 }

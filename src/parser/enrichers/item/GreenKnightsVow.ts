@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemCastSpellName, itemFeature, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCast, itemCastSpellName, itemFeature, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * Green Knight's Vow (The Griffon's Saddlebag: Book Two): 7 charges, all back at dawn (DDB's).
@@ -48,11 +48,6 @@ export default class GreenKnightsVow extends DDBEnricherData {
     foundry.utils.setProperty(pressAssault, "build.targetOverride.affects", { count: "", type: "creature", choice: false, special: "One creature for each charge spent" });
     return [
       pressAssault,
-      ...castFallbacks([{ spell: GreenKnightsVow.SPELL, charges: 1, dc: 15, activationType: "reaction", condition: "3rd level, one level higher for each additional charge" }])
-        .map((fallback) => {
-          foundry.utils.mergeObject(fallback.overrides ?? {}, { addScalingMode: "amount", addScalingFormula: "", addConsumptionScalingMax: "7" });
-          return fallback;
-        }),
       ...(shippedItemSpellNames(this).includes(GreenKnightsVow.SPELL) ? [] : [itemCast(GreenKnightsVow.SPELL, { charges: 1, dc: 15, level: 3 })]),
     ];
   }
@@ -74,7 +69,6 @@ export default class GreenKnightsVow extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, [GreenKnightsVow.SPELL]);
     for (const activity of Object.values(this.data.system?.activities ?? {}) as I5eActivity[]) {
       if (activity.type !== "cast" || itemCastSpellName(activity) !== GreenKnightsVow.SPELL) continue;
       // dnd5e counts a linked cast's scaling from the spell's own 1st level, so the 3rd-level cast
@@ -88,5 +82,4 @@ export default class GreenKnightsVow extends DDBEnricherData {
     }
     setItemCastDetails(this.data, { [GreenKnightsVow.SPELL]: { level: 3, dc: 15 } });
   }
-
 }

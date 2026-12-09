@@ -1,5 +1,5 @@
 import WeaponProperties from "./_WeaponProperties";
-import { dropCastFallbacks, objectFormTransform, offMidiHitPath, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { objectFormTransform, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Coil Crook (The Griffon's Saddlebag: Book One): a bonus action and command word loosen the staff
@@ -27,22 +27,14 @@ export default class CoilCrook extends WeaponProperties {
     return [this.rope.effect];
   }
 
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks([{ spell: "Rope Trick", activation: { type: "action", value: 1, condition: "While holding the staff, which is the spell's rope" } }])
-      .map(offMidiHitPath);
-  }
-
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
-    return [...this.itemActivities, ...this.castFallbackActivities];
+    return this.itemActivities;
   }
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Rope Trick": { activation: { type: "action", value: 1, condition: "While holding the staff, which is the spell's rope" } },
     });
-    dropCastFallbacks(this, ["Rope Trick"]);
   }
-
 }

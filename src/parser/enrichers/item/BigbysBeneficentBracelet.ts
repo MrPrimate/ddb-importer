@@ -1,13 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, ownUseCastFallbacks, ownUseCasts, setItemCastDetails } from "./_ItemActivities";
+import { finishOwnUseCasts, ownUseCasts, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Bigby's Beneficent Bracelet (Bigby Presents: Glory of the Giants), an artifact; its random
  * properties stay in the description. Dexterous Fingers: mage hand at will. Force Sculpture: 1
  * minute of focus makes a spectral copy of a Large or smaller nonmagical object within 10 feet for 8
  * hours, three times per dawn (the activity's own uses). Helpful Hand: Bigby's hand as a 9th-level
- * spell with a +13 spell attack bonus and no concentration, once per dawn. A "Cast" utility per
- * spell stands in when the spell is not in the compendium.
+ * spell with a +13 spell attack bonus and no concentration, once per dawn.
  */
 export default class BigbysBeneficentBracelet extends DDBEnricherData {
 
@@ -38,7 +37,6 @@ export default class BigbysBeneficentBracelet extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...ownUseCastFallbacks(BigbysBeneficentBracelet.CASTS),
       // the hand's cast is DDB's item spell or the one read from the description
       ...ownUseCasts(this, BigbysBeneficentBracelet.CASTS.filter((cast) => cast.spell !== BigbysBeneficentBracelet.HAND)),
     ];
@@ -47,12 +45,10 @@ export default class BigbysBeneficentBracelet extends DDBEnricherData {
   /** The hand's +13 spell attack bonus. */
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, BigbysBeneficentBracelet.CASTS);
-    dropOwnUseCastFallbacks(this, BigbysBeneficentBracelet.CASTS);
     setItemCastDetails(this.data, { [BigbysBeneficentBracelet.HAND]: { attack: 13 } });
   }
 
   override get override(): IDDBOverrideData {
     return { retainActivityUseSpent: true };
   }
-
 }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { castFallbacks, dropCastFallbacks, itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * Focus Breaker (The Griffon's Saddlebag: Book Two): a +1 maul (DDB's). A concentrating creature hit by
@@ -17,7 +17,6 @@ export default class FocusBreaker extends WeaponProperties {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...castFallbacks([{ spell: FocusBreaker.SPELL, charges: 1, condition: FocusBreaker.CONDITION }]),
       ...(shippedItemSpellNames(this).includes(FocusBreaker.SPELL) ? [] : [itemCast(FocusBreaker.SPELL, { charges: 1, level: 5 })]),
     ];
   }
@@ -64,7 +63,6 @@ export default class FocusBreaker extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: FocusBreaker.SPELL, charges: 1 }]);
-    dropCastFallbacks(this, [FocusBreaker.SPELL]);
     setItemCastDetails(this.data, {
       [FocusBreaker.SPELL]: {
         level: 5,
@@ -74,5 +72,4 @@ export default class FocusBreaker extends WeaponProperties {
       },
     });
   }
-
 }

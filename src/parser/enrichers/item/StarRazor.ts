@@ -1,5 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { artifactStage, dropOwnUseCastFallbacks, finishOwnUseCasts, itemActivity, itemProperty, litWeaponEnchantment, ownUseCastFallbacks, ownUseCasts } from "./_ItemActivities";
+import {
+  artifactStage,
+  finishOwnUseCasts,
+  itemActivity,
+  itemProperty,
+  litWeaponEnchantment,
+  ownUseCasts,
+} from "./_ItemActivities";
 
 /**
  * Star Razor, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -8,8 +15,7 @@ import { artifactStage, dropOwnUseCastFallbacks, finishOwnUseCasts, itemActivity
  * for 20 more. Only while it glows does it have its +1, +2 or +3 bonus and give resistance to
  * radiant damage: a self enchantment setting the bonus, with the light and resistance as its rider
  * on the wielder (DDB's bonus and resistance applied always). Casts once per dawn each from its own
- * use, as an action: faerie fire (DC 13, 15, 17), see invisibility from awakened, fly from exalted
- * (a "Cast" utility per spell stands in when the spell is not in the compendium).
+ * use, as an action: faerie fire (DC 13, 15, 17), see invisibility from awakened, fly from exalted.
  * Awakened: a reaction burst of radiance against a creature within 5 feet that hits you with a
  * melee attack, 1d8 radiant (1d12 exalted, with a teleport of up to 15 feet as part of it), in
  * place of DDB's restricted attack.
@@ -48,7 +54,6 @@ export default class StarRazor extends DDBEnricherData {
           duration: { value: "", units: "spec", special: "Until you speak the command word again, or drop or sheathe the sword" },
         },
       }),
-      ...ownUseCastFallbacks(this.casts),
       ...ownUseCasts(this, this.casts),
       ...(this.stage >= 1
         ? [itemProperty("Burst of Radiance", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
@@ -77,7 +82,6 @@ export default class StarRazor extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, this.casts);
-    dropOwnUseCastFallbacks(this, this.casts);
   }
 
   override get override(): IDDBOverrideData {
@@ -93,5 +97,4 @@ export default class StarRazor extends DDBEnricherData {
       },
     };
   }
-
 }

@@ -181,7 +181,7 @@ describe.skipIf(!fixturesPresent())("a once-per-dawn item cast whose spell is mi
   });
 });
 
-describe.skipIf(!fixturesPresent())("an item spell missing from the spells compendium beside a named fallback", () => {
+describe.skipIf(!fixturesPresent())("an item spell missing from the spells compendium on an enriched item", () => {
   let mimir: any;
   let potion: any;
 
@@ -196,12 +196,14 @@ describe.skipIf(!fixturesPresent())("an item spell missing from the spells compe
     potion = await parseItem(POTION_OF_MIND_READING_2024, [shippedSpell("Detect Thoughts", 990007, 2, 0, 1)], []);
   }, 120_000);
 
-  it("keeps the item's dawn use, spent by the fallback, and builds no Cast utility (Mimir)", () => {
+  it("moves the item's spent dawn use onto the Cast utility (Mimir)", () => {
     const activities: any[] = Object.values(mimir.system.activities);
-    expect(activities.map((activity) => activity.name)).not.toContain("Cast Legend Lore");
-    const fallback = activities.find((activity) => activity.name === "Esoteric Knowledge");
-    expect(fallback.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses" })]);
-    expect(mimir.system.uses).toMatchObject({ max: "1" });
+    const cast = activities.find((activity) => activity.name === "Cast Legend Lore");
+    expect(cast).toMatchObject({ type: "utility", uses: { max: "1", spent: 1 } });
+    const itemSpenders = activities.filter((activity) => (activity.consumption?.targets ?? [])
+      .some((target: any) => target.type === "itemUses"));
+    expect(itemSpenders).toEqual([]);
+    expect(mimir.system.uses.max ?? "").toBe("");
   });
 
   it("keeps a spell potion's drink without a Cast utility beside it", () => {

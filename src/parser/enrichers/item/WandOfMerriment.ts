@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { itemCast, itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
@@ -33,7 +33,6 @@ export default class WandOfMerriment extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       ...WandOfMerriment.CASTS.map((cast) => itemCast(cast.spell, cast)),
-      ...castFallbacks(WandOfMerriment.CASTS.map((cast) => ({ ...cast, condition: "While holding the wand" }))),
       itemFeature("Dashing through the Snow", {
         activationType: "bonus",
         charges: "2",
@@ -50,7 +49,6 @@ export default class WandOfMerriment extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, WandOfMerriment.CASTS);
-    dropCastFallbacks(this, WandOfMerriment.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
@@ -69,5 +67,4 @@ export default class WandOfMerriment extends DDBEnricherData {
       },
     };
   }
-
 }

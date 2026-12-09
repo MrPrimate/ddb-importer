@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
-import { castFallbacks, dropCastFallbacks, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
+import { setItemCastDetails, weaponStrike } from "./_ItemActivities";
 
 /**
  * Arcanist's Bowstaff (The Griffon's Saddlebag: Book One, attunement by a creature with Intelligence
@@ -77,27 +77,19 @@ export default class ArcanistsBowstaff extends WeaponProperties {
     }];
   }
 
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks([{ spell: "Magic Missile", charges: 1, activationType: "bonus", condition: "Immediately after you make an attack roll with the staff as part of the Attack action" }])
-      .map(offMidiHitPath);
-  }
-
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
-    return [...this.itemActivities, ...this.castFallbackActivities];
+    return this.itemActivities;
   }
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Magic Missile": { activation: { type: "bonus", value: 1, condition: "Immediately after you make an attack roll with the staff as part of the Attack action. The darts fire from the bow or the staff" } },
     });
-    dropCastFallbacks(this, ["Magic Missile"]);
     // dnd5e reads an attack's allowed types from its source data, so an empty type follows the item
     // into Bow Form instead of staying melee
     for (const activity of Object.values(this.data.system?.activities ?? {}) as I5eActivity[]) {
       if (activity.type === "attack") foundry.utils.setProperty(activity, "attack.type.value", "");
     }
   }
-
 }

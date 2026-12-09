@@ -1,7 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import {
-  castFallbacks,
-  dropCastFallbacks,
   itemActivity,
   itemCast,
   itemFeature,
@@ -73,7 +71,6 @@ export default class WandOfGilding extends DDBEnricherData {
         targetOverride: { override: true, affects: { type: "creatureOrObject", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
       ...WandOfGilding.CASTS.map((cast) => itemCast(cast.spell, cast)),
-      ...castFallbacks(WandOfGilding.CASTS.map((cast) => ({ ...cast, condition: ["While holding the wand", cast.note].filter(Boolean).join(", ") }))),
       itemFeature(WandOfGilding.TONGUE, {
         activationType: "reaction",
         charges: "1",
@@ -116,7 +113,6 @@ export default class WandOfGilding extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Alter Self": { activation: { type: "action", value: 1, condition: "Change Appearance only" } },
     });
-    dropCastFallbacks(this, WandOfGilding.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
@@ -125,5 +121,4 @@ export default class WandOfGilding extends DDBEnricherData {
       retainActivityUseSpent: ["Gild"],
     };
   }
-
 }

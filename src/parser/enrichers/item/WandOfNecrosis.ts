@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { castFallbacks, dropCastFallbacks, itemCast, itemCastId, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { itemCast, itemCastId, itemUses, setItemCastCharges } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 
 /**
@@ -53,23 +53,9 @@ export default class WandOfNecrosis extends DDBEnricherData {
     );
     // a second copy of the spell in the spellbook would read as a duplicate
     ranged.build = { ...ranged.build, spellOverride: { ...ranged.build?.spellOverride, spellbook: false } };
-    const [woundsFallback] = castFallbacks([{
-      spell: WandOfNecrosis.WOUNDS,
-      charges: 1,
-      dc: 15,
-      condition: "While holding the wand (+7 to hit if the spell makes an attack): 1 charge per spell level, plus 1 more for a 30-foot range",
-    }]);
-    woundsFallback.overrides = {
-      ...woundsFallback.overrides,
-      addScalingMode: "amount",
-      addScalingFormula: "1",
-      addConsumptionScalingMax: "@item.uses.value",
-    };
     return [
       WandOfNecrosis.woundsCast(WandOfNecrosis.WOUNDS, 1, "While holding the wand"),
       ranged,
-      ...castFallbacks(WandOfNecrosis.CASTS.map((cast) => ({ ...cast, dc: 15, condition: "While holding the wand" }))),
-      woundsFallback,
       lastChargeCheck("After spending the last charge; on a 1, the wand explodes and is destroyed, duplicating finger of death on you alone: if it makes you a zombie, you obey the nearest lich within 100 miles"),
     ];
   }
@@ -98,11 +84,9 @@ export default class WandOfNecrosis extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, WandOfNecrosis.CASTS);
-    dropCastFallbacks(this, [...WandOfNecrosis.CASTS.map((cast) => cast.spell), WandOfNecrosis.WOUNDS]);
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, `${WandOfNecrosis.CHARGES}`, [{ period: "dawn", type: "formula", formula: "1d6 + 1" }]);
   }
-
 }

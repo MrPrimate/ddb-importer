@@ -1,5 +1,5 @@
 import SoulbinderItem from "./_SoulbinderItem";
-import { castFallbacks, dropCastFallbacks, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { itemUses, setItemCastCharges } from "./_ItemActivities";
 
 /**
  * Crown of Majesty, a Soulbinder's item (Flee, Mortals!): psychic resistance and immunity to
@@ -14,17 +14,11 @@ export default class CrownOfMajesty extends SoulbinderItem {
     { spell: "Charm Person", charges: 1, dc: 18 },
   ];
 
-  override get soulbinderActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks(CrownOfMajesty.CASTS.map((cast) => ({ ...cast, condition: "While wearing the crown" })));
-  }
-
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, CrownOfMajesty.CASTS);
-    dropCastFallbacks(this, CrownOfMajesty.CASTS.map((cast) => cast.spell));
   }
 
   override get override(): IDDBOverrideData {
     return itemUses(this, "3", [{ period: "dawn", type: "formula", formula: "1d3" }]);
   }
-
 }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { castFallbacks, dropCastFallbacks, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { weaponStrike } from "./_ItemActivities";
 
 /**
  * Direstone Dwarven Pick (The Griffon's Saddlebag: Book One): a +2 war pick (DDB's bonus). Creatures and
@@ -19,19 +19,8 @@ export default class DirestoneDwarvenPick extends WeaponProperties {
     })];
   }
 
-  // fallbacks for DDB's casts, dropped in cleanup when the spell links
-  get castFallbackActivities(): IDDBAdditionalActivity[] {
-    return castFallbacks([{ spell: "Meld into Stone", charges: 1 }, { spell: "Stone Shape", charges: 1 }])
-      .map(offMidiHitPath);
-  }
-
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
-    return [...this.itemActivities, ...this.castFallbackActivities];
+    return this.itemActivities;
   }
-
-  override async cleanup(): Promise<void> {
-    dropCastFallbacks(this, ["Meld into Stone", "Stone Shape"]);
-  }
-
 }

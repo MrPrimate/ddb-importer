@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { castFallbacks, dropCastFallbacks, itemFeature, itemHeal, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
+import { itemFeature, itemHeal, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
 
 /**
  * Windrazor (The Griffon's Saddlebag: Book One): a +2 Longsword with the Finesse property. 10 charges,
@@ -14,11 +14,6 @@ import { castFallbacks, dropCastFallbacks, itemFeature, itemHeal, offMidiHitPath
  *   a nonmagical projectile reduced to 0 (Deflect the Projectile).
  */
 export default class Windrazor extends WeaponProperties {
-
-  static CASTS = [
-    { spell: "Heroism", charges: 1, dc: 17 },
-    { spell: "Wind Wall", charges: 3, dc: 17 },
-  ];
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
@@ -52,7 +47,6 @@ export default class Windrazor extends WeaponProperties {
         range: { value: null, units: "spec", special: "The heroism target" },
         data: { duration: { value: "", units: "inst", special: "", override: true } },
       })),
-      ...castFallbacks(Windrazor.CASTS).map(offMidiHitPath),
     ];
   }
 
@@ -71,7 +65,5 @@ export default class Windrazor extends WeaponProperties {
       Heroism: { dc: 17, activation: { type: "action", value: 1, condition: `${condition}: use Heroism: Temporary Hit Points in place of the spell's own` } },
       "Wind Wall": { dc: 17, activation: { type: "action", value: 1, condition } },
     });
-    dropCastFallbacks(this, Windrazor.CASTS.map((cast) => cast.spell));
   }
-
 }

@@ -1,13 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { dropCastFallbacks, optinSkillAdvantage, ownUseCastFallbacks, setItemCastDetails } from "./_ItemActivities";
+import { optinSkillAdvantage, setItemCastDetails } from "./_ItemActivities";
 
 /**
  * Bloodscryer Oculus (The Griffon's Saddlebag: Book One): sight through visual obscurity and
  * darkness within 60 feet, or 60 more feet of darkvision (DDB's), and Advantage on Wisdom
  * (Perception) checks that rely on sight (an AC5e opt-in, else a disabled effect). Casts hunter's
  * mark (the level 3 version), locate creature and scrying once per dawn each (DDB's casts), none
- * needing Concentration, against creatures whose blood you can see (fallbacks on their own dawn use
- * for a missing spell).
+ * needing Concentration, against creatures whose blood you can see.
  */
 export default class BloodscryerOculus extends DDBEnricherData {
 
@@ -34,16 +33,10 @@ export default class BloodscryerOculus extends DDBEnricherData {
     { spell: "Scrying", activation: { type: "minute" as const, value: 10, condition: this.CONDITION } },
   ];
 
-  override get additionalActivities(): IDDBAdditionalActivity[] {
-    return ownUseCastFallbacks(BloodscryerOculus.CASTS);
-  }
-
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(BloodscryerOculus.CASTS.map(({ spell, ...details }) => [
       spell,
       { ...details, ignoreProperties: ["concentration"] },
     ])));
-    dropCastFallbacks(this, BloodscryerOculus.CASTS.map((cast) => cast.spell));
   }
-
 }

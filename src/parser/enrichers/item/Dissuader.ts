@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { dropOwnUseCastFallbacks, finishOwnUseCasts, itemProperty, ownUseCastFallbacks } from "./_ItemActivities";
+import { finishOwnUseCasts, itemProperty } from "./_ItemActivities";
 
 /**
  * Dissuader (Arcana Unleashed): a +1 quarterstaff (DDB's) whose three properties are each once per
@@ -64,7 +64,6 @@ export default class Dissuader extends DDBEnricherData {
           target: { affects: { choice: true } },
         },
       }),
-      ...ownUseCastFallbacks(Dissuader.CASTS),
     ];
   }
 
@@ -85,7 +84,6 @@ export default class Dissuader extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, Dissuader.CASTS);
-    dropOwnUseCastFallbacks(this, Dissuader.CASTS);
   }
 
   override get override(): IDDBOverrideData {
@@ -94,5 +92,4 @@ export default class Dissuader extends DDBEnricherData {
       retainActivityUseSpent: true,
     };
   }
-
 }
