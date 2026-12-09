@@ -3220,6 +3220,7 @@ ${this.data.system.description.value}
     if (!linkType) return;
     const noReactionKeys = ["flags.automated-conditions-5e.use.fail", "flags.midi-qol.noReaction"];
     const handled = this.data.effects.some((effect) => (/\breactions?\b/i).test(`${effect.name} ${effect.description ?? ""}`)
+      || effect.img === Effects.MidiEffects.NO_REACTIONS_ICON
       || (effect.system?.changes ?? []).some((change) => noReactionKeys.includes(change.key)));
     if (handled) return;
     const loss = DDBDescriptions.noReactions(this.#riderText(linkType));
@@ -3460,6 +3461,7 @@ ${this.data.system.description.value}
       this.#generateNoReactionsEffect();
       this.#generateAttackDisadvantageEffect();
       this.#generateNoHealingEffect();
+      if (this.useMidiAutomations) this.data.effects = Effects.MidiEffects.addNoReactionsMarkers(this.data.effects);
     }
     this.enricher.createDefaultEffects();
 

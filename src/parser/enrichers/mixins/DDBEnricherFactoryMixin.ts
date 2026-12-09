@@ -2,7 +2,7 @@ import { utils, logger, DDBEffectImporter, DDBMacros, CompendiumHelper } from ".
 import DDBSummonsManager from "../../companions/DDBSummonsManager";
 import { resolveTransformProfileUuids } from "../../companions/types/TransformProfiles";
 import { DDBDataUtils, DDBDescriptions, DDBTemplateStrings, SpeciesLineage } from "../../lib/_module";
-import { AutoEffects, EnchantmentEffects, ChangeHelper, EffectGenerator } from "../effects/_module";
+import { AutoEffects, EnchantmentEffects, ChangeHelper, EffectGenerator, MidiEffects } from "../effects/_module";
 import type DDBCharacter from "../../DDBCharacter";
 import type DDBEnricherData from "../data/DDBEnricherData";
 import RegionBehaviorSettings from "../../../lib/RegionBehaviorSettings";
@@ -1166,7 +1166,9 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
   </section>`;
       }
 
+      const noReactionsMarkers = applyMidiOnlyEffects ? MidiEffects.addNoReactionsMarkers([effect]).slice(1) : [];
       if (!useExistingEffect) effects.push(effect);
+      effects.push(...noReactionsMarkers);
     }
 
     const trackingEffect = this._trackingEffect();
