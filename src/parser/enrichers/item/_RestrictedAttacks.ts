@@ -46,3 +46,24 @@ export function foldRestrictedAttack(data: IEnricherItems, restriction: RegExp):
   attack.damage = { ...attack.damage, parts } as I5eAttackActivity["damage"];
   delete activities[restricted[0]];
 }
+
+/**
+ * Makes each "Restriction:" attack that also rolls the weapon's own damage spend one of the item's
+ * uses, as the primary attack does. Such an attack is made in place of the plain one (a Giant Slayer
+ * Revolver's shot at a Giant), so on a firearm it fires a round from the magazine; a restricted attack
+ * rolling only the extra damage is made beside the plain one and spends nothing. Run from an override
+ * `func`.
+ */
+export function restrictedAttacksSpendShot(data: IEnricherItems): void {
+  const activities = (data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
+  for (const activity of Object.values(activities)) {
+    if (activity.type !== "attack" || !(activity.name ?? "").startsWith(PREFIX)) continue;
+    if ((activity as I5eAttackActivity).damage?.includeBase !== true) continue;
+    const targets = activity.consumption?.targets ?? [];
+    if (targets.some((target) => target.type === "itemUses")) continue;
+    activity.consumption = {
+      ...activity.consumption,
+      targets: [...targets, { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
+    } as I5eActivity["consumption"];
+  }
+}

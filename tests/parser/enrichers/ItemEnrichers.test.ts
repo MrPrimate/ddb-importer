@@ -6534,23 +6534,46 @@ describe("Dungeon Master's Guide (2024) item pass (2026-12-02)", () => {
     const names = revolver.additionalActivities.map((activity: any) => activity.init?.name ?? activity.name);
     expect(names).toEqual(expect.arrayContaining([expect.stringContaining("Reload")]));
     const { func: _func, ...magazine } = revolver.override;
-    expect(magazine).toEqual(plain.override);
+    const { func: _plainFunc, ...plainMagazine } = plain.override;
+    expect(magazine).toEqual(plainMagazine);
     const save: any = { type: "save", activation: { type: "action" } };
     revolver.override.func({ enricher: { data: { name: "Giant Slayer Revolver", type: "weapon", system: { activities: { save } } } } });
     expect(save.activation).toMatchObject({ type: "special", condition: "When you hit a Giant with this weapon" });
   });
 
-  it("makes a Giant Slayer firearm's Against Giants attack spend a shot, and DDB's restriction attack none", () => {
+  it("makes a Giant Slayer firearm's Against Giants attack and DDB's restriction attack each spend a shot", () => {
     const Composed = (ItemEnrichers.GiantSlayer as any).withFirearm(ItemEnrichers.Revolver as any);
     const definition = { sources: [{ sourceId: 146, sourceType: 1 }], properties: [{ name: "Reload", notes: "6" }], description: "<p>Reload (6 shots)</p>" };
     const revolver = named(Composed as any, "Giant Slayer Revolver", { name: "Giant Slayer Revolver", type: "weapon", system: {} }, definition);
     const giants: any = { type: "attack", name: "Against Giants", consumption: { targets: [] } };
-    const restriction: any = { type: "attack", name: "Restriction: When you hit a Giant", consumption: { targets: [] } };
+    // DDB's restricted attack rolls the revolver's damage as well, so it is made in place of the plain shot
+    const restriction: any = { type: "attack", name: "Restriction: When you hit a Giant", damage: { includeBase: true, parts: [] }, consumption: { targets: [] } };
+    // a restricted attack rolling only extra dice is made beside the plain shot
+    const bonusOnly: any = { type: "attack", name: "Restriction: Test bonus dice", damage: { includeBase: false, parts: [] }, consumption: { targets: [] } };
     const id = (ItemEnrichers.GiantSlayer as any).AGAINST_GIANTS_ID;
-    const data = { name: "Giant Slayer Revolver", type: "weapon", system: { uses: { max: "6" }, activities: { [id]: giants, attackResAWYHAGI: restriction } } };
+    const data = { name: "Giant Slayer Revolver", type: "weapon", system: { uses: { max: "6" }, activities: { [id]: giants, attackResAWYHAGI: restriction, bonusOnly } } };
     revolver.override.func({ enricher: { data } });
     expect(giants.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
-    expect(restriction.consumption.targets).toEqual([]);
+    expect(restriction.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+    expect(bonusOnly.consumption.targets).toEqual([]);
+  });
+
+  it("makes a plain magazine firearm's and an Exandria firearm's weapon-damage restriction attack spend a shot", () => {
+    const definition = { sources: [{ sourceId: 146, sourceType: 1 }], properties: [{ name: "Reload", notes: "6" }], description: "<p>Reload (6 shots)</p>" };
+    const revolver = named(ItemEnrichers.Revolver as any, "Test Revolver", { name: "Test Revolver", type: "weapon", system: {} }, definition);
+    const restriction: any = { type: "attack", name: "Restriction: Test target", damage: { includeBase: true, parts: [] }, consumption: { targets: [] } };
+    revolver.override.func({ enricher: { data: { name: "Test Revolver", type: "weapon", system: { uses: { max: "6" }, activities: { restriction } } } } });
+    expect(restriction.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+    // a restriction attack that already spends a use is left as it is
+    restriction.consumption.targets = [{ type: "itemUses", target: "", value: "2" }];
+    revolver.override.func({ enricher: { data: { name: "Test Revolver", type: "weapon", system: { uses: { max: "6" }, activities: { restriction } } } } });
+    expect(restriction.consumption.targets).toEqual([{ type: "itemUses", target: "", value: "2" }]);
+    const pepperbox = named(ItemEnrichers.ExandriaFirearm as any, "Test Pepperbox", { name: "Test Pepperbox", type: "weapon", system: {} }, {
+      properties: [{ name: "Reload", notes: "6" }],
+    });
+    const exandria: any = { type: "attack", name: "Restriction: Test target", damage: { includeBase: true, parts: [] }, consumption: { targets: [] } };
+    pepperbox.override.func({ enricher: { data: { name: "Test Pepperbox", type: "weapon", system: { activities: { exandria } } } } });
+    expect(exandria.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
   });
 
   it("leaves a Giant Slayer Automatic Rifle's Burst Fire save on its own timing", () => {

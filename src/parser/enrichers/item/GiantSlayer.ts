@@ -9,8 +9,8 @@ import { noExtraAttackDamage, unrestrictedDamageParts, weaponRange } from "./_It
  * DDB's "Against Giants" modifier. The prone save the parser builds as an action is retimed to
  * the hit on a Giant, on the plain record and on every weapon variant. A DMG firearm record loads
  * its base firearm's enricher with these added (`withFirearm`), keeping its magazine and Reload
- * activities. DDB's damage-only "Restriction:" attack spends no shot, while an "Against Giants"
- * attack (which replaces the plain shot) spends one.
+ * activities. Both DDB's "Restriction:" attack, which also rolls the weapon's damage, and an
+ * "Against Giants" attack replace the plain shot, so each spends one.
  */
 export default class GiantSlayer extends DDBEnricherData {
 

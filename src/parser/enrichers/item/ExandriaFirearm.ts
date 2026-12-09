@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
+import { restrictedAttacksSpendShot } from "./_RestrictedAttacks";
 
 /**
  * The Exandria firearms (Critical Role: Tal'Dorei's unofficial firearm rules): DDB gives each a
@@ -119,7 +120,7 @@ export default class ExandriaFirearm extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return itemUses(this, String(this.reload));
+    return { ...itemUses(this, String(this.reload)), func: ({ enricher }) => restrictedAttacksSpendShot(enricher.data) };
   }
 
 }

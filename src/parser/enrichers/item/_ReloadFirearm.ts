@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { hasItemSource, itemActivity, itemText, itemUses } from "./_ItemActivities";
+import { restrictedAttacksSpendShot } from "./_RestrictedAttacks";
 
 /**
  * Magazine counts belong only to the firearm definitions with the Reload property: the DMG firearms
@@ -52,7 +53,8 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData | null {
-    return this.supported ? itemUses(this, String(this.magazine)) : null;
+    if (!this.supported) return null;
+    return { ...itemUses(this, String(this.magazine)), func: ({ enricher }) => restrictedAttacksSpendShot(enricher.data) };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

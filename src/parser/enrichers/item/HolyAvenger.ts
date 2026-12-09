@@ -69,9 +69,8 @@ export default class HolyAvenger extends DDBEnricherData {
 
   /**
    * A DMG firearm record (Holy Avenger Revolver) loads its base firearm's enricher with the aura
-   * added, keeping its magazine and Reload activities. The firearm charges only the main attack, but
-   * the Fiend or Undead attack keeps the weapon's damage ("an extra 2d10"), so it is a full shot and
-   * spends a round too.
+   * added, keeping its magazine and Reload activities. The Fiend or Undead attack keeps the weapon's
+   * damage ("an extra 2d10"), so the firearm makes it spend a round as well.
    */
   static withFirearm(Firearm: EnricherConstructor): EnricherConstructor {
     // a mixin base must be a plain constructor type; the firearm classes are concrete
@@ -84,27 +83,6 @@ export default class HolyAvenger extends DDBEnricherData {
 
       override get effects(): IDDBEffectHint[] {
         return [...super.effects, HolyAvenger.auraEffect(AURA, AC5E_SAVE_CONDITION, "the Holy Avenger")];
-      }
-
-      override get override(): IDDBOverrideData {
-        const base = super.override ?? {};
-        return {
-          ...base,
-          func: (args) => {
-            base.func?.(args);
-            const system = args.enricher.data.system as { uses?: { max?: string | null }; activities?: Record<string, I5eActivity> };
-            if (!system.uses?.max) return;
-            for (const activity of Object.values(system.activities ?? {})) {
-              const attack = activity as I5eAttackActivity;
-              if (activity.type !== "attack" || !(attack.name ?? "").startsWith("Restriction:") || !attack.damage?.includeBase) continue;
-              // fresh object: the parser's activities can share their consumption
-              attack.consumption = {
-                ...attack.consumption,
-                targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
-              } as I5eActivity["consumption"];
-            }
-          },
-        };
       }
 
     };
