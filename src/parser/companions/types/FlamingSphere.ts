@@ -92,7 +92,7 @@ export async function getFlamingSphere({
   const bonusFeatures = await manager.getFeature(bonusDescription, "bonus");
   stub.items.push(...bonusFeatures);
   stub = await DDBCompanionMixin.addEnrichedImageData(stub, ddbParser.is2014 ? "2014" : "2024");
-  const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+  const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
   // console.warn("Flaming Sphere", {
   //   stub: deepClone(stub),

@@ -53,7 +53,7 @@ export async function getSpiritualWeapons({
   const features = await manager.getFeature(action, "bonus");
   stub.items = features;
   stub = await DDBCompanionMixin.addEnrichedImageData(stub, ddbParser.is2014 ? "2014" : "2024");
-  const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+  const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
   result[`SpiritualWeaponShortSword`] = {
     name: `Spiritual Weapon`,

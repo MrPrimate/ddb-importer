@@ -74,7 +74,7 @@ export async function getIllusoryDragon({
   const traits = illusion === "" ? [] : await manager.getFeature(illusionDescription, "special");
   stub.items = [...actions, ...bonusActions, ...traits];
   stub = await DDBCompanionMixin.addEnrichedImageData(stub);
-  const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+  const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
   const result: ICompanionResult = {
     [`IllusoryDragon${version}`]: {

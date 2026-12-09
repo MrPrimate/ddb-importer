@@ -122,7 +122,7 @@ export async function getAnimateObjects2014({
     }
     stub.items = features;
     stub = await DDBCompanionMixin.addEnrichedImageData(stub);
-    const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+    const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
     result[`AnimateObject${data.key}2014`] = {
       name: `Animated Object (${size.label})`,

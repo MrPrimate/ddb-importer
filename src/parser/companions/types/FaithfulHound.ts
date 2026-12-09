@@ -63,7 +63,7 @@ export async function getFaithfulHound({
   const barkFeatures = await manager.getFeature(bark, "special");
   stub.items = [...features, ...barkFeatures];
   stub = await DDBCompanionMixin.addEnrichedImageData(stub);
-  const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+  const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
   const result: ICompanionResult = {
     [`FaithfulHound${version}`]: {

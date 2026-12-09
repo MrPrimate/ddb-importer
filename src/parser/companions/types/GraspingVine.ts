@@ -49,7 +49,7 @@ export async function getGraspingVines({
   const features = await manager.getFeature(description, "action");
   stub.items = features;
   stub = await DDBCompanionMixin.addEnrichedImageData(stub, ddbParser.is2014 ? "2014" : "2024");
-  const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+  const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
   // console.warn("Grasping Vine", {
   //   stub: deepClone(stub),

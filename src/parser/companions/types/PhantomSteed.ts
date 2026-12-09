@@ -69,7 +69,7 @@ export async function getPhantomSteed({
 
     result[`PhantomSteed${data.source}`] = {
       name: "Phantom Steed",
-      version: "1",
+      version: foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages") ? "2" : "1",
       required: null,
       isJB2A: false,
       needsJB2A: false,

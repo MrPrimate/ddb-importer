@@ -171,7 +171,7 @@ export async function getEldritchCannons2024({
     stub.items.push(...features);
   }
   stub = await DDBCompanionMixin.addEnrichedImageData(stub, ddbParser.is2014 ? "2014" : "2024");
-  const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+  const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
   results[`EldritchCannon2024`] = {
     name: "Eldritch Cannon",

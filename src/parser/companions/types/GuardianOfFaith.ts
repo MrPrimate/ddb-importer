@@ -55,7 +55,7 @@ export async function getGuardianOfFaith({
   const features = await manager.getFeature(description, "special");
   stub.items = features;
   stub = await DDBCompanionMixin.addEnrichedImageData(stub);
-  const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+  const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
   const result: ICompanionResult = {
     [`GuardianOfFaith${version}`]: {

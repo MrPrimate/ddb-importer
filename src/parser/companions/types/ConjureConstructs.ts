@@ -85,7 +85,7 @@ export async function getConjureConstructs2024({
 
   stub.items = features1.concat(features2);
   stub = await DDBCompanionMixin.addEnrichedImageData(stub, ddbParser.is2014 ? "2014" : "2024");
-  const enriched = foundry.utils.getProperty(document, "flags.monsterMunch.enrichedImages");
+  const enriched = foundry.utils.getProperty(stub, "flags.monsterMunch.enrichedImages");
 
   result[`ConjureConstructs2024`] = {
     name: `Conjure Constructs`,

@@ -231,12 +231,14 @@ export async function getCreepingTouch({ ddbParser }: ICompanionData): Promise<I
   stub.name = "Creeping Hand";
   foundry.utils.setProperty(stub, "prototypeToken.name", "Creeping Hand");
 
+  const data = await DDBCompanionMixin.addEnrichedImageData(stub, rules);
   return {
     [`CreepingHand${rules}`]: {
       ...spider,
       name: "Creeping Hand",
+      version: foundry.utils.getProperty(data, "flags.monsterMunch.enrichedImages") ? "2" : spider.version,
       folderName: "Creeping Touch",
-      data: await DDBCompanionMixin.addEnrichedImageData(stub, rules),
+      data,
     },
   };
 }
