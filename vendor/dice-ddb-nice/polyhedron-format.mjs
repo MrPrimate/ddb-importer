@@ -60,6 +60,9 @@ const recordSets = (value) => [...(JSON.stringify(value ?? null) ?? "").matchAll
  * to Polyhedron's format only loses the order. choices: { own, users, worldDefault, forced,
  * actors } as stored (user flag "dice", world settings "worldDefault" and "forceSet", actor flag
  * "theme").
+ * @param {{ own?: unknown, users?: unknown[], worldDefault?: unknown, forced?: boolean,
+ *   actors?: unknown[] }} [choices]
+ * @returns {{ first: string[], then: string[] }}
  */
 export function setsInUse({ own, users = [], worldDefault, forced = false, actors = [] } = {}) {
   const ownIds = recordSets(own);
