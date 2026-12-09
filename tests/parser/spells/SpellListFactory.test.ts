@@ -250,6 +250,18 @@ describe("SpellListFactory._getJournalSpellListPage", () => {
     expect(journal.createEmbeddedDocuments).not.toHaveBeenCalled();
   });
 
+  it("leaves the other ruleset's page alone even when it is named an earlier identifier", async () => {
+    const { factory } = makeFactory();
+    factory.type = "subclass";
+    // the 2014 Trickster's page; the 2024 list's feature-name form is also `trickster`
+    const journal = makeJournal([page("legacy", "trickster")]);
+    const created = await factory._getJournalSpellListPage(journal as any, "Trickster", source,
+      { identifier: "trickster-patron", earlierIdentifiers: ["trickster-patron", "trickster"], otherIdentifiers: ["trickster"] });
+    expect(created?._id).not.toBe("legacy");
+    expect(created?.system.identifier).toBe("trickster-patron");
+    expect(journal.pages.get("legacy").system.identifier).toBe("trickster");
+  });
+
   it("leaves another kind of list with an earlier identifier alone", async () => {
     const { factory } = makeFactory();
     factory.type = "subclass";

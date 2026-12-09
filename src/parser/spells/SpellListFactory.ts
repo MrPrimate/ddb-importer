@@ -272,13 +272,13 @@ export default class SpellListFactory {
    * identifier, since dnd5e only uses a subclass list for an actor with a subclass of that
    * identifier. A page built under one of `earlierIdentifiers` (the short pre-6.1 form, or the
    * feature-name form subclass lists were once given) takes the new identifier rather than being
-   * duplicated.
+   * duplicated, unless it is one of `otherIdentifiers`, another printing's own page.
    */
   async _getJournalSpellListPage(
     journal: JournalEntry.Implementation,
     spellListName: string,
     source: ISpellListSource,
-    { identifier, earlierIdentifiers = [] }: ISpellListPageIdentity = {},
+    { identifier, earlierIdentifiers = [], otherIdentifiers = [] }: ISpellListPageIdentity = {},
   ) {
     const spellListIdentifier = identifier ?? DDBDataUtils.classIdentifierName(spellListName);
     const findPage = () => journal.pages?.find((p) => foundry.utils.getProperty(p, "system.identifier") === spellListIdentifier
@@ -286,7 +286,7 @@ export default class SpellListFactory {
     const page = findPage();
     if (page) return page;
 
-    const earlier = new Set(earlierIdentifiers.filter((id) => id !== spellListIdentifier));
+    const earlier = new Set(earlierIdentifiers.filter((id) => id !== spellListIdentifier && !otherIdentifiers.includes(id)));
     const earlierPage = earlier.size
       ? journal.pages?.find((p) => p.type === "spells"
         && foundry.utils.getProperty(p, "system.type") === this.type

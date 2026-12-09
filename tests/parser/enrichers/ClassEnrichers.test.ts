@@ -3461,9 +3461,9 @@ describe("subclass spell list identity", () => {
   it("names a subclass's list by the subclass identifier, with its earlier forms", async () => {
     setDnd5e61Features(true);
     expect(await identity(ClassEnrichers.Druid.CircleOfTheSpells, { klass: "Druid", subKlass: "Circle of the Moon" }))
-      .toEqual({ identifier: "circle-moon", earlierIdentifiers: ["circle-moon", "moon"] });
+      .toEqual({ identifier: "circle-moon", earlierIdentifiers: ["circle-moon", "moon"], otherIdentifiers: [] });
     expect(await identity(ClassEnrichers.Warlock.ExtraSpells, { klass: "Warlock", subKlass: "Fiend Patron" }))
-      .toEqual({ identifier: "fiend-patron", earlierIdentifiers: ["fiend-patron", "fiend"] });
+      .toEqual({ identifier: "fiend-patron", earlierIdentifiers: ["fiend-patron", "fiend"], otherIdentifiers: [] });
   });
 
   // the feature-name form (`undead`) is added by SpellListExtractor
@@ -3471,14 +3471,14 @@ describe("subclass spell list identity", () => {
     setDnd5e61Features(true);
     const warlock2014 = { _class: { definition: { id: 1, sources: [{ sourceId: 1, sourceType: 1 }] } } };
     expect(await identity(ClassEnrichers.Warlock.ExtraSpells, { klass: "Warlock", subKlass: "The Undead", ddbParser: warlock2014 }))
-      .toEqual({ identifier: "the-undead", earlierIdentifiers: ["the-undead"] });
+      .toEqual({ identifier: "the-undead", earlierIdentifiers: ["the-undead"], otherIdentifiers: ["undead-patron"] });
     expect(await identity(ClassEnrichers.Warlock.ExtraSpells, { klass: "Warlock", subKlass: "The Undead" }))
-      .toEqual({ identifier: "undead-patron", earlierIdentifiers: ["undead-patron"] });
+      .toEqual({ identifier: "undead-patron", earlierIdentifiers: ["undead-patron"], otherIdentifiers: ["the-undead"] });
   });
 
   it("keeps the short form before dnd5e 6.1", async () => {
     expect(await identity(ClassEnrichers.Cleric.DomainSpells, { klass: "Cleric", subKlass: "Life Domain" }))
-      .toEqual({ identifier: "life", earlierIdentifiers: ["life", "life-domain"] });
+      .toEqual({ identifier: "life", earlierIdentifiers: ["life", "life-domain"], otherIdentifiers: [] });
   });
 });
 

@@ -17,6 +17,8 @@ global {
   interface ISpellListPageIdentity {
     identifier?: string;
     earlierIdentifiers?: string[];
+    /** Another printing's identifiers (the other ruleset's subclass): their pages are never taken as earlier ones. */
+    otherIdentifiers?: string[];
   }
 
   // mapped spell entry stored by DDBSpellListFactory.extractClassSpellListData

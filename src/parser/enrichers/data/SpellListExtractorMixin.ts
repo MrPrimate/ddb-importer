@@ -32,6 +32,8 @@ export default class SpellListExtractorMixin extends DDBEnricherData {
       this.spellListExtractor.identity = {
         identifier,
         earlierIdentifiers: this.subclassIdentifiers(subclassName).filter((id) => !otherRuleset.includes(id)),
+        // SpellListExtractor adds the feature-name form, which can be the other printing's (Trickster)
+        otherIdentifiers: otherRuleset,
       };
     }
     await this.spellListExtractor.generateSpellList(type);
