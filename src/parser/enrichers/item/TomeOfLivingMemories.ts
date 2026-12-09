@@ -96,6 +96,8 @@ export default class TomeOfLivingMemories extends DDBEnricherData {
       const spell = itemCastSpellName(activity);
       if (shrouded.includes(spell)) {
         foundry.utils.setProperty(activity, "spell.challenge", { attack: null, save: null, override: false });
+        // the tome waives only the material components
+        foundry.utils.setProperty(activity, "spell.properties", ["material"]);
       } else if (TomeOfLivingMemories.KNOWING_TOME.includes(spell)) {
         // cast as the wizard's own spells: their Intelligence, DC and attack, components and all
         foundry.utils.setProperty(activity, "spell.ability", "int");

@@ -11444,6 +11444,8 @@ describe("casts spending the wielder's spell slots", () => {
     expect(casts.Guidance.activation.condition).toMatch(/wizard attuned/);
     expect(casts["Detect Thoughts"].spell).toMatchObject({ ability: "int", properties: [], challenge: { save: null, override: false } });
     expect(casts.Identify.spell.ability).toBeUndefined();
+    // a shrouded cast still needs its verbal and somatic components
+    expect(casts.Identify.spell.properties).toEqual(["material"]);
     expect(casts["Detect Thoughts"].visibility).toEqual({ requireAttunement: true, identifier: "wizard", level: { min: 1, max: null } });
     expect(casts.Identify.visibility).toBeUndefined();
     // anyone can try a shrouded spell, so attunement is optional
