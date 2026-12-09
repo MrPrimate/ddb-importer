@@ -55,6 +55,7 @@ import FormDamageType from "../../../src/parser/enrichers/monster/Generic/FormDa
 import WoundedFury from "../../../src/parser/enrichers/monster/Generic/WoundedFury";
 import Panpipes from "../../../src/parser/enrichers/monster/Generic/Panpipes";
 import CreatureTypeExtraDamage from "../../../src/parser/enrichers/monster/Generic/CreatureTypeExtraDamage";
+import SilveredWeapon from "../../../src/parser/enrichers/monster/Generic/SilveredWeapon";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1235,5 +1236,17 @@ describe("CreatureTypeExtraDamage", () => {
     const e = feature(CreatureTypeExtraDamage, "Undead Slayer", "When the test hunter hits an enemy with a weapon attack, the enemy takes an extra 5 (2d4) damage of the weapon's type.");
     expect(e.activity).toBeNull();
     expect(e.effects).toEqual([]);
+  });
+});
+
+describe("SilveredWeapon", () => {
+  it("adds the Silvered property to a weapon and leaves other documents alone", () => {
+    const e = makeEnricherData(SilveredWeapon, { name: "Silvered Rapier", actions: null, ddbParser: { strippedHtml: "Hit: 7 (1d8 + 3) piercing damage." } });
+    const weapon = { type: "weapon", system: { properties: ["fin"] } };
+    e.override.func?.({ enricher: { data: weapon } });
+    expect(weapon.system.properties).toEqual(["fin", "sil"]);
+    const feat = { type: "feat", system: { properties: [] as string[] } };
+    e.override.func?.({ enricher: { data: feat } });
+    expect(feat.system.properties).toEqual([]);
   });
 });

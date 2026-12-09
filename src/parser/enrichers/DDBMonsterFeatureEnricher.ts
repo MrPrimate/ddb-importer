@@ -868,6 +868,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Keen ": "Keen Senses",
     "Legendary Resistance": "Legendary Resistance",
     "Pack Tactics": "Pack Tactics",
+    "Silvered ": "Silvered Weapon",
   };
 
   GENERIC_FEATURE_NAME_INCLUDES: Record<string, string> = {
@@ -909,6 +910,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Wounded Fury": MonsterEnrichers.Generic.WoundedFury,
     "Panpipes": MonsterEnrichers.Generic.Panpipes,
     "Creature Type Extra Damage": MonsterEnrichers.Generic.CreatureTypeExtraDamage,
+    "Silvered Weapon": MonsterEnrichers.Generic.SilveredWeapon,
     "Brave": MonsterEnrichers.Generic.Brave,
     "Camouflage": MonsterEnrichers.Generic.Camouflage,
     "Dark Devotion": MonsterEnrichers.Generic.DarkDevotion,

@@ -123,6 +123,7 @@ export { default as ShapeShift } from "./ShapeShift";
 export { default as SharpenedBeak } from "./SharpenedBeak";
 export { default as ShellDefense } from "./ShellDefense";
 export { default as Shield } from "./Shield";
+export { default as SilveredWeapon } from "./SilveredWeapon";
 export { default as Skulker } from "./Skulker";
 export { default as SlayingLongbow } from "./SlayingLongbow";
 export { default as SlowingBreath } from "./SlowingBreath";
