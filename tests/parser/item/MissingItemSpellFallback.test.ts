@@ -146,11 +146,10 @@ describe.skipIf(!fixturesPresent())("an item spell missing from the spells compe
     expect(light.consumption.targets).toEqual([]);
   });
 
-  it("keeps the id the cast would have, names its spell, and leaves no unlinked cast behind", () => {
+  it("keeps the id the cast would have, and leaves no unlinked cast behind", () => {
     const fallback = activities().find((activity) => activity.name === "Cast Fireball");
     expect(fallback._id).toMatch(/^cast/);
-    expect(fallback.flags.ddbimporter.castSpell).toEqual({ name: "Fireball", level: null });
-    expect(fallback.flags.ddbimporter.missingSpell).toBeUndefined();
+    expect(fallback.flags?.ddbimporter?.missingSpell).toBeUndefined();
     expect(fallback.spell).toBeUndefined();
     expect(activities().filter((activity) => activity.type === "cast" && !activity.spell?.uuid)).toEqual([]);
   });

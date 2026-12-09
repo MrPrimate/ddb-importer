@@ -5017,9 +5017,6 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         },
         roll: { formula: "", name: "", prompt: false, visible: false },
         visibility: { ...(cast.visibility ?? {}), requireMagic: true },
-        flags: foundry.utils.mergeObject(cast.flags ?? {}, {
-          ddbimporter: { castSpell: { name: spell, level: cast.spell?.level ?? null } },
-        }, { inplace: false }),
       } as I5eActivity;
     }
   }

@@ -30,20 +30,6 @@ interface IDDBCharacterImporter {
   interactive?: boolean;
 }
 
-/**
- * The item's retained activity selection, with remembered names forwarded to the activities that now
- * pair with the named ones (a fallback's choice to the cast replacing it).
- */
-function forwardedActivitySelection(
-  ddbItemFlags: IDDBImporterFlags | undefined, item: I5ePCItem, existingItem: I5ePCItem,
-): boolean | string[] | undefined {
-  const selection = DDBItemImporter.retainActivitySelection(ddbItemFlags, item);
-  if (!Array.isArray(selection) || !("activities" in item.system) || !("activities" in existingItem.system)) return selection;
-  return DDBItemImporter.forwardActivityNames(
-    selection, Object.values(item.system.activities), Object.values(existingItem.system.activities),
-  );
-}
-
 export default class DDBCharacterImporter {
 
   actor: TImporterActor;
@@ -797,7 +783,7 @@ ${itemDescription.chat}
       // the default keeps every activity, widening an enricher's named list
       let retainActivitySpent: TActivityUseSpentSelection = defaults.activityUseSpent
         ? true
-        : forwardedActivitySelection(ddbItemFlags, item, existingItem) ?? false;
+        : DDBItemImporter.retainActivitySelection(ddbItemFlags, item) ?? false;
       if (decisions && "activities" in item.system) {
         // per-activity review choices turn the selection into an explicit list of activity ids:
         // names can repeat on one item (or be blank), so a choice for one must not reach the others
@@ -844,7 +830,7 @@ ${itemDescription.chat}
           foundry.utils.setProperty(item, `flags.ddbimporter.${flag}`, existingValue);
         }
       }
-      const activitySelection = forwardedActivitySelection(ddbItemFlags, item, existingItem);
+      const activitySelection = DDBItemImporter.retainActivitySelection(ddbItemFlags, item);
       if (activitySelection) {
         foundry.utils.setProperty(item, "flags.ddbimporter.retainActivityUseSpent", activitySelection);
       }
