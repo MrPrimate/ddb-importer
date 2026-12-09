@@ -9,9 +9,9 @@ import DICTIONARY from "../../config/dictionary/dictionary";
 /**
  * Obojima: Tales from the Tall Grass moonlight weapons hinted to item/LunarWeapon.ts. Its Glaive, Halberd,
  * Lance, Quarterstaff and Spear share the Book of Ebon Tides Lunar Lances names, which hand them on; its
- * Fan, Frying Pan and Shepherd Crook resolve by name to item/LunarFan.ts, item/LunarFryingPan.ts and
- * item/LunarShepherdCrook.ts, keeping the Fan's Deflect reaction, the Frying Pan's Guard and the
- * crook's Hook bonus actions.
+ * Fan, Frying Pan, Shepherd Crook, Umbrella and Vertebrae Sword resolve by name to their own Lunar
+ * enrichers (item/LunarFan.ts and the rest), keeping the base weapon's own abilities, as do their
+ * Weapon of the Sun and Moon records (SUN_AND_MOON_OWN).
  */
 const LUNAR_WEAPONS = [
   "Battleaxe", "Bellow Flute", "Blowgun", "Boat Oar", "Boomerang", "Butterfly Staff", "Candlemaker's Club", "Club",
@@ -19,8 +19,15 @@ const LUNAR_WEAPONS = [
   "Hand Crossbow", "Handaxe", "Heavy Crossbow", "Iron Tea Kettle", "Javelin", "Light Crossbow", "Light Hammer",
   "Lom Lom Dagger", "Longbow", "Longsword", "Mace", "Maul", "Morningstar", "Nakudama Bubble Rod", "Pike", "Rapier",
   "Scimitar", "Secret Stone Sword", "Shortbow", "Shortsword", "Shovel", "Sickle", "Sling",
-  "Tapper Sack", "Trident", "Umbrella", "Vaulter's Axe", "Vertebrae Sword", "War Pick", "Warhammer", "Whip",
+  "Tapper Sack", "Trident", "Vaulter's Axe", "War Pick", "Warhammer", "Whip",
 ];
+
+/**
+ * Obojima: Tales from the Tall Grass weapons whose Weapon of the Sun and Moon record has an enricher of
+ * its own extending the base weapon's (item/FanOfTheSunAndMoon.ts and the rest); an exact name hint
+ * keeps it ahead of the family's " of the Sun and Moon" include.
+ */
+const SUN_AND_MOON_OWN = ["Fan", "Frying Pan", "Shepherd Crook", "Umbrella", "Vertebrae Sword"];
 
 /**
  * Enrichers matched by a name plain enough for another book's item to share it ("Fan", "Heroism"),
@@ -37,12 +44,17 @@ const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
     "Paradise Plumage", "Paranoia", "Pathseeking", "Perfect Memory", "Photosynthetic Skin", "Pig Snout", "Pigment",
     "Pocket Portal", "Pocket Stomach", "Pot Lid", "Potion of Attunement", "Potion of Exertion", "Potion of Fog",
     "Potion of Freezing", "Potion of Healing Touch", "Potion of Reprieve", "Potion of Soft Steps", "Prickleskin",
-    "Projected Thoughts", "Lunar Shepherd Crook",
+    "Projected Thoughts", "Lunar Shepherd Crook", "Lunar Umbrella", "Lunar Vertebrae Sword",
     "Pumpkin Patch Guard", "Punch Card", "Rapid Withdrawal", "Respiratory Distress", "Ruby Red Bike",
     "Scarf of Muffling", "Scuttling Lantern", "Sea Sink Boots", "Secret Path", "Seeking Smoke", "Severed Reaction",
     "Shadow Child", "Sharp Mind", "Shepherd Crook", "Sibling Purses", "Simulacrum Elixir", "Sky Swimming", "Slugskin",
     "Soft Paw", "Spirit Appendage", "Spirit Repellent", "Spirit Sweets", "Spiritual Rebuke", "Splinter Weapon",
     "Stink Brew", "Sunbaked Cassettes", "Super Singing",
+    "Talisman of the Phoenix", "Thunderbelch", "Tiny Telekinesis", "Travel Wok", "Tunnel Vision", "Twin Telepathy",
+    "Twin Vision", "Umbrella", "Umbrella of Shielding", "Uncanny Focus", "Unified Might", "Unknown Elixir",
+    "Ups-A-Daisy", "Vertebrae Sword", "Vocal Stranger", "Water Breathing", "Withered Will", "Wonder Juice",
+    "Wrathful Spirit",
+    ...SUN_AND_MOON_OWN.map((weapon) => `${weapon} of the Sun and Moon`),
   ].map((name) => [name, [160]])),
 };
 
@@ -278,6 +290,8 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     "Staff of Ruling": "Staff of Ruling",
     "Bracers of the Iron Octopus": "Bracers of the Iron Octopus",
     "Bottled Slime": "Bottled Slime",
+    "Umi's Powerful Undertow": "Umi's Powerful Undertow",
+    "Umi’s Powerful Undertow": "Umi's Powerful Undertow",
     "Carla Cackletooth's Corruption Cocktail": "Carla Cackletooth's Corruption Cocktail",
     "Carla Cackletooth’s Corruption Cocktail": "Carla Cackletooth's Corruption Cocktail",
     "Mourningsteel Ghost Candle": "Mourningsteel Ghost Candle",
@@ -457,6 +471,7 @@ export default class DDBItemEnricher extends DDBEnricherFactoryMixin {
     ...Object.fromEntries(["Glaive", "Halberd", "Lance", "Lances", "Quarterstaff", "Spear"].map((weapon) => [`Lunar ${weapon}`, "Lunar Lances"])),
     // Obojima: Tales from the Tall Grass moonlight weapons (see LUNAR_WEAPONS)
     ...Object.fromEntries(LUNAR_WEAPONS.map((weapon) => [`Lunar ${weapon}`, "Lunar Weapon"])),
+    ...Object.fromEntries(SUN_AND_MOON_OWN.map((weapon) => [`${weapon} of the Sun and Moon`, `${weapon} of the Sun and Moon`])),
     // Obojima: Tales from the Tall Grass bows and crossbows that split their ammunition (not the
     // Splinter Bow family root)
     ...Object.fromEntries(["Hand Crossbow", "Heavy Crossbow", "Light Crossbow", "Longbow", "Shortbow"].map((weapon) => [`Splinter ${weapon}`, "Splinter Weapon"])),

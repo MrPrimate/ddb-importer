@@ -624,6 +624,19 @@ export const SRD_ITEM_SUMMONS: ISRDItemSummon[] = [
     duration: { value: "", units: "spec", special: "Until destroyed" },
     profiles: [{ creature: "Corrupted Muk", count: "10" }],
   },
+  // Obojima: Tales from the Tall Grass: thrown instead of drunk, Umi's Powerful Undertow breaks into three
+  // water elementals under your control (the drink is item/UmisPowerfulUndertow.ts, which extends the
+  // table's enricher)
+  {
+    match: "Powerful Undertow",
+    activityName: "Throw",
+    placement: "additional",
+    activationType: "action",
+    activationCondition: "Throw the potion into an unoccupied space instead of drinking it: three water elementals appear in the nearest unoccupied spaces, under your control until destroyed",
+    range: { value: 30, units: "ft" },
+    duration: { value: "", units: "spec", special: "Until destroyed" },
+    profiles: [{ creature: "Water Elemental", count: "3" }],
+  },
   // The Griffon's Saddlebag: Book One: the grown spire tree's dryad guards its door, loyal to you, and once
   // per dawn an attacked tree creates a treant to defend it; neither is under your control
   {

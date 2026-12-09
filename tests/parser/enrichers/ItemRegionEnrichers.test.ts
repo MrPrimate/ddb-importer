@@ -594,6 +594,8 @@ describe("Obojima: Tales from the Tall Grass Lunar weapons", () => {
       ["Lunar Fan", ItemEnrichers.LunarFan],
       ["Lunar Frying Pan", ItemEnrichers.LunarFryingPan],
       ["Lunar Shepherd Crook", ItemEnrichers.LunarShepherdCrook],
+      ["Lunar Umbrella", ItemEnrichers.LunarUmbrella],
+      ["Lunar Vertebrae Sword", ItemEnrichers.LunarVertebraeSword],
     ] as [string, unknown][]) {
       expect(enricher.NAME_HINTS[name]).toBeUndefined();
       // an include hint inside the name would beat the name loader
@@ -634,6 +636,33 @@ describe("Obojima: Tales from the Tall Grass Splinter weapons and gated names", 
       expect(resolveFrom(name, 1)).toBeNull();
     },
   );
+
+  it("resolves a Weapon of the Sun and Moon whose base has abilities to its own enricher, the rest to the family's", () => {
+    for (const [name, expected] of [
+      ["Fan of the Sun and Moon", "FanOfTheSunAndMoon"],
+      ["Frying Pan of the Sun and Moon", "FryingPanOfTheSunAndMoon"],
+      ["Shepherd Crook of the Sun and Moon", "ShepherdCrookOfTheSunAndMoon"],
+      ["Umbrella of the Sun and Moon", "UmbrellaOfTheSunAndMoon"],
+      ["Vertebrae Sword of the Sun and Moon", "VertebraeSwordOfTheSunAndMoon"],
+    ]) {
+      expect(resolveFrom(name, 160)).toBe(expected);
+      expect(resolveFrom(name, 1)).toBeNull();
+    }
+    expect(resolveFrom("Dagger of the Sun and Moon", 160)).toBe("WeaponOfTheSunAndMoon");
+  });
+
+  it.each([["Umbrella", "Umbrella"], ["Vertebrae Sword", "VertebraeSword"], ["Water Breathing", "WaterBreathing"],
+    ["Ups-A-Daisy", "UpsADaisy"], ["Umbrella of Shielding", "UmbrellaOfShielding"], ["Lunar Umbrella", "LunarUmbrella"]])(
+    "resolves batch 5's %s only on an Obojima item", (name, expected) => {
+      expect(resolveFrom(name, 160)).toBe(expected);
+      expect(resolveFrom(name, 1)).toBeNull();
+    },
+  );
+
+  it("keeps Umi's Powerful Undertow ahead of the summon table's include, with either apostrophe", () => {
+    expect(resolveFrom("Umi's Powerful Undertow", 160)).toBe("UmisPowerfulUndertow");
+    expect(resolveFrom("Umi’s Powerful Undertow", 160)).toBe("UmisPowerfulUndertow");
+  });
 
   it("leaves the named potions no other book shares ungated", () => {
     expect(resolveFrom("Ratatam's Glowskin Elixir", 1)).toBe("RatatamsGlowskinElixir");

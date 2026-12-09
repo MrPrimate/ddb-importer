@@ -2891,3 +2891,154 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 4 (2026-12-08)", (
   });
 
 });
+
+describe("Obojima: Tales from the Tall Grass item pass, batch 5 (2026-12-09)", () => {
+
+  const ob = (Enricher: TEnricher, name: string, parsingType = "consumable") => named(Enricher, name, 160, {}, parsingType);
+  const changes = (hint: any) => hint.changes.map((change: any) => [change.key, change.value, change.type]);
+
+  /** A weapon's activities: one cast per Eclipse Power, plus `extra`. */
+  function castActivities(name: string, extra: Record<string, any> = {}): any {
+    const cast = (spell: string) => ({ type: "cast", name: `${spell} (${name})`, activation: {}, uses: {}, consumption: { targets: [] } });
+    return { darkness: cast("Darkness"), daylight: cast("Daylight"), ...extra };
+  }
+
+  it("keeps a Sun and Moon weapon's base abilities beside the family's properties and Eclipse casts", () => {
+    for (const [Enricher, name, own] of [
+      [ItemEnrichers.FanOfTheSunAndMoon, "Fan of the Sun and Moon", "Deflect"],
+      [ItemEnrichers.FryingPanOfTheSunAndMoon, "Frying Pan of the Sun and Moon", "Guard"],
+      [ItemEnrichers.ShepherdCrookOfTheSunAndMoon, "Shepherd Crook of the Sun and Moon", "Hook"],
+      [ItemEnrichers.UmbrellaOfTheSunAndMoon, "Umbrella of the Sun and Moon", "Break Fall"],
+      [ItemEnrichers.VertebraeSwordOfTheSunAndMoon, "Vertebrae Sword of the Sun and Moon", "Rake"],
+    ] as [TEnricher, string, string][]) {
+      const weapon = ob(Enricher, name, "weapon");
+      expect(names(weapon)).toEqual([own, "Lunar Weapon", "Solar Amulet"]);
+      expect(weapon.override.retainActivityUseSpent).toBe(true);
+    }
+    expect(effect(ob(ItemEnrichers.FryingPanOfTheSunAndMoon, "Frying Pan of the Sun and Moon", "weapon"), "Frying Pan Guard")).toBeDefined();
+    expect(ob(ItemEnrichers.VertebraeSwordOfTheSunAndMoon, "Vertebrae Sword of the Sun and Moon", "weapon").override.uses.max).toBe("5");
+  });
+
+  it("gives the Sun and Moon casts their own dawn and dusk uses, and puts Rake back on the sword's uses", async () => {
+    const sword = ob(ItemEnrichers.VertebraeSwordOfTheSunAndMoon, "Vertebrae Sword of the Sun and Moon", "weapon");
+    sword.data.system.activities = castActivities("Vertebrae Sword of the Sun and Moon", {
+      rake: { type: "damage", name: "Rake", uses: { spent: 0, max: "1", recovery: [{ period: "dawn" }] }, consumption: { targets: [{ type: "activityUses", value: "1" }] } },
+    });
+    await sword.cleanup();
+    const { darkness, daylight, rake } = sword.data.system.activities;
+    expect(darkness.uses.recovery[0].period).toBe("dawn");
+    expect(darkness.target.template).toMatchObject({ type: "sphere", size: "60" });
+    expect(daylight.uses.recovery[0].period).toBe("dusk");
+    expect(rake.uses).toEqual({ spent: 0, max: "", recovery: [] });
+    expect(rake.consumption.targets).toEqual([expect.objectContaining({ type: "itemUses", value: "1" })]);
+  });
+
+  it("builds the Umbrella's Break Fall, the Shielding reaction and the Vertebrae Sword's rakes", () => {
+    const umbrella = ob(ItemEnrichers.Umbrella, "Umbrella", "weapon").additionalActivities[0];
+    expect(umbrella).toMatchObject({
+      init: { name: "Break Fall", type: "utility" },
+      build: { activationOverride: { type: "reaction" } },
+      overrides: { data: { roll: { formula: "2 * @prof" } } },
+    });
+    const shielding = ob(ItemEnrichers.UmbrellaOfShielding, "Umbrella of Shielding", "weapon");
+    expect(names(shielding)).toEqual(["Break Fall", "Shield"]);
+    expect(effect(shielding, "Umbrella of Shielding")).toMatchObject({ activityMatch: "Shield", options: { expiry: "turnEnd" } });
+    expect(changes(effect(shielding, "Umbrella of Shielding"))).toEqual([["system.attributes.ac.bonus", "+5", "add"]]);
+    const sword = ob(ItemEnrichers.VertebraeSword, "Vertebrae Sword", "weapon");
+    expect(sword.override.uses).toMatchObject({ max: "5", recovery: [] });
+    expect(sword.additionalActivities[0]).toMatchObject({
+      init: { name: "Rake", type: "damage" },
+      build: { activationOverride: { type: "bonus" } },
+      overrides: { addItemConsume: true, data: { damage: { parts: [{ number: 1, denomination: 8, types: ["piercing"] }] } } },
+    });
+    const wok = ob(ItemEnrichers.TravelWok, "Travel Wok", "weapon");
+    expect(names(wok)).toEqual(["Guard", "Wok Food"]);
+    expect(wok.additionalActivities[1].overrides).toMatchObject({ addItemConsume: true, data: { healing: { number: 1, denomination: 6, types: ["temphp"] } } });
+  });
+
+  it("tracks the flavour potions on the drinker", () => {
+    for (const [Enricher, name] of [
+      [ItemEnrichers.TinyTelekinesis, "Tiny Telekinesis"],
+      [ItemEnrichers.VocalStranger, "Vocal Stranger"],
+      [ItemEnrichers.WaterBreathing, "Water Breathing"],
+      [ItemEnrichers.WeaponMastersElixir, "Weapon Master's Elixir"],
+      [ItemEnrichers.WonderJuice, "Wonder Juice"],
+      [ItemEnrichers.UnknownElixir, "Unknown Elixir"],
+      [ItemEnrichers.WrathfulSpirit, "Wrathful Spirit"],
+    ] as [TEnricher, string][]) {
+      const potion = ob(Enricher, name);
+      expect(potion.override.trackingEffect).toBe(true);
+      expect(potion.activity).toMatchObject({ name: "Drink", targetType: "self", rangeSelf: true });
+    }
+    expect(ob(ItemEnrichers.WrathfulSpirit, "Wrathful Spirit").activity.data.roll).toMatchObject({ formula: "2d8", name: "Extra Force Damage" });
+  });
+
+  it("drinks Thunderbelch, Tunnel Vision and Withered Will as self-enchantments revealing their follow-ups", () => {
+    for (const [Enricher, name, riders, duration] of [
+      [ItemEnrichers.Thunderbelch, "Thunderbelch", ["Belch Delay", "Belch"], { value: "4", units: "round" }],
+      [ItemEnrichers.TunnelVision, "Tunnel Vision", ["Fixated Strike"], { value: "1", units: "minute" }],
+      [ItemEnrichers.WitheredWill, "Withered Will", ["Withering Vapor"], { value: "1", units: "minute" }],
+    ] as [TEnricher, string, string[], any][]) {
+      const potion = ob(Enricher, name);
+      expect(potion.type).toBe("enchant");
+      expect(potion.activity.data.duration).toMatchObject(duration);
+      expect(potion.effects[1].data.flags.ddbimporter.activityRiders).toEqual(riders.map(itemActivityId));
+    }
+    const belch = ob(ItemEnrichers.Thunderbelch, "Thunderbelch");
+    expect(belch.additionalActivities[1].overrides.data).toMatchObject({
+      save: { ability: ["con"], dc: { formula: "14" } },
+      damage: { onSave: "half", parts: [{ number: 3, denomination: 8, types: ["thunder"] }] },
+      target: { template: { type: "radius", size: "10" } },
+    });
+    expect(effect(belch, "Thunderbelch: Deafened")).toMatchObject({ statuses: ["Deafened"], options: { expiry: "sourceEnd" } });
+    expect(changes(ob(ItemEnrichers.TunnelVision, "Tunnel Vision").effects[0])).toEqual([["system.attributes.ac.bonus", "-2", "add"]]);
+    const will = ob(ItemEnrichers.WitheredWill, "Withered Will");
+    expect(will.additionalActivities[0].overrides.data).toMatchObject({
+      uses: { max: "1", recovery: [{ period: "recharge", formula: "4" }] },
+      save: { dc: { formula: "17" } },
+      target: { template: { type: "cone", size: "60" } },
+    });
+    const withered = effect(will, "Withered");
+    expect(withered.options.expiry).toBe("sourceStart");
+    expect(changes(withered)).toEqual([["system.attributes.movement.multiplier", "0.5", "multiply"], ["attack", "-1", "dnd5e.advantage"]]);
+    expect(withered.midiChanges).toHaveLength(1);
+    expect(withered.ac5eChanges).toHaveLength(1);
+  });
+
+  it("builds the shared, poured and picked potions", () => {
+    for (const [Enricher, name] of [[ItemEnrichers.TwinTelepathy, "Twin Telepathy"], [ItemEnrichers.TwinVision, "Twin Vision"]] as [TEnricher, string][]) {
+      expect(ob(Enricher, name).activity).toMatchObject({ name: "Share", targetType: "creature", targetCount: "2" });
+    }
+    expect(effect(ob(ItemEnrichers.TwinVision, "Twin Vision"), "Twin Vision").options.durationSeconds).toBe(28800);
+    const might = ob(ItemEnrichers.UnifiedMight, "Unified Might").effects;
+    expect(might.map((hint: any) => changes(hint)[0])).toEqual(["str", "dex", "con", "int", "wis", "cha"]
+      .map((ability) => [`system.abilities.${ability}.value`, "25", "upgrade"]));
+    expect(might[0]).toMatchObject({ name: "Unified Might: Strength", options: { durationSeconds: 3600 } });
+    const daisy = ob(ItemEnrichers.UpsADaisy, "Ups-A-Daisy");
+    expect(daisy.activity).toMatchObject({ name: "Pour", activationType: "action", targetType: "creature" });
+    expect(effect(daisy, "Ups-A-Daisy: Awakened")).toMatchObject({ statuses: ["Charmed"], options: { durationSeconds: 31536000 } });
+    expect(ob(ItemEnrichers.UncannyFocus, "Uncanny Focus").activity).toMatchObject({ name: "Drink", targetType: "self" });
+  });
+
+  it("spends a Talisman of the Phoenix charge on a failed death save", () => {
+    const talisman = ob(ItemEnrichers.TalismanOfThePhoenix, "Talisman of the Phoenix");
+    expect(talisman.override.uses).toMatchObject({ max: "4", recovery: [] });
+    expect(talisman.activity).toMatchObject({ activationType: "special", addItemConsume: true, itemConsumeValue: "1" });
+  });
+
+  it("drinks Umi's Powerful Undertow or throws it for three water elementals", () => {
+    expect(findSRDItemSummon("Umi's Powerful Undertow")).toMatchObject({
+      activityName: "Throw",
+      placement: "additional",
+      profiles: [{ creature: "Water Elemental", count: "3" }],
+    });
+    const umi = ob(ItemEnrichers.UmisPowerfulUndertow, "Umi's Powerful Undertow");
+    expect(umi.type).toBe("utility");
+    expect(umi.activity).toMatchObject({ name: "Drink", targetType: "self" });
+    const [thrown] = umi.additionalActivities;
+    expect(thrown.init).toMatchObject({ name: "Throw", type: "summon" });
+    expect(thrown.overrides).toMatchObject({ addItemConsume: true, data: { target: { affects: { type: "space" } }, range: { value: "30" } } });
+    expect(effect(umi, "Umi's Powerful Undertow")).toMatchObject({ activityMatch: "Drink", options: { durationSeconds: 3600 } });
+  });
+
+});
