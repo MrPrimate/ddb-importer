@@ -2983,7 +2983,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 5 (2026-12-09)", (
 
   it("drinks Thunderbelch, Tunnel Vision and Withered Will as self-enchantments revealing their follow-ups", () => {
     for (const [Enricher, name, riders, duration] of [
-      [ItemEnrichers.Thunderbelch, "Thunderbelch", ["Belch Delay", "Belch"], { value: "4", units: "round", expiry: "turnEnd" }],
+      [ItemEnrichers.Thunderbelch, "Thunderbelch", ["Belch Delay", "Belch"], { value: "5", units: "round", expiry: "turnEnd" }],
       [ItemEnrichers.TunnelVision, "Tunnel Vision", ["Fixated Strike"], { value: "1", units: "minute" }],
       [ItemEnrichers.WitheredWill, "Withered Will", ["Withering Vapor"], { value: "1", units: "minute" }],
     ] as [TEnricher, string, string[], any][]) {

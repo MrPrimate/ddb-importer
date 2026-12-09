@@ -15,7 +15,7 @@ export default class UnifiedMight extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      activationCondition: "Apply two of the six effects; with Midi-QOL pick one in its dialog and apply the second from the card",
+      activationCondition: "Apply two of the six effects; with Midi-QOL pick one in its dialog and apply the second from the card, or drag it from this item's Effects tab if the card has no tray",
       data: {
         duration: { value: "1", units: "hour", special: "", override: true },
         midiProperties: { chooseEffects: true },

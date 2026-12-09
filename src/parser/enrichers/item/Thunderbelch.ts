@@ -8,8 +8,8 @@ import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffe
  * until you must use your action on your turn that round to belch: each other creature within 10 feet
  * makes a DC 14 Constitution save, taking 3d8 Thunder damage and Deafened until the end of your next
  * turn on a failure, half and not Deafened on a success. Drinking is a self-enchantment (see
- * _ActiveConsumable) lasting up to 4 rounds, whose riders are Belch Delay (the d4, as an enchant
- * card has no roll) and Belch (the save in a 10-foot emanation).
+ * _ActiveConsumable) lasting 5 rounds to the end of your turn, whose riders are Belch Delay (the d4,
+ * as an enchant card has no roll) and Belch (the save in a 10-foot emanation).
  */
 export default class Thunderbelch extends DDBEnricherData {
 
@@ -34,8 +34,10 @@ export default class Thunderbelch extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return activeConsumableDrink({
       activationType: "bonus",
-      // a bare round count runs out as round 4 starts, before a belch rolled for round 4 can happen
-      duration: { value: "4", units: "round", expiry: "turnEnd" },
+      // a d4 of 4 means a belch on your turn four rounds after drinking. A drinker last in the
+      // initiative order has their turn end checked after the round has advanced, so 4 rounds would
+      // already have run out by the end of their turn three rounds on: 5 covers either order
+      duration: { value: "5", units: "round", expiry: "turnEnd" },
     });
   }
 
@@ -47,7 +49,7 @@ export default class Thunderbelch extends DDBEnricherData {
     return [
       itemActivity(Thunderbelch.DELAY, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "special",
-        activationCondition: "Roll once after drinking: on your turn in that round you must Belch",
+        activationCondition: "Roll once after drinking: on your turn that many rounds after the one you drank in, you must Belch",
         data: {
           roll: { formula: "1d4", name: "Rounds", prompt: false, visible: true },
           duration: { value: "", units: "inst", special: "", override: true },
@@ -89,7 +91,7 @@ export default class Thunderbelch extends DDBEnricherData {
         name: "Thunderbelch: Deafened",
         statuses: ["Deafened"],
         activityMatch: Thunderbelch.BELCH,
-        options: { transfer: false, durationSeconds: null, expiry: "sourceEnd", description: "Deafened until the end of the belcher's next turn." },
+        options: { transfer: false, durationSeconds: null, expiry: "sourceEnd", description: "Deafened until the end of the belcher's next turn. If the potion has ended before then, remove this by hand at the end of that turn." },
       },
     ];
   }

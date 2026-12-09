@@ -43,7 +43,7 @@ export default class WitheredWill extends DDBEnricherData {
     return [
       itemActivity(WitheredWill.VAPOR, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "bonus",
-        activationCondition: "Exhale a cloud of withering vapor; at the start of your next turn roll its recharge from the sheet (4-6)",
+        activationCondition: "Exhale a cloud of withering vapor; it recharges on a 4-6 at the start of your next turn (roll it from the sheet unless it rolls itself)",
         addActivityConsume: true,
         noConsumeTargets: false,
         noeffect: false,
