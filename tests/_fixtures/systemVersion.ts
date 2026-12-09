@@ -12,17 +12,35 @@ function isNewerVersion(a: string, b: string): boolean {
   return false;
 }
 
-export function withSystemVersion(version: string | undefined, run: () => void): void {
+/** Sets the version and comparator, returning the function that puts the previous ones back. */
+function applySystemVersion(version: string | undefined): () => void {
   const game = (globalThis as any).game;
   const previous = game?.system;
   const utils = (globalThis as any).foundry.utils;
   const mockIsNewerVersion = utils.isNewerVersion;
   (globalThis as any).game = { ...(game ?? {}), system: version ? { ...(previous ?? {}), version } : undefined };
   utils.isNewerVersion = isNewerVersion;
+  return () => {
+    (globalThis as any).game = game;
+    utils.isNewerVersion = mockIsNewerVersion;
+  };
+}
+
+export function withSystemVersion(version: string | undefined, run: () => void): void {
+  const restore = applySystemVersion(version);
   try {
     run();
   } finally {
-    (globalThis as any).game = game;
-    utils.isNewerVersion = mockIsNewerVersion;
+    restore();
+  }
+}
+
+/** The async form of withSystemVersion, for a body that awaits (a whole character replay). */
+export async function withSystemVersionAsync<T>(version: string | undefined, run: () => Promise<T>): Promise<T> {
+  const restore = applySystemVersion(version);
+  try {
+    return await run();
+  } finally {
+    restore();
   }
 }

@@ -1,5 +1,6 @@
 import SystemHelpers from "../../src/lib/SystemHelpers";
 import { setMockModules, setMockSettings } from "../_setup/foundryMocks";
+import { withSystemVersion, withSystemVersionAsync } from "../_fixtures/systemVersion";
 
 const globals: any = globalThis;
 
@@ -389,6 +390,23 @@ describe("dnd5eSupports srdSubclassIdentifiers", () => {
     expect(SystemHelpers.dnd5eSupports("srdSubclassIdentifiers")).toBe(true);
     setConfig(undefined, false);
     expect(SystemHelpers.dnd5eSupports("srdSubclassIdentifiers")).toBe(false);
+  });
+});
+
+describe("dnd5eAtLeast", () => {
+  it("answers from the running system version, and false before the system loads", () => {
+    expect(SystemHelpers.dnd5eAtLeast("6.1.0")).toBe(false);
+    withSystemVersion("6.0.6", () => expect(SystemHelpers.dnd5eAtLeast("6.1.0")).toBe(false));
+    withSystemVersion("6.1.2", () => expect(SystemHelpers.dnd5eAtLeast("6.1.0")).toBe(true));
+  });
+
+  it("keeps the version across an awaited body and restores it afterwards", async () => {
+    const seen = await withSystemVersionAsync("6.1.2", async () => {
+      await Promise.resolve();
+      return SystemHelpers.dnd5eAtLeast("6.1.0");
+    });
+    expect(seen).toBe(true);
+    expect(SystemHelpers.dnd5eAtLeast("6.1.0")).toBe(false);
   });
 });
 
