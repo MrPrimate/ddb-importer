@@ -12962,7 +12962,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, T (2026-12-07)", () => {
     const plate = named(ItemEnrichers.TarrasquePlate, "Tarrasque Plate", "armor");
     expect(names(plate)).toEqual(["Reflect Spell"]);
     expect(plate.additionalActivities[0].overrides.data.roll.formula).toBe("1d6");
-    expect(effect(plate, "Tarrasque Plate: Spell Resistance").changes[0]).toMatchObject({ key: "system.traits.dr.custom", value: "Damage dealt by spells" });
+    expect(effect(plate, "Tarrasque Plate: Spell Resistance").changes[0]).toMatchObject({ key: "system.traits.dr.custom", value: ";Damage dealt by spells" });
   });
 
   it("aims the bracers' plume at up to 3 creatures and the thread's charge at the creature hit", () => {

@@ -212,7 +212,7 @@ export default class EffectGenerator {
     });
     if (languages.custom) {
       logger.debug(`Generating language ${languages.custom} for ${this.document.name}`);
-      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(languages.custom, 0, "system.traits.languages.custom"));
+      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(`;${languages.custom}`, 0, "system.traits.languages.custom"));
     }
     const telepathy = languages.communication?.telepathy?.value;
     if (telepathy) {
@@ -697,10 +697,10 @@ export default class EffectGenerator {
       this.effect.system.changes.push(ChangeHelper.unsignedAddChange(prof, 8, "system.traits.armorProf.value"));
     });
     if (weaponProf.custom) {
-      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(weaponProf.custom, 8, "system.traits.weaponProf.custom"));
+      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(`;${weaponProf.custom}`, 8, "system.traits.weaponProf.custom"));
     }
     if (armorProf.custom) {
-      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(armorProf.custom, 8, "system.traits.armorProf.custom"));
+      this.effect.system.changes.push(ChangeHelper.unsignedAddChange(`;${armorProf.custom}`, 8, "system.traits.armorProf.custom"));
     }
   }
 

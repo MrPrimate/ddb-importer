@@ -22,7 +22,7 @@ export default class TarrasquePlate extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     return [{
       name: "Tarrasque Plate: Spell Resistance",
-      changes: [DDBEnricherData.ChangeHelper.unsignedAddChange("Damage dealt by spells", 20, "system.traits.dr.custom")],
+      changes: [DDBEnricherData.ChangeHelper.unsignedAddChange(";Damage dealt by spells", 20, "system.traits.dr.custom")],
       options: {
         transfer: true,
         durationSeconds: null,

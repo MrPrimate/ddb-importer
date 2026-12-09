@@ -69,7 +69,7 @@ export default class ArcaneExemplar extends DDBEnricherData {
   get formChanges(): IActiveEffectChangeData[] {
     return [
       DDBEnricherData.ChangeHelper.upgradeChange("60", 20, "system.attributes.movement.speeds.fly"),
-      DDBEnricherData.ChangeHelper.unsignedAddChange("Damage dealt by spells", 20, "system.traits.dr.custom"),
+      DDBEnricherData.ChangeHelper.unsignedAddChange(";Damage dealt by spells", 20, "system.traits.dr.custom"),
     ];
   }
 
