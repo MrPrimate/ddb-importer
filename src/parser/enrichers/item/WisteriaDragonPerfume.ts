@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionTrigger } from "../data/RegionBuilders";
+import { consumableStub } from "./_ItemActivities";
 
 const ONGOING = "Ongoing Save";
 
@@ -8,9 +9,14 @@ const ONGOING = "Ongoing Save";
  * it does: the region fires "Ongoing Save" at a creature that starts its turn in the scent or moves
  * into it on its turn (being inside as it spreads is not entering). A failure is Unconscious for 1
  * minute, ending early if the creature takes damage. DDB picks up the DC as an extra save ability,
- * so the save is restated.
+ * so the save is restated. The orb is a consumable: the throw spends one from the stack, which stays
+ * at quantity 0 so its region can still find the Ongoing Save.
  */
 export default class WisteriaDragonPerfume extends DDBEnricherData {
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub();
+  }
 
   override get type(): IDDBActivityType | null {
     return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
@@ -21,6 +27,7 @@ export default class WisteriaDragonPerfume extends DDBEnricherData {
       name: "Throw Orb",
       targetType: "creature",
       activationType: "action",
+      addItemConsume: true,
       noeffect: true,
       data: {
         // the scent fills a sphere where the orb shatters, not an emanation following whoever was clicked
@@ -46,6 +53,10 @@ export default class WisteriaDragonPerfume extends DDBEnricherData {
       save: { ability: ["con"], dc: "19" },
       onSave: "none",
     })];
+  }
+
+  override get override(): IDDBOverrideData {
+    return { spendOwnQuantity: true };
   }
 
   override get effects(): IDDBEffectHint[] {

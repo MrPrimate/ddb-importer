@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { consumableStub } from "./_ItemActivities";
 
 /**
  * Sizzling Serum (Grim Hollow Campaign Guide): one throw, a Magic action at a Construct or object you
@@ -25,9 +26,14 @@ export default class SizzlingSerum extends DDBEnricherData {
     };
   }
 
-  // one of the stack per throw, kept at quantity 0 so the last throw's card stays usable
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub();
+  }
+
+  // one of the stack per throw, kept at quantity 0 so the last throw's card stays usable; an
+  // instant throw needs no effect tracking it
   override get override(): IDDBOverrideData {
-    return { spendOwnQuantity: true };
+    return { spendOwnQuantity: true, trackingEffect: false };
   }
 
 }

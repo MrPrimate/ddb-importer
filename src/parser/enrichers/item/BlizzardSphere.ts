@@ -1,12 +1,18 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { consumableStub } from "./_ItemActivities";
 
 /**
  * Shattering the sphere rolls nothing: it places a 20-foot-radius blizzard for 1d4 rounds that is
  * icy difficult terrain, and its region fires the save against a creature that enters it or starts
- * its turn there.
+ * its turn there. The sphere is a consumable: the throw spends one from the stack, which stays at
+ * quantity 0 so its region can still find the Blizzard Save.
  */
 export default class BlizzardSphere extends DDBEnricherData {
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub();
+  }
 
   override get type(): IDDBActivityType | null {
     return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
@@ -16,6 +22,7 @@ export default class BlizzardSphere extends DDBEnricherData {
     return regionPlacerData("Throw", {
       template: { type: "sphere", size: "20" },
       range: "30",
+      consume: true,
       duration: { units: "spec", special: "1d4 rounds" },
       behaviors: [
         DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["ice"] }),
@@ -39,6 +46,10 @@ export default class BlizzardSphere extends DDBEnricherData {
         onSave: "half",
       }),
     ];
+  }
+
+  override get override(): IDDBOverrideData {
+    return { spendOwnQuantity: true };
   }
 
   override get effects(): IDDBEffectHint[] {

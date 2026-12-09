@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { consumableStub } from "./_ItemActivities";
 
 /**
  * Magebane Bomb (Grim Hollow Campaign Guide): one throw, a ranged weapon attack (as an improvised
@@ -35,6 +36,10 @@ export default class MagebaneBomb extends DDBEnricherData {
         duration: { value: "", units: "inst", special: "", override: true },
       } as Partial<I5eActivity>,
     };
+  }
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub();
   }
 
   // one of the stack per throw, kept at quantity 0 so the last throw's card stays usable
