@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemActivity } from "./_ItemActivities";
+import { consumableStub, itemActivity, usedUpItemUses } from "./_ItemActivities";
 
 /**
- * Glowrune Pigment (Bigby Presents: Glory of the Giants): 1d4 + 2 paint pots (counted by hand), one
- * per rune. Spend 10 minutes painting a rune on yourself or another creature, lasting 8 hours (or
+ * Glowrune Pigment (Bigby Presents: Glory of the Giants): 1d4 + 2 paint pots, one per rune: a
+ * consumable whose uses are the pots, taken at their most (6), gone with the last one. Spend 10 minutes painting a rune on yourself or another creature, lasting 8 hours (or
  * until it wipes it away as an action; one rune at a time): Journey (ignores difficult terrain),
  * Light (darkvision 30 feet, or 30 feet more), Mountain (immune to Prone, Advantage on Strength and
  * Constitution saves), Shield (Advantage on Dexterity saves against effects that deal damage: an
@@ -15,6 +15,10 @@ export default class GlowrunePigment extends DDBEnricherData {
 
   static LIFE = "Paint a Rune: Life";
 
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub();
+  }
+
   get paintData(): IDDBActivityData {
     return {
       activationType: "minute",
@@ -22,6 +26,8 @@ export default class GlowrunePigment extends DDBEnricherData {
       activationCondition: "Use one paint pot; a creature benefits from only one painted rune at a time",
       targetType: "creature",
       targetCount: "1",
+      addItemConsume: true,
+      itemConsumeValue: "1",
       data: {
         range: { value: null, units: "touch", special: "", override: true },
         duration: { value: "8", units: "hour", special: "", override: true },
@@ -30,7 +36,7 @@ export default class GlowrunePigment extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    return { name: GlowrunePigment.PAINT, noConsumeTargets: true, ...this.paintData };
+    return { name: GlowrunePigment.PAINT, ...this.paintData };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -45,6 +51,10 @@ export default class GlowrunePigment extends DDBEnricherData {
         },
       }),
     ];
+  }
+
+  override get override(): IDDBOverrideData {
+    return usedUpItemUses(this, "6");
   }
 
   override get effects(): IDDBEffectHint[] {

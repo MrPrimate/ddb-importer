@@ -1,8 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemCast, itemUses, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { consumableStub, itemCast, setItemCastDetails, setItemCastUses, itemUses, shippedItemSpellNames } from "./_ItemActivities";
 
 /**
  * Fortune's Flower (The Griffon's Saddlebag: Book Two): five petals, the item's uses, never regained.
+ * A consumable kept once its last petal is spent, so the augury that petal may recreate can still be
+ * cast.
  * An action pulls one off and drops it: a 5 percent chance (a d100 of 5 or lower) that it glimmers
  * and recreates augury, a free cast whose condition says so. A glimmering petal grows 1d6 new flowers
  * after 30 days in suitable ground; a picked flower withers after 7 days (text).
@@ -11,6 +13,10 @@ export default class FortunesFlower extends DDBEnricherData {
 
   static SPELL = "Augury";
   static CONDITION = "Only when a dropped petal glimmers (a d100 of 5 or lower): a rune burns into it, recreating augury";
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub();
+  }
 
   override get type(): IDDBActivityType {
     return DDBEnricherData.ACTIVITY_TYPES.UTILITY;

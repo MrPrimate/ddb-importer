@@ -1,13 +1,18 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { shippedItemSpellNames } from "./_ItemActivities";
+import { consumableStub, shippedItemSpellNames, usedUpItemUses } from "./_ItemActivities";
 
 /**
  * Necklace of Fireballs: a thrown bead detonates as a level 3 Fireball with a fixed save DC 15, and
  * more beads thrown at once raise it. Where DDB's item spells include Fireball (the 2024 item), that
  * cast takes the DC, the 60 ft throw and one bead per extra level; its own roll is the bead count.
- * A record without that cast has its Dexterity save as its own activity instead.
+ * A record without that cast has its Dexterity save as its own activity instead. The beads are the
+ * uses (1d6 + 3, taken at their most: 9) of a consumable, gone with the last bead.
  */
 export default class NecklaceOfFireballs extends DDBEnricherData {
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub();
+  }
 
   get #castsFireball(): boolean {
     return shippedItemSpellNames(this).includes("Fireball");
@@ -46,6 +51,10 @@ export default class NecklaceOfFireballs extends DDBEnricherData {
         },
       },
     };
+  }
+
+  override get override(): IDDBOverrideData {
+    return usedUpItemUses(this, "9");
   }
 
   override async customFunction({ name, activity }: ICustomFunctionOptions) {

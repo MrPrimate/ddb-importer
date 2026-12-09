@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemFeature, itemUses } from "./_ItemActivities";
+import { consumableStub, itemFeature, usedUpItemUses } from "./_ItemActivities";
 
 const COLOR_TYPES: Record<string, string> = {
   Black: "acid",
@@ -13,10 +13,14 @@ const COLOR_TYPES: Record<string, string> = {
  * Chromatic Rose (The Wild Beyond the Witchlight), the root and each color: resistance to the
  * color's damage type while held (DDB's modifier, rebuilt to end once the rose is used),
  * Disintegrate when more than 10 damage of that type would get through (you take none), and Blow
- * Petals, a 20-foot cone of 3d10 (DC 15 Constitution, half on a save). Either uses the rose up: one
- * use, kept spent rather than deleted. The root offers every color's type to pick.
+ * Petals, a 20-foot cone of 3d10 (DC 15 Constitution, half on a save). Either destroys the rose: a
+ * consumable with one use. The root offers every color's type to pick.
  */
 export default class ChromaticRose extends DDBEnricherData {
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub();
+  }
 
   get damageTypes(): string[] {
     const color = Object.keys(COLOR_TYPES).find((key) => this.ddbName.startsWith(key));
@@ -66,7 +70,7 @@ export default class ChromaticRose extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return itemUses(this, "1");
+    return usedUpItemUses(this, "1");
   }
 
   // DDB's resistance is rebuilt below, ending once the rose's use is spent
