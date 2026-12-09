@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { consumableStub, itemFeature, itemProperty } from "./_ItemActivities";
 
 /**
  * Psilocybin Kwikitrippiae (Heliana's Guide to Monster Hunting: Part 2): eating the mushroom (an
- * action, its one use) puts you under the confusion spell for 10 minutes, a Confused effect with the
+ * action, one from the stack) puts you under the confusion spell for 10 minutes, a Confused effect with the
  * spell's behaviour described. Shake It Off is the DC 15 Constitution save at the end of each minute
  * that ends it; Clarity, when it ends, gives Advantage on Wisdom saving throws for 1 hour. DDB granted
  * that Advantage as a passive effect of carrying the mushroom.
@@ -13,6 +13,10 @@ export default class PsilocybinKwikitrippiae extends DDBEnricherData {
   static EAT = "Eat";
 
   static CLARITY = "Clarity";
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub("food");
+  }
 
   override get type(): IDDBActivityType {
     return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
@@ -75,8 +79,9 @@ export default class PsilocybinKwikitrippiae extends DDBEnricherData {
     ];
   }
 
+  // eating spends one from the stack, kept at quantity 0 so the Shake It Off save and Clarity outlive the last mushroom
   override get override(): IDDBOverrideData {
-    return itemUses(this, "1");
+    return { spendOwnQuantity: true };
   }
 
 }

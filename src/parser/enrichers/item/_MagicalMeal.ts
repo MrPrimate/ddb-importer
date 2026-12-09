@@ -1,13 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemText, itemUses } from "./_ItemActivities";
+import { consumableStub, itemText, usedUpItemUses } from "./_ItemActivities";
 import { rarityValue, TItemRarityTier } from "./_RarityTier";
 
 /**
  * A magical meal (Heliana's Guide to Monster Hunting): 10 minutes to eat, feeding one Large
  * creature or up to four Medium or smaller ones, whose benefits last 8 hours (or until dispelled or
- * another magical meal is eaten). Eat spends the meal's single use (DDB's record is equipment,
- * which dnd5e cannot destroy when spent) and applies the meal effect, which takes the activity's 8
- * hours. DDB's parse rolled the meal's bonus damage when it was eaten. Each meal names its benefits
+ * another magical meal is eaten). DDB's record is equipment; the meal is a food consumable, and Eat
+ * spends its single use, eating it, and applies the meal effect, which takes the activity's 8 hours. DDB's parse rolled the meal's bonus damage when it was eaten. Each meal names its benefits
  * at the record's rarity; DDB's unsuffixed record reads as Uncommon.
  */
 export default abstract class _MagicalMeal extends DDBEnricherData {
@@ -17,6 +16,10 @@ export default abstract class _MagicalMeal extends DDBEnricherData {
 
   /** The meal's benefits at this rarity, as the meal effect's description. */
   abstract get benefits(): string;
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub("food");
+  }
 
   get recordName(): string {
     return this.ddbName;
@@ -94,7 +97,7 @@ export default abstract class _MagicalMeal extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return itemUses(this, "1");
+    return usedUpItemUses(this, "1");
   }
 
 }

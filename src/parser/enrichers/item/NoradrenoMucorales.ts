@@ -1,9 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemProperty, itemUses } from "./_ItemActivities";
+import { consumableStub, itemProperty } from "./_ItemActivities";
 
 /**
  * Noradreno Mucorales (Heliana's Guide to Monster Hunting: Part 1): eating the mushroom (an action,
- * its one use) gives you haste for 1 minute, a Hasted effect with the spell's benefits. At the start
+ * one from the stack) gives you haste for 1 minute, a Hasted effect with the spell's benefits. At the start
  * of each of your turns while hasted, a DC 15 Constitution save (Wave of Lethargy) or you can't move
  * or take actions until the start of your next turn. It loses its potency an hour after picking (by
  * hand). DDB's parse made the save the eating.
@@ -13,6 +13,10 @@ export default class NoradrenoMucorales extends DDBEnricherData {
   static EAT = "Eat";
 
   static LETHARGY = "Wave of Lethargy";
+
+  override get documentStub(): IDDBDocumentStub {
+    return consumableStub("food");
+  }
 
   override get type(): IDDBActivityType {
     return DDBEnricherData.ACTIVITY_TYPES.UTILITY;
@@ -70,8 +74,9 @@ export default class NoradrenoMucorales extends DDBEnricherData {
     ];
   }
 
+  // eating spends one from the stack, kept at quantity 0 so the Wave of Lethargy save outlive the last mushroom
   override get override(): IDDBOverrideData {
-    return itemUses(this, "1");
+    return { spendOwnQuantity: true };
   }
 
 }

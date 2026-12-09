@@ -534,6 +534,31 @@ export function itemUses(
   };
 }
 
+/**
+ * The document stub for a wondrous item DDB types as equipment that is used up: a consumable, so
+ * dnd5e can destroy it (or take one from its stack) when its last use is spent.
+ */
+export function consumableStub(type: "trinket" | "food" = "trinket"): IDDBDocumentStub {
+  return {
+    documentType: "consumable",
+    parsingType: "consumable",
+    systemType: { value: type },
+  };
+}
+
+/**
+ * `itemUses` for a consumable that is gone once its last use is spent: dnd5e destroys it, or takes
+ * one from the stack and resets the uses.
+ */
+export function usedUpItemUses(
+  enricher: DDBEnricherData,
+  max: string,
+  recovery: I5eSystemLimitedUses["recovery"] = [],
+): IDDBOverrideData {
+  const override = itemUses(enricher, max, recovery);
+  return { ...override, uses: { ...override.uses!, autoDestroy: true } };
+}
+
 interface IItemPropertyOptions {
   save?: { ability: string[]; formula?: string; calculation?: string };
   damageParts?: I5eDamagePart[];

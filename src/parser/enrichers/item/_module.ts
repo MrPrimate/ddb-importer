@@ -913,6 +913,7 @@ export { default as GrapplingHook } from "./GrapplingHook";
 export { default as GraspingStaff } from "./GraspingStaff";
 export { default as GrassWhistleBlade } from "./GrassWhistleBlade";
 export { default as GraztcharTheDecadentEnd } from "./GraztcharTheDecadentEnd";
+export { default as GreatHarvestApple } from "./GreatHarvestApple";
 export { default as GreatOwlsShroud } from "./GreatOwlsShroud";
 export { default as GreavesOfDendallen } from "./GreavesOfDendallen";
 export { default as GreenDragonMask } from "./GreenDragonMask";
