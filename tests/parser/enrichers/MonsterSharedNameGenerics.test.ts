@@ -54,6 +54,7 @@ import TailSpike from "../../../src/parser/enrichers/monster/Generic/TailSpike";
 import FormDamageType from "../../../src/parser/enrichers/monster/Generic/FormDamageType";
 import WoundedFury from "../../../src/parser/enrichers/monster/Generic/WoundedFury";
 import Panpipes from "../../../src/parser/enrichers/monster/Generic/Panpipes";
+import CreatureTypeExtraDamage from "../../../src/parser/enrichers/monster/Generic/CreatureTypeExtraDamage";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1210,5 +1211,29 @@ describe("StatusRider area riders", () => {
     const e = feature(StatusRider, "Ash Puff", "Each creature within 5 feet of the test husk must succeed on a DC 9 Constitution saving throw or be poisoned for 1 minute.");
     expect(e.effects).toEqual([]);
     expect(e.activity).toBeNull();
+  });
+});
+
+describe("CreatureTypeExtraDamage", () => {
+  it("emits an AC5e damage bonus of the weapon-typed dice against the named creature type, and the trigger as the condition", () => {
+    const e = feature(CreatureTypeExtraDamage, "Undead Slayer", "When the test hunter hits an undead with a weapon attack, the undead takes an extra 5 (2d4) damage of the weapon's type.");
+    expect(e.activity).toEqual({ activationCondition: "Hits an undead with a weapon attack" });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Undead Slayer", ac5eOnly: true, options: { transfer: true } });
+    expect(effect.ac5eChanges?.[0]).toMatchObject({
+      key: "flags.automated-conditions-5e.damage.bonus",
+      value: "bonus=2d4; hasAttack && (actionType.mwak || actionType.rwak) && opponentActor.creatureType.includes('undead')",
+    });
+  });
+
+  it("types the dice when the text names a damage type", () => {
+    const [effect] = feature(CreatureTypeExtraDamage, "Soul Sentry", "When the test hound hits a fiend with a weapon attack, the target takes an extra 4 (1d8) radiant damage.").effects;
+    expect(effect.ac5eChanges?.[0].value).toBe("bonus=1d8[radiant]; hasAttack && (actionType.mwak || actionType.rwak) && opponentActor.creatureType.includes('fiend')");
+  });
+
+  it("leaves a word that is no creature type to the parser", () => {
+    const e = feature(CreatureTypeExtraDamage, "Undead Slayer", "When the test hunter hits an enemy with a weapon attack, the enemy takes an extra 5 (2d4) damage of the weapon's type.");
+    expect(e.activity).toBeNull();
+    expect(e.effects).toEqual([]);
   });
 });

@@ -28,6 +28,7 @@ export { default as ConditionSaveAdvantage } from "./ConditionSaveAdvantage";
 export { default as ConferFireResistance } from "./ConferFireResistance";
 export { default as ConsumeLife } from "./ConsumeLife";
 export { default as Counterattack } from "./Counterattack";
+export { default as CreatureTypeExtraDamage } from "./CreatureTypeExtraDamage";
 export { default as Crush } from "./Crush";
 export { default as CurlUp } from "./CurlUp";
 export { default as DamageAura } from "./DamageAura";
