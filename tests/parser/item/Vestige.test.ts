@@ -90,10 +90,11 @@ describe("Vestige.descriptionAtStage", () => {
     expect(awakened).not.toContain("Exalted text.");
   });
 
-  it("reads an unstaged name as dormant", () => {
+  it("reads an unstaged name as exalted", () => {
     const base = Vestige.descriptionAtStage(description, "Test Vestige");
     expect(base).toContain("Dormant text.");
-    expect(base).not.toContain("Awakened text.");
+    expect(base).toContain("Awakened text.");
+    expect(base).toContain("Exalted text.");
   });
 
   it("leaves a description without stage headings alone", () => {
@@ -212,6 +213,14 @@ describe("Vestige.getStageSaveDC", () => {
     expect(Vestige.getStageSaveDC("Whistle (Dormant)", description, ["wisdom"])).toBeNull();
     expect(Vestige.getStageSaveDC("Whistle (Awakened)", description, ["wisdom"])).toBe("15");
     expect(Vestige.getStageSaveDC("Whistle (Exalted)", description, ["wisdom"])).toBe("17");
-    expect(Vestige.getStageSaveDC("Whistle", description, ["wisdom"])).toBeNull();
+  });
+
+  it("reads an unstaged name as exalted, matching its description-read spells", () => {
+    expect(Vestige.getStageSaveDC("Whistle", description, ["wisdom"])).toBe("17");
+  });
+
+  it("leaves an item without stage headings alone, whatever its text says", () => {
+    const plain = "<p>The target must succeed on a DC 13 Wisdom saving throw. After a long rest, the saving throw DC increases to 17.</p>";
+    expect(Vestige.getStageSaveDC("Plain Whistle", plain, ["wisdom"])).toBeNull();
   });
 });

@@ -67,13 +67,15 @@ export default class Vestige {
 
   /**
    * The description as of a stage: the preamble and the sections up to and including that stage.
-   * An unstaged name reads as dormant, as the unsuffixed base item imports. The description as it
-   * is when it has no stage headings.
+   * An unstaged name reads as exalted, matching the exalted modifiers DDB ships on the unsuffixed
+   * record and the enrichers' artifactStage: that item starts on dormant charges and its stage
+   * enchantments only raise the charges, so its description-read spells must already cover every
+   * stage. The description as it is when it has no stage headings.
    */
   static descriptionAtStage(description: string, name: string | null | undefined): string {
     const sections = Vestige.splitDescription(description);
     if (!sections.some((section) => section.stage !== null)) return description;
-    const stage = Vestige.STAGES.indexOf(Vestige.getStage(name) ?? "dormant");
+    const stage = Vestige.STAGES.indexOf(Vestige.getStage(name) ?? "exalted");
     return sections
       .filter((section) => section.stage === null || Vestige.STAGES.indexOf(section.stage) <= stage)
       .map((section) => section.text)
@@ -85,11 +87,12 @@ export default class Vestige {
    * restating the save ("the saving throw DC increases to 17", "The DC to resist being frightened
    * from a critical hit increases to 15"), so the dormant number is the one the save sentence
    * carries. The last raise up to and including the item's stage wins; a raise that names a
-   * different ability belongs to another save. Null when unstaged, dormant or never raised.
+   * different ability belongs to another save. An unstaged name reads as exalted, as
+   * descriptionAtStage does. Null when dormant or never raised.
    */
   static getStageSaveDC(name: string | null | undefined, description: string, abilityNames: string[]): string | null {
-    const target = Vestige.getStage(name);
-    if (!target || target === "dormant") return null;
+    const target = Vestige.getStage(name) ?? "exalted";
+    if (target === "dormant") return null;
     const upTo = Vestige.STAGES.indexOf(target);
     const others = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
       .filter((ability) => !abilityNames.includes(ability));
@@ -177,9 +180,10 @@ export default class Vestige {
   }
 
   /**
-   * The unsuffixed base item (plain "Jewel of Three Prayers") ships the full cumulative text, so it
-   * imports as its dormant self. Give it a self-targeting enchant activity per higher stage that
-   * raises it in place, rather than silently discarding the awakened/exalted numbers.
+   * The unsuffixed base item (plain "Jewel of Three Prayers") ships the full cumulative text and
+   * reads as exalted, but its charges start at the dormant number. Give it a self-targeting enchant
+   * activity per higher stage that raises them in place, rather than silently discarding the
+   * awakened/exalted numbers.
    *
    * Only charges are generic enough to derive here. Richer stage benefits (extra spells, damage
    * resistances, new activities) are per item and belong in an enricher.

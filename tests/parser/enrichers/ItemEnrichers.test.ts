@@ -15340,3 +15340,13 @@ describe("used-up wondrous items import as consumables (2026-12-09)", () => {
     expect(named(ItemEnrichers.SoulbondStone, "Soulbond Stone").stopDefaultActivity).toBe(true);
   });
 });
+
+describe("JewelOfThreePrayers", () => {
+  it("reads each stage from the record's suffix, and DDB's unsuffixed record as exalted", () => {
+    const stage = (name: string) => build(ItemEnrichers.JewelOfThreePrayers, { name, ddbParser: { ddbName: name } }).stage;
+    expect(stage("Jewel of Three Prayers (Dormant)")).toBe("dormant");
+    expect(stage("Jewel of Three Prayers (Awakened)")).toBe("awakened");
+    expect(stage("Jewel of Three Prayers (Exalted)")).toBe("exalted");
+    expect(stage("Jewel of Three Prayers")).toBe("exalted");
+  });
+});

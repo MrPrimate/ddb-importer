@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { artifactStage } from "./_ItemActivities";
 
 type TJewelStage = "dormant" | "awakened" | "exalted";
 
@@ -13,9 +14,9 @@ export default class JewelOfThreePrayers extends DDBEnricherData {
 
   static LIGHT_EFFECT_ID = utils.namedIDStub("jewelLight", { prefix: "ddb", postfix: "ef" });
 
+  /** The record's stage; DDB's unsuffixed record carries the exalted modifiers, so it reads as exalted. */
   get stage(): TJewelStage {
-    const match = (/\((Dormant|Awakened|Exalted)\)\s*$/i).exec(this.ddbName);
-    return match ? (match[1].toLowerCase() as TJewelStage) : "dormant";
+    return (["dormant", "awakened", "exalted"] as const)[artifactStage(this.ddbName)];
   }
 
   get isAwakened(): boolean {
