@@ -57,6 +57,10 @@ import Panpipes from "../../../src/parser/enrichers/monster/Generic/Panpipes";
 import CreatureTypeExtraDamage from "../../../src/parser/enrichers/monster/Generic/CreatureTypeExtraDamage";
 import Greatsword from "../../../src/parser/enrichers/monster/VladimirHorngaard/Greatsword";
 import SilveredWeapon from "../../../src/parser/enrichers/monster/Generic/SilveredWeapon";
+import Disintegrate from "../../../src/parser/enrichers/monster/QuenthelBaenre/Disintegrate";
+import CreateGreenSlime from "../../../src/parser/enrichers/monster/PuddingKing/CreateGreenSlime";
+import Wounded from "../../../src/parser/enrichers/monster/GashTheGnoll/Wounded";
+import ScimitarOfSpeed from "../../../src/parser/enrichers/monster/VilnTirin/ScimitarOfSpeed";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1296,5 +1300,64 @@ describe("StatusRider spore and gaze riders", () => {
     const e = feature(StatusRider, name, text);
     expect(e.effects).toMatchObject([{ name: `${name}: ${status}`, statuses: [status], options: { expiry: "sourceStart" } }]);
     expect(e.activity).toMatchObject({ activationCondition: "A target that failed the Gaze save" });
+  });
+});
+
+describe("QuenthelBaenre Disintegrate", () => {
+  it("makes the throne casting a Dexterity save on one creature within 60 feet, with no damage on a success", () => {
+    const e = feature(Disintegrate, "Disintegrate", "From the test chair the priestess may cast disintegrate (save DC 17); a foe that fails its saving throw takes 6d6 + 12 force damage.");
+    expect(e.type).toBe("save");
+    expect(e.activity).toMatchObject({
+      data: {
+        range: { value: "60", units: "ft" },
+        target: { affects: { type: "creature", count: "1" }, template: { type: "" } },
+        save: { ability: ["dex"], dc: { calculation: "", formula: "17" } },
+        damage: { onSave: "none", parts: [{ number: 6, denomination: 6, bonus: "12", types: ["force"] }] },
+      },
+    });
+  });
+
+  it("leaves a text with no save DC to the parser", () => {
+    const e = feature(Disintegrate, "Disintegrate", "The priestess casts disintegrate; a foe that fails its saving throw takes 6d6 + 12 force damage.");
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+  });
+});
+
+describe("PuddingKing CreateGreenSlime", () => {
+  it("asks for no area, so the placement distance stays a range only", () => {
+    const e = makeEnricherData(CreateGreenSlime, { name: "Create Green Slime", actions: null, ddbParser: { strippedHtml: "The test king creates a patch of slime within 30 feet of it." } });
+    expect(e.activity).toEqual({ noTemplate: true });
+  });
+});
+
+describe("GashTheGnoll Wounded", () => {
+  it("gives a lasting disadvantage on Wisdom checks and saves", () => {
+    const [effect] = feature(Wounded, "Wounded", "The test gnoll has disadvantage on Wisdom checks and Wisdom saving throws.").effects;
+    expect(effect).toMatchObject({ name: "Wounded", options: { transfer: true } });
+    expect(keys(effect)).toEqual(["system.abilities.wis.check.roll.mode", "system.abilities.wis.save.roll.mode"]);
+    expect(effect.changes?.every((change) => String(change.value) === "-1")).toBe(true);
+  });
+
+  it("leaves other wounds to the parser", () => {
+    expect(feature(Wounded, "Wounded", "The test gnoll's speed is halved.").effects).toEqual([]);
+  });
+});
+
+describe("VilnTirin ScimitarOfSpeed", () => {
+  const TRAIT = "The test duelist's quick blade strikes once more as a bonus action.";
+
+  it("asks for a bonus action duplicate of the action's attack", () => {
+    const e = feature(ScimitarOfSpeed, "Scimitar of Speed", "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.", { type: "action" });
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([{ duplicate: true, overrides: { name: "Bonus Action Attack", activationType: "bonus", activationCondition: "One attack on her turn" } }]);
+  });
+
+  it("asks for the trait to be a bonus action utility with its damage parts removed", () => {
+    const e = feature(ScimitarOfSpeed, "Scimitar of Speed", TRAIT, { type: "special" });
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ activationType: "bonus", removeDamageParts: true });
+    expect(e.additionalActivities).toEqual([]);
   });
 });
