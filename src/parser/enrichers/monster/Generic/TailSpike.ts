@@ -7,8 +7,10 @@ import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
  * The 2014 manticore's spikes are counted in a separate trait, "Tail Spike Regrowth. The manticore
  * has twenty-four tail spikes. Used spikes regrow when the manticore finishes a long rest.", which
  * the parser leaves as text. The Tail Spike attack takes that count as its uses, each attack
- * spending one and a long rest restoring them. A Tail Spike with no such trait (the 2024 manticore,
- * other monsters) keeps the parser's build.
+ * spending one and a long rest restoring them. The 2014 spined devil's Tail Spine reads its count the
+ * same way from "Limited Spines. The devil has twelve tail spines. Used spines regrow by the time the
+ * devil finishes a long rest." An attack with no such trait (the 2024 manticore and spined devil, the
+ * space eel's Tail Spine) keeps the parser's build.
  */
 export default class TailSpike extends _MonsterFeatureSupport {
 
@@ -25,7 +27,7 @@ export default class TailSpike extends _MonsterFeatureSupport {
   get spikes(): number | null {
     const source = (this.ddbParser as DDBMonsterFeature | null)?.ddbMonster?.source;
     const traits = utils.stripHtml(source?.specialTraitsDescription ?? "");
-    const sentence = (/\bhas ([\w-]+) tail spikes\.\s*Used spikes regrow when [^.]*\bfinishes a long rest\b/i).exec(traits);
+    const sentence = (/\bhas ([\w-]+) tail spi(?:kes|nes)\.\s*Used spi(?:kes|nes) regrow (?:when|by the time) [^.]*\bfinishes a long rest\b/i).exec(traits);
     if (!sentence) return null;
     return TailSpike.count(sentence[1]);
   }

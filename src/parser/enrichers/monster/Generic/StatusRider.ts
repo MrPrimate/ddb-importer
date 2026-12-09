@@ -1,3 +1,4 @@
+import { ACTOR } from "../../../../config/dictionary/actor/actor";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 
@@ -14,6 +15,16 @@ interface IStatusRider {
   requires?: RegExp;
   /** A 2024 stat block's rider; a 2014 feature of the same name works differently. */
   only2024?: boolean;
+  /**
+   * The monster takes the rider itself, not the feature's target (the intellect devourer's Total
+   * Cover inside its host), so a self utility beside the parser's activity carries it.
+   */
+  self?: boolean;
+  /**
+   * An activation condition: for the self utility of a `self` rider, or else for the parser's
+   * activity, which applies the rider with no roll of its own.
+   */
+  condition?: string;
 }
 
 /**
@@ -137,7 +148,34 @@ export default class StatusRider extends _MonsterFeatureSupport {
       "Spiteful Escape": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null, description: "Disadvantage on ability checks and saving throws until the curse ends." }],
       "Stake to the Heart": [{ name: "Paralyzed", statuses: ["Paralyzed"], durationSeconds: null }],
       "Steam Breath": burning(),
-      "Steal Body": [{ name: "Total Cover", statuses: ["coverTotal"], durationSeconds: null }],
+      "Steal Body": [{ name: "Total Cover", statuses: ["coverTotal"], durationSeconds: null, self: true, condition: "While inside its host" }],
+      // the 2014 intellect devourer's Steal Body
+      "Body Thief": [{ name: "Total Cover", statuses: ["coverTotal"], durationSeconds: null, self: true, condition: "While inside its host" }],
+      // per-ability save keys: the actor-level save mode is lost on actors without stored roll data
+      "Vile Curse": [{
+        name: "Cursed",
+        statuses: ["Cursed"],
+        changes: [C.disadvantageAttackChange(), ...ACTOR.abilities.map((ability) => C.disadvantageAbilitySaveChange(ability.value))],
+        durationSeconds: null,
+        description: "Disadvantage on attack rolls and saving throws until the curse ends. The target repeats the save at the end of each of its turns.",
+        requires: /\bdisadvantage on attack rolls and saving throws\b/i,
+      }],
+      "Curse of the Evil Eye": [{
+        name: "Cursed",
+        statuses: ["Cursed"],
+        changes: [
+          C.movementMultiplierChange("0.5"),
+          ...["str", "dex"].flatMap((ability) => [
+            C.disadvantageAbilityCheckChange(ability),
+            C.disadvantageAbilitySaveChange(ability),
+            C.disadvantageAbilityAttackChange(ability),
+          ]),
+        ],
+        durationSeconds: null,
+        description: "Speed halved, and Disadvantage on Strength and Dexterity ability checks, saving throws and attacks. The creature repeats the save whenever it finishes a Long Rest.",
+        condition: "Used with Evil Eye: the use is spent on either result, and the curse applies only on a failed save",
+        requires: /\bspeed halved\b[^.]*\bdisadvantage on ability checks, saving throws, and attacks based on Strength or Dexterity\b/i,
+      }],
       "Crackling Wave": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: 6 }],
       "Injecting Claw": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null }],
       "Mutating Claw": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null }],
@@ -225,14 +263,41 @@ export default class StatusRider extends _MonsterFeatureSupport {
     return this.#needsActivity ? DDBEnricherData.ACTIVITY_TYPES.UTILITY : null;
   }
 
+  static SELF_ID = "ddbStatusRidSelf";
+
+  /** The name of the self utility a `self` rider rides on. */
+  selfName(rider: IStatusRider): string {
+    return `${this.riderKey}: ${rider.name}`;
+  }
+
   override get activity(): IDDBActivityData | null {
-    if (!this.#needsActivity) return null;
+    if (!this.#needsActivity) {
+      // the table entry is checked first: reading `riders` can ask the parser for its save
+      // sections, which reads this activity hint back (BurningRider)
+      if (!this.riderEntry.some((rider) => !rider.self && rider.condition)) return null;
+      const condition = this.riders.find((rider) => !rider.self && rider.condition)?.condition;
+      return condition ? { activationCondition: condition, primaryOnly: true } : null;
+    }
     return {
       type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
       activationType: "special",
       noConsumeTargets: true,
       ...(this.riderKey === "Misty Escape" ? { targetSelf: true } : {}),
     };
+  }
+
+  override get additionalActivities(): Partial<IDDBAdditionalActivity>[] | null {
+    if (!this.riderEntry.some((entry) => entry.self)) return [];
+    const rider = this.riders.find((entry) => entry.self);
+    if (!rider) return [];
+    const activity = this.extra(this.selfName(rider), StatusRider.SELF_ID, "utility", {
+      targetOverride: { affects: { type: "self", count: "1" }, template: { type: "" } },
+      rangeOverride: { units: "self" },
+      activationOverride: { type: "special", value: null, condition: rider.condition ?? "" },
+    });
+    // extra() keeps secondary rolls effect-free; this activity exists to carry the rider
+    activity.overrides = { ...activity.overrides, noeffect: false };
+    return [activity];
   }
 
   /**
@@ -249,7 +314,9 @@ export default class StatusRider extends _MonsterFeatureSupport {
     const onSave = !!(this.parser.isAttack && this.parser.isSave);
     return this.riders.map((rider) => ({
       name: `${this.riderKey}: ${rider.name}`,
-      ...(onSave ? { activityTypesMatch: [DDBEnricherData.ACTIVITY_TYPES.SAVE] } : {}),
+      ...(rider.self
+        ? { activityMatch: this.selfName(rider) }
+        : onSave ? { activityTypesMatch: [DDBEnricherData.ACTIVITY_TYPES.SAVE] } : {}),
       statuses: rider.statuses,
       changes: rider.changes,
       options: {
