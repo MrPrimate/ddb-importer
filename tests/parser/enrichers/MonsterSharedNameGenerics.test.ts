@@ -55,6 +55,7 @@ import FormDamageType from "../../../src/parser/enrichers/monster/Generic/FormDa
 import WoundedFury from "../../../src/parser/enrichers/monster/Generic/WoundedFury";
 import Panpipes from "../../../src/parser/enrichers/monster/Generic/Panpipes";
 import CreatureTypeExtraDamage from "../../../src/parser/enrichers/monster/Generic/CreatureTypeExtraDamage";
+import Greatsword from "../../../src/parser/enrichers/monster/VladimirHorngaard/Greatsword";
 import SilveredWeapon from "../../../src/parser/enrichers/monster/Generic/SilveredWeapon";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -1236,6 +1237,26 @@ describe("CreatureTypeExtraDamage", () => {
     const e = feature(CreatureTypeExtraDamage, "Undead Slayer", "When the test hunter hits an enemy with a weapon attack, the enemy takes an extra 5 (2d4) damage of the weapon's type.");
     expect(e.activity).toBeNull();
     expect(e.effects).toEqual([]);
+  });
+});
+
+describe("VladimirHorngaard Greatsword", () => {
+  it("clears the attack's extra parts and asks for a duplicate named for the foe carrying the extra dice", () => {
+    const e = feature(Greatsword, "+2 Greatsword", "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage. Against the test lich, the knight deals an extra 9 (2d8) radiant damage with the weapon.");
+    expect(e.activity).toEqual({ removeDamageParts: true });
+    const [copy] = e.additionalActivities;
+    expect(copy.duplicate).toBe(true);
+    expect(copy.overrides).toMatchObject({
+      name: "Against the test lich",
+      activationCondition: "The target is the test lich",
+      data: { damage: { parts: [{ number: 2, denomination: 8, types: ["radiant"] }] } },
+    });
+  });
+
+  it("leaves a greatsword with no foe to the parser", () => {
+    const e = feature(Greatsword, "+2 Greatsword", "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
   });
 });
 

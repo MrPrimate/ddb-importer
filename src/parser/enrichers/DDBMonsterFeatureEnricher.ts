@@ -1063,6 +1063,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Laeral Silverhand": {
       "Spellfire": MonsterEnrichers.LaeralSilverhand.Spellfire,
     },
+    "Vladimir Horngaard": {
+      "+2 Greatsword": MonsterEnrichers.VladimirHorngaard.Greatsword,
+    },
     "Clay Golem": {
       "Haste (Recharge 5\u20136)": MonsterEnrichers.ClayGolem.Haste,
     },

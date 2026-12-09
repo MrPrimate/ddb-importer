@@ -118,6 +118,20 @@ describe("text-resolved generics", () => {
   });
 });
 
+describe("Vladimir Horngaard", () => {
+  it("loads the greatsword's own enricher through the monster table, whose name has no class name form", () => {
+    const enricher = new DDBMonsterFeatureEnricher({
+      activityGenerator: null as unknown as TActivityGenerator,
+    });
+    enricher.monsterName = "Vladimir Horngaard";
+    enricher.name = "+2 Greatsword";
+    enricher.is2014 = true;
+    enricher.ddbParser = { strippedHtml: "Hit: 13 (2d8 + 4) slashing damage.", type: "action", actionData: {} } as any;
+    enricher._getNameHint();
+    expect(enricher._loadEnricherData()).toBeInstanceOf(MonsterEnrichers.VladimirHorngaard.Greatsword);
+  });
+});
+
 describe("Zikzokrishka lair actions", () => {
   const LairActions = MonsterEnrichers.Zikzokrishka.LairActions;
 

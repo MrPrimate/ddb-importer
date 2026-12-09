@@ -71,6 +71,7 @@ export * as VenomTroll from "./VenomTroll/_module";
 export * as VestigeCompanion from "./VestigeCompanion/_module";
 export * as ViktraMordenheim from "./ViktraMordenheim/_module";
 export * as VioletFungusNecrohulk from "./VioletFungusNecrohulk/_module";
+export * as VladimirHorngaard from "./VladimirHorngaard/_module";
 export * as YanCBin from "./YanCBin/_module";
 export * as Zaratan from "./Zaratan/_module";
 export * as Zikzokrishka from "./Zikzokrishka/_module";
