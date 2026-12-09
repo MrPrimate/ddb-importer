@@ -498,3 +498,19 @@ describe("hit point loss as a plain roll", () => {
     expect(e.activity?.data).toMatchObject({ roll: { formula: "2d6" } });
   });
 });
+
+describe("ongoing damage with bare dice", () => {
+  it("splits dice printed with no average off the save as the ongoing roll", async () => {
+    const e = feature(OngoingDamage, "Caustic Spores", "A failed DC 11 Dexterity save means 1d4 acid damage at the start of each of the fungus's turns.");
+    expect(e.split).toMatchObject({ initial: [], ongoing: [{ number: 1, denomination: 4, types: ["acid"] }] });
+    e.document.system.activities = { save: { _id: "save", type: "save", damage: { includeBase: true, parts: [{ number: 1 }] } } };
+    await e.cleanup();
+    expect(e.activities[0].damage).toMatchObject({ includeBase: false, parts: [] });
+    expect(e.additionalActivities[0].build?.activationOverride?.type).toBe("turnStart");
+  });
+
+  it("prefers averaged tokens when the text prints them", () => {
+    const e = feature(OngoingDamage, "Spores", "Hit: 5 (1d6 + 2) piercing damage, and the target takes 3 (1d6) poison damage at the start of each of its turns. 1d6 fire damage.");
+    expect(e.tokens.map((token) => token.type)).toEqual(["piercing", "poison"]);
+  });
+});

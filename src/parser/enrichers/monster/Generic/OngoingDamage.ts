@@ -1,9 +1,27 @@
+import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 
 /** Splits a recognised turn-bound damage sentence from the initial attack or saving throw. */
 export default class OngoingDamage extends _MonsterFeatureSupport {
-  get split(): { initial: I5eDamagePart[]; ongoing: I5eDamagePart[]; condition: string } | null {
+  /**
+   * The text's damage tokens, or for a text that prints bare dice with no average ("or take 1d6
+   * acid damage at the start of each of its turns") those dice.
+   */
+  get tokens(): ReturnType<_MonsterFeatureSupport["damageTokens"]> {
     const tokens = this.damageTokens(this.text);
+    if (tokens.length) return tokens;
+    const types = DDBEnricherData.allDamageTypes().join("|");
+    return [...this.text.matchAll(new RegExp(`\\b(\\d+d\\d+(?:\\s*[+-]\\s*\\d+)?) (${types}) damage\\b`, "gi"))].map((m) => ({
+      index: m.index,
+      end: m.index + m[0].length,
+      formula: m[1],
+      type: m[2].toLowerCase(),
+      part: this.damage(m[1], m[2].toLowerCase()),
+    }));
+  }
+
+  get split(): { initial: I5eDamagePart[]; ongoing: I5eDamagePart[]; condition: string } | null {
+    const tokens = this.tokens;
     const ongoing = tokens.filter((token) => {
       const start = this.text.lastIndexOf(".", token.index) + 1;
       const end = this.text.indexOf(".", token.end);
@@ -75,7 +93,7 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
         activationOverride: {
           type: (/at the end of/i).test(split.condition) ? "turnEnd" : "turnStart",
           value: null,
-          condition: `${split.condition} Resolve only for affected creatures; end the conditions manually when released.`,
+          condition: `${split.condition}. Resolve only for affected creatures; end the conditions manually when released.`,
         },
       }),
     ];

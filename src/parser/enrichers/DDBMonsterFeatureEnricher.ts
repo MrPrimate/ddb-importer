@@ -479,6 +479,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Poison Spores": "Status Rider",
     "1 Beguiling Gaze": "Status Rider",
     "2 Hypnotic Gaze": "Status Rider",
+    "Caustic Spores": "Ongoing Damage",
     "World-Shaking Movement": "Status Rider",
     "Grasping Root": "Ongoing Damage",
     "Whelm": "Ongoing Damage",
