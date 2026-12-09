@@ -3,7 +3,8 @@ import DDBEnricherData from "../data/DDBEnricherData";
 /**
  * Twin Telepathy (Obojima: Tales from the Tall Grass): shared with another creature, each drinking
  * half, it lets the two communicate telepathically across any distance for 24 hours. Share targets
- * you and that creature with DDB's telepathy effect, in place of the parse's one touched creature.
+ * you and that creature with a custom language entry for the link, which is between the two of them
+ * only, so a telepathy range would overstate it.
  */
 export default class TwinTelepathy extends DDBEnricherData {
 
@@ -16,6 +17,21 @@ export default class TwinTelepathy extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
     };
+  }
+
+  override get clearAutoEffects(): boolean {
+    return true;
+  }
+
+  override get effects(): IDDBEffectHint[] {
+    return [
+      {
+        name: "Twin Telepathy",
+        // custom languages are semicolon separated, so the entry carries its own separator
+        changes: [DDBEnricherData.ChangeHelper.unsignedAddChange(";Telepathy with the other drinker (any distance)", 20, "system.traits.languages.custom")],
+        options: { transfer: false, description: "You and the other drinker can communicate telepathically across any distance for 24 hours." },
+      },
+    ];
   }
 
 }

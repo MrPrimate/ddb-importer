@@ -2919,6 +2919,14 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 5 (2026-12-09)", (
     expect(ob(ItemEnrichers.VertebraeSwordOfTheSunAndMoon, "Vertebrae Sword of the Sun and Moon", "weapon").override.uses.max).toBe("5");
   });
 
+  it("keeps the Lunar Umbrella's Break Fall and the Lunar Vertebrae Sword's rake uses beside the night override", () => {
+    const lunarSword = ob(ItemEnrichers.LunarVertebraeSword, "Lunar Vertebrae Sword", "weapon");
+    expect(lunarSword.override.uses).toMatchObject({ max: "5" });
+    expect(typeof lunarSword.override.func).toBe("function");
+    expect(names(lunarSword)).toContain("Rake");
+    expect(names(ob(ItemEnrichers.LunarUmbrella, "Lunar Umbrella", "weapon"))).toContain("Break Fall");
+  });
+
   it("gives the Sun and Moon casts their own dawn and dusk uses, and puts Rake back on the sword's uses", async () => {
     const sword = ob(ItemEnrichers.VertebraeSwordOfTheSunAndMoon, "Vertebrae Sword of the Sun and Moon", "weapon");
     sword.data.system.activities = castActivities("Vertebrae Sword of the Sun and Moon", {
@@ -2975,7 +2983,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 5 (2026-12-09)", (
 
   it("drinks Thunderbelch, Tunnel Vision and Withered Will as self-enchantments revealing their follow-ups", () => {
     for (const [Enricher, name, riders, duration] of [
-      [ItemEnrichers.Thunderbelch, "Thunderbelch", ["Belch Delay", "Belch"], { value: "4", units: "round" }],
+      [ItemEnrichers.Thunderbelch, "Thunderbelch", ["Belch Delay", "Belch"], { value: "4", units: "round", expiry: "turnEnd" }],
       [ItemEnrichers.TunnelVision, "Tunnel Vision", ["Fixated Strike"], { value: "1", units: "minute" }],
       [ItemEnrichers.WitheredWill, "Withered Will", ["Withering Vapor"], { value: "1", units: "minute" }],
     ] as [TEnricher, string, string[], any][]) {
@@ -2991,7 +2999,9 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 5 (2026-12-09)", (
       target: { template: { type: "radius", size: "10" } },
     });
     expect(effect(belch, "Thunderbelch: Deafened")).toMatchObject({ statuses: ["Deafened"], options: { expiry: "sourceEnd" } });
-    expect(changes(ob(ItemEnrichers.TunnelVision, "Tunnel Vision").effects[0])).toEqual([["system.attributes.ac.bonus", "-2", "add"]]);
+    const tunnel = ob(ItemEnrichers.TunnelVision, "Tunnel Vision");
+    expect(changes(tunnel.effects[0])).toEqual([["system.attributes.ac.bonus", "-2", "add"]]);
+    expect(tunnel.additionalActivities[0].overrides.allowCritical).toBe(true);
     const will = ob(ItemEnrichers.WitheredWill, "Withered Will");
     expect(will.additionalActivities[0].overrides.data).toMatchObject({
       uses: { max: "1", recovery: [{ period: "recharge", formula: "4" }] },
@@ -3010,12 +3020,16 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 5 (2026-12-09)", (
       expect(ob(Enricher, name).activity).toMatchObject({ name: "Share", targetType: "creature", targetCount: "2" });
     }
     expect(effect(ob(ItemEnrichers.TwinVision, "Twin Vision"), "Twin Vision").options.durationSeconds).toBe(28800);
+    const twin = ob(ItemEnrichers.TwinTelepathy, "Twin Telepathy");
+    expect(twin.clearAutoEffects).toBe(true);
+    expect(changes(effect(twin, "Twin Telepathy"))[0][1]).toMatch(/^;Telepathy/);
+    expect(ob(ItemEnrichers.UnifiedMight, "Unified Might").activity.data.midiProperties).toEqual({ chooseEffects: true });
     const might = ob(ItemEnrichers.UnifiedMight, "Unified Might").effects;
     expect(might.map((hint: any) => changes(hint)[0])).toEqual(["str", "dex", "con", "int", "wis", "cha"]
       .map((ability) => [`system.abilities.${ability}.value`, "25", "upgrade"]));
     expect(might[0]).toMatchObject({ name: "Unified Might: Strength", options: { durationSeconds: 3600 } });
     const daisy = ob(ItemEnrichers.UpsADaisy, "Ups-A-Daisy");
-    expect(daisy.activity).toMatchObject({ name: "Pour", activationType: "action", targetType: "creature" });
+    expect(daisy.activity).toMatchObject({ name: "Pour", activationType: "action", targetType: "creatureOrObject" });
     expect(effect(daisy, "Ups-A-Daisy: Awakened")).toMatchObject({ statuses: ["Charmed"], options: { durationSeconds: 31536000 } });
     expect(ob(ItemEnrichers.UncannyFocus, "Uncanny Focus").activity).toMatchObject({ name: "Drink", targetType: "self" });
   });

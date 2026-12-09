@@ -8,7 +8,7 @@ import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffe
  * turns that you hit with a weapon attack, the target takes an extra 1d12 damage of the weapon's
  * type, and you take a -2 penalty to AC. Drinking is a self-enchantment (see _ActiveConsumable) whose
  * rider effect carries the AC penalty and whose rider Fixated Strike rolls the 1d12 (pick the
- * weapon's damage type when applying it), in place of the parse rolling it on drinking.
+ * weapon's damage type when applying it).
  */
 export default class TunnelVision extends DDBEnricherData {
 
@@ -46,6 +46,7 @@ export default class TunnelVision extends DDBEnricherData {
         activationCondition: "The first time you hit a target with a weapon attack on each of your turns: the same damage type as the weapon's",
         targetType: "creature",
         targetCount: "1",
+        allowCritical: true,
         data: {
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: DDBEnricherData.allDamageTypes() })] },
           range: { value: "", units: "spec", special: "The creature you hit", override: true },

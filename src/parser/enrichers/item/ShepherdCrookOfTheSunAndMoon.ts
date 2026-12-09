@@ -13,7 +13,7 @@ export default class ShepherdCrookOfTheSunAndMoon extends ShepherdCrook {
   }
 
   override get override(): IDDBOverrideData {
-    return WeaponOfTheSunAndMoon.OVERRIDE;
+    return { ...super.override, ...WeaponOfTheSunAndMoon.OVERRIDE };
   }
 
   override async cleanup(): Promise<void> {

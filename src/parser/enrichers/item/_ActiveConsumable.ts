@@ -26,7 +26,7 @@ export function activeConsumableDrink({
 }: {
   name?: string;
   activationType: TActivationCost;
-  duration: { value: string; units: TDurationUnit };
+  duration: { value: string; units: TDurationUnit; expiry?: T5eEffectExpiry };
 }): IDDBActivityData {
   return {
     name,

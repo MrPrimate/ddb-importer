@@ -20,7 +20,7 @@ export default class UmbrellaOfShielding extends Umbrella {
           duration: { value: "", units: "spec", special: "Against the triggering attack", override: true },
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: "When you are targeted by a ranged weapon attack while wielding the umbrella" },
+        activationOverride: { type: "reaction", value: 1, condition: "When you are targeted by a ranged weapon attack while wielding the umbrella; remove the bonus once that attack is resolved" },
       }),
     ];
   }

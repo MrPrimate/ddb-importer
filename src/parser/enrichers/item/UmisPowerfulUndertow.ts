@@ -5,8 +5,7 @@ import SRDSummonItem from "./SRDSummonItem";
  * Umi's Powerful Undertow (Obojima: Tales from the Tall Grass): for 1 hour after drinking it, spells
  * you cast that produce or manipulate water are cast as if with a slot one level higher, and spells
  * that use water to deal damage deal an extra 2d12 Bludgeoning damage. Drink applies an effect with
- * that reminder (the upcast and extra damage are by hand), in place of the parse rolling the 2d12 at
- * a touched creature. Thrown instead, it summons three water elementals: the SRD summon table's
+ * that reminder (the upcast and extra damage are by hand). Thrown instead, it summons three water elementals: the SRD summon table's
  * entry, which this extends to spend the potion.
  */
 export default class UmisPowerfulUndertow extends SRDSummonItem {

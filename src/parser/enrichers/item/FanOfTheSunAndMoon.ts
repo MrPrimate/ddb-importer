@@ -13,7 +13,7 @@ export default class FanOfTheSunAndMoon extends Fan {
   }
 
   override get override(): IDDBOverrideData {
-    return WeaponOfTheSunAndMoon.OVERRIDE;
+    return { ...super.override, ...WeaponOfTheSunAndMoon.OVERRIDE };
   }
 
   override async cleanup(): Promise<void> {

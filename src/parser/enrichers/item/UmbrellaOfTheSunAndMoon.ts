@@ -12,7 +12,7 @@ export default class UmbrellaOfTheSunAndMoon extends Umbrella {
   }
 
   override get override(): IDDBOverrideData {
-    return WeaponOfTheSunAndMoon.OVERRIDE;
+    return { ...super.override, ...WeaponOfTheSunAndMoon.OVERRIDE };
   }
 
   override async cleanup(): Promise<void> {

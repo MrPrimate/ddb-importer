@@ -34,7 +34,8 @@ export default class Thunderbelch extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return activeConsumableDrink({
       activationType: "bonus",
-      duration: { value: "4", units: "round" },
+      // a bare round count runs out as round 4 starts, before a belch rolled for round 4 can happen
+      duration: { value: "4", units: "round", expiry: "turnEnd" },
     });
   }
 
@@ -54,7 +55,7 @@ export default class Thunderbelch extends DDBEnricherData {
       }),
       itemActivity(Thunderbelch.BELCH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
-        activationCondition: "On your turn in the rolled round you must use your action to belch, then use End Thunderbelch",
+        activationCondition: "On your turn in the rolled round you must use your action to belch; apply its effects before using End Thunderbelch",
         noeffect: false,
         noTemplate: false,
         data: {

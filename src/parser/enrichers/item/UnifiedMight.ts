@@ -4,8 +4,8 @@ import DDBEnricherData from "../data/DDBEnricherData";
 
 /**
  * Unified Might (Obojima: Tales from the Tall Grass): for 1 hour two ability scores of your choice
- * become 25. Drink offers one effect per ability; apply the two chosen (Midi-QOL's effect picker
- * takes one at a time).
+ * become 25. Drink offers one effect per ability; apply the two chosen. Midi-QOL would apply all six
+ * linked effects, so its picker is on, and it applies one: the second comes from the card's tray.
  */
 export default class UnifiedMight extends DDBEnricherData {
 
@@ -15,8 +15,10 @@ export default class UnifiedMight extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
+      activationCondition: "Apply two of the six effects; with Midi-QOL pick one in its dialog and apply the second from the card",
       data: {
         duration: { value: "1", units: "hour", special: "", override: true },
+        midiProperties: { chooseEffects: true },
       } as Partial<I5eActivity>,
     };
   }

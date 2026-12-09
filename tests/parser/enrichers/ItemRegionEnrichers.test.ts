@@ -652,7 +652,8 @@ describe("Obojima: Tales from the Tall Grass Splinter weapons and gated names", 
   });
 
   it.each([["Umbrella", "Umbrella"], ["Vertebrae Sword", "VertebraeSword"], ["Water Breathing", "WaterBreathing"],
-    ["Ups-A-Daisy", "UpsADaisy"], ["Umbrella of Shielding", "UmbrellaOfShielding"], ["Lunar Umbrella", "LunarUmbrella"]])(
+    ["Ups-A-Daisy", "UpsADaisy"], ["Umbrella of Shielding", "UmbrellaOfShielding"], ["Lunar Umbrella", "LunarUmbrella"],
+    ["Weapon Master's Elixir", "WeaponMastersElixir"], ["Lunar Fan", "LunarFan"], ["Lunar Frying Pan", "LunarFryingPan"]])(
     "resolves batch 5's %s only on an Obojima item", (name, expected) => {
       expect(resolveFrom(name, 160)).toBe(expected);
       expect(resolveFrom(name, 1)).toBeNull();

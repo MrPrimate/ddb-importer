@@ -44,7 +44,8 @@ const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
     "Paradise Plumage", "Paranoia", "Pathseeking", "Perfect Memory", "Photosynthetic Skin", "Pig Snout", "Pigment",
     "Pocket Portal", "Pocket Stomach", "Pot Lid", "Potion of Attunement", "Potion of Exertion", "Potion of Fog",
     "Potion of Freezing", "Potion of Healing Touch", "Potion of Reprieve", "Potion of Soft Steps", "Prickleskin",
-    "Projected Thoughts", "Lunar Shepherd Crook", "Lunar Umbrella", "Lunar Vertebrae Sword",
+    "Projected Thoughts", "Lunar Fan", "Lunar Frying Pan", "Lunar Shepherd Crook", "Lunar Umbrella",
+    "Lunar Vertebrae Sword",
     "Pumpkin Patch Guard", "Punch Card", "Rapid Withdrawal", "Respiratory Distress", "Ruby Red Bike",
     "Scarf of Muffling", "Scuttling Lantern", "Sea Sink Boots", "Secret Path", "Seeking Smoke", "Severed Reaction",
     "Shadow Child", "Sharp Mind", "Shepherd Crook", "Sibling Purses", "Simulacrum Elixir", "Sky Swimming", "Slugskin",
@@ -52,15 +53,15 @@ const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
     "Stink Brew", "Sunbaked Cassettes", "Super Singing",
     "Talisman of the Phoenix", "Thunderbelch", "Tiny Telekinesis", "Travel Wok", "Tunnel Vision", "Twin Telepathy",
     "Twin Vision", "Umbrella", "Umbrella of Shielding", "Uncanny Focus", "Unified Might", "Unknown Elixir",
-    "Ups-A-Daisy", "Vertebrae Sword", "Vocal Stranger", "Water Breathing", "Withered Will", "Wonder Juice",
-    "Wrathful Spirit",
+    "Ups-A-Daisy", "Vertebrae Sword", "Vocal Stranger", "Water Breathing", "Weapon Master's Elixir",
+    "Withered Will", "Wonder Juice", "Wrathful Spirit",
     ...SUN_AND_MOON_OWN.map((weapon) => `${weapon} of the Sun and Moon`),
   ].map((name) => [name, [160]])),
 };
 
 /**
  * The gated enrichers by their own constructor, built on first use: the item barrel is not fully
- * evaluated while this module loads. Matched by identity, so a subclass (Lunar Fan) is not gated.
+ * evaluated while this module loads. Matched by identity, so a subclass (Lunar Fan) needs an entry of its own.
  */
 let gatedEnricherBooks: Map<unknown, number[]> | null = null;
 
