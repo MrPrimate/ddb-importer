@@ -3,34 +3,6 @@
  * AC5e sandbox strings (the harness runs module-free, so ac5eChanges audit as empty) and the
  * Monk third-caster progression that Warrior of the Mystic Arts relies on.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-vi.mock("../../../src/lib/_module", () => ({ logger: loggerMock, utils: { capitalize: (s: string) => s } }));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => ({
-  DDBDataUtils: {
-    findSubClassByFeatureId: vi.fn(),
-    classIdentifierName: (name: string) => name,
-    getLimitedUses: vi.fn(),
-  },
-  DDBTemplateStrings: {
-    parse: vi.fn((_ddb: any, _raw: any, text: string) => ({ text })),
-  },
-}));
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => ({ ac5eInstalled: false }) },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  EffectGenerator: {},
-}));
-
 import FocusedStrike from "../../../src/parser/enrichers/class/monk/FocusedStrike";
 import StaffOfSkulls from "../../../src/parser/enrichers/item/StaffOfSkulls";
 import ArcaneShot from "../../../src/parser/enrichers/class/fighter/ArcaneShot";

@@ -4,33 +4,6 @@
  * Benefit" free), ride exactly one bearer effect, and the Potent Stone additions must only appear
  * when the feature is known. The audit harness shows the linked profiles but not the change keys.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-vi.mock("../../../src/lib/_module", async () => ({
-  logger: loggerMock,
-  utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
-}));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", async () => ({
-  DDBDataUtils: (await vi.importActual<any>("../../../src/parser/lib/DDBDataUtils")).default,
-  DDBTemplateStrings: {
-    parse: vi.fn((_ddb: any, _raw: any, text: string) => ({ text })),
-  },
-}));
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => ({ ac5eInstalled: false }) },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  EffectGenerator: {},
-}));
-
 import TransmutersStone from "../../../src/parser/enrichers/class/wizard/TransmutersStone";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";

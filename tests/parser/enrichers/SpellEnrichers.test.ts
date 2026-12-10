@@ -7,64 +7,29 @@
  * spell audit replays RAW muncher payloads, which pin one ruleset and have no
  * character at all, so the feature-dependent and midi paths never run there -
  * and the audit is skipped outright in CI.
- *
- * See ClassEnrichers.test.ts for why the barrel mocks below are needed and why
- * DDBDataUtils is filled in beforeAll rather than in the mock factory.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-const parserLib = vi.hoisted(() => ({ DDBDataUtils: {} as any, DDBTemplateStrings: {} as any }));
-/** Flipped per test to exercise the midi-only automation branches. */
-const modules = vi.hoisted(() => ({ midiQolInstalled: true }));
-
-vi.mock("../../../src/lib/_module", async () => ({
-  logger: loggerMock,
-  utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
-}));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => parserLib);
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => modules },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  BehaviorHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/BehaviorHelper")).default,
-  SRDEffects: (await vi.importActual<any>("../../../src/parser/enrichers/effects/SRDEffects")).default,
-  EffectGenerator: {},
-}));
-
 import * as SpellEnrichers from "../../../src/parser/enrichers/spell/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
+import { setMockModules } from "../../_setup/foundryMocks";
 import SRDEffects from "../../../src/parser/enrichers/effects/SRDEffects";
 import VineAttack from "../../../src/parser/enrichers/monster/GraspingVine/VineAttack";
 import ReapingScythe from "../../../src/parser/enrichers/monster/ReaperSpirit/ReapingScythe";
 import ChannelMagic from "../../../src/parser/enrichers/monster/HomunculusServant/ChannelMagic";
 
+type TEnricher = new (options: any) => any;
+
+function setMidiQol(active: boolean) {
+  CONFIG.DDBI.EFFECT_CONFIG.MODULES.installedModules = null;
+  setMockModules({ "midi-qol": { active } });
+}
+
 beforeAll(() => {
   installActivityConfigStubs();
 });
 
-type TEnricher = new (options: any) => any;
-
-beforeAll(async () => {
-  const { default: DDBDataUtils } = await import("../../../src/parser/lib/DDBDataUtils");
-  for (const key of Object.getOwnPropertyNames(DDBDataUtils)) {
-    if (typeof (DDBDataUtils as any)[key] === "function") {
-      parserLib.DDBDataUtils[key] = (DDBDataUtils as any)[key].bind(DDBDataUtils);
-    }
-  }
-  Object.assign(parserLib.DDBTemplateStrings, await import("../../../src/parser/lib/DDBTemplateStrings"));
-});
-
 beforeEach(() => {
-  modules.midiQolInstalled = true;
+  setMidiQol(true);
 });
 
 function build(Enricher: TEnricher, options: Record<string, any> = {}): any {
@@ -164,7 +129,7 @@ describe("ThunderousSmite", () => {
     expect(names(build(Enricher, { is2014: true, ddbParser: { useMidiAutomations: true } })))
       .toEqual(["Save vs Pushed", "Cast (Automation)"]);
 
-    modules.midiQolInstalled = false;
+    setMidiQol(false);
     expect(names(build(Enricher, { is2014: true, ddbParser: { useMidiAutomations: true } })))
       .toEqual(["Save vs Pushed"]);
   });
@@ -294,7 +259,7 @@ describe("Contagion", () => {
   it("names the effect for whether midi will drive it", () => {
     expect(build(Enricher, { is2014: true, ddbParser: { useMidiAutomations: true } }).effects[0].name)
       .toBe("Contagion");
-    modules.midiQolInstalled = false;
+    setMidiQol(false);
     expect(build(Enricher, { is2014: true, ddbParser: { useMidiAutomations: true } }).effects[0].name)
       .toBe("Contagion: Poisoned");
   });

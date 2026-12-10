@@ -3,45 +3,23 @@
  * links the spirits from the 2024 compendium Summon Celestial/Fiend/Undead spells, importing any
  * missing spell, and rewrites the spell's level scaling onto half the warlock level.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-const compendiumMock = vi.hoisted(() => ({
-  getCompendiumType: vi.fn(),
-  retrieveMatchingCompendiumItems: vi.fn(),
-}));
-
-vi.mock("../../../src/lib/_module", async () => ({
-  logger: loggerMock,
-  utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
-  CompendiumHelper: compendiumMock,
-}));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => ({
-  DDBDataUtils: {
-    findSubClassByFeatureId: vi.fn(),
-    classIdentifierName: (name: string) => name,
-    getLimitedUses: vi.fn(),
-  },
-  DDBTemplateStrings: {
-    parse: vi.fn((_ddb: any, _raw: any, text: string) => ({ text })),
-  },
-}));
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => ({ ac5eInstalled: false }) },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  EffectGenerator: {},
-}));
-
 import SemblanceOfLife from "../../../src/parser/enrichers/class/warlock/SemblanceOfLife";
+import { CompendiumHelper, logger } from "../../../src/lib/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
+
+let loggerWarnSpy: ReturnType<typeof vi.spyOn>;
+let getCompendiumTypeSpy: ReturnType<typeof vi.spyOn>;
+let retrieveMatchingSpy: ReturnType<typeof vi.spyOn>;
+
+beforeEach(() => {
+  loggerWarnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+  getCompendiumTypeSpy = vi.spyOn(CompendiumHelper, "getCompendiumType").mockReturnValue(undefined as any);
+  retrieveMatchingSpy = vi.spyOn(CompendiumHelper, "retrieveMatchingCompendiumItems").mockResolvedValue([] as any);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const SPELL_PACK = { metadata: { id: "world.ddb-spells" } };
 const LEVEL = "(min(floor(@classes.warlock.levels / 2), 9))";
@@ -137,7 +115,7 @@ describe("Semblance of Life activity hints", () => {
 
 describe("Semblance of Life cleanup", () => {
   it("keeps only the three forms and drops the option's effects without a spell compendium", async () => {
-    compendiumMock.getCompendiumType.mockReturnValue(undefined);
+    getCompendiumTypeSpy.mockReturnValue(undefined);
     const acts = formActivities({
       utilTempHp000000: { _id: "utilTempHp000000", name: "Celestial Defender Vestige: Temp HP", type: "utility" },
       dmgRadiantMace00: { _id: "dmgRadiantMace00", name: "Radiant Mace", type: "damage" },
@@ -148,18 +126,18 @@ describe("Semblance of Life cleanup", () => {
 
     expect(Object.keys(acts).sort()).toEqual(["semblanceCelest1", "semblanceFiend01", "semblanceUndead1"]);
     expect(enricher.data.effects).toEqual([]);
-    expect(compendiumMock.retrieveMatchingCompendiumItems).not.toHaveBeenCalled();
+    expect(retrieveMatchingSpy).not.toHaveBeenCalled();
     expect(parseSpells).not.toHaveBeenCalled();
   });
 
   it("links each form's spirits from its 2024 spell and rewrites the spell level", async () => {
-    compendiumMock.getCompendiumType.mockReturnValue(SPELL_PACK);
-    compendiumMock.retrieveMatchingCompendiumItems.mockResolvedValueOnce([CELESTIAL, FIEND, UNDEAD]);
+    getCompendiumTypeSpy.mockReturnValue(SPELL_PACK);
+    retrieveMatchingSpy.mockResolvedValueOnce([CELESTIAL, FIEND, UNDEAD]);
     const acts = formActivities();
 
     await enricherWith(acts).cleanup();
 
-    expect(compendiumMock.retrieveMatchingCompendiumItems).toHaveBeenCalledWith(
+    expect(retrieveMatchingSpy).toHaveBeenCalledWith(
       ["Summon Celestial", "Summon Fiend", "Summon Undead"],
       "world.ddb-spells",
       { "system.source.rules": "2024" },
@@ -182,12 +160,12 @@ describe("Semblance of Life cleanup", () => {
     });
     // a spell summon with no bonuses keeps the form's own scaling
     expect(acts.semblanceFiend01.bonuses.hp).toBe(`15 * (${LEVEL} - 6)`);
-    expect(loggerMock.warn).not.toHaveBeenCalled();
+    expect(loggerWarnSpy).not.toHaveBeenCalled();
   });
 
   it("drops the sourcebook links and links the compendium spells in the description", async () => {
-    compendiumMock.getCompendiumType.mockReturnValue(SPELL_PACK);
-    compendiumMock.retrieveMatchingCompendiumItems.mockResolvedValueOnce([CELESTIAL, FIEND, UNDEAD]);
+    getCompendiumTypeSpy.mockReturnValue(SPELL_PACK);
+    retrieveMatchingSpy.mockResolvedValueOnce([CELESTIAL, FIEND, UNDEAD]);
     const enricher = enricherWith(formActivities());
 
     await enricher.cleanup();
@@ -200,7 +178,7 @@ describe("Semblance of Life cleanup", () => {
   });
 
   it("drops the sourcebook links without a spell compendium", async () => {
-    compendiumMock.getCompendiumType.mockReturnValue(undefined);
+    getCompendiumTypeSpy.mockReturnValue(undefined);
     const enricher = enricherWith(formActivities());
 
     await enricher.cleanup();
@@ -211,8 +189,8 @@ describe("Semblance of Life cleanup", () => {
   });
 
   it("imports the spells the compendium lacks, then links them", async () => {
-    compendiumMock.getCompendiumType.mockReturnValue(SPELL_PACK);
-    compendiumMock.retrieveMatchingCompendiumItems
+    getCompendiumTypeSpy.mockReturnValue(SPELL_PACK);
+    retrieveMatchingSpy
       .mockResolvedValueOnce([CELESTIAL])
       .mockResolvedValueOnce([CELESTIAL, FIEND, UNDEAD]);
     const acts = formActivities();
@@ -221,12 +199,12 @@ describe("Semblance of Life cleanup", () => {
 
     expect(parseSpells).toHaveBeenCalledWith({ ids: [2619117, 2619119], searchFilter: "Summon" });
     expect(acts.semblanceFiend01.profiles).toHaveLength(3);
-    expect(loggerMock.warn).not.toHaveBeenCalled();
+    expect(loggerWarnSpy).not.toHaveBeenCalled();
   });
 
   it("warns about a form whose spell is still missing after the import", async () => {
-    compendiumMock.getCompendiumType.mockReturnValue(SPELL_PACK);
-    compendiumMock.retrieveMatchingCompendiumItems
+    getCompendiumTypeSpy.mockReturnValue(SPELL_PACK);
+    retrieveMatchingSpy
       .mockResolvedValueOnce([CELESTIAL, UNDEAD])
       .mockResolvedValueOnce([CELESTIAL, UNDEAD, spellDoc("Summon Fiend", [])]);
     const acts = formActivities();
@@ -234,14 +212,14 @@ describe("Semblance of Life cleanup", () => {
     await enricherWith(acts).cleanup();
 
     expect(acts.semblanceFiend01.profiles).toEqual([]);
-    expect(loggerMock.warn).toHaveBeenCalledTimes(1);
-    expect(loggerMock.warn.mock.calls[0][0]).toContain("Summon Fiend");
+    expect(loggerWarnSpy).toHaveBeenCalledTimes(1);
+    expect(loggerWarnSpy.mock.calls[0][0]).toContain("Summon Fiend");
   });
 
   it("does not import spells for a player", async () => {
     (globalThis as any).game.user = { isGM: false };
-    compendiumMock.getCompendiumType.mockReturnValue(SPELL_PACK);
-    compendiumMock.retrieveMatchingCompendiumItems.mockResolvedValueOnce([CELESTIAL]);
+    getCompendiumTypeSpy.mockReturnValue(SPELL_PACK);
+    retrieveMatchingSpy.mockResolvedValueOnce([CELESTIAL]);
 
     await enricherWith(formActivities()).cleanup();
 

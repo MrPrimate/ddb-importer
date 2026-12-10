@@ -5,42 +5,8 @@
  * because the audit harness runs module-free and cannot see ac5eOnly hints,
  * and a typo in a sandbox identifier or scale reference fails silently in
  * Foundry. The value strings are pinned verbatim.
- *
- * The vi.mock preamble is copied from GunslingerEnrichers.test.ts (see the
- * rationale there); ChangeHelper is real because it builds the output.
  */
-// Healer reads AutoEffects.effectModules() to decide whether AC5e already covers the reroll
-const effectModulesMock = vi.hoisted(() => ({ ac5eInstalled: false }));
-
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-vi.mock("../../../src/lib/_module", () => ({ logger: loggerMock, utils: { capitalize: (s: string) => s } }));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => ({
-  DDBDataUtils: {
-    findSubClassByFeatureId: vi.fn(),
-    classIdentifierName: (name: string) => name,
-    getLimitedUses: vi.fn(),
-  },
-  DDBTemplateStrings: {
-    parse: vi.fn((_ddb: any, _raw: any, text: string) => ({ text })),
-  },
-}));
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => effectModulesMock },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  BehaviorHelper: (await vi.importActual<typeof import("../../../src/parser/enrichers/effects/BehaviorHelper")>("../../../src/parser/enrichers/effects/BehaviorHelper")).default,
-  EffectGenerator: {},
-}));
-
+import { setMockModules } from "../../_setup/foundryMocks";
 import DivineStrike from "../../../src/parser/enrichers/class/cleric/DivineStrike";
 import BlessedStrikes from "../../../src/parser/enrichers/class/cleric/BlessedStrikes";
 import BlessedStrikesDivineStrike from "../../../src/parser/enrichers/class/cleric/BlessedStrikesDivineStrike";
@@ -491,8 +457,13 @@ describe("Obojima feat AC5e flags", () => {
 });
 
 describe("Healer feat healing die rerolls", () => {
+  function setAc5e(active: boolean) {
+    CONFIG.DDBI.EFFECT_CONFIG.MODULES.installedModules = null;
+    setMockModules({ "automated-conditions-5e": { active } });
+  }
+
   afterEach(() => {
-    effectModulesMock.ac5eInstalled = false;
+    setAc5e(false);
   });
 
   function healingModifiers(is2014: boolean): (string[] | undefined)[] {
@@ -501,11 +472,12 @@ describe("Healer feat healing die rerolls", () => {
   }
 
   it("bakes r1 onto every 2024 Battle Medic die when AC5e is absent", () => {
+    setAc5e(false);
     expect(healingModifiers(false)).toEqual([["r1"], ["r1"], ["r1"], ["r1"], ["r1"]]);
   });
 
   it("leaves the dice alone when AC5e is installed, as its effect does the reroll", () => {
-    effectModulesMock.ac5eInstalled = true;
+    setAc5e(true);
     expect(healingModifiers(false)).toEqual([undefined, undefined, undefined, undefined, undefined]);
   });
 

@@ -3,37 +3,6 @@
  * the audit harness (it runs module-free, so ac5eChanges audit as empty), and Shifting's
  * enchantment wiring only shows up in a live import.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-vi.mock("../../../src/lib/_module", async () => ({
-  logger: loggerMock,
-  utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
-}));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => ({
-  DDBDataUtils: {
-    findSubClassByFeatureId: vi.fn(),
-    classIdentifierName: (name: string) => name,
-    getLimitedUses: vi.fn(),
-  },
-  DDBTemplateStrings: {
-    parse: vi.fn((_ddb: any, _raw: any, text: string) => ({ text })),
-  },
-}));
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => ({ ac5eInstalled: false }) },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  EffectGenerator: {},
-}));
-
 import Opportunist from "../../../src/parser/enrichers/feat/Opportunist";
 import MobileCombatant from "../../../src/parser/enrichers/feat/MobileCombatant";
 import TavernBrawler from "../../../src/parser/enrichers/feat/TavernBrawler";

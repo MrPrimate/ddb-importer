@@ -4,49 +4,25 @@
  * applied enchantment with riders and activities, the family root must only seed the
  * compendiums, and the host feats must wire their enchant activity to every rider.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-vi.mock("../../../src/lib/_module", async () => ({
-  logger: loggerMock,
-  utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
-  CompendiumHelper: { getCompendiumType: vi.fn(() => null), retrieveCompendiumSpellReferences: vi.fn(async () => []) },
-  DDBCompendiumFolders: class {},
-  DDBItemImporter: { buildHandler: vi.fn() },
-}));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => ({
-  DDBDataUtils: {
-    findSubClassByFeatureId: vi.fn(),
-    classIdentifierName: (name: string) => name,
-    getLimitedUses: vi.fn(),
-  },
-  DDBTemplateStrings: {
-    parse: vi.fn((_ddb: any, _raw: any, text: string) => ({ text })),
-  },
-}));
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => ({ ac5eInstalled: false }) },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  EffectGenerator: {},
-}));
-
 import EvolvedItem from "../../../src/parser/enrichers/item/EvolvedItem";
 import EvolvedItemProperties, { EVOLVED_PROPERTIES } from "../../../src/parser/enrichers/item/_EvolvedItemProperties";
 import { HOST_ITEMS_BUILDING, HOST_ITEMS_BUILT, resetEvolvedHostItems } from "../../../src/parser/enrichers/item/_EvolvedItemHosts";
-import { CompendiumHelper } from "../../../src/lib/_module";
+import { CompendiumHelper, DDBItemImporter } from "../../../src/lib/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 
 beforeAll(() => {
   installActivityConfigStubs();
+});
+
+beforeEach(() => {
+  vi.spyOn(CompendiumHelper, "getCompendiumType").mockReturnValue(null as any);
+  vi.spyOn(CompendiumHelper, "retrieveCompendiumSpellReferences").mockResolvedValue([] as any);
+  vi.spyOn(DDBItemImporter, "buildHandler").mockResolvedValue(undefined as any);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 function enricherFor(name: string): EvolvedItem {

@@ -6,58 +6,29 @@
  * captured, and `documentStub` (which retypes an item entirely before parsing)
  * never shows up in the worksheet at all. As with the other audit suites, none
  * of it runs in CI.
- *
- * See ClassEnrichers.test.ts for why the barrel mocks below are needed and why
- * DDBDataUtils is filled in beforeAll rather than in the mock factory.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-const parserLib = vi.hoisted(() => ({ DDBDataUtils: {} as any, DDBTemplateStrings: {} as any }));
-const modules = vi.hoisted(() => ({ midiQolInstalled: true }));
-
-vi.mock("../../../src/lib/_module", async () => ({
-  logger: loggerMock,
-  utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
-  // Cannon resolves publisher book ids through it; its own imports are light
-  // enough (config, Logger, Utils) not to re-enter the enricher tree.
-  DDBSources: (await vi.importActual<any>("../../../src/lib/DDBSources")).default,
-}));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => parserLib);
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => modules },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  BehaviorHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/BehaviorHelper")).default,
-  EffectGenerator: {},
-}));
-
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
+import { setMockModules } from "../../_setup/foundryMocks";
 import { findSRDItemSummon } from "../../../src/parser/companions/types/SRDItemSummonTable";
 import { withSystemVersion } from "../../_fixtures/systemVersion";
 import { artifactStage, dropAutoChanges, freeActivityWhenCast, itemActivityId, itemCastId, retributiveStrike, weaponDamageBonus, weaponRange } from "../../../src/parser/enrichers/item/_ItemActivities";
 
 type TEnricher = new (options: any) => any;
 
-beforeAll(async () => {
+function setMidiQol(active: boolean) {
+  CONFIG.DDBI.EFFECT_CONFIG.MODULES.installedModules = null;
+  setMockModules({ "midi-qol": { active } });
+}
+
+beforeAll(() => {
   // ChangeHelper's advantage/disadvantage getters read CONFIG.Dice.D20Roll.ADV_MODE
   installActivityConfigStubs();
-  const { default: DDBDataUtils } = await import("../../../src/parser/lib/DDBDataUtils");
-  for (const key of Object.getOwnPropertyNames(DDBDataUtils)) {
-    if (typeof (DDBDataUtils as any)[key] === "function") {
-      parserLib.DDBDataUtils[key] = (DDBDataUtils as any)[key].bind(DDBDataUtils);
-    }
-  }
-  Object.assign(parserLib.DDBTemplateStrings, await import("../../../src/parser/lib/DDBTemplateStrings"));
+});
+
+beforeEach(() => {
+  setMidiQol(true);
 });
 
 function build(Enricher: TEnricher, options: Record<string, any> = {}): any {
@@ -2836,7 +2807,7 @@ describe("TrollsBloodElixir", () => {
   const named = (name: string) => build(Enricher, { name, data: { name } });
 
   afterEach(() => {
-    modules.midiQolInstalled = true;
+    setMidiQol(true);
   });
 
   it("drinks as a self-enchantment whose riders are the Regenerate heal and the drinker's effect", () => {
@@ -2850,7 +2821,7 @@ describe("TrollsBloodElixir", () => {
   });
 
   it.each([true, false])("keeps Regenerate for the first heal (Midi-QOL %s)", (midi) => {
-    modules.midiQolInstalled = midi;
+    setMidiQol(midi);
     const [heal] = named("Troll's Blood Elixir (Greater)").additionalActivities;
     expect(heal.init).toMatchObject({ name: "Regenerate", id: Enricher.HEAL_ID });
     expect(heal.build.noeffect).toBe(true);
@@ -2867,7 +2838,7 @@ describe("TrollsBloodElixir", () => {
   });
 
   it("leaves the catalog entry alone", () => {
-    modules.midiQolInstalled = false;
+    setMidiQol(false);
     const e = named("Troll's Blood Elixirs");
     expect(e.override).toBeNull();
     expect(e.type).toBeNull();

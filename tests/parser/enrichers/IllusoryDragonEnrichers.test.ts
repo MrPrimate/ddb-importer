@@ -4,35 +4,8 @@
  *
  * The spell audit replays one printing per capture and never builds the summon
  * actor, so the 2014/2024 dice split on both sides and the profile key the spell
- * asks for are pinned here. The vi.mock preamble is the SpellEnrichers.test.ts one.
+ * asks for are pinned here.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-const parserLib = vi.hoisted(() => ({ DDBDataUtils: {} as any, DDBTemplateStrings: {} as any }));
-const modules = vi.hoisted(() => ({ midiQolInstalled: true }));
-
-vi.mock("../../../src/lib/_module", async () => ({
-  logger: loggerMock,
-  utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
-}));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => parserLib);
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => modules },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  BehaviorHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/BehaviorHelper")).default,
-  SRDEffects: (await vi.importActual<any>("../../../src/parser/enrichers/effects/SRDEffects")).default,
-  EffectGenerator: {},
-}));
-
 import IllusoryDragonSpell from "../../../src/parser/enrichers/spell/IllusoryDragon";
 import FrightfulAppearance from "../../../src/parser/enrichers/monster/IllusoryDragon/FrightfulAppearance";
 import BreathWeapon from "../../../src/parser/enrichers/monster/IllusoryDragon/BreathWeapon";

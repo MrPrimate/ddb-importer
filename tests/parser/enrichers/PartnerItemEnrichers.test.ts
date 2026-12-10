@@ -1,38 +1,7 @@
 /**
  * Item enrichers from the smaller partner books' item passes (Mage Hand Press, Chaosium, Kobold Press,
- * MonkeyDM). The mocks match ItemEnrichers.test.ts, which explains them.
+ * MonkeyDM).
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-const parserLib = vi.hoisted(() => ({ DDBDataUtils: {} as any, DDBTemplateStrings: {} as any }));
-const modules = vi.hoisted(() => ({ midiQolInstalled: true }));
-
-vi.mock("../../../src/lib/_module", async () => ({
-  logger: loggerMock,
-  utils: (await vi.importActual<any>("../../../src/lib/Utils")).default,
-  DDBSources: (await vi.importActual<any>("../../../src/lib/DDBSources")).default,
-  // no items compendium here: Life-Steal's cleanup only moves its Drink off
-  CompendiumHelper: { getCompendiumType: () => undefined },
-  DDBCompendiumFolders: class {},
-  DDBItemImporter: class {},
-}));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => parserLib);
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: { effectModules: () => modules },
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  BehaviorHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/BehaviorHelper")).default,
-  EffectGenerator: {},
-}));
-
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
@@ -41,15 +10,8 @@ import { findSRDItemSummon } from "../../../src/parser/companions/types/SRDItemS
 
 type TEnricher = new (options: any) => any;
 
-beforeAll(async () => {
+beforeAll(() => {
   installActivityConfigStubs();
-  const { default: DDBDataUtils } = await import("../../../src/parser/lib/DDBDataUtils");
-  for (const key of Object.getOwnPropertyNames(DDBDataUtils)) {
-    if (typeof (DDBDataUtils as any)[key] === "function") {
-      parserLib.DDBDataUtils[key] = (DDBDataUtils as any)[key].bind(DDBDataUtils);
-    }
-  }
-  Object.assign(parserLib.DDBTemplateStrings, await import("../../../src/parser/lib/DDBTemplateStrings"));
 });
 
 /** An enricher for a record of the given book, with DDB's definition fields merged in. */

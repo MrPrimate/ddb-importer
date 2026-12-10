@@ -5,39 +5,7 @@
  * to it), so these pin the exact key/value/type emitted per trait. A typo in a
  * sandbox identifier (riderStatuses, opponentActor, skill.prc) fails silently
  * in Foundry, which is exactly why the strings are asserted verbatim here.
- *
- * The vi.mock preamble is copied from GunslingerEnrichers.test.ts (see the
- * rationale there); ChangeHelper is the real module because these enrichers'
- * output is built by it.
  */
-const loggerMock = vi.hoisted(() => ({
-  warn: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  error: vi.fn(),
-  verbose: vi.fn(),
-}));
-
-vi.mock("../../../src/lib/_module", () => ({ logger: loggerMock, utils: { capitalize: (s: string) => s } }));
-vi.mock("../../../src/parser/spells/CharacterSpellFactory", () => ({ default: class {} }));
-vi.mock("../../../src/parser/spells/DDBSpell", () => ({ default: class {} }));
-vi.mock("../../../src/parser/lib/_module", () => ({
-  DDBDataUtils: {
-    findSubClassByFeatureId: vi.fn(),
-    classIdentifierName: (name: string) => name,
-    getLimitedUses: vi.fn(),
-  },
-  DDBTemplateStrings: {
-    parse: vi.fn((_ddb: any, _raw: any, text: string) => ({ text })),
-  },
-}));
-vi.mock("../../../src/parser/enrichers/effects/_module", async () => ({
-  AutoEffects: {},
-  EnchantmentEffects: {},
-  ChangeHelper: (await vi.importActual<any>("../../../src/parser/enrichers/effects/ChangeHelper")).default,
-  EffectGenerator: {},
-}));
-
 import MagicResistance from "../../../src/parser/enrichers/monster/Generic/MagicResistance";
 import KeenSenses from "../../../src/parser/enrichers/monster/Generic/KeenSenses";
 import SunlightSensitivity from "../../../src/parser/enrichers/monster/Generic/SunlightSensitivity";
