@@ -1,0 +1,32 @@
+import { NUMBER_MATRIX } from "../../../../config/dictionary/generics/numbers";
+import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+
+/**
+ * A utility that picks its targets by count and range ("targets up to eight creatures within 100
+ * feet of it", "picks up to three allied goblinoids within 60 feet"): the parser reads neither, so
+ * the activity is given them. Allies when the text says so. What the targets gain is by hand.
+ */
+export default class UpToTargets extends _MonsterFeatureSupport {
+
+  get selection(): { count: string; type: string; range: string } | null {
+    const match = (/\b(?:targets|picks|chooses) up to (\w+) ([\w ]+?) within (\d+) feet\b/i).exec(this.text);
+    if (!match) return null;
+    const word = match[1].toLowerCase();
+    const count = (/^\d+$/).test(word) ? word : `${NUMBER_MATRIX.find((entry) => entry.natural === word)?.num ?? ""}`;
+    if (!count) return null;
+    return { count, type: (/\ball(?:ied|ies)\b/i).test(match[2]) ? "ally" : "creature", range: match[3] };
+  }
+
+  override get activity(): IDDBActivityData | null {
+    const selection = this.selection;
+    if (!selection) return null;
+    return {
+      targetType: selection.type,
+      targetCount: selection.count,
+      rangeValue: Number(selection.range),
+      rangeType: "ft",
+      overrideRange: true,
+    };
+  }
+
+}

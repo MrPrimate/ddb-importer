@@ -159,6 +159,7 @@ export { default as TurnStartAuraSave } from "./TurnStartAuraSave";
 export { default as TwoHeads } from "./TwoHeads";
 export { default as UndeadRestoration } from "./UndeadRestoration";
 export { default as Unyielding } from "./Unyielding";
+export { default as UpToTargets } from "./UpToTargets";
 export { default as VampireWeakness } from "./VampireWeakness";
 export { default as ViciousMockery } from "./ViciousMockery";
 export { default as Vigilant } from "./Vigilant";

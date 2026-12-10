@@ -147,6 +147,14 @@ import MartialProwess from "../../../src/parser/enrichers/monster/ZakyaRakshasa/
 import CommandAlly from "../../../src/parser/enrichers/monster/Generic/CommandAlly";
 import ArcaneCataclysm from "../../../src/parser/enrichers/monster/SulKhatesh/ArcaneCataclysm";
 import SpawnedMeleeWeapon from "../../../src/parser/enrichers/monster/RakTulkhesh/SpawnedMeleeWeapon";
+import BloodBoilingHex from "../../../src/parser/enrichers/monster/Mite/BloodBoilingHex";
+import BalmOfTheSummerCourt from "../../../src/parser/enrichers/monster/Amble/BalmOfTheSummerCourt";
+import EarthPhasing from "../../../src/parser/enrichers/monster/Khargra/EarthPhasing";
+import InformationOverload from "../../../src/parser/enrichers/monster/Moghadam/InformationOverload";
+import UpToTargets from "../../../src/parser/enrichers/monster/Generic/UpToTargets";
+import UmberleesWake from "../../../src/parser/enrichers/monster/GarShatterkeelNoncore/UmberleesWake";
+import EyeOfFlame from "../../../src/parser/enrichers/monster/EyeOfFearAndFlame/EyeOfFlame";
+import AlchemicalHomunculus from "../../../src/parser/enrichers/monster/Thessalar/AlchemicalHomunculus";
 import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -2690,5 +2698,104 @@ describe("Generic CommandAlly", () => {
     const e = feature(CommandAlly, "Command Ally", "The test captain targets one ally within 15 feet of it that hears the order. That ally can make one weapon attack as a reaction.");
     expect(e.activity).toBeNull();
     expect(e.effects).toEqual([]);
+  });
+});
+
+describe("Mite BloodBoilingHex", () => {
+  it("takes the die off the hexed creature's attacks, checks and saves for the duration", () => {
+    const e = feature(BloodBoilingHex, "Blood Boiling Hex", "The test imp curses a creature within 30 feet of it for 2 minutes. Each time the creature makes an attack roll, an ability check, or a saving throw, it must roll a d4 and subtract the number rolled from the d20 roll.");
+    expect(e.activity).toEqual({ targetType: "creature", targetCount: "1" });
+    const [effect] = e.effects;
+    expect(effect.options).toMatchObject({ durationSeconds: 120 });
+    expect(effect.changes).toContainEqual(ChangeHelper.signedAddChange("-1d4", 0, "system.rolls.attack.mwak.bonus"));
+    expect(effect.changes).toContainEqual(ChangeHelper.signedAddChange("-1d4", 20, "system.rolls.ability.check.bonus"));
+    expect(effect.changes).toContainEqual(ChangeHelper.signedAddChange("-1d4", 20, "system.rolls.ability.save.bonus"));
+  });
+
+  it("changes nothing without the penalty wording", () => {
+    expect(feature(BloodBoilingHex, "Blood Boiling Hex", "The test imp curses a creature.").effects).toEqual([]);
+  });
+});
+
+describe("Amble BalmOfTheSummerCourt", () => {
+  const text = "As a bonus action the test druid picks a creature and can spend up to 3d8 of their die pool. The creature regains that many hit points. The druid regains all expended dice when they finish a long rest.";
+
+  it("heals from the pool, one die per use, up to the stated limit", () => {
+    const e = feature(BalmOfTheSummerCourt, "Balm of the Summer Court", text, { originalName: "Balm of the Summer Court (9d8)" });
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "3", data: { healing: { custom: { enabled: true, formula: "(@scaling)d8" } } } });
+    expect(e.override).toEqual({ uses: { spent: 0, max: "9", recovery: [{ period: "lr", type: "recoverAll" }] } });
+  });
+
+  it("changes nothing when the pool's die does not match", () => {
+    expect(feature(BalmOfTheSummerCourt, "Balm of the Summer Court", text, { originalName: "Balm of the Summer Court (9d6)" }).type).toBeNull();
+  });
+});
+
+describe("Khargra EarthPhasing", () => {
+  it("makes the action a utility and the damage an activity for when it ends in stone", () => {
+    const e = feature(EarthPhasing, "Earth Phasing", "Until the end of its next turn, the test burrower can pass through stone. If it is inside stone when this ability ends, it takes 7 (2d6) force damage and is shunted out.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ removeDamageParts: true });
+    expect(e.activity).toMatchObject({ data: { duration: { units: "spec", special: "Until the end of its next turn" } } });
+    const [end] = e.additionalActivities;
+    expect(end.build).toMatchObject({ damageParts: [{ number: 2, denomination: 6, types: ["force"] }] });
+  });
+});
+
+describe("Moghadam InformationOverload", () => {
+  it("gives the next attack against the target advantage", () => {
+    const e = feature(InformationOverload, "Information Overload", "On a failure, the next attack roll made against the target before the end of the test sage's next turn has advantage.");
+    expect(e.effects).toMatchObject([{ name: "Information Overload", daeSpecialDurations: ["isAttacked"], options: { expiry: "sourceEnd" } }]);
+    expect(e.effects[0].midiChanges).toMatchObject([{ key: "flags.midi-qol.grants.advantage.attack.all", value: "1" }]);
+    expect(e.effects[0].ac5eChanges).toMatchObject([{ key: "flags.automated-conditions-5e.grants.attack.advantage", value: "once" }]);
+    expect(feature(InformationOverload, "Information Overload", "The target saves or takes 9 (2d8) psychic damage.").effects).toEqual([]);
+  });
+});
+
+describe("Generic UpToTargets", () => {
+  it("reads the count and range of the chosen creatures", () => {
+    expect(feature(UpToTargets, "Test Blessing", "The test sprite targets up to five creatures within 40 feet of it that it can see.").activity)
+      .toEqual({ targetType: "creature", targetCount: "5", rangeValue: 40, rangeType: "ft", overrideRange: true });
+  });
+
+  it("targets allies when the text names them", () => {
+    expect(feature(UpToTargets, "Test Rally", "The test chief picks up to two allied kobolds within 30 feet that can hear it.").activity)
+      .toMatchObject({ targetType: "ally", targetCount: "2", rangeValue: 30 });
+  });
+
+  it("changes nothing without a count", () => {
+    expect(feature(UpToTargets, "Test Rally", "Each ally within 30 feet can make one attack.").activity).toBeNull();
+  });
+});
+
+describe("GarShatterkeelNoncore UmberleesWake", () => {
+  it("reads the placement range and how long the effects last", () => {
+    const e = feature(UmberleesWake, "Umberlee's Wake", "A 20-foot radius sphere of surf rises at a point within range (90 ft.). Each creature in it saves or is slowed. These effects last for 10 minutes.");
+    expect(e.activity).toEqual({
+      rangeValue: 90,
+      rangeType: "ft",
+      overrideRange: true,
+      data: { duration: { value: "10", units: "minute", special: "", override: true } },
+    });
+  });
+
+  it("changes nothing without either", () => {
+    expect(feature(UmberleesWake, "Umberlee's Wake", "Each creature nearby saves or is slowed.").activity).toBeNull();
+  });
+});
+
+describe("EyeOfFearAndFlame rays", () => {
+  it("gives a ray's save the 90 foot range its parent action picks the target in", () => {
+    expect(feature(EyeOfFlame, "Eye of Flame", "The target makes a DC 12 Dexterity saving throw, taking 7 (2d6) fire damage on a failure.").activity)
+      .toEqual({ primaryOnly: true, rangeValue: 90, rangeType: "ft", overrideRange: true });
+  });
+});
+
+describe("Thessalar AlchemicalHomunculus", () => {
+  it("aims the heal at a creature, used when mending is cast on the homunculus", () => {
+    expect(feature(AlchemicalHomunculus, "Alchemical Homunculus", "If the mending spell is cast on it, the test familiar regains 1d6 hit points.").activity)
+      .toMatchObject({ targetType: "creature", targetCount: "1", rangeType: "spec", rangeSpecial: "The homunculus the mending is cast on", activationCondition: "The mending spell is cast on the homunculus" });
+    expect(feature(AlchemicalHomunculus, "Alchemical Homunculus", "The test familiar regains 1d6 hit points.").activity).toBeNull();
   });
 });
