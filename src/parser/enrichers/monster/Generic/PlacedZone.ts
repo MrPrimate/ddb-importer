@@ -270,6 +270,13 @@ export default class PlacedZone extends DDBEnricherData {
     };
   }
 
+  /** The zone's text names a penalty the parser builds as an effect (no Reactions, no healing, a roll's Disadvantage). */
+  get #triggerPenalty(): boolean {
+    const text = this.text;
+    return !!(DDBDescriptions.attackDisadvantage(text) || DDBDescriptions.saveDisadvantage(text)
+      || DDBDescriptions.noHealing(text) || DDBDescriptions.noReactions(text));
+  }
+
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.isZone) return [];
     const siblings: IDDBAdditionalActivity[] = [];
@@ -287,14 +294,15 @@ export default class PlacedZone extends DDBEnricherData {
       });
       // An activity with no effect links of its own picks up every unmatched effect the parser
       // made for the action. Linking its own effect here makes the linker leave it alone; one
-      // with nothing to apply opts out instead.
+      // with nothing to apply opts out instead. A penalty the parser builds as an effect of its
+      // own ("or have disadvantage on saving throws until ...") is the trigger's to apply.
       if (trigger.status) {
         foundry.utils.setProperty(fired, "overrides.data.effects", [{
           _id: this.effectId,
           level: { min: null, max: null },
           riders: { activity: [], effect: [], item: [] },
         }]);
-      } else {
+      } else if (!this.#triggerPenalty) {
         foundry.utils.setProperty(fired, "overrides.noeffect", true);
       }
       siblings.push(fired);

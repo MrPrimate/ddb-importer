@@ -1586,6 +1586,18 @@ export default class DDBDescriptions {
   }
 
   /**
+   * A feature giving its target Disadvantage on every saving throw for a while, with no attack rolls
+   * in the list: "the target has disadvantage on saving throws until the start of the soul monger's
+   * next turn". Read as noReactions reads a lost Reaction. Saves against or for something in
+   * particular ("against spells", "to maintain Concentration", "that use Intelligence"), a list with
+   * ability checks and one the monster picks from are not every save, so they are left out.
+   */
+  static saveDisadvantage(text: string): IDDBNoReactions | null {
+    const list = "\\b(?:has|have) Disadvantage on (?:all )?saving throws\\b(?! (?:against|to|made|that|for|and ability|or)\\b)(?![^.]*\\bchoice\\b)";
+    return DDBDescriptions.#targetPenalty(text, list)?.penalty ?? null;
+  }
+
+  /**
    * A sentence end with no space after it, where `textContent` joined two paragraphs ("psychic
    * damage.On its turn"), for a space to be put back before splitting into sentences.
    */

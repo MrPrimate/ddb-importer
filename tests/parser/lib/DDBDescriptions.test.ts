@@ -1565,6 +1565,24 @@ describe("DDBDescriptions.noReactions", () => {
   });
 });
 
+describe("DDBDescriptions.saveDisadvantage", () => {
+  it.each([
+    ["Hit: 7 (2d6) Necrotic damage, and the target has disadvantage on saving throws until the start of the warden's next turn.", "sourceStart"],
+    ["Hit: 7 (2d6) Necrotic damage, and the target has Disadvantage on all saving throws until the end of the warden's next turn.", "sourceEnd"],
+  ])("reads every save's Disadvantage: %s", (text, expiry) => {
+    expect(DDBDescriptions.saveDisadvantage(text)).toMatchObject({ ridesOn: null, expiry });
+  });
+
+  it.each([
+    "Hit: 7 (2d6) Cold damage, and the target has Disadvantage on saving throws to maintain Concentration until the end of its next turn.",
+    "Hit: 7 (2d6) Fire damage, and the target has disadvantage on saving throws against spells for 1 minute.",
+    "Failure: The target has disadvantage on saving throws and ability checks that use Wisdom for the duration.",
+    "The warden has disadvantage on saving throws until the end of its next turn.",
+  ])("leaves saves in particular and the monster's own penalty: %s", (text) => {
+    expect(DDBDescriptions.saveDisadvantage(text)).toBeNull();
+  });
+});
+
 describe("DDBDescriptions.attackDisadvantage", () => {
   it("reads the target's Disadvantage beside a speed penalty, with its duration", () => {
     const result = DDBDescriptions.attackDisadvantage("Failure: 14 (4d6) Cold damage. Until the start of the yeti's next turn, the target's Speed is halved, and it has Disadvantage on attack rolls. Success: Half damage only.");

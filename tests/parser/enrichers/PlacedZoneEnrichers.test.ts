@@ -231,6 +231,24 @@ describe("PlacedZone: terrain is typed from its own sentence", () => {
   });
 });
 
+describe("PlacedZone: a fired save links a penalty the text names", () => {
+  const options = { isSave: false, type: "bonus" };
+
+  it("does not opt the fired save out of effect linking when the text names a penalty", () => {
+    const e = zone("Test Shroud. The thing wraps itself in mist. While wrapped, each creature that starts its turn within 5 feet of the thing must succeed on a DC 12 Wisdom saving throw or have disadvantage on saving throws until the end of that creature's next turn.", options, "Test Shroud");
+    const fired = e.additionalActivities.find((activity: any) => activity.init?.type === "save");
+    expect(fired).toBeDefined();
+    expect(fired.overrides?.noeffect).toBeUndefined();
+  });
+
+  it("still opts a save with nothing to apply out of effect linking", () => {
+    const e = zone("Test Shroud. The thing wraps itself in mist. While wrapped, each creature that starts its turn within 5 feet of the thing must succeed on a DC 12 Wisdom saving throw or take 7 (2d6) necrotic damage.", options, "Test Shroud");
+    const fired = e.additionalActivities.find((activity: any) => activity.init?.type === "save");
+    expect(fired).toBeDefined();
+    expect(fired.overrides?.noeffect).toBe(true);
+  });
+});
+
 describe("_ZoneText, shared with the lair enricher", () => {
   it("answers through the lair enricher's own names", () => {
     const text = "Fog fills a 20-foot-radius sphere within 120 feet. A creature that starts its turn there must succeed on a DC 15 Constitution saving throw or be poisoned.";

@@ -3381,36 +3381,44 @@ ${this.data.system.description.value}
   /**
    * A feature giving its target Disadvantage on attack rolls ("the target's Speed is halved, and it
    * has Disadvantage on attack rolls"), and on the ability checks and saving throws listed with
-   * them, as dnd5e's roll modes. Placed as the lost Reactions
+   * them, or on every saving throw alone ("the target has disadvantage on saving throws until the
+   * start of its next turn"), as dnd5e's roll modes. Placed as the lost Reactions
    * are: on the condition it rides on, else on the speed penalty's effect when it lasts as long,
-   * else on an effect of its own. A feature with an effect already setting the attack mode (an
-   * enricher's, a condition's own) is left alone.
+   * else on an effect of its own. A feature with an effect already setting the attack mode, or for
+   * saves alone a save mode (an enricher's, a condition's own) is left alone.
    */
   #generateAttackDisadvantageEffect() {
     this.data.effects ??= [];
     const linkType = this.#riderLinkType;
     if (!linkType) return;
-    const handled = this.data.effects.some((effect) => (effect.system?.changes ?? [])
-      .some((change) => change.key.startsWith("system.rolls.attack") || (/\bdisadvantage\.attack\b/i).test(change.key)));
-    if (handled) return;
-    const penalty = DDBDescriptions.attackDisadvantage(this.#riderText(linkType));
+    const text = this.#riderText(linkType);
+    const attack = DDBDescriptions.attackDisadvantage(text);
+    const savesOnly = attack ? null : DDBDescriptions.saveDisadvantage(text);
+    const penalty = attack ?? (savesOnly
+      ? { ...savesOnly, checks: false, saves: DICTIONARY.actor.abilities.map((ability) => ability.value), deathSaves: true }
+      : null);
     if (!penalty) return;
+    const handled = this.data.effects.some((effect) => (effect.system?.changes ?? [])
+      .some((change) => attack
+        ? change.key.startsWith("system.rolls.attack") || (/\bdisadvantage\.attack\b/i).test(change.key)
+        : (/^system\.abilities\.\w+\.save\.roll\.mode$/).test(change.key) || (/\bdisadvantage\.(?:ability\.)?save\b/i).test(change.key)));
+    if (handled) return;
     const C = Effects.ChangeHelper;
     // per ability, as dnd5e drops an actor-wide check or save mode on actors without stored roll data
     const changes = [
-      C.disadvantageAttackChange(),
+      ...(attack ? [C.disadvantageAttackChange()] : []),
       ...(penalty.checks ? DICTIONARY.actor.abilities.map((ability) => C.disadvantageAbilityCheckChange(ability.value)) : []),
       ...penalty.saves.map((ability) => C.disadvantageAbilitySaveChange(ability)),
       ...(penalty.deathSaves ? [C.disadvantageDeathSaveChange()] : []),
     ];
     const saves = penalty.saves.length > 0;
-    const label = penalty.checks || saves ? "Disadvantage" : "Attack Disadvantage";
+    const label = !attack ? "Save Disadvantage" : penalty.checks || saves ? "Disadvantage" : "Attack Disadvantage";
     const carrier = penalty.ridesOn
       ? this.data.effects.find((effect) => (effect.statuses ?? []).includes(penalty.ridesOn as string))
       : undefined;
     if (carrier) {
       // a condition that already imposes it (Poisoned, Blinded) needs no second copy
-      if (!penalty.checks && !saves
+      if (attack && !penalty.checks && !saves
         && ["poisoned", "blinded", "frightened", "restrained", "prone"].includes(penalty.ridesOn as string)) return;
       carrier.system ??= {};
       (carrier.system.changes ??= []).push(...changes);
@@ -3431,7 +3439,7 @@ ${this.data.system.description.value}
       transfer: false,
       durationSeconds: null,
       description: `Has Disadvantage on ${[
-        "attack rolls",
+        ...(attack ? ["attack rolls"] : []),
         ...(penalty.checks ? ["ability checks"] : []),
         ...(penalty.deathSaves
           ? ["saving throws"]
