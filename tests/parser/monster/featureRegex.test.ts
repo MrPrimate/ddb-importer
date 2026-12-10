@@ -201,6 +201,48 @@ describe("DDBMonsterFeature.prototype.getActionType", () => {
     expect(mock.getActionType()).toBe("reaction");
   });
 
+  it("keeps the section's activation when the reaction is another creature's", () => {
+    const hex = makeFeatureMock({ type: "action", strippedHtml: "The hexed creature takes a penalty. On its turn, the target can attack an ally as a reaction, ignoring the hex." });
+    expect(hex.getActionType()).toBe("action");
+    const orders = makeFeatureMock({ type: "action", strippedHtml: "The test sergeant barks at two soldiers. Each target can retreat or strike back as a reaction." });
+    expect(orders.getActionType()).toBe("action");
+    const shove = makeFeatureMock({ type: "action", strippedHtml: "Hit: the target is shoved 5 feet. If it lands next to a friend of the knight, that creature can make an attack against it as a reaction." });
+    expect(shove.getActionType()).toBe("action");
+    const rally = makeFeatureMock({ type: "action", strippedHtml: "The test chief allows each ally within 30 feet that can hear it to make one weapon attack as a reaction." });
+    expect(rally.getActionType()).toBe("action");
+    const nudge = makeFeatureMock({ type: "action", strippedHtml: "The test captain can let one allied creature make a melee attack as a reaction." });
+    expect(nudge.getActionType()).toBe("action");
+    const mounted = makeFeatureMock({ type: "special", strippedHtml: "When the test rider hits a target while mounted, the mount can make one melee attack against it as a reaction." });
+    expect(mounted.getActionType()).toBe("special");
+    const charge = makeFeatureMock({ type: "special", strippedHtml: "After a charge, the test knight can use a bonus action to command its mount to make one attack against the creature as a reaction." });
+    expect(charge.getActionType()).toBe("bonus");
+    for (const strippedHtml of [
+      "The test warlord instructs one allied zombie within 30 feet to make one attack as a reaction.",
+      "The test chief commands another ally, allowing it to make one weapon attack as a reaction.",
+      "While the test duergar is mounted, the steeder can make a melee attack against the same target as a reaction.",
+    ]) {
+      expect(makeFeatureMock({ type: "action", strippedHtml }).getActionType()).toBe("action");
+    }
+  });
+
+  it("leaves a turn-start mode choice with a save on another trigger as special", () => {
+    const cloak = makeFeatureMock({ type: "special", strippedHtml: "At the start of each of its turns, the test swarm lord chooses whether this cloak is active. Each creature that starts its turn in the cloud makes a DC 12 Constitution saving throw." });
+    expect(cloak.getActionType()).toBe("special");
+    const mode = makeFeatureMock({ type: "special", strippedHtml: "At the start of each of her turns, she can choose the aura's effect. A creature that targets her makes a DC 12 Wisdom saving throw." });
+    expect(mode.getActionType()).toBe("special");
+    const toggle = makeFeatureMock({ type: "special", strippedHtml: "The test wyrm emits darkness. At the start of each of its turns, the wyrm chooses whether this aura is active." });
+    expect(toggle.getActionType()).toBe("turnStart");
+    const regrow = makeFeatureMock({ type: "special", strippedHtml: "The test troll regains 10 hit points at the start of its turn." });
+    expect(regrow.getActionType()).toBe("turnStart");
+  });
+
+  it("starts a trait's turn on his or her turn as on its turn", () => {
+    const his = makeFeatureMock({ type: "special", strippedHtml: "The test knight regains 5 hit points at the start of his turn." });
+    expect(his.getActionType()).toBe("turnStart");
+    const their = makeFeatureMock({ type: "special", strippedHtml: "A grappled creature takes 3 damage at the start of each of their turns." });
+    expect(their.getActionType()).toBe("special");
+  });
+
   it("detects 'creature dies' as special", () => {
     const mock = makeFeatureMock({ type: "special", strippedHtml: "When the creature dies, it explodes in a burst of fire." });
     expect(mock.getActionType()).toBe("special");

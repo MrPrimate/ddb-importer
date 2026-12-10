@@ -981,8 +981,16 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // the Bonus Action ends the effect, and the feature keeps its own activation
     const bonusAction = this.strippedHtml.toLowerCase()
       .replace(/\b(?:ends?|leaves?|dismiss(?:es)?|reverts?)\b[^.]{0,30}?\bas a bonus action/g, "")
-      .match(/as a bonus action/);
-    const reAction = this.strippedHtml.toLowerCase().match(/as a reaction/);
+      // "can use a bonus action to command its mount": the rider's Bonus Action
+      .match(/as a bonus action|\buse a bonus action to command\b/);
+    // "the target can attack an ally as a reaction", "allows each ally to make one attack as a
+    // reaction", "the steeder can make a melee attack as a reaction": another creature's reaction,
+    // so the feature keeps its section's activation
+    const reAction = this.strippedHtml.toLowerCase()
+      .replace(/\b(?:(?:the|that|each|an?) (?:target|ally|allies)|that creature)(?: each)? can\b[^.]{0,60}?\bas a reaction/g, "")
+      .replace(/\b(?:allows?|allowing|let|lets|instructs?|commands?)\b[^.]{0,200}?\bas a reaction/g, "")
+      .replace(/\b(?:mount|steeder)\b[^.]{0,80}?\bas a reaction/g, "")
+      .match(/as a reaction/);
     // e.g. mephit death. Only a trait is reclassified: an action with a kill rider ("if the target
     // dies", "until it dies") keeps its section's activation.
     const deathDie = this.type === "special" && this.strippedHtml.toLowerCase().match(/(creature|target|it) dies/);
@@ -997,8 +1005,14 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       // Strength (Athletics) check as an action to pull it out")
       action = "action";
     }
-    const startOfTurn = this.strippedHtml.toLowerCase().match(/at the start of each of its turn|at the start of its turn/i);
-    if (this.type === "special" && startOfTurn) {
+    const lowerText = this.strippedHtml.toLowerCase();
+    const startOfTurn = lowerText.match(/at the start of each of (?:its|his|her) turn|at the start of (?:its|his|her) turn/i);
+    // "at the start of each of its turns, it chooses whether the cloak is active" picks a mode, and
+    // the saving throw the cloak forces comes on another trigger (a creature starting its turn in
+    // it); a toggle with no save keeps its turn-start utility
+    const turnStartChoiceSave = (/at the start of (?:each of )?(?:its|his|her) turns?, [^.]{0,40}?\bchooses?\b/).test(lowerText)
+      && (/\bsaving throw\b/).test(lowerText);
+    if (this.type === "special" && startOfTurn && !turnStartChoiceSave) {
       action = "turnStart";
     }
     if (this.type === "lair") action = "lair";
