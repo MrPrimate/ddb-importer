@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class Poisoner extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -13,10 +14,7 @@ export default class Poisoner extends DDBEnricherData {
       noeffect: true,
       data: {
         img: "systems/dnd5e/icons/svg/items/consumable.svg",
-        duration: {
-          value: "1",
-          units: "hour",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }

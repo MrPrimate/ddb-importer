@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Dark Gift. A free Alter Self with no components or concentration, plus the
@@ -25,13 +26,7 @@ export default class SecondSkin extends DDBEnricherData {
           addItemConsume: true,
           addSpellUuid: "Alter Self",
           data: {
-            duration: {
-              value: "1",
-              units: "hour",
-              special: "",
-              concentration: false,
-              override: true,
-            },
+            duration: activityDuration({ units: "hour", value: "1", concentration: false }),
             spell: {
               // no components or concentration; dnd5e 6.0 reads the latter only from the ignored properties
               properties: ["vocal", "somatic", "material", "concentration"],

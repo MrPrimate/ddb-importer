@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
+import { durationPatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "int", label: /intelligence/i, name: "Intelligence" },
@@ -38,7 +39,7 @@ export default class FeyTormentor extends DDBEnricherData {
       data: {
         ...this.#save(ability),
         range: { override: true, value: "60", units: "ft" },
-        duration: { units: "spec", special: "Until the end of your next turn", override: true },
+        duration: durationPatch({ units: "spec", special: "Until the end of your next turn", override: true }),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _UsesOptin from "./_UsesOptin";
 import { chosenAbility } from "./_ChosenAbility";
+import { durationPatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "con", label: /constitution/i, name: "Constitution" },
@@ -66,7 +67,7 @@ export default class InfernalDragoon extends _UsesOptin {
           affects: { count: "", type: "creature", choice: true, special: "" },
           template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "inst", override: true },
+        duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };
   }

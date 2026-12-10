@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Fighting Style feat: taking the Attack action grants +10 ft Speed until the end of the turn.
@@ -25,7 +26,7 @@ export default class MobileCombatant extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you take the Attack action",
       data: {
-        duration: { value: "1", units: "turn" },
+        duration: durationPatch({ units: "turn", value: "1" }),
       },
     };
   }

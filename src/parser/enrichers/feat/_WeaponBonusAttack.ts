@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 interface IWeaponBonusAttackOptions {
   /** Base item keys from `DDBItem.#generateBaseItem` the enchantment is applied to on import. */
@@ -34,7 +35,7 @@ export default class _WeaponBonusAttack {
           type: "weapon",
           allowMagical: true,
         },
-        duration: { units: "perm", override: true },
+        duration: durationPatch({ units: "perm", override: true }),
       },
     };
   }
@@ -79,7 +80,7 @@ export default class _WeaponBonusAttack {
               }),
             ],
           },
-          duration: { units: "inst", override: true },
+          duration: durationPatch({ units: "inst", override: true }),
         },
       },
     };

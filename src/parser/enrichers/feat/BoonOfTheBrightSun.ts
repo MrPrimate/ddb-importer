@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class BoonOfTheBrightSun extends DDBEnricherData {
 
@@ -11,7 +12,7 @@ export default class BoonOfTheBrightSun extends DDBEnricherData {
       name: "Daylight Presence",
       activationType: "bonus",
       data: {
-        duration: { override: true, units: "perm" },
+        duration: durationPatch({ units: "perm", override: true }),
         // the light is on you; the area marks where it dispels spell Darkness
         target: {
           override: true,

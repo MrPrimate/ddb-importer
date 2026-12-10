@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
+import { durationPatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "str", label: /strength/i, name: "Strength" },
@@ -43,7 +44,7 @@ export default class DominoStrike extends DDBEnricherData {
       targetCount: "2",
       data: {
         ...this.#data(ability),
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
       },
     };
   }

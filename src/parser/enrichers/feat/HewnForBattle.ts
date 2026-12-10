@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Gargoyle feat. Thickened Hide is re-chosen on each Short or Long Rest, so
@@ -33,7 +34,7 @@ export default class HewnForBattle extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         // perm keeps dnd5e from stamping an activity duration over the rest expiry
-        duration: { value: "", units: "perm", override: true },
+        duration: durationPatch({ units: "perm", value: "", override: true }),
         // two alternative effects: Midi prompts for one rather than applying both
         midiProperties: { chooseEffects: true },
       },

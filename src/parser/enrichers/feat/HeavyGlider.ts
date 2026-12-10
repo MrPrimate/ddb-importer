@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Humblewood Heavy Glider. Gliding in heavy armor with a heavy weapon is description only. Landing
@@ -19,7 +20,7 @@ export default class HeavyGlider extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
         range: { value: null, units: "spec", special: "The creature you land on", override: true },
       },
     };

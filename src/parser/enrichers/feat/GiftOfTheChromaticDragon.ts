@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Fizban's Gift of the Chromatic Dragon. DDB's two actions carry the activities and are routed
@@ -34,7 +35,7 @@ export default class GiftOfTheChromaticDragon extends DDBEnricherData {
         noTemplate: true,
         data: {
           range: { units: "touch" },
-          duration: { value: "1", units: "minute" },
+          duration: durationPatch({ units: "minute", value: "1" }),
           restrictions: {
             type: "weapon",
             categories: ["simpleM", "simpleR", "martialM", "martialR"],

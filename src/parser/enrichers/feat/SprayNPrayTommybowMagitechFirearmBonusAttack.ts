@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Heliana's Spray 'n' Pray, the "Spray 'n' Pray: Tommybow/Magitech Firearm Bonus Attack" DDB
@@ -32,7 +33,7 @@ export default class SprayNPrayTommybowMagitechFirearmBonusAttack extends DDBEnr
       activationCondition: "After you take the Attack action with a tommybow or magitech firearm",
       targetType: "self",
       data: {
-        duration: { units: "turn", value: "1", override: true },
+        duration: durationPatch({ units: "turn", value: "1", override: true }),
       },
     };
   }

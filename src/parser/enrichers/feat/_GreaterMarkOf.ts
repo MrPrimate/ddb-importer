@@ -4,6 +4,7 @@ import DDBDataUtils from "../../lib/DDBDataUtils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import GustOfWind from "../spell/GustOfWind";
 import Generic from "./Generic";
+import { activityDuration } from "../data/ActivityShapes";
 
 /** One enchantment profile of a Greater Mark's enchant activity. */
 interface IGreaterMarkProfile {
@@ -215,7 +216,7 @@ export default class _GreaterMarkOf extends Generic {
         noConsumeTargets: true,
         noTemplate: true,
         data: {
-          duration: { units: "perm", value: "", special: "", concentration: false, override: true },
+          duration: activityDuration({ units: "perm", concentration: false }),
           restrictions: enchantment.restrictions,
         },
       },
@@ -245,7 +246,7 @@ export default class _GreaterMarkOf extends Generic {
         addItemConsume: true,
         itemConsumeTargetName: `feat:${DDBDataUtils.featureIdentifier("Mark of Storm")}`,
         data: {
-          duration: { value: "1", units: "minute", special: "", concentration: true, override: true },
+          duration: activityDuration({ units: "minute", value: "1", concentration: true }),
           range: { units: "self", value: "", special: "", override: true },
           target: {
             override: true,

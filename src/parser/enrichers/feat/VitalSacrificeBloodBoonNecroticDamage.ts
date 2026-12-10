@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /** Tal'Dorei Reborn Vital Sacrifice, the "Blood Boon - Necrotic Damage" use of a blood boon. */
 export default class VitalSacrificeBloodBoonNecroticDamage extends DDBEnricherData {
@@ -18,7 +19,7 @@ export default class VitalSacrificeBloodBoonNecroticDamage extends DDBEnricherDa
       targetType: "creature",
       targetCount: 1,
       data: {
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
         range: { value: null, units: "spec", special: "The creature you hit", override: true },
       },
     };

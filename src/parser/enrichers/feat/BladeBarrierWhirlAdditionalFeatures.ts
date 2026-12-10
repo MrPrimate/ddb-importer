@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Heliana's Blade Barrier, the "Blade Barrier: Whirl Additional Features" DDB action: using the
@@ -21,7 +22,7 @@ export default class BladeBarrierWhirlAdditionalFeatures extends DDBEnricherData
       activationCondition: "You use the Whirl special bonus action with a twinblade",
       targetType: "self",
       data: {
-        duration: { units: "spec", special: "Until the start of your next turn", override: true },
+        duration: durationPatch({ units: "spec", special: "Until the start of your next turn", override: true }),
       },
     };
   }
@@ -47,7 +48,7 @@ export default class BladeBarrierWhirlAdditionalFeatures extends DDBEnricherData
         noeffect: true,
         data: {
           range: { value: 5, units: "ft", override: true },
-          duration: { units: "inst", override: true },
+          duration: durationPatch({ units: "inst", override: true }),
           attack: {
             ability: ability.key,
             type: { value: "melee", classification: "weapon" },

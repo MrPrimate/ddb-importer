@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The 2024 Protection Fighting Style feat. Interposing your Shield imposes Disadvantage on the
@@ -25,7 +26,7 @@ export default class Protection extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: { value: "5", units: "ft" },
-        duration: { units: "inst" },
+        duration: durationPatch({ units: "inst" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /** Tal'Dorei Reborn Vital Sacrifice, the "Blood Boon - Reduce Saving Throw" use of a blood boon. */
 export default class VitalSacrificeBloodBoonReduceSavingThrow extends DDBEnricherData {
@@ -18,7 +19,7 @@ export default class VitalSacrificeBloodBoonReduceSavingThrow extends DDBEnriche
       targetType: "creature",
       targetCount: 1,
       data: {
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
         roll: { name: "Save Penalty", formula: "1d4", prompt: false, visible: true },
         range: { value: null, units: "spec", special: "The creature making the save", override: true },
       },

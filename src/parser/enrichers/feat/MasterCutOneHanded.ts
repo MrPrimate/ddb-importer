@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Obojima Tellu and Scale's Master Cut, the "Master Cut: One Handed" DDB action: wielding a
@@ -25,7 +26,7 @@ export default class MasterCutOneHanded extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ bonus: "2 * @prof", types: ["bludgeoning", "piercing", "slashing"] }),
       ],
       data: {
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
       },
     };
   }

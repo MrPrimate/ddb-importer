@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Heliana's Scourge Master, the "Scourge Master: Disarm" DDB action: after hitting with a whip or
@@ -30,7 +31,7 @@ export default class ScourgeMasterDisarm extends DDBEnricherData {
             formula: "",
           },
         },
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
       },
     };
   }

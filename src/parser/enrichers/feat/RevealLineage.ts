@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "str", name: "Strength" },
@@ -36,7 +37,7 @@ export default class RevealLineage extends DDBEnricherData {
       targetCount: "@prof * 2",
       data: {
         healing: this.#healing(ABILITIES[0]),
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
         range: { value: "30", units: "ft", override: true },
       },
     };

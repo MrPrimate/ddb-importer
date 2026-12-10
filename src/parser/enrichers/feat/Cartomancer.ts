@@ -1,4 +1,5 @@
 import Generic from "./Generic";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The Book of Many Things Cartomancer. Prestidigitation is DDB's spell grant. Hidden Ace is DDB's two
@@ -26,7 +27,7 @@ export default class Cartomancer extends Generic {
       targetType: "self",
       noConsumeTargets: true,
       data: {
-        duration: { value: "8", units: "hour" },
+        duration: durationPatch({ units: "hour", value: "8" }),
       },
     };
   }

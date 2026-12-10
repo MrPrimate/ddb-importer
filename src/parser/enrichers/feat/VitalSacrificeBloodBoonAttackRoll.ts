@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /** Tal'Dorei Reborn Vital Sacrifice, the "Blood Boon - Attack Roll" use of a blood boon. */
 export default class VitalSacrificeBloodBoonAttackRoll extends DDBEnricherData {
@@ -17,7 +18,7 @@ export default class VitalSacrificeBloodBoonAttackRoll extends DDBEnricherData {
       activationCondition: "You make an attack roll; spend a boon to add the roll",
       targetType: "self",
       data: {
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
         roll: { name: "Attack Roll Bonus", formula: "1d6", prompt: false, visible: true },
       },
     };

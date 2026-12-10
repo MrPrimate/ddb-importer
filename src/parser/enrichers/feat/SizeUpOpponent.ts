@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Humblewood Bandit Cunning, the "Size Up Opponent" DDB action: an Intelligence (Investigation)
@@ -30,7 +31,7 @@ export default class SizeUpOpponent extends DDBEnricherData {
           },
           visible: true,
         },
-        duration: { units: "inst", override: true },
+        duration: durationPatch({ units: "inst", override: true }),
       },
     };
   }
