@@ -138,6 +138,15 @@ import Matalotok from "../../../src/parser/enrichers/monster/ArchdukeZarielOfAve
 import KostchtchieMatalotok from "../../../src/parser/enrichers/monster/Kostchtchie/Matalotok";
 import HandOfVecna from "../../../src/parser/enrichers/monster/ArkhanTheCruel/HandOfVecna";
 import ShroudSelf from "../../../src/parser/enrichers/monster/ReaperOfBhaal/ShroudSelf";
+import AbilitySaveAdvantage from "../../../src/parser/enrichers/monster/Generic/AbilitySaveAdvantage";
+import MonsterViciousMockery from "../../../src/parser/enrichers/monster/Generic/ViciousMockery";
+import MasterOfMagic from "../../../src/parser/enrichers/monster/SulKhatesh/MasterOfMagic";
+import MaddeningSecrets from "../../../src/parser/enrichers/monster/SulKhatesh/MaddeningSecrets";
+import WhirlwindOfWeapons from "../../../src/parser/enrichers/monster/RakTulkhesh/WhirlwindOfWeapons";
+import MartialProwess from "../../../src/parser/enrichers/monster/ZakyaRakshasa/MartialProwess";
+import CommandAlly from "../../../src/parser/enrichers/monster/Generic/CommandAlly";
+import ArcaneCataclysm from "../../../src/parser/enrichers/monster/SulKhatesh/ArcaneCataclysm";
+import SpawnedMeleeWeapon from "../../../src/parser/enrichers/monster/RakTulkhesh/SpawnedMeleeWeapon";
 import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -1004,6 +1013,26 @@ describe("Illumination with a radius the monster picks", () => {
 
   it("reads dim light 'within' a distance", () => {
     expect(light("The test wisp sheds dim light within 15 feet of itself.")).toMatchObject({ "token.light.dim": "15" });
+  });
+
+  it("adds dim light 'in an additional' distance to the bright radius", () => {
+    expect(light("The test cinder sheds bright light in a 15-foot radius and dim light in an additional 15 feet."))
+      .toMatchObject({ "token.light.bright": "15", "token.light.dim": "30" });
+  });
+
+  it.each(["to an additional 10 feet", "for another 10 feet"])("adds dim light '%s' to the bright radius", (wording) => {
+    expect(light(`The test cinder sheds bright light in a 10-foot radius and dim light ${wording}.`))
+      .toMatchObject({ "token.light.bright": "10", "token.light.dim": "20" });
+  });
+
+  it("reads dim light 'in a' radius as the whole radius", () => {
+    expect(light("The test cinder sheds bright light in a 15-foot radius and dim light in a 35-foot radius."))
+      .toMatchObject({ "token.light.bright": "15", "token.light.dim": "35" });
+  });
+
+  it("targets the light toggle at the monster, with no area", () => {
+    const e = makeEnricherData(Illumination, { name: "Illumination", actions: null, ddbParser: { strippedHtml: "The test cinder sheds dim light within 5 feet of itself." } });
+    expect(e.activity).toEqual({ targetType: "self", noTemplate: true });
   });
 });
 
@@ -2562,5 +2591,104 @@ describe("ReaperOfBhaal ShroudSelf", () => {
     expect(e.effects.every((effect) => effect.options?.expiry === "sourceStart")).toBe(true);
     expect(e.effects.every((effect) => effect.midiProperties?.concentration === false)).toBe(true);
     expect(e.effects.every((effect) => effect.daeSpecialDurations?.join() === "1Attack,1Spell,DamageDealt")).toBe(true);
+  });
+});
+
+describe("AbilitySaveAdvantage", () => {
+  it("transfers advantage on the named abilities' saves", () => {
+    const [effect] = feature(AbilitySaveAdvantage, "Dual Mind", "Test Mind. The test seer has advantage on Intelligence and Wisdom saving throws.").effects;
+    expect(effect.options).toMatchObject({ transfer: true });
+    expect(effect.changes).toEqual([ChangeHelper.advantageAbilitySaveChange("int"), ChangeHelper.advantageAbilitySaveChange("wis")]);
+  });
+
+  it("adds nothing for a limited advantage", () => {
+    expect(feature(AbilitySaveAdvantage, "Dual Mind", "Test Mind. The test seer has advantage on Wisdom saving throws against being charmed.").effects).toEqual([]);
+  });
+});
+
+describe("Generic ViciousMockery", () => {
+  const mockery = (text: string) => makeEnricherData(MonsterViciousMockery, {
+    name: "Vicious Mockery (Cantrip)",
+    actions: null,
+    ddbParser: { strippedHtml: text, actionData: { damageParts: [] } },
+  });
+
+  it("adds the spell's attack disadvantage only for that wording", () => {
+    expect(mockery("On a failed save the test target takes 2 (1d4) psychic damage, with disadvantage on the next attack roll before its next turn ends.").effects)
+      .toMatchObject([{ name: "Vicious Mockery", options: { expiry: "targetEnd" }, daeSpecialDurations: ["1Attack"] }]);
+    expect(mockery("On a failed save the test target takes 2 (1d4) psychic damage, with disadvantage on the next attack roll before its next turn ends.").effects[0].changes)
+      .toContainEqual(ChangeHelper.ruleDisadvantageChange("attack"));
+    expect(mockery("On a failed save the test target takes 2 (1d4) psychic damage, with disadvantage on the next attack roll before its next turn ends.").activity)
+      .toEqual({ targetType: "creature", targetCount: "1" });
+    expect(mockery("The target saves or takes 2 (1d4) psychic damage.").activity).toBeNull();
+    expect(mockery("The target saves or takes 2 (1d4) psychic damage.").effects).toEqual([]);
+  });
+});
+
+describe("SulKhatesh MasterOfMagic and MaddeningSecrets", () => {
+  it("gives concentration save advantage", () => {
+    const [effect] = feature(MasterOfMagic, "Master of Magic", "Test Magic. The test sage has advantage on Constitution saving throws to maintain concentration.").effects;
+    expect(effect.changes).toEqual([ChangeHelper.concentrationRollModeChange(1)]);
+  });
+
+  it("keeps the save on one target and moves the burst to its own activity", () => {
+    const e = feature(MaddeningSecrets, "Maddening Secrets", "The test sage picks a creature it can see within 40 feet of it. That creature saves or expends a spell slot and must deal 9 (2d8) force damage to each creature within 15 feet of it.");
+    expect(e.activity).toMatchObject({ targetCount: "1", noTemplate: true, removeDamageParts: true });
+    const [burst] = e.additionalActivities;
+    expect(burst.build).toMatchObject({ damageParts: [{ number: 2, denomination: 8, types: ["force"] }], targetOverride: { template: { type: "radius", size: "15" } }, rangeOverride: { value: "40", units: "ft" } });
+  });
+
+  it("hints the template count and the mile range from the points sentence", () => {
+    const e = feature(ArcaneCataclysm, "Arcane Cataclysm", "The test sage calls down light at four different points it can see within 2 miles of it. Each creature in a 10-foot-radius sphere centered on each point makes a DC 9 Dexterity saving throw.");
+    expect(e.activity).toMatchObject({ rangeValue: 2, rangeType: "mi", data: { target: { template: { count: "4" } } } });
+    expect(feature(ArcaneCataclysm, "Arcane Cataclysm", "Each creature in a 10-foot-radius sphere makes a DC 9 Dexterity saving throw.").activity).toBeNull();
+  });
+});
+
+describe("RakTulkhesh WhirlwindOfWeapons", () => {
+  it("reads the radius from the aura sentence and the damage from the turn sentence", () => {
+    const e = feature(WhirlwindOfWeapons, "Whirlwind of Weapons", "An aura of test blades surrounds the test lord in a 15 foot radius. At the start of each of his turns, any other creature in the aura takes 7 (2d6) force damage.");
+    expect(e.aura).toMatchObject({ radius: "15", edge: "start", parts: [{ number: 2, denomination: 6, types: ["force"] }] });
+  });
+
+  it("changes nothing without the aura sentence", () => {
+    expect(feature(WhirlwindOfWeapons, "Whirlwind of Weapons", "At the start of each of his turns, it takes 7 (2d6) force damage.").aura).toBeNull();
+  });
+});
+
+describe("RakTulkhesh SpawnedMeleeWeapon", () => {
+  it("adds the hit's dice once more as critical damage", () => {
+    const e = feature(SpawnedMeleeWeapon, "Spawned Melee Weapon", "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) cold damage.");
+    expect(e.activity).toEqual({ data: { damage: { critical: { bonus: "2d6[cold]" } } } });
+    expect(feature(SpawnedMeleeWeapon, "Spawned Melee Weapon", "A test weapon with no hit line.").activity).toBeNull();
+  });
+});
+
+describe("ZakyaRakshasa MartialProwess", () => {
+  it("moves the extra damage off the save", () => {
+    const e = feature(MartialProwess, "Martial Prowess (1/Turn)", "On a hit with a melee weapon, the attack deals an extra 7 (2d6) damage of the weapon's type, and the target makes a DC 9 Strength saving throw.");
+    expect(e.activity).toMatchObject({ removeDamageParts: true });
+    expect(e.additionalActivities[0].build).toMatchObject({ allowCritical: true, damageParts: [{ number: 2, denomination: 6, types: ["slashing", "piercing"] }] });
+  });
+});
+
+describe("Generic CommandAlly", () => {
+  it("targets the chosen allies and gives advantage on the one attack", () => {
+    const e = feature(CommandAlly, "Warlord's Command", "The test warlord targets up to three allies that it can see within 20 feet of it. Each can make one weapon attack as a reaction and gains advantage on the attack roll.");
+    expect(e.activity).toMatchObject({ targetType: "ally", targetCount: "3", rangeValue: 20 });
+    expect(e.effects).toMatchObject([{ daeSpecialDurations: ["1Attack"], options: { expiry: "turnEnd" } }]);
+    expect(e.effects[0].changes).toEqual([ChangeHelper.ruleAdvantageChange("attack")]);
+  });
+
+  it("reads a single ally and the melee attack wording", () => {
+    const e = feature(CommandAlly, "Command Ally (Costs 2 Actions)", "The test captain targets one ally within 15 feet of it that hears the order. That ally can make one melee attack using its reaction, if available, and has advantage on the attack roll.");
+    expect(e.activity).toMatchObject({ targetType: "ally", targetCount: "1", rangeValue: 15 });
+    expect(e.effects).toMatchObject([{ name: "Command Ally" }]);
+  });
+
+  it("changes nothing when the ally gains no advantage", () => {
+    const e = feature(CommandAlly, "Command Ally", "The test captain targets one ally within 15 feet of it that hears the order. That ally can make one weapon attack as a reaction.");
+    expect(e.activity).toBeNull();
+    expect(e.effects).toEqual([]);
   });
 });

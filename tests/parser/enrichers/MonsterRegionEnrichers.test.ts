@@ -10,6 +10,7 @@
  */
 import TurnStartAuraSave from "../../../src/parser/enrichers/monster/Generic/TurnStartAuraSave";
 import AllyBuffAura from "../../../src/parser/enrichers/monster/Generic/AllyBuffAura";
+import ShimmeringAura from "../../../src/parser/enrichers/monster/UndyingCouncilor/ShimmeringAura";
 import FlameDamage from "../../../src/parser/enrichers/monster/FlamingSphere/FlameDamage";
 import GuardianAura from "../../../src/parser/enrichers/monster/GuardianOfFaith/GuardianAura";
 import PackDamage from "../../../src/parser/enrichers/monster/ConjuredAnimals/PackDamage";
@@ -56,6 +57,22 @@ function placer(e: any): { template: any; affects: string | undefined; behaviors
 function auraMacro(e: any): any {
   return placer(e).behaviors.find((b: any) => b.type === "ddbMacro");
 }
+
+describe("monster UndyingCouncilor ShimmeringAura", () => {
+  const text = "Shimmering Aura (Costs 2 Actions). The test councilor brightens. Until the end of its next turn, any creature that starts its turn in the bright light makes a DC 9 Constitution saving throw.";
+
+  it("spends the legendary cost on placing the aura, and nothing on the save the region fires", () => {
+    const e = trait(ShimmeringAura, "Shimmering Aura", text, { ddbParser: { isSave: true, actionData: { target: { template: { size: "30" } } } } });
+    expect(e.activity).toMatchObject({ activationType: "special", noTemplate: true, noConsumeTargets: true });
+    const [place] = e.additionalActivities;
+    expect(place.init.name).toBe("Place Aura");
+    expect(place.build.activationOverride).toMatchObject({ type: "legendary", value: 2 });
+    expect(place.overrides.additionalConsumptionTargets).toEqual([
+      { type: "attribute", target: "resources.legact.value", value: "2", scaling: { mode: "", formula: "" } },
+    ]);
+    expect(auraMacro(e).config).toMatchObject({ events: ["tokenTurnStart"], excludeSelf: true, args: { activityName: "Shimmering Aura" } });
+  });
+});
 
 describe("monster Generic TurnStartAuraSave", () => {
   const rakdos = "Any creature that starts its turn within 30 feet of Rakdos must make a DC 25 Wisdom saving throw.";

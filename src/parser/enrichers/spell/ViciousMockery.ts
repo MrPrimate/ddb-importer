@@ -22,7 +22,7 @@ export default class ViciousMockery extends DDBEnricherData {
           expiry: "targetEnd",
           description: "Disadvantage on the next attack roll made before the end of the target's next turn. Without DAE or AC5e the effect lasts for every attack until then.",
         },
-        // DAE and AC5e each end the effect after the one attack; the native expiry is the ceiling
+        // midi-qol (reading DAE's 1Attack) and AC5e each end the effect after the one attack; the native expiry is the ceiling
         daeSpecialDurations: ["1Attack"],
         changes: [
           DDBEnricherData.ChangeHelper.ruleDisadvantageChange("attack"),

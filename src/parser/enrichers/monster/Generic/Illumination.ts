@@ -2,9 +2,23 @@ import DDBEnricherData from "../../data/DDBEnricherData";
 
 export default class Illumination extends DDBEnricherData {
 
+  /**
+   * A monster that turns its light on or off ("can extinguish or restore this light as a bonus
+   * action") gets an activity from the parser, which reads the light's radius as an area to place.
+   * The light is the monster's own, so that activity targets itself.
+   */
+  override get activity(): IDDBActivityData {
+    return {
+      targetType: "self",
+      noTemplate: true,
+    };
+  }
+
   override get effects(): IDDBEffectHint[] {
 
     // The myrmidon sheds bright light in a 20-foot radius and dim light in a 40-foot radius
+    // The elemental sheds bright light in a 30-foot radius and dim light in an additional 30 feet.
+    // ... and dim light to an additional 30 feet / for another 10 feet
     // The councilor magically sheds bright light in a 15-foot radius and dim light for an additional 15 feet
     // The walker sheds bright light in a 20-foot radius and dim light for an additional 20 feet.
     // The hybrid sheds bright light in a 10-foot radius and dim light for an additional 10 feet
@@ -20,7 +34,7 @@ export default class Illumination extends DDBEnricherData {
     // The faerie sheds dim light in a 15-foot radius.
     // a radius the monster picks ("in a 5- to 20-foot radius", Variable Illumination) is lit at its
     // largest, and "dim light for an additional number of feet equal to the chosen radius" matches it
-    const basicRegex = /sheds bright light in a (?:\d+-\s?to )?(?<bright>\d+)-\s?foot radius and dim light (?:in a|for an additional) (?:(?<dim>\d+)-?\s?(?:foot radius|feet)|number of feet equal to the chosen radius)/i;
+    const basicRegex = /sheds bright light in a (?:\d+-\s?to )?(?<bright>\d+)-\s?foot radius and dim light (?:(?<additional>(?:for|in|to) (?:an additional|another))|in a) (?:(?<dim>\d+)-?\s?(?:foot radius|feet)|number of feet equal to the chosen radius)/i;
     const basicMatch = basicRegex.exec(this.ddbParser.strippedHtml ?? "");
 
     // The faerie sheds dim light in a 15-foot radius.
@@ -53,7 +67,11 @@ export default class Illumination extends DDBEnricherData {
         );
       }
       if (groups.bright || groups.dim) {
-        const dim = groups.bright ? parseInt(groups.bright) + parseInt(groups.dim ?? groups.bright) : groups.dim;
+        // "dim light for an additional 30 feet" reaches past the bright light; "dim light in a
+        // 40-foot radius" is the whole radius
+        const dim = groups.bright && groups.additional
+          ? parseInt(groups.bright) + parseInt(groups.dim ?? groups.bright)
+          : groups.dim ?? groups.bright;
         effect.changes.push(
           DDBEnricherData.ChangeHelper.upgradeChange(dim, 10, "token.light.dim"),
         );
