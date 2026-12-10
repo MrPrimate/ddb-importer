@@ -190,6 +190,26 @@ export default class DDBMonsterFeatureFactory {
     return emphasis.querySelector("strong") ?? emphasis;
   }
 
+  /**
+   * Headings DDB prints in markup the feature split cannot read: a heading whose first letter sits
+   * outside its italics ("<strong>C<em>hromatic Ray.</em></strong>"), and a heading after a blank
+   * line inside another feature's paragraph ("conjure fey<br /><br /><em><strong>Balm of the Summer
+   * Court.</strong></em> ..."), in either nesting, which starts a paragraph of its own.
+   */
+  static normalizeHeadingMarkup(html: string): string {
+    return html
+      .replace(/<strong>([A-Z])<em>([^<]+)<\/em><\/strong>/g, "<strong><em>$1$2</em></strong>")
+      .replace(/<br ?\/?>\s*<br ?\/?>\s*(?=<em><strong>|<strong><em>)/g, "</p><p>");
+  }
+
+  /**
+   * A special trait's title opens its paragraph. Italics later in it are a book or spell name ("*
+   * Spell from <em>Xanathar's Guide to Everything</em>" under a spell list), not a trait.
+   */
+  static titleOpensParagraph(paragraph: string, title: string): boolean {
+    return paragraph.trim().startsWith(title.trim());
+  }
+
   static EM_STRONG_EXCEPTIONS = [
     "Yeenoghu",
   ];
@@ -838,6 +858,7 @@ export default class DDBMonsterFeatureFactory {
       const pDom = utils.htmlToDocumentFragment(node.outerHTML);
       const emphasis = pDom.querySelector("em");
       if (!emphasis) return;
+      if (!DDBMonsterFeatureFactory.titleOpensParagraph(node.textContent ?? "", emphasis.textContent ?? "")) return;
       const query = DDBMonsterFeatureFactory.specialTraitTitle(emphasis);
       let name = query.textContent.trim().replace(/\./g, "");
       name = DDBMonsterFeatureFactory.splitName(name, node.textContent);
@@ -1167,6 +1188,7 @@ export default class DDBMonsterFeatureFactory {
       .replace(/<em> \.<\/em>/g, ".")
       .replace(/<em>\.<\/em>/g, ".")
       .replace(/&shy;/g, "");
+    this.html[type] = DDBMonsterFeatureFactory.normalizeHeadingMarkup(this.html[type]);
 
     switch (type) {
       case "action":

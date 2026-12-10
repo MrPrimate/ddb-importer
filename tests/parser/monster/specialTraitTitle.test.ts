@@ -31,3 +31,40 @@ describe("DDBMonsterFeatureFactory.specialTraitTitle", () => {
     expect(DDBMonsterFeatureFactory.specialTraitTitle(node)).toBe(node);
   });
 });
+
+describe("DDBMonsterFeatureFactory.titleOpensParagraph", () => {
+  it("takes italics that open the paragraph as a title", () => {
+    expect(DDBMonsterFeatureFactory.titleOpensParagraph(" Test Trait. The thing does a thing.", "Test Trait.")).toBe(true);
+  });
+
+  it("does not take a book or spell name later in the paragraph", () => {
+    expect(DDBMonsterFeatureFactory.titleOpensParagraph("1/day each: test bolt* * Spell from Test Compendium", "Test Compendium")).toBe(false);
+  });
+});
+
+describe("DDBMonsterFeatureFactory.normalizeHeadingMarkup", () => {
+  it("moves a first letter printed outside the italics into the heading", () => {
+    expect(DDBMonsterFeatureFactory.normalizeHeadingMarkup("<p><strong>T<em>est Ray.</em></strong> Ranged Spell Attack.</p>"))
+      .toBe("<p><strong><em>Test Ray.</em></strong> Ranged Spell Attack.</p>");
+  });
+
+  it("starts a paragraph at a heading after a blank line", () => {
+    expect(DDBMonsterFeatureFactory.normalizeHeadingMarkup("<p><em><strong>Test Trait.</strong></em> Text.<br /><br /><em><strong>Test Pool.</strong></em> More.</p>"))
+      .toBe("<p><em><strong>Test Trait.</strong></em> Text.</p><p><em><strong>Test Pool.</strong></em> More.</p>");
+  });
+
+  it("starts a paragraph at a bold italic heading in either nesting", () => {
+    expect(DDBMonsterFeatureFactory.normalizeHeadingMarkup("<p><strong><em>Test Trait.</em></strong> Text.<br><br><strong><em>Test Pool.</em></strong> More.</p>"))
+      .toBe("<p><strong><em>Test Trait.</em></strong> Text.</p><p><strong><em>Test Pool.</em></strong> More.</p>");
+  });
+
+  it("leaves a heading after a single line break alone", () => {
+    const html = "<p><em><strong>Test Trait.</strong></em> Text.<br /><em><strong>Test Pool.</strong></em> More.</p>";
+    expect(DDBMonsterFeatureFactory.normalizeHeadingMarkup(html)).toBe(html);
+  });
+
+  it("leaves a single line break and other bold text alone", () => {
+    const html = "<p><em><strong>Test Trait.</strong></em> Text.<br /><strong>1:</strong> an option.</p>";
+    expect(DDBMonsterFeatureFactory.normalizeHeadingMarkup(html)).toBe(html);
+  });
+});
