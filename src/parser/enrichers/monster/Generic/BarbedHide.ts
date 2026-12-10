@@ -1,11 +1,11 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 
-/** Source-guarded activities for Barbed Hide. */
+/** Source-guarded activities for Barbed Hide and its rewordings (Bladed Hide): the turn-start damage to a grappler. */
 export default class BarbedHide extends _MonsterFeatureSupport {
   override get activity(): IDDBActivityData | null {
     if (this.damageTokens(this.text).length === 1) {
       return {
-        name: "Barbed Hide Damage",
+        name: `${this.key} Damage`,
         activationType: "turnStart",
         noConsumeTargets: true,
         removeDamageParts: true,

@@ -155,6 +155,11 @@ import UpToTargets from "../../../src/parser/enrichers/monster/Generic/UpToTarge
 import UmberleesWake from "../../../src/parser/enrichers/monster/GarShatterkeelNoncore/UmberleesWake";
 import EyeOfFlame from "../../../src/parser/enrichers/monster/EyeOfFearAndFlame/EyeOfFlame";
 import AlchemicalHomunculus from "../../../src/parser/enrichers/monster/Thessalar/AlchemicalHomunculus";
+import BarbedHide from "../../../src/parser/enrichers/monster/Generic/BarbedHide";
+import SwordOfFathoms from "../../../src/parser/enrichers/monster/SahuaginWarlockOfUkotoaVariant/SwordOfFathoms";
+import TailRay from "../../../src/parser/enrichers/monster/AeorianAbsorber/TailRay";
+import CrystalSpores from "../../../src/parser/enrichers/monster/CoreSpawnEmissary/CrystalSpores";
+import PsychedelicOrb from "../../../src/parser/enrichers/monster/CoreSpawnSeer/PsychedelicOrb";
 import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -2797,5 +2802,60 @@ describe("Thessalar AlchemicalHomunculus", () => {
     expect(feature(AlchemicalHomunculus, "Alchemical Homunculus", "If the mending spell is cast on it, the test familiar regains 1d6 hit points.").activity)
       .toMatchObject({ targetType: "creature", targetCount: "1", rangeType: "spec", rangeSpecial: "The homunculus the mending is cast on", activationCondition: "The mending spell is cast on the homunculus" });
     expect(feature(AlchemicalHomunculus, "Alchemical Homunculus", "The test familiar regains 1d6 hit points.").activity).toBeNull();
+  });
+});
+
+describe("Generic BarbedHide", () => {
+  it("names the grappler damage after the feature", () => {
+    const e = feature(BarbedHide, "Bladed Hide", "At the start of each of its turns, the test hound deals 3 (1d6) slashing damage to any creature grappling it.");
+    expect(e.type).toBe("damage");
+    expect(e.activity).toMatchObject({ name: "Bladed Hide Damage", activationType: "turnStart" });
+  });
+});
+
+describe("SahuaginWarlockOfUkotoaVariant SwordOfFathoms (the warlock's, inherited)", () => {
+  it("incapacitates a choking target until the end of its next turn", () => {
+    const e = feature(SwordOfFathoms, "Sword of Fathoms", "Hit: 4 (1d4 + 2) slashing damage, and a target that fails a save chokes, incapacitated until the end of its next turn.");
+    expect(e.effects).toEqual([{ name: "Choking", statuses: ["Incapacitated"], activityTypesMatch: ["save"], options: { expiry: "targetEnd" } }]);
+    expect(feature(SwordOfFathoms, "Sword of Fathoms", "Hit: 4 (1d4 + 2) slashing damage.").effects).toEqual([]);
+  });
+});
+
+describe("AeorianAbsorber TailRay", () => {
+  it("saves the one caster within range instead of an area", () => {
+    expect(feature(TailRay, "Tail Ray", "If the spellcaster is within 40 feet of the test absorber, the caster makes a DC 12 Dexterity saving throw.").activity)
+      .toEqual({ targetType: "creature", targetCount: "1", noTemplate: true, rangeValue: 40, rangeType: "ft", overrideRange: true });
+  });
+
+  it("changes nothing without the caster's range", () => {
+    expect(feature(TailRay, "Tail Ray", "The caster makes a DC 12 Dexterity saving throw.").activity).toBeNull();
+  });
+});
+
+describe("CoreSpawnEmissary CrystalSpores", () => {
+  const text = "A 10-foot-radius cloud of dust extends out from the test spawn, and anything in it makes a DC 12 Constitution saving throw or is poisoned. A creature poisoned by the dust takes 5 (2d4) poison damage at the start of each of its turns.";
+
+  it("asks for the save in the cloud with no damage, the auto Poisoned kept, and a turn-start poison activity", () => {
+    const e = feature(CrystalSpores, "Crystal Spores", text);
+    expect(e.clearAutoEffects).toBe(false);
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, rangeSelf: true, data: { target: { template: { type: "radius", size: "10" } } } });
+    const [ongoing] = e.additionalActivities;
+    expect(ongoing.build).toMatchObject({
+      generateDamage: true,
+      damageParts: [{ number: 2, denomination: 4, types: ["poison"] }],
+      activationOverride: { type: "turnStart" },
+    });
+    expect(ongoing.build?.generateConsumption).not.toBe(true);
+  });
+});
+
+describe("CoreSpawnSeer PsychedelicOrb", () => {
+  it("reads a range printed without its unit", () => {
+    expect(feature(PsychedelicOrb, "Psychedelic Orb", "The test seer hurls an orb at one creature it can see within 90 of it.").activity)
+      .toEqual({ targetType: "creature", targetCount: "1", rangeValue: 90, rangeType: "ft", overrideRange: true });
+  });
+
+  it("changes nothing without the range", () => {
+    expect(feature(PsychedelicOrb, "Psychedelic Orb", "The test seer hurls an orb at a creature.").activity).toBeNull();
   });
 });
