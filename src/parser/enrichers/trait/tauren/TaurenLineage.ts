@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Lineage from "../generic/Lineage";
+import { rangePatch } from "../../data/ActivityShapes";
 
 type TTaurenLineage = "Mulgore Tauren" | "Highmountain Tauren" | "Taunka";
 
@@ -77,7 +78,7 @@ export default class TaurenLineage extends Lineage {
             affects: { type: "creature", choice: true },
             template: { contiguous: false, type: "radius", size: "5", units: "ft" },
           },
-          rangeOverride: { units: "self" },
+          rangeOverride: rangePatch({ units: "self" }),
           saveOverride: { ability: ["con"], dc: saveDC },
         },
       };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /** Downcast: when an ally within 30 feet regains Hit Points, spend a Hit Die and add its roll to the healing. */
 export default class DivineSangromancy extends DDBEnricherData {
@@ -31,7 +32,7 @@ export default class DivineSangromancy extends DDBEnricherData {
       },
       overrides: {
         targetType: "ally",
-        data: { range: { override: true, value: "30", units: "ft" } },
+        data: { range: rangePatch({ units: "ft", value: "30", override: true }) },
       },
     }));
   }

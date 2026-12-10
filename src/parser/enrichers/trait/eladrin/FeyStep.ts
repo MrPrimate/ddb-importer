@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, feetRange } from "../../data/ActivityShapes";
 
 export default class FeyStep extends DDBEnricherData {
 
@@ -26,12 +26,7 @@ export default class FeyStep extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       data: {
-        range: {
-          override: true,
-          value: "30",
-          units: "ft",
-          special: "",
-        },
+        range: feetRange("30"),
         target: {
           override: true,
           prompt: false,
@@ -103,12 +98,7 @@ export default class FeyStep extends DDBEnricherData {
               override: true,
               value: "30",
             },
-            range: {
-              override: true,
-              value: "5",
-              units: "ft",
-              special: "",
-            },
+            range: feetRange("5"),
             target: {
               override: true,
               prompt: false,

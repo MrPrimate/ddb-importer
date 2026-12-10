@@ -1,14 +1,12 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MindLinkResponse extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
       data: {
-        range: {
-          units: "spec",
-          special: "Within sight",
-        },
+        range: rangePatch({ units: "spec", special: "Within sight" }),
       },
     };
   }

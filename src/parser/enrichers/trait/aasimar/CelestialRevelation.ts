@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import RegionBehaviorSettings from "../../../../lib/RegionBehaviorSettings";
 import { emanation, regionPlacer } from "../../data/RegionBuilders";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class CelestialRevelation extends DDBEnricherData {
 
@@ -17,11 +17,7 @@ export default class CelestialRevelation extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: {
-          override: true,
-          value: null,
-          units: "self",
-        },
+        range: rangePatch({ units: "self", value: null, override: true }),
         midiProperties: { chooseEffects: true },
       },
     };
@@ -79,11 +75,7 @@ export default class CelestialRevelation extends DDBEnricherData {
             }),
           ],
           data: {
-            range: {
-              override: true,
-              value: null,
-              units: "self",
-            },
+            range: rangePatch({ units: "self", value: null, override: true }),
             target: automated
               ? { override: true, affects: { type: "creature", count: "" } }
               : emanation("10"),

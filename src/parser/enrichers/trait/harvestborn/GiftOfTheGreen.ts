@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Harvestborn: a creature touching the ground within 30 feet spends one of its Hit Point Dice and
@@ -19,7 +20,7 @@ export default class GiftOfTheGreen extends DDBEnricherData {
       activationCondition: "You and the creature both touch the ground; it expends one of its Hit Point Dice",
       addItemConsume: true,
       data: {
-        range: { override: true, value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "@attributes.hd.largest + @prof", types: ["healing"] }),
       },
     };

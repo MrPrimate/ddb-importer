@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class CarrierOfRot extends DDBEnricherData {
 
@@ -18,10 +19,7 @@ export default class CarrierOfRot extends DDBEnricherData {
             formula: "",
           },
         },
-        range: {
-          units: "ft",
-          value: "10",
-        },
+        range: rangePatch({ units: "ft", value: "10" }),
         damage: {
           onSave: "half",
           parts: [

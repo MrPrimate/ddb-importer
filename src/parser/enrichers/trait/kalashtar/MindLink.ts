@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MindLink extends DDBEnricherData {
 
@@ -6,10 +7,7 @@ export default class MindLink extends DDBEnricherData {
     return {
       name: "Grant Telepathy",
       data: {
-        range: {
-          units: "spec",
-          special: "Within sight",
-        },
+        range: rangePatch({ units: "spec", special: "Within sight" }),
       },
     };
   }

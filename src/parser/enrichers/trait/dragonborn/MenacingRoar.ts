@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MenacingRoar extends DDBEnricherData {
 
@@ -18,9 +19,7 @@ export default class MenacingRoar extends DDBEnricherData {
             formula: "",
           },
         },
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           affects: {
             type: "creature",

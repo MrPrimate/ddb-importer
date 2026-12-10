@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { DDBCompendiumFolders, DDBItemImporter, utils, CompendiumHelper } from "../../../../lib/_module";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 
 export default class EerieToken extends DDBEnricherData {
@@ -42,11 +42,7 @@ export default class EerieToken extends DDBEnricherData {
             _id: "eerDistantMessag",
             img: "systems/dnd5e/icons/svg/trait-languages.svg",
             duration: durationPatch({ units: "inst", override: true }),
-            range: {
-              override: true,
-              value: "10",
-              units: "mi",
-            },
+            range: rangePatch({ units: "mi", value: "10", override: true }),
             target: {
               "affects": {
                 "choice": false,
@@ -69,11 +65,7 @@ export default class EerieToken extends DDBEnricherData {
           data: {
             _id: "eerRemoteViewing",
             duration: durationPatch({ units: "minute", value: "1", override: true }),
-            range: {
-              override: true,
-              value: "10",
-              units: "mi",
-            },
+            range: rangePatch({ units: "mi", value: "10", override: true }),
             target: {
               "affects": {
                 "choice": false,

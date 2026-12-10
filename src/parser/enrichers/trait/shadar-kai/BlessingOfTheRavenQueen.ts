@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { feetRange } from "../../data/ActivityShapes";
 
 export default class BlessingOfTheRavenQueen extends DDBEnricherData {
 
@@ -13,12 +14,7 @@ export default class BlessingOfTheRavenQueen extends DDBEnricherData {
       activationType: "bonus",
       overrideActivation: true,
       data: {
-        range: {
-          override: true,
-          value: "30",
-          units: "ft",
-          special: "",
-        },
+        range: feetRange("30"),
         target: {
           override: true,
           prompt: false,

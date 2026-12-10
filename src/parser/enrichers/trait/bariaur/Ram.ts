@@ -1,4 +1,5 @@
 import Generic from "../generic/Generic";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Ram (Bariaur, D&D Beyond Drops November 2026): a once-per-turn rider on an Unarmed Strike made
@@ -20,9 +21,7 @@ export default class Ram extends Generic {
       activationCondition: "You hit with an Unarmed Strike as part of the Attack action after moving 10+ feet straight toward the target (once per turn)",
       targetType: "creature",
       data: {
-        range: {
-          units: "touch",
-        },
+        range: rangePatch({ units: "touch" }),
       },
     };
   }
