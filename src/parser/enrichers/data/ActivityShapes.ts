@@ -64,6 +64,15 @@ export function activityRange({
   return { value, units, special, override };
 }
 
+/**
+ * Only the range fields given, nothing defaulted, for a block in `overrides.data` (merged over the
+ * parsed range) or a `rangeOverride` the parser takes whole: the fields left out keep their parsed
+ * values, or stay unset.
+ */
+export function rangePatch(fields: TActivityRangePatch): I5eActivityRange {
+  return definedFields({ ...fields });
+}
+
 /** The user's own space. */
 export function selfRange(): I5eActivityRange {
   return activityRange({ units: "self" });

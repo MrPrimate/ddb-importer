@@ -217,6 +217,8 @@ global {
     override?: boolean;
   }
 
+  type TActivityRangePatch = Partial<IActivityRangeShape>;
+
   /** A utility activity's roll; `name` defaults to "", `prompt` to false, `visible` to true. */
   interface IActivityRollShape {
     formula: string;

@@ -11,6 +11,7 @@ import {
   feetRange,
   instantDuration,
   permanentDuration,
+  rangePatch,
   selfRange,
   selfTarget,
   specialDuration,
@@ -59,6 +60,11 @@ describe("ActivityShapes durations", () => {
 });
 
 describe("ActivityShapes ranges", () => {
+  it("rangePatch writes only the fields given", () => {
+    expect(rangePatch({ value: "30", units: "ft" })).toEqual({ value: "30", units: "ft" });
+    expect(rangePatch({ override: false, special: undefined })).toEqual({ override: false });
+  });
+
   it("selfRange, touchRange and specialRange own their block", () => {
     expect(selfRange()).toEqual({ value: null, units: "self", special: "", override: true });
     expect(touchRange()).toEqual({ value: null, units: "touch", special: "", override: true });
