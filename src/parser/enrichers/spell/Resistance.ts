@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 export default class Resistance extends DDBEnricherData {
 
@@ -8,12 +9,7 @@ export default class Resistance extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d4",
-          name: rollName,
-        },
+        roll: activityRoll({ formula: "1d4", name: rollName }),
       },
     };
   }

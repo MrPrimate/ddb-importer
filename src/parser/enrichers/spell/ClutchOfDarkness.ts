@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = {
   override: true,
@@ -29,7 +30,7 @@ export default class ClutchOfDarkness extends DDBEnricherData {
       data: {
         sort: 1,
         target: TARGET,
-        roll: { prompt: false, visible: true, formula: "2d6", name: "Starting Total" },
+        roll: activityRoll({ formula: "2d6", name: "Starting Total" }),
       },
     };
   }
@@ -61,7 +62,7 @@ export default class ClutchOfDarkness extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            roll: { prompt: false, visible: true, formula: "2d6", name: "Added to the Total" },
+            roll: activityRoll({ formula: "2d6", name: "Added to the Total" }),
           },
         },
       }),

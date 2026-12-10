@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Cast is the Constitution save (DDB rolled two fungi's damage with no save): a creature that
@@ -68,7 +69,7 @@ export default class FungalInfection extends DDBEnricherData {
         activation: { type: "special", value: 1, condition: "The start of each turn of a Psilocybin Quickitrippiae creature; on a 1 it doesn't move or take actions this turn" },
         build: {
           generateRoll: true,
-          rollOverride: { prompt: false, visible: true, name: "Tripping (1: no move or actions)", formula: "1d4" },
+          rollOverride: activityRoll({ formula: "1d4", name: "Tripping (1: no move or actions)" }),
         },
         overrides: { data: { sort: 4 } },
       }),

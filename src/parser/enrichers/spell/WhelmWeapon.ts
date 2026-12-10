@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Up to three weapons (two more per slot level above 1st) deal less damage for the duration, by a
@@ -15,12 +16,7 @@ export default class WhelmWeapon extends DDBEnricherData {
           affects: { count: "2 * @item.level + 1", type: "object", choice: true, special: "Up to three weapons (two more per slot level above 1st)" },
           template: {},
         },
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d4",
-          name: "Damage Reduction",
-        },
+        roll: activityRoll({ formula: "1d4", name: "Damage Reduction" }),
       },
     };
   }

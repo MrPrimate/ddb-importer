@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Each slot level above 6th adds a target, not damage: DDB's extra-target scaling arrives on the
@@ -48,12 +49,7 @@ export default class RayOfContamination extends DDBEnricherData {
         },
         overrides: {
           data: {
-            roll: {
-              prompt: false,
-              visible: true,
-              formula: "1d4",
-              name: "Contamination Levels",
-            },
+            roll: activityRoll({ formula: "1d4", name: "Contamination Levels" }),
           },
         },
       }),

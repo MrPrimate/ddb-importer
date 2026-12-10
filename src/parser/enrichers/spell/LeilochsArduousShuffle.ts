@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * No save: each creature in the sphere with fewer hit points than the caster (and able to be
@@ -28,7 +29,7 @@ export default class LeilochsArduousShuffle extends DDBEnricherData {
         build: { noeffect: true },
         overrides: {
           data: {
-            roll: { prompt: false, visible: true, formula: "1d4", name: "Levels of Exhaustion" },
+            roll: activityRoll({ formula: "1d4", name: "Levels of Exhaustion" }),
           },
         },
       }),

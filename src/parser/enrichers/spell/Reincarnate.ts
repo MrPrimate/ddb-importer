@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Reincarnate: the new body's form comes from a table roll, d100 in the 2014 printing and d10 in
@@ -14,12 +15,7 @@ export default class Reincarnate extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: this.is2014 ? "1d100" : "1d10",
-          name: this.is2014 ? "New Race" : "New Species",
-        },
+        roll: activityRoll({ formula: this.is2014 ? "1d100" : "1d10", name: this.is2014 ? "New Race" : "New Species" }),
       },
     };
   }

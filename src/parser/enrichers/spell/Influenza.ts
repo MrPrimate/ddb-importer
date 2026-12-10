@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Dexterity save (3d6 poison, half on a success, Poisoned for the duration on a
@@ -26,7 +27,7 @@ export default class Influenza extends DDBEnricherData {
         activation: { type: "special", value: 1, condition: "The start of each of a poisoned creature's turns; a coughing fit on 3 or lower, 1 higher per slot level above 3rd" },
         build: {
           generateRoll: true,
-          rollOverride: { prompt: false, visible: true, name: "Coughing Fit Check", formula: "1d12" },
+          rollOverride: activityRoll({ formula: "1d12", name: "Coughing Fit Check" }),
         },
         overrides: { data: { sort: 2 } },
       }),

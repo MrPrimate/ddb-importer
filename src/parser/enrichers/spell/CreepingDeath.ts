@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieCastActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -40,7 +41,7 @@ export default class CreepingDeath extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRoll: true,
-          rollOverride: { prompt: false, visible: true, name: "Threshold Increase", formula: "2d6" },
+          rollOverride: activityRoll({ formula: "2d6", name: "Threshold Increase" }),
         },
         overrides: { data: { sort: 11 } },
       }),

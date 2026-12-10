@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Beseech the Norns: one activity per Norn (Uror returns a creature to life at 1 HP, Verthandi
@@ -75,12 +76,7 @@ export default class BeseechTheNorns extends DDBEnricherData {
         overrides: {
           noConsumeTargets: true,
           data: {
-            roll: {
-              prompt: false,
-              visible: true,
-              formula: "1d100",
-              name: "Failure Chance = Previous Casts * 25",
-            },
+            roll: activityRoll({ formula: "1d100", name: "Failure Chance = Previous Casts * 25" }),
           },
         },
       },

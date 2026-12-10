@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activityRoll, durationPatch } from "../data/ActivityShapes";
 
 export default class Sleep extends DDBEnricherData {
 
@@ -11,12 +11,7 @@ export default class Sleep extends DDBEnricherData {
     if (this.is2014) {
       return {
         data: {
-          roll: {
-            prompt: false,
-            visible: false,
-            formula: "3d8 + (2*@item.level)d8",
-            name: "HP Effected",
-          },
+          roll: activityRoll({ formula: "3d8 + (2*@item.level)d8", name: "HP Effected", visible: false }),
         },
       };
     }

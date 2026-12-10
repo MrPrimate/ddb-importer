@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * A reaction to an attack about to hit, cast in one of two modes. Accelerate adds 2d6 damage of the
@@ -45,7 +46,7 @@ export default class AccelerateDecelerate extends DDBEnricherData {
           generateTarget: true,
           targetOverride: AccelerateDecelerate.TARGET,
           generateRoll: true,
-          rollOverride: { prompt: false, visible: true, formula: "(2 + @scaling.increase)d6", name: "Damage Reduced" },
+          rollOverride: activityRoll({ formula: "(2 + @scaling.increase)d6", name: "Damage Reduced" }),
         },
         overrides: {
           data: {

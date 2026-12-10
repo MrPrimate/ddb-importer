@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /** The table rolls target nothing, so they place no copy of the spell's area. */
 const NO_TARGET: I5eActivityTarget = { override: true, affects: {}, template: {} };
@@ -50,7 +51,7 @@ export default class WeaveEntanglement extends DDBEnricherData {
         target: NO_TARGET,
         build: {
           generateRoll: true,
-          rollOverride: { prompt: false, visible: true, name: "Additional Effect (d10 table)", formula: "1d10" },
+          rollOverride: activityRoll({ formula: "1d10", name: "Additional Effect (d10 table)" }),
         },
         overrides: { data: { sort: 3 } },
       }),
@@ -61,7 +62,7 @@ export default class WeaveEntanglement extends DDBEnricherData {
         target: NO_TARGET,
         build: {
           generateRoll: true,
-          rollOverride: { prompt: false, visible: true, name: "Effect Ends (11 or higher)", formula: "1d20" },
+          rollOverride: activityRoll({ formula: "1d20", name: "Effect Ends (11 or higher)" }),
         },
         overrides: { data: { sort: 4 } },
       }),

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * DDB made the cast a Charisma save against the caster's DC, but the save is the caster's own,
@@ -43,7 +44,7 @@ export default class AwakenPortal extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            roll: { prompt: false, visible: true, formula: "1d4", name: "Spellcasting Ability Reduction" },
+            roll: activityRoll({ formula: "1d4", name: "Spellcasting Ability Reduction" }),
           },
         },
       }),

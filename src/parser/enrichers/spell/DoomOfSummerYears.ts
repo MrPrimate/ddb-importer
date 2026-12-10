@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * The target saves on the cast and at the start of each of the caster's turns, losing 1d4 + 1 years
@@ -32,7 +33,7 @@ export default class DoomOfSummerYears extends DDBEnricherData {
         },
         overrides: {
           data: {
-            roll: { prompt: false, visible: true, formula: "1d4 + 1", name: "Years Lost" },
+            roll: activityRoll({ formula: "1d4 + 1", name: "Years Lost" }),
           },
         },
       }),

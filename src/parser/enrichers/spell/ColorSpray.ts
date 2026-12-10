@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 export default class ColorSpray extends DDBEnricherData {
 
@@ -14,12 +15,7 @@ export default class ColorSpray extends DDBEnricherData {
     if (this.is2014) {
       return {
         data: {
-          roll: {
-            prompt: false,
-            visible: false,
-            formula: "4d10 + (2*@item.level)d10",
-            name: "HP Effected",
-          },
+          roll: activityRoll({ formula: "4d10 + (2*@item.level)d10", name: "HP Effected", visible: false }),
         },
       };
     } else {

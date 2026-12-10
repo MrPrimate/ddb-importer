@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { HIT_DIE_SIZES, hitDieActivityNames, hitDieConsumption } from "./_HitDiceSpell";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: one Hit Point Die (two more per slot level above 1st) is spent with the
@@ -27,12 +28,7 @@ export default class Somnolence extends DDBEnricherData {
         generateTarget: true,
         targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
         generateRoll: true,
-        rollOverride: {
-          prompt: false,
-          visible: true,
-          name: "Slumber Total",
-          formula: `(1 + 2 * @scaling.increase)d${die} + (2 + @scaling.increase)d12`,
-        },
+        rollOverride: activityRoll({ formula: `(1 + 2 * @scaling.increase)d${die} + (2 + @scaling.increase)d12`, name: "Slumber Total" }),
       },
       overrides: { data: { midiProperties: { chooseEffects: true } } },
     }));

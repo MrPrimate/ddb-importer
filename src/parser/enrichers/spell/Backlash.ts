@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rollPatch } from "../data/ActivityShapes";
 
 export default class Backlash extends DDBEnricherData {
 
@@ -44,10 +45,7 @@ export default class Backlash extends DDBEnricherData {
           overrideActivation: true,
           data: {
             sort: 1,
-            roll: {
-              name: "Damage reduction",
-              formula: "(@item.level)d6 + @attributes.spell.mod",
-            },
+            roll: rollPatch({ formula: "(@item.level)d6 + @attributes.spell.mod", name: "Damage reduction" }),
           },
         },
       },

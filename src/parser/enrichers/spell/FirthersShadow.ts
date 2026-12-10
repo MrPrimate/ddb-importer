@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Cast is the Intelligence save for 4d10 psychic (+1d10 per slot level above 3rd), half on a
@@ -50,7 +51,7 @@ export default class FirthersShadow extends DDBEnricherData {
         target: null,
         build: {
           generateRoll: true,
-          rollOverride: { prompt: false, visible: true, name: "Thing Learnt (d6 table)", formula: "1d6" },
+          rollOverride: activityRoll({ formula: "1d6", name: "Thing Learnt (d6 table)" }),
         },
         overrides: { data: { sort: 3 } },
       }),

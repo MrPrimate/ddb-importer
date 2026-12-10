@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * The caster's effect gives immunity to Prone while not Incapacitated and Advantage on Dexterity
@@ -36,7 +37,7 @@ export default class FelineGrace extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            roll: { prompt: false, visible: true, formula: "5 * @details.level", name: "Fall Damage Reduced" },
+            roll: activityRoll({ formula: "5 * @details.level", name: "Fall Damage Reduced" }),
           },
         },
       }),

@@ -1,5 +1,6 @@
 import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /** The d12 table of the damage type the caster stays Vulnerable to, in the spell's order. */
 const VULNERABILITIES = ["acid", "bludgeoning", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
@@ -19,7 +20,7 @@ export default class BeastOfRagnarok extends DDBEnricherData {
       data: {
         sort: 1,
         target: { override: true, affects: { type: "self" }, template: {} },
-        roll: { prompt: false, visible: true, name: "Vulnerable Damage Type (d12 table)", formula: "1d12" },
+        roll: activityRoll({ formula: "1d12", name: "Vulnerable Damage Type (d12 table)" }),
         midiProperties: { chooseEffects: true },
       },
     };

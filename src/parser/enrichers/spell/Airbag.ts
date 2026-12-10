@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Airbag (OTFY): a reaction that reduces the triggering Bludgeoning, Piercing or Slashing damage by
@@ -16,12 +17,7 @@ export default class Airbag extends DDBEnricherData {
       name: "Reduce Damage",
       targetType: "creature",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "(1 + @scaling.increase)d6",
-          name: "Damage Reduced",
-        },
+        roll: activityRoll({ formula: "(1 + @scaling.increase)d6", name: "Damage Reduced" }),
       },
     };
   }

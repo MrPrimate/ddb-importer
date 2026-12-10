@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * The cast rolls how many yes-or-no questions the caster can ask (1d6). The d20 rolled with it is
@@ -17,7 +18,7 @@ export default class ContactDeity extends DDBEnricherData {
       targetType: "self",
       data: {
         sort: 1,
-        roll: { prompt: false, visible: true, formula: "1d6", name: "Questions" },
+        roll: activityRoll({ formula: "1d6", name: "Questions" }),
       },
     };
   }
@@ -33,7 +34,7 @@ export default class ContactDeity extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            roll: { prompt: false, visible: true, formula: "1d20", name: "Manifestation" },
+            roll: activityRoll({ formula: "1d20", name: "Manifestation" }),
           },
         },
       }),
