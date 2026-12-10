@@ -68,6 +68,9 @@ import FlamingWeapon from "../../../src/parser/enrichers/monster/EternalFlameGua
 import GuidingWind from "../../../src/parser/enrichers/monster/HowlingHatredInitiate/GuidingWind";
 import IlluminatingCrystals from "../../../src/parser/enrichers/monster/Ogremoch/IlluminatingCrystals";
 import WaterToAcid from "../../../src/parser/enrichers/monster/Olhydra/WaterToAcid";
+import FlameTongueGreatsword from "../../../src/parser/enrichers/monster/ChiefKarthaKaya/FlameTongueGreatsword";
+import WindAura from "../../../src/parser/enrichers/monster/CloudGiantVariant/WindAura";
+import DetectInvisibility from "../../../src/parser/enrichers/monster/Tressym/DetectInvisibility";
 import PealOfThunder from "../../../src/parser/enrichers/monster/YanCBin/PealOfThunder";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -1503,5 +1506,54 @@ describe("Olhydra WaterToAcid", () => {
     const e = feature(WaterToAcid, "Water to Acid", "The test spirit turns to acid until its next turn.");
     expect(e.type).toBeNull();
     expect(e.additionalActivities).toEqual([]);
+  });
+});
+
+describe("ChiefKarthaKaya FlameTongueGreatsword", () => {
+  const TEXT = "Hit: 9 (2d6 + 2) slashing damage. The test chief lights the blade with a spoken word. While the sword is ablaze, it deals an extra 3 (1d6) fire damage on a hit, and it sheds a red glow.";
+  const damageOf = (activity: IDDBAdditionalActivity) => (activity.overrides?.data as { damage?: I5eActivityDamage } | undefined)?.damage;
+
+  it("keeps the fire dice off the plain attack and adds them on an Ablaze copy", () => {
+    const e = feature(FlameTongueGreatsword, "Flame tongue Greatsword", TEXT);
+    expect(e.activity).toEqual({ removeDamageParts: true });
+    const [ablaze] = e.additionalActivities;
+    expect(ablaze).toMatchObject({ duplicate: true, overrides: { name: "Ablaze", activationCondition: "While the sword is ablaze" } });
+    expect(damageOf(ablaze)).toMatchObject({ includeBase: true, parts: [{ number: 1, denomination: 6, types: ["fire"] }] });
+  });
+
+  it("leaves a sword with no ablaze clause to the parser", () => {
+    const e = feature(FlameTongueGreatsword, "Flame tongue Greatsword", "Hit: 9 (2d6 + 2) slashing damage.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+  });
+});
+
+describe("CloudGiantVariant WindAura", () => {
+  it("makes a concentration self use whose effect penalises ranged weapon attacks against the giant", () => {
+    const e = feature(WindAura, "Wind Aura", "A wind surrounds the test giant. While it lasts, the giant gains a +3 bonus to its AC against ranged weapon attacks.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetType: "self", data: { duration: { units: "perm", concentration: true } } });
+    const [effect] = e.effects;
+    expect(effect.name).toBe("Wind Aura");
+    expect(effect.ac5eChanges?.[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.bonus", value: "bonus=-3; actionType.rwak" });
+  });
+
+  it("leaves an aura with no AC bonus to the parser", () => {
+    const e = feature(WindAura, "Wind Aura", "A wind surrounds the test giant.");
+    expect(e.type).toBeNull();
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("Tressym DetectInvisibility", () => {
+  it("gives a passive see invisibility sense and token detection mode at the printed range", () => {
+    const [effect] = feature(DetectInvisibility, "Detect Invisibility", "The test cat's eyes glow green. Within 30 feet of the test cat, magical invisibility fails to conceal anything it looks at.").effects;
+    expect(effect).toMatchObject({ name: "Detect Invisibility", options: { transfer: true } });
+    expect(effect.changes?.[0]).toMatchObject({ key: "system.attributes.senses.special", value: ";See Invisibility (30ft)" });
+    expect(effect.tokenChanges).toEqual(ChangeHelper.detectionModeChanges("seeInvisibility", 30));
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(DetectInvisibility, "Detect Invisibility", "The test cat notices hidden things.").effects).toEqual([]);
   });
 });
