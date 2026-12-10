@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Arcana Unleashed general feat. Protective Ward grants temporary hit points equal to twice the
@@ -30,7 +31,7 @@ export default class AbjurationAdept extends DDBEnricherData {
       addConsumptionScalingMax: "9",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30" }),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "2 * @scaling", types: ["temphp"], scalingMode: "none" }),
       },
     };

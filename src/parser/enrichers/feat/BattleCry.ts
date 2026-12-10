@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Thunderous Cry: the Intimidation check sets the Wisdom save DC for up to one, two (9th level) or
@@ -17,7 +18,7 @@ export default class BattleCry extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        range: { override: true, value: "30 + 30 * floor(@details.level / 15)", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30 + 30 * floor(@details.level / 15)", override: true }),
         target: {
           override: true,
           affects: { type: "creature", count: "1 + floor((@details.level + 6) / 15) + floor(@details.level / 15)", choice: true },

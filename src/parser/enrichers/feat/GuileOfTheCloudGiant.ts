@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Bigby Presents: Glory of the Giants Guile of the Cloud Giant. Cloudy Escape is DDB's reaction,
@@ -27,7 +28,7 @@ export default class GuileOfTheCloudGiant extends Generic {
       activationCondition: "A creature you can see hits you with an attack roll; then teleport up to 30 feet to a space you can see",
       targetType: "self",
       data: {
-        range: { value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

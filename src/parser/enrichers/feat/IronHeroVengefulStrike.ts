@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Valda's Spire Iron Hero, the "Iron Hero: Vengeful Strike" DDB action: advantage on attacks
@@ -18,7 +19,7 @@ export default class IronHeroVengefulStrike extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { units: "any", override: true },
+        range: rangePatch({ units: "any", override: true }),
       },
     };
   }

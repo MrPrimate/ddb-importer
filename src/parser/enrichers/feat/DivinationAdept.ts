@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Arcana Unleashed general feat. Prescient Intervention is a once-per-long-rest reaction whose use
@@ -27,7 +28,7 @@ export default class DivinationAdept extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60" }),
       },
     };
   }
@@ -50,7 +51,7 @@ export default class DivinationAdept extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeValue: "-1",
           data: {
-            range: { override: true, value: null, units: "self" },
+            range: rangePatch({ units: "self", value: null, override: true }),
           },
         },
       },

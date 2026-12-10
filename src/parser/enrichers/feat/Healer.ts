@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class Healer extends DDBEnricherData {
 
@@ -67,7 +68,7 @@ export default class Healer extends DDBEnricherData {
             value: 1,
             condition: "Spend one use of a healer's kit; add the creature's maximum number of Hit Dice. Once per creature per Short or Long Rest",
           },
-          rangeOverride: { units: "touch" },
+          rangeOverride: rangePatch({ units: "touch" }),
           targetOverride: { affects: { count: "1", type: "creature" } },
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "4", type: "healing" }),
         },

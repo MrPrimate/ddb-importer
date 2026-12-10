@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class EncourageAlly extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -16,10 +17,7 @@ export default class EncourageAlly extends DDBEnricherData {
           bonus: "@mod",
           types: ["temphp"],
         }),
-        range: {
-          units: "ft",
-          value: 30,
-        },
+        range: rangePatch({ units: "ft", value: 30 }),
       },
     };
   }

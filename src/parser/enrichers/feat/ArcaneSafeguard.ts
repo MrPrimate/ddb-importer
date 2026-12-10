@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU origin feat: Resistance can be cast as a Bonus Action a proficiency-bonus number of times per
@@ -54,7 +55,7 @@ export default class ArcaneSafeguard extends DDBEnricherData {
           noConsumeTargets: true,
           targetType: "ally",
           data: {
-            range: { override: true, value: null, units: "any" },
+            range: rangePatch({ units: "any", value: null, override: true }),
           },
         },
       },

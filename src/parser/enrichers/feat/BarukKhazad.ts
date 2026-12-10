@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "str", name: "Strength" },
@@ -33,7 +33,7 @@ export default class BarukKhazad extends DDBEnricherData {
       data: {
         check: this.#check(ABILITIES[0]),
         duration: durationPatch({ units: "inst", override: true }),
-        range: { value: "30", units: "ft", override: true },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
       },
     };
   }

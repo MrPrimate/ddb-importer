@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Obojima Toraf and Bolder's Master Cut, the "Master Cut: Leg Strike" DDB action: on a hit, the
@@ -14,7 +15,7 @@ export default class MasterCutLegStrike extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { override: true, units: "spec", special: "Melee weapon reach" },
+        range: rangePatch({ units: "spec", special: "Melee weapon reach", override: true }),
       },
     };
   }

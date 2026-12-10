@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Blink Steps: a free teleport of up to 30 feet right after the Attack or Magic action, as dnd5e's
@@ -17,7 +18,7 @@ export default class BoonOfDimensionalTravel extends DDBEnricherData {
       activationCondition: "Immediately after you take the Attack action or the Magic action",
       targetType: "self",
       data: {
-        range: { override: true, value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
       },
     };
   }

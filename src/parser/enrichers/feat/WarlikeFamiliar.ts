@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU general feat, three ability variants collapse here. Intercept Attack is the familiar's
@@ -30,7 +31,7 @@ export default class WarlikeFamiliar extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        range: { units: "spec", special: "5 feet of your familiar" },
+        range: rangePatch({ units: "spec", special: "5 feet of your familiar" }),
         roll: {
           prompt: false,
           visible: true,

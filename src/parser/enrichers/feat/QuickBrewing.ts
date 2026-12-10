@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Northlands Brewer, the "Quick Brewing" DDB action: finishing a Long Rest with Brewer's Supplies,
@@ -27,7 +28,7 @@ export default class QuickBrewing extends DDBEnricherData {
           activationOverride: { type: "action", value: 1, condition: "A creature drinks your mead (Utilize action)" },
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["temphp"] }),
         },
-        overrides: { targetType: "creature", data: { range: { override: true, units: "touch" } } },
+        overrides: { targetType: "creature", data: { range: rangePatch({ units: "touch", override: true }) } },
       },
     ];
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class InspiringLeader extends DDBEnricherData {
 
@@ -44,11 +45,7 @@ export default class InspiringLeader extends DDBEnricherData {
         generateHealing: true,
         generateConsumption: false,
         activationOverride: activation,
-        rangeOverride: {
-          value: "30",
-          units: "ft",
-          special: "",
-        },
+        rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
         targetOverride: {
           affects: {
             count: "6",

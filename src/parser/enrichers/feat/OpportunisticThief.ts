@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Humblewood Opportunistic Thief. The Dexterity increase comes from DDB. The steal costs no
@@ -21,7 +21,7 @@ export default class OpportunisticThief extends DDBEnricherData {
       targetCount: 1,
       data: {
         duration: durationPatch({ units: "inst", override: true }),
-        range: { value: null, units: "spec", special: "The creature that missed you", override: true },
+        range: specialRange("The creature that missed you"),
       },
     };
   }

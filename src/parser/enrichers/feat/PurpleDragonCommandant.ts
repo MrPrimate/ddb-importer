@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
+import { rangePatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "str", label: /strength/i, name: "Strength" },
@@ -29,7 +30,7 @@ export default class PurpleDragonCommandant extends DDBEnricherData {
       targetCount: "1",
       addItemConsume: true,
       data: {
-        range: { override: true, value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
         healing: this.#healing((this.#chosen ?? ABILITIES[0]).key),
       },
     };

@@ -4,7 +4,7 @@ import DDBDataUtils from "../../lib/DDBDataUtils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import GustOfWind from "../spell/GustOfWind";
 import Generic from "./Generic";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, rangePatch } from "../data/ActivityShapes";
 
 /** One enchantment profile of a Greater Mark's enchant activity. */
 interface IGreaterMarkProfile {
@@ -247,7 +247,7 @@ export default class _GreaterMarkOf extends Generic {
         itemConsumeTargetName: `feat:${DDBDataUtils.featureIdentifier("Mark of Storm")}`,
         data: {
           duration: activityDuration({ units: "minute", value: "1", concentration: true }),
-          range: { units: "self", value: "", special: "", override: true },
+          range: activityRange({ units: "self", value: "" }),
           target: {
             override: true,
             template: { count: "", contiguous: false, type: "line", size: "60", width: "10", height: "", units: "ft" },
@@ -289,7 +289,7 @@ export default class _GreaterMarkOf extends Generic {
             generateConsumption: true,
             activationOverride: { type: "special", value: null, condition: "You cast Purify Food and Drink and modify it" },
             targetOverride: { affects: { type: "creature", choice: true, special: "Creatures of your choice within 30 feet" } },
-            rangeOverride: { value: "30", units: "ft" },
+            rangeOverride: rangePatch({ units: "ft", value: "30" }),
             healingPart: DDBEnricherData.basicDamagePart({ customFormula: `@prof + @abilities.${ability}.mod`, types: ["temphp"] }),
           },
           overrides: { addItemConsume: true },
@@ -304,7 +304,7 @@ export default class _GreaterMarkOf extends Generic {
             generateConsumption: true,
             activationOverride: { type: "special", value: null, condition: "You cast Comprehend Languages and modify it" },
             targetOverride: { affects: { count: "3", type: "ally", choice: true, special: "Willing creatures you can see" } },
-            rangeOverride: { value: "30", units: "ft" },
+            rangeOverride: rangePatch({ units: "ft", value: "30" }),
           },
           overrides: { addItemConsume: true },
         }];

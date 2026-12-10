@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _FamiliarFeat from "./_FamiliarFeat";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU general feat, three ability variants collapse here. Elemental Energy imbues the familiar as
@@ -37,11 +38,7 @@ export default class ElementalFamiliar extends _FamiliarFeat {
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
           affects: { count: "", type: "creature", choice: false, special: "" },
         },
-        range: {
-          override: true,
-          units: "spec",
-          special: "5-foot Emanation from your familiar",
-        },
+        range: rangePatch({ units: "spec", special: "5-foot Emanation from your familiar", override: true }),
         save: {
           ability: ["dex"],
           dc: {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class BolsteringPerformance extends DDBEnricherData {
 
@@ -10,10 +11,7 @@ export default class BolsteringPerformance extends DDBEnricherData {
       activationType: "shortRest",
       activationCondition: "End of a short or long rest",
       data: {
-        range: {
-          value: 30,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 30 }),
         healing: DDBEnricherData.basicDamagePart({ bonus: "@details.level + @abilities.wis.mod", type: "temphp" }),
       },
     };

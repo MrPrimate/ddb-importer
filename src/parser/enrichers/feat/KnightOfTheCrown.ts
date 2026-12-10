@@ -1,4 +1,5 @@
 import Generic from "./Generic";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Dragonlance Knight of the Crown. Commanding Rally is DDB's action, routed here by name: one ally
@@ -18,7 +19,7 @@ export default class KnightOfTheCrown extends Generic {
       targetType: "ally",
       targetCount: "1",
       data: {
-        range: { value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30" }),
         roll: {
           name: "Rally Damage Bonus",
           formula: "1d8",

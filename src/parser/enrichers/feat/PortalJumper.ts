@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 const RESISTANCES = ["Necrotic", "Psychic", "Radiant"];
 
@@ -24,7 +25,7 @@ export default class PortalJumper extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       data: {
-        range: { override: true, value: "15", units: "ft", special: "" },
+        range: feetRange("15"),
         target: {
           override: true,
           prompt: false,

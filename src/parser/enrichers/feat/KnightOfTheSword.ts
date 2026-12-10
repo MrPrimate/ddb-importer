@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Dragonlance Knight of the Sword. Demoralizing Strike is DDB's save action (its DC uses the ability
@@ -45,7 +46,7 @@ export default class KnightOfTheSword extends Generic {
             condition: "The target succeeds on its Demoralizing Strike saving throw",
           },
           targetOverride: { affects: { type: "creature", count: "1" } },
-          rangeOverride: { value: "5", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "5" }),
         },
         overrides: {
           noConsumeTargets: true,

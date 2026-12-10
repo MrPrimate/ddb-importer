@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class Chef extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -74,9 +75,7 @@ export default class Chef extends DDBEnricherData {
                 type: "creature",
               },
             },
-            range: {
-              units: "touch",
-            },
+            range: rangePatch({ units: "touch" }),
           },
         },
       },

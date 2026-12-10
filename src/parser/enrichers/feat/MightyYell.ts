@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Northlands Boisterous Roar, the "Mighty Yell" DDB action: scoring a Critical Hit, you and allies
@@ -13,7 +14,7 @@ export default class MightyYell extends DDBEnricherData {
       activationCondition: "You score a Critical Hit",
       targetType: "creature",
       data: {
-        range: { override: true, value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
       },
     };
   }

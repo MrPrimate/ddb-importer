@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class LordsAllianceAgent extends DDBEnricherData {
 
@@ -8,9 +9,7 @@ export default class LordsAllianceAgent extends DDBEnricherData {
       activationType: "special",
       targetType: "enemy",
       data: {
-        range: {
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec" }),
       },
     };
   }

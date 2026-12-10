@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The 2024 Protection Fighting Style feat. Interposing your Shield imposes Disadvantage on the
@@ -25,7 +25,7 @@ export default class Protection extends DDBEnricherData {
       activationCondition: "A creature you can see attacks a target other than you within 5 feet of you, while you hold a Shield",
       targetType: "creature",
       data: {
-        range: { value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5" }),
         duration: durationPatch({ units: "inst" }),
       },
     };

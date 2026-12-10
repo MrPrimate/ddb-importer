@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Shadow Pact's Shroud of Shadows (DDB's action): a Bonus Action Dim Light emanation around you for
@@ -16,7 +17,7 @@ export default class ShroudOfShadows extends DDBEnricherData {
       activationType: "bonus",
       targetType: "self",
       data: {
-        range: { override: true, value: null, units: "self" },
+        range: rangePatch({ units: "self", value: null, override: true }),
         target: {
           override: true,
           affects: { count: "", type: "self", choice: false, special: "" },

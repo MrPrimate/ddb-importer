@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow Shadowsteel Master, the "Necrotic Harmony" DDB action: 1d4 Necrotic per level of the
@@ -13,7 +14,7 @@ export default class NecroticHarmony extends DDBEnricherData {
       activationCondition: "Holding your Shadowsteel Focus, a spell you cast hits a target or it fails the save: one such target",
       targetType: "creature",
       data: {
-        range: { units: "spec", value: null, special: "A target of your spell" },
+        range: rangePatch({ units: "spec", value: null, special: "A target of your spell" }),
         consumption: { scaling: { allowed: true, max: "9" } },
         damage: {
           parts: [

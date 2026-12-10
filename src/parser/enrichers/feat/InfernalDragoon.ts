@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _UsesOptin from "./_UsesOptin";
 import { chosenAbility } from "./_ChosenAbility";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "con", label: /constitution/i, name: "Constitution" },
@@ -61,7 +61,7 @@ export default class InfernalDragoon extends _UsesOptin {
       noConsumeTargets: true,
       data: {
         ...this.#save(ability),
-        range: { override: true, value: null, units: "self" },
+        range: rangePatch({ units: "self", value: null, override: true }),
         target: {
           override: true,
           affects: { count: "", type: "creature", choice: true, special: "" },

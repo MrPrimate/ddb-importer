@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Valda's Spire Iron Hero, the "Iron Hero: Heroic Intervention" DDB action: a reaction that
@@ -13,7 +14,7 @@ export default class IronHeroHeroicIntervention extends DDBEnricherData {
       targetType: "enemy",
       targetCount: 1,
       data: {
-        range: { units: "spec", special: "An enemy you can see", override: true },
+        range: rangePatch({ units: "spec", special: "An enemy you can see", override: true }),
       },
     };
   }

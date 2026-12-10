@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Heliana's Fearsome Flourisher, the "Fearsome Flourisher: Bonus Attack" DDB action: after the
@@ -14,7 +14,7 @@ export default class FearsomeFlourisherBonusAttack extends DDBEnricherData {
   /** The activity data for the nunchaku attack using `ability`. */
   static attackData(ability: T5eActivityAttackAbility): IDDBActivityData["data"] {
     return {
-      range: { value: 5, units: "ft", override: true },
+      range: rangePatch({ units: "ft", value: 5, override: true }),
       duration: durationPatch({ units: "inst", override: true }),
       attack: {
         ability,

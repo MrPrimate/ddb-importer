@@ -1,6 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Dr Dhrolin's Arcane Enchanter. Enchant is one action whose benefit depends on the item type, so
@@ -28,7 +28,7 @@ export default class ArcaneEnchanter extends DDBEnricherData {
   /** Activity data shared by the three Enchant activities: touch, one minute, one item type. */
   static enchantData(restrictions: I5eActivityRestrictions): Partial<I5eEnchantActivity> {
     return {
-      range: { units: "touch" },
+      range: rangePatch({ units: "touch" }),
       duration: durationPatch({ units: "minute", value: "1" }),
       restrictions,
     };

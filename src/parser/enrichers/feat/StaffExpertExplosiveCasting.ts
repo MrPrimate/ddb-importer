@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Staff Expert, the "Explosive Casting" DDB action: knocks one creature the
@@ -18,7 +19,7 @@ export default class StaffExpertExplosiveCasting extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { units: "spec", special: "A target of your spell" },
+        range: rangePatch({ units: "spec", special: "A target of your spell" }),
       },
     };
   }

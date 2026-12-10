@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Humblewood Tales Flamewoken, the Strengthen Flames action: the bonus action readies 2d10 extra
@@ -63,7 +63,7 @@ export default class StrengthenFlames extends DDBEnricherData {
           data: {
             uses: { max: "1", spent: 0, recovery: [] },
             duration: durationPatch({ units: "inst", override: true }),
-            range: { value: null, units: "spec", special: "One creature you deal fire damage to", override: true },
+            range: specialRange("One creature you deal fire damage to"),
           },
         },
       },

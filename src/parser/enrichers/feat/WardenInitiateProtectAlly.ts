@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Warden Initiate, the "Protect Ally" DDB action: Interception's shape with a
@@ -21,7 +22,7 @@ export default class WardenInitiateProtectAlly extends DDBEnricherData {
       targetCount: 1,
       addItemConsume: true,
       data: {
-        range: { value: 5, units: "ft", override: true },
+        range: rangePatch({ units: "ft", value: 5, override: true }),
         roll: {
           prompt: false,
           visible: true,

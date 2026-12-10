@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class Dragonscarred extends DDBEnricherData {
 
@@ -32,10 +33,7 @@ export default class Dragonscarred extends DDBEnricherData {
                 formula: "",
               },
             },
-            range: {
-              units: "ft",
-              value: 30,
-            },
+            range: rangePatch({ units: "ft", value: 30 }),
           },
         },
       },

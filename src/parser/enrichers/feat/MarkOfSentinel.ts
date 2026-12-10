@@ -1,4 +1,5 @@
 import Generic from "./Generic";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class MarkOfSentinel extends Generic {
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -17,10 +18,7 @@ export default class MarkOfSentinel extends Generic {
         targetType: "ally",
         activationType: "reaction",
         data: {
-          range: {
-            value: 5,
-            units: "ft",
-          },
+          range: rangePatch({ units: "ft", value: 5 }),
         },
       },
     }];

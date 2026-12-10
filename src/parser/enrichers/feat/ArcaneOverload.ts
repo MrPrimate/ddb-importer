@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Arcana Unleashed origin feat. Power Surge adds the proficiency bonus to one damage roll of an
@@ -29,7 +30,7 @@ export default class ArcaneOverload extends DDBEnricherData {
       removeDamageParts: true,
       // the bonus joins the spell's own damage roll, wherever its target is
       data: {
-        range: { override: true, value: null, units: "any" },
+        range: rangePatch({ units: "any", value: null, override: true }),
       },
       damageParts: [
         DDBEnricherData.basicDamagePart({ bonus: "@prof", types: DDBEnricherData.allDamageTypes(), scalingMode: "none" }),

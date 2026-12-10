@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Ysgardian Spirit (Ysgardian Warrior, D&D Beyond Drops November 2026): on becoming Bloodied,
@@ -22,11 +23,7 @@ export default class YsgardianSpirit extends DDBEnricherData {
       activationCondition: "You become Bloodied",
       targetType: "self",
       data: {
-        range: {
-          override: true,
-          value: null,
-          units: "self",
-        },
+        range: rangePatch({ units: "self", value: null, override: true }),
       },
     };
   }

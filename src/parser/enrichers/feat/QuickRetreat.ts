@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Quick Retreat (Elysium Diplomat, D&D Beyond Drops November 2026): a Reaction when an enemy ends
@@ -17,11 +18,7 @@ export default class QuickRetreat extends DDBEnricherData {
       activationCondition: "An enemy ends its turn within 5 feet of you",
       targetType: "self",
       data: {
-        range: {
-          override: true,
-          value: null,
-          units: "self",
-        },
+        range: rangePatch({ units: "self", value: null, override: true }),
       },
     };
   }

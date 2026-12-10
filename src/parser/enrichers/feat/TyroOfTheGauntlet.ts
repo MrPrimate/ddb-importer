@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Heroes of Faerun Tyro of the Gauntlet. Stand as One is DDB's reaction. Vigilant: taking the
@@ -32,7 +33,7 @@ export default class TyroOfTheGauntlet extends Generic {
           targetType: "self",
           noConsumeTargets: true,
           data: {
-            range: { override: true, value: null, units: "self" },
+            range: rangePatch({ units: "self", value: null, override: true }),
           },
         },
       },

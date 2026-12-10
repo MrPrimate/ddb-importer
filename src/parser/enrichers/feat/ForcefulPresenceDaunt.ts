@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class ForcefulPresenceDaunt extends DDBEnricherData {
 
@@ -13,10 +14,7 @@ export default class ForcefulPresenceDaunt extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
         roll: {
           prompt: true,
           visible: true,

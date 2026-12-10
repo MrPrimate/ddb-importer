@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Gunslinger Marksman's Luck, the "Marksman's Luck: Enhanced Critical" DDB action: a Critical Hit
@@ -14,7 +15,7 @@ export default class MarksmansLuckEnhancedCritical extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { units: "spec", special: "The creature you hit", override: true },
+        range: rangePatch({ units: "spec", special: "The creature you hit", override: true }),
       },
     };
   }

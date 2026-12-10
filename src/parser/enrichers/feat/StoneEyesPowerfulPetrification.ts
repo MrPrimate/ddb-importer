@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Medusa feat, the "Powerful Petrification" DDB action. The Petrified
@@ -22,7 +22,7 @@ export default class StoneEyesPowerfulPetrification extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { units: "spec", special: "A creature Restrained or Paralyzed by your spell or Medusa's Gift" },
+        range: rangePatch({ units: "spec", special: "A creature Restrained or Paralyzed by your spell or Medusa's Gift" }),
         duration: durationPatch({ units: "minute", value: "1", concentration: true, override: true }),
       },
     };
@@ -52,7 +52,7 @@ export default class StoneEyesPowerfulPetrification extends DDBEnricherData {
           targetCount: 1,
           noConsumeTargets: true,
           data: {
-            range: { units: "spec", special: "The creature you petrified" },
+            range: rangePatch({ units: "spec", special: "The creature you petrified" }),
             // perm stops dnd5e stamping a duration onto the applied effect
             duration: durationPatch({ units: "perm", value: "", concentration: false, override: true }),
           },

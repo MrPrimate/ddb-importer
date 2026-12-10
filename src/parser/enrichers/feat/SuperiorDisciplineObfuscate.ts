@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class SuperiorDisciplineObfuscate extends DDBEnricherData {
 
@@ -22,10 +23,7 @@ export default class SuperiorDisciplineObfuscate extends DDBEnricherData {
             choice: true,
           },
         },
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

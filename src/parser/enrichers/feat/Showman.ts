@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Valda's Spire Player Pack 2 Showman. Taunt is a Bonus Action against a creature within 15 feet
@@ -22,7 +23,7 @@ export default class Showman extends DDBEnricherData {
       targetCount: 1,
       addItemConsume: true,
       data: {
-        range: { override: true, value: "15", units: "ft" },
+        range: rangePatch({ units: "ft", value: "15", override: true }),
       },
     };
   }

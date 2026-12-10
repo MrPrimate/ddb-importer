@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Heliana's Scourge Master, the "Scourge Master: Disarm" DDB action: after hitting with a whip or
@@ -22,7 +22,7 @@ export default class ScourgeMasterDisarm extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { override: true, units: "spec", special: "Whip or tetherhook reach" },
+        range: rangePatch({ units: "spec", special: "Whip or tetherhook reach", override: true }),
         check: {
           associated: [],
           ability: "str",

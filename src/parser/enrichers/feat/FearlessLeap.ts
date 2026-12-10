@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Shifting Combatant's Fearless Leap (DDB's action): landing a running Long Jump within 5 feet of two
@@ -17,7 +18,7 @@ export default class FearlessLeap extends DDBEnricherData {
       activationCondition: "You land a Long Jump, after moving at least 10 feet, within 5 feet of two or more enemies",
       targetType: "self",
       data: {
-        range: { override: true, value: null, units: "self" },
+        range: rangePatch({ units: "self", value: null, override: true }),
       },
     };
   }

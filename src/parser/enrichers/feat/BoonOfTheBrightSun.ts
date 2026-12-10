@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class BoonOfTheBrightSun extends DDBEnricherData {
 
@@ -35,7 +35,7 @@ export default class BoonOfTheBrightSun extends DDBEnricherData {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "10", types: ["temphp"] }),
           generateRange: true,
-          rangeOverride: { units: "self" },
+          rangeOverride: rangePatch({ units: "self" }),
           generateTarget: true,
           targetOverride: {
             affects: { type: "ally", choice: true },

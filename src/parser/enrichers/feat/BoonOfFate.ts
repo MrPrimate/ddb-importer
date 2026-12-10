@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Improve Fate: once used, it returns when you roll Initiative or finish a Short or Long Rest (a
@@ -18,10 +19,7 @@ export default class BoonOfFate extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You or another creature within 60 feet succeeds on or fails a D20 Test",
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         roll: {
           prompt: false,
           visible: true,

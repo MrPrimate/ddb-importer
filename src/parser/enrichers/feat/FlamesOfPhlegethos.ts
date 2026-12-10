@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Xanathar's Guide Flames of Phlegethos. Rerolling 1s on the fire damage dice of your spells can
@@ -39,7 +40,7 @@ export default class FlamesOfPhlegethos extends DDBEnricherData {
             condition: "While wreathed in flames, a creature within 5 feet of you hits you with a melee attack",
           },
           generateRange: true,
-          rangeOverride: { value: 5, units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: 5 }),
           generateTarget: true,
           targetOverride: { affects: { type: "creature", count: "1" } },
         },

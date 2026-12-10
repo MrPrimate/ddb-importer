@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Valda's Spire Field Commander, the "Field Commander: Command" DDB action: one ally within 60
@@ -12,7 +13,7 @@ export default class FieldCommanderCommand extends DDBEnricherData {
       targetType: "ally",
       targetCount: 1,
       data: {
-        range: { value: 60, units: "ft", override: true },
+        range: rangePatch({ units: "ft", value: 60, override: true }),
       },
     };
   }

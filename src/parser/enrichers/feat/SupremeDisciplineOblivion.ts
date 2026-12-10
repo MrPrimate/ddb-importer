@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class SupremeDisciplineOblivion extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class SupremeDisciplineOblivion extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "feat:blood-potency",
       data: {
-        range: {
-          units: "ft",
-          value: "10",
-        },
+        range: rangePatch({ units: "ft", value: "10" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "bludgeoning" }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 export default class MistWalkerMistWalk extends DDBEnricherData {
 
@@ -11,12 +12,7 @@ export default class MistWalkerMistWalk extends DDBEnricherData {
       targetSelf: true,
       activationCondition: "When you take damage or fail a saving throw to avoid or end the Grappled or Restrained condition",
       data: {
-        range: {
-          override: true,
-          value: "15",
-          units: "ft",
-          special: "",
-        },
+        range: feetRange("15"),
         target: {
           override: true,
           prompt: false,

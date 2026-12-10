@@ -2,6 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
 import { chosenAbility } from "./_ChosenAbility";
+import { rangePatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "con", label: /constitution/i, name: "Constitution" },
@@ -39,7 +40,7 @@ export default class KnightOfTheRose extends Generic {
       targetType: "creature",
       targetCount: "1",
       data: {
-        range: { value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30" }),
         healing: KnightOfTheRose.healing(ability),
       },
     };

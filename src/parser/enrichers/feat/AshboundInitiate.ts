@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron feat. Arcane Enmity marks a creature seen casting a spell; the mark grants
@@ -19,7 +20,7 @@ export default class AshboundInitiate extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { units: "spec", special: "A creature you can see" },
+        range: rangePatch({ units: "spec", special: "A creature you can see" }),
       },
     };
   }

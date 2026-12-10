@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow Dual Shot. DDB's action has an Action activation, but the extra attack is part of
@@ -17,7 +18,7 @@ export default class DualShot extends DDBEnricherData {
       activationCondition: "Attack action with a bow or crossbow: one extra attack against a creature within 10 feet of the target; both have Disadvantage",
       targetType: "creature",
       data: {
-        range: { units: "spec", special: "Within your weapon's range" },
+        range: rangePatch({ units: "spec", special: "Within your weapon's range" }),
       },
     };
   }
