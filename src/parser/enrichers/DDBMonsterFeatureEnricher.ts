@@ -499,6 +499,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Mental Resistance": "Condition Save Advantage",
     "Nurtured One of Yurtrus": "Resilience",
     "Uncanny Smell": "Keen Senses",
+    "Turn Resistance Aura": "Turn Resistance",
+    "Yellow Blossom": "Ongoing Damage",
     "World-Shaking Movement": "Status Rider",
     "Grasping Root": "Ongoing Damage",
     "Whelm": "Ongoing Damage",
