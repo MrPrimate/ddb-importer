@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class MythicSwashbuckler extends DDBEnricherData {
 
@@ -15,7 +15,7 @@ export default class MythicSwashbuckler extends DDBEnricherData {
       activationType: "action",
       addItemConsume: true,
       data: {
-        range: { value: "5", units: "ft", special: "" },
+        range: rangePatch({ units: "ft", value: "5", special: "" }),
         duration: durationPatch({ units: "minute", value: "1", special: "" }),
       },
     };
@@ -37,7 +37,7 @@ export default class MythicSwashbuckler extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           activationOverride: { type: "bonus", value: 1, condition: "" },
-          rangeOverride: { value: "5", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
         },
         overrides: {
           useActivitySnippet: true,
@@ -56,7 +56,7 @@ export default class MythicSwashbuckler extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           activationOverride: { type: "bonus", value: 1, condition: "" },
-          rangeOverride: { value: "5", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
         },
         overrides: {
           useActivitySnippet: true,
@@ -80,7 +80,7 @@ export default class MythicSwashbuckler extends DDBEnricherData {
             value: 1,
             condition: "When you are within 5 feet of a creature and no other creature is within 5 feet of you",
           },
-          rangeOverride: { value: "5", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
         },
         overrides: {
           useActivitySnippet: true,

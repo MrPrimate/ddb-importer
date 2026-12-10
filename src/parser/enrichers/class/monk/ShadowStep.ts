@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /** Shadow Step: a 60-foot teleport between areas of Dim Light or Darkness, as the PHB has it. */
 export default class ShadowStep extends DDBEnricherData {
@@ -14,11 +15,7 @@ export default class ShadowStep extends DDBEnricherData {
       activationCondition: "While entirely within Dim Light or Darkness",
       targetType: "self",
       data: {
-        range: {
-          override: true,
-          value: "60",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
       },
     };
   }

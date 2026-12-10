@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { feetRange } from "../../data/ActivityShapes";
 
 export default class IndomitableTeleport extends DDBEnricherData {
 
@@ -12,7 +13,7 @@ export default class IndomitableTeleport extends DDBEnricherData {
       activationCondition: "When you succeed on a save using Indomitable",
       overrideActivation: true,
       data: {
-        range: { override: true, value: "60", units: "ft", special: "" },
+        range: feetRange("60"),
         target: {
           override: true,
           prompt: false,

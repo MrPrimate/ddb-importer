@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /** Harvest Domain Bountiful Harvest, Growing: until the end of your next turn, targets add 1d4 to attack rolls and ability checks. */
 export default class GrowingBountifulHarvest extends DDBEnricherData {
@@ -16,7 +17,7 @@ export default class GrowingBountifulHarvest extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "channel-divinity-cleric",
       data: {
-        range: { override: true, value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
       },
     };
   }

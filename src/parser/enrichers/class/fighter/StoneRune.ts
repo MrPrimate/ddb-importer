@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class StoneRune extends DDBEnricherData {
 
@@ -57,10 +58,7 @@ export default class StoneRune extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "self",
-            },
+            range: rangePatch({ units: "self", override: true }),
             behaviors: [
               DDBEnricherData.BehaviorHelper.activity({
                 events: ["tokenTurnEnd"],

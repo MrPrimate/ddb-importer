@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class DrainLife extends DDBEnricherData {
 
@@ -20,10 +21,7 @@ export default class DrainLife extends DDBEnricherData {
             classification: "unarmed",
           },
         },
-        range: {
-          value: "5",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "5" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -59,10 +57,7 @@ export default class DrainLife extends DDBEnricherData {
         overrides: {
           targetType: "creature",
           data: {
-            range: {
-              value: "5",
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: "5" }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({

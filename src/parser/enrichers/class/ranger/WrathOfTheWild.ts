@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class WrathOfTheWild extends DDBEnricherData {
 
@@ -63,9 +63,7 @@ export default class WrathOfTheWild extends DDBEnricherData {
               },
               prompt: false,
             },
-            range: {
-              units: "self",
-            },
+            range: rangePatch({ units: "self" }),
             duration: durationPatch({ units: "inst" }),
           },
         },

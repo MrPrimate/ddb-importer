@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The transformation toggle itself. DDB's matching action ships no limitedUse, so the once per
@@ -119,7 +119,7 @@ export default class HybridTransformation extends DDBEnricherData {
           data: {
             attack,
             target,
-            range: { value: 5, units: "ft" },
+            range: rangePatch({ units: "ft", value: 5 }),
             duration: durationPatch({ units: "inst" }),
           },
         },
@@ -148,7 +148,7 @@ export default class HybridTransformation extends DDBEnricherData {
           data: {
             attack,
             target,
-            range: { value: 5, units: "ft" },
+            range: rangePatch({ units: "ft", value: 5 }),
             duration: durationPatch({ units: "inst" }),
           },
         },
@@ -215,7 +215,7 @@ export default class HybridTransformation extends DDBEnricherData {
           targetType: "self",
           noConsumeTargets: true,
           data: {
-            range: { units: "self" },
+            range: rangePatch({ units: "self" }),
             duration: durationPatch({ units: "inst" }),
           },
         },

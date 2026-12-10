@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MoonlightStep extends DDBEnricherData {
 
@@ -11,11 +12,7 @@ export default class MoonlightStep extends DDBEnricherData {
       name: "Transport",
       targetType: "self",
       data: {
-        range: {
-          override: true,
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
       },
     };
   }

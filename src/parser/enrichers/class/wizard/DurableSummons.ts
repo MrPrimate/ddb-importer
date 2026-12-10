@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Durable Summons (Conjuration wizard, level 14). The 2024 feature gives twice the wizard level in
@@ -34,7 +35,7 @@ export default class DurableSummons extends DDBEnricherData {
           customFormula: this.is2014 ? "30" : `2 * @classes.${this.classIdentifier("Wizard")}.levels`,
           types: ["temphp"],
         }),
-        range: { units: "spec" },
+        range: rangePatch({ units: "spec" }),
       },
     };
   }

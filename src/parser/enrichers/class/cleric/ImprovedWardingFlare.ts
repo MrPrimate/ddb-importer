@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ImprovedWardingFlare extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -16,10 +17,7 @@ export default class ImprovedWardingFlare extends DDBEnricherData {
           bonus: "@abilities.wis.mod",
           types: ["temphp"],
         }),
-        range: {
-          value: "60",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the World Tree: the parsed reaction save is the primary; "Branches
@@ -30,10 +31,7 @@ export default class BranchesOfTheTree extends DDBEnricherData {
             count: "1",
           },
         },
-        range: {
-          value: "30",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }
@@ -69,10 +67,7 @@ export default class BranchesOfTheTree extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "self",
-            },
+            range: rangePatch({ units: "self", override: true }),
             behaviors: [
               DDBEnricherData.BehaviorHelper.activity({
                 events: ["tokenTurnStart"],
@@ -97,11 +92,7 @@ export default class BranchesOfTheTree extends DDBEnricherData {
             type: "special",
             condition: "When the creature fails the Branches of the Tree save",
           },
-          rangeOverride: {
-            override: true,
-            value: "30",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30", override: true }),
           targetOverride: {
             override: true,
             affects: {

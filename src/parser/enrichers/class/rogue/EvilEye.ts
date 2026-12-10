@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class EvilEye extends DDBEnricherData {
 
@@ -16,10 +16,7 @@ export default class EvilEye extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };

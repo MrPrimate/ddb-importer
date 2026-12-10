@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Adopting the visage is a self-enchantment whose riders are its effect and Frighten, so the
@@ -58,9 +58,7 @@ export default class TerrifyingVisage extends DDBEnricherData {
                 formula: "",
               },
             },
-            range: {
-              units: "self",
-            },
+            range: rangePatch({ units: "self" }),
             target: {
               template: {
                 type: "radius",

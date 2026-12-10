@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class StunningStrike extends DDBEnricherData {
 
@@ -27,9 +28,7 @@ export default class StunningStrike extends DDBEnricherData {
           },
         ],
       data: {
-        range: {
-          units: "touch",
-        },
+        range: rangePatch({ units: "touch" }),
         save: {
           ability: ["con"],
           dc: {

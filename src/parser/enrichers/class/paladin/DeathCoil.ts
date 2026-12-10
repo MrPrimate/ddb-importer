@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Death Coil (World of Warcraft Death Knight and Oath of the Ebon Blade, replacing Lay On Hands): a
@@ -32,10 +33,7 @@ export default class DeathCoil extends DDBEnricherData {
       addScalingMode: "amount",
       targetType: "creature",
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         consumption: {
           scaling: this.#scaling,
         },
@@ -73,7 +71,7 @@ export default class DeathCoil extends DDBEnricherData {
           generateHealing: true,
           generateConsumption: true,
           activationOverride: { type: "bonus", value: 1, condition: "" },
-          rangeOverride: { units: "ft", value: "60" },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
           targetOverride: {
             override: true,
             affects: { count: "1", type: "creature" },

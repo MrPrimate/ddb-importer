@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { rangePatch } from "../../data/ActivityShapes";
 export default class SlayersPrey extends Generic {
 
   override get addAutoAdditionalActivities(): boolean {
@@ -36,9 +37,7 @@ export default class SlayersPrey extends Generic {
                 }),
               ],
             },
-            range: {
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec" }),
           },
         },
       },

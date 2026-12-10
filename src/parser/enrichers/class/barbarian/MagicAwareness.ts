@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MagicAwareness extends Generic {
 
@@ -11,7 +12,7 @@ export default class MagicAwareness extends Generic {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        range: { override: true, units: "self", value: null },
+        range: rangePatch({ units: "self", value: null, override: true }),
         target: {
           override: true,
           template: { count: "1", contiguous: false, type: "radius", size: "60", units: "ft" },

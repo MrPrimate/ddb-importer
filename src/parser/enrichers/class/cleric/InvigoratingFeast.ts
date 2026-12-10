@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class InvigoratingFeast extends DDBEnricherData {
 
@@ -20,10 +21,7 @@ export default class InvigoratingFeast extends DDBEnricherData {
           customFormula: "2d6 + 10",
           types: ["temphp"],
         }),
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

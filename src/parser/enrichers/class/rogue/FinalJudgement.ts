@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class FinalJudgement extends DDBEnricherData {
 
@@ -13,9 +14,7 @@ export default class FinalJudgement extends DDBEnricherData {
       activationType: "action",
       addItemConsume: true,
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
       },
     };
   }

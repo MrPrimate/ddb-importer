@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class WardingTrick extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -19,10 +19,7 @@ export default class WardingTrick extends DDBEnricherData<DDBClassFeatureEnriche
         description: {
           chatFlavor: "The ward lasts for as long as you maintain Concentration, up to 10 minutes.",
         },
-        range: {
-          value: 60,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 60 }),
         duration: durationPatch({ units: "minute", value: "10" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `${travelersTrickDie(this.ddbEnricher.isClass2014("Bard"))} + max(1, @abilities.wis.mod)`,

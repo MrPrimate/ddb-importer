@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Hunt Domain. The reaction is an attack rider, so the "Kill" half is a damage
@@ -53,10 +54,7 @@ export default class PackHunter extends DDBEnricherData {
           targetCount: 1,
           addItemConsume: true,
           data: {
-            range: {
-              value: 60,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 60 }),
           },
         },
       },

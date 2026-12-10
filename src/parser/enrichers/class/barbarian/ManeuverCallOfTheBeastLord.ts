@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverCallOfTheBeastLord extends DDBEnricherData {
 
@@ -27,10 +27,7 @@ export default class ManeuverCallOfTheBeastLord extends DDBEnricherData {
       itemConsumeTargetName: "maneuver-points",
       itemConsumeValue: 5,
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         duration: durationPatch({ units: "minute", value: "10", concentration: true }),
         profiles: [
           {

@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024 and 2014 School of Transmutation): the DDB action that consumes the stone
@@ -74,7 +75,7 @@ export default class MasterTransmuter extends Generic {
           noConsumeTargets: true,
           addConsumptionScalingMax: "",
           data: {
-            range: { units: "touch" },
+            range: rangePatch({ units: "touch" }),
           },
         },
       });

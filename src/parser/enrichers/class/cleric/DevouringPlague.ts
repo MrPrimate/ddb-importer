@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Shadow Domain (World of Warcraft) and the WoW Priest's Shadow Specialization: when a creature
@@ -21,7 +22,7 @@ export default class DevouringPlague extends DDBEnricherData {
       addItemConsume: true,
       targetType: "creature",
       data: {
-        range: { units: "ft", value: "30" },
+        range: rangePatch({ units: "ft", value: "30" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["necrotic"] }),

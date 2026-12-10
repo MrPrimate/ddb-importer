@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class GraveStrike extends DDBEnricherData {
 
@@ -18,9 +19,7 @@ export default class GraveStrike extends DDBEnricherData {
       addItemConsume: true,
       noeffect: true,
       data: {
-        range: {
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec" }),
         save: {
           ability: ["con"],
           dc: {

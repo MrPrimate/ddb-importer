@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class StarryForm extends DDBEnricherData {
   // the options are modelled on this feature, so DDB's options are not built as documents
@@ -86,10 +86,7 @@ export default class StarryForm extends DDBEnricherData {
               type: "creature",
             },
           },
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
           activationOverride: {
             type: "bonus",
             value: 1,
@@ -121,10 +118,7 @@ export default class StarryForm extends DDBEnricherData {
               type: "creature",
             },
           },
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
           activationOverride: {
             type: "bonus",
             value: 1,
@@ -147,9 +141,7 @@ export default class StarryForm extends DDBEnricherData {
               type: "self",
             },
           },
-          rangeOverride: {
-            units: "self",
-          },
+          rangeOverride: rangePatch({ units: "self" }),
           activationOverride: {
             type: "turnStart",
             value: 1,

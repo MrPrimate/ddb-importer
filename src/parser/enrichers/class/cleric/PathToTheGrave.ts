@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 // 2024 version
 export default class PathToTheGrave extends DDBEnricherData {
@@ -43,10 +44,7 @@ export default class PathToTheGrave extends DDBEnricherData {
         overrides: {
           activationType: "special",
           data: {
-            range: {
-              value: 30,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 30 }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({

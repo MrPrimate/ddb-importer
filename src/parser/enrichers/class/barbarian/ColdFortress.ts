@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ColdFortress extends DDBEnricherData {
 
@@ -12,9 +13,7 @@ export default class ColdFortress extends DDBEnricherData {
       activationType: "bonus",
       activationCondition: "Free when you enter your Rage while unarmored; expend a Hit Die on later turns while raging",
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "1d12 + @abilities.con.mod",
           types: ["temphp"],

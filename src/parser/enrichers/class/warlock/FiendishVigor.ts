@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The 2024 invocation grants the highest number on False Life's dice (2d4 + 4), so it is a flat
@@ -31,11 +31,7 @@ export default class FiendishVigor extends DDBEnricherData {
       targetType: "self",
       noConsumeTargets: true,
       data: {
-        range: {
-          override: true,
-          value: null,
-          units: "self",
-        },
+        range: rangePatch({ units: "self", value: null, override: true }),
         duration: durationPatch({ units: "hour", value: "1", override: true }),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "12", type: "temphp" }),
       },

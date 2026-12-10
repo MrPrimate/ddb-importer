@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Demon Hunter (World of Warcraft: the Ranger option and the WoW Demon Hunter): the soul fragment pool
@@ -46,7 +47,7 @@ export default class SoulFragments extends DDBEnricherData {
             affects: { type: "creature" },
             template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           },
-          rangeOverride: { units: "self" },
+          rangeOverride: rangePatch({ units: "self" }),
           saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
           damageParts: [
             // a custom formula, or the level scale pass swaps in DDB's "Soul Fragments" dice scale and drops the modifier

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 type TRagingElement = "Icefury" | "Lava Burst" | "Lightning Bolt";
 
@@ -65,7 +66,7 @@ export default class RagingElements extends DDBEnricherData {
       generateDamage: true,
       activationOverride: { type: "bonus", value: 1, condition: "While your Rage is active" },
       targetOverride: { override: true, affects: { count: "1", type: "creature" } },
-      rangeOverride: { units: "ft", value: "30" },
+      rangeOverride: rangePatch({ units: "ft", value: "30" }),
       damageParts,
     };
     if (element === "Icefury") {
@@ -127,7 +128,7 @@ export default class RagingElements extends DDBEnricherData {
           generateConsumption: false,
           activationOverride: { type: "special", value: 1, condition: "After Lightning Bolt, whatever the save" },
           targetOverride: { override: true, affects: { count: "1", type: "creature" } },
-          rangeOverride: { units: "ft", value: "30" },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
           onSave: "half",
           saveOverride: { ability: ["dex"], dc: { calculation: "con", formula: "" } },
           damageParts: [

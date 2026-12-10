@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class EldritchStrike extends DDBEnricherData {
 
@@ -14,9 +15,7 @@ export default class EldritchStrike extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        range: {
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec" }),
       },
     };
   }

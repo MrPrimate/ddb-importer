@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Becoming the avatar is a self-enchantment whose riders are its Restoration, Temp HP and
@@ -28,7 +28,7 @@ export default class AvatarOfNourishment extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "" },
+        range: rangePatch({ units: "ft", value: "30", special: "" }),
         duration: durationPatch({ units: "minute", value: "1", special: "" }),
         enchant: {
           self: true,
@@ -76,11 +76,7 @@ export default class AvatarOfNourishment extends DDBEnricherData {
             value: 1,
             condition: "At the start of each of your turns",
           },
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: "max(@abilities.cha.mod, 1)",
             type: "healing",
@@ -108,11 +104,7 @@ export default class AvatarOfNourishment extends DDBEnricherData {
             value: 1,
             condition: "At the start of each of your turns",
           },
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: "max(@abilities.cha.mod, 1)",
             types: ["temphp"],
@@ -141,11 +133,7 @@ export default class AvatarOfNourishment extends DDBEnricherData {
             value: 1,
             condition: "When a creature within 30 feet of you takes damage",
           },
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
         },
         overrides: {
           id: AvatarOfNourishment.PROTECTION_ID,

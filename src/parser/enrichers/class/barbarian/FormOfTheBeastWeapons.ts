@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class FormOfTheBeastWeapons extends DDBEnricherData {
 
@@ -24,10 +25,7 @@ export default class FormOfTheBeastWeapons extends DDBEnricherData {
           name: "Tail Attack",
           noTemplate: true,
           data: {
-            range: {
-              value: 10,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 10 }),
           },
         };
       }

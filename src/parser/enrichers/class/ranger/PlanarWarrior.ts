@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class PlanarWarrior extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,10 +12,7 @@ export default class PlanarWarrior extends DDBEnricherData {
       activationType: "bonus",
       targetType: "creature",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
         midiProperties: {
           ignoreTraits: [],
           triggeredActivityId: "none",
@@ -49,10 +47,7 @@ export default class PlanarWarrior extends DDBEnricherData {
           activationCondition: "Hit marked creature this turn with a weapon attack",
           targetType: "creature",
           data: {
-            range: {
-              units: "ft",
-              value: "30",
-            },
+            range: rangePatch({ units: "ft", value: "30" }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({

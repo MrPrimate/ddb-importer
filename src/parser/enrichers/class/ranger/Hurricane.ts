@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Rocborne: a Reaction to damage gives you resistance to it, and creatures of your choice within 15
@@ -17,7 +18,7 @@ export default class Hurricane extends DDBEnricherData {
       activationCondition: "You take damage",
       addItemConsume: true,
       data: {
-        range: { override: true, units: "self" },
+        range: rangePatch({ units: "self", override: true }),
         target: {
           override: true,
           affects: { type: "creature", choice: true },

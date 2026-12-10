@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class PetalDance extends DDBEnricherData {
 
@@ -16,7 +16,7 @@ export default class PetalDance extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Wild Shape",
       data: {
-        range: { value: "30", units: "ft", special: "" },
+        range: rangePatch({ units: "ft", value: "30", special: "" }),
         duration: durationPatch({ units: "hour", value: "1", special: "" }),
       },
     };
@@ -42,11 +42,7 @@ export default class PetalDance extends DDBEnricherData {
             value: 1,
             condition: "",
           },
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Circle of the Petal")}.petal-dance + @mod`,
@@ -76,11 +72,7 @@ export default class PetalDance extends DDBEnricherData {
             value: 1,
             condition: "When you or a creature you can see takes damage",
           },
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@classes.${this.classIdentifier("Druid")}.levels + @abilities.wis.mod`,
             type: "healing",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityTenaciousSpell extends DDBEnricherData {
 
@@ -18,7 +19,7 @@ export default class ChannelDivinityTenaciousSpell extends DDBEnricherData {
           prompt: false,
           visible: true,
         },
-        range: { units: "spec" },
+        range: rangePatch({ units: "spec" }),
       },
     };
   }

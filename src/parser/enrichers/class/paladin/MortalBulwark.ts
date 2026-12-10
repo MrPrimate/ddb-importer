@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the truesight effect and the banishing save,
@@ -62,9 +62,7 @@ export default class MortalBulwark extends DDBEnricherData {
           id: MortalBulwark.SAVE_ID,
           noConsumeTargets: true,
           data: {
-            range: {
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec" }),
             save: {
               ability: ["cha"],
               dc: {

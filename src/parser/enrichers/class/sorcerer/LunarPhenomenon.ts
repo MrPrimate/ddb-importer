@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class LunarPhenomenon extends DDBEnricherData {
 
@@ -19,9 +20,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
             calculation: "spellcasting",
           },
         },
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           template: {
             contiguous: false,
@@ -66,10 +65,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
               type: "creature",
             },
           },
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
         },
       },
       {
@@ -103,10 +99,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
               type: "necrotic",
             }),
           ],
-          rangeOverride: {
-            value: "",
-            units: "self",
-          },
+          rangeOverride: rangePatch({ units: "self", value: "" }),
           targetOverride: {
             template: {
               contiguous: false,
@@ -162,10 +155,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
             value: 1,
             condition: "",
           },
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
           targetOverride: {
             affects: {
               count: "1",

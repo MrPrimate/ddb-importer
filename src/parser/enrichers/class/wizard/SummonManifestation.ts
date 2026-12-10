@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class SummonManifestation extends DDBEnricherData {
 
@@ -18,10 +19,7 @@ export default class SummonManifestation extends DDBEnricherData {
             formula: "",
           },
         },
-        range: {
-          units: "ft",
-          value: "120",
-        },
+        range: rangePatch({ units: "ft", value: "120" }),
         target: {
           template: {
             type: "radius",

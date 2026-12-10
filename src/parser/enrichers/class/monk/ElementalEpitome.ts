@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ElementalEpitome extends DDBEnricherData {
 
@@ -42,9 +43,7 @@ export default class ElementalEpitome extends DDBEnricherData {
                 type: "creature",
               },
             },
-            range: {
-              units: "self",
-            },
+            range: rangePatch({ units: "self" }),
           },
         },
       },

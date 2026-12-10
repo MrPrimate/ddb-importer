@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class AdjustDensity extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class AdjustDensity extends DDBEnricherData {
       activationType: "action",
       activationCondition: "Large or smaller (Huge at level 10); up to 1 minute, concentration",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /** Obojima paladin: a bonus action heals up to twice your Charisma modifier (minimum 2) creatures within 30 feet for 2d6 each. */
 export default class BlessedPool extends DDBEnricherData {
@@ -12,7 +13,7 @@ export default class BlessedPool extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        range: { override: true, value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
         target: {
           override: true,
           affects: { type: "creature", count: "max(2, 2 * @abilities.cha.mod)", choice: true },

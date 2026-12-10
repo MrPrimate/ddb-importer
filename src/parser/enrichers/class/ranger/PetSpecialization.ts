@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 type TPetSpecialization = "Cunning" | "Ferocity" | "Tenacity";
 
@@ -72,7 +72,7 @@ export default class PetSpecialization extends DDBEnricherData {
             condition: tenacity ? "When your primal beast appears: apply the effect, then the healing" : "When your primal beast appears",
           },
           targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
-          rangeOverride: { value: "60", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
           durationOverride: durationPatch({ units: "perm", value: "", special: "While the beast is within 60 feet of you" }),
         },
         overrides: {

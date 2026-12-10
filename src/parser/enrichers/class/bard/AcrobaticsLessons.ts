@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class AcrobaticsLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -16,10 +17,7 @@ export default class AcrobaticsLessons extends DDBEnricherData<DDBClassFeatureEn
       addItemConsume: true,
       itemConsumeTargetName: "Bardic Inspiration",
       data: {
-        range: {
-          value: 60,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 60 }),
         roll: {
           prompt: false,
           visible: false,

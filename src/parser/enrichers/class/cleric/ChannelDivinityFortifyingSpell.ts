@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityFortifyingSpell extends DDBEnricherData {
 
@@ -18,7 +19,7 @@ export default class ChannelDivinityFortifyingSpell extends DDBEnricherData {
           bonus: `@classes.${this.classIdentifier("Cleric")}.levels`,
           types: ["temphp"],
         }),
-        range: { units: "spec" },
+        range: rangePatch({ units: "spec" }),
       },
     };
   }

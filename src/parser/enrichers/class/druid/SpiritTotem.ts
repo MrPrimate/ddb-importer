@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class SpiritTotem extends DDBEnricherData {
 
@@ -31,10 +32,7 @@ export default class SpiritTotem extends DDBEnricherData {
               units: "ft",
             },
           },
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `5+@classes.${this.classIdentifier("Druid")}.levels`,
             type: "temphp",
@@ -71,10 +69,7 @@ export default class SpiritTotem extends DDBEnricherData {
               units: "ft",
             },
           },
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
         },
         overrides: {
           data: {
@@ -107,10 +102,7 @@ export default class SpiritTotem extends DDBEnricherData {
               units: "ft",
             },
           },
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
         },
         overrides: {
           data: {
@@ -137,10 +129,7 @@ export default class SpiritTotem extends DDBEnricherData {
               type: "ally",
             },
           },
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@classes.${this.classIdentifier("Druid")}.levels`,
             type: "healing",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class PhantomCompanionPossessCreature extends DDBEnricherData {
 
@@ -8,10 +9,7 @@ export default class PhantomCompanionPossessCreature extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Phantom Possession",
       data: {
-        range: {
-          units: "ft",
-          value: "5",
-        },
+        range: rangePatch({ units: "ft", value: "5" }),
       },
     };
   }

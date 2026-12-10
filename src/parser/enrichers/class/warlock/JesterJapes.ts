@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Great Fool: a Charisma save against your spell save DC or one curse of your choice for a minute,
@@ -17,7 +18,7 @@ export default class JesterJapes extends DDBEnricherData {
       activationType: "action",
       addItemConsume: true,
       data: {
-        range: { override: true, value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
         save: {
           ability: ["cha"],
           dc: { calculation: "spellcasting", formula: "" },

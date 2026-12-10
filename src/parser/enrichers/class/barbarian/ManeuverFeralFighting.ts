@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverFeralFighting extends DDBEnricherData {
 
@@ -31,10 +32,7 @@ export default class ManeuverFeralFighting extends DDBEnricherData {
             classification: "unarmed",
           },
         },
-        range: {
-          units: "ft",
-          value: "5",
-        },
+        range: rangePatch({ units: "ft", value: "5" }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ElementalAttunement extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -56,10 +56,7 @@ export default class ElementalAttunement extends DDBEnricherData {
                   type: "creature",
                 },
               },
-              range: {
-                value: 15,
-                units: "ft",
-              },
+              range: rangePatch({ units: "ft", value: 15 }),
               attack: {
                 ability: "dex",
                 type: {
@@ -100,10 +97,7 @@ export default class ElementalAttunement extends DDBEnricherData {
                   type: "creature",
                 },
               },
-              range: {
-                value: 15,
-                units: "ft",
-              },
+              range: rangePatch({ units: "ft", value: 15 }),
               duration: durationPatch({ units: "inst" }),
             },
           },

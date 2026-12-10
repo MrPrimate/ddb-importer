@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class SpiritsFromBeyond extends DDBEnricherData {
 
@@ -185,9 +186,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
                 }),
               ],
             },
-            range: {
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec" }),
             target: {
               affects: {
                 type: "creature",
@@ -249,9 +248,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
                 formula: "",
               },
             },
-            range: {
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec" }),
             target: {
               affects: {
                 type: "creature",
@@ -294,9 +291,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
                 }),
               ],
             },
-            range: {
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec" }),
             target: {
               affects: {
                 type: "creature",

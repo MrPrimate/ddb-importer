@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Hexblade: a bonus action curses a creature for a minute. Attacks against it crit on 19-20 and
@@ -21,11 +21,7 @@ export default class HexbladesCurse extends DDBEnricherData {
       targetCount: 1,
       addItemConsume: true,
       data: {
-        range: {
-          override: true,
-          value: "30",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
         duration: durationPatch({ units: "minute", value: "1", override: true }),
       },
     };

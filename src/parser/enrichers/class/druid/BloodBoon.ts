@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BloodBoon extends DDBEnricherData {
 
@@ -13,10 +14,7 @@ export default class BloodBoon extends DDBEnricherData {
       activationCondition: "A creature you can see within 60 feet is reduced to 0 hit points",
       addItemConsume: true,
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `@classes.${this.classIdentifier("Druid")}.levels`,
           types: ["temphp"],

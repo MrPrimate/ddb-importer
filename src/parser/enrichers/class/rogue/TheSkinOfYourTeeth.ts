@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Fortune Rogue (OTFY). The third fortuitous roll comes from the fortuitous-rolls scale; replacing
@@ -25,7 +26,7 @@ export default class TheSkinOfYourTeeth extends DDBEnricherData {
         },
       ],
       data: {
-        range: { units: "ft", value: "60" },
+        range: rangePatch({ units: "ft", value: "60" }),
       },
     };
   }

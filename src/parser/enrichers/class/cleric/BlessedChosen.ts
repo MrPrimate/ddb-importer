@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BlessedChosen extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class BlessedChosen extends DDBEnricherData {
       targetType: "enemy",
       activationCondition: "An enemy within 30 ft attacks one of your allies",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

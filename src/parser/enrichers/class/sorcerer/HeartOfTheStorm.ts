@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class HeartOfTheStorm extends DDBEnricherData {
 
@@ -13,10 +14,7 @@ export default class HeartOfTheStorm extends DDBEnricherData {
       targetType: "enemy",
       activationType: "special",
       data: {
-        range: {
-          value: "10",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "10" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

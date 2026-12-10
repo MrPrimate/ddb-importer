@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Coven Patron (OTFY) "Coven's Bond: <Coven>" option documents. Forging the bond is a Bonus Action
@@ -36,7 +36,7 @@ export default class _CovensBond extends DDBEnricherData {
       overrideRange: true,
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft", special: "" },
+        range: rangePatch({ units: "ft", value: "60", special: "" }),
         duration: durationPatch({ units: "hour", value: "1", override: true }),
       },
     };
@@ -85,7 +85,7 @@ export default class _CovensBond extends DDBEnricherData {
           noTemplate: true,
           data: {
             ...base.data,
-            range: { value: "60", units: "ft", special: "" },
+            range: rangePatch({ units: "ft", value: "60", special: "" }),
           },
         };
     }

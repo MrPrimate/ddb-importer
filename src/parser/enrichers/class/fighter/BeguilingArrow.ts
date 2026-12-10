@@ -1,4 +1,5 @@
 import ArcaneShotOption from "./ArcaneShotOption";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BeguilingArrow extends ArcaneShotOption {
 
@@ -11,10 +12,7 @@ export default class BeguilingArrow extends ArcaneShotOption {
       name: "Extra Damage",
       noTemplate: true,
       data: {
-        range: {
-          value: null,
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec", value: null }),
       },
     };
   }
@@ -38,10 +36,7 @@ export default class BeguilingArrow extends ArcaneShotOption {
             activationType: "special",
             noTemplate: true,
             data: {
-              range: {
-                value: null,
-                units: "spec",
-              },
+              range: rangePatch({ units: "spec", value: null }),
             },
           },
         },

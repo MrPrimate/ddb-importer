@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class TaleOfHubris extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class TaleOfHubris extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Bardic Inspiration",
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
       },
     };
   }

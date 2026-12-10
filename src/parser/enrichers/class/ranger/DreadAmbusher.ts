@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class DreadAmbusher extends DDBEnricherData {
 
@@ -41,9 +42,7 @@ export default class DreadAmbusher extends DDBEnricherData {
                   }),
                 ],
               },
-              range: {
-                units: "spec",
-              },
+              range: rangePatch({ units: "spec" }),
             },
           },
         },

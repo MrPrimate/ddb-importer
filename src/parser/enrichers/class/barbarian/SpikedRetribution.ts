@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class SpikedRetribution extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -19,10 +20,7 @@ export default class SpikedRetribution extends DDBEnricherData {
             }),
           ],
         },
-        range: {
-          value: 5,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 5 }),
         target: {
           affects: {
             type: "enemy",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Holy Bolt (Discipline Domain, World of Warcraft; the WoW Priest's Discipline Specialization): a
@@ -26,7 +27,7 @@ export default class HolyBolt extends DDBEnricherData {
       itemConsumeTargetName: "Channel Divinity",
       targetType: "creature",
       data: {
-        range: { units: "ft", value: "60" },
+        range: rangePatch({ units: "ft", value: "60" }),
         attack: {
           ability: "wis",
           type: { value: "ranged", classification: "spell" },
@@ -55,7 +56,7 @@ export default class HolyBolt extends DDBEnricherData {
           generateConsumption: false,
           activationOverride: { type: "special", value: 1, condition: "When Holy Bolt hits" },
           targetOverride: { override: true, affects: { count: "1", type: "creature" } },
-          rangeOverride: { units: "ft", value: "60" },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, bonus: "@abilities.wis.mod", types: ["healing"] }),
         },
       },
@@ -69,7 +70,7 @@ export default class HolyBolt extends DDBEnricherData {
           generateRange: true,
           generateConsumption: false,
           activationOverride: { type: "special", value: 1, condition: "When you use Holy Bolt, before the attack roll" },
-          rangeOverride: { units: "ft", value: "30" },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
         },
       },
       {
@@ -88,7 +89,7 @@ export default class HolyBolt extends DDBEnricherData {
             condition: "As part of Holy Bolt's Bonus Action: one extra bolt per level of the spell slot spent, each its own attack roll",
           },
           targetOverride: { override: true, affects: { count: "1", type: "creature" } },
-          rangeOverride: { units: "ft", value: "60" },
+          rangeOverride: rangePatch({ units: "ft", value: "60" }),
           attackOverride: {
             ability: "wis",
             type: { value: "ranged", classification: "spell" },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Circle of Blood: once per long rest, alongside Blood Boon, regain spent Hit Dice equal to half your
@@ -19,7 +20,7 @@ export default class Exsanguinate extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You use your Blood Boon",
       data: {
-        range: { override: true, value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
         consumption: {
           targets: [
             { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },

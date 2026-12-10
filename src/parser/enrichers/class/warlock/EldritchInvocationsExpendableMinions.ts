@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Expendable Minions (World of Warcraft Eldritch Invocation): when your familiar or a summoned
@@ -18,7 +19,7 @@ export default class EldritchInvocationsExpendableMinions extends DDBEnricherDat
       activationCondition: "When your familiar or a summoned creature you control dies",
       targetType: "creature",
       data: {
-        range: { units: "ft", value: "60" },
+        range: rangePatch({ units: "ft", value: "60" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `@classes.${this.classIdentifier("Warlock")}.levels + @abilities.cha.mod`,
           types: ["healing"],

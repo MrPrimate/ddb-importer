@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Warrior of the Street Special Move: after an Unarmed Strike hit, 1 Focus Point knocks a Large or
@@ -24,7 +25,7 @@ export default class SpecialMoveUppercut extends DDBEnricherData {
       itemConsumeTargetName: "Monk's Focus",
       itemConsumeValue: "1",
       data: {
-        range: { value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5" }),
       },
     };
   }

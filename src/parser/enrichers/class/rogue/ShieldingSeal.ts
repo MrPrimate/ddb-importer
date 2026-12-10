@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Waxwork Rogue enchantment: 5 temporary hit points per Wick Point spent (up to 3 points, 15
@@ -21,7 +22,7 @@ export default class ShieldingSeal extends DDBEnricherData {
       addScalingMode: "amount",
       addConsumptionScalingMax: "3",
       data: {
-        range: { override: true, units: "touch" },
+        range: rangePatch({ units: "touch", override: true }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "5",
           types: ["temphp"],

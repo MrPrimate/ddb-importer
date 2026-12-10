@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Wretched Bloodline: Bestow Curse cast for 3 Sorcery Points instead of a spell slot, without
@@ -20,11 +21,7 @@ export default class ShareTheBurden extends DDBEnricherData {
       itemConsumeValue: 3,
       noSpellslot: true,
       data: {
-        range: {
-          override: true,
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
         spell: {
           spellbook: true,
           // cast activity properties are the ones the casting removes

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -23,10 +24,7 @@ export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnrich
             classification: "unarmed",
           },
         },
-        range: {
-          value: 5,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 5 }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

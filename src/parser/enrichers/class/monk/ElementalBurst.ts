@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * A Magic action: a 20-foot sphere within 120 feet, Dexterity save against the monk's DC,
@@ -15,7 +16,7 @@ export default class ElementalBurst extends DDBEnricherData {
       activationType: "action",
       targetType: "creature",
       data: {
-        range: { value: "120", units: "ft" },
+        range: rangePatch({ units: "ft", value: "120" }),
         save: {
           ability: ["dex"],
           dc: { calculation: "wis", formula: "" },

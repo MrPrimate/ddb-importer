@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Couatl Herald Paragon: a Bonus Action command spends a Mercy Die; a creature within 30 feet that
@@ -19,7 +20,7 @@ export default class ParagonCommand extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "agent-of-mercy",
       data: {
-        range: { override: true, value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `max(1, @scale.${this.subclassIdentifier("Couatl Herald")}.agent-of-mercy + @abilities.cha.mod)`,
           types: ["temphp"],

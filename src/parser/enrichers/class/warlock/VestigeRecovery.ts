@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Vestige Patron (AU 2024) level 10: when the vestige would drop to 0 HP, a reaction and a pact
@@ -35,7 +36,7 @@ export default class VestigeRecovery extends DDBEnricherData {
         },
       ],
       data: {
-        range: { value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `4 + 4 * @classes.${this.classIdentifier("Warlock")}.levels`,
           types: ["healing"],
@@ -58,7 +59,7 @@ export default class VestigeRecovery extends DDBEnricherData {
           generateRange: true,
           generateTarget: true,
           activationOverride: { type: "none", value: null, condition: "After Vestige Recovery: to an unoccupied space you can see within 30 feet of the vestige" },
-          rangeOverride: { value: "30", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           targetOverride: {
             prompt: false,
             affects: { count: "1", type: "creature" },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class Bloodstitch extends DDBEnricherData {
 
@@ -25,9 +26,7 @@ export default class Bloodstitch extends DDBEnricherData {
         },
       ],
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           affects: {
             count: "",

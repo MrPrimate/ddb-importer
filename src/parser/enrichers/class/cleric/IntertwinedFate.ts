@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class IntertwinedFate extends DDBEnricherData {
 
@@ -38,10 +39,7 @@ export default class IntertwinedFate extends DDBEnricherData {
           },
           spellSlot: true,
         },
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

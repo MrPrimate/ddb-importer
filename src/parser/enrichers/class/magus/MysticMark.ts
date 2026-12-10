@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Magus level 2. A Bonus Action and a spell slot store a prepared spell and grant Aegis
@@ -103,7 +103,7 @@ export default class MysticMark extends DDBEnricherData {
         activationOverride: activation,
         consumptionOverride: { targets: [], scaling: { allowed: false, max: "" } },
         targetOverride: { affects: { type: "self" } },
-        rangeOverride: { units: "self" },
+        rangeOverride: rangePatch({ units: "self" }),
         ddbMacroOverride: {
           name,
           function: "ddb.generic.mysticMark",

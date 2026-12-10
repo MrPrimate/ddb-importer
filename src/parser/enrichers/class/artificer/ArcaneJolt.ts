@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ArcaneJolt extends DDBEnricherData {
 
@@ -61,10 +62,7 @@ export default class ArcaneJolt extends DDBEnricherData {
           addItemConsume: true,
           noTemplate: true,
           data: {
-            range: {
-              value: 30,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 30 }),
             healing: DDBEnricherData.basicDamagePart({
               customFormula: `(2 + 2 * min(floor(@classes.${this.classIdentifier("Artificer")}.levels / 15), 1))d6`,
               types: ["healing"],

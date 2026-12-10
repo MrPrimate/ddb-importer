@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MoteOfPotential extends DDBEnricherData {
 
@@ -26,9 +27,7 @@ export default class MoteOfPotential extends DDBEnricherData {
             }),
           ],
         },
-        range: {
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec" }),
         consumption: {
           scaling: {
             allowed: true,

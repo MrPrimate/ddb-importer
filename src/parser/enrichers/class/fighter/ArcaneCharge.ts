@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /** Eldritch Knight Arcane Charge: a 30-foot teleport when you use Action Surge, as the PHB has it. */
 export default class ArcaneCharge extends DDBEnricherData {
@@ -14,11 +15,7 @@ export default class ArcaneCharge extends DDBEnricherData {
       activationCondition: "When you use your Action Surge",
       targetType: "self",
       data: {
-        range: {
-          override: true,
-          value: "30",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
       },
     };
   }

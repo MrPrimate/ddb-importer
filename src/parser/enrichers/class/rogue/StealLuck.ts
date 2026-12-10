@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class StealLuck extends DDBEnricherData {
 
@@ -30,10 +31,7 @@ export default class StealLuck extends DDBEnricherData {
         },
       ],
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

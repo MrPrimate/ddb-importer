@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityCreateVoid extends DDBEnricherData {
 
@@ -19,10 +20,7 @@ export default class ChannelDivinityCreateVoid extends DDBEnricherData {
             }),
           ],
         },
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         target: {
           template: {
             size: "15",

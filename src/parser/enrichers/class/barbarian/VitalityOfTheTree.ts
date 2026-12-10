@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class VitalityOfTheTree extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -34,10 +35,7 @@ export default class VitalityOfTheTree extends DDBEnricherData {
           generateHealing: true,
           generateActivation: true,
           generateRange: true,
-          rangeOverride: {
-            value: "10",
-            units: "ft",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "10" }),
           activationOverride: {
             type: "turnStart",
             value: 1,

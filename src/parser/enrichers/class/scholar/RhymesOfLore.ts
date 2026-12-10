@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Free League Scholar: a bonus action grants a creature within 30 feet a Lore die (d6, d8 at 5th
@@ -18,7 +19,7 @@ export default class RhymesOfLore extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        range: { override: true, value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
         roll: {
           prompt: false,
           visible: true,

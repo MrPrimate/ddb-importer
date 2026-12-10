@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ImprovedBlessedStrikesPotentSpellcasting extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -14,10 +15,7 @@ export default class ImprovedBlessedStrikesPotentSpellcasting extends DDBEnriche
           customFormula: "@abilities.wis.mod * 2",
           types: ["temphp"],
         }),
-        range: {
-          value: "60",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
       },
     };
   }

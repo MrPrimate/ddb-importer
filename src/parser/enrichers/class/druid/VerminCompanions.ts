@@ -1,6 +1,6 @@
 import { logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, selfRange } from "../../data/ActivityShapes";
 
 interface IBitingMenaceTier {
   /** Fixed rider activity id, named by the enchantment profile of the same tier. */
@@ -187,7 +187,7 @@ export default class VerminCompanions extends DDBEnricherData {
           condition: "After you summon your swarm familiar, enchant its Bites",
         },
         targetOverride: { override: true, affects: { type: "object", count: "1" }, template: {} },
-        rangeOverride: { value: null, units: "spec", special: "Your swarm familiar" },
+        rangeOverride: rangePatch({ units: "spec", value: null, special: "Your swarm familiar" }),
         durationOverride: durationPatch({ units: "perm", value: "", special: "Until the familiar disappears" }),
       },
       overrides: {
@@ -229,7 +229,7 @@ export default class VerminCompanions extends DDBEnricherData {
         generateTarget: true,
         targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
         generateRange: true,
-        rangeOverride: { value: null, units: "spec", special: "A creature in the swarm's space" },
+        rangeOverride: rangePatch({ units: "spec", value: null, special: "A creature in the swarm's space" }),
         generateDuration: true,
         durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         noeffect: !tier.assault,
@@ -270,7 +270,7 @@ export default class VerminCompanions extends DDBEnricherData {
             affects: { type: "enemy" },
             template: { contiguous: false, type: "radius", size: "5", units: "ft" },
           },
-          range: { override: true, value: null, units: "self", special: "" },
+          range: selfRange(),
           behaviors: [
             DDBEnricherData.BehaviorHelper.difficultTerrain(),
           ],

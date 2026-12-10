@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ActivatePerfectHunter extends DDBEnricherData {
 
@@ -6,9 +7,7 @@ export default class ActivatePerfectHunter extends DDBEnricherData {
     return {
       targetType: "self",
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
       },
     };
   }

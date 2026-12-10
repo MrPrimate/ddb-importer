@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ConjureWoodlandSpirit extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -20,10 +20,7 @@ export default class ConjureWoodlandSpirit extends DDBEnricherData<DDBClassFeatu
         description: {
           chatFlavor: "Conjures a Large spectral guardian cat in an unoccupied space within 60 ft; lasts while you concentrate, up to 10 minutes.",
         },
-        range: {
-          value: 60,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 60 }),
         duration: durationPatch({ units: "minute", value: "10" }),
         save: {
           ability: ["wis"],

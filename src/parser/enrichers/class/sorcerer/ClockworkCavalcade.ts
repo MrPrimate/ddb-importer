@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ClockworkCavalcade extends DDBEnricherData {
 
@@ -13,9 +14,7 @@ export default class ClockworkCavalcade extends DDBEnricherData {
       // default scrape picks up the 5 sorcery point recharge effect
       addItemConsume: true,
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           template: {
             contiguous: false,

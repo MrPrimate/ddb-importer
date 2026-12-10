@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class SpellBlind extends DDBEnricherData {
 
@@ -24,9 +24,7 @@ export default class SpellBlind extends DDBEnricherData {
             excludeSelf: true,
           }),
         ],
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           template: {
             type: "radius",
@@ -81,10 +79,7 @@ export default class SpellBlind extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
           },
         },
       },

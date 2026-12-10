@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BragisRuneOfSpeech extends DDBEnricherData {
 
@@ -22,10 +23,7 @@ export default class BragisRuneOfSpeech extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Bardic Inspiration",
       data: {
-        range: {
-          value: 30,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 30 }),
         save: {
           ability: ["wis"],
           dc: {
@@ -84,10 +82,7 @@ export default class BragisRuneOfSpeech extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeTargetName: "Bardic Inspiration",
           data: {
-            range: {
-              value: 30,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 30 }),
             target: {
               affects: {
                 count: "4",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class HypnoticPresence extends DDBEnricherData {
 
@@ -27,7 +27,7 @@ export default class HypnoticPresence extends DDBEnricherData {
       addItemConsume: true,
       data: {
         save: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
-        range: { value: "10", units: "ft" },
+        range: rangePatch({ units: "ft", value: "10" }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };

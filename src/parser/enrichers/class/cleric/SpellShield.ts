@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class SpellShield extends DDBEnricherData {
 
@@ -21,10 +22,7 @@ export default class SpellShield extends DDBEnricherData {
           customFormula: `1d10 + @classes.${this.classIdentifier("Cleric")}.levels`,
           types: ["temphp"],
         }),
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

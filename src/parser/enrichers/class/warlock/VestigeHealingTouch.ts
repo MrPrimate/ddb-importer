@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class VestigeHealingTouch extends DDBEnricherData {
 
@@ -18,7 +19,7 @@ export default class VestigeHealingTouch extends DDBEnricherData {
           bonus: "@abilities.cha.mod",
           types: ["healing"],
         }),
-        range: { value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5" }),
       },
     };
   }

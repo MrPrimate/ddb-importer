@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Purification Domain: Lesser and Greater Restoration cast on a willing creature without a slot
@@ -16,7 +17,7 @@ export default class SearImperfections extends DDBEnricherData {
       activationCondition: `Immediately after you cast ${spell} with this feature`,
       noConsumeTargets: true,
       data: {
-        range: { override: true, value: null, units: "touch" },
+        range: rangePatch({ units: "touch", value: null, override: true }),
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: level, denomination: 6, types: ["fire"] })],
         },

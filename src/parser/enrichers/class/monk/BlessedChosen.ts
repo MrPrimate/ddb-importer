@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BlessedChosen extends DDBEnricherData {
 
@@ -30,9 +31,7 @@ export default class BlessedChosen extends DDBEnricherData {
           targetType: "creature",
           data: {
             name: "Revive the Fallen",
-            range: {
-              units: "touch",
-            },
+            range: rangePatch({ units: "touch" }),
           },
         },
       },

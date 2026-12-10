@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class PersistentRage extends DDBEnricherData {
 
@@ -11,9 +12,7 @@ export default class PersistentRage extends DDBEnricherData {
       targetType: "self",
       activationType: "special",
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class LayOnHands extends DDBEnricherData {
 
@@ -79,10 +80,7 @@ export default class LayOnHands extends DDBEnricherData {
           ],
           scaling: { allowed: false, max: "" },
         },
-        rangeOverride: {
-          units: "touch",
-          value: "",
-        },
+        rangeOverride: rangePatch({ units: "touch", value: "" }),
         targetOverride: {
           affects: {
             count: "1",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /** Warrior of the Celestial: touch a Bloodied creature and spend Focus Points; it regains 5 Hit Points per point (up to half its maximum). */
 export default class StabilizingFocusHealing extends DDBEnricherData {
@@ -18,7 +19,7 @@ export default class StabilizingFocusHealing extends DDBEnricherData {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        range: { override: true, units: "touch" },
+        range: rangePatch({ units: "touch", override: true }),
         consumption: { scaling: { allowed: true, max: "" } },
         healing: DDBEnricherData.basicDamagePart({ customFormula: "5", types: ["healing"], scalingMode: "whole", scalingFormula: "5" }),
       },

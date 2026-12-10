@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class IncineratingWrath extends DDBEnricherData {
 
@@ -13,10 +14,7 @@ export default class IncineratingWrath extends DDBEnricherData {
       activationCondition: "You take damage from a creature you can see within 60 feet while raging",
       addItemConsume: true,
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         save: {
           ability: ["dex"],
           dc: {

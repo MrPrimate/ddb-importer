@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Biting Cold: weapon attacks and Ranger spells and features ignore Cold Resistance, as a dnd5e 6.1
@@ -36,9 +37,7 @@ export default class FrigidExplorer extends DDBEnricherData {
         }
       },
       data: {
-        range: {
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec" }),
       },
     };
   }

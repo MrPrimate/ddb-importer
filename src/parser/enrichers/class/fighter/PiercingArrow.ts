@@ -1,4 +1,5 @@
 import ArcaneShotOption from "./ArcaneShotOption";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class PiercingArrow extends ArcaneShotOption {
 
@@ -15,10 +16,7 @@ export default class PiercingArrow extends ArcaneShotOption {
             }),
           ],
         },
-        range: {
-          value: null,
-          units: "self",
-        },
+        range: rangePatch({ units: "self", value: null }),
         target: {
           template: {
             width: "1",

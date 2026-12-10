@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 const SAVE_ACTIVITIES = [
   { label: "Awe", status: "Charmed", id: "ddbDracPresAweSv" },
@@ -40,9 +40,7 @@ export default class DraconicPresence extends DDBEnricherData {
             excludeSelf: true,
           }),
         ],
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           override: true,
           affects: {
@@ -108,10 +106,7 @@ export default class DraconicPresence extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
           },
         },
       })),

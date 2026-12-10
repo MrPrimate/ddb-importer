@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class TelepathicSpeech extends DDBEnricherData {
 
@@ -10,10 +11,7 @@ export default class TelepathicSpeech extends DDBEnricherData {
     return {
       targetCount: "1",
       data: {
-        range: {
-          value: "max(1, @abilities.cha.mod)",
-          units: "mi",
-        },
+        range: rangePatch({ units: "mi", value: "max(1, @abilities.cha.mod)" }),
         duration: {
           value: `@classes.${this.classIdentifier("Sorcerer")}.levels`,
           units: "minute",

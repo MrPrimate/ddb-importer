@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ConsumeDarkness extends DDBEnricherData {
 
@@ -13,9 +14,7 @@ export default class ConsumeDarkness extends DDBEnricherData {
       activationCondition: "While raging in Dim Light or Darkness",
       addItemConsume: true,
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "1d12 + @abilities.con.mod",
           types: ["healing"],

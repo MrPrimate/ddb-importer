@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Strike Fear (Scion of the Three, 2024): a Cunning Strike option costing one Sneak Attack die.
@@ -34,9 +35,7 @@ export default class StrikeFear extends DDBEnricherData {
             value: null,
             condition: "When you deal Sneak Attack damage and forgo one die for Strike Fear",
           },
-          rangeOverride: {
-            units: "spec",
-          },
+          rangeOverride: rangePatch({ units: "spec" }),
           targetOverride: {
             affects: {
               count: "1",

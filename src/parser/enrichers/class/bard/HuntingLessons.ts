@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class HuntingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -19,10 +19,7 @@ export default class HuntingLessons extends DDBEnricherData<DDBClassFeatureEnric
         description: {
           chatFlavor: "Mark a creature you can see within 90 ft as your quarry; while you concentrate (up to 1 hour), your weapon attacks against it deal extra damage equal to your Bardic Inspiration die.",
         },
-        range: {
-          value: 90,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 90 }),
         duration: durationPatch({ units: "hour", value: "1" }),
         roll: {
           prompt: false,

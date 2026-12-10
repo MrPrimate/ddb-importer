@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class PsionicStrike extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -21,10 +22,7 @@ export default class PsionicStrike extends DDBEnricherData {
             }),
           ],
         },
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

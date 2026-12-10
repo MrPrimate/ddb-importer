@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class IngeniousMovement extends Generic {
 
@@ -9,7 +10,7 @@ export default class IngeniousMovement extends Generic {
       activationCondition: "As part of the Reaction when you use Flash of Genius",
       noConsumeTargets: true,
       data: {
-        range: { override: true, units: "ft", value: "30" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
         target: {
           override: true,
           affects: { type: "creature", count: "1", choice: false, special: "You or a willing creature you can see" },

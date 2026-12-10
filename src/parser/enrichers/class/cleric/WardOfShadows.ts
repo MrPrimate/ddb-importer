@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class WardOfShadows extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class WardOfShadows extends DDBEnricherData {
       targetType: "enemy",
       activationCondition: "A creature you can see within 30 ft attacks you",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

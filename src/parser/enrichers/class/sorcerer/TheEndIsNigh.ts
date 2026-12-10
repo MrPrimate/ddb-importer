@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class TheEndIsNigh extends DDBEnricherData {
 
@@ -20,9 +21,7 @@ export default class TheEndIsNigh extends DDBEnricherData {
             formula: "",
           },
         },
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           template: {
             type: "radius",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Circle of the Hive. The invigorated creature regains hit points equal to the druid level; the
@@ -17,7 +18,7 @@ export default class Honeydrenaline extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        range: { value: "30", units: "ft", special: "" },
+        range: rangePatch({ units: "ft", value: "30", special: "" }),
         target: {
           affects: { count: "1", type: "willing", choice: false, special: "" },
         },

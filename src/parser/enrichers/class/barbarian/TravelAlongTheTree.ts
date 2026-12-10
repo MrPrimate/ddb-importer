@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, feetRange, rangePatch } from "../../data/ActivityShapes";
 
 export default class TravelAlongTheTree extends DDBEnricherData {
 
@@ -14,12 +14,7 @@ export default class TravelAlongTheTree extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         name: "Teleport 60 ft",
-        range: {
-          override: true,
-          value: "60",
-          units: "ft",
-          special: "",
-        },
+        range: feetRange("60"),
         target: {
           override: true,
           prompt: false,
@@ -55,11 +50,7 @@ export default class TravelAlongTheTree extends DDBEnricherData {
             },
             template: {},
           },
-          rangeOverride: {
-            value: "150",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "150", special: "" }),
           durationOverride: durationPatch({ units: "inst" }),
           activationOverride: {
             type: "bonus",

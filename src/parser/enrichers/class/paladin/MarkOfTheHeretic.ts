@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MarkOfTheHeretic extends DDBEnricherData {
 
@@ -11,10 +12,7 @@ export default class MarkOfTheHeretic extends DDBEnricherData {
       activationType: "bonus",
       targetType: "creature",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

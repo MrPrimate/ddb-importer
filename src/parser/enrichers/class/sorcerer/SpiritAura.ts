@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Spirit Caller: a bonus action raises a 10-foot aura on the sorcerer or a
@@ -35,9 +35,7 @@ export default class SpiritAura extends DDBEnricherData {
             activityName: "Bolstering Whispers",
           }),
         ],
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           override: true,
           affects: {
@@ -92,10 +90,7 @@ export default class SpiritAura extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
           },
         },
       },
@@ -123,10 +118,7 @@ export default class SpiritAura extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
           },
         },
       },

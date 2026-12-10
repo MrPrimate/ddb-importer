@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityDivineInitiative extends DDBEnricherData {
 
@@ -20,10 +21,7 @@ export default class ChannelDivinityDivineInitiative extends DDBEnricherData {
           customFormula: `5 + 3 * (min(floor(@classes.${this.classIdentifier("Cleric")}.levels / 6), 1) + min(floor(@classes.${this.classIdentifier("Cleric")}.levels / 8), 1) + min(floor(@classes.${this.classIdentifier("Cleric")}.levels / 17), 1))`,
           types: ["temphp"],
         }),
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
       },
     };
   }

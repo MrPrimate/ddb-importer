@@ -1,4 +1,5 @@
 import ArcaneShotOption from "./ArcaneShotOption";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BanishingArrow extends ArcaneShotOption {
 
@@ -15,10 +16,7 @@ export default class BanishingArrow extends ArcaneShotOption {
             }),
           ],
         },
-        range: {
-          value: null,
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec", value: null }),
       },
     };
   }

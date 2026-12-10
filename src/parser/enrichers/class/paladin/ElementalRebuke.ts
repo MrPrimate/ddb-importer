@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ElementalRebuke extends DDBEnricherData {
 
@@ -18,9 +19,7 @@ export default class ElementalRebuke extends DDBEnricherData {
           ],
           onSave: "half",
         },
-        range: {
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec" }),
       },
     };
   }

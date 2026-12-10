@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class NaturesWrath extends Generic {
 
@@ -12,7 +13,7 @@ export default class NaturesWrath extends Generic {
     if (this.is2014) return null;
     return {
       data: {
-        range: { override: true, units: "self", value: null },
+        range: rangePatch({ units: "self", value: null, override: true }),
         target: {
           override: true,
           template: { count: "1", contiguous: false, type: "radius", size: "15", units: "ft" },

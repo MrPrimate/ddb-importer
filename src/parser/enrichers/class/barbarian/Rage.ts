@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class Rage extends DDBEnricherData {
 
@@ -13,9 +14,7 @@ export default class Rage extends DDBEnricherData {
       targetType: "self",
       addItemConsume: true,
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         duration: this.is2014
           ? { units: "minute", value: "1" }
           : { units: "minute", value: "10" },

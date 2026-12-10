@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityDuration, durationPatch, selfRange } from "../../data/ActivityShapes";
+import { activityDuration, durationPatch, rangePatch, selfRange } from "../../data/ActivityShapes";
 
 /**
  * Vermin Protectors (Circle of Vermin, D&D Beyond Drops December 2026). A Bonus Action manifests a
@@ -89,7 +89,7 @@ export default class VerminProtectors extends DDBEnricherData {
           generateTarget: true,
           targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
           generateRange: true,
-          rangeOverride: { value: null, units: "spec", special: "The creature you hit, or your swarm familiar's target" },
+          rangeOverride: rangePatch({ units: "spec", value: null, special: "The creature you hit, or your swarm familiar's target" }),
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
           noeffect: true,

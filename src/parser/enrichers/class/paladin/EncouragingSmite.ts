@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class EncouragingSmite extends DDBEnricherData {
 
@@ -13,10 +14,7 @@ export default class EncouragingSmite extends DDBEnricherData {
       activationCondition: "Immediately after you cast Divine Smite",
       targetType: "ally",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the Experiment compound: one attack becomes a 15-foot cone or a 30-foot line of acid, a
@@ -20,7 +21,7 @@ export default class CorrosiveExpulsion extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Replace one attack of your Attack action while the compound is active",
       data: {
-        range: { override: true, units: "self" },
+        range: rangePatch({ units: "self", override: true }),
         target: {
           override: true,
           affects: { type: "creature" },

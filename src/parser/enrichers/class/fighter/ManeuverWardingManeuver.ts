@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Warding Maneuver (World of Warcraft Battle Master maneuver): a Reaction when you or a creature
@@ -19,7 +20,7 @@ export default class ManeuverWardingManeuver extends Maneuver {
       activationCondition: "You or a creature within 5 feet of you is hit by an attack roll",
       data: {
         roll: { prompt: false, visible: false, formula: this.diceString, name: "AC Bonus" },
-        range: { units: "ft", value: "5" },
+        range: rangePatch({ units: "ft", value: "5" }),
         target: { override: true, affects: { count: "1", type: "creature" } },
         // one effect per rolled result: Midi prompts for the one rolled rather than applying all twelve
         midiProperties: { chooseEffects: true },

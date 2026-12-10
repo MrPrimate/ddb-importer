@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityPreserveLife extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -15,7 +16,7 @@ export default class ChannelDivinityPreserveLife extends DDBEnricherData {
           customFormula: `@classes.${this.classIdentifier("Cleric")}.levels * 5`,
           types: ["healing"],
         }),
-        range: { value: null, units: "self" },
+        range: rangePatch({ units: "self", value: null }),
         target: {
           template: { size: "30", units: "ft", type: "radius" },
         },

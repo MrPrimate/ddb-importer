@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Brawler's Best Friend (Dog & Hound). Coordinated Attack (level 6) lets the hound deal Force damage
@@ -73,7 +73,7 @@ export default class BrawlersBestFriend extends DDBEnricherData {
           condition: "After you summon your hound, enchant its Bite",
         },
         targetOverride: { override: true, affects: { type: "object", count: "1" }, template: {} },
-        rangeOverride: { value: null, units: "spec", special: "Your hound" },
+        rangeOverride: rangePatch({ units: "spec", value: null, special: "Your hound" }),
         durationOverride: durationPatch({ units: "perm", value: "", special: "Until the hound flees or is replaced" }),
       },
       overrides: {

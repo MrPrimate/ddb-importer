@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Plague Doctor: a dose crafted with a spell slot heals 1d8 per slot level when drunk or administered
@@ -19,7 +20,7 @@ export default class GoodMedicine extends DDBEnricherData {
       activationType: "bonus",
       noConsumeTargets: true,
       data: {
-        range: { override: true, value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
         consumption: {
           targets: [],
           scaling: { allowed: true, max: "9" },

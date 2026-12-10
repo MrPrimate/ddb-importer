@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Entering the form is a self-enchantment whose rider is the aura's push damage, so it only
@@ -68,11 +68,7 @@ export default class FormOfTheRiver extends DDBEnricherData {
             value: 1,
             condition: "When you successfully move a creature with your aura",
           },
-          rangeOverride: {
-            value: "5",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 2,

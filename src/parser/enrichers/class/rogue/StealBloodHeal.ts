@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class StealBloodHeal extends DDBEnricherData {
 
@@ -13,9 +14,7 @@ export default class StealBloodHeal extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Dealing Sneak Attack damage while Bloodied",
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["healing"] }),
       },
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class Permafrost extends DDBEnricherData {
 
@@ -15,9 +16,7 @@ export default class Permafrost extends DDBEnricherData {
       activationCondition: "Your Rage would end while you don't have the Unconscious condition",
       addItemConsume: true,
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
       },
     };
   }

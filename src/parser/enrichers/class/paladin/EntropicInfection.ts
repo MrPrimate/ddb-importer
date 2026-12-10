@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class EntropicInfection extends DDBEnricherData {
 
@@ -11,10 +12,7 @@ export default class EntropicInfection extends DDBEnricherData {
       activationType: "action",
       targetType: "creature",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "necrotic" }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class HurlThroughHell extends DDBEnricherData {
 
@@ -18,9 +19,7 @@ export default class HurlThroughHell extends DDBEnricherData {
       activationType: "special",
       activationCondition: "1/turn. You hit a creature with an attack roll.",
       data: {
-        range: {
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec" }),
         ...(this.is2024
           ? {
             save: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },

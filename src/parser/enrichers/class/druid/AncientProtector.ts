@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class AncientProtector extends DDBEnricherData {
 
@@ -14,9 +15,7 @@ export default class AncientProtector extends DDBEnricherData {
       activationType: "reaction",
       activationCondition: "A creature covered in Elderwood Sap within your reach makes an attack roll",
       data: {
-        range: {
-          units: "touch",
-        },
+        range: rangePatch({ units: "touch" }),
       },
     };
   }

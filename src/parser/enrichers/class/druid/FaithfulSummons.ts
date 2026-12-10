@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class FaithfulSummons extends DDBEnricherData {
 
@@ -27,10 +27,7 @@ export default class FaithfulSummons extends DDBEnricherData {
           "prompt": true,
           "mode": "cr",
         },
-        range: {
-          units: "ft",
-          value: "20",
-        },
+        range: rangePatch({ units: "ft", value: "20" }),
         target: {
           affects: {
             "count": "4",

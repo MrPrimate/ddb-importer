@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Circle of Spores: the parsed reaction save (Con, scale-driven necrotic) stays
@@ -53,10 +54,7 @@ export default class HaloOfSpores extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "self",
-            },
+            range: rangePatch({ units: "self", override: true }),
             behaviors: [
               DDBEnricherData.BehaviorHelper.activity({
                 events: ["tokenEnter", "tokenTurnStart"],

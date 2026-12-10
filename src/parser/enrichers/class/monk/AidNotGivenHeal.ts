@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class AidNotGivenHeal extends DDBEnricherData {
 
@@ -12,9 +13,7 @@ export default class AidNotGivenHeal extends DDBEnricherData {
       activationType: "bonus",
       targetType: "creature",
       data: {
-        range: {
-          units: "touch",
-        },
+        range: rangePatch({ units: "touch" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `@scale.${this.classIdentifier("Monk")}.die.die + @abilities.wis.mod`,
           type: "healing",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Gloom Stalker Shadowy Dodge. The 2024 reaction also teleports you up to 30 feet, so it is a
@@ -23,11 +24,7 @@ export default class ShadowyDodge extends DDBEnricherData {
       activationCondition: "When a creature makes an attack roll against you",
       targetType: "self",
       data: {
-        range: {
-          override: true,
-          value: "30",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
       },
     };
   }

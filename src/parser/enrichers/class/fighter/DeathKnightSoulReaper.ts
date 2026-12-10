@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Barrow Guard Soul Reaper: forgo an attack and spend a Draugr Die (Death Knight's uses): a creature
@@ -22,7 +23,7 @@ export default class DeathKnightSoulReaper extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "death-knight",
       data: {
-        range: { override: true, value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
         save: {
           ability: ["str"],
           dc: { calculation: "", formula: "8 + @abilities.con.mod + @prof" },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Purification Domain: a Magic action shares the ward (Advantage on saves against disease and
@@ -18,7 +19,7 @@ export default class WardAgainstCorruption extends DDBEnricherData {
       targetCount: 1,
       activationType: "action",
       data: {
-        range: { override: true, units: "touch" },
+        range: rangePatch({ units: "touch", override: true }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: "max(1, @abilities.wis.mod)", types: ["fire"] }),

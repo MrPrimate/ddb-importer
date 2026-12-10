@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class NaturalRecovery extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -50,9 +51,7 @@ export default class NaturalRecovery extends DDBEnricherData {
               type: "self",
             },
           },
-          rangeOverride: {
-            units: "self",
-          },
+          rangeOverride: rangePatch({ units: "self" }),
           consumptionOverride: {
             targets: [
               {

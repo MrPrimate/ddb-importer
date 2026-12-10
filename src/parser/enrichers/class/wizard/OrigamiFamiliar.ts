@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Origami Mage: DDB builds every familiar command as a 15-foot save. Only Last Resort is one (one
@@ -46,7 +46,7 @@ export default class OrigamiFamiliar extends DDBEnricherData {
       activationCondition: "Your origami familiar dives at a creature (the familiar is destroyed when the effect ends)",
       noTemplate: true,
       data: {
-        range: { override: true, value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
         save: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
       },
     };
@@ -63,7 +63,7 @@ export default class OrigamiFamiliar extends DDBEnricherData {
         generateDuration: true,
         activationOverride: { type: "special", value: null, condition: "When your familiar appears" },
         targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
-        rangeOverride: { value: null, units: "spec", special: "Your familiar" },
+        rangeOverride: rangePatch({ units: "spec", value: null, special: "Your familiar" }),
         durationOverride: durationPatch({ units: "perm", value: "", special: "Until the familiar disappears" }),
       },
       overrides: { noConsumeTargets: true, noTemplate: true },

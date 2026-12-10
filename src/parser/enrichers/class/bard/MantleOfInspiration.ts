@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MantleOfInspiration extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,9 +12,7 @@ export default class MantleOfInspiration extends DDBEnricherData {
         description: {
           chatFlavor: "Each creature can immediately use its reaction to move up to its speed, without provoking opportunity attacks.",
         },
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           template: {
             count: "",

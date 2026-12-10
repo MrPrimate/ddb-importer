@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class SneakAttack extends DDBEnricherData {
 
@@ -34,9 +34,7 @@ export default class SneakAttack extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        range: {
-          units: "spec",
-        },
+        range: rangePatch({ units: "spec" }),
         damage: {
           critical: { allow: true },
           parts: [
@@ -78,9 +76,7 @@ export default class SneakAttack extends DDBEnricherData {
             value: null,
             condition: "When you deal Sneak Attack damage and forgo dice for Cunning Strike",
           },
-          rangeOverride: {
-            units: "spec",
-          },
+          rangeOverride: rangePatch({ units: "spec" }),
           targetOverride: {
             affects: {
               count: "1",

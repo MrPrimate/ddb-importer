@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class EventHorizon extends DDBEnricherData {
 
@@ -20,9 +21,7 @@ export default class EventHorizon extends DDBEnricherData {
             excludeSelf: true,
           }),
         ],
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         target: {
           template: {
             type: "radius",
@@ -77,10 +76,7 @@ export default class EventHorizon extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
           },
         },
       },

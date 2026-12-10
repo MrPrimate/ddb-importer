@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialRange } from "../../data/ActivityShapes";
 
 /**
  * Off the Chain (Dog & Hound, level 17). The benefits are the hound's, so the Reaction targets the
@@ -21,7 +22,7 @@ export default class OffTheChain extends DDBEnricherData {
       noTemplate: true,
       addItemConsume: true,
       data: {
-        range: { override: true, value: null, units: "spec", special: "Your hound" },
+        range: specialRange("Your hound"),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `5 * @classes.${this.classIdentifier("Pugilist")}.levels`,
           types: ["temphp"],

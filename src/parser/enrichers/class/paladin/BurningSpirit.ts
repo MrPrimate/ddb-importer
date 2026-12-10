@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the light and speed effect and Vengeful
@@ -25,9 +25,7 @@ export default class BurningSpirit extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         duration: durationPatch({ units: "minute", value: "10" }),
         ...(this.isAction ? {} : { enchant: { self: true } }),
       },

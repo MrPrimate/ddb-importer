@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverTusksOfTheRampagingMammoth extends DDBEnricherData {
 
@@ -24,10 +25,7 @@ export default class ManeuverTusksOfTheRampagingMammoth extends DDBEnricherData 
         }),
       ],
       data: {
-        range: {
-          units: "ft",
-          value: "5",
-        },
+        range: rangePatch({ units: "ft", value: "5" }),
         description: {
           chatFlavor: "If the creature is Huge or smaller, you push it 15 feet.",
         },

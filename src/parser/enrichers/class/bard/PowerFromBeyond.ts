@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class PowerFromBeyond extends DDBEnricherData {
 
@@ -32,9 +33,7 @@ export default class PowerFromBeyond extends DDBEnricherData {
           addItemConsume: true,
           targetType: "creature",
           data: {
-            range: {
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec" }),
             damage: DDBEnricherData.basicDamagePart({
               number: 1,
               denomination: 6,

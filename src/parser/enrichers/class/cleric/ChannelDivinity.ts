@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinity extends DDBEnricherData {
 
@@ -10,10 +11,7 @@ export default class ChannelDivinity extends DDBEnricherData {
       targetType: "creature",
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "(@scale.channel-divinity-cleric.spark)d8 + @abilities.wis.mod", types: ["healing"] }),
-        range: {
-          value: "30",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }
@@ -34,10 +32,7 @@ export default class ChannelDivinity extends DDBEnricherData {
             ability: ["wis"],
             dc: { calculation: "wis", formula: "" },
           },
-          rangeOverride: {
-            units: "ft",
-            value: "30",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
           targetOverride: {
             affects: {
               count: "",
@@ -72,10 +67,7 @@ export default class ChannelDivinity extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ customFormula: "(@scale.channel-divinity-cleric.spark)d8 + @abilities.wis.mod", types: ["radiant", "necrotic"] }),
           ],
           onSave: "half",
-          rangeOverride: {
-            units: "ft",
-            value: "30",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
           targetOverride: {
             affects: {
               count: "1",
@@ -100,10 +92,7 @@ export default class ChannelDivinity extends DDBEnricherData {
             ability: ["wis"],
             dc: { calculation: "wis", formula: "" },
           },
-          rangeOverride: {
-            units: "ft",
-            value: "30",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
           targetOverride: {
             affects: {
               count: "",

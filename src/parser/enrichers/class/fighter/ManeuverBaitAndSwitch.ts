@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverBaitAndSwitch extends Maneuver {
 
@@ -12,10 +13,7 @@ export default class ManeuverBaitAndSwitch extends Maneuver {
       activationType: "special",
       targetType: "creature",
       data: {
-        range: {
-          value: 5,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 5 }),
         roll: {
           prompt: false,
           visible: false,

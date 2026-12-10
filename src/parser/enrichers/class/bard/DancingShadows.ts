@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class DancingShadows extends DDBEnricherData {
 
@@ -18,9 +18,7 @@ export default class DancingShadows extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Bardic Inspiration",
       data: {
-        range: {
-          units: "self",
-        },
+        range: rangePatch({ units: "self" }),
         duration: durationPatch({ units: "minute", value: "1" }),
         target: {
           template: {

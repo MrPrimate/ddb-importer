@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * College of Whistles Ride the Rails: a 120-foot by 10-foot line from you. Creatures in it make a
@@ -17,7 +18,7 @@ export default class SummonSpectralLocomotive extends DDBEnricherData {
       activationType: "action",
       addItemConsume: true,
       data: {
-        range: { override: true, units: "self" },
+        range: rangePatch({ units: "self", override: true }),
         target: {
           override: true,
           affects: { type: "creature" },

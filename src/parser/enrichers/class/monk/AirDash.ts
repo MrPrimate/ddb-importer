@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Warrior of the Street level 11: 1 Focus Point on your turn, no action required, grants a Fly
@@ -34,7 +35,7 @@ export default class AirDash extends DDBEnricherData {
       itemConsumeTargetName: "Monk's Focus",
       itemConsumeValue: "1",
       data: {
-        range: { units: "self" },
+        range: rangePatch({ units: "self" }),
       },
     };
   }

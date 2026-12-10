@@ -1,5 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 interface IBladeBreakerManeuver {
   cost: number;
@@ -128,7 +129,7 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
               affects: { type: "creature" },
               template: { type: "line", size: "30", width: "5", units: "ft" },
             },
-            range: { override: true, units: "self" },
+            range: rangePatch({ units: "self", override: true }),
           },
         },
         additionalActivities: [_BladeBreakerManeuver.extraDamage("Unstoppable Missile: Extra Damage", 1)],

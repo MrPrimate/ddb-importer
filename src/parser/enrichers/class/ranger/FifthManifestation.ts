@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class FifthManifestation extends DDBEnricherData {
 
@@ -42,11 +42,7 @@ export default class FifthManifestation extends DDBEnricherData {
             value: 1,
             condition: "",
           },
-          rangeOverride: {
-            value: "5",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 5,

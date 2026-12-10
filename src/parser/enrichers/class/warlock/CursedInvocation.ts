@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class CursedInvocation extends DDBEnricherData {
 
@@ -11,7 +12,7 @@ export default class CursedInvocation extends DDBEnricherData {
       name: "Divine Power: Cursed Invocation",
       targetType: "creature",
       activationType: "bonus",
-      data: { range: { value: "30", units: "ft" } },
+      data: { range: rangePatch({ units: "ft", value: "30" }) },
     };
   }
 

@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Strength of Spirit (Haunted Sorcery). The phantom companion comes from the Find Familiar spell, so
@@ -35,7 +35,7 @@ export default class StrengthOfSpirit extends Generic {
           generateDuration: true,
           activationOverride: { type: "special", value: null, condition: "When your phantom companion appears: apply the effect, then the healing" },
           targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
-          rangeOverride: { value: null, units: "spec", special: "Your phantom companion" },
+          rangeOverride: rangePatch({ units: "spec", value: null, special: "Your phantom companion" }),
           durationOverride: durationPatch({ units: "perm", value: "", special: "Until the familiar disappears" }),
         },
         overrides: {

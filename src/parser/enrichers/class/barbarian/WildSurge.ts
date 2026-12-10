@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -307,10 +307,7 @@ export default class WildSurge extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              value: 30,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 30 }),
             save: {
               ability: ["con"],
               dc: {

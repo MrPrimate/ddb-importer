@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ValorousSoul extends DDBEnricherData {
 
@@ -11,10 +12,7 @@ export default class ValorousSoul extends DDBEnricherData {
       activationCondition: "You reduce a foe to 0 Hit Points with a melee attack",
       targetType: "ally",
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
       },
     };
   }

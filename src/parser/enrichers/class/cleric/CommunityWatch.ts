@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class CommunityWatch extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class CommunityWatch extends DDBEnricherData {
       targetType: "ally",
       targetCount: "max(1, @abilities.wis.mod)",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

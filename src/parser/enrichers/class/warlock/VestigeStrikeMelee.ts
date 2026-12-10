@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class VestigeStrikeMelee extends DDBEnricherData {
 
@@ -22,7 +23,7 @@ export default class VestigeStrikeMelee extends DDBEnricherData {
             }),
           ],
         },
-        range: { value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5" }),
       },
     };
   }

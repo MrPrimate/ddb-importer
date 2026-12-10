@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class SearingVengeance extends DDBEnricherData {
 
@@ -26,10 +27,7 @@ export default class SearingVengeance extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              value: 30,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 30 }),
             target: {
               affects: {
                 type: "enemy",

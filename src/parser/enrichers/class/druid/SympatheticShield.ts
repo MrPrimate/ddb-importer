@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class SympatheticShield extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class SympatheticShield extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Wild Shape",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `(floor(@classes.${this.classIdentifier("Druid")}.levels / 3))d10`,
           types: ["temphp"],

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 const DAMAGE_TYPES = [
   { type: "acid", label: "Acid", id: "ddbAuraOfWarAcid" },
   { type: "cold", label: "Cold", id: "ddbAuraOfWarCold" },
@@ -70,9 +71,7 @@ export default class AuraOfWar extends DDBEnricherData {
           noTemplate: true,
           targetType: "creature",
           data: {
-            range: {
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec" }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({

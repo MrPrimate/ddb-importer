@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class InspiringSmite extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class InspiringSmite extends DDBEnricherData {
       addItemConsume: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, bonus: `@classes.${this.classIdentifier("Paladin")}.levels`, type: "temphp" }),
-        range: {
-          units: "ft",
-          value: 30,
-        },
+        range: rangePatch({ units: "ft", value: 30 }),
       },
     };
   }

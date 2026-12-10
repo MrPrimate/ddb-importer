@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class FiendishSwap extends DDBEnricherData {
 
@@ -11,7 +12,7 @@ export default class FiendishSwap extends DDBEnricherData {
       name: "Divine Power: Fiendish Swap",
       targetType: "self",
       activationType: "bonus",
-      data: { range: { value: "60", units: "ft" } },
+      data: { range: rangePatch({ units: "ft", value: "60" }) },
     };
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class HuntersPrey extends DDBEnricherData {
 
@@ -85,10 +86,7 @@ export default class HuntersPrey extends DDBEnricherData {
           addActivityConsume: true,
           data: {
             sort: 1,
-            range: {
-              value: null,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", value: null }),
             uses: {
               "spent": 0,
               "recovery": [

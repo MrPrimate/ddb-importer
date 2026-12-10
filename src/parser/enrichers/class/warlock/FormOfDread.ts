@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class FormOfDread extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -47,10 +48,7 @@ export default class FormOfDread extends DDBEnricherData {
                 calculation: "spellcasting",
               },
             },
-            range: {
-              value: null,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", value: null }),
             uses: {
               max: "1",
               spent: 0,

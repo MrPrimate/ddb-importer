@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Magus level 1. A Bonus Action marks a creature until the end of the magus's next turn: the
@@ -20,7 +21,7 @@ export default class EsotericEye extends DDBEnricherData {
       targetCount: 1,
       addItemConsume: true,
       data: {
-        range: { units: "spec", special: "A creature you can see" },
+        range: rangePatch({ units: "spec", special: "A creature you can see" }),
       },
     };
   }

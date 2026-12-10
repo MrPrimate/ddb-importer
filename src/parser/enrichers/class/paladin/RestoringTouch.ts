@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * 2024 Paladin: alongside Lay On Hands, remove Blinded, Charmed, Deafened, Frightened, Paralyzed or
@@ -23,10 +24,7 @@ export default class RestoringTouch extends DDBEnricherData {
       addScalingMode: "amount",
       addScalingFormula: "5",
       data: {
-        range: {
-          override: true,
-          units: "touch",
-        },
+        range: rangePatch({ units: "touch", override: true }),
         consumption: {
           scaling: {
             allowed: true,

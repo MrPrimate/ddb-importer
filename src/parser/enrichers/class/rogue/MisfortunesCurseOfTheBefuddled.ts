@@ -1,4 +1,5 @@
 import Misfortune from "./Misfortune";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class MisfortunesCurseOfTheBefuddled extends Misfortune {
 
@@ -15,10 +16,7 @@ export default class MisfortunesCurseOfTheBefuddled extends Misfortune {
       ...super.activity,
       activationType: "action",
       data: {
-        range: {
-          units: "ft",
-          value: "60",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         ...this.wisdomSave,
       },
     };

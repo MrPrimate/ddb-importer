@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialRange } from "../../data/ActivityShapes";
 
 /**
  * Shared Rage (Path of the Primal Spirit). The Resistance is the primal companion's, so this
@@ -20,7 +21,7 @@ export default class SharedRage extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        range: { override: true, value: null, units: "spec", special: "Your primal companion" },
+        range: specialRange("Your primal companion"),
       },
     };
   }

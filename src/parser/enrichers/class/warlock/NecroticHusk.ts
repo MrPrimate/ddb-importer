@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class NecroticHusk extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -56,10 +57,7 @@ export default class NecroticHusk extends DDBEnricherData {
                 calculation: "spellcasting",
               },
             },
-            range: {
-              value: null,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", value: null }),
             target: {
               affects: {
                 type: "enemy",

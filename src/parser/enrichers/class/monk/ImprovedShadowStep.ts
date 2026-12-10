@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class ImprovedShadowStep extends DDBEnricherData {
 
@@ -11,11 +12,7 @@ export default class ImprovedShadowStep extends DDBEnricherData {
       targetType: "self",
       activationType: "bonus",
       data: {
-        range: {
-          override: true,
-          value: "60",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
       },
     };
   }

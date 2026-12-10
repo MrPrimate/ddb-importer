@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class HandOfUltimateMercy extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -31,9 +32,7 @@ export default class HandOfUltimateMercy extends DDBEnricherData<DDBClassFeature
         },
       ],
       data: {
-        range: {
-          units: "touch",
-        },
+        range: rangePatch({ units: "touch" }),
         healing: DDBEnricherData.basicDamagePart({
           number: 4,
           denomination: 10,

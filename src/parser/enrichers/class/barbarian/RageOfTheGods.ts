@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Taking the divine form is a self-enchantment whose riders are the form's effect and Resurrect,
@@ -93,10 +93,7 @@ export default class RageOfTheGods extends DDBEnricherData {
             customFormula: `@classes.${this.classIdentifier("Barbarian")}.levels`,
             type: "healing",
           }),
-          rangeOverride: {
-            units: "ft",
-            value: "30",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
         },
         overrides: {
           id: RageOfTheGods.RESURRECT_ID,

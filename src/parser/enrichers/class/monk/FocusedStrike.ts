@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Warrior of the Mystic Arts level 11: after a Stunning Strike the target has Disadvantage on
@@ -25,7 +26,7 @@ export default class FocusedStrike extends DDBEnricherData {
       targetType: "creature",
       activationType: "special",
       activationCondition: "After you use Stunning Strike",
-      data: { range: { units: "spec" } },
+      data: { range: rangePatch({ units: "spec" }) },
     };
   }
 

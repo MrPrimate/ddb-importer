@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Origami Mage: DDB's Create Origami Construct keeps the use. The constructs that roll something get
@@ -57,7 +58,7 @@ export default class AnArcaneArt extends DDBEnricherData {
           noConsumeTargets: true,
           data: {
             attack: { type: { value: "melee", classification: "spell" } },
-            range: { units: "ft", value: "5" },
+            range: rangePatch({ units: "ft", value: "5" }),
           },
         },
       },

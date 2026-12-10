@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Sylvan Circle level 14. A Bonus Action manifests a 15 foot Emanation for a minute, once per Long
@@ -20,7 +20,7 @@ export default class FontOfLife extends DDBEnricherData {
       addItemConsume: true,
       targetType: "creature",
       data: {
-        range: { units: "self" },
+        range: rangePatch({ units: "self" }),
         duration: durationPatch({ units: "minute", value: "1" }),
         target: {
           template: { type: "radius", size: "15", units: "ft", contiguous: false, count: "", width: "", height: "" },
@@ -63,7 +63,7 @@ export default class FontOfLife extends DDBEnricherData {
           noConsumeTargets: true,
           noTemplate: true,
           data: {
-            range: { units: "spec", special: "Creatures of your choice within your Emanation" },
+            range: rangePatch({ units: "spec", special: "Creatures of your choice within your Emanation" }),
           },
         },
       },

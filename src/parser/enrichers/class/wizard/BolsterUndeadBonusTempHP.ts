@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BolsterUndeadBonusTempHP extends DDBEnricherData {
 
@@ -16,7 +17,7 @@ export default class BolsterUndeadBonusTempHP extends DDBEnricherData {
           customFormula: `@classes.${this.classIdentifier("Wizard")}.levels`,
           types: ["temphp"],
         }),
-        range: { value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60" }),
       },
     };
   }

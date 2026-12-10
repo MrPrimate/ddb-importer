@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class TelekineticMovement extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class TelekineticMovement extends DDBEnricherData {
       addSingleFreeUse: true,
       addSingleFreeRecoveryPeriod: "sr",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
+        range: rangePatch({ units: "ft", value: "30" }),
       },
     };
   }

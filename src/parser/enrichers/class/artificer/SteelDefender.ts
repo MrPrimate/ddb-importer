@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Steel Defender (Battle Smith). Improved Defender's benefits to the defender belong to the defender,
@@ -79,7 +79,7 @@ export default class SteelDefender extends DDBEnricherData {
         targetType: "creature",
         noTemplate: true,
         data: {
-          range: { units: "touch" },
+          range: rangePatch({ units: "touch" }),
           consumption: {
             scaling: { allowed: true, max: "9" },
             targets: [
@@ -109,7 +109,7 @@ export default class SteelDefender extends DDBEnricherData {
           condition: "After you create your Steel Defender, enchant its Deflect Attack",
         },
         targetOverride: { override: true, affects: { type: "object", count: "1" }, template: {} },
-        rangeOverride: { value: null, units: "spec", special: "Your Steel Defender" },
+        rangeOverride: rangePatch({ units: "spec", value: null, special: "Your Steel Defender" }),
         durationOverride: durationPatch({ units: "perm", value: "", special: "Until the defender perishes" }),
       },
       overrides: {
@@ -157,7 +157,7 @@ export default class SteelDefender extends DDBEnricherData {
         generateTarget: true,
         targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
         generateRange: true,
-        rangeOverride: { value: null, units: "spec", special: "The attacker" },
+        rangeOverride: rangePatch({ units: "spec", value: null, special: "The attacker" }),
         generateDuration: true,
         durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         noeffect: true,

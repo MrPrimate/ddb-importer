@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -188,10 +188,7 @@ export default class ArmorModel extends DDBEnricherData {
                 formula: "",
               },
             },
-            range: {
-              value: "30",
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: "30" }),
             visibility: {
               "level": {
                 "min": 15,
@@ -459,10 +456,7 @@ export default class ArmorModel extends DDBEnricherData {
           id: "ddbForceDemolish",
           targetType: "creature",
           data: {
-            range: {
-              value: 10,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 10 }),
             attack: {
               ability: "none",
               bonus: this._specialWeaponAttackBonus("str"),

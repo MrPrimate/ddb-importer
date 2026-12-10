@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
+import { rangePatch } from "../../data/ActivityShapes";
 
 export default class BindTheWound extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -16,10 +17,7 @@ export default class BindTheWound extends DDBEnricherData<DDBClassFeatureEnriche
       addItemConsume: true,
       itemConsumeTargetName: "Bardic Inspiration",
       data: {
-        range: {
-          value: 5,
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: 5 }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `${travelersTrickDie(this.ddbEnricher.isClass2014("Bard"))} + max(1, @abilities.wis.mod)`,
           types: ["healing"],
