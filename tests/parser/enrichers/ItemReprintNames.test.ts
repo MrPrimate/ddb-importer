@@ -71,8 +71,10 @@ describe("enrichers kept to their book", () => {
     expect(resolveFrom("Cat’s Eye", 1)).toBeNull();
   });
 
-  it("leaves the Lunar Fan, which no other book names, ungated", () => {
-    expect(resolveFrom("Lunar Fan", 1)).toBe("LunarFan");
+  // a subclass of the shared Lunar Weapon enricher is matched by its own constructor, so it is gated by name
+  it("gates the Lunar Fan to Obojima as well", () => {
+    expect(resolveFrom("Lunar Fan", 160)).toBe("LunarFan");
+    expect(resolveFrom("Lunar Fan", 1)).toBeNull();
   });
 });
 
