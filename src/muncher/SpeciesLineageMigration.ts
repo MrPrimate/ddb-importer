@@ -158,24 +158,31 @@ export default class SpeciesLineageMigration {
     const plan = SpeciesLineageMigration.plan(documents, uuids, targetUuids);
     const idOf = (uuid: string) => uuid.split(".").pop() as string;
 
-    if (plan.keep.length > 0) {
-      const folder = await CompendiumHelper.createFolder({
-        pack,
-        name: SpeciesLineageMigration.FOLDER_NAME,
-        entityType: "Item",
-        flagTag: "deprecated",
-      });
-      // a later munch plans the same kept documents again: only move what is not there yet
-      const inFolder = new Set(documents.filter((doc) => doc.folder === folder._id).map((doc) => doc.uuid));
-      const updates = plan.keep
-        .filter((uuid) => !inFolder.has(uuid))
-        .map((uuid) => ({ _id: idOf(uuid), folder: folder._id }));
-      if (updates.length > 0) await Item.updateDocuments(updates, { pack: pack.metadata.id });
-      result.moved = updates.length;
-    }
-    if (plan.remove.length > 0) {
-      await Item.deleteDocuments(plan.remove.map(idOf), { pack: pack.metadata.id });
-      result.deleted = plan.remove.length;
+    // a munch that ran first usually left the pack unlocked, but the retirement must not rely on it
+    const wasLocked = pack.locked;
+    if (wasLocked) await pack.configure({ locked: false });
+    try {
+      if (plan.keep.length > 0) {
+        const folder = await CompendiumHelper.createFolder({
+          pack,
+          name: SpeciesLineageMigration.FOLDER_NAME,
+          entityType: "Item",
+          flagTag: "deprecated",
+        });
+        // a later munch plans the same kept documents again: only move what is not there yet
+        const inFolder = new Set(documents.filter((doc) => doc.folder === folder._id).map((doc) => doc.uuid));
+        const updates = plan.keep
+          .filter((uuid) => !inFolder.has(uuid))
+          .map((uuid) => ({ _id: idOf(uuid), folder: folder._id }));
+        if (updates.length > 0) await Item.updateDocuments(updates, { pack: pack.metadata.id });
+        result.moved = updates.length;
+      }
+      if (plan.remove.length > 0) {
+        await Item.deleteDocuments(plan.remove.map(idOf), { pack: pack.metadata.id });
+        result.deleted = plan.remove.length;
+      }
+    } finally {
+      if (wasLocked) await pack.configure({ locked: true });
     }
     logger.info(`Retired replaced species documents for ${[...groups].join(", ")}: ${result.moved} moved to ${SpeciesLineageMigration.FOLDER_NAME}, ${result.deleted} deleted`, { plan });
     return result;
