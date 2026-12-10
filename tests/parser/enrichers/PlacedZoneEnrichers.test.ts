@@ -9,6 +9,7 @@
  * No vi.mock preamble, for the reasons given in ClassEnrichers.test.ts.
  */
 import PlacedZone from "../../../src/parser/enrichers/monster/Generic/PlacedZone";
+import StormOfCrows from "../../../src/parser/enrichers/monster/AbhorrentOverlord/StormOfCrows";
 import LairActions from "../../../src/parser/enrichers/monster/Generic/LairActions";
 import { parseShape, parseTrigger, terrainTypes } from "../../../src/parser/enrichers/monster/Generic/_ZoneText";
 import { MOVEMENT_EVENTS } from "../../../src/parser/enrichers/data/RegionBuilders";
@@ -261,5 +262,27 @@ describe("_ZoneText, shared with the lair enricher", () => {
     expect(parseShape("a 10-foot-square puddle of oil")?.template).toMatchObject({ type: "square", size: "10" });
     expect(terrainTypes("difficult terrain for all creatures except boggles")).toEqual([]);
     expect(terrainTypes("the bog is difficult terrain")).toEqual(["mud"]);
+  });
+});
+
+describe("AbhorrentOverlord StormOfCrows", () => {
+  function storm(text: string): any {
+    return makeEnricherData(StormOfCrows as any, {
+      name: "Storm of Crows",
+      actions: null,
+      data: { name: "Storm of Crows" },
+      ddbParser: { strippedHtml: text, isSave: true, type: "action", actionData: { damageParts: [{}], healingParts: [], target: { template: {} } } },
+    });
+  }
+
+  it("keeps the swarm for its minutes while the monster concentrates", () => {
+    const e = storm("Birds fill a 10-foot-radius sphere centered on a point within 60 feet. The sphere remains for 2 minutes or until the test lord loses concentration. A creature that starts its turn there must make a DC 12 Constitution saving throw, taking 5 (1d10) slashing damage on a failed save.");
+    expect(e.activity.data.duration).toEqual({ value: "2", units: "minute", special: "", concentration: true, override: true });
+    expect(behaviors(e).length).toBeGreaterThan(0);
+  });
+
+  it("leaves the duration alone without the concentration", () => {
+    const e = storm("Birds fill a 10-foot-radius sphere within 60 feet. A creature that starts its turn there must make a DC 12 Constitution saving throw.");
+    expect(e.activity.data.duration).toBeUndefined();
   });
 });

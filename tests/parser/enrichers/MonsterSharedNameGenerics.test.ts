@@ -160,6 +160,18 @@ import SwordOfFathoms from "../../../src/parser/enrichers/monster/SahuaginWarloc
 import TailRay from "../../../src/parser/enrichers/monster/AeorianAbsorber/TailRay";
 import CrystalSpores from "../../../src/parser/enrichers/monster/CoreSpawnEmissary/CrystalSpores";
 import PsychedelicOrb from "../../../src/parser/enrichers/monster/CoreSpawnSeer/PsychedelicOrb";
+import FlamesOfAkros from "../../../src/parser/enrichers/monster/ColossusOfAkros/FlamesOfAkros";
+import BreathOfHopelessness from "../../../src/parser/enrichers/monster/EaterOfHope/BreathOfHopelessness";
+import UnderworldBolt from "../../../src/parser/enrichers/monster/ReturnedKakomantis/UnderworldBolt";
+import ReturnToNyx from "../../../src/parser/enrichers/monster/ArchonOfFallingStars/ReturnToNyx";
+import TentacleGrasp from "../../../src/parser/enrichers/monster/Tromokratis/TentacleGrasp";
+import CoralGrowth from "../../../src/parser/enrichers/monster/Tromokratis/CoralGrowth";
+import Amphora from "../../../src/parser/enrichers/monster/BrokenKingAntigonos/Amphora";
+import ArmorOfSpiders from "../../../src/parser/enrichers/monster/Arasta/ArmorOfSpiders";
+import NumbingClaws from "../../../src/parser/enrichers/monster/Hythonia/NumbingClaws";
+import RadiantRebirth from "../../../src/parser/enrichers/monster/ArchonOfFallingStars/RadiantRebirth";
+import EnthrallingPerformance from "../../../src/parser/enrichers/monster/SatyrReveler/EnthrallingPerformance";
+import DecrepitState from "../../../src/parser/enrichers/monster/BrokenKingAntigonos/DecrepitState";
 import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -2857,5 +2869,159 @@ describe("CoreSpawnSeer PsychedelicOrb", () => {
 
   it("changes nothing without the range", () => {
     expect(feature(PsychedelicOrb, "Psychedelic Orb", "The test seer hurls an orb at a creature.").activity).toBeNull();
+  });
+});
+
+describe("ColossusOfAkros FlamesOfAkros", () => {
+  const text = "Fire streams from the test statue toward up to two creatures within 60 feet of it. Each one rolls a DC 15 Dexterity saving throw, suffering 18 (4d8) fire damage if it fails. A failing creature also catches fire for 1 minute. When each of its turns ends, a burning creature repeats the saving throw. A failure deals 9 (2d8) fire damage, and a success puts the fire out.";
+
+  it("gives the first save its own damage and the chosen targets, and the repeat a turn-end save", () => {
+    const e = feature(FlamesOfAkros, "Flames of Akros", text);
+    expect(e.activity).toMatchObject({
+      primaryOnly: true, targetType: "creature", targetCount: "2", targetChoice: true, noTemplate: true,
+      rangeValue: 60, rangeType: "ft", overrideRange: true, removeDamageParts: true,
+      damageParts: [{ number: 4, denomination: 8, types: ["fire"] }],
+    });
+    const [burning] = e.additionalActivities;
+    expect(burning.init).toMatchObject({ name: "Burning", id: "ddbFlamesAkrosBn", type: "save" });
+    expect(burning.build).toMatchObject({
+      saveOverride: { ability: ["dex"], dc: { formula: "15" } },
+      damageParts: [{ number: 2, denomination: 8, types: ["fire"] }],
+      onSave: "none",
+      activationOverride: { type: "turnEnd" },
+    });
+    expect(e.effects).toMatchObject([{ name: "Burning", activityTypesMatch: ["save"], activityIdsExclude: ["ddbFlamesAkrosBn"], options: { durationSeconds: 60 } }]);
+  });
+
+  it("changes nothing without the targets", () => {
+    const e = feature(FlamesOfAkros, "Flames of Akros", "Fire streams from the test statue. Each creature must make a DC 15 Dexterity saving throw, taking 18 (4d8) fire damage on a failed save.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("EaterOfHope BreathOfHopelessness", () => {
+  const text = "The test eater sighs, and those nearby roll a DC 12 Charisma saving throw. On a failed save, a creature suffers 13 (2d12) necrotic damage and a curse. While cursed, it suffers an extra 3 (1d6) necrotic damage whenever the test eater hits it.";
+
+  it("keeps the save's own damage and rolls the curse's extra damage on its own", () => {
+    const e = feature(BreathOfHopelessness, "Breath of Hopelessness", text);
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, damageParts: [{ number: 2, denomination: 12, types: ["necrotic"] }] });
+    const [curse] = e.additionalActivities;
+    expect(curse.init).toMatchObject({ name: "Cursed Damage", id: "ddbHopelessCurse", type: "damage" });
+    expect(curse.build?.damageParts).toMatchObject([{ number: 1, denomination: 6, types: ["necrotic"] }]);
+  });
+
+  it("changes nothing without the curse's extra damage", () => {
+    const e = feature(BreathOfHopelessness, "Breath of Hopelessness", "On a failed save, the target takes 13 (2d12) necrotic damage.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+  });
+});
+
+describe("ReturnedKakomantis UnderworldBolt", () => {
+  it("blocks healing from either attack until the start of the caster's next turn", () => {
+    const e = feature(UnderworldBolt, "Underworld Bolt", "Hit: 7 (2d4 + 2) necrotic damage. Struck, the target can't regain hit points until the start of the test shade's next turn.");
+    expect(e.effects).toMatchObject([{
+      name: "Underworld Bolt: No Healing",
+      activityTypesMatch: ["attack"],
+      changes: [ChangeHelper.damageImmunityChange("healing", 30)],
+      options: { expiry: "sourceStart" },
+    }]);
+    expect(feature(UnderworldBolt, "Underworld Bolt", "Hit: 7 (2d4 + 2) necrotic damage.").effects).toEqual([]);
+  });
+});
+
+describe("ArchonOfFallingStars ReturnToNyx", () => {
+  it("bursts around a corpse at the corpse's range", () => {
+    expect(feature(ReturnToNyx, "Return to Nyx", "The test archon makes a corpse it can see within 60 feet of it explode. Each creature within 5 feet of the corpse rolls a DC 12 Dexterity saving throw.").activity)
+      .toEqual({ rangeValue: 60, rangeType: "ft", overrideRange: true, overrideTemplate: true, data: { target: { template: { type: "sphere", size: "5", units: "ft" }, affects: { type: "creature" } } } });
+    expect(feature(ReturnToNyx, "Return to Nyx", "Each creature within 5 feet of the test archon takes 11 (2d10) radiant damage.").activity).toBeNull();
+  });
+});
+
+describe("Tromokratis TentacleGrasp", () => {
+  const text = "Hit: 10 (2d6 + 3) bludgeoning damage, and the target is grappled (escape DC 15). Still held when its next turn ends, it is flung away: the test kraken throws the target 30 feet. It lands prone and takes 7 (2d6) bludgeoning damage.";
+
+  it("keeps the hit to the weapon's damage and throws the target prone for the landing's", () => {
+    const e = feature(TentacleGrasp, "Tentacle Grasp", text);
+    expect(e.activity).toEqual({ primaryOnly: true, removeDamageParts: true });
+    const [toss] = e.additionalActivities;
+    expect(toss.init).toMatchObject({ name: "Throw", id: "ddbTentacleThrow", type: "damage" });
+    expect(toss.build?.damageParts).toMatchObject([{ number: 2, denomination: 6, types: ["bludgeoning"] }]);
+    expect(toss.overrides).toMatchObject({ noeffect: false, namedEffectsOnly: true });
+    expect(e.effects).toMatchObject([{ statuses: ["Prone"], activityMatch: "Throw" }]);
+  });
+
+  it("changes nothing without the throw", () => {
+    const e = feature(TentacleGrasp, "Tentacle Grasp", "Hit: 10 (2d6 + 3) bludgeoning damage, and the target is grappled (escape DC 15).");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("Tromokratis CoralGrowth", () => {
+  it("gives the monster its AC bonus from a self use beside the save", () => {
+    const e = feature(CoralGrowth, "Coral Growth", "Coral bursts out around the test kraken. Until the start of its next turn, the test kraken gains a +1 bonus to AC.");
+    const [bonus] = e.additionalActivities;
+    expect(bonus.init).toMatchObject({ name: "AC Bonus", id: "ddbCoralGrowthAC", type: "utility" });
+    expect(bonus.overrides).toMatchObject({ noeffect: false });
+    expect(e.effects).toMatchObject([{ activityMatch: "AC Bonus", changes: [{ key: "system.attributes.ac.bonus", value: "1" }], options: { expiry: "sourceStart" } }]);
+    expect(feature(CoralGrowth, "Coral Growth", "Each creature within 5 feet takes 9 (2d8) slashing damage.").additionalActivities).toEqual([]);
+  });
+});
+
+describe("BrokenKingAntigonos Amphora", () => {
+  it("restrains the target the hit puts inside", () => {
+    expect(feature(Amphora, "Amphora", "Hit: 5 (1d6 + 2) bludgeoning damage. If the jar is empty, the target is restrained inside.").effects)
+      .toMatchObject([{ name: "Amphora: Restrained", statuses: ["Restrained"], activityTypesMatch: ["attack"] }]);
+    expect(feature(Amphora, "Amphora", "Hit: 5 (1d6 + 2) bludgeoning damage.").effects).toEqual([]);
+  });
+});
+
+describe("Arasta ArmorOfSpiders", () => {
+  it("adds the temporary hit points as a second roll on the same use", () => {
+    const [temp] = feature(ArmorOfSpiders, "Armor of Spiders (Mythic Trait)", "Instead, she regains 50 hit points. In addition, her brood covers her, granting her 25 temporary hit points.").additionalActivities;
+    expect(temp.init).toMatchObject({ name: "Temporary Hit Points", id: "ddbSpiderArmorTH", type: "heal" });
+    expect(temp.build).toMatchObject({ generateHealing: true, healingPart: { bonus: "25", types: ["temphp"] } });
+    expect(feature(ArmorOfSpiders, "Armor of Spiders (Mythic Trait)", "Instead, she regains 50 hit points.").additionalActivities).toEqual([]);
+  });
+});
+
+describe("Hythonia NumbingClaws", () => {
+  it("paralyzes until the start of her next turn, not for the option's hour", () => {
+    const e = feature(NumbingClaws, "Numbing Claws", "She can use these options for 1 hour after shedding. Numbing Claws. The test medusa attacks twice. If both hit the same creature, it must succeed on a DC 12 Constitution saving throw or become paralyzed until the start of her next turn.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toEqual([{ name: "Numbing Claws: Paralyzed", statuses: ["Paralyzed"], activityTypesMatch: ["save"], options: { transfer: false, expiry: "sourceStart" } }]);
+    const plain = feature(NumbingClaws, "Numbing Claws", "It must succeed on a DC 12 Constitution saving throw or become paralyzed for 1 minute.");
+    expect(plain.clearAutoEffects).toBe(false);
+    expect(plain.effects).toEqual([]);
+  });
+});
+
+describe("ArchonOfFallingStars RadiantRebirth", () => {
+  it("blinds until the start of the archon's turn", () => {
+    const e = feature(RadiantRebirth, "Radiant Rebirth", "Nearby creatures roll a DC 12 Constitution saving throw or take 9 (2d8) radiant damage and are blinded until the start of the test archon's turn.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toEqual([{ name: "Radiant Rebirth: Blinded", statuses: ["Blinded"], activityTypesMatch: ["save"], options: { transfer: false, expiry: "sourceStart" } }]);
+    expect(feature(RadiantRebirth, "Radiant Rebirth", "Nearby creatures are blinded for 1 minute.").clearAutoEffects).toBe(false);
+  });
+});
+
+describe("SatyrReveler EnthrallingPerformance", () => {
+  it("charms for the hour the text gives", () => {
+    const e = feature(EnthrallingPerformance, "Enthralling Performance", "Listeners roll a DC 11 Wisdom saving throw or are charmed. The charm ends after 1 hour, or when it is harmed.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ statuses: ["Charmed"], activityTypesMatch: ["save"], options: { durationSeconds: 3600 } }]);
+    expect(feature(EnthrallingPerformance, "Enthralling Performance", "Listeners are charmed.").effects).toEqual([]);
+  });
+});
+
+describe("BrokenKingAntigonos DecrepitState", () => {
+  it("gives every attack roll Disadvantage passively", () => {
+    expect(feature(DecrepitState, "Decrepit State", "The test king has disadvantage on his attack rolls.").effects)
+      .toEqual([{ name: "Decrepit State", changes: [ChangeHelper.disadvantageAttackChange()], options: { transfer: true } }]);
+    expect(feature(DecrepitState, "Decrepit State", "The test king is old.").effects).toEqual([]);
   });
 });
