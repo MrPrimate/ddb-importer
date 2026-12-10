@@ -110,13 +110,13 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     this.originalName = `${this.name}`;
     if (!this.stripName) return;
     const regex = /(.*)\s*\((:?costs? \d actions|Recharges? after a (Short or Long|Long|Short) Rest|(?!Spell;|Psionics;).*\d\/day|recharge \d ?- ?\d|Recharge \d)\)/i;
-    const nameMatch = this.name.replace(/[–-–−]/g, "-").match(regex);
+    const nameMatch = this.name.replace(/[–\u2014−]/g, "-").match(regex);
     if (nameMatch) {
       this.data.name = nameMatch[1].trim();
       this.nameSplit = nameMatch[2];
     } else {
       const regex2 = /(.*)\s*\((.*); (:?costs \d actions|Recharges? after a (Short or Long|Long|Short) Rest|(?!Spell;|Psionics;).*\d\/day|recharge \d-\d|Recharge \d)\)/i;
-      const nameMatch2 = this.name.replace(/[–-–−]/g, "-").match(regex2);
+      const nameMatch2 = this.name.replace(/[–\u2014−]/g, "-").match(regex2);
       if (nameMatch2) {
         this.data.name = `${nameMatch2[1].trim()} (${nameMatch2[2].trim()})`;
         this.nameSplit = nameMatch2[3];
@@ -990,14 +990,14 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
 
 
   #matchRecharge(): RegExpMatchArray | null {
-    const matches = this.fullName.toLowerCase().match(/(?:\(|; )recharge ([0-9––−-]+)\)/);
+    const matches = this.fullName.toLowerCase().match(/(?:\(|; )recharge ([0-9–\u2014−-]+)\)/);
     return matches;
   }
 
   _getRechargeRecovery(): I5eSystemLimitedUsesRecovery | undefined {
     const matches = this.isRecharge;
     if (!matches) return undefined;
-    const value = matches[1].replace(/[––−-]/, "-").split("-").shift();
+    const value = matches[1].replace(/[–\u2014−]/, "-").split("-").shift();
     return {
       period: "recharge",
       formula: value,
