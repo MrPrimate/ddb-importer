@@ -1439,12 +1439,13 @@ export default class DDBDescriptions {
    * to 0". The subject must be the target's (a monster slowing itself names itself), and a sentence
    * about a success is skipped: "On a successful save, ... its speed isn't reduced", and a penalty
    * that lands on a success as well needs an effect the failure does not gate. A sentence led by
-   * "Until the curse ends," or "While Grappled," ties the penalty to that condition.
+   * "Until the curse ends," or "While Grappled," ties the penalty to that condition. "Must succeed
+   * ... or have its speed reduced to 0" reads as "its speed is reduced to 0".
    */
   static speedReduction(text: string): IDDBSpeedReduction | null {
     const plain = utils.nameString(text);
     const named = "(?:the target|the creature|each creature|that creature|a creature|the affected creature)['’]s";
-    const regex = new RegExp(`(?<subject>${named}|\\bits|\\btheir) (?:walking )?speed (?:(?:decreases|is reduced|is lowered) by (?<feet>\\d+) (?:feet|ft)|(?:is |becomes |(?<=\\b(?:has|have) (?:its|their) (?:walking )?speed ))(?<halved>halved)|(?:is reduced to|decreases to|becomes|drops to|is) (?<zero>0)\\b)`, "i");
+    const regex = new RegExp(`(?<subject>${named}|\\bits|\\btheir) (?:walking )?speed (?:(?:decreases|is reduced|is lowered|(?<=\\b(?:has|have) (?:its|their) (?:walking )?speed )reduced) by (?<feet>\\d+) (?:feet|ft)|(?:is |becomes |(?<=\\b(?:has|have) (?:its|their) (?:walking )?speed ))(?<halved>halved)|(?:is reduced to|decreases to|becomes|drops to|is|(?<=\\b(?:has|have) (?:its|their) (?:walking )?speed )reduced to) (?<zero>0)\\b)`, "i");
     for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
       // a success's clause, and a second stage ("Second Failure: The creature's Speed is halved")
       if ((/success|^(?:Second|Third) Failure:/i).test(sentence)) continue;
@@ -1453,6 +1454,9 @@ export default class DDBDescriptions {
       const before = sentence.slice(0, match.index);
       // "can't use this trait if its speed is 0": a condition the text checks for
       if ((/\b(?:if|when|whenever|unless)\b[^,;]*$/i).test(before)) continue;
+      // "Whichever creature loses the contested Strength check has its speed reduced to 0": either
+      // side of a contest, which no save or attack of the feature decides
+      if ((/\bcontested\b/i).test(before)) continue;
       // "its" is the target's only where the sentence has a target, a failure or a save; "If the
       // hertilod takes lightning damage, its speed is halved" is the monster slowing itself
       if (!new RegExp(named, "i").test(match.groups.subject)

@@ -1404,11 +1404,17 @@ describe("DDBDescriptions.speedReduction", () => {
     ["a halved speed", "Failure: 10 (3d6) Piercing damage, and the target's Speed is halved until the end of its next turn.", "multiplier", "0.5"],
     ["a speed of 0", "On a failed save, the creature takes 18 (4d8) cold damage, and its speed is reduced to 0 until the end of its next turn.", "multiplier", "0"],
     ["a speed that becomes 0", "On a failed save, the creature takes 18 (4d8) force damage, and its speed becomes 0 until the start of the monster's next turn.", "multiplier", "0"],
+    ["a 2014 \"or have its speed reduced to 0\"", "The target must succeed on a DC 12 Strength saving throw or have its speed reduced to 0.", "multiplier", "0"],
+    ["a 2014 \"or have its speed reduced by\"", "The target must succeed on a DC 12 Strength saving throw or have its speed reduced by 15 feet.", "bonus", "-15"],
   ])("reads %s", (_label, text, mode, value) => {
     const result = DDBDescriptions.speedReduction(text);
     expect(result?.mode).toBe(mode);
     expect(result?.value).toBe(value);
     expect(result?.ridesOn).toBeNull();
+  });
+
+  it("skips the loser of a contest", () => {
+    expect(DDBDescriptions.speedReduction("Whoever loses the contested check has its speed reduced to 0.")).toBeNull();
   });
 
   it("reads the duration", () => {
