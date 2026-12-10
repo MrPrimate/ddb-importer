@@ -81,6 +81,11 @@ import ArrowCatchingShield from "../../../src/parser/enrichers/monster/JarlGrugn
 import ChannelDivinityTurnUndead from "../../../src/parser/enrichers/monster/ErkyTimbers/ChannelDivinityTurnUndead";
 import WaterLash from "../../../src/parser/enrichers/monster/Nereid/WaterLash";
 import DrowningHypnosis from "../../../src/parser/enrichers/monster/Kelpie/DrowningHypnosis";
+import Kiss from "../../../src/parser/enrichers/monster/Vargouille/Kiss";
+import CorruptedCarrier from "../../../src/parser/enrichers/monster/OrcNurturedOneOfYurtrus/CorruptedCarrier";
+import MaddeningFeast from "../../../src/parser/enrichers/monster/BheurHag/MaddeningFeast";
+import DimensionalRift from "../../../src/parser/enrichers/monster/Boggle/DimensionalRift";
+import Filament from "../../../src/parser/enrichers/monster/CaveFisher/Filament";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1714,5 +1719,73 @@ describe("Kelpie DrowningHypnosis", () => {
 
   it("leaves other wording to the parser", () => {
     expect(feature(DrowningHypnosis, "Drowning Hypnosis", "The test kelpie hums.").activity).toBeNull();
+  });
+});
+
+describe("Vargouille Kiss", () => {
+  it("targets one creature in reach instead of an area", () => {
+    const e = feature(Kiss, "Kiss", "The test head kisses one sleeping creature within 5 feet of it, which rolls a DC 10 Charisma saving throw.");
+    expect(e.activity).toMatchObject({
+      noTemplate: true,
+      overrideTarget: true,
+      rangeType: "ft",
+      rangeValue: 5,
+      data: { target: { affects: { type: "creature", count: "1", special: "Sleeping creature" }, template: { type: "" } } },
+    });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(Kiss, "Kiss", "The test head blows a kiss.").activity).toBeNull();
+  });
+});
+
+describe("OrcNurturedOneOfYurtrus CorruptedCarrier", () => {
+  it("makes the death burst an emanation of the printed size", () => {
+    const e = feature(CorruptedCarrier, "Corrupted Carrier", "At 0 hit points the test orc explodes, and any creature within 15 feet of it must make a DC 10 Constitution saving throw. The creature takes 3 (1d6) poison damage on a failure.");
+    expect(e.activity).toMatchObject({ rangeSelf: true, data: { target: { affects: { type: "creature" }, template: { type: "radius", size: "15" } } } });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(CorruptedCarrier, "Corrupted Carrier", "The test orc is sickly.").activity).toBeNull();
+  });
+});
+
+describe("BheurHag MaddeningFeast", () => {
+  it("makes the save an emanation of chosen creatures around the hag", () => {
+    const e = feature(MaddeningFeast, "Maddening Feast", "The test hag eats a meal within 5 feet of her. Each creature of her choice that is within 30 feet of her rolls a DC 10 Wisdom saving throw.");
+    expect(e.activity).toMatchObject({
+      rangeSelf: true,
+      overrideTarget: true,
+      data: { target: { affects: { type: "creature", choice: true, special: "" }, template: { type: "radius", size: "30" } } },
+    });
+    const seen = feature(MaddeningFeast, "Maddening Feast", "Each creature of her choice that is within 30 feet of her and able to see her rolls a DC 10 Wisdom saving throw.");
+    expect(seen.activity).toMatchObject({ data: { target: { affects: { special: "Able to see the hag" } } } });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(MaddeningFeast, "Maddening Feast", "The test hag eats a meal.").activity).toBeNull();
+  });
+});
+
+describe("Boggle DimensionalRift", () => {
+  it("places no area for a rift in an opening", () => {
+    const e = feature(DimensionalRift, "Dimensional Rift", "The test boggle can create a small rift within an opening it can see within 5 feet of it.");
+    expect(e.activity).toEqual({ noTemplate: true });
+    expect(feature(DimensionalRift, "Dimensional Rift", "The test boggle creates a small rift within an opening nearby.").activity).toEqual({ noTemplate: true });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(DimensionalRift, "Dimensional Rift", "The test boggle tears a hole in the air.").activity).toBeNull();
+  });
+});
+
+describe("CaveFisher Filament", () => {
+  it("is an action save by the grappled creature at a special range", () => {
+    const e = feature(Filament, "Filament", "One creature grappled by the test fisher's sticky filament rolls a DC 10 Strength saving throw. On a failure it lands within 5 feet of the fisher, which then bites it as a bonus action.");
+    expect(e.activity).toMatchObject({ activationType: "action", targetCount: "1", rangeType: "spec", rangeSpecial: "The creature grappled by the filament" });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(Filament, "Filament", "The test fisher spins a line.").activity).toBeNull();
   });
 });
