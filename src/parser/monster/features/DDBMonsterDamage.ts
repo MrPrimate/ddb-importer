@@ -168,7 +168,7 @@ export class DDBMonsterDamage {
   }
 
   static _getDamageTypes(text: string, dmgMatch: string): string[] {
-    const typesRegex = /damage of a type chosen by the (?:.*?): (.*?)\./i;
+    const typesRegex = /damage of a type chosen by (?:the )?[^:.]*?: (.*?)\./i;
     const typesMatch = typesRegex.exec(text);
 
     const result = new Set<string>();

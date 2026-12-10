@@ -180,6 +180,11 @@ describe("DDBMonsterDamage._getDamageTypes", () => {
     expect(types).toHaveLength(5);
   });
 
+  it("extracts the fallback list when a named creature chooses the type", () => {
+    const text = "take 9 (2d8) damage of a type chosen by Testa: acid, cold, or necrotic.";
+    expect(DDBMonsterDamage._getDamageTypes(text, "")).toEqual(["acid", "cold", "necrotic"]);
+  });
+
   it("returns empty array for unknown type", () => {
     expect(DDBMonsterDamage._getDamageTypes("", "unknowntype")).toEqual([]);
   });

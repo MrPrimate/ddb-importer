@@ -2191,7 +2191,9 @@ ${this.data.system.description.value}
    * on a DC 13 Strength saving throw or be knocked prone", or the same in one sentence ("takes an
    * extra 18 (4d8) lightning damage, and the target must succeed on ... or be stunned"): the save
    * decides only the condition, so the extra damage the save rolls lands in full on a success too,
-   * as the dnd5e SRD Boar's Charge has it. A save that itself deals the extra damage ("must succeed
+   * as the dnd5e SRD Boar's Charge has it. The same holds for damage the save's own sentence deals
+   * first ("The target takes 18 (4d8) psychic damage, and it must succeed on a DC 14 Intelligence
+   * saving throw or be stunned"). A save that itself deals the extra damage ("must succeed
    * ... or take an extra 3 (1d6)") or that others make keeps "none".
    */
   get #extraDamageIgnoresSave(): boolean {
@@ -2203,7 +2205,12 @@ ${this.data.system.description.value}
     // a save made by a group ("each creature that can see the attack ... must succeed") is not the
     // hit target's, so the extra damage is not what it rolls
     const lead = text.slice(0, save.index);
-    if ((/\beach\b/i).test(lead.slice(lead.lastIndexOf(".") + 1))) return false;
+    const leadSentence = lead.slice(lead.lastIndexOf(".") + 1);
+    if ((/\beach\b/i).test(leadSentence)) return false;
+    // "The target takes 18 (4d8) psychic damage, and it must succeed ... or be stunned": damage
+    // that the sentence deals before its save, with no failure or success deciding it
+    if ((/\btakes (?:\d+ \(\d+d\d+[^)]*\)|\d+d\d+(?:\s*[-+]\s*\d+)?) \w+ damage,? and\b/i).test(leadSentence)
+      && !(/\bfail|\bsuccess|\bsucceed|\bif\b/i).test(leadSentence)) return true;
     return (/\b(?:takes?|deals?) an extra \d+ \(\d+d\d+/i).test(lead);
   }
 

@@ -330,6 +330,7 @@ describe("DDBDescriptions.parseStatusCondition", () => {
 
   it.each([
     ["damage with a modifier before the condition", "Each creature must succeed on a DC 15 Intelligence saving throw or take 22 (4d8 + 4) psychic damage and be stunned for 1 minute.", "stunned", "15"],
+    ["damage followed by falling prone", "Each creature nearby must succeed on a DC 13 Dexterity saving throw or take 7 (2d6) bludgeoning damage and fall prone.", "prone", "13"],
     ["a hit that grapples with no save", "Hit: 13 (2d8 + 4) bludgeoning damage, and the target is grappled (escape DC 16).", "grappled", ""],
   ])("reads %s", (_label, text, condition, dc) => {
     const result = DDBDescriptions.parseStatusCondition({ text });
