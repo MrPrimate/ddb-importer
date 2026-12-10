@@ -501,6 +501,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Uncanny Smell": "Keen Senses",
     "Turn Resistance Aura": "Turn Resistance",
     "Yellow Blossom": "Ongoing Damage",
+    "Elf": "Fey Ancestry",
+    "Elven": "Fey Ancestry",
     "World-Shaking Movement": "Status Rider",
     "Grasping Root": "Ongoing Damage",
     "Whelm": "Ongoing Damage",
