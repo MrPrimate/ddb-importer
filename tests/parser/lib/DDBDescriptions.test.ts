@@ -1575,10 +1575,32 @@ describe("DDBDescriptions.saveDisadvantage", () => {
   });
 
   it.each([
+    ["Hit: 7 (2d6) Psychic damage, and the target has disadvantage on Wisdom saving throws until the end of the warden's next turn.", ["wis"], "sourceEnd"],
+    ["Each creature must make a DC 11 Charisma saving throw, taking 5 (2d4) damage on a failed save. A target that fails also has disadvantage on Constitution saving throws until the end of its next turn.", ["con"], "targetEnd"],
+    ["Hit: 7 (2d6) Cold damage, and the target has Disadvantage on Strength and Dexterity saving throws until the end of its next turn.", ["str", "dex"], "targetEnd"],
+  ])("reads the named abilities' save Disadvantage: %s", (text, saves, expiry) => {
+    expect(DDBDescriptions.saveDisadvantage(text)).toMatchObject({ ridesOn: null, expiry, saves, deathSaves: false });
+  });
+
+  it("reads the abilities from the sentence whose penalty it took", () => {
+    const text = "The warden has disadvantage on Wisdom saving throws against spells. Hit: 7 (2d6) Cold damage, and the target has disadvantage on Constitution saving throws until the end of its next turn.";
+    expect(DDBDescriptions.saveDisadvantage(text)).toMatchObject({ saves: ["con"] });
+  });
+
+  it("reads every save's Disadvantage with every ability and death saves", () => {
+    expect(DDBDescriptions.saveDisadvantage("Hit: 7 (2d6) Necrotic damage, and the target has disadvantage on saving throws until the start of the warden's next turn."))
+      .toMatchObject({ saves: ["str", "dex", "con", "int", "wis", "cha"], deathSaves: true });
+  });
+
+  it.each([
     "Hit: 7 (2d6) Cold damage, and the target has Disadvantage on saving throws to maintain Concentration until the end of its next turn.",
     "Hit: 7 (2d6) Fire damage, and the target has disadvantage on saving throws against spells for 1 minute.",
     "Failure: The target has disadvantage on saving throws and ability checks that use Wisdom for the duration.",
     "The warden has disadvantage on saving throws until the end of its next turn.",
+    "Hit: 7 (2d6) Fire damage, and the target has disadvantage on Wisdom saving throws against being frightened for 1 minute.",
+    "The warden has disadvantage on Wisdom saving throws until the end of its next turn.",
+    "On a failure, the target suffers one of the following effects of the warden's choice: Sickly. The target has disadvantage on Constitution saving throws.",
+    "Creatures that are cursed by the warden (see Test Blade) have disadvantage on Charisma saving throws.",
   ])("leaves saves in particular and the monster's own penalty: %s", (text) => {
     expect(DDBDescriptions.saveDisadvantage(text)).toBeNull();
   });

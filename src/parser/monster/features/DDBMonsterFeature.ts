@@ -3406,10 +3406,10 @@ ${this.data.system.description.value}
   /**
    * A feature giving its target Disadvantage on attack rolls ("the target's Speed is halved, and it
    * has Disadvantage on attack rolls"), and on the ability checks and saving throws listed with
-   * them, or on every saving throw alone ("the target has disadvantage on saving throws until the
-   * start of its next turn"), as dnd5e's roll modes. Placed as the lost Reactions
-   * are: on the condition it rides on, else on the speed penalty's effect when it lasts as long,
-   * else on an effect of its own. A feature with an effect already setting the attack mode, or for
+   * them, or on saving throws alone ("the target has disadvantage on saving throws until the start
+   * of its next turn", "on Wisdom saving throws"), as dnd5e's roll modes. Placed as the lost Reactions
+   * are: on the condition it rides on, else on the speed penalty's effect when it lasts as long or
+   * names no duration of its own, else on an effect of its own. A feature with an effect already setting the attack mode, or for
    * saves alone a save mode (an enricher's, a condition's own) is left alone.
    */
   #generateAttackDisadvantageEffect() {
@@ -3419,9 +3419,7 @@ ${this.data.system.description.value}
     const text = this.#riderText(linkType);
     const attack = DDBDescriptions.attackDisadvantage(text);
     const savesOnly = attack ? null : DDBDescriptions.saveDisadvantage(text);
-    const penalty = attack ?? (savesOnly
-      ? { ...savesOnly, checks: false, saves: DICTIONARY.actor.abilities.map((ability) => ability.value), deathSaves: true }
-      : null);
+    const penalty = attack ?? (savesOnly ? { ...savesOnly, checks: false } : null);
     if (!penalty) return;
     const handled = this.data.effects.some((effect) => (effect.system?.changes ?? [])
       .some((change) => attack
@@ -3450,8 +3448,11 @@ ${this.data.system.description.value}
       return;
     }
     const speed = this.#speedEffect;
-    // a native expiry ends both at the same moment, whatever round count each sentence gave
-    const speedEffect = speed && speed.expiry === penalty.expiry && (speed.expiry || speed.seconds === penalty.seconds)
+    // a native expiry ends both at the same moment, whatever round count each sentence gave; a
+    // penalty whose clause names no duration ("it has disadvantage on Dexterity saving throws, and
+    // it can't use reactions for 1 minute") takes the speed penalty's
+    const untimed = !penalty.expiry && !penalty.seconds;
+    const speedEffect = speed && (untimed || (speed.expiry === penalty.expiry && (speed.expiry || speed.seconds === penalty.seconds)))
       ? this.data.effects.find((effect) => effect._id === speed.id)
       : undefined;
     if (speedEffect) {

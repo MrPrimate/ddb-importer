@@ -1586,15 +1586,30 @@ export default class DDBDescriptions {
   }
 
   /**
-   * A feature giving its target Disadvantage on every saving throw for a while, with no attack rolls
-   * in the list: "the target has disadvantage on saving throws until the start of the soul monger's
-   * next turn". Read as noReactions reads a lost Reaction. Saves against or for something in
-   * particular ("against spells", "to maintain Concentration", "that use Intelligence"), a list with
-   * ability checks and one the monster picks from are not every save, so they are left out.
+   * A feature giving its target Disadvantage on saving throws for a while, with no attack rolls in
+   * the list: every save ("the target has disadvantage on saving throws until the start of the soul
+   * monger's next turn") or the abilities it names ("the target has disadvantage on Wisdom saving
+   * throws until the end of the skum's next turn"), as `saves`. Read as noReactions reads a lost
+   * Reaction. Saves against or for something in particular ("against spells", "to maintain
+   * Concentration", "that use Intelligence"), a list with ability checks and one the monster picks
+   * from are left out.
    */
-  static saveDisadvantage(text: string): IDDBNoReactions | null {
-    const list = "\\b(?:has|have) Disadvantage on (?:all )?saving throws\\b(?! (?:against|to|made|that|for|and ability|or)\\b)(?![^.]*\\bchoice\\b)";
-    return DDBDescriptions.#targetPenalty(text, list)?.penalty ?? null;
+  static saveDisadvantage(text: string): (IDDBNoReactions & { saves: string[]; deathSaves: boolean }) | null {
+    const guard = "(?! (?:against|to|made|that|for|and ability|or)\\b)(?![^.]*\\bchoice\\b)";
+    const all = DDBDescriptions.#targetPenalty(text, `\\b(?:has|have) Disadvantage on (?:all )?saving throws\\b${guard}`);
+    if (all) return { ...all.penalty, saves: DICTIONARY.actor.abilities.map((ability) => ability.value), deathSaves: true };
+    // a list of curse options ("one of the following effects of the hag's choice") puts each
+    // ability's penalty in a different option
+    if ((/\bone of the following\b/i).test(text)) return null;
+    const abilities = DDBDescriptions.SAVE_ABILITY_NAMES;
+    const listed = `(?:(?:${abilities})(?:,? (?:and|or) |, )?)+`;
+    const found = DDBDescriptions.#targetPenalty(text, `\\b(?:has|have) Disadvantage on ${listed} saving throws\\b${guard}`);
+    // "Creatures that are cursed by the knight (see Pact Saber) have ...": the curse, and its
+    // penalty, come from the feature named
+    if (!found || (/\(see [^)]+\)/i).test(found.before)) return null;
+    const names = new RegExp(`Disadvantage on (${listed}) saving throws`, "i").exec(found.matched)?.[1] ?? "";
+    const saves = DDBDescriptions.saveAbilityKeys(...(names.match(new RegExp(abilities, "gi")) ?? []));
+    return saves.length > 0 ? { ...found.penalty, saves, deathSaves: false } : null;
   }
 
   /**
@@ -1638,7 +1653,7 @@ export default class DDBDescriptions {
     }) ?? null;
   }
 
-  static #targetPenalty(text: string, loses: string): { penalty: IDDBNoReactions; after: string; before: string } | null {
+  static #targetPenalty(text: string, loses: string): { penalty: IDDBNoReactions; after: string; before: string; matched: string } | null {
     const plain = utils.nameString(text).replace(DDBDescriptions.GLUED_SENTENCE, " ");
     const named = `(?:${DDBDescriptions.#PENALTY_SUBJECTS})`;
     const regex = new RegExp(`(?:(?<subject>${named}|\\bit|\\bthey)(?: also)? )?${loses}`, "i");
@@ -1700,6 +1715,7 @@ export default class DDBDescriptions {
         },
         after,
         before,
+        matched: match[0],
       };
     }
     return null;
