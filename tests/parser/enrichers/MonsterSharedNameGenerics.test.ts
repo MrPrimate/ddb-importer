@@ -74,6 +74,13 @@ import DetectInvisibility from "../../../src/parser/enrichers/monster/Tressym/De
 import PealOfThunder from "../../../src/parser/enrichers/monster/YanCBin/PealOfThunder";
 import ReducedThreat from "../../../src/parser/enrichers/monster/Generic/ReducedThreat";
 import MinimumArmorClass from "../../../src/parser/enrichers/monster/Generic/MinimumArmorClass";
+import ThrownUrn from "../../../src/parser/enrichers/monster/ReducedthreatWight/ThrownUrn";
+import AdhesiveBlossoms from "../../../src/parser/enrichers/monster/ThornSlinger/AdhesiveBlossoms";
+import AquaticInvisibility from "../../../src/parser/enrichers/monster/Nereid/AquaticInvisibility";
+import ArrowCatchingShield from "../../../src/parser/enrichers/monster/JarlGrugnur/ArrowCatchingShield";
+import ChannelDivinityTurnUndead from "../../../src/parser/enrichers/monster/ErkyTimbers/ChannelDivinityTurnUndead";
+import WaterLash from "../../../src/parser/enrichers/monster/Nereid/WaterLash";
+import DrowningHypnosis from "../../../src/parser/enrichers/monster/Kelpie/DrowningHypnosis";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1588,5 +1595,124 @@ describe("MinimumArmorClass", () => {
 
   it("leaves other wording to the parser", () => {
     expect(feature(MinimumArmorClass, "Barkskin", "The test thrall's skin is rough.").effects).toEqual([]);
+  });
+});
+
+describe("ReducedthreatWight ThrownUrn", () => {
+  const TEXT = "Hit: 2 (1d4) bludgeoning damage. Whoever then touches an urn rolls a DC 12 Wisdom saving throw, taking 7 (2d6) necrotic damage on a failure.";
+
+  it("keeps the hit's damage on the attack and makes the parser's save the touch's save", async () => {
+    const e = feature(ThrownUrn, "Thrown Urn", TEXT);
+    expect((e.activity?.data as { damage?: I5eActivityDamage } | undefined)?.damage?.parts).toMatchObject([{ number: 1, denomination: 4, types: ["bludgeoning"] }]);
+    const save = { name: "Save", type: "save", activation: { type: "action", value: 1, condition: "" }, range: {}, damage: { includeBase: true, onSave: "half", parts: [] } };
+    e.document = { system: { activities: { attack: { type: "attack" }, save } }, effects: [] };
+    await e.cleanup();
+    expect(save.name).toBe("Touch Urn");
+    expect(save.activation).toMatchObject({ type: "special", value: null });
+    expect(save.range).toMatchObject({ override: true, units: "any" });
+    expect(save.damage).toMatchObject({ includeBase: false, onSave: "none", parts: [{ number: 2, denomination: 6, types: ["necrotic"] }] });
+  });
+
+  it("leaves an urn with no touch clause to the parser", () => {
+    expect(feature(ThrownUrn, "Thrown Urn", "Hit: 2 (1d4) bludgeoning damage.").activity).toBeNull();
+  });
+});
+
+describe("ThornSlinger AdhesiveBlossoms", () => {
+  it("keeps the parsed activities and adds end of turn damage to every grappled creature", () => {
+    const e = feature(AdhesiveBlossoms, "Adhesive Blossoms", "The test vine sticks to whatever brushes it, and a Small creature stuck to it is grappled (escape DC 10). At the end of each of the test vine's turns, anything grappled by it takes 2 (1d4) poison damage.");
+    expect(e.activity).toMatchObject({ name: "Adhere" });
+    expect(e.keepParsedActivities).toBe(true);
+    const [damage] = e.additionalActivities;
+    expect(damage.init).toEqual({ name: "Grappled Damage", id: "ddbAdhesiveAcid1", type: "damage" });
+    expect(damage.build).toMatchObject({
+      activationOverride: { type: "turnEnd" },
+      targetOverride: { affects: { count: "" } },
+      rangeOverride: { units: "self" },
+      damageParts: [{ number: 1, denomination: 4, types: ["poison"] }],
+    });
+  });
+
+  it("adds nothing when there is no turn damage", () => {
+    expect(feature(AdhesiveBlossoms, "Adhesive Blossoms", "Anything stuck to the test vine is grappled (escape DC 10).").additionalActivities).toEqual([]);
+  });
+});
+
+describe("Nereid AquaticInvisibility", () => {
+  it("applies Invisible to itself with no duration", () => {
+    const e = feature(AquaticInvisibility, "Aquatic Invisibility", "While underwater, the test sprite can make itself invisible as a bonus action until it surfaces.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetType: "self", activationCondition: "While immersed in water", data: { duration: { units: "perm" } } });
+    expect(e.effects[0]).toMatchObject({ name: "Aquatic Invisibility", statuses: ["Invisible"], options: { durationSeconds: null } });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(AquaticInvisibility, "Aquatic Invisibility", "The test sprite swims well.").effects).toEqual([]);
+  });
+});
+
+describe("JarlGrugnur ArrowCatchingShield", () => {
+  it("gives a standing AC bonus against ranged attacks, AC5e first and a disabled toggle without it", () => {
+    const [ac5e, toggle] = feature(ArrowCatchingShield, "Arrow-Catching Shield", "The test jarl gains a +3 bonus to AC against ranged attacks while carrying this shield.").effects;
+    expect(ac5e).toMatchObject({ ac5eOnly: true, options: { transfer: true } });
+    expect(ac5e.ac5eChanges?.[0]).toMatchObject({ key: "flags.automated-conditions-5e.modifyAC", value: "bonus=3; actionType.rwak || actionType.rsak" });
+    expect(toggle).toMatchObject({ ac5eNever: true, options: { transfer: true, disabled: true } });
+    expect(toggle.changes?.[0]).toMatchObject({ key: "system.attributes.ac.bonus", value: "3" });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(ArrowCatchingShield, "Arrow-Catching Shield", "The test jarl can block an arrow.").effects).toEqual([]);
+  });
+});
+
+describe("ErkyTimbers ChannelDivinityTurnUndead", () => {
+  const TEXT = "The test priest raises a charm, and each undead standing within 20 feet that notices it rolls a Wisdom saving throw. A creature that fails is turned. The priest gets this once after each short or long rest.";
+
+  it("makes a Wisdom save around the caster, once per short rest, applying Turned", () => {
+    const e = feature(ChannelDivinityTurnUndead, "Channel Divinity: Turn Undead", TEXT);
+    expect(e.type).toBe("save");
+    expect(e.activity).toMatchObject({
+      addItemConsume: true,
+      data: {
+        save: { ability: ["wis"], dc: { calculation: "wis" } },
+        target: { affects: { type: "creature", choice: true, special: "Undead" }, template: { type: "radius", size: "20" } },
+      },
+    });
+    expect(e.override?.uses).toEqual({ spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll" }] });
+    expect(e.effects[0]).toMatchObject({ name: "Turned", options: { durationSeconds: 60 } });
+  });
+
+  it("spends no use when the text gives no rest limit", () => {
+    const e = feature(ChannelDivinityTurnUndead, "Channel Divinity: Turn Undead", "Each undead within 20 feet of the test priest rolls a Wisdom saving throw.");
+    expect(e.activity).toMatchObject({ addItemConsume: false });
+    expect(e.override).toBeNull();
+  });
+
+  it("leaves other wording to the parser", () => {
+    const e = feature(ChannelDivinityTurnUndead, "Channel Divinity: Turn Undead", "The test priest prays.");
+    expect(e.type).toBeNull();
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("Nereid WaterLash", () => {
+  it("strikes one creature in range instead of covering the cube", () => {
+    const e = feature(WaterLash, "Water Lash", "The test sprite raises a 5-foot cube of water within 40 feet and has it strike one target, which rolls a DC 12 Strength saving throw.");
+    expect(e.activity).toMatchObject({ noTemplate: true, targetType: "creature", targetCount: "1", rangeType: "spec", rangeSpecial: "A target within 5 feet of a cube of water within 40 feet" });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(WaterLash, "Water Lash", "The test sprite splashes a creature.").activity).toBeNull();
+  });
+});
+
+describe("Kelpie DrowningHypnosis", () => {
+  it("times the save with concentration for the printed minutes", () => {
+    const e = feature(DrowningHypnosis, "Drowning Hypnosis", "A failed DC 10 Wisdom saving throw leaves the target charmed for as long as the test kelpie maintains concentration, up to 5 minutes.");
+    expect(e.activity).toEqual({ data: { duration: { value: "5", units: "minute", concentration: true } } });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(DrowningHypnosis, "Drowning Hypnosis", "The test kelpie hums.").activity).toBeNull();
   });
 });
