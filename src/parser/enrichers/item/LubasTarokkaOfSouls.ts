@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Luba's Tarokka of Souls (Tasha's Cauldron of Everything), as the official copy: six divination
@@ -31,7 +31,7 @@ export default class LubasTarokkaOfSouls extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        range: { value: "15", units: "ft", special: "", override: true },
+        range: feetRange("15"),
         duration: activityDuration({ units: "hour", value: "1" }),
       },
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Retaliating Bloom Shield (The Griffon's Saddlebag: Book One): once per dusk (DDB's use), when a Large
@@ -27,7 +27,7 @@ export default class RetaliatingBloomShield extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         damage: { onSave: "half" },
         duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,

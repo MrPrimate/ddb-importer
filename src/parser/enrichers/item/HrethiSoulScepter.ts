@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Four charge-fed properties; DDB carries no charges for the rod. The parser's primary becomes
@@ -31,7 +31,7 @@ export default class HrethiSoulScepter extends DDBEnricherData {
       data: {
         attack: { ability: "none", type: { value: "ranged", classification: "spell" } },
         damage: { includeBase: false },
-        range: { override: true, value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };

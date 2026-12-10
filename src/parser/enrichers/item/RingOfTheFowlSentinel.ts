@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Ring of the Fowl Sentinel (The Griffon's Saddlebag: Book One): a Magic action taps the ring to the
@@ -15,7 +16,7 @@ export default class RingOfTheFowlSentinel extends DDBEnricherData {
       activationCondition: "A chicken or rooster that isn't Hostile toward you. Only one creature can be charmed by the ring at a time; tapping it again ends the condition without a cry",
       overrideActivation: true,
       data: {
-        range: { value: "", units: "touch", special: "", override: true },
+        range: activityRange({ units: "touch", value: "" }),
       } as Partial<I5eActivity>,
     };
   }

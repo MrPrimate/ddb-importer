@@ -7,7 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Liliana's Rose (Tales from the Shadows), carried:
@@ -75,7 +75,7 @@ export default class LilianasRose extends DDBEnricherData {
             ? "After the prick, touch the rose to a creature; you can't heal the rose's damage until these temporary hit points are gone"
             : "After the prick, touch the rose to a creature",
         },
-        rangeOverride: { override: true, value: null, units: "touch", special: "" },
+        rangeOverride: touchRange(),
         targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       })),
       itemFeature("Inspiration of the Muse", {

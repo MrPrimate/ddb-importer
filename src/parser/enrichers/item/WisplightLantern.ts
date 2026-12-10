@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wisplight Lantern (The Griffon's Saddlebag: Book One): a fuelless Hooded Lantern whose blue flame sheds
@@ -22,7 +22,7 @@ export default class WisplightLantern extends DDBEnricherData {
       noeffect: true,
       data: {
         duration: instantDuration(),
-        range: { value: "", units: "self", special: "", override: true },
+        range: activityRange({ units: "self", value: "" }),
         target: {
           override: true,
           affects: { count: "", type: "creature", choice: false, special: "Undead not behind Total Cover" },

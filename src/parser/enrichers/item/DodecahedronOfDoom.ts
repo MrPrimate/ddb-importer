@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -36,7 +36,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         damageParts: parts,
         activationOverride: { type: "special", value: null, condition },
         // measured from where the die came to rest, not from the thrower
-        rangeOverride: { override: true, value: null, units: "spec", special: range },
+        rangeOverride: specialRange(range),
         targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
       },
       overrides: {
@@ -75,7 +75,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
       noeffect: true,
       data: {
         roll: { formula: "1d12", prompt: false, visible: true, name: "Doom Roll" },
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         target: { override: true, affects: { type: "space", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: INSTANT,
       },
@@ -90,7 +90,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
       targetCount: 1,
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["temphp"] }),
-        range: { value: "", units: "touch", special: "", override: true },
+        range: activityRange({ units: "touch", value: "" }),
         duration: activityDuration({ units: "hour", value: "1" }),
       },
     });
@@ -101,7 +101,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         data: {
           save: { ability: ["dex"], dc: { calculation: "", formula: "13" } },
           damage: { onSave: "half", parts: force },
-          range: { value: null, units: "spec", special: "The die", override: true },
+          range: specialRange("The die"),
           target: {
             override: true,
             affects: { type: "creature", count: "", choice: false, special: "" },
@@ -123,7 +123,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         noTemplate: false,
         data: {
           duration: activityDuration({ units: "minute", value: "10" }),
-          range: { value: null, units: "spec", special: "The die", override: true },
+          range: specialRange("The die"),
           target: {
             override: true,
             affects: { type: "", count: "", choice: false, special: "" },

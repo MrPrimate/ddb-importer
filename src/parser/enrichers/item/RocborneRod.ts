@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rocborne Rod (The Griffon's Saddlebag: Book One): 5 charges, 1d4 + 1 back at dawn (DDB's). A Magic
@@ -25,7 +25,7 @@ export default class RocborneRod extends DDBEnricherData {
           affects: { type: "creature", count: "", choice: false, special: "Large or smaller creatures" },
           template: { count: "", contiguous: false, type: "cylinder", size: "20", width: "", height: "60", units: "ft" },
         },
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heliana's Guide to Monster Hunting (the item, Heliana's Guide to Monster Hunting: Part 1): Weapon of
@@ -40,7 +40,7 @@ export default class HelianasGuideToMonsterHunting extends DDBEnricherData {
           bonus: "min(1, floor(max(@skills.arc.value, @skills.his.value, @skills.nat.value, @skills.rel.value))) * @attributes.prof - @item.prof.flat",
           type: { value: "melee", classification: "weapon" },
         },
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         duration: instantDuration(),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", types: ["bludgeoning"] })] },
       } as Partial<I5eActivity>,

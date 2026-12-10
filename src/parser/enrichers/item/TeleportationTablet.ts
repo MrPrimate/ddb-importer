@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Teleportation Tablet (Critical Role: Call of the Netherdeep): studying its sigil sequence for 10
@@ -18,7 +18,7 @@ export default class TeleportationTablet extends DDBEnricherData {
       activationCondition: "On the same plane as the engraved circle: a 10-foot-diameter teleportation circle to it appears in an unoccupied space within 30 feet; the tablet turns to dust",
       addItemConsume: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         // the 10-foot-diameter circle on the ground, placed within the range ("radius" is an emanation)
         target: {
           override: true,

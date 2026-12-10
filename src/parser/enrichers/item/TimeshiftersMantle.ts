@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Timeshifter's Mantle (The Griffon's Saddlebag: Book One): once per dawn (DDB's use), when a Large or
@@ -20,7 +20,7 @@ export default class TimeshiftersMantle extends DDBEnricherData {
       targetType: "creature",
       overrideTarget: true,
       data: {
-        range: { value: null, units: "spec", special: "The attacker", override: true },
+        range: specialRange("The attacker"),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

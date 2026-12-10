@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Angler's Worldly Fisher (The Griffon's Saddlebag: Book Two): the command word casts the line at a
@@ -15,7 +16,7 @@ export default class AnglersWorldlyFisher extends DDBEnricherData {
       noTemplate: true,
       overrideTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: {
           override: true,
           affects: { count: "", type: "", choice: false, special: "" },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Egg of Primal Water (The Griffon's Saddlebag: Book Two): an action throws the egg at a point within
@@ -20,7 +20,7 @@ export default class EggOfPrimalWater extends DDBEnricherData {
       activationCondition: "Throw the egg at a point you can see: it shatters into a pool of water up to 40 feet in diameter, the entrance to a 20-foot-deep demiplane of water. Anything left in the water when the pool vanishes is shunted out",
       overrideActivation: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: { override: true, affects: { type: "", count: "", choice: false, special: "" }, template: { type: "radius", size: "20", units: "ft", count: "", contiguous: false } },
         duration: activityDuration({ units: "hour", value: "24" }),
       },

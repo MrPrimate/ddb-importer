@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Rings of the True Companions (The Griffon's Saddlebag: Book Two): when another creature you can see
@@ -26,7 +26,7 @@ export default class RingsOfTheTrueCompanions extends DDBEnricherData {
         uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
         // the text grants it to unattuned wearers
         visibility: { requireMagic: false },
-        range: { value: null, units: "spec", special: "A creature you can see", override: true },
+        range: specialRange("A creature you can see"),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "A creature wearing one of the rings" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: instantDuration(),
       } as Partial<I5eActivity>,

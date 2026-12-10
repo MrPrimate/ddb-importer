@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Camilla's Quicksilver Mirror (The Griffon's Saddlebag: Book Two): while attuned, an action forces
@@ -33,7 +33,7 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
       noTemplate: true,
       targetType: "creature",
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         save: { ability: ["wis"], dc: { calculation: "", formula: "16" } },
         duration: activityDuration({ units: "minute", value: "1" }),

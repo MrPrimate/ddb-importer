@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Collar of the Undead (Grim Hollow Campaign Guide): a Magic action puts the collar on a Humanoid
@@ -27,7 +27,7 @@ export default class CollarOfTheUndead extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         duration: specialDuration("Until the collar is removed or the creature is destroyed"),
       } as Partial<I5eActivity>,
     };

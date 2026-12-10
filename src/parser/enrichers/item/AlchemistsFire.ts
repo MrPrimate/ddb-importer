@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 export default class AlchemistsFire extends DDBEnricherData {
 
@@ -35,7 +35,7 @@ export default class AlchemistsFire extends DDBEnricherData {
         activationCondition: "In place of one attack of the Attack action",
         noTemplate: true,
         data: {
-          range: { value: "20", units: "ft", special: "", override: true },
+          range: feetRange("20"),
           target: {
             override: true,
             prompt: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Galvanic Steelsnare (The Griffon's Saddlebag: Book One): a magic Net with the Heavy property. Thrown
@@ -38,7 +38,7 @@ export default class GalvanicSteelsnare extends DDBEnricherData {
       targetType: "creature",
       targetCount: "1",
       data: {
-        range: { value: "15", units: "ft", special: "", override: true },
+        range: feetRange("15"),
         save: { ability: ["dex"], dc: { calculation: "", formula: "8 + @abilities.dex.mod + @prof" } },
         damage: { onSave: "none", parts: [] },
         duration: specialDuration("Until freed"),
@@ -58,7 +58,7 @@ export default class GalvanicSteelsnare extends DDBEnricherData {
     }, {
       generateDamage: true,
       activationOverride: { type: "bonus", value: 1, condition },
-      rangeOverride: { override: true, value: "30", units: "ft", special: "" },
+      rangeOverride: feetRange("30"),
       targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
     });
     return [

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Incendiary Coal (Northlands Worldbook): breathe on it and throw it up to 30 feet (Ignite, spending
@@ -21,7 +21,7 @@ export default class IncendiaryCoal extends DDBEnricherData {
       activationType: "action",
       overrideActivation: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: {
           override: true,
           affects: { count: "", type: "", choice: false, special: "" },

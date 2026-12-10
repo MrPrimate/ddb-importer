@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Ring of Winter (Tomb of Annihilation), a sentient artifact: 12 charges, all back at dawn.
@@ -44,7 +44,7 @@ export default class RingOfWinter extends DDBEnricherData {
       addItemConsume: true,
       data: {
         duration: activityDuration({ units: "perm", special: "Until you use the ring to end it" }),
-        range: { value: "300", units: "ft", special: "", override: true },
+        range: feetRange("300"),
         target: {
           override: true,
           affects: { type: "", count: "", choice: false, special: "" },
@@ -62,7 +62,7 @@ export default class RingOfWinter extends DDBEnricherData {
       itemConsumeValue: `${charges}`,
       data: {
         duration: activityDuration({ units: "hour", value: "24", special: "Or until it drops to 0 hit points" }),
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         target: {
           override: true,
           affects: { type: "space", count: "1", choice: false, special: "An unoccupied space" },

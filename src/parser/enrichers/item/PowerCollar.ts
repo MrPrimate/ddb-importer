@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Power Collar (The Griffon's Saddlebag: Book Two): an action puts it on a willing Medium or smaller
@@ -22,7 +22,7 @@ export default class PowerCollar extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "A willing Medium or smaller creature" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: permanentDuration(),
       } as Partial<I5eActivity>,

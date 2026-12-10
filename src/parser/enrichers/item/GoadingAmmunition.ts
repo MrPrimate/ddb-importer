@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /** Goading Arrows/Bolts/Needles/Bullets: a hit forces a save or the target loses its Reaction. */
 export default class GoadingAmmunition extends DDBEnricherData {
@@ -19,7 +20,7 @@ export default class GoadingAmmunition extends DDBEnricherData {
           activationCondition: "When this ammunition hits and deals damage",
           noConsumeTargets: true,
           noTemplate: true,
-          data: { range: { units: "spec" } },
+          data: { range: rangePatch({ units: "spec" }) },
         },
       },
     ];

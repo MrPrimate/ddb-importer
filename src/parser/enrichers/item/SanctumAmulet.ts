@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemUses } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Sanctum Amulet (Bigby Presents: Glory of the Giants): resistance to necrotic damage (DDB's) and
@@ -28,7 +29,7 @@ export default class SanctumAmulet extends DDBEnricherData {
       targetType: "creature",
       targetCount: "1",
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Brambleheart Quiver. DDB ships it as a container, but a container can hold no activities, so it
@@ -78,7 +79,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "Part of the Thorn Command: centred on a point within 5 feet of the target" },
-        rangeOverride: { value: "5", units: "ft" },
+        rangeOverride: rangePatch({ units: "ft", value: "5" }),
         targetOverride: {
           affects: { type: "", count: "", choice: false },
           template: { type: "radius", size: "20", units: "ft", count: "1", contiguous: false, width: "", height: "" },

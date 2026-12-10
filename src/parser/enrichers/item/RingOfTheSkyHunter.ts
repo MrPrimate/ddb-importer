@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of the Sky Hunter (Humblewood Tales): 3 charges, 1d3 at dawn (DDB gave no recovery). Stooping
@@ -37,7 +37,7 @@ export default class RingOfTheSkyHunter extends DDBEnricherData {
         attack: { ability: "none", type: { value: "ranged", classification: "weapon" } },
         // attacks skip the default attunement gate, but this one is all magic
         visibility: { requireMagic: true },
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         duration: instantDuration(),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["piercing"], scalingNumber: 2 })] },
       } as Partial<I5eActivity>,

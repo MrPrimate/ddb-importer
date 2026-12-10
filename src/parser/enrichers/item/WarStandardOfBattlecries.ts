@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * War Standard of Battlecries (The Griffon's Saddlebag: Book One): a Magic action extends it to 10 feet,
@@ -37,7 +37,7 @@ export default class WarStandardOfBattlecries extends DDBEnricherData {
           value: 1,
           condition: "Extend the standard to its full height, holding it aloft in one hand or planting it upright in an unoccupied space; retrieve a planted standard by entering its space (no action required)",
         },
-        rangeOverride: { override: true, value: null, units: "self", special: "" },
+        rangeOverride: selfRange(),
       }),
       // a combatEnd effect applied out of combat expires on the next time advance: apply it before Initiative is rolled
       itemActivity(WarStandardOfBattlecries.BATTLECRY, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -50,7 +50,7 @@ export default class WarStandardOfBattlecries extends DDBEnricherData {
           value: null,
           condition: "At the start of combat while the standard is extended: after the combatants are in the tracker and before they roll Initiative, apply to you and your allies within 15 feet of the standard",
         },
-        rangeOverride: { override: true, value: null, units: "self", special: "" },
+        rangeOverride: selfRange(),
         targetOverride: emanation,
       }),
       itemActivity(WarStandardOfBattlecries.CHARGE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -66,7 +66,7 @@ export default class WarStandardOfBattlecries extends DDBEnricherData {
           value: 1,
           condition: "Within 15 feet of the extended standard, shout the command word: take the Dash action. Allies within 15 feet of the standard can Dash as a Bonus Action on their next turn",
         },
-        rangeOverride: { override: true, value: null, units: "self", special: "" },
+        rangeOverride: selfRange(),
         targetOverride: { ...emanation, affects: { count: "", type: "ally", choice: false, special: "Your allies within 15 feet of the standard" } } as IDDBActivityBuild["targetOverride"],
       }),
       itemFeature("Change the Emblem", {

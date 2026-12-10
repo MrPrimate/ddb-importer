@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heart of Damned Intervention (The Griffon's Saddlebag: Book Two): fire resistance and Infernal
@@ -106,7 +106,7 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
           summon: { mode: "cr", prompt: true },
           match: { disposition: true },
           profiles: [{ name: "", count: "1", cr: "6", types: ["fiend"] }],
-          range: { value: "60", units: "ft", special: "", override: true },
+          range: feetRange("60"),
           duration: activityDuration({ units: "hour", value: "1" }),
         } as Partial<I5eActivity>,
       }, {

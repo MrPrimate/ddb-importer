@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost } from "./_ItemActivities";
+import { rangePatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Spreading the bag rolls nothing: it places a 5-foot square whose region fires the
@@ -34,11 +35,7 @@ export default class Caltrops extends DDBEnricherData {
             units: "ft",
           },
         },
-        range: {
-          override: true,
-          value: "5",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenEnter"],
@@ -79,12 +76,7 @@ export default class Caltrops extends DDBEnricherData {
             template: {},
           },
           // the square is placed by "Spread Caltrops", so this rolls against whoever entered it
-          rangeOverride: {
-            override: true,
-            value: null,
-            units: "self",
-            special: "",
-          },
+          rangeOverride: selfRange(),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               bonus: "1",

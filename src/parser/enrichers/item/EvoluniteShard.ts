@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Evolunite Shard (Dr Dhrolin's Dictionary of Dinosaurs), filed by DDB as a trinket: touching a
@@ -35,7 +35,7 @@ export default class EvoluniteShard extends DDBEnricherData {
         generateTarget: true,
         generateRange: true,
         activationOverride: { type: "special", value: null, condition: "More than five Evolunite shards used on this creature within 1 hour: the creature uses this (or the GM for it), and reverts after 1 hour" },
-        rangeOverride: { units: "self" },
+        rangeOverride: rangePatch({ units: "self" }),
         targetOverride: { affects: { type: "self", count: "", choice: false }, template: { type: "" } },
       },
       overrides: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sun Eater's Soul (Flee, Mortals!): two features, each three times per dusk on its own uses. A
@@ -24,7 +24,7 @@ export default class SunEatersSoul extends DDBEnricherData {
       noConsumeTargets: true,
       addActivityConsume: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         uses: SunEatersSoul.USES,
         duration: instantDuration(),
       },
@@ -48,7 +48,7 @@ export default class SunEatersSoul extends DDBEnricherData {
           value: null,
           condition: "When you cast a spell that restores hit points to a creature: heal a creature within 30 feet who is attuned to the Sun Eater's Mind, entering the same number as the situational bonus",
         },
-        rangeOverride: { override: true, value: "30", units: "ft", special: "" },
+        rangeOverride: feetRange("30"),
         targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
     ];

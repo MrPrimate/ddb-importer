@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange } from "../data/ActivityShapes";
 
 /**
  * Null Chalk (The Griffon's Saddlebag: Book One): a pouch of 1d4 + 1 sticks (uses at the maximum, 5),
@@ -29,7 +29,7 @@ export default class NullChalk extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        range: { value: "", units: "touch", special: "", override: true },
+        range: activityRange({ units: "touch", value: "" }),
         duration: activityDuration({ units: "hour", value: "8" }),
       } as Partial<I5eActivity>,
     };

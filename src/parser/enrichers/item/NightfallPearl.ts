@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange } from "../data/ActivityShapes";
 
 /**
  * Nightfall Pearl (Explorer's Guide to Wildemount): 10 minutes to activate, making everything within
@@ -19,7 +19,7 @@ export default class NightfallPearl extends DDBEnricherData {
       targetSelf: true,
       addItemConsume: true,
       data: {
-        range: { value: "10", units: "mi", special: "", override: true },
+        range: activityRange({ units: "mi", value: "10" }),
         duration: activityDuration({ units: "hour", value: "24" }),
       },
     };

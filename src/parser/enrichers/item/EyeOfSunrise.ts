@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of Sunrise (Flee, Mortals!): a bonus action toggles red light (10 feet bright, 10 more dim),
@@ -22,7 +22,7 @@ export default class EyeOfSunrise extends DDBEnricherData {
       activationCondition: "Raise the gauntlet; the explosion can be heard 300 feet away",
       overrideActivation: true,
       data: {
-        range: { value: "", units: "self", special: "", override: true },
+        range: activityRange({ units: "self", value: "" }),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Azdarchid Beak Greatsword (Dr Dhrolin's Dictionary of Dinosaurs): an Opportunity Attack made with
@@ -18,7 +19,7 @@ export default class AzdarchidBeakGreatsword extends DDBEnricherData {
         activationType: "reaction",
         activationCondition: "An Opportunity Attack with this weapon: your reach is 10 feet for the attack",
         overrideActivation: true,
-        data: { range: { value: "10", units: "ft", special: "", override: true } } as Partial<I5eActivity>,
+        data: { range: feetRange("10") } as Partial<I5eActivity>,
       },
     }];
   }

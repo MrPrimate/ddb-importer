@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Pipes of Pestilence (Stranger Things: Welcome to the Hellfire Club): a Magic action summons a swarm
@@ -25,7 +25,7 @@ export default class PipesOfPestilence extends DDBEnricherData {
       name: "Play the Pipes",
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         target: { override: true, affects: { type: "space", count: "1", choice: false, special: "An unoccupied space for the swarm of corrupted rats" } },
         duration: specialDuration("While you play the pipes each round as a Magic action"),
       },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * "When a bound creature dies, it's immediately revived with 2d10 Hit Points plus twice the number
@@ -22,7 +23,7 @@ export default class BloodPactPendants extends DDBEnricherData {
       noTemplate: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, type: "healing", scalingMode: "none" }),
-        range: { units: "self" },
+        range: rangePatch({ units: "self" }),
       },
     };
   }
@@ -42,7 +43,7 @@ export default class BloodPactPendants extends DDBEnricherData {
           activationCondition: "Immediately after you are revived by the pact: the other bound creature drops to 0 Hit Points, even through effects that would prevent it.",
           noConsumeTargets: true,
           noTemplate: true,
-          data: { range: { units: "spec", special: "The other bound creature, on the same plane" } },
+          data: { range: rangePatch({ units: "spec", special: "The other bound creature, on the same plane" }) },
         },
       },
     ];

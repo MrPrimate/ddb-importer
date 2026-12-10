@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionTrigger } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 const ONGOING = "Ongoing Save";
 
@@ -63,11 +63,7 @@ export default class WyrmsBreathGrenade extends DDBEnricherData {
             units: "ft",
           },
         },
-        range: {
-          override: true,
-          value: "60",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
         duration: durationPatch({ units: "minute", value: "1", override: true }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({

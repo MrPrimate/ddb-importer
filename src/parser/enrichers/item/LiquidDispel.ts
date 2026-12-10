@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Liquid Dispel (Obojima: Tales from the Tall Grass): thrown at a creature, object or magical effect
@@ -15,7 +15,7 @@ export default class LiquidDispel extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Any spell of 3rd level or lower on the target (a creature, object or magical effect) ends",
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: {
           override: true,
           affects: { type: "creatureOrObject", count: "1", choice: false, special: "" },

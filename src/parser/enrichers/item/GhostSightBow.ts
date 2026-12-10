@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Ghost Sight Bow (Monsters of Drakkenheim): +2 (DDB's). Attuned, the bow makes its own spectral
@@ -48,7 +49,7 @@ export default class GhostSightBow extends DDBEnricherData {
         // are not hidden while unattuned by default, so the spectral arrow asks for it
         data: {
           attack: { ability: "", type: { value: "ranged", classification: "weapon" } },
-          range: { override: false },
+          range: rangePatch({ override: false }),
           visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }),

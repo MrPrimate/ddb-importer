@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { feetRange, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Ethereal Egg (Dr Dhrolin's Dictionary of Dinosaurs): incubated for 2d4 days, it hatches into a
@@ -30,7 +30,7 @@ export default class EtherealEgg extends DDBEnricherData {
         profiles: EtherealEgg.FAMILIARS.map((name) => ({ name, count: "1" })),
         match: { proficiency: false, attacks: false, saves: false, disposition: true },
         bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
-        range: { value: "10", units: "ft", special: "", override: true },
+        range: feetRange("10"),
         duration: permanentDuration(),
       } as Partial<I5eActivity>,
     };

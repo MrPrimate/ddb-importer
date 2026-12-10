@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange } from "../data/ActivityShapes";
 
 /**
  * Merry Berry (The Griffon's Saddlebag: Book One): eating a properly cooked berry gives Advantage for 24
@@ -27,7 +27,7 @@ export default class MerryBerry extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: "", units: "touch", special: "", override: true },
+        range: activityRange({ units: "touch", value: "" }),
         duration: activityDuration({ units: "hour", value: "24" }),
       } as Partial<I5eActivity>,
     };

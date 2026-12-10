@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Volt Gauntlets (The Griffon's Saddlebag: Book One): Unarmed Strikes made with your fists deal Piercing
@@ -22,7 +22,7 @@ export default class VoltGauntlets extends DDBEnricherData {
       activationCondition: "You hit a creature with an Unarmed Strike using the gauntlets. Apply Jolted only on a failure",
       overrideActivation: true,
       data: {
-        range: { value: null, units: "spec", special: "The creature hit", override: true },
+        range: specialRange("The creature hit"),
         damage: { onSave: "full" },
         duration: instantDuration(),
       } as Partial<I5eActivity>,

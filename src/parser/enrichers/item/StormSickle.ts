@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Storm Sickle (The Griffon's Saddlebag: Book One): a magic sickle that slashes blades of storming wind
@@ -25,7 +26,7 @@ export default class StormSickle extends WeaponProperties {
         generateAttack: true,
         generateDamage: true,
         activationOverride: { type: "action", value: 1, condition: "Slash the sickle through the air to send out a blade of storming wind (long range 60 feet)" },
-        rangeOverride: { override: true, value: "20", units: "ft", special: "Long range 60 feet" },
+        rangeOverride: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
         targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
     ];

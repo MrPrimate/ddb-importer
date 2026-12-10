@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Glowing Ember (Humblewood Tales): its command word, spoken within 60 feet, makes the crystal glow
@@ -21,7 +21,7 @@ export default class GlowingEmber extends DDBEnricherData {
       overrideActivation: true,
       noeffect: true,
       data: {
-        range: { value: null, units: "spec", special: "The crystal", override: true },
+        range: specialRange("The crystal"),
         target: {
           override: true,
           affects: { count: "", type: "creature", choice: false, special: "" },

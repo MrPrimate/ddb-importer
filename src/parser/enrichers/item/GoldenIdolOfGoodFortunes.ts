@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Golden Idol of Good Fortunes (Arcana Unleashed, and the "(DMLS)" play-along reprint): augury and
@@ -27,7 +27,7 @@ export default class GoldenIdolOfGoodFortunes extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         duration: instantDuration(),
       },
     };

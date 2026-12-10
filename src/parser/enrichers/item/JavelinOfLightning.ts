@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, rangePatch } from "../data/ActivityShapes";
 
 export default class JavelinOfLightning extends DDBEnricherData {
 
@@ -116,11 +116,7 @@ export default class JavelinOfLightning extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           img: "icons/magic/lightning/bolt-forked-large-blue-yellow.webp",
-          range: {
-            override: true,
-            value: "",
-            units: "self",
-          },
+          range: rangePatch({ units: "self", value: "", override: true }),
           target: {
             override: true,
             affects: {

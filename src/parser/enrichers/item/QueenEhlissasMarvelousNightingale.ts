@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastSpellName, itemUses, shippedItemSpellNames } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * The nightingale's 6 charges (1d6 + 1 back at dawn) pay for its spells by level; Speak with
@@ -29,7 +29,7 @@ export default class QueenEhlissasMarvelousNightingale extends DDBEnricherData {
 
   static AURA_OF_TRUTH: Pick<I5eCastActivity, "activation" | "range"> = {
     activation: { type: "special", value: null, condition: "While the nightingale sings", override: true },
-    range: { value: null, units: "spec", special: "A 15-foot Emanation originating from the nightingale", override: true },
+    range: specialRange("A 15-foot Emanation originating from the nightingale"),
   };
 
   override get type(): IDDBActivityType | null {

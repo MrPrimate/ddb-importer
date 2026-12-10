@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class MartialistsQuarterstaff extends DDBEnricherData {
 
@@ -32,7 +33,7 @@ export default class MartialistsQuarterstaff extends DDBEnricherData {
           generateConsumption: true,
           generateRange: true,
           saveOverride: { ability: ["str"], dc: { calculation: "", formula: "13" } },
-          rangeOverride: { value: "5", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
         },
         overrides: {
           targetType: "creature",

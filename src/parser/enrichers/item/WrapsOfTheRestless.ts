@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wraps of the Restless (The Griffon's Saddlebag: Book Two): resistance to necrotic damage (DDB's;
@@ -49,7 +49,7 @@ export default class WrapsOfTheRestless extends DDBEnricherData {
           value: 1,
           condition: "When you take the Attack action while wearing the wraps, immediately before or after one of your attacks: a piece of the wrapping lashes out",
         },
-        rangeOverride: { override: true, value: "10", units: "ft", special: "" },
+        rangeOverride: feetRange("10"),
         targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
       itemProperty(WrapsOfTheRestless.BLAST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {

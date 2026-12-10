@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Animated Inks (The Pugilist Class; the rarity records by NAME_HINTS): drinking it puts a tattoo of a
@@ -51,7 +51,7 @@ export default class AnimatedInks extends DDBEnricherData {
           value: 1,
           condition: `Magic action: the tattoo moves off your body as a creature of the chosen type up to Challenge Rating ${this.maxCR}, returning as a tattoo after 10 minutes or at 0 Hit Points. Pick the creature you chose when you drank the potion each time. Usable again once 3 days have passed (restore the use by hand)`,
         },
-        rangeOverride: { override: true, value: "60", units: "ft", special: "" },
+        rangeOverride: feetRange("60"),
       }),
     ];
   }

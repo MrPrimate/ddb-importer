@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * A multi-property helm. The parser's single save is the closest match for the beams released
@@ -71,7 +72,7 @@ export default class HelmOfBrilliance extends DDBEnricherData {
           affects: { type: "creature" },
           template: { contiguous: false, type: "radius", size: "60", units: "ft" },
         },
-        range: { override: true, value: null, units: "self", special: "" },
+        range: selfRange(),
       },
     };
   }

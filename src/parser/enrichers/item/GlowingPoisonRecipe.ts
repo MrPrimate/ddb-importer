@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import ReusableHandout from "./_ReusableHandout";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Glowing Poison Recipe (Where Evil Lives): the parsed save describes a dose of the injury poison it
@@ -28,7 +28,7 @@ export default class GlowingPoisonRecipe extends ReusableHandout {
         // the parse read the crafting hour as the duration, and its range as self; the dose reaches
         // the target on whatever weapon or ammunition carries it
         duration: activityDuration({ units: "hour", value: "8" }),
-        range: { value: null, units: "spec", special: "The poisoned weapon's or ammunition's", override: true },
+        range: specialRange("The poisoned weapon's or ammunition's"),
       },
     };
   }

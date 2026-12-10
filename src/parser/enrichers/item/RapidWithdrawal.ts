@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rapid Withdrawal (Obojima: Tales from the Tall Grass): for 1 minute, whenever a hostile creature
@@ -45,7 +45,7 @@ export default class RapidWithdrawal extends DDBEnricherData {
         activationCondition: "When you take damage from a hostile creature: teleport up to 15 feet to an unoccupied space you can see",
         midiUseCondition: "reaction == 'isDamaged'",
         data: {
-          range: { value: "15", units: "ft", special: "", override: true },
+          range: feetRange("15"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

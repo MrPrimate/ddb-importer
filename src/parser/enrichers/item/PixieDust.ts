@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Pixie Dust: the creature it is sprinkled on flies and hovers for 1 minute. DDB ships the speed
@@ -25,7 +25,7 @@ export default class PixieDust extends DDBEnricherData {
           affects: { count: "1", type: "creature", choice: false, special: "Yourself or a creature you can see" },
           template: {},
         },
-        range: { override: true, value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
         duration: durationPatch({ units: "minute", value: "1", special: "" }),
       },
     };

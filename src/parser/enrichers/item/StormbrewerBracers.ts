@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stormbrewer Bracers (The Griffon's Saddlebag: Book Two): when you roll initiative they start to
@@ -23,7 +23,7 @@ export default class StormbrewerBracers extends DDBEnricherData {
       targetCount: "3",
       noTemplate: true,
       data: {
-        range: { value: "10", units: "ft", special: "", override: true },
+        range: feetRange("10"),
         duration: instantDuration(),
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["lightning"] })] },
       } as Partial<I5eActivity>,

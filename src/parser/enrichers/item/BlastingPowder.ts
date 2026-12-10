@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Blasting Powder (Explorer's Guide to Wildemount): an ignited pouch explodes, each creature within
@@ -18,7 +19,7 @@ export default class BlastingPowder extends DDBEnricherData {
       // the usage dialog reads the maximum as the scaling value, the first pouch included
       addConsumptionScalingMax: "8",
       data: {
-        range: { value: null, units: "spec", special: "Where the pouch explodes", override: true },
+        range: specialRange("Where the pouch explodes"),
         target: {
           override: true,
           prompt: true,

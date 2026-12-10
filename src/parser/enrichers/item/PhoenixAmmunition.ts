@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Phoenix Ammunition (The Griffon's Saddlebag: Book One): +1 ammunition (DDB's) that deals Fire damage
@@ -28,7 +28,7 @@ export default class PhoenixAmmunition extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        range: { value: null, units: "spec", special: "The creature hit", override: true },
+        range: specialRange("The creature hit"),
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "fire" })] },
         duration: instantDuration(),
       } as Partial<I5eActivity>,

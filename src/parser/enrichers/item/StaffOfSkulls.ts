@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { shippedItemSpellNames } from "./_ItemActivities";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The three AU Staff of Skulls variants share one enricher and branch on the item name. The
@@ -22,7 +23,7 @@ export default class StaffOfSkulls extends DDBEnricherData {
         return [
           {
             init: { name: "Chatter (Impose Disadvantage)", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
-            build: { generateActivation: true, generateConsumption: false, generateRange: true, generateTarget: true, rangeOverride: { value: "30", units: "ft", special: "" } },
+            build: { generateActivation: true, generateConsumption: false, generateRange: true, generateTarget: true, rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }) },
             overrides: { targetType: "creature", activationType: "reaction", activationCondition: "A creature you can see within 30 feet makes an attack roll", noTemplate: true },
           },
         ];
@@ -39,7 +40,7 @@ export default class StaffOfSkulls extends DDBEnricherData {
               saveOverride: { ability: ["con"], dc: { calculation: "", formula: "17" } },
               onSave: "half",
               damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 8, type: "necrotic", scalingMode: "none" })],
-              rangeOverride: { value: "60", units: "ft", special: "" },
+              rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
             },
             overrides: { targetType: "creature", activationType: "action", addItemConsume: true, noTemplate: true },
           },

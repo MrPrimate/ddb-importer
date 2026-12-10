@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU 2024: the doll levitates within 30 feet for a minute and can be moved or dismissed.
@@ -22,7 +22,7 @@ export default class SpellSlingersPuppet extends DDBEnricherData {
       activationType: "bonus",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30" }),
         duration: durationPatch({ units: "minute", value: "1" }),
         enchant: {
           self: true,
@@ -44,7 +44,7 @@ export default class SpellSlingersPuppet extends DDBEnricherData {
           generateTarget: true,
           generateConsumption: false,
           activationOverride: { type: "bonus", value: 1, condition: "While the doll levitates" },
-          rangeOverride: { value: "30", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "30" }),
         },
         overrides: {
           id: SpellSlingersPuppet.MOVE_ID,

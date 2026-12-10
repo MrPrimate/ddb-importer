@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 interface IPaintedStone {
   /** what the stone does, for its effect */
@@ -46,7 +46,7 @@ export default class PaintedStones extends DDBEnricherData {
       description: "Immune to the Frightened and Charmed conditions.",
       duration: { value: "1", units: "minute" },
       build: {
-        rangeOverride: { override: true, value: "30", units: "ft", special: "" },
+        rangeOverride: feetRange("30"),
         targetOverride: { override: true, affects: { type: "creature", count: "2", choice: false, special: "You and one willing creature you can see" }, template: {} } as IDDBActivityBuild["targetOverride"],
       },
     },
@@ -133,7 +133,7 @@ export default class PaintedStones extends DDBEnricherData {
             },
           }, {
             activationOverride: { type: "reaction", value: 1, condition: "While the umber stone's effect lasts; the spike hits automatically" },
-            rangeOverride: { override: true, value: "60", units: "ft", special: "" },
+            rangeOverride: feetRange("60"),
             targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
           }),
         ];

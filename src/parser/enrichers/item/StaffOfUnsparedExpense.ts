@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck } from "./_ItemActivities";
 import { staffSpellBonusEffect } from "./_SpellcastingStaff";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Staff of Unspared Expense (Dr Dhrolin's Dictionary of Dinosaurs): DDB's +3 quarterstaff and its
@@ -36,7 +36,7 @@ export default class StaffOfUnsparedExpense extends DDBEnricherData {
           // hostile to the party, so it keeps its own disposition
           match: { proficiency: false, attacks: false, saves: false, disposition: false },
           bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
-          range: { value: null, units: "spec", special: "Approaching the party", override: true },
+          range: specialRange("Approaching the party"),
           duration: permanentDuration(),
         } as Partial<I5eActivity>,
       }),

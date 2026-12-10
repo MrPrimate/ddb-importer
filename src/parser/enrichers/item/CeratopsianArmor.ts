@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ceratopsian armours (Dr Dhrolin's Dictionary of Dinosaurs), one record per armour and rarity:
@@ -32,7 +32,7 @@ export default class CeratopsianArmor extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         duration: instantDuration(),
         damage: {
           includeBase: false,
@@ -57,7 +57,7 @@ export default class CeratopsianArmor extends DDBEnricherData {
     contest.overrides = {
       ...overrides,
       noeffect: false,
-      data: { ...overrides.data, range: { value: "5", units: "ft", special: "", override: true } },
+      data: { ...overrides.data, range: feetRange("5") },
     };
     return [contest];
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Grist Cakes (Frontiers of Eberron: Quickstone): a pack of up to 10 cakes, regenerating 1d6 a day
@@ -24,7 +24,7 @@ export default class GristCakes extends DDBEnricherData {
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "1", types: ["healing"] }),
         duration: instantDuration(),
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
       } as Partial<I5eActivity>,
     };
   }

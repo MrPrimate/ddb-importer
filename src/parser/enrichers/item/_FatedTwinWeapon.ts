@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemFeature, ownUseCasts } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Ardor and Zeal, twin artifact weapons in two printings: the Player Pack (150, 2014 rules) and the
@@ -51,7 +52,7 @@ export default abstract class FatedTwinWeapon extends DDBEnricherData {
           overrideActivation: true,
           data: {
             // the weapon flies up to 50 feet before it attacks
-            range: { value: "55", units: "ft", special: "", override: true },
+            range: feetRange("55"),
             // the hovering attack exists only through the weapon's magic
             visibility: { requireMagic: true },
           },

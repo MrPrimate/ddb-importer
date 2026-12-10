@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Ammunition of Slaying, every ammunition record: a creature of the ammunition's type that takes
@@ -37,7 +37,7 @@ export default class AmmunitionOfSlaying extends DDBEnricherData {
       data: {
         damage: { onSave: "half" },
         duration: instantDuration(),
-        range: { value: null, units: "spec", special: "The creature the ammunition hit", override: true },
+        range: specialRange("The creature the ammunition hit"),
         target: {
           override: true,
           affects: { count: "1", type: "creature", choice: false, special: "Of the ammunition's creature type" },

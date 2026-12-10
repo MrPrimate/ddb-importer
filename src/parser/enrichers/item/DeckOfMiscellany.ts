@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { permanentDuration } from "../data/ActivityShapes";
+import { feetRange, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Deck of Miscellany (The Book of Many Things): thirty-two cards, each drawn (your choice) as an
@@ -15,7 +15,7 @@ export default class DeckOfMiscellany extends DDBEnricherData {
       targetType: "space",
       noTemplate: true,
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         duration: permanentDuration(),
       },
     };

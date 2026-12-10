@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Shadowsmoke Dragon Pipe (The Griffon's Saddlebag: Book One): 4 charges, 1d3 + 1 back at dawn (DDB's). A
@@ -24,7 +25,7 @@ export default class ShadowsmokeDragonPipe extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
       } as Partial<I5eActivity>,
     };
   }

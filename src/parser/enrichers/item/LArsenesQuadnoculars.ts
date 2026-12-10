@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * L'Arsene's Quadnoculars (Heliana's Guide to Monster Hunting: Part 1): Spectacular Analytica, an
@@ -19,7 +20,7 @@ export default class LArsenesQuadnoculars extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
       },
     };
   }

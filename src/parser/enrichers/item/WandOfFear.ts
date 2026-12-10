@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch, selfRange } from "../data/ActivityShapes";
 
 export default class WandOfFear extends DDBEnricherData {
 
@@ -16,10 +17,7 @@ export default class WandOfFear extends DDBEnricherData {
             formula: "15",
           },
         },
-        range: {
-          value: "60",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         target: {
           affects: {
             count: "1",
@@ -58,12 +56,7 @@ export default class WandOfFear extends DDBEnricherData {
               units: "ft",
             },
           },
-          rangeOverride: {
-            override: true,
-            value: null,
-            units: "self",
-            special: "",
-          },
+          rangeOverride: selfRange(),
         },
         overrides: {
           addItemConsume: true,

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { findSRDItemSummon, srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { activityRange, durationPatch, rangePatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Magic items that put a creature or an object on the map: figurines, bags of tricks, horns,
@@ -96,10 +96,10 @@ export default class SRDSummonItem extends DDBEnricherData {
         ...(entry.blankProfile ? { summon: { mode: "", prompt: true }, profiles: [{ name: "", count: "1" }], ...this.summons } : {}),
         ...(entry.duration ? { duration: entry.duration } : {}),
         // how far away the creature appears ("within 20 feet of you")
-        ...(entry.range ? { range: { override: true, value: String(entry.range.value), units: entry.range.units, special: "" } } : {}),
+        ...(entry.range ? { range: activityRange({ units: entry.range.units, value: String(entry.range.value) }) } : {}),
         ...(entry.rangeSpecial
           ? {
-            range: { override: true, value: null, units: "spec", special: entry.rangeSpecial },
+            range: specialRange(entry.rangeSpecial),
             target: { override: true, affects: { count: "1", type: "space", choice: false, special: entry.rangeSpecial } },
           }
           : {}),
@@ -222,10 +222,10 @@ export default class SRDSummonItem extends DDBEnricherData {
             ...(entry.blankProfile ? { summon: { mode: "", prompt: true }, profiles: [{ name: "", count: "1" }] } : {}),
             ...(entry.duration ? { duration: entry.duration } : {}),
             // without override dnd5e takes a weapon's own reach as the activity range
-            ...(entry.range ? { range: { override: true, value: String(entry.range.value), units: entry.range.units } } : {}),
+            ...(entry.range ? { range: rangePatch({ units: entry.range.units, value: String(entry.range.value), override: true }) } : {}),
             ...(entry.rangeSpecial
               ? {
-                range: { override: true, value: null, units: "spec", special: entry.rangeSpecial },
+                range: specialRange(entry.rangeSpecial),
                 target: { override: true, affects: { count: "1", type: "space", choice: false, special: entry.rangeSpecial } },
               }
               : {}),

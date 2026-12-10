@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastResource } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Lightseer's Gaze: its spells cost the wearer's ki, 3 points for Spirit Guardians and 2 for Calm
@@ -23,7 +24,7 @@ export default class LightseersGaze extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "A creature that can hear you speak", override: true },
+        range: specialRange("A creature that can hear you speak"),
       },
     };
   }

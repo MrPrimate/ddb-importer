@@ -11,7 +11,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
-import { durationPatch, instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 type TMask = "Crocodile" | "Hawk" | "Jackal" | "Lion" | "Mule";
 
@@ -123,7 +123,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         foundry.utils.setProperty(summon, "overrides.noConsumeTargets", true);
         // otherwise it takes the beam's parsed range, target and duration
         foundry.utils.mergeObject(summon.overrides?.data as object, {
-          range: { override: true, value: null, units: "spec", special: "The space of the humanoid the beam killed" },
+          range: specialRange("The space of the humanoid the beam killed"),
           target: { override: true, affects: { count: "", type: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
           duration: durationPatch({ value: "", override: true }),
         });

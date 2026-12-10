@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Respiratory Distress (Obojima: Tales from the Tall Grass): thrown at a point within 60 feet, it
@@ -16,7 +16,7 @@ export default class RespiratoryDistress extends DDBEnricherData {
       activationType: "action",
       overrideTarget: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Longbow of the Healing Hearth (Bigby Presents: Glory of the Giants): a +3 longbow (DDB's) that
@@ -29,7 +30,7 @@ export default class LongbowOfTheHealingHearth extends DDBEnricherData {
         targetType: "creature",
         targetCount: "1",
         data: {
-          range: { value: "150", units: "ft", special: "", override: true },
+          range: feetRange("150"),
           healing: DDBEnricherData.basicDamagePart({ customFormula: "max(@abilities.wis.mod, 1)", type: "healing" }),
         },
       }),

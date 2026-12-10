@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bell Branch (Tasha's Cauldron of Everything): a spellcasting focus with 3 charges regaining 1d3 at
@@ -26,7 +26,7 @@ export default class BellBranch extends DDBEnricherData {
           affects: { type: "self", count: "", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "" },
         },
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         duration: instantDuration(),
       },
     };

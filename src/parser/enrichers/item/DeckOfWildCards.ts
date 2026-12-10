@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import RandomTableItem from "./_RandomTableItem";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * A thrown card is a Dexterity-based ranged spell attack; the suit drawn adds one row of the
@@ -38,7 +38,7 @@ export default class DeckOfWildCards extends DDBEnricherData {
       data: {
         attack: { ability: "dex", type: { value: "ranged", classification: "spell" } },
         damage: { includeBase: false },
-        range: { override: true, value: "30", units: "ft" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };

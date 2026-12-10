@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Prickleskin (Obojima: Tales from the Tall Grass): for 1 minute spines cover you, and while you have a
@@ -50,7 +50,7 @@ export default class Prickleskin extends DDBEnricherData {
       targetCount: "1",
       data: {
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })] },
-        range: { value: "", units: "spec", special: "The creature you are grappling", override: true },
+        range: activityRange({ units: "spec", value: "", special: "The creature you are grappling" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     });

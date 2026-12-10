@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Scarf of Muffling (Obojima: Tales from the Tall Grass): as an action you throw the scarf at a
@@ -20,7 +20,7 @@ export default class ScarfOfMuffling extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         duration: specialDuration("Until the scarf is pulled off"),
       } as Partial<I5eActivity>,
     };

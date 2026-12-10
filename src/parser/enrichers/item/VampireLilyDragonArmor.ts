@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The nine "<Armor> of the Vampire Lily Dragon" variants share one description:
@@ -20,11 +21,7 @@ export default class VampireLilyDragonArmor extends DDBEnricherData {
       activationType: "reaction",
       activationCondition: "A creature grapples you, or hits you with a melee attack while within 5 feet of you",
       data: {
-        range: {
-          override: true,
-          value: "5",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
         save: {
           ability: ["dex"],
           dc: {

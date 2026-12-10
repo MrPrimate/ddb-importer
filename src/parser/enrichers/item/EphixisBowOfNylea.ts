@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemCast, itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Ephixis, Bow of Nylea (Mythic Odysseys of Theros): a +3 shortbow (DDB's modifier) that scores a
@@ -47,7 +47,7 @@ export default class EphixisBowOfNylea extends DDBEnricherData {
             value: 1,
             condition: "A beast or plant creature you can see; on a hit it takes no damage and gains the benefits of the awaken spell for 8 hours",
           },
-          rangeOverride: { override: true, value: "320", units: "ft", special: "" },
+          rangeOverride: feetRange("320"),
         },
         overrides: {
           addActivityConsume: true,

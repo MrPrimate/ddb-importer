@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Stink Bomb (Tal'Dorei Campaign Setting Reborn): primed and thrown up to 30 feet as an action, it
@@ -19,7 +19,7 @@ export default class StinkBomb extends DDBEnricherData {
       addItemConsume: true,
       activationCondition: "It explodes at the start of your next turn",
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: {
           override: true,
           prompt: true,

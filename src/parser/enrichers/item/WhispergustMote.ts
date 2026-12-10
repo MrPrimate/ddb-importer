@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Whispergust Mote (The Griffon's Saddlebag: Book Two): a sentient breath of air, a magical object
@@ -16,7 +16,7 @@ export default class WhispergustMote extends DDBEnricherData {
       activationCondition: "The mote uses its own action to become invisible, usually only when it senses danger",
       targetType: "self",
       data: {
-        range: { override: true, value: null, units: "self", special: "" },
+        range: selfRange(),
         duration: specialDuration("Until the mote chooses to appear"),
       },
     };

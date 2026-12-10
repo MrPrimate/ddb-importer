@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Cloak of the Bat: Advantage on Stealth while worn, and a Fly Speed of 40 feet only while you grip
@@ -25,7 +25,7 @@ export default class CloakOfTheBat extends DDBEnricherData {
           generateConsumption: false,
           activationOverride: { type: "special", value: null, condition: "In an area of Dim Light or Darkness" },
           targetOverride: { affects: { type: "self", count: "", choice: false }, template: { type: "" } },
-          rangeOverride: { units: "self" },
+          rangeOverride: rangePatch({ units: "self" }),
           durationOverride: durationPatch({ units: "spec", special: "While you grip the edges in Dim Light or Darkness" }),
         },
         overrides: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Ruin (Grim Hollow Campaign Guide): 3 charges regained at dusk (DDB's). When a creature you
@@ -24,7 +24,7 @@ export default class RodOfRuin extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

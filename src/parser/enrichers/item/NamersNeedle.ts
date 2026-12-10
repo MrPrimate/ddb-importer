@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class NamersNeedle extends DDBEnricherData {
 
@@ -18,7 +19,7 @@ export default class NamersNeedle extends DDBEnricherData {
           activationCondition: "When you hit a creature with this weapon",
           noConsumeTargets: true,
           noTemplate: true,
-          data: { range: { units: "spec" } },
+          data: { range: rangePatch({ units: "spec" }) },
         },
       },
       {

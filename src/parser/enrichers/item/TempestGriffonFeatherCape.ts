@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSaveAdvantage } from "./_ItemActivities";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Tempest Griffon Feather Cape (The Griffon's Saddlebag: Book One): DDB's Lightning Resistance, and
@@ -19,7 +20,7 @@ export default class TempestGriffonFeatherCape extends DDBEnricherData {
       overrideActivation: true,
       overrideTarget: true,
       data: {
-        range: { value: "", units: "self", special: "", override: true },
+        range: activityRange({ units: "self", value: "" }),
         target: {
           override: true,
           prompt: true,

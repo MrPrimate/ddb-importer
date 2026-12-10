@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Great Owl's Shroud (The Griffon's Saddlebag: Book Two): 10 charges, all back at dawn (DDB's). When
@@ -29,7 +29,7 @@ export default class GreatOwlsShroud extends DDBEnricherData {
       data: {
         attack: { ability: "none", bonus: "5", flat: true, type: { value: "ranged", classification: "spell" } },
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "3", types: ["force"] })] },
-        range: { value: "120", units: "ft", special: "", override: true },
+        range: feetRange("120"),
         duration: instantDuration(),
         // the default attunement gate skips attacks, which an unattuned magic weapon can still make
         visibility: { requireMagic: true },

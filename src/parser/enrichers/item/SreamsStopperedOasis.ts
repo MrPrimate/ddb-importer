@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, selfRange, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, selfRange, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Sream's Stoppered Oasis (The Griffon's Saddlebag: Book Two): an action pours it out (DDB's use,
@@ -50,7 +50,7 @@ export default class SreamsStopperedOasis extends SRDSummonItem {
         data: {
           ...summon.overrides?.data,
           duration: specialDuration("Until it drops to 0 hit points or no hostile creatures remain in the oasis"),
-          range: { value: null, units: "spec", special: "Within the oasis", override: true },
+          range: specialRange("Within the oasis"),
         },
       },
     }));

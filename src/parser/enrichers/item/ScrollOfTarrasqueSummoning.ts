@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Scroll of Tarrasque Summoning (Icewind Dale: Rime of the Frostmaiden): reading it as an action
@@ -22,7 +22,7 @@ export default class ScrollOfTarrasqueSummoning extends DDBEnricherData {
       noTemplate: true,
       targetType: "space",
       data: {
-        range: { value: "1", units: "mi", special: "", override: true },
+        range: activityRange({ units: "mi", value: "1" }),
         duration: instantDuration(),
       },
     };

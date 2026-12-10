@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * The feather robes of Humblewood Tales (Corvum, Gallus, Luma, Raptor and Strig, by NAME_HINTS): your
@@ -59,7 +59,7 @@ export default class FeatherRobe extends DDBEnricherData {
           targetCount: 1,
           noTemplate: true,
           data: {
-            range: { value: null, units: "spec", special: "The spell's target", override: true },
+            range: specialRange("The spell's target"),
             duration: instantDuration(),
             damage: { parts: [DDBEnricherData.basicDamagePart({ bonus: "@details.level", types: DDBEnricherData.allDamageTypes() })] },
           },

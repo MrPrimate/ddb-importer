@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Glass-Studded Armor (Lairs of Etharis, Grim Hollow Campaign Guide): DDB's Radiant resistance
@@ -19,7 +20,7 @@ export default class GlassStuddedArmor extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "The attacker", override: true },
+        range: specialRange("The attacker"),
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ bonus: "3", types: ["piercing"] })],
         },

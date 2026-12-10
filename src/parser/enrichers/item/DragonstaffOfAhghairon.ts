@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Dragonstaff of Ahghairon (Waterdeep: Dragon Heist): 10 charges (1d10 back at dawn, which DDB's
@@ -20,7 +21,7 @@ export default class DragonstaffOfAhghairon extends DDBEnricherData {
         activationCondition: "Touch a dragon with the staff: it moves through Waterdeep ignoring Ahghairon's dragonward until touched again or a time you proclaim",
         targetType: "creature",
         targetCount: 1,
-        data: { range: { value: "", units: "touch", special: "", override: true } },
+        data: { range: activityRange({ units: "touch", value: "" }) },
       }),
     ];
   }

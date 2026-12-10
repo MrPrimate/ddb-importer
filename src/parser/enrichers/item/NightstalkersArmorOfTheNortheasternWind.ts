@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, durationPatch, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Armor of the Northeastern Wind (The Griffon's Saddlebag: Book Two):
@@ -23,7 +23,7 @@ export default class NightstalkersArmorOfTheNortheasternWind extends DDBEnricher
       noConsumeTargets: true,
       data: {
         uses: { spent: 0, max: "", recovery: [] },
-        range: { value: null, units: "spec", special: "The creature within 5 feet that damaged you", override: true },
+        range: specialRange("The creature within 5 feet that damaged you"),
         target: {
           override: true,
           affects: { type: "creature", count: "1", choice: false, special: "" },

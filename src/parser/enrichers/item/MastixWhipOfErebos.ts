@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mastix, Whip of Erebos (Mythic Odysseys of Theros): +3 (DDB's modifier) and an extra 2d8
@@ -46,7 +46,7 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
           damageParts: [MastixWhipOfErebos.necrotic()],
           activationOverride: { type: "action", value: 1, condition: "An attack with the whip on your turn, its range increased to 300 feet" },
           generateRange: true,
-          rangeOverride: { override: true, value: "300", units: "ft", special: "" },
+          rangeOverride: feetRange("300"),
         },
         overrides: {
           addActivityConsume: true,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { attunedProficiencyChange, itemActivity, itemProperty, offMidiHitPath, weaponDamageEnchantment } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit Pike (The Griffon's Saddlebag: Book One, attunement by a Cleric): a pike you are proficient with
@@ -29,12 +29,12 @@ export default class SpiritPike extends WeaponProperties {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, bonus: "@mod", types: ["force"] })],
           },
-          range: { value: "5", units: "ft", special: "", override: true },
+          range: feetRange("5"),
         },
       }, {
         generateDamage: true,
         activationOverride: { type: "bonus", value: 1, condition: "" },
-        rangeOverride: { override: true, value: "5", units: "ft", special: "" },
+        rangeOverride: feetRange("5"),
         targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
       offMidiHitPath(itemProperty("Radiant Charge", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

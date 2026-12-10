@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Shield of Shadow Form (Where Evil Lives): +1 AC (DDB's). Once per dusk, an action turns you into a
@@ -23,7 +23,7 @@ export default class ShieldOfShadowForm extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        range: { value: null, units: "spec", special: "", override: true },
+        range: specialRange(""),
         duration: instantDuration(),
       },
     };

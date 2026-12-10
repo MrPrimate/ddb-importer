@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Roake's Clay Urn (Obojima: Tales from the Tall Grass): as an action, one spirit of your choice within
@@ -24,7 +24,7 @@ export default class RoakesClayUrn extends DDBEnricherData {
       // nothing while the urn is unused (dnd5e skips a zero cost); refused once a spirit is sealed
       itemConsumeValue: "99 * @item.uses.spent",
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         duration: specialDuration("Until the urn's seal is broken or the urn is destroyed"),
       } as Partial<I5eActivity>,
     };

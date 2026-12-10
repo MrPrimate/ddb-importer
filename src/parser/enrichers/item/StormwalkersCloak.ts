@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { removeItemSpellCasts } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stormwalker's Cloak (D&D Beyond Drops): resistance to Lightning and Thunder (DDB's), and 3 charges
@@ -37,7 +37,7 @@ export default class StormwalkersCloak extends DDBEnricherData {
           activationOverride: { type: "reaction", value: 1, condition: "When a creature you can see within 60 feet damages you (hellish rebuke from the cloak)" },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["lightning", "thunder"] })],
           targetOverride: { override: true, affects: { type: "creature", count: "1" } },
-          rangeOverride: { override: true, value: "60", units: "ft", special: "" },
+          rangeOverride: feetRange("60"),
         },
         overrides: {
           addItemConsume: true,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class Net extends DDBEnricherData {
 
@@ -15,10 +16,7 @@ export default class Net extends DDBEnricherData {
       noConsumeTargets: true,
       targetType: "creature",
       data: {
-        range: {
-          value: "15",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "15" }),
         save: {
           ability: ["dex"],
           dc: {

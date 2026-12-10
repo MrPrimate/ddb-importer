@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { moveItemUseToCast, setItemCastUses } from "./_ItemActivities";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU rod. Druidcraft is at will; Plant Growth (Overgrowth only) and Insect Plague are each once per
@@ -16,7 +17,7 @@ export default class FloweringBlossomRod extends DDBEnricherData {
       activationType: "action",
       noConsumeTargets: true,
       data: {
-        range: { override: true, units: "ft", value: "15" },
+        range: rangePatch({ units: "ft", value: "15", override: true }),
         target: {
           override: true,
           template: { count: "1", contiguous: false, type: "cube", size: "5", width: "", height: "", units: "ft" },

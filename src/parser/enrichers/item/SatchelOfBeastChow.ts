@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { touchRange } from "../data/ActivityShapes";
 
 /**
  * Satchel of Beast Chow (The Griffon's Saddlebag: Book Two): 2d4 + 2 servings when found (at their
@@ -20,7 +21,7 @@ export default class SatchelOfBeastChow extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
       } as Partial<I5eActivity>,
     };
   }

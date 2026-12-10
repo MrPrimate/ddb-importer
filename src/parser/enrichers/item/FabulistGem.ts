@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Fabulist Gem (The Book of Many Things): Counterfeit Coins, an action for the gem's use per dawn: up
@@ -16,7 +16,7 @@ export default class FabulistGem extends DDBEnricherData {
       targetType: "space",
       noTemplate: true,
       data: {
-        range: { value: "10", units: "ft", special: "", override: true },
+        range: feetRange("10"),
         duration: activityDuration({ units: "hour", value: "1" }),
       },
     };

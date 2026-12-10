@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class BellowsOfStrangulation extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -16,7 +16,7 @@ export default class BellowsOfStrangulation extends DDBEnricherData {
       noTemplate: true,
       data: {
         save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
-        range: { value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60" }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
@@ -32,7 +32,7 @@ export default class BellowsOfStrangulation extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeValue: "3",
           data: {
-            range: { override: true, units: "self", value: null },
+            range: rangePatch({ units: "self", value: null, override: true }),
             target: {
               override: true,
               affects: { type: "creature" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { INSTANT_DURATION, METAMAGIC_CONDITION } from "./_PlanarShard";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Astral Shard (Tasha's Cauldron of Everything): after casting a spell with a Metamagic option you
@@ -22,7 +23,7 @@ export default class AstralShard extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         duration: INSTANT_DURATION,
       },
     };

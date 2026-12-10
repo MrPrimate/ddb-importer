@@ -1,5 +1,5 @@
 import ReusableHandout from "./_ReusableHandout";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Heavenkiller Chronicles (Where Evil Lives): after 50 hours of study, attacks that hit a Celestial
@@ -18,7 +18,7 @@ export default class HeavenkillerChronicles extends ReusableHandout {
       targetType: "creature",
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "", override: true },
+        range: specialRange(""),
         duration: instantDuration(),
       },
     };

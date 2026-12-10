@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Sizzling Serum (Grim Hollow Campaign Guide): one throw, a Magic action at a Construct or object you
@@ -20,7 +21,7 @@ export default class SizzlingSerum extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         damage: { onSave: "half" },
       } as Partial<I5eActivity>,
     };

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivityId, itemProperty, itemText } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Basic Poison (the 2024 record) and Poison, Basic (vial) (the 2014 one): one vial coats a weapon or up
@@ -45,7 +45,7 @@ export default class BasicPoison extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: { ...DURATION },
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         restrictions: { allowMagical: true, ...restrictions },
       },
     };

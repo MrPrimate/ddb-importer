@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Ring of the Ghouls (Book of Ebon Tides): 3 charges regaining 1d3 at dawn. When you hit with a melee
@@ -21,7 +22,7 @@ export default class RingOfTheGhouls extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "The creature you hit", override: true },
+        range: specialRange("The creature you hit"),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Mirror of Insight (Faster, Purple Worm! Everybody Dies, Vol. 1): one viewer within 5 feet who looks
@@ -17,7 +18,7 @@ export default class MirrorOfInsight extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
       },
     };
   }

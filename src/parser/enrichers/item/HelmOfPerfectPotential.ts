@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Helm of Perfect Potential (Bigby Presents: Glory of the Giants), an artifact: Advantage on
@@ -28,7 +29,7 @@ export default class HelmOfPerfectPotential extends DDBEnricherData {
       targetType: "creature",
       targetCount: "1",
       data: {
-        range: { value: "90", units: "ft", special: "", override: true },
+        range: feetRange("90"),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["acid", "cold", "fire", "lightning", "thunder"] })],

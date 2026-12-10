@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Memento of the Shapeless (The Griffon's Saddlebag: Book One): a +2 weapon (DDB's) that reshapes into
@@ -34,7 +34,7 @@ export default class MementoOfTheShapeless extends WeaponProperties {
         data: {
           // includeBase false skips dnd5e's magic bonus, so the part carries the weapon's +2
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 8, bonus: "2", type: "bludgeoning" })] },
-          range: { value: "30", units: "ft", special: "", override: true },
+          range: feetRange("30"),
           uses: { spent: 0, max: "1", recovery: [] },
           visibility: { requireMagic: true },
         } as Partial<I5eActivity>,

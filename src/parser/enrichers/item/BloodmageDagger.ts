@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity, itemFeature, itemHeal, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bloodmage Dagger (The Griffon's Saddlebag: Book One): a +1 dagger (DDB's bonus) and spellcasting
@@ -52,7 +52,7 @@ export default class BloodmageDagger extends WeaponProperties {
           value: 1,
           condition: "Holding the dagger, against a living creature you can see within 5 feet: an illusory crimson dagger sweeps out. Use Blood Siphon on a hit. Roll it one-handed: a thrown mode would spend the dagger",
         },
-        rangeOverride: { override: true, value: "5", units: "ft", special: "" },
+        rangeOverride: feetRange("5"),
         targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
       itemHeal("Blood Siphon", DDBEnricherData.basicDamagePart({ bonus: "0", types: ["healing"] }), {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Nest Charm (Humblewood Campaign Setting): placed on the ground, its command word (an action)
@@ -14,7 +15,7 @@ export default class NestCharm extends DDBEnricherData {
       activationCondition: "Place the charm on the ground and speak its command word; speaking it again dismisses the perch",
       overrideActivation: true,
       data: {
-        range: { value: "", units: "touch", special: "", override: true },
+        range: activityRange({ units: "touch", value: "" }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Concussion Grenade (Quests from the Infinite Staircase): thrown up to 60 feet as an action, it fills a
@@ -14,7 +14,7 @@ export default class ConcussionGrenade extends DDBEnricherData {
       primaryOnly: true,
       addItemConsume: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         target: {
           override: true,
           prompt: true,

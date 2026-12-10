@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Ready Gunk (Lairs of Etharis, Grim Hollow Campaign Guide): a Bonus Action summons and equips an
@@ -19,7 +20,7 @@ export default class ReadyGunk extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
       },
     };
   }

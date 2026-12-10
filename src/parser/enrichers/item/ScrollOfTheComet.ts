@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Scroll of the Comet (Icewind Dale: Rime of the Frostmaiden): read outdoors as an action, it drops
@@ -20,7 +20,7 @@ export default class ScrollOfTheComet extends DDBEnricherData {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 30, denomination: 10, type: "force" })],
         },
-        range: { value: "1", units: "mi", special: "", override: true },
+        range: activityRange({ units: "mi", value: "1" }),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "" },

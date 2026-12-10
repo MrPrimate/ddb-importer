@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Pollinator Pants (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dawn (DDB's). A charge
@@ -48,7 +48,7 @@ export default class PollinatorPants extends DDBEnricherData {
         data: {
           attack: { ability: "", type: { value: "melee", classification: "unarmed" } },
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })] },
-          range: { value: "5", units: "ft", special: "", override: true },
+          range: feetRange("5"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
         targetType: "creature",

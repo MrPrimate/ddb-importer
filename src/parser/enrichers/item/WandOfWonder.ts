@@ -12,7 +12,7 @@ import {
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of Wonder: "Use Wand" spends the charge (an action, a target or point within 120 feet) and
@@ -109,7 +109,7 @@ export default class WandOfWonder extends SRDSummonItem {
       },
     }, {
       activationOverride: { type: "special", value: null, condition },
-      rangeOverride: { override: true, value: "120", units: "ft", special: "" },
+      rangeOverride: feetRange("120"),
       targetOverride: {
         override: true,
         affects: { count: "", type: "", choice: false },
@@ -132,7 +132,7 @@ export default class WandOfWonder extends SRDSummonItem {
         generateRange: true,
         generateConsumption: false,
         activationOverride: { type: "special", value: null, condition },
-        rangeOverride: { override: true, value: "120", units: "ft", special: "" },
+        rangeOverride: feetRange("120"),
       },
       overrides: {
         noConsumeTargets: true,

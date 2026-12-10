@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { touchRange } from "../data/ActivityShapes";
 
 /**
  * The Closing Argument (Where Evil Lives): signing a document with the quill binds each signatory to
@@ -19,7 +20,7 @@ export default class TheClosingArgument extends DDBEnricherData {
       noTemplate: true,
       data: {
         uses: { spent: 0, max: "1", recovery: [] },
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Smokepowder (Waterdeep: Dragon Heist): set on fire, dropped or handled roughly, it explodes, fire
@@ -21,7 +21,7 @@ export default class Smokepowder extends DDBEnricherData {
         save: { ability: ["dex"], dc: { calculation: "", formula: "12" } },
         damage: { onSave: "half", parts: Smokepowder.#parts(dice) },
         duration: instantDuration(),
-        range: { value: null, units: "spec", special: "The smokepowder", override: true },
+        range: specialRange("The smokepowder"),
         target: {
           override: true,
           affects: { type: "creatureOrObject", count: "", choice: false, special: "Each creature or object within 20 feet" },

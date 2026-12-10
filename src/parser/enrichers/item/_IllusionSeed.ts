@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * The Book of Ebon Tides illusion seeds: thrown 5 feet or more away (an action) to become the seed's
@@ -54,7 +54,7 @@ export default abstract class IllusionSeed extends DDBEnricherData {
       targetType: "space",
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "At least 5 feet from you", override: true },
+        range: specialRange("At least 5 feet from you"),
         duration: specialDuration(this.lasts),
         ...(this.throwRoll ? { roll: { prompt: false, visible: true, ...this.throwRoll } } : {}),
         ...(check ? { check: { ability: "", associated: check, dc: { calculation: "", formula: "" } } } : {}),

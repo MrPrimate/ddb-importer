@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Breastplate of Balance (The Book of Many Things): 4 charges (1d4 at dawn, DDB's). Equalize, a
@@ -19,7 +19,7 @@ export default class BreastplateOfBalance extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         duration: instantDuration(),
       },
     };

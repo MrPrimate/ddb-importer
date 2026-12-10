@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemActivity, usedUpItemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Glowrune Pigment (Bigby Presents: Glory of the Giants): 1d4 + 2 paint pots, one per rune: a
@@ -30,7 +30,7 @@ export default class GlowrunePigment extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         duration: activityDuration({ units: "hour", value: "8" }),
       },
     };

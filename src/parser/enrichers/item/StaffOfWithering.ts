@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Staff of Withering: on a hit, spend a charge for an extra 2d10 Necrotic and a DC 15 Constitution
@@ -37,7 +37,7 @@ export default class StaffOfWithering extends DDBEnricherData {
         noeffect: false,
         // whoever the staff hit, at whatever reach
         range: { value: null, units: "spec" },
-        data: { range: { override: true, value: null, units: "spec", special: "The creature you hit" } },
+        data: { range: specialRange("The creature you hit") },
       }),
     ];
   }

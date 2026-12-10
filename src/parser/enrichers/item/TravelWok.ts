@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import FryingPan from "./FryingPan";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange } from "../data/ActivityShapes";
 
 /**
  * Travel Wok (Obojima: Tales from the Tall Grass): a +1 Frying Pan dealing an extra 1d4 Fire damage
@@ -23,7 +23,7 @@ export default class TravelWok extends FryingPan {
         targetType: "creature",
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["temphp"] }),
-          range: { value: "", units: "spec", special: "Creatures that eat the food", override: true },
+          range: activityRange({ units: "spec", value: "", special: "Creatures that eat the food" }),
           duration: activityDuration({ units: "hour", value: "1" }),
         } as Partial<I5eActivity>,
       }, {

@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Gloves of Soul Catching (Candlekeep Mysteries): Constitution 20 (DDB's modifier), and after an
@@ -27,7 +27,7 @@ export default class GlovesOfSoulCatching extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "The creature your unarmed strike hit", override: true },
+        range: specialRange("The creature your unarmed strike hit"),
         duration: instantDuration(),
         damage: {
           includeBase: false,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
-import { activityDuration, durationPatch } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Camper's Respite (The Griffon's Saddlebag: Book Two): a bonus action and its first command word
@@ -27,7 +27,7 @@ export default class CampersRespite extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         duration: activityDuration({ units: "hour", value: "12" }),
       },
     };

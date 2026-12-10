@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Flammable Tincture, in the Player Pack (150, 2014 rules) and the Campaign Guide (208, 2024 rules):
@@ -17,7 +18,7 @@ export default class FlammableTincture extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
       },
     };
   }

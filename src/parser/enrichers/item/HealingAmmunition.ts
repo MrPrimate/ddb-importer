@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Healing Ammunition (The Griffon's Saddlebag: Book One): an attack with it deals no damage; hitting a
@@ -25,7 +25,7 @@ export default class HealingAmmunition extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "The creature hit", override: true },
+        range: specialRange("The creature hit"),
         healing: DDBEnricherData.basicDamagePart({
           number: 2,
           denomination: 4,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Sash of Sorcerous Synergy (The Griffon's Saddlebag: Book Two), for a sorcerer: 5 charges, 1d4 + 1
@@ -23,7 +24,7 @@ export default class SashOfSorcerousSynergy extends DDBEnricherData {
       addScalingFormula: "1",
       addConsumptionScalingMax: "5",
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
       } as Partial<I5eActivity>,
     };
   }

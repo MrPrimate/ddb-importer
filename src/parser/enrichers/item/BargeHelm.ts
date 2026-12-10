@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Barge Helm (The Griffon's Saddlebag: Book One): moving at least 20 feet straight toward a target
@@ -16,7 +16,7 @@ export default class BargeHelm extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         // the shove may already have pushed it out of reach
-        range: { override: true, value: null, units: "spec", special: "The creature you just shoved" },
+        range: specialRange("The creature you just shoved"),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "The creature you shoved" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: instantDuration(),
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "bludgeoning" })] },

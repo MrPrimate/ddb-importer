@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Living Net (Grim Hollow Campaign Guide): used as a normal Net, which in the 2024 rules replaces an
@@ -24,7 +24,7 @@ export default class LivingNet extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "In place of one attack of the Attack action. A Huge or larger target succeeds automatically",
       data: {
-        range: { value: "15", units: "ft", special: "", override: true },
+        range: feetRange("15"),
         target: {
           override: true,
           prompt: true,

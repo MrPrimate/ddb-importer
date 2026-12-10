@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hook Sling (Obojima: Tales from the Tall Grass): a Bonus Action hurls the barbed hook at a solid
@@ -23,7 +23,7 @@ export default class HookSling extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        range: { value: "20", units: "ft", special: "", override: true },
+        range: feetRange("20"),
         target: {
           override: true,
           affects: { type: "", count: "", choice: false, special: "The surface of a solid object" },

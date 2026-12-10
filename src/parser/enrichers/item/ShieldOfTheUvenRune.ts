@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Shield of the Uven Rune (Waterdeep: Dungeon of the Mad Mage): while holding it, immunity to cold
@@ -33,7 +33,7 @@ export default class ShieldOfTheUvenRune extends DDBEnricherData {
       damageParts: parts,
       data: {
         damage: { includeBase: false, parts },
-        range: { value: null, units: "spec", special: "The creature that hit you", override: true },
+        range: specialRange("The creature that hit you"),
         duration: instantDuration(),
       },
     };

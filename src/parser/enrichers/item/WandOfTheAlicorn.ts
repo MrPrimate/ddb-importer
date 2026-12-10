@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of the Alicorn: sacred flame costs no charges and is cast at 5th level with the wand's save
@@ -118,7 +118,7 @@ export default class WandOfTheAlicorn extends SRDSummonItem {
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "A creature you can see; it gains no benefit from cover" },
-        rangeOverride: { override: true, value: "60", units: "ft", special: "" },
+        rangeOverride: feetRange("60"),
         targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
     ];

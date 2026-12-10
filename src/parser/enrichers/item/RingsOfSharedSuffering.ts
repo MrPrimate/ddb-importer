@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Rings of Shared Suffering (Wayfinder's Guide to Eberron): with the Mark of Sentinel, a bonus action
@@ -21,7 +21,7 @@ export default class RingsOfSharedSuffering extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        range: { value: null, units: "any", special: "The creature attuned to the other ring", override: true },
+        range: activityRange({ units: "any", special: "The creature attuned to the other ring" }),
         duration: specialDuration("Until you end it or either of you removes a ring"),
       },
     };

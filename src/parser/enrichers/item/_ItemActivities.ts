@@ -1,20 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import {
-  activityDuration,
-  activityRange,
-  activityRoll,
-  activitySave,
-  activityTarget,
-  activityUses,
-  creatureTarget,
-  feetRange,
-  instantDuration,
-  selfRange,
-  selfTarget,
-  specialDuration,
-  specialRange,
-} from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, activitySave, activityTarget, activityUses, creatureTarget, feetRange, instantDuration, selfRange, selfTarget, specialDuration, specialRange } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";

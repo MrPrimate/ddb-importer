@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dusk Cleaver (The Griffon's Saddlebag: Book Two): a +1 weapon (DDB's). Once per dusk, an action
@@ -20,7 +20,7 @@ export default class DuskCleaver extends WeaponProperties {
         itemConsumeValue: "1",
         data: {
           damage: { includeBase: false, parts: [] },
-          range: { value: "5", units: "ft", special: "", override: true },
+          range: feetRange("5"),
           target: {
             override: true,
             affects: { count: "1", type: "space", choice: false, special: "An area of magical darkness" },

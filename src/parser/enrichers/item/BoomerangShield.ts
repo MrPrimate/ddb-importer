@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Boomerang Shield (The Book of Many Things): a ranged weapon attack with the shield, 20/60 feet,
@@ -22,7 +22,7 @@ export default class BoomerangShield extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        range: { value: "20", units: "ft", special: "", override: true },
+        range: feetRange("20"),
         duration: instantDuration(),
         attack: { type: { value: "ranged", classification: "weapon" } },
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", type: "slashing" })] },

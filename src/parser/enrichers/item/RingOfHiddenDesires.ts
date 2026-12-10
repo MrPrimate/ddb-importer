@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Ring of Hidden Desires (Grim Hollow Campaign Guide): once a day (it recharges at midnight) a Magic
@@ -20,7 +21,7 @@ export default class RingOfHiddenDesires extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       noeffect: true,
-      data: { range: { value: null, units: "spec", special: "A creature you can see", override: true } } as Partial<I5eActivity>,
+      data: { range: specialRange("A creature you can see") } as Partial<I5eActivity>,
     };
   }
 

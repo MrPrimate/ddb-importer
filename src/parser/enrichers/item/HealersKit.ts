@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class HealersKit extends DDBEnricherData {
 
@@ -12,9 +13,7 @@ export default class HealersKit extends DDBEnricherData {
       activationType: "action",
       targetType: "creature",
       data: {
-        range: {
-          units: "touch",
-        },
+        range: rangePatch({ units: "touch" }),
       },
     };
   }

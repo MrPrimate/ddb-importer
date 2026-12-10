@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class PhoenixRocketSword extends DDBEnricherData {
 
@@ -59,11 +60,7 @@ export default class PhoenixRocketSword extends DDBEnricherData {
               units: "ft",
             },
           },
-          rangeOverride: {
-            override: true,
-            value: "",
-            units: "self",
-          },
+          rangeOverride: rangePatch({ units: "self", value: "", override: true }),
         },
         overrides: {
           addScalingMode: "amount",
@@ -118,11 +115,7 @@ export default class PhoenixRocketSword extends DDBEnricherData {
               units: "",
             },
           },
-          rangeOverride: {
-            override: true,
-            value: "",
-            units: "self",
-          },
+          rangeOverride: rangePatch({ units: "self", value: "", override: true }),
         },
         overrides: {
           addScalingMode: "amount",

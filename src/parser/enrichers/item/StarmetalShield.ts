@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Starmetal Shield (The Griffon's Saddlebag: Book One): a hovering shield paired with a gauntlet, giving
@@ -31,7 +32,7 @@ export default class StarmetalShield extends DDBEnricherData {
         value: 1,
         condition: "While wearing the gauntlet, throw the shield: make an attack against each of up to three targets, the first within 30 feet and each other within 10 feet of the one before. The targets gain no benefit from Half or Three-Quarters Cover",
       },
-      rangeOverride: { override: true, value: "30", units: "ft", special: "" },
+      rangeOverride: feetRange("30"),
       targetOverride: { override: true, affects: { count: "3", type: "any", choice: false, special: "Creatures, objects or points" }, template: {} } as IDDBActivityBuild["targetOverride"],
     });
   }

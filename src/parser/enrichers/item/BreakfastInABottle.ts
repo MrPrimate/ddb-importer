@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange } from "../data/ActivityShapes";
 
 /**
  * Breakfast in a Bottle (Obojima: Tales from the Tall Grass): the brewer rolls a d4 for its servings,
@@ -24,7 +24,7 @@ export default class BreakfastInABottle extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: "", units: "touch", special: "", override: true },
+        range: activityRange({ units: "touch", value: "" }),
         duration: activityDuration({ units: "day", value: "1" }),
       },
     };

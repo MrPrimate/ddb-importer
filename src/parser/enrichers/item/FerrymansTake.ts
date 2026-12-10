@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange } from "../data/ActivityShapes";
 
 /**
  * Ferryman's Take (The Griffon's Saddlebag: Book One): a Magic action lays the coins over the eyes of a
@@ -27,7 +27,7 @@ export default class FerrymansTake extends DDBEnricherData {
       overrideActivation: true,
       noTemplate: true,
       data: {
-        range: { value: "", units: "touch", special: "", override: true },
+        range: activityRange({ units: "touch", value: "" }),
         duration: activityDuration({ units: "hour", value: "1", special: "Or until the coins are removed" }),
       } as Partial<I5eActivity>,
     };

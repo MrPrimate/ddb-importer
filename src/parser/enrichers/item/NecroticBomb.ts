@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necrotic Bomb (Abomination Vaults), the Basic, Moderate, Greater and Major records: thrown in place
@@ -41,7 +41,7 @@ export default class NecroticBomb extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        range: { value: "20", units: "ft", special: "", override: true },
+        range: feetRange("20"),
         target: {
           override: true,
           prompt: true,

@@ -1,6 +1,7 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { essenceRollActivity, INSTANT_DURATION, METAMAGIC_CONDITION, ROUND_DURATION } from "./_PlanarShard";
+import { activityRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Elemental Essence Shard (Tasha's Cauldron of Everything), the root and one record per essence;
@@ -64,7 +65,7 @@ export default class ElementalEssenceShard extends DDBEnricherData {
           targetCount: 1,
           noTemplate: true,
           data: {
-            range: { value: null, units: "spec", special: "A target of the spell you can see", override: true },
+            range: specialRange("A target of the spell you can see"),
             damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["fire"] })] },
             duration: INSTANT_DURATION,
           },
@@ -76,7 +77,7 @@ export default class ElementalEssenceShard extends DDBEnricherData {
           activationType: "special",
           activationCondition: `${METAMAGIC_CONDITION}: each creature of your choice in the burst takes the damage; on a failed save it is pushed 10 feet away from you and falls Prone`,
           data: {
-            range: { value: "", units: "self", special: "", override: true },
+            range: activityRange({ units: "self", value: "" }),
             target: {
               override: true,
               affects: { type: "creature", count: "", choice: true, special: "" },

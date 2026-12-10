@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivityId } from "./_ItemActivities";
 import _ReloadFirearm from "./_ReloadFirearm";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Barron's Blunderbuss (Dr Dhrolin's Dictionary of Dinosaurs), one record per firearm and rarity.
@@ -24,7 +25,7 @@ export default class BarronsBlunderbuss extends DDBEnricherData {
         activationCondition: "Loaded with pebbles, scrap or any cluster of small items: the range is 60 feet, and the DM can change the damage type to match the load (a rock bludgeoning, icicles cold)",
         overrideActivation: true,
         addItemConsume: magazine,
-        data: { range: { value: "60", units: "ft", special: "", override: true } } as Partial<I5eActivity>,
+        data: { range: feetRange("60") } as Partial<I5eActivity>,
       },
     };
   }

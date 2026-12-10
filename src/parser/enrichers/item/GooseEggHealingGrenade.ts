@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Goose Egg Healing Grenade (One-Shot Wonders: Holiday Adventure Pack): once per day, an action,
@@ -18,7 +18,7 @@ export default class GooseEggHealingGrenade extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        range: { value: "40", units: "ft", special: "", override: true },
+        range: feetRange("40"),
         target: {
           override: true,
           affects: { count: "6", type: "creature", choice: false, special: "Up to six creatures within the Sphere" },

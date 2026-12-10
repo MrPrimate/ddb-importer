@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escapeCheck, regionPlacerData, regionTrigger } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfRange } from "../data/ActivityShapes";
 
 const DAILY: I5eSystemLimitedUses = { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] };
 
@@ -48,7 +48,7 @@ export default class CloakOfTheListener extends DDBEnricherData {
           generateConsumption: false,
           activationOverride: { type: "action", value: null, condition: "" },
           targetOverride: { override: true, affects: { type: "self" }, template: {} },
-          rangeOverride: { override: true, value: null, units: "self", special: "" },
+          rangeOverride: selfRange(),
           durationOverride: durationPatch({ units: "minute", value: "1", override: true }),
         },
         overrides: {

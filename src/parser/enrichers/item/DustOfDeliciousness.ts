@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { touchRange } from "../data/ActivityShapes";
 
 /**
  * Dust of Deliciousness (Explorer's Guide to Wildemount): enough dust for six servings; anyone who
@@ -13,7 +14,7 @@ export default class DustOfDeliciousness extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
       },
     };
   }

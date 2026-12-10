@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Sync Ring (D&D Beyond Drops): on attuning you choose a blank book you are touching, which copies
@@ -17,7 +17,7 @@ export default class SyncRing extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         duration: activityDuration({ units: "perm", special: "Until your attunement ends" }),
       },
     };

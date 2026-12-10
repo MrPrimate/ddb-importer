@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Soul Pendant (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dawn (DDB's). When a
@@ -21,7 +22,7 @@ export default class SoulPendant extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
       } as Partial<I5eActivity>,
     };
   }

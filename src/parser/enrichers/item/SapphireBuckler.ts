@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sapphire Buckler (Fizban's Treasury of Dragons): resistance to psychic and thunder damage while
@@ -26,7 +26,7 @@ export default class SapphireBuckler extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         duration: instantDuration(),
         damage: {
           includeBase: false,

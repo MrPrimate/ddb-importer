@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { permanentDuration, specialDuration } from "../data/ActivityShapes";
+import { permanentDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Bug Smashers (The Griffon's Saddlebag: Book One): Unarmed Strikes with the gloves deal Bludgeoning
@@ -26,7 +26,7 @@ export default class BugSmashers extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        range: { override: true, value: null, units: "spec", special: "The creature you hit" },
+        range: specialRange("The creature you hit"),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: specialDuration("Until the start of your next turn"),
         damage: { onSave: "full" },

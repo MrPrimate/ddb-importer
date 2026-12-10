@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fire Bomb (Grim Hollow): thrown with the Attack action at one space within 20 feet, a DC 15
@@ -25,7 +25,7 @@ export default class FireBomb extends DDBEnricherData {
       activationCondition: "An Attack action: one space you can see. Creatures adjacent to that space take half the rolled damage, without a save, and are not Burning",
       noTemplate: true,
       data: {
-        range: { value: "20", units: "ft", special: "", override: true },
+        range: feetRange("20"),
         target: {
           override: true,
           prompt: true,

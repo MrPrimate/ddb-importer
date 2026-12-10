@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Essence of the River Spirit (Obojima: Tales from the Tall Grass): poured into a small pool of
@@ -55,7 +55,7 @@ export default class EssenceOfTheRiverSpirit extends DDBEnricherData {
         targetCount: "1",
         data: {
           uses: { spent: 0, max: "6", recovery: [] },
-          range: { value: "", units: "spec", special: "A creature in the pool", override: true },
+          range: activityRange({ units: "spec", value: "", special: "A creature in the pool" }),
           healing: DDBEnricherData.basicDamagePart({ number: 4, denomination: 4, bonus: "4", types: ["healing"] }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,

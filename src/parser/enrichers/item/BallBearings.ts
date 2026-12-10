@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost, bundleSize, itemFeature } from "./_ItemActivities";
+import { rangePatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Spilling the bag rolls nothing: it places a 10-foot square whose region fires the
@@ -35,11 +36,7 @@ export default class BallBearings extends DDBEnricherData {
             units: "ft",
           },
         },
-        range: {
-          override: true,
-          value: "10",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "10", override: true }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenEnter"],
@@ -87,12 +84,7 @@ export default class BallBearings extends DDBEnricherData {
             template: {},
           },
           // the square is placed by "Spill Ball Bearings", so this rolls against whoever entered it
-          rangeOverride: {
-            override: true,
-            value: null,
-            units: "self",
-            special: "",
-          },
+          rangeOverride: selfRange(),
         },
       },
       ...recover,

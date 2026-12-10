@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
 
@@ -33,11 +34,7 @@ export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
       addActivityConsume: true,
       noTemplate: true,
       data: {
-        range: {
-          override: true,
-          value: "60",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "60", override: true }),
         save: {
           ability: ["wis"],
           dc: {

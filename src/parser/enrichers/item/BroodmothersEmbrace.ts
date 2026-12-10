@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Broodmother's Embrace (Heliana's Guide to Monster Hunting: Part 1): DDB's swimming speed stands, and
@@ -57,7 +57,7 @@ export default class BroodmothersEmbrace extends DDBEnricherData {
       data: {
         attack: { ability: "none", type: { value: "melee", classification: "spell" } },
         visibility: { requireMagic: true },
-        range: { value: reach, units: "ft", special: "", override: true },
+        range: feetRange(reach),
         duration: instantDuration(),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 8, types: ["bludgeoning"] })] },
       } as Partial<I5eActivity>,

@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { METAMAGIC_CONDITION } from "./_PlanarShard";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Shadowfell Shard (Tasha's Cauldron of Everything): when you use a Metamagic option you can curse
@@ -20,7 +20,7 @@ export default class ShadowfellShard extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "A creature targeted by the spell", override: true },
+        range: specialRange("A creature targeted by the spell"),
         target: {
           override: true,
           affects: { type: "creature", count: "1", choice: false, special: "" },

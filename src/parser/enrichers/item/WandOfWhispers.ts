@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Wand of Whispers (The Griffon's Saddlebag: Book One): 7 charges, 1d6 + 1 back at dusk (DDB's). Its
@@ -32,7 +32,7 @@ export default class WandOfWhispers extends DDBEnricherData {
           value: null,
           condition: "You cast a level 1 to 5 spell while holding the wand: ignore its Verbal components for 1 charge per slot level (scale to the slot level). A cantrip costs no charge: don't use this for one",
         },
-        rangeOverride: { units: "self" },
+        rangeOverride: rangePatch({ units: "self" }),
         targetOverride: { affects: { type: "self", count: "", choice: false }, template: { type: "" } } as IDDBActivityBuild["targetOverride"],
       }),
       itemFeature("Last Charge", {

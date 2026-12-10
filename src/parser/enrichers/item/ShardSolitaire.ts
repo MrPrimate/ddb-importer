@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemProperty, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 interface IShardSpell {
   spell: string;
@@ -62,7 +62,7 @@ export default class ShardSolitaire extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         duration: instantDuration(),
       },
     };

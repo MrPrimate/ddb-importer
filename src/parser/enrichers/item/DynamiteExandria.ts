@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dynamite (Exandria) (Tal'Dorei Campaign Setting Reborn): lit and thrown up to 30 feet as an action,
@@ -14,7 +14,7 @@ export default class DynamiteExandria extends DDBEnricherData {
       addItemConsume: true,
       activationCondition: "It explodes at the start of your next turn",
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: {
           override: true,
           prompt: true,

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Eldritch Bident: an action releases two eldritch beams, a ranged spell attack each at a flat +7
@@ -27,7 +28,7 @@ export default class EldritchBident extends WeaponProperties {
       },
     }, {
       activationOverride: { type: "action", value: 1, condition: "Two beams, one attack roll each, against one or two targets you can see" },
-      rangeOverride: { override: true, value: "60", units: "ft", special: "" },
+      rangeOverride: feetRange("60"),
       targetOverride: { override: true, affects: { count: "2", type: "creature", choice: true }, template: { type: "" } } as IDDBActivityBuild["targetOverride"],
     });
   }

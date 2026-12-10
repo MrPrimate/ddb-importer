@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange } from "../data/ActivityShapes";
 
 /**
  * Illusion in a Bottle (Obojima: Tales from the Tall Grass): poured out, an illusion of your choice
@@ -15,7 +15,7 @@ export default class IllusionInABottle extends DDBEnricherData {
       activationCondition: "A creature examining the illusion with an action sees through it on a DC 18 Intelligence (Investigation) check",
       overrideTarget: true,
       data: {
-        range: { value: "", units: "spec", special: "Where the potion is poured", override: true },
+        range: activityRange({ units: "spec", value: "", special: "Where the potion is poured" }),
         target: {
           override: true,
           affects: { type: "", count: "", choice: false, special: "" },

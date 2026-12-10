@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
-import { instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Kraken Band (The Griffon's Saddlebag: Book Two): while attuned, the arm wearing it can lash out
@@ -51,7 +51,7 @@ export default class KrakenBand extends DDBEnricherData {
         data: {
           attack: { ability: "", type: { value: "melee", classification: "unarmed" } },
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["acid"] })] },
-          range: { value: "15", units: "ft", special: "", override: true },
+          range: feetRange("15"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
         targetType: "creature",

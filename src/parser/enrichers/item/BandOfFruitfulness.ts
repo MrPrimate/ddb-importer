@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Band of Fruitfulness (Humblewood Tales): spend 1 to 6 of its charges (DDB's 6, 2 at dawn) to set a
@@ -32,7 +32,7 @@ export default class BandOfFruitfulness extends DDBEnricherData {
       addScalingFormula: "1",
       addConsumptionScalingMax: "6",
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         duration: specialDuration("10 minutes per charge spent"),
         // the feast heals 5d8 whatever it cost
         healing: DDBEnricherData.basicDamagePart({ number: 5, denomination: 8, types: ["healing"], scalingMode: "none" }),

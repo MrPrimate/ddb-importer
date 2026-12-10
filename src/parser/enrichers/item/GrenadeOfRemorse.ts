@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Grenade of Remorse (Grim Hollow Campaign Guide): one throw, a Magic action hurling it at a point
@@ -16,7 +17,7 @@ export default class GrenadeOfRemorse extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: {
           affects: { type: "creature", count: "", choice: false, special: "Each Aberration, Fiend, and Undead creature in the area" },
           template: { contiguous: false, type: "sphere", size: "20", units: "ft", count: "1", width: "", height: "" },

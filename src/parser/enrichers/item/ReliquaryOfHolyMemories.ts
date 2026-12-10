@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemFeature } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Reliquary of Holy Memories (The Griffon's Saddlebag: Book Two): one record per rarity and DDB's root.
@@ -37,7 +37,7 @@ export default class ReliquaryOfHolyMemories extends DDBEnricherData {
         // a rod record has no weapon proficiency of its own; the cleric or paladin it needs is proficient with maces
         attack: { ability: "str", bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: "melee", classification: "weapon" } },
         damage: { includeBase: false },
-        range: { override: true, value: "5", units: "ft" },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { activityRange, durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Azuredge (Waterdeep: Dragon Heist): a +3 battleaxe. Its extra 2d6 radiant against fiends and
@@ -46,7 +46,7 @@ export default class Azuredge extends DDBEnricherData {
         data: {
           attack: { type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: true, parts: [] },
-          range: { override: true, value: "60", units: "ft", special: "Long range 180 feet" },
+          range: activityRange({ units: "ft", value: "60", special: "Long range 180 feet" }),
           duration: instantDuration(),
           // the charges only work for the attuned wielder
           visibility: { requireMagic: true },
@@ -66,7 +66,7 @@ export default class Azuredge extends DDBEnricherData {
         allowCritical: true,
         data: {
           damage: { includeBase: false, parts: radiant },
-          range: { value: "", units: "spec", special: "The creature you hit", override: true },
+          range: activityRange({ units: "spec", value: "", special: "The creature you hit" }),
           duration: instantDuration(),
         },
       }, {

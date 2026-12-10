@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Seeking Smoke (Obojima: Tales from the Tall Grass): thrown at a creature you can see within 30 feet,
@@ -15,7 +16,7 @@ export default class SeekingSmoke extends DDBEnricherData {
       activationType: "action",
       targetType: "creature",
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
       } as Partial<I5eActivity>,
     };
   }

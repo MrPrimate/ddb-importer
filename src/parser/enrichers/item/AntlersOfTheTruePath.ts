@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Antlers of the True Path (Humblewood Tales): 10 minutes visualizing a familiar person, place or
@@ -16,7 +16,7 @@ export default class AntlersOfTheTruePath extends DDBEnricherData {
       activationCondition: "Hold the rod by the antlers and visualize a person, place or object you are familiar with, within 1,000 feet of you on the same plane of existence",
       overrideActivation: true,
       data: {
-        range: { value: "1000", units: "ft", special: "", override: true },
+        range: feetRange("1000"),
         duration: activityDuration({ units: "spec", special: "As long as you maintain Concentration, as if concentrating on a spell", concentration: true }),
       },
     };

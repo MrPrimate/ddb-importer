@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Coin of Decisionry (Acquisitions Incorporated): a flip shows a d4 message. When a creature within
@@ -16,7 +17,7 @@ export default class CoinOfDecisionry extends DDBEnricherData {
       noConsumeTargets: true,
       activationCondition: "A creature within 10 feet of you flips the coin",
       noTemplate: true,
-      data: { range: { value: "10", units: "ft", special: "", override: true } },
+      data: { range: feetRange("10") },
     };
   }
 

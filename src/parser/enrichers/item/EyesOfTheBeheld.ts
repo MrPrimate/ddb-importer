@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Eyes of the Beheld (The Griffon's Saddlebag: Book Two): a set of button eyes. An action fixes one to
@@ -22,7 +22,7 @@ export default class EyesOfTheBeheld extends DDBEnricherData {
       activationCondition: "Press an eye firmly onto a solid surface, such as a wall, table or boot: it stays until destroyed (AC 10, 5 hit points)",
       overrideActivation: true,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         duration: permanentDuration(),
       },
     };

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Armor of the Black River (Book of Ebon Tides), every armor record: once per dawn, an action gives
@@ -30,7 +30,7 @@ export default class ArmorOfTheBlackRiver extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         duration: activityDuration({ units: "minute", value: "10" }),
       },
     };

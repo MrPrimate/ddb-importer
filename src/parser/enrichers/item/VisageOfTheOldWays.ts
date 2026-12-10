@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemText } from "./_ItemActivities";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * One enricher for every rarity of the mask. The parser's bonus-action damage roll is the extra
@@ -46,7 +46,7 @@ export default class VisageOfTheOldWays extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["fire"] }),
       ],
       data: {
-        range: { override: true, value: null, units: "self", special: "" },
+        range: selfRange(),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };

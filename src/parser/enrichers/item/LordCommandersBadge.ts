@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Lord Commander's Badge, a Seal of Drakkenheim (Dungeons of Drakkenheim): once per dawn (DDB's
@@ -27,7 +27,7 @@ export default class LordCommandersBadge extends SealOfDrakkenheim {
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "Allies you can see who can hear the command" },
-        rangeOverride: { override: true, value: "300", units: "ft", special: "" },
+        rangeOverride: feetRange("300"),
         targetOverride: { override: true, affects: { count: "12", type: "ally", choice: true }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
     ];

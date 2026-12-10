@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Hook of Fisher's Delight (Icewind Dale: Rime of the Frostmaiden): immersed on a fishing line, the
@@ -57,7 +57,7 @@ export default class HookOfFishersDelight extends DDBEnricherData {
         targetCount: 1,
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["temphp"] }),
-          range: { value: null, units: "touch", special: "", override: true },
+          range: touchRange(),
           duration: instantDuration(),
         },
       }),

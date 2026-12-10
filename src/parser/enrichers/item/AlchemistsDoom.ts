@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Alchemist's Doom (Strixhaven: A Curriculum of Chaos): alchemist's fire whose flames deal 2d6 fire
@@ -25,7 +25,7 @@ export default class AlchemistsDoom extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        range: { value: "20", units: "ft", special: "", override: true },
+        range: feetRange("20"),
         duration: instantDuration(),
         attack: { ability: "dex", type: { value: "ranged", classification: "weapon" } },
         damage: { includeBase: false, parts: [] },

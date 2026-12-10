@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCastSpellName, itemText, setItemCastCharges } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 const BREATH_DAMAGE_TYPES = ["acid", "cold", "fire", "lightning", "poison"];
 
@@ -59,7 +59,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
             }),
           ],
         },
-        range: { units: "self" },
+        range: rangePatch({ units: "self" }),
         target: {
           affects: { type: "creature" },
           template: { type: "cone", size: "15", units: "ft" },
@@ -88,7 +88,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
             }),
           ],
         },
-        range: { units: "self" },
+        range: rangePatch({ units: "self" }),
         target: {
           affects: { type: "creature" },
           template: { type: "cone", size: "15", units: "ft" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Fate Dealer's Deck (The Book of Many Things), the root and its +1 to +3 records (the hint): DDB's
@@ -34,14 +35,14 @@ export default class FateDealersDeck extends DDBEnricherData {
       itemActivity("Deal Fate: Harm", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         ...common,
         data: {
-          range: { value: "30", units: "ft", special: "", override: true },
+          range: feetRange("30"),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: formula, type: "radiant" })] },
         },
       }),
       itemActivity("Deal Fate: Mend", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         ...common,
         data: {
-          range: { value: "30", units: "ft", special: "", override: true },
+          range: feetRange("30"),
           healing: DDBEnricherData.basicDamagePart({ customFormula: formula, type: "healing" }),
         },
       }),

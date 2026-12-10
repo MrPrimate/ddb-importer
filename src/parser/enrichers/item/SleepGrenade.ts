@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Sleep Grenade (Quests from the Infinite Staircase): thrown up to 60 feet as an action (as the
@@ -20,7 +20,7 @@ export default class SleepGrenade extends DDBEnricherData {
       primaryOnly: true,
       addItemConsume: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         target: {
           override: true,
           prompt: true,

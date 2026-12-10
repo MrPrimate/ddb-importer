@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -43,7 +43,7 @@ export default class ShardOfXeluan extends DDBEnricherData {
           affects: { type: "creature", count: "", choice: false },
           template: { contiguous: false, type: "radius", size: "10", units: "ft" },
         },
-        range: { override: true, value: null, units: "self", special: "" },
+        range: selfRange(),
         duration: INSTANT,
         visibility: CURSE_VISIBILITY,
       },

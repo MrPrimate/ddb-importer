@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Second Fiddle (The Griffon's Saddlebag: Book Two): +3 to Charisma (Performance) checks made with it
@@ -18,7 +19,7 @@ export default class SecondFiddle extends DDBEnricherData {
       targetType: "creature",
       targetCount: "1",
       data: {
-        range: { value: null, units: "spec", special: "A creature that can see and hear you", override: true },
+        range: specialRange("A creature that can see and hear you"),
       } as Partial<I5eActivity>,
     };
   }

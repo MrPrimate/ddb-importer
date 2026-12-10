@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The parser's save is the bonus-action gravity wave, which strikes one creature and places
@@ -26,7 +26,7 @@ export default class RingOfLunarMight extends DDBEnricherData {
       data: {
         save: { ability: ["str"], dc: { calculation: "", formula: "16" } },
         damage: { onSave: "none" },
-        range: { override: true, value: "20", units: "ft" },
+        range: rangePatch({ units: "ft", value: "20", override: true }),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };

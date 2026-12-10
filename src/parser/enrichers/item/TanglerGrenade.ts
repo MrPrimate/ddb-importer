@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Tangler Grenade (Waterdeep: Dungeon of the Mad Mage): thrown at a point up to 60 feet away as an
@@ -13,7 +14,7 @@ export default class TanglerGrenade extends DDBEnricherData {
       name: "Throw",
       primaryOnly: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "" },

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
 import { escapeCheck, regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Three charge-fed properties; DDB carries no charges for the gloves. The parser's single damage
@@ -25,7 +25,7 @@ export default class IndigoStraysConviction extends DDBEnricherData {
       removeDamageParts: true,
       noTemplate: true,
       data: {
-        range: { override: true, value: null, units: "self", special: "" },
+        range: selfRange(),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };

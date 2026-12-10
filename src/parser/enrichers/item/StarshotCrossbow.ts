@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Starshot Crossbow (The Book of Many Things), the three crossbows (the hint; DDB's ammunition-typed
@@ -32,7 +33,7 @@ export default class StarshotCrossbow extends DDBEnricherData {
         targetType: "creature",
         targetCount: "1",
         data: {
-          range: { value: "30", units: "ft", special: "", override: true },
+          range: feetRange("30"),
           healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@prof", type: "healing" }),
         },
       }),

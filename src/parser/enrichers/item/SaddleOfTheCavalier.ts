@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Saddle of the Cavalier: while you ride a mount in it, you can't be dismounted against your will
@@ -16,7 +17,7 @@ export default class SaddleOfTheCavalier extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
       },
     };
   }

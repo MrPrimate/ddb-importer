@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemProperty, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Euryale's Aegis (The Book of Many Things): DDB's poison resistance and petrified immunity are kept.
@@ -26,7 +26,7 @@ export default class EuryalesAegis extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         duration: specialDuration("Until the start of the target's next turn"),
       },
     };

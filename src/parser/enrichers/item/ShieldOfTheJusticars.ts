@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Shield of the Justicars (The Griffon's Saddlebag: Book Two): +1 AC on top of the shield's own
@@ -20,7 +21,7 @@ export default class ShieldOfTheJusticars extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
       } as Partial<I5eActivity>,
     };
   }

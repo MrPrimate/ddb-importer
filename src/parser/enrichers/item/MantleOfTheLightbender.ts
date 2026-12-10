@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mantle of the Lightbender (Flee, Mortals!): once per dawn (DDB's use), when you are hit by an
@@ -24,7 +24,7 @@ export default class MantleOfTheLightbender extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         duration: instantDuration(),
       },
     };

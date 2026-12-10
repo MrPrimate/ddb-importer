@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Reaper's Ammunition (Valda's Spire of Secrets: Player Pack 2): a creature that takes damage from it
@@ -24,7 +24,7 @@ export default class ReapersAmmunition extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        range: { value: null, units: "spec", special: "The creature the ammunition damages", override: true },
+        range: specialRange("The creature the ammunition damages"),
         duration: instantDuration(),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },

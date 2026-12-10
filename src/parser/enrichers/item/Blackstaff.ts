@@ -10,6 +10,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * The Blackstaff (Waterdeep: Dragon Heist) has the properties of a staff of power: its 20 charges
@@ -78,7 +79,7 @@ export default class Blackstaff extends StaffOfPower {
         itemConsumeValue: "1",
         targetType: "creature",
         targetCount: 1,
-        data: { range: { value: null, units: "spec", special: "The creature you hit", override: true } },
+        data: { range: specialRange("The creature you hit") },
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "" },
       }),

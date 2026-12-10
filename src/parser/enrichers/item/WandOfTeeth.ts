@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class WandOfTeeth extends DDBEnricherData {
 
@@ -23,7 +24,7 @@ export default class WandOfTeeth extends DDBEnricherData {
         consumption: {
           scaling: { allowed: true, max: "min(3, @item.uses.max - @item.uses.spent)" },
         },
-        range: { units: "self" },
+        range: rangePatch({ units: "self" }),
         target: {
           affects: { type: "creature" },
           template: { type: "cone", size: "30", units: "ft" },

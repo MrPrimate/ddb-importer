@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * The parsed Dexterity save becomes "Touched by the Sphere", the damage to a creature whose space
@@ -86,12 +87,7 @@ export default class SphereOfAnnihilation extends DDBEnricherData {
             },
             visible: true,
           },
-          rangeOverride: {
-            override: true,
-            value: "60",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: feetRange("60"),
         },
         overrides: {
           noTemplate: true,

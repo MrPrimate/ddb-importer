@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU 2024. The tapestry's benefits need it hung and you within 30 feet of it. Dream Wisdom rolls
@@ -21,7 +21,7 @@ export default class DreamWeaver extends DDBEnricherData {
       activationCondition: "At the end of a Long Rest after studying the tapestry for 1 hour; replaces one D20 Test before the next Long Rest",
       noTemplate: true,
       data: {
-        range: { units: "self" },
+        range: rangePatch({ units: "self" }),
         duration: durationPatch({ units: "inst" }),
         roll: {
           prompt: false,

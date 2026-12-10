@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bloodmire Rod of the Witch Doctor (The Griffon's Saddlebag: Book Two): 6 charges, regaining
@@ -28,7 +28,7 @@ export default class BloodmireRodOfTheWitchDoctor extends DDBEnricherData {
       },
     }, {
       activationOverride: { type: activationType, value: 1, condition },
-      rangeOverride: { override: true, value: "30", units: "ft", special: "" },
+      rangeOverride: feetRange("30"),
       targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
     });
   }

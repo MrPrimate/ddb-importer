@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Golem Sapper (The Griffon's Saddlebag: Book Two): an action places it on a construct within reach,
@@ -42,7 +42,7 @@ export default class GolemSapper extends DDBEnricherData {
       data: {
         ...base.data,
         save: { ability: ["con"], dc: { calculation: "", formula: "max(10, 18 - (2 * @item.uses.spent))" } },
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
       },
     };
   }

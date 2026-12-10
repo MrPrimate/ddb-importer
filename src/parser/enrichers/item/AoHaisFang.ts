@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ao Hai's Fang (The Griffon's Saddlebag: Book Two), a monk's +3 sword (DDB's bonus; proficiency and
@@ -26,7 +26,7 @@ export default class AoHaisFang extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const melee = {
-      rangeOverride: { override: true, value: "5", units: "ft" as TDistanceUnit, special: "" },
+      rangeOverride: feetRange("5"),
       targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
     };
     return [

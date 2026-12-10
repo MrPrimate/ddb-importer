@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, feetRange, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Platinum Scarf (Fizban's Treasury of Dragons): three scales a dawn, each pulled as an action:
@@ -26,7 +26,7 @@ export default class PlatinumScarf extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        range: { value: null, units: "touch", special: "", override: true },
+        range: touchRange(),
         duration: instantDuration(),
         healing: DDBEnricherData.basicDamagePart({ number: 10, denomination: 4, types: ["healing"] }),
       },
@@ -45,7 +45,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         targetType: "creature",
         targetCount: 1,
         data: {
-          range: { value: null, units: "touch", special: "", override: true },
+          range: touchRange(),
           duration: activityDuration({ units: "hour", value: "1" }),
         },
       }),
@@ -69,7 +69,7 @@ export default class PlatinumScarf extends DDBEnricherData {
           // the scarf is a trinket, set not proficient; dnd5e writes its 0 proficiency term into the
           // roll data as `prof`, so the wielder's bonus is read from the attributes
           attack: { ability: "str", bonus: "@attributes.prof", type: { value: "melee", classification: "weapon" } },
-          range: { value: "5", units: "ft", special: "", override: true },
+          range: feetRange("5"),
           duration: instantDuration(),
           damage: {
             includeBase: false,
@@ -89,7 +89,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         data: {
           attack: { ability: "str", bonus: "@attributes.prof", type: { value: "ranged", classification: "weapon" } },
           // an activity range has no long range
-          range: { value: "20", units: "ft", special: "Long range 60 feet", override: true },
+          range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
           duration: instantDuration(),
           damage: {
             includeBase: false,
@@ -106,7 +106,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         targetCount: 1,
         allowCritical: true,
         data: {
-          range: { value: "60", units: "ft", special: "", override: true },
+          range: feetRange("60"),
           duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["radiant"] })] },
         },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Instaprint Camera (Obojima: Tales from the Tall Grass): its photos show a faint aura of the
@@ -20,7 +20,7 @@ export default class InstaprintCamera extends DDBEnricherData {
       targetType: "creatureOrObject",
       targetCount: "1",
       data: {
-        range: { value: "", units: "spec", special: "The subject of the photo", override: true },
+        range: activityRange({ units: "spec", value: "", special: "The subject of the photo" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

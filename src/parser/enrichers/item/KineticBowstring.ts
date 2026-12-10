@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Kinetic Bowstring (The Griffon's Saddlebag: Book Two): strung on a nonmagical bow or crossbow
@@ -49,7 +49,7 @@ export default class KineticBowstring extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        rangeOverride: { override: true, value: null, units: "spec", special: "The creature hit" },
+        rangeOverride: specialRange("The creature hit"),
       }),
     ];
   }

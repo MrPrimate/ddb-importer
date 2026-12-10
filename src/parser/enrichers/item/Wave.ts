@@ -11,7 +11,7 @@ import {
   shippedItemSpellNames,
   weaponRange,
 } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Wave (2014) "functions as a trident of fish command" and can be used "as a cube of force by
@@ -62,7 +62,7 @@ export default class Wave extends DDBEnricherData {
         value: 1,
         condition: `${condition}. The barrier lasts until the duration ends, you end it, or the cube's charges run out; if your movement brings it against a solid object that can't pass, you can't move closer`,
       },
-      rangeOverride: { override: true, value: null, units: "self", special: "" },
+      rangeOverride: selfRange(),
       targetOverride: {
         override: true,
         affects: { count: "", type: "", choice: false },

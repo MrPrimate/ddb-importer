@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Arborguard Shield (The Griffon's Saddlebag: Book Two): +1 AC on top of the shield's (DDB's).
@@ -18,7 +18,7 @@ export default class ArborguardShield extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       data: {
-        range: { value: "120", units: "ft", special: "", override: true },
+        range: feetRange("120"),
         target: {
           override: true,
           affects: { count: "", type: "creature", choice: false, special: "" },

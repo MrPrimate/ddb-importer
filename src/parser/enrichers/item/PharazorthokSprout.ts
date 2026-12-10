@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Pharazorthok Sprout (Grim Hollow Campaign Guide): a Magic action plants it in your space, and
@@ -54,7 +54,7 @@ export default class PharazorthokSprout extends SRDSummonItem {
         addItemConsume: true,
         data: {
           ...summon.overrides?.data,
-          range: { value: null, units: "spec", special: "The sprout's space", override: true },
+          range: specialRange("The sprout's space"),
           // the Roper the sprout becomes stays; the minute is the wait before the surge, not its duration
           duration: permanentDuration(),
         },

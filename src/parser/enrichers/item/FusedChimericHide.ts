@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Fused Chimeric Hide (The Griffon's Saddlebag: Book Two): +1 AC (DDB's). When you enter a rage or use
@@ -37,7 +37,7 @@ export default class FusedChimericHide extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "The creature you charged", override: true },
+        range: specialRange("The creature you charged"),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: instantDuration(),
       },

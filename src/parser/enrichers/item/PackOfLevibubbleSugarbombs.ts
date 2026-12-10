@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, durationPatch } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, feetRange } from "../data/ActivityShapes";
 
 const BUBBLE = "After chewing a piece for 1 minute, blow a bubble: the levitate effect needs no Concentration but ends, dropping you, if you pop it as an action or the bubble takes damage. Stick the Bubble moves it to another creature or object instead";
 
@@ -26,7 +26,7 @@ export default class PackOfLevibubbleSugarbombs extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        range: { value: "5", units: "ft", special: "", override: true },
+        range: feetRange("5"),
         duration: activityDuration({ units: "minute", value: "10" }),
       } as Partial<I5eActivity>,
     };

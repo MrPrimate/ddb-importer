@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hatred, the Wrathful Edge (The Griffon's Saddlebag: Book Two): a +3 sentient greataxe (DDB's)
@@ -52,7 +52,7 @@ export default class HatredTheWrathfulEdge extends DDBEnricherData {
         targetCount: "1",
         data: {
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: HatredTheWrathfulEdge.TYPES })] },
-          range: { value: "5", units: "ft", special: "", override: true },
+          range: feetRange("5"),
           duration: instantDuration(),
         },
       }),

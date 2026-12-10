@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { findWonder, wonderKey } from "../../companions/types/_wonders";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Heroes of Faerun Mechanical Wonders: winding one with its key for a minute wakes it as a creature
@@ -40,7 +41,7 @@ export default abstract class _WonderSummon extends DDBEnricherData {
       activationValue: 1,
       noTemplate: true,
       data: {
-        range: { override: true, units: "touch" },
+        range: rangePatch({ units: "touch", override: true }),
         ...(wonder ? { duration: { ...wonder.duration, override: true } } : {}),
       },
     };

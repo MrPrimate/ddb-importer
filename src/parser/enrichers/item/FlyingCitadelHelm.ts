@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Flying Citadel Helm (Dragonlance: Shadow of the Dragon Queen), as the Spelljamming Helm: attuned
@@ -20,7 +20,7 @@ export default class FlyingCitadelHelm extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        range: { value: "120", units: "ft", special: "", override: true },
+        range: feetRange("120"),
         duration: instantDuration(),
         damage: { onSave: "half" },
         // the destroyed helm's crash happens whoever is attuned

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityRange, instantDuration, selfRange } from "../data/ActivityShapes";
 
 interface IDrakkenheimTrigger {
   /** the activity's name; the parsed activity when `additional` is not set */
@@ -225,7 +225,7 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
     if (!range) return {};
     if (range === "self") return { range: selfRange() };
     return {
-      range: { value: range.value, units: range.value ? "ft" : "spec", special: range.special, override: true },
+      range: activityRange({ units: range.value ? "ft" : "spec", value: range.value, special: range.special }),
       target: { override: true, affects: { count: this.trigger?.targetCount ?? "1", type: "creature" }, template: { contiguous: false, units: "ft", type: "" } },
     };
   }

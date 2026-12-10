@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Keytar (Obojima: Tales from the Tall Grass): as part of a minute-long performance you can try to
@@ -27,7 +27,7 @@ export default class Keytar extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        range: { value: "", units: "self", special: "", override: true },
+        range: activityRange({ units: "self", value: "" }),
         target: {
           override: true,
           affects: { type: "self", count: "", choice: false, special: "" },

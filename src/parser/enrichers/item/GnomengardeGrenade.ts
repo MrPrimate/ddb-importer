@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { durationPatch, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Gnomengarde Grenade: a bonus action arms it, an action hurls it up to 120 feet, and it explodes
@@ -24,7 +24,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
   static get explosion(): Partial<I5eActivity> {
     return {
       activation: { type: "action", value: 1, condition: GnomengardeGrenade.CONDITION, override: true },
-      range: { value: "120", units: "ft", special: "", override: true },
+      range: feetRange("120"),
       target: {
         override: true,
         prompt: true,
@@ -84,7 +84,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
           generateActivation: true,
           activationOverride: { type: "special", value: null, condition: "The same explosion: each creature that made the Fire Damage save" },
           generateRange: true,
-          rangeOverride: { override: true, value: null, units: "spec", special: "" },
+          rangeOverride: specialRange(""),
           generateTarget: true,
           targetOverride: {
             override: true,

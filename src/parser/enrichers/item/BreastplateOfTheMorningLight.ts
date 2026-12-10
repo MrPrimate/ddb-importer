@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Breastplate of the Morning Light (The Griffon's Saddlebag: Book One): +1 AC (DDB's). Once per dawn
@@ -28,7 +28,7 @@ export default class BreastplateOfTheMorningLight extends DDBEnricherData {
       overrideActivation: true,
       removeDamageParts: true,
       data: {
-        range: { override: true, value: null, units: "self", special: "" },
+        range: selfRange(),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "Every other creature in the area that is not Undead" },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Acidlight Ammunition (The Griffon's Saddlebag: Book One), the root and each piece (the name hint):
@@ -30,7 +30,7 @@ export default class AcidlightAmmunition extends DDBEnricherData {
       noConsumeTargets: true,
       removeDamageParts: true,
       data: {
-        range: { override: true, value: null, units: "spec", special: "The creature the ammunition hit" },
+        range: specialRange("The creature the ammunition hit"),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: activityDuration({ units: "minute", value: "1" }),
       },

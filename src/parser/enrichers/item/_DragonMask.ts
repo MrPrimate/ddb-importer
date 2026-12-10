@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 type TMaskProperty = "lingeringShock" | "dragonFire" | "wintersFury";
 
@@ -48,7 +48,7 @@ export default abstract class _DragonMask extends DDBEnricherData {
           condition: "While you wear the mask: when you deal lightning damage to a creature",
           noeffect: false,
           range: { value: null, units: "spec" },
-          data: { ...INSTANT, range: { override: true, value: null, units: "spec", special: "The creature you damaged" } },
+          data: { ...INSTANT, range: specialRange("The creature you damaged") },
         });
       case "dragonFire":
         // applying Burning deals nothing yet: the 1d6 is the effect's own roll at the start of each
@@ -57,7 +57,7 @@ export default abstract class _DragonMask extends DDBEnricherData {
           noeffect: false,
           condition: "While you wear the mask: when you deal fire damage to a creature or flammable object, it starts burning until a creature that can reach it uses an action to put it out",
           range: { value: null, units: "spec" },
-          data: { ...INSTANT, range: { override: true, value: null, units: "spec", special: "The creature you damaged" } },
+          data: { ...INSTANT, range: specialRange("The creature you damaged") },
         });
     }
   }

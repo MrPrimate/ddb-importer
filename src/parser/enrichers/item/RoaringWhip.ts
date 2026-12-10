@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Roaring Whip (The Griffon's Saddlebag: Book Two): when you take the Attack action, an attack with it
@@ -19,7 +19,7 @@ export default class RoaringWhip extends WeaponProperties {
         data: {
           attack: { type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", types: ["thunder"] })] },
-          range: { value: "15", units: "ft", special: "", override: true },
+          range: feetRange("15"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
         targetType: "creature",

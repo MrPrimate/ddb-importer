@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRange, rangePatch } from "../data/ActivityShapes";
 
 interface ITalismanConfig {
   damageType: string;
@@ -34,7 +35,7 @@ export default abstract class _Talisman extends DDBEnricherData {
       data: {
         save: { ability: ["dex"], dc: { calculation: "", formula: "20" } },
         damage: { onSave: "full" },
-        range: { override: true, value: "120", units: "ft", special: "you can see" },
+        range: activityRange({ units: "ft", value: "120", special: "you can see" }),
         target: {
           override: true,
           affects: { type: "creature", count: "1", choice: false, special: "on the ground" },
@@ -54,7 +55,7 @@ export default abstract class _Talisman extends DDBEnricherData {
         generateDamage: true,
         damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 6, type: this.config.damageType })],
         generateRange: true,
-        rangeOverride: { units: "touch" },
+        rangeOverride: rangePatch({ units: "touch" }),
         generateTarget: true,
         targetOverride: { affects: { type: "creature", count: "1" } },
         noeffect: true,

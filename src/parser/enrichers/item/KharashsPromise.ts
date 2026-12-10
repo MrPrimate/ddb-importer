@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Kharash's Promise (Frontiers of Eberron: Quickstone), an artifact horn. Its +3 applies to spell
@@ -30,7 +30,7 @@ export default class KharashsPromise extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        range: { value: null, units: "spec", special: "A creature you can see that can hear the horn (1 mile)", override: true },
+        range: specialRange("A creature you can see that can hear the horn (1 mile)"),
         target: { override: true, affects: { count: "1", type: "creature", choice: false }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
         duration: permanentDuration(),
         damage: { onSave: "none", includeBase: false, parts: [] },

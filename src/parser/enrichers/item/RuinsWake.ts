@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, unrestrictedDamageParts } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ruin's Wake, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -59,7 +59,7 @@ export default class RuinsWake extends DDBEnricherData {
         },
       }, {
         activationOverride: { type: "reaction", value: 1, condition: "You are hit by a melee attack: attack the attacker with Advantage" },
-        rangeOverride: { override: true, value: "5", units: "ft", special: "" },
+        rangeOverride: feetRange("5"),
         targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
       ...(this.stage >= 2

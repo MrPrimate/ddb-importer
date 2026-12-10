@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Bandolier of the Elements (The Griffon's Saddlebag: Book Two): 6 magic daggers, 1d6 of the
@@ -33,7 +34,7 @@ export default class BandolierOfTheElements extends DDBEnricherData {
           ],
         },
         visibility: { requireMagic: true },
-        range: { value: "20", units: "ft", special: "Long range 60 feet", override: true },
+        range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
         target: {
           override: true,
           affects: { count: "1", type: "creature", choice: false, special: "" },

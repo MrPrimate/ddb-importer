@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fire Dervish Cloak (The Griffon's Saddlebag: Book One): 5 charges back at dawn (DDB's). Once on each
@@ -23,7 +23,7 @@ export default class FireDervishCloak extends DDBEnricherData {
       addScalingFormula: "1",
       addConsumptionScalingMax: "3",
       data: {
-        range: { value: "", units: "self", special: "", override: true },
+        range: activityRange({ units: "self", value: "" }),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "Each creature within 5 feet of you" },

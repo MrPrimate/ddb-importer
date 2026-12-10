@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Fists of the Guiding Star (The Griffon's Saddlebag: Book Two): a bonus action and 1 Focus Point
@@ -28,7 +28,7 @@ export default class FistsOfTheGuidingStar extends DDBEnricherData {
       additionalConsumptionTargets: [{ type: "itemUses", target: "feat:monks-focus", value: "1", scaling: { mode: "", formula: "" } }],
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: specialDuration("Its next attack roll before the end of your next turn"),
       },
@@ -45,7 +45,7 @@ export default class FistsOfTheGuidingStar extends DDBEnricherData {
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "The guided creature's next attack hits" },
-        rangeOverride: { override: true, value: null, units: "spec", special: "The creature its attack hits" },
+        rangeOverride: specialRange("The creature its attack hits"),
         targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
       }),
     ];

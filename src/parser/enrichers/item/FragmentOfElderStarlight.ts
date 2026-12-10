@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fragment of Elder Starlight (The Griffon's Saddlebag: Book One): a crystal shedding sunlight, Bright
@@ -27,7 +27,7 @@ export default class FragmentOfElderStarlight extends DDBEnricherData {
       activationCondition: "Hold the crystal and use the command word: each creature not behind Total Cover in the area is washed in light. Only Undead and Fiends make the save; afterwards the crystal's light dims to 10 and 20 feet until the next dawn",
       overrideActivation: true,
       data: {
-        range: { value: "", units: "self", special: "", override: true },
+        range: activityRange({ units: "self", value: "" }),
         target: {
           override: true,
           affects: { type: "enemy", count: "", choice: false, special: "Undead and Fiends in the area" },

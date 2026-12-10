@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Paralysis Pistol (Quests from the Infinite Staircase): a full energy cell gives 6 charges, kept spent
@@ -34,10 +35,7 @@ export default class ParalysisPistol extends DDBEnricherData {
       addItemConsume: true,
       targetType: "creature",
       data: {
-        range: {
-          value: "60",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "60" }),
         target: {
           "affects": {
             "count": "1",

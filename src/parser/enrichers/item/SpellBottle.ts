@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Spell Bottle (Explorer's Guide to Wildemount): stores one spell of up to 5th level, cast from it by
@@ -16,7 +17,7 @@ export default class SpellBottle extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
       },
     };
   }

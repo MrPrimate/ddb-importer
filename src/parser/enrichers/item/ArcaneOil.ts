@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemText } from "./_ItemActivities";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Arcane Oil (Lairs of Etharis, Grim Hollow Campaign Guide): coats a nonmagical weapon or up to 20
@@ -50,7 +51,7 @@ export default class ArcaneOil extends DDBEnricherData {
           restrictions: { type: "consumable", categories: ["ammo"], allowMagical: false },
         },
       }, {
-        rangeOverride: { units: "touch" },
+        rangeOverride: rangePatch({ units: "touch" }),
       }),
     ];
   }

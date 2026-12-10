@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { touchRange } from "../data/ActivityShapes";
 
 /**
  * Murgaxor's Elixir of Life (Strixhaven: A Curriculum of Chaos): whoever drinks it has Advantage on
@@ -24,7 +25,7 @@ export default class MurgaxorsElixirOfLife extends DDBEnricherData {
           name: "Administer",
           targetType: "creature",
           targetCount: 1,
-          data: { range: { value: null, units: "touch", special: "", override: true } },
+          data: { range: touchRange() },
         },
       },
     ];

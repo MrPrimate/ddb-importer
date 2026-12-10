@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kagonesti Forest Shroud (Dragonlance: Shadow of the Dragon Queen): DDB's Advantage on Stealth checks
@@ -25,7 +25,7 @@ export default class KagonestiForestShroud extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         duration: instantDuration(),
       },
     };

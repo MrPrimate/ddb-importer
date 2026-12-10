@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, selfRange } from "../data/ActivityShapes";
 
 const BURNING = "Burning Oil Damage";
 
@@ -23,11 +23,7 @@ export default class Oil extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        range: {
-          override: true,
-          value: "5",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
       },
     };
   }
@@ -70,12 +66,7 @@ export default class Oil extends DDBEnricherData {
             },
             template: {},
           },
-          rangeOverride: {
-            override: true,
-            value: null,
-            units: "self",
-            special: "",
-          },
+          rangeOverride: selfRange(),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               bonus: "5",
@@ -116,11 +107,7 @@ export default class Oil extends DDBEnricherData {
                 classification: "weapon",
               },
             },
-            range: {
-              override: true,
-              value: "20",
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: "20", override: true }),
           },
         },
       },

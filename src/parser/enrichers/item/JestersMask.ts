@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Jester's Mask (The Book of Many Things): +3 to Charisma spell attacks (a rule bonus replacing DDB's
@@ -23,7 +23,7 @@ export default class JestersMask extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         duration: instantDuration(),
       },
     };

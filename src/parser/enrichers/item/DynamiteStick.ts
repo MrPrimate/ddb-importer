@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 // the 2014 text's longer fuse ("usually 1 to 6 rounds") otherwise parses as the explosion's duration
 const INSTANT: I5eActivityDuration = instantDuration();
@@ -54,7 +54,7 @@ export default class DynamiteStick extends DDBEnricherData {
           affects: { type: "creature", count: "", choice: false },
           template: { type: "sphere", size: "min(10 + 5 * @scaling.increase, 20)", units: "ft", count: "", contiguous: false },
         },
-        rangeOverride: { override: true, value: "60", units: "ft", special: "" },
+        rangeOverride: feetRange("60"),
       },
       overrides: {
         addItemConsume: true,

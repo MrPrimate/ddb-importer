@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class WandOfMagicMissiles extends DDBEnricherData {
 
@@ -27,10 +28,7 @@ export default class WandOfMagicMissiles extends DDBEnricherData {
             max: this.is2014 ? "@item.uses.max - @item.uses.spent" : "min(@item.uses.max - @item.uses.spent, 3)",
           },
         },
-        range: {
-          value: "120",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "120" }),
       },
     };
   }

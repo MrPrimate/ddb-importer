@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * The shadow twin of the Helm of Brilliance. While it holds a sapphire the wearer's 120-foot
@@ -30,7 +31,7 @@ export default class CrownOfInfiniteMidnight extends DDBEnricherData {
           affects: { type: "creature" },
           template: { contiguous: false, type: "radius", size: "60", units: "ft" },
         },
-        range: { override: true, value: null, units: "self", special: "" },
+        range: selfRange(),
       },
     };
   }

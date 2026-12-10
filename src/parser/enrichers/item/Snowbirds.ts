@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Snowbirds (Northlands Worldbook): call a buried crystal tern within 100 feet and it fills a 5-foot
@@ -13,7 +13,7 @@ export default class Snowbirds extends DDBEnricherData {
       name: "Snow Burst",
       activationCondition: "Call to a buried crystal bird; several buried birds can be called at once, each filling its own area",
       data: {
-        range: { value: "100", units: "ft", special: "", override: true },
+        range: feetRange("100"),
         target: {
           override: true,
           affects: { count: "", type: "", choice: false, special: "" },

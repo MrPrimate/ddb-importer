@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Boog's Ball (Flee, Mortals!): thrown as an action at a point within 60 feet, it grows to a
@@ -20,7 +20,7 @@ export default class BoogsBall extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        range: { value: "60", units: "ft", special: "", override: true },
+        range: feetRange("60"),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "" },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Gluebomb (Tal'Dorei Campaign Setting Reborn): primed and thrown up to 30 feet as an action, it
@@ -14,7 +14,7 @@ export default class Gluebomb extends DDBEnricherData {
       primaryOnly: true,
       addItemConsume: true,
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: {
           override: true,
           prompt: true,

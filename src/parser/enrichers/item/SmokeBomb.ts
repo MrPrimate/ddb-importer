@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Smoke Bomb (Grim Hollow): thrown as a Utilize action to a space up to 30 feet away, it fills a
@@ -16,7 +16,7 @@ export default class SmokeBomb extends DDBEnricherData {
       activationType: "action",
       activationCondition: "Utilize action",
       data: {
-        range: { value: "30", units: "ft", special: "", override: true },
+        range: feetRange("30"),
         target: {
           override: true,
           prompt: true,

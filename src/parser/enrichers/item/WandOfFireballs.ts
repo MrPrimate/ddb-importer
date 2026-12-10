@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class WandOfFireballs extends DDBEnricherData {
   override get activity(): IDDBActivityData {
@@ -31,10 +32,7 @@ export default class WandOfFireballs extends DDBEnricherData {
             max: "@item.uses.max - @item.uses.spent",
           },
         },
-        range: {
-          value: "150",
-          units: "ft",
-        },
+        range: rangePatch({ units: "ft", value: "150" }),
         target: {
           affects: {
             count: "",
