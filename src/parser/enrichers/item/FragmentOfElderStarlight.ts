@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fragment of Elder Starlight (The Griffon's Saddlebag: Book One): a crystal shedding sunlight, Bright
@@ -33,7 +34,7 @@ export default class FragmentOfElderStarlight extends DDBEnricherData {
           template: { type: "radius", size: "60", units: "ft", count: "1", contiguous: false },
         },
         damage: { onSave: "half" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

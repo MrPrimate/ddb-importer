@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, itemActivity, itemCast, itemProperty, optinSkillAdvantage, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Verminshroud, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -53,7 +54,7 @@ export default class Verminshroud extends DDBEnricherData {
                 includeBase: false,
                 parts: [helper.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", type: "piercing" })],
               },
-              duration: { value: "", units: "inst", special: "", override: true },
+              duration: instantDuration(),
             },
           }, {
             activationOverride: { type: "bonus", value: 1, condition: "An unarmed strike with your razor-sharp teeth; you can also make it as part of the Attack action" },

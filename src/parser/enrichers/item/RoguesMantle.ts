@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rogue's Mantle (The Book of Many Things): DDB's darkvision is kept. Move in Shadows, a bonus action
@@ -28,7 +29,7 @@ export default class RoguesMantle extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

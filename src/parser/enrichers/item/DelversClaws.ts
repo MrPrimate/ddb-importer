@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Delver's Claws (Bigby Presents: Glory of the Giants): the glove is a simple melee weapon with the
@@ -33,7 +34,7 @@ export default class DelversClaws extends DDBEnricherData {
       data: {
         attack: { ability: "", type: { value: "melee", classification: "weapon" } },
         damage: { includeBase: true, parts: [] },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Arrow of Ice-Trapping (Northlands Worldbook). The extra 1d6 Cold on a hit is the arrow's own damage,
@@ -28,7 +29,7 @@ export default class ArrowOfIceTrapping extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty(ArrowOfIceTrapping.TRAP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], formula: "15" },

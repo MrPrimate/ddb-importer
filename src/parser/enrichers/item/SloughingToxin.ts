@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sloughing Toxin (Abomination Vaults): a poisoned creature feels nothing until the end of its next
@@ -29,7 +30,7 @@ export default class SloughingToxin extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["poison"] })],
         range: { value: null, units: "spec", special: "The poisoned creature" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

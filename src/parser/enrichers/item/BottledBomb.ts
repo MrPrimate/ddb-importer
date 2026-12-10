@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bottled Bomb (Obojima: Tales from the Tall Grass): thrown at a point within 60 feet, it explodes;
@@ -30,7 +31,7 @@ export default class BottledBomb extends DDBEnricherData {
         },
         save: { ability: ["dex"], dc: { calculation: "", formula: dc } },
         damage: { onSave: "half", parts: [DDBEnricherData.basicDamagePart({ number, denomination, types: ["force"] })] },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

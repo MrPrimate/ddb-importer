@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Memento of the Shapeless (The Griffon's Saddlebag: Book One): a +2 weapon (DDB's) that reshapes into
@@ -52,7 +53,7 @@ export default class MementoOfTheShapeless extends WeaponProperties {
         save: { ability: ["str"], formula: "15" },
         range: { value: "30", units: "ft" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
       offMidiHitPath(itemFeature(MementoOfTheShapeless.FAILED_BY_FIVE, {
         condition: "The target of Pseuperpod Grapple failed its save by 5 or more: it is pulled up to 30 feet closer and stays Grappled",

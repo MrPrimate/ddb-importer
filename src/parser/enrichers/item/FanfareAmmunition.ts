@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fanfare Ammunition (The Griffon's Saddlebag: Book One, the root and each ammunition record): a hit
@@ -22,7 +23,7 @@ export default class FanfareAmmunition extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       targetType: "space",
-      data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: instantDuration() } as Partial<I5eActivity>,
     };
   }
 

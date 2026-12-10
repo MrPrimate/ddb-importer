@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of the White Worm (The Crooked Moon Part One), a relic: a Spellcasting Focus whose spell
@@ -30,7 +31,7 @@ export default class EyeOfTheWhiteWorm extends CrookedMoonRelic {
         condition: "You probe deeper into a creature's mind with Detect Thoughts cast from the eye; a willing target takes none",
         range: { value: null, units: "spec", special: "The creature whose mind you probe" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
     if (this.veryRare) {
@@ -39,7 +40,7 @@ export default class EyeOfTheWhiteWorm extends CrookedMoonRelic {
         condition: "The first time in a turn a Conjuration spell you cast with a spell slot, or a creature it summons, deals damage: one target",
         range: { value: null, units: "spec", special: "One target the spell or creature damages" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }));
     }
     if (this.legendary) {

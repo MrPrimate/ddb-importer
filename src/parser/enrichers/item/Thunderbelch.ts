@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Thunderbelch (Obojima: Tales from the Tall Grass): after you drink it, roll a d4 for the rounds
@@ -52,7 +53,7 @@ export default class Thunderbelch extends DDBEnricherData {
         activationCondition: "Roll once after drinking: on your turn that many rounds after the one you drank in, you must Belch",
         data: {
           roll: { formula: "1d4", name: "Rounds", prompt: false, visible: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
       itemActivity(Thunderbelch.BELCH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -66,13 +67,13 @@ export default class Thunderbelch extends DDBEnricherData {
             onSave: "half",
             parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["thunder"] })],
           },
-          range: { value: null, units: "self", special: "", override: true },
+          range: selfRange(),
           target: {
             override: true,
             affects: { type: "creature", count: "", choice: false, special: "Each other creature within 10 feet of you" },
             template: { contiguous: false, type: "radius", size: "10", units: "ft", count: "1" },
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
     ];

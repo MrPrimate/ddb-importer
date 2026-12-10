@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { foldRestrictedAttack } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sulfuras, Hand of Ragnaros (World of Warcraft): +3 (DDB's) and an extra 1d10 fire on every hit,
@@ -33,7 +34,7 @@ export default class SulfurasHandOfRagnaros extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["fire"] })],
         range: { value: null, units: "spec", special: "The boiling water" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }
@@ -82,7 +83,7 @@ export default class SulfurasHandOfRagnaros extends DDBEnricherData {
             affects: { count: "", type: "creature", choice: false, special: "" },
             template: { count: "", contiguous: false, type: "cylinder", size: "10", width: "", height: "60", units: "ft" },
           });
-          activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+          activity.duration = instantDuration();
           activity.uses = { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] } as I5eActivity["uses"];
           foundry.utils.setProperty(activity, "consumption.targets", [
             { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },

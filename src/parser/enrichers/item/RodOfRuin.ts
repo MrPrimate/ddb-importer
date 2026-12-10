@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Ruin (Grim Hollow Campaign Guide): 3 charges regained at dusk (DDB's). When a creature you
@@ -24,7 +25,7 @@ export default class RodOfRuin extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }
@@ -36,7 +37,7 @@ export default class RodOfRuin extends DDBEnricherData {
         activationCondition: "If you have the Lich Transformation, when a creature fails the Ruin save (which it makes with Disadvantage)",
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["temphp"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
     ];

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Thought Talker Orbs (Grim Hollow Campaign Guide): touching the orbs together (a Magic action)
@@ -35,7 +36,7 @@ export default class ThoughtTalkerOrbs extends DDBEnricherData {
         save: { ability: ["wis"], formula: "13" },
         condition: "While the orbs are active, a creature enters the Emitter Orb's sphere for the first time on a turn or starts its turn there: on a failure the Receiver Orb's holder is aware of its surface thoughts for 1 minute, even if it leaves; on a success it is immune for 24 hours",
         range: { value: null, units: "spec", special: "The Emitter Orb's 5-foot sphere" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

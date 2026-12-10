@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crook of Rao (Tasha's Cauldron of Everything): 6 charges regaining 1d6 at dawn cast five spells
@@ -29,7 +30,7 @@ export default class CrookOfRao extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "1", units: "mi", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

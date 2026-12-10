@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Punch Card (Obojima: Tales from the Tall Grass): a hole is punched in the card each time the creature
@@ -20,7 +21,7 @@ export default class PunchCard extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

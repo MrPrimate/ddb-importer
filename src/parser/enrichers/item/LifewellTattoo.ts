@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Lifewell Tattoo (Tasha's Cauldron of Everything): necrotic resistance (DDB's modifier), and once per
@@ -17,7 +18,7 @@ export default class LifewellTattoo extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

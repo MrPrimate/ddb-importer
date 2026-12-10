@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
 import { itemActivityId, itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wispy Sour (The Griffon's Saddlebag: Book Two), the common and uncommon records and the root, which
@@ -52,7 +53,7 @@ export default class WispySour extends DDBEnricherData {
       itemHeal(WispySour.HEAL, DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "2", types: ["healing"] }), {
         condition: "Once on each of your turns, when you reduce a hostile creature to 0 hit points; not if it is a construct or undead",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

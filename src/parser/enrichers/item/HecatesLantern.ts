@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hecate's Lantern (Book of Ebon Tides), brandished to use: 12 charges regaining 1d12 + 1 at dawn.
@@ -42,7 +43,7 @@ export default class HecatesLantern extends DDBEnricherData {
         range: { value: "120", units: "ft" },
         charges: "3",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       lastChargeCheck(),
     ];

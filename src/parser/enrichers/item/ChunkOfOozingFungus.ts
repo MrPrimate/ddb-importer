@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Chunk of Oozing Fungus (The Crooked Moon Part One). DDB parses Regrow as a second spore cloud,
@@ -33,7 +34,7 @@ export default class ChunkOfOozingFungus extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty(ChunkOfOozingFungus.SPORES, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",

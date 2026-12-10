@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Riff's Dimensional Ripper (The Griffon's Saddlebag: Book Two): a dagger with 4 charges, 1d4 back at
@@ -29,7 +30,7 @@ export default class RiffsDimensionalRipper extends WeaponProperties {
         data: {
           attack: { type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"] })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
         targetType: "creature",
@@ -46,7 +47,7 @@ export default class RiffsDimensionalRipper extends WeaponProperties {
         condition: "The Planar Tear would move you more than 20 feet: you reappear in your original space and the action is wasted",
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Diviner's Dice (The Griffon's Saddlebag: Book Two): once per dawn, an action rolls the three dice
@@ -23,7 +24,7 @@ export default class DivinersDice extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

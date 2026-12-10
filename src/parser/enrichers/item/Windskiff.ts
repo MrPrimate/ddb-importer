@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Windskiff (Forgotten Realms: Heroes of Faerûn): DDB's 3 charges back at dawn; a Magic action and a
@@ -11,7 +12,7 @@ export default class Windskiff extends DDBEnricherData {
     return {
       name: "Expand Use",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
       },
     };
   }

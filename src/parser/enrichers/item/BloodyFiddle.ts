@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bloody Fiddle: the Sanguine Curse deals 1 Slashing damage the first time you play the fiddle
@@ -32,7 +33,7 @@ export default class BloodyFiddle extends DDBEnricherData {
       noTemplate: true,
       data: {
         damage: { parts: BloodyFiddle.curseDamage(1) },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -45,7 +46,7 @@ export default class BloodyFiddle extends DDBEnricherData {
         targetCount: "6",
         range: { value: "30", units: "ft" },
         charges: "1",
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemProperty("Sanguine Curse (After Song)", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         selfTarget: true,

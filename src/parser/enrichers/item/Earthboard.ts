@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Earthboard (Tal'Dorei Campaign Setting Reborn): while standing on it, your speed becomes 60 feet and
@@ -25,14 +26,14 @@ export default class Earthboard extends DDBEnricherData {
       activationCondition: "You end a long jump made by ramping off solid earth and slam into the ground: each creature standing on the ground within 20 feet",
       noConsumeTargets: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           prompt: true,
           affects: { count: "", type: "creature", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { onSave: "none", parts: [] },
       },
     };

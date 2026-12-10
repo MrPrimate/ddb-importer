@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Coldfire Anvil (The Griffon's Saddlebag: Book Two): a full workday at the anvil (half with smith's
@@ -42,7 +43,7 @@ export default class ColdfireAnvil extends DDBEnricherData {
       template: { type: "radius", size: "10" },
       range: { value: null, units: "self" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     shatter.init = { ...shatter.init!, id: ColdfireAnvil.SHATTER_ID };
     return [shatter];

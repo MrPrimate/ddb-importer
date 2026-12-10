@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fangs of Guile (Humblewood Tales): DDB's Advantage on Deception, Insight and Persuasion and 3 charges
@@ -36,7 +37,7 @@ export default class FangsOfGuile extends DDBEnricherData {
         // attacks skip the default attunement gate, but this one is all magic
         visibility: { requireMagic: true },
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["piercing"], scalingNumber: 3 })] },
       } as Partial<I5eActivity>,
     };
@@ -51,7 +52,7 @@ export default class FangsOfGuile extends DDBEnricherData {
       itemActivity("Dusk", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         data: {
           roll: { prompt: false, visible: true, formula: "1d6", name: "No Charges at Dusk" },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "The necklace has no charges at dusk: on a 1 the fangs yellow and dull, and it loses its magic forever" },

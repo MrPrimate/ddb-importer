@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
 import utils from "../../../lib/Utils";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stormhook (Northlands Worldbook), each "Stormhook <weapon>" record and the "Stormhook" root (typed
@@ -30,7 +31,7 @@ export default class Stormhook extends WeaponProperties {
         range: { value: null, units: "spec", special: "The creature hit" },
         data: {
           visibility: { requireMagic: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
     ];

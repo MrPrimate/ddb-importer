@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heavy Golem Armor (The Griffon's Saddlebag: Book Two): Strength 19 (DDB's effect) and Medium size
@@ -21,7 +22,7 @@ export default class HeavyGolemArmor extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["fire"] })],
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

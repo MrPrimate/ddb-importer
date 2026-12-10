@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
 import { itemActivityId } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ichthyosis Mutagen (Abomination Vaults): for 1 minute after drinking it your AC can't be less than
@@ -58,7 +59,7 @@ export default class IchthyosisMutagen extends DDBEnricherData {
         },
         overrides: {
           noConsumeTargets: true,
-          data: { duration: { value: "", units: "inst", special: "", override: true } },
+          data: { duration: instantDuration() },
         },
       },
     ];

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kyrzin's Ooze: acid and poison resistance and immunity to the poisoned condition (DDB's
@@ -26,7 +27,7 @@ export default class KyrzinsOoze extends DDBEnricherData {
         range: { value: null, units: "self" },
         uses: { max: "1", period: "dawn" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Amorphous", {
         activationType: "action",

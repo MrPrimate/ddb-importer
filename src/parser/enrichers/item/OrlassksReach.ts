@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Orlassk's Reach: dominate monster on an Aberration once per dawn (the item's use), and a touch
@@ -19,7 +20,7 @@ export default class OrlassksReach extends DDBEnricherData {
       itemActivity("Stone Speaking", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noTemplate: false,
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           target: {
             override: true,
             affects: { type: "", count: "", choice: false, special: "" },

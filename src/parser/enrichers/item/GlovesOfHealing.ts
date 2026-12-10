@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gloves of Healing (The Griffon's Saddlebag: Book Two): when you cast a spell of 1st level or higher
@@ -23,7 +24,7 @@ export default class GlovesOfHealing extends DDBEnricherData {
       targetCount: "1",
       data: {
         range: { value: null, units: "spec", special: "A target of the spell or healer's kit", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["healing"] }),
       },
     };

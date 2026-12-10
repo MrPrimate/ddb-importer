@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Arcane Cannon (Explorer's Guide to Wildemount): an action to aim, an action to fire, then 5 minutes
@@ -40,7 +41,7 @@ export default class ArcaneCannon extends DDBEnricherData {
           } as I5eActivity["activation"];
           save.range = shot.range
             ? { value: shot.range, units: "ft", special: "", override: true } as I5eActivity["range"]
-            : { value: null, units: "self", special: "", override: true } as I5eActivity["range"];
+            : selfRange();
           save.target = {
             override: true,
             prompt: true,
@@ -49,7 +50,7 @@ export default class ArcaneCannon extends DDBEnricherData {
           } as I5eActivity["target"];
           save.duration = shot.duration
             ? { value: shot.duration, units: "minute", special: "", override: true } as I5eActivity["duration"]
-            : { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+            : instantDuration();
           save.damage = { ...save.damage, onSave: "half" };
         }
       },

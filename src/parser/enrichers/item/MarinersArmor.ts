@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mariner's Armor, every armor record: a swim speed equal to walking speed while worn (DDB's
@@ -36,7 +37,7 @@ export default class MarinersArmor extends DDBEnricherData {
           itemConsumeValue: "1",
           addActivityConsume: !itemUses,
           data: {
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
             ...(itemUses ? {} : { uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] } }),
           },
         },

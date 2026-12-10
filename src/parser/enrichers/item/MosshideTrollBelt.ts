@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Mosshide Troll Belt (The Griffon's Saddlebag: Book Two): DDB's +2 Constitution (max 20). In combat
@@ -15,8 +16,8 @@ export default class MosshideTrollBelt extends DDBEnricherData {
       activationCondition: "At the start of your turn in combat, if you have less than half your hit points left. It stops working for 1 hour after you take acid or fire damage, or until the next dawn if you drop to 0 hit points",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
-        range: { value: null, units: "self", special: "", override: true },
+        duration: instantDuration(),
+        range: selfRange(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, prompt: false },
       },
     };

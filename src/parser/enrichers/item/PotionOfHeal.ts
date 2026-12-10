@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /** Potion of Heal (Grim Hollow Campaign Guide): you regain all your Hit Points. */
 export default class PotionOfHeal extends DDBEnricherData {
@@ -13,7 +14,7 @@ export default class PotionOfHeal extends DDBEnricherData {
       targetSelf: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "@attributes.hp.max", types: ["healing"] }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Acid (2024): replacing one attack of the Attack action, throw the vial at a creature or object you
@@ -23,7 +24,7 @@ export default class Acid extends DDBEnricherData {
           affects: { count: "1", type: "creatureOrObject", choice: false, special: "You can see" },
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         save: {
           ability: ["dex"],
           dc: {

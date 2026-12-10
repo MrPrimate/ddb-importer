@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Orcus Figurine (Candlekeep Mysteries): praying to Orcus for an hour while holding it has a 10
@@ -23,7 +24,7 @@ export default class OrcusFigurine extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         roll: { prompt: false, visible: true, formula: "1d100", name: "Summon Avatar" },
       },
     };

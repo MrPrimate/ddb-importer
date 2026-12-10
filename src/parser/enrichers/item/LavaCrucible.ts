@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Lava Crucible (Where Evil Lives): fire immunity and Draconic and Ignan (DDB's; DDB's +11 to every
@@ -32,7 +33,7 @@ export default class LavaCrucible extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -50,7 +51,7 @@ export default class LavaCrucible extends DDBEnricherData {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 10, types: ["fire"] })],
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // the attack is the crucible's magic; dnd5e leaves attacks visible without attunement
           visibility: { requireMagic: true },
         },

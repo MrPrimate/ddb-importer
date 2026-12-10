@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Pollinator Carapace (The Griffon's Saddlebag: Book Two): one record per armor (hide, leather,
@@ -34,7 +35,7 @@ export default class PollinatorCarapace extends DDBEnricherData {
         condition: "Beekeeper's Commitment (attuned to three items with it), while the wings last: an insect or plant creature targets you with an attack or a harmful spell. On a failure it must choose a new target or lose the attack or spell",
         range: { value: null, units: "spec", special: "The insect or plant creature targeting you" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

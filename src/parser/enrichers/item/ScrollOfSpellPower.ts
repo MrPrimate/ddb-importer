@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Scroll of Spell Power (Monsters of Drakkenheim): when you roll damage for a spell of level 1 or
@@ -21,8 +22,8 @@ export default class ScrollOfSpellPower extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

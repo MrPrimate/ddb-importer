@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ravenflight Axe (Northlands Worldbook). Murder of Ravens: an extra 1d6 Slashing when one of your
@@ -16,7 +17,7 @@ export default class RavenflightAxe extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "slashing" })],
         range: { value: null, units: "spec", special: "The creature you hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true }, visibility: { requireMagic: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration(), visibility: { requireMagic: true } } as Partial<I5eActivity>,
       }),
       itemActivity("Swarm Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         noConsumeTargets: false,
@@ -26,7 +27,7 @@ export default class RavenflightAxe extends DDBEnricherData {
         data: {
           attack: { type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: true, parts: [] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }, {

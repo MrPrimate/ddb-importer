@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Life-Staff of the Web Lair (World of Warcraft): 8 charges, 1d6 + 2 at dawn, Web (DC 18) for 1
@@ -22,7 +23,7 @@ export default class LifeStaffOfTheWebLair extends DDBEnricherData {
       itemHeal(`${LifeStaffOfTheWebLair.SILK}: Drain`, DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }), {
         condition: "After Vampiric Silk: regain Hit Points equal to half the damage dealt, rounded down (enter it as the situational bonus)",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }
@@ -47,7 +48,7 @@ export default class LifeStaffOfTheWebLair extends DDBEnricherData {
             affects: { count: "1", type: "creature", choice: false, special: "" },
             template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
           });
-          activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+          activity.duration = instantDuration();
           foundry.utils.setProperty(activity, "damage", {
             onSave: "half",
             parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, types: ["necrotic"] })],

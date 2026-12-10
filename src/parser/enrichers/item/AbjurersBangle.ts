@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Abjurer's Bangle (The Griffon's Saddlebag: Book Two), one record per rarity: a bracelet clasped
@@ -28,7 +29,7 @@ export default class AbjurersBangle extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Ring of Winter (Tomb of Annihilation), a sentient artifact: 12 charges, all back at dawn.
@@ -81,7 +82,7 @@ export default class RingOfWinter extends DDBEnricherData {
     return [
       itemActivity("End the Cold", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "The temperature in the area returns to normal at 10 degrees per minute",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: { type: "action", value: 1, condition: "" },
       }),

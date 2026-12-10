@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mockingblade: after a hit on your turn, a bonus action and a charge cast vicious mockery at the
@@ -12,7 +13,7 @@ export default class Mockingblade extends DDBEnricherData {
 
   // the weapon attack is instantaneous; the parse reads the insult's 1 minute from the text
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get override(): IDDBOverrideData {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Rituals (The Griffon's Saddlebag: Book Two): a command word lights or snuffs a small illusory
@@ -18,7 +19,7 @@ export default class RingOfRituals extends DDBEnricherData {
       activationCondition: "When you cast the ritual version of a spell: use the ring as a material component in addition to the spell's own, reducing the total casting time by 5 minutes",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

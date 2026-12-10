@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Green Ribbon (The Crooked Moon Part One).
@@ -27,7 +28,7 @@ export default class GreenRibbon extends DDBEnricherData {
       noTemplate: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "max(1, floor(@details.level / 2))", types: ["healing"] }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

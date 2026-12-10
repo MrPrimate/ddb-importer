@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ruidium weapons, armor and shield (Critical Role: Call of the Netherdeep), every record through the
@@ -46,7 +47,7 @@ export default class Ruidium extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         save: { ability: ["cha"], dc: { calculation: "", formula: dc } },
         damage: { onSave: "none", parts: [] },
       },
@@ -75,7 +76,7 @@ export default class Ruidium extends DDBEnricherData {
         noTemplate: true,
         data: {
           range: { value: "30", units: "ft", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["psychic"] })] },
         },
       };
@@ -92,7 +93,7 @@ export default class Ruidium extends DDBEnricherData {
         save: { ability: ["cha"], formula: dc },
         condition: `${trigger}: on a failure gain an exhaustion level (set it by hand where the effect does not raise it), and become corrupted if you are not already`,
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

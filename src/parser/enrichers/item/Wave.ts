@@ -11,6 +11,7 @@ import {
   shippedItemSpellNames,
   weaponRange,
 } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wave (2014) "functions as a trident of fish command" and can be used "as a cube of force by
@@ -79,7 +80,7 @@ export default class Wave extends DDBEnricherData {
           condition: "When you roll a 20 on the d20 for an attack roll with this weapon",
           range,
           noeffect: true,
-          data: { duration: { value: "", units: "inst", special: "", override: true } },
+          data: { duration: instantDuration() },
         }),
       ];
     }
@@ -99,7 +100,7 @@ export default class Wave extends DDBEnricherData {
         condition: "When you score a critical hit with this weapon: extra necrotic damage equal to half the target's hit point maximum (enter it as the situational bonus)",
         range,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Water Breathing Bubble", {
         activationType: "action",

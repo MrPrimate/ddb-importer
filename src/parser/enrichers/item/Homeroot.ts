@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Homeroot (The Griffon's Saddlebag: Book Two): planted over 1 minute and left buried for 1 hour,
@@ -22,7 +23,7 @@ export default class Homeroot extends DDBEnricherData {
       targetSelf: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Viper Khopesh (The Griffon's Saddlebag: Book Two): an extra 1d6 poison on a hit (DDB's). When you
@@ -48,7 +49,7 @@ export default class ViperKhopesh extends DDBEnricherData {
           foundry.utils.setProperty(activity, "range", { value: null, units: "spec", special: "The creature hit", override: true });
           foundry.utils.setProperty(activity, "target.override", true);
           foundry.utils.setProperty(activity, "target.affects", { type: "creature", count: "1", choice: false, special: "" });
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
           foundry.utils.setProperty(activity, "damage.onSave", "half");
           foundry.utils.setProperty(activity, "damage.critical.allow", false);
           // midi would otherwise run the bite after every hit, not only on a 20

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 export default class AlchemistsFire extends DDBEnricherData {
 
@@ -42,7 +43,7 @@ export default class AlchemistsFire extends DDBEnricherData {
             template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
           },
           // an instantaneous throw stamps no expiry on Burning, which lasts until put out
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           save: {
             ability: ["dex"],
             dc: {

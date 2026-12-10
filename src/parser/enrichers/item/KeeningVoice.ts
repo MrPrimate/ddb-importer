@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Keening Voice (Obojima: Tales from the Tall Grass): for 1 hour, as a Bonus Action, you can make a
@@ -59,7 +60,7 @@ export default class KeeningVoice extends DDBEnricherData {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["thunder"] })],
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
     ];

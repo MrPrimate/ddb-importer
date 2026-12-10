@@ -1,5 +1,6 @@
 import { itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kestra's Bent Spoon (The Griffon's Saddlebag: Book Two): three runes. Seera, once per dawn (DDB's
@@ -20,7 +21,7 @@ export default class KestrasBentSpoon extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

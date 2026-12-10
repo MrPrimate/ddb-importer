@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemActivity, itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Arc of the Alicorn (The Griffon's Saddlebag: Book Two): a longbow with a d10 damage die. Its 4
@@ -32,7 +33,7 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
         noConsumeTargets: false,
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "2", types: ["healing"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "Fire an arrow of pure light at a creature you can see" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of Whispers (The Griffon's Saddlebag: Book One): 7 charges, 1d6 + 1 back at dusk (DDB's). Its
@@ -24,7 +25,7 @@ export default class WandOfWhispers extends DDBEnricherData {
         addScalingMode: "amount",
         addScalingFormula: "1",
         addConsumptionScalingMax: "5",
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }, {
         activationOverride: {
           type: "special",

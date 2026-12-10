@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sensory Stone (Planescape: Adventures in the Multiverse): as an action, you or a willing creature
@@ -20,7 +21,7 @@ export default class SensoryStone extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

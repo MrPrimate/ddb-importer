@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemUses, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of the Vineyard (The Griffon's Saddlebag: Book Two), a quarterstaff for a cleric, druid, monk
@@ -20,7 +21,7 @@ export default class StaffOfTheVineyard extends DDBEnricherData {
         selfTarget: false,
         range: { value: "5", units: "ft" },
         charges: "1",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Telescopic Transporter (The Book of Many Things): after an hour calibrating it, a DC 17 Intelligence
@@ -16,8 +17,8 @@ export default class TelescopicTransporter extends DDBEnricherData {
       activationCondition: "Mishap 3: the telescope explodes; a Humanoid who survives is reincarnated",
       noConsumeTargets: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

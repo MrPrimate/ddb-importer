@@ -1,6 +1,7 @@
 import { CompendiumHelper, DDBCompendiumFolders, DDBItemImporter, logger, utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Life-Steal (Obojima: Tales from the Tall Grass): as an action you uncork it at a creature within 10
@@ -66,7 +67,7 @@ export default class LifeSteal extends DDBEnricherData {
           visible: false,
           parameters: LifeSteal.macroParameters(),
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }
@@ -84,7 +85,7 @@ export default class LifeSteal extends DDBEnricherData {
         targetCount: "1",
         data: {
           healing: DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }, { generateHealing: true }),
     ];

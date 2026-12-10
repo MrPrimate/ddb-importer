@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Horn of Beckoning Death (Legendary Magic Items): as an action, a 30-foot sphere of crimson smoke
@@ -16,7 +17,7 @@ export default class HornOfBeckoningDeath extends DDBEnricherData {
       activationCondition: "Arrives at the start of your next turn and grows by 30 feet at the start of each of your turns; a creature ending its turn in it with 9 or fewer hit points dies. Restore the use after a year",
       addItemConsume: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           prompt: true,

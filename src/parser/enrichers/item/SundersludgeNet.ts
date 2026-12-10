@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sundersludge Net (The Griffon's Saddlebag: Book One): a gray ooze net thrown as a Net (Throw the Net,
@@ -32,7 +33,7 @@ export default class SundersludgeNet extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "", units: "spec", special: "The Restrained creature", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { parts: [SundersludgeNet.ACID] },
       } as Partial<I5eActivity>,
     };
@@ -45,7 +46,7 @@ export default class SundersludgeNet extends DDBEnricherData {
         condition: "Throw the net as the Net weapon at a Large or smaller creature. On a failure, apply Restrained, and use Corroding Grip while a creature is attuned to the net",
         save: { ability: ["dex"], calculation: "dex", formula: "" },
         range: { value: "15", units: "ft" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemCheck("Escape Check", {
         ability: "str",
@@ -58,7 +59,7 @@ export default class SundersludgeNet extends DDBEnricherData {
         damageParts: [SundersludgeNet.ACID],
         range: { value: "", units: "touch" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
     // only the acid needs attunement: throwing the net and escaping it work on any net

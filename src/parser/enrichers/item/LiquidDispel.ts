@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Liquid Dispel (Obojima: Tales from the Tall Grass): thrown at a creature, object or magical effect
@@ -20,7 +21,7 @@ export default class LiquidDispel extends DDBEnricherData {
           affects: { type: "creatureOrObject", count: "1", choice: false, special: "" },
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

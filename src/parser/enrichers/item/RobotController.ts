@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Robot Controller (Quests from the Infinite Staircase): a full energy cell gives 3 charges (DDB had 1),
@@ -38,7 +39,7 @@ export default class RobotController extends DDBEnricherData {
               affects: { count: "", type: "creature", choice: true, special: "Constructs of your choice" },
               template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
             });
-            activity.range = { value: null, units: "self", special: "", override: true } as I5eActivity["range"];
+            activity.range = selfRange();
           } else {
             continue;
           }

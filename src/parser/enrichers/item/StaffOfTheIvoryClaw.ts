@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of the Ivory Claw (Explorer's Guide to Wildemount): +1 to spell attack rolls while held
@@ -12,7 +13,7 @@ export default class StaffOfTheIvoryClaw extends DDBEnricherData {
     return {
       primaryOnly: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

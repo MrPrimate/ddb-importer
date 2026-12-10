@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, unrestrictedDamageParts } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ruin's Wake, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -54,7 +55,7 @@ export default class RuinsWake extends DDBEnricherData {
           // the spear's own attack: its damage and DDB's extra piercing die
           damage: { includeBase: true, parts: this.extraParts },
           uses: { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "reaction", value: 1, condition: "You are hit by a melee attack: attack the attacker with Advantage" },
@@ -77,7 +78,7 @@ export default class RuinsWake extends DDBEnricherData {
               // the damage dealt is only known at the table, so it is entered as the roll's bonus
               healing: DDBEnricherData.basicDamagePart({ customFormula: "0", type: "healing" }),
               uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
-              duration: { value: "", units: "inst", special: "", override: true },
+              duration: instantDuration(),
             },
           }, {
             activationOverride: { type: "special", value: null, condition: "You reduce a creature to 0 hit points with an attack from the spear: add the damage you dealt as a situational bonus" },

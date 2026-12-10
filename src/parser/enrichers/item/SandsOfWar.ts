@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, optinSkillAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sands of War (Where Evil Lives): a sand table that a command phrase turns into an hourglass and
@@ -23,7 +24,7 @@ export default class SandsOfWar extends DDBEnricherData {
       rangeSelf: true,
       data: {
         damage: { onSave: "half" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

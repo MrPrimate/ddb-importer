@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fortune's Fivepence (The Griffon's Saddlebag: Book One): within 30 feet of the coin, a Bonus Action
@@ -25,7 +26,7 @@ export default class FortunesFivepence extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: instantDuration() } as Partial<I5eActivity>,
     };
   }
 

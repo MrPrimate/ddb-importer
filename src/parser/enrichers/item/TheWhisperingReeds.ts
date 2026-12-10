@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * The Whispering Reeds (Abomination Vaults): 7 charges, all at dusk, and Confusion, Fear, Phantasmal
@@ -60,7 +61,7 @@ export default class TheWhisperingReeds extends DDBEnricherData {
     return {
       func: ({ enricher }) => {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
-        const inst = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+        const inst = instantDuration();
         for (const activity of Object.values(activities)) {
           if (activity.type !== "save") continue;
           if ((/Hand of the Empty Death/).test(activity.name ?? "")) {
@@ -83,7 +84,7 @@ export default class TheWhisperingReeds extends DDBEnricherData {
               condition: "While holding the book: each creature you choose in the area (creatures immune to Frightened are immune). Using it exposes you to the curse",
               override: true,
             } as I5eActivity["activation"];
-            activity.range = { value: null, units: "self", special: "", override: true } as I5eActivity["range"];
+            activity.range = selfRange();
             foundry.utils.setProperty(activity, "target", {
               override: true,
               prompt: true,
@@ -104,7 +105,7 @@ export default class TheWhisperingReeds extends DDBEnricherData {
               condition: "Each time you are exposed to the book's curse (a spell cast from it, Mists of Despair, a repeated use before dusk, copying or destroying it)",
               override: true,
             } as I5eActivity["activation"];
-            activity.range = { value: null, units: "self", special: "", override: true } as I5eActivity["range"];
+            activity.range = selfRange();
             foundry.utils.setProperty(activity, "target", {
               override: true,
               prompt: false,

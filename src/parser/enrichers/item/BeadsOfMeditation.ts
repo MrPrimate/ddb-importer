@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Beads of Meditation (The Griffon's Saddlebag: Book Two): at will, an action ends one effect
@@ -17,7 +18,7 @@ export default class BeadsOfMeditation extends DDBEnricherData {
       noConsumeTargets: false,
       additionalConsumptionTargets: [{ type: "itemUses", target, value, scaling: { mode: "", formula: "" } }],
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         visibility: { identifier: classIdentifier, level: { min: level, max: null } },
       },
     }, {

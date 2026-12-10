@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ghost Step Tattoo (Tasha's Cauldron of Everything): 3 charges regained at dawn; as a bonus action
@@ -35,7 +36,7 @@ export default class GhostStepTattoo extends DDBEnricherData {
         activationCondition: "You end your turn in a solid object, or take 1d10 per 5 feet shunted when the form ends inside one",
         data: {
           damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["force"] })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
     ];

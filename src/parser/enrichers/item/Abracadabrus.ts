@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Abracadabrus (Icewind Dale: Rime of the Frostmaiden): a chest with 20 charges, regaining 1d20 at
@@ -19,7 +20,7 @@ export default class Abracadabrus extends DDBEnricherData {
       noTemplate: true,
       data: {
         // conjured food spoils after 24 hours and gems vanish after 1 minute: the description says so
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -33,7 +34,7 @@ export default class Abracadabrus extends DDBEnricherData {
         activationCondition: "After spending the last charge; on a 1, the chest loses its magic and becomes an ordinary chest",
         data: {
           ...check.overrides?.data,
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       },
     }];

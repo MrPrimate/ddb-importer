@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sunfeather Shroud (Heliana's Guide to Monster Hunting: Part 2). Sunstep, a bonus action in bright
@@ -39,7 +40,7 @@ export default class SunfeatherShroud extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

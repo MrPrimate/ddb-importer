@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mythcarver, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -24,7 +25,7 @@ export default class Mythcarver extends DDBEnricherData {
 
   /** The parse gave the sword's attack the turn-long Advantage's duration. */
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

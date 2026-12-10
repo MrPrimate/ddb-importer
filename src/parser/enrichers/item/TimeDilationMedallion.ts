@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Time Dilation Medallion (Monsters of Drakkenheim): 3 charges (DDB's), crumbling to dust when the
@@ -17,7 +18,7 @@ export default class TimeDilationMedallion extends DDBEnricherData {
       overrideActivation: true,
       data: {
         roll: { prompt: false, visible: true, formula: "1d6", name: "Unstuck in Time" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

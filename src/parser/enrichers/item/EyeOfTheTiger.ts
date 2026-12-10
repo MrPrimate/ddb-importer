@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of the Tiger (Heliana's Guide to Monster Hunting: Part 2): Arcane Interference is a reaction and
@@ -43,7 +44,7 @@ export default class EyeOfTheTiger extends DDBEnricherData {
       range: { value: null, units: "spec", special: "The spell's caster" },
       noeffect: true,
       // the 1 minute in the text is Absorb's
-      data: { ...this.spellLevelScaling, duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { ...this.spellLevelScaling, duration: instantDuration() } as Partial<I5eActivity>,
     });
     const absorb = itemHeal("Absorb", DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["temphp"], scalingMode: "whole", scalingNumber: 1 }), {
       condition: "Arcane Interference rolled a 3: temporary hit points for 1 minute, then remove any left. Scale to the spell's level plus one (1 for a cantrip)",

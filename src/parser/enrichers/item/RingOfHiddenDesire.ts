@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Hidden Desire (Grim Hollow: Player Pack): three times a day, recharging at midnight (the
@@ -17,7 +18,7 @@ export default class RingOfHiddenDesire extends DDBEnricherData {
       activationCondition: "A creature you can see with an Intelligence above 3, not immune from saving in the last 24 hours: on a failure you learn its darkest desire, on a success it is immune for 24 hours",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

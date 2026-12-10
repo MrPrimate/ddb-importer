@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Climber's Ammunition (D&D Beyond Drops), the arrow, bolt, needle and bullet records: hitting a
@@ -35,7 +36,7 @@ export default class ClimbersAmmunition extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When the ammunition hits a solid surface (a creature hit takes no damage and the piece breaks; a magic weapon's bonus still rolls, zero it by hand)",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "1", units: "hour", special: "Or until you dismiss it (no action required)", override: true },
       },
     };

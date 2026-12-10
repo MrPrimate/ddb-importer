@@ -2,6 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bliss (Grim Hollow Campaign Guide), imported as a consumable: taking the pellet is a
@@ -65,7 +66,7 @@ export default class Bliss extends DDBEnricherData {
         activationCondition: "When you ingest the pellet: they last until the effects wear off, so remove any left then",
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, types: ["temphp"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
       itemActivity(Bliss.COMEDOWN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -73,7 +74,7 @@ export default class Bliss extends DDBEnricherData {
         activationCondition: "When the effects wear off (after the rolled 1d4 hours): on a failure you gain 1 Exhaustion level (use Comedown: Exhaustion)",
         data: {
           save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
       itemActivity(Bliss.COMEDOWN_EXHAUSTION, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -81,7 +82,7 @@ export default class Bliss extends DDBEnricherData {
         activationCondition: "You fail the Comedown save: you gain 1 Exhaustion level",
         noConsumeTargets: false,
         additionalConsumptionTargets: [{ type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: { mode: "", formula: "" } }],
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

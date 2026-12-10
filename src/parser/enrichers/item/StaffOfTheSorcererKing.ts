@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, optinSaveAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of the Sorcerer King (Grim Hollow Campaign Guide), which DDB types as ammunition: a +2 magic
@@ -45,7 +46,7 @@ export default class StaffOfTheSorcererKing extends DDBEnricherData {
         save: { ability: ["con"], formula: "17" },
         condition: "While cursed, each day at midnight: on a failure your Hit Point maximum is reduced by 10 unless you are Undead (apply Withered, or lower its reduction by 10 more if you have it). Only a Wish restores it; at 0 you die and rise as a Wight",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature(StaffOfTheSorcererKing.CURSED, {
         condition: "When you attune to the staff: apply the curse to yourself, and remove it when the curse is broken with Remove Curse or similar magic",

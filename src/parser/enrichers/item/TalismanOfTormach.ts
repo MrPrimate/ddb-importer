@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Talisman of Tormach (Grim Hollow Campaign Guide): when you kill a creature with a melee weapon or
@@ -23,7 +24,7 @@ export default class TalismanOfTormach extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "10", types: ["temphp"] }),
         duration: { value: "1", units: "minute", special: "", override: true },
       } as Partial<I5eActivity>,

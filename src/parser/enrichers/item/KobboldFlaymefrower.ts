@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kobbold Flaymefrower (Heliana's Guide to Monster Hunting: Part 2), the Uncommon record and DDB's
@@ -13,7 +14,7 @@ import { itemProperty, itemUses } from "./_ItemActivities";
 export default class KobboldFlaymefrower extends DDBEnricherData {
 
   // DDB's item duration (an hour, from refuelling) would otherwise stamp every activity
-  static INSTANT = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+  static INSTANT = { duration: instantDuration() } as Partial<I5eActivity>;
 
   // the scaling value is the number of charges spent (1 to 4); extra charges grow the area, not the
   // damage, so the dice do not scale and the template size reads @scaling.increase

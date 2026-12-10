@@ -1,5 +1,6 @@
 import { itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sword of the Planes (The Book of Many Things), the root and its swords (exact-name hints: " of the
@@ -11,7 +12,7 @@ export default class SwordOfThePlanes extends DDBEnricherData {
 
   /** The parse gave the sword's attack the rift's minute. */
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { data: { duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

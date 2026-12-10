@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Grandma's Turnip Soup (Obojima: Tales from the Tall Grass): drunk during a Short Rest, you roll
@@ -26,7 +27,7 @@ export default class GrandmasTurnipSoup extends DDBEnricherData {
           customFormula: "(@scaling)d@attributes.hd.largestFace + @scaling * @abilities.con.mod",
           types: ["healing"],
         }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

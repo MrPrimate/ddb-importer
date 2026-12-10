@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Socks of the Well-Rested (The Griffon's Saddlebag: Book One): finishing a Long Rest wearing both socks
@@ -21,7 +22,7 @@ export default class SocksOfTheWellRested extends DDBEnricherData {
       noTemplate: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@abilities.con.mod", types: ["temphp"] }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

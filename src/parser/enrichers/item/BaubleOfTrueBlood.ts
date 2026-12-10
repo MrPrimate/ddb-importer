@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Bauble of True Blood (World of Warcraft: Icecrown Citadel): 9 charges, 1d6 at dawn (DDB's). Cure
@@ -40,8 +41,8 @@ export default class BaubleOfTrueBlood extends DDBEnricherData {
       overrideActivation: true,
       targetType: "self",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
         consumption: BaubleOfTrueBlood.replenishConsumption,
       },
     };

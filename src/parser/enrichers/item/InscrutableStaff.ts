@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Inscrutable Staff, a Seal of Drakkenheim (Dungeons of Drakkenheim): a +2 quarterstaff giving +2
@@ -35,21 +36,21 @@ export default class InscrutableStaff extends SealOfDrakkenheim {
     return [
       itemActivity(InscrutableStaff.LAST_CHARGE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After spending the last charge: on a 1 the staff triggers an arcane anomaly; on a 20 it regains 1d10 charges (Regain Charges)",
-        data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Last Charge" }, duration: { value: "", units: "inst", special: "", override: true } },
+        data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Last Charge" }, duration: instantDuration() },
       }),
       itemActivity("Regain Charges", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "On a 20 on the Last Charge Check",
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "-min(1d10, @item.uses.spent)",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }
 
   // the parse gives the staff's attack DDB's 24-hour duration
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { data: { duration: instantDuration() } };
   }
 
   override async cleanup(): Promise<void> {

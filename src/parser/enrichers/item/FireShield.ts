@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fire Shield (Obojima: Tales from the Tall Grass): within 24 hours, the next time you would take
@@ -49,7 +50,7 @@ export default class FireShield extends DDBEnricherData {
         data: {
           uses: { spent: 0, max: "1", recovery: [] },
           healing: DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
     ];

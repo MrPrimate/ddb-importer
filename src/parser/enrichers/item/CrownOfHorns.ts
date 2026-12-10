@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Crown of Horns (Forgotten Realms: Adventures in Faerûn), Myrkul's artifact. DDB's Cone of Undeath
@@ -28,8 +29,8 @@ export default class CrownOfHorns extends DDBEnricherData {
         for (const activity of Object.values(activities)) {
           if (activity.type !== "save") continue;
           // fresh object: the parser's activities can share their duration
-          activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
-          activity.range = { value: null, units: "self", special: "", override: true } as I5eActivity["range"];
+          activity.duration = instantDuration();
+          activity.range = selfRange();
           // the parsed saves miss the attunement gate enricher-built activities get
           foundry.utils.setProperty(activity, "visibility.requireMagic", true);
           // the parser links the text's Frightened to every save; the cone only deals damage

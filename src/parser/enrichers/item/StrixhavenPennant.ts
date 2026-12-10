@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Strixhaven Pennant (Strixhaven: A Curriculum of Chaos): while you wave it, it sheds bright light
@@ -17,7 +18,7 @@ export default class StrixhavenPennant extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

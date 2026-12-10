@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sibling Purses (Obojima: Tales from the Tall Grass): an object placed in one pouch can be teleported
@@ -20,7 +21,7 @@ export default class SiblingPurses extends DDBEnricherData {
           affects: { type: "object", count: "1", choice: false, special: "An object of up to 5 pounds in one pouch" },
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

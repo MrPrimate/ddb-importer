@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Glove of the Aegis (The Griffon's Saddlebag: Book One): 5 charges, 1d3 + 2 back at dawn (DDB's).
@@ -23,7 +24,7 @@ export default class GloveOfTheAegis extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: instantDuration() } as Partial<I5eActivity>,
     };
   }
 

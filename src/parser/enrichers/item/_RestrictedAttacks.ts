@@ -1,3 +1,5 @@
+import { instantDuration } from "../data/ActivityShapes";
+
 // DDBItem.RESTRICTION_PREFIX; importing the parser here would loop back through the enricher barrels
 const PREFIX = "Restriction: ";
 
@@ -24,7 +26,7 @@ export function renameRestrictedAttacks(data: IEnricherItems, rename: TRestricti
       continue;
     }
     activity.name = name;
-    activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+    activity.duration = instantDuration();
   }
 }
 

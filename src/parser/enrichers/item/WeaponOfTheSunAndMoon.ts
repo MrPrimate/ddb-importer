@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, setItemCastDetails, setItemCastUses, weaponRange } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Weapon of the Sun and Moon (every weapon of the family): its daytime Eclipse Power casts Darkness
@@ -25,12 +26,12 @@ export default class WeaponOfTheSunAndMoon extends DDBEnricherData {
         condition: "At night, when you hit with an attack using this weapon",
         range: weaponRange(enricher),
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemHeal("Solar Amulet", DDBEnricherData.basicDamagePart({ customFormula: "3", types: ["healing"] }), {
         condition: "Whenever you regain hit points from a spell or magical effect",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Amethyst Die (Flee, Mortals!): 3 charges regaining all at dawn (DDB's). A charge adds a d6 to an
@@ -27,7 +28,7 @@ export default class AmethystDie extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         roll: { prompt: false, visible: true, formula: "1d6", name: "Psionic Boost" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -39,7 +40,7 @@ export default class AmethystDie extends DDBEnricherData {
         condition: "Immediately after the boosted roll is resolved: enter twice the number rolled on the d6 as the situational bonus",
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["psychic"] })],
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

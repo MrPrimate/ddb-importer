@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Icebreaker Axe (Northlands Worldbook), each "Icebreaker <axe>" record and the "Icebreaker Axe" root
@@ -22,7 +23,7 @@ export default class IcebreakerAxe extends WeaponProperties {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.isWeapon) return [];
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     const ice = itemProperty(IcebreakerAxe.ICE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       condition: "The axe hits an object made of ice, or an ice object is in your Thunder Line",
       range: { value: null, units: "spec", special: "The ice object" },

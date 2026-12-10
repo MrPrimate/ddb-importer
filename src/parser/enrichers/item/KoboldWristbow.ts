@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kobold Wristbow (Heliana's Guide to Monster Hunting: Part 2): a hand-crossbow-like weapon that needs
@@ -22,7 +23,7 @@ export default class KoboldWristbow extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "-@item.uses.spent",
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // loading needs a free hand, not the attunement the default visibility would require
         visibility: { requireMagic: false },
       } as Partial<I5eActivity>,

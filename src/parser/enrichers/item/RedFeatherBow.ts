@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Red-Feather bows (Humblewood Campaign Setting): +1 (DDB's), 3 charges regaining 1d3 at dawn
@@ -16,7 +17,7 @@ export default class RedFeatherBow extends DDBEnricherData {
     return {
       primaryOnly: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

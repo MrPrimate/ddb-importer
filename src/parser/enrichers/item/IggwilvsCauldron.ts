@@ -2,6 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Iggwilv's Cauldron (The Wild Beyond the Witchlight), an artifact: the root and the gold and iron
@@ -68,7 +69,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
       range: { value: null, units: "spec" },
       uses: { max: "1", period: "dawn" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     return [
       itemFeature("Hearty Stew", {
@@ -122,7 +123,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
           duration: { value: "1", units: "hour", special: "", override: true },
-          range: { value: null, units: "self", special: "", override: true },
+          range: selfRange(),
           target: {
             override: true,
             affects: { count: "", type: "creature", choice: true, special: "Humanoids not attuned to the cauldron or immune to being charmed" },
@@ -138,7 +139,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         data: {
           // once per 8 days: eight uses regaining one a day, all spent by the property
           uses: { spent: 0, max: "8", recovery: [{ period: "day", type: "formula", formula: "1" }] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
       itemActivity("Freeze Time", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -148,7 +149,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         noeffect: false,
         data: {
           duration: { value: "", units: "perm", special: "", override: true },
-          range: { value: null, units: "self", special: "", override: true },
+          range: selfRange(),
           target: {
             override: true,
             affects: { count: "", type: "creature", choice: true, special: "Creatures not attuned to the cauldron" },

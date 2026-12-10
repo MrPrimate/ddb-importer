@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { attunementCheck, optinCheckAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necronomicon (Cthulhu by Torchlight): attuned by a DC 20 Intelligence (Arcana) check. DDB's effect
@@ -25,7 +26,7 @@ export default class Necronomicon extends DDBEnricherData {
       targetType: "self",
       data: {
         roll: { prompt: false, visible: true, formula: "1d20", name: "Doom" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

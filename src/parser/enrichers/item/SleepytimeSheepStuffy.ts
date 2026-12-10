@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Sleepytime Sheep Stuffy (The Griffon's Saddlebag: Book Two): a willing creature holding it can use
@@ -20,7 +21,7 @@ export default class SleepytimeSheepStuffy extends DDBEnricherData {
       addActivityConsume: true,
       data: {
         uses: { spent: 0, max: "1", recovery: [] },
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "", units: "spec", special: "Until woken", override: true },
       } as Partial<I5eActivity>,
     };

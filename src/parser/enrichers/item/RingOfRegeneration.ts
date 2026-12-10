@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Regeneration: 1d6 hit points every 10 minutes while at least 1 hit point.
@@ -17,7 +18,7 @@ export default class RingOfRegeneration extends DDBEnricherData {
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["healing"] }),
         // the text's "1d6 + 1 days" is the limb regrowth, not this heal
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

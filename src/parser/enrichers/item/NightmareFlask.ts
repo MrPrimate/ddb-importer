@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nightmare Flask (The Griffon's Saddlebag: Book Two): the orb's uses are the nightmares it holds, up
@@ -56,7 +57,7 @@ export default class NightmareFlask extends DDBEnricherData {
         condition: "At the start of each of a sleeper's turns, up to as many turns as the orb held nightmares. It can't reduce a creature below 1 hit point",
         range: { value: null, units: "spec", special: "A creature asleep from the flask" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemProperty("Dream Ward", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], formula: "17" },
@@ -65,7 +66,7 @@ export default class NightmareFlask extends DDBEnricherData {
         condition: "The dream spell targets you: its caster saves. On a failure it takes 1d10 psychic per nightmare held, the flask cracks and is destroyed, and the spell fails; on a success the spell takes effect and the flask is unharmed",
         range: { value: null, units: "spec", special: "The caster of the dream spell" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       dream,
       collect,

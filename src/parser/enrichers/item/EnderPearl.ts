@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ender Pearl (Monstrous Compendium Vol. 3: Minecraft Creatures): throw it up to 60 feet; if it
@@ -22,7 +23,7 @@ export default class EnderPearl extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

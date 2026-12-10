@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Novanite Armor (The Griffon's Saddlebag: Book Two): one record per armor and DDB's root. DDB's +1
@@ -38,14 +39,14 @@ export default class NovaniteArmor extends DDBEnricherData {
         template: { type: "radius", size: "10" },
         range: { value: null, units: "self" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemProperty("Occupied Arrival", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["force"] })],
         condition: "You would reappear in a space already occupied by an object or a creature: you appear in the nearest unoccupied space instead",
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hammer of Chaos (Monsters of Drakkenheim), maul and warhammer: +3 (DDB's), the Thrown property
@@ -23,7 +24,7 @@ export default class HammerOfChaos extends DDBEnricherData {
         condition: "When you hit with this weapon: 2d8 extra damage of the type you choose",
         range: { value: null, units: "spec", special: "The creature you hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

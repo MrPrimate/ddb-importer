@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Runic Ammunition (The Griffon's Saddlebag: Book One), and its arrow, bolt, firearm bullet, needle and
@@ -22,7 +23,7 @@ export default class RunicAmmunition extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "", units: "spec", special: "The creature hit", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

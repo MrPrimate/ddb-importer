@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, optinSaveAdvantage, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 const HEALING_WORD = "At level 2. The healing adds a +5 spellcasting ability modifier, not yours (by hand)";
 
@@ -35,14 +36,14 @@ export default class GaleaOfTheSoulfirePhoenix extends DDBEnricherData {
       overrideTarget: true,
       data: {
         uses: { spent: 0, max: "2", recovery: [{ period: "day", type: "formula", formula: "1" }] },
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false },
           template: { type: "radius", size: "10", count: "1", contiguous: false, units: "ft" },
         },
         damage: { onSave: "half" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }
@@ -52,7 +53,7 @@ export default class GaleaOfTheSoulfirePhoenix extends DDBEnricherData {
       itemHeal(`${GaleaOfTheSoulfirePhoenix.ASHES}: Healing`, DDBEnricherData.basicDamagePart({ bonus: "14", types: ["healing"] }), {
         condition: "After From the Ashes drops you to 1 Hit Point instead of 0",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

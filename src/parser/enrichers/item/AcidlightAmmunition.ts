@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Acidlight Ammunition (The Griffon's Saddlebag: Book One), the root and each piece (the name hint):
@@ -44,7 +45,7 @@ export default class AcidlightAmmunition extends DDBEnricherData {
         range: { value: null, units: "spec", special: "The creature the ammunition is lodged in" },
         noeffect: true,
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // the OverTime rolls the burn; midi would otherwise roll it on every hit too
           midiProperties: { otherActivityCompatible: false },
         },

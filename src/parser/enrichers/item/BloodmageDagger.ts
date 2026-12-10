@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity, itemFeature, itemHeal, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bloodmage Dagger (The Griffon's Saddlebag: Book One): a +1 dagger (DDB's bonus) and spellcasting
@@ -38,7 +39,7 @@ export default class BloodmageDagger extends WeaponProperties {
         data: {
           attack: { ability: "spellcasting", bonus: "", flat: false, type: { value: "melee", classification: "spell" } },
           damage: { includeBase: false, parts: necrotic },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // the importer leaves attacks visible unattuned; this one is the dagger's magic
           visibility: { requireMagic: true },
         },

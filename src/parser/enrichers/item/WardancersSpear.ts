@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wardancer's Spear (The Griffon's Saddlebag: Book Two): held in one hand it has the finesse
@@ -26,7 +27,7 @@ export default class WardancersSpear extends DDBEnricherData {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "min(@mod, 0)", types: ["piercing"] })],
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: {

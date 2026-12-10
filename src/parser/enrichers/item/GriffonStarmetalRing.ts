@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Starmetal Ring (The Griffon's Saddlebag: Book One): an hour spent touching an object of no more than 25
@@ -22,7 +23,7 @@ export default class GriffonStarmetalRing extends DDBEnricherData {
       data: {
         range: { value: "40", units: "ft", special: "Not behind Total Cover", override: true },
         target: { override: true, affects: { count: "1", type: "object", choice: false, special: "The bound object" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

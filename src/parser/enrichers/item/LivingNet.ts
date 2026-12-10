@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Living Net (Grim Hollow Campaign Guide): used as a normal Net, which in the 2024 rules replaces an
@@ -58,7 +59,7 @@ export default class LivingNet extends DDBEnricherData {
       if (activity.type !== "check") continue;
       foundry.utils.setProperty(activity, "check", { ability: "str", associated: ["ath"], dc: { calculation: "", formula: "15" } });
       // DDB reads the net's 1-minute repair as the escape's duration
-      foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+      foundry.utils.setProperty(activity, "duration", instantDuration());
     }
   }
 

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Lash of Immolation (Bigby Presents: Glory of the Giants): a +1 whip dealing an extra 1d6 fire on
@@ -12,7 +13,7 @@ export default class LashOfImmolation extends DDBEnricherData {
 
   /** The parse gave the whip's attack the restraint's duration. */
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -30,7 +31,7 @@ export default class LashOfImmolation extends DDBEnricherData {
         range: { value: "10", units: "ft" },
         charges: "1",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tyrannosaurus Rax (The Griffon's Saddlebag: Book Two), a +1 greataxe (DDB's). Twice per dawn a
@@ -84,7 +85,7 @@ export default class TyrannosaurusRax extends DDBEnricherData {
           foundry.utils.setProperty(activity, "target.override", true);
           foundry.utils.setProperty(activity, "target.affects", { type: "creature", count: "1", choice: false, special: "" });
           // the prone condition is open-ended, so the save takes no duration
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
           foundry.utils.setProperty(activity, "damage.critical.allow", false);
           foundry.utils.setProperty(activity, "visibility", { ...activity.visibility, requireMagic: true });
           // midi would otherwise run the trample after every hit with the axe

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heaven's Herald (Grim Hollow Campaign Guide): once per dawn a Magic action blows a battle call
@@ -42,7 +43,7 @@ export default class HeavensHerald extends DDBEnricherData {
         activationCondition: "If you are a Fiend or Undead creature, when you blow the trumpet",
         data: {
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["radiant"] })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
     ];

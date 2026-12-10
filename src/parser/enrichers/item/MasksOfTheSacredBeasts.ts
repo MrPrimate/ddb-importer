@@ -11,6 +11,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 type TMask = "Crocodile" | "Hawk" | "Jackal" | "Lion" | "Mule";
 
@@ -97,7 +98,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         activationType: "bonus",
         condition: "You hit a Large or smaller creature with a melee weapon attack (the creature picks the ability)",
         range: { value: null, units: "spec", special: "The creature hit" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }));
     }
     if (masks.includes("Jackal")) {
@@ -110,7 +111,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         range: { value: "60", units: "ft" },
         charges: "1",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }));
       for (const summon of super.additionalActivities ?? []) {
         foundry.utils.setProperty(summon, "build.activationOverride", {

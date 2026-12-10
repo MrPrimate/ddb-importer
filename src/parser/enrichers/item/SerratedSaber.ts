@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Serrated Saber (Flee, Mortals!): a bonus action charges it with psychic energy, and the next
@@ -15,7 +16,7 @@ export default class SerratedSaber extends DDBEnricherData {
     return {
       primaryOnly: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

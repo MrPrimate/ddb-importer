@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Masquerader's Brooch (Arcana Unleashed: Deadfall): Illusory Fashion, a Bonus Action illusion over
@@ -19,7 +20,7 @@ export default class MasqueradersBrooch extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "1", units: "hour", special: "", override: true },
       },
     };

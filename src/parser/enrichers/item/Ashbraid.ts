@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ashbraid (Northlands Worldbook), each "Ashbraid <axe>" record and the "Ashbraid" root (typed as
@@ -27,7 +28,7 @@ export default class Ashbraid extends WeaponProperties {
         range: { value: null, units: "spec", special: "The creature hit" },
         data: {
           visibility: { requireMagic: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
     ];

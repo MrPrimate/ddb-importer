@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Ring of the Split Mind (The Griffon's Saddlebag: Book Two), for a spellcaster: Advantage on
@@ -21,7 +22,7 @@ export default class RingOfTheSplitMind extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "", units: "spec", special: "While concentrating on both spells", override: true },
       } as Partial<I5eActivity>,
     };

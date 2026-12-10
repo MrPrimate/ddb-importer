@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Combined Mirror Shards (Tales from the Shadows): the five shards held together cast sacred flame
@@ -37,7 +38,7 @@ export default class CombinedMirrorShards extends DDBEnricherData {
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ ...damage, types: ["radiant"] })],
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     }, {
       activationOverride: { type: "action", value: 1, condition },

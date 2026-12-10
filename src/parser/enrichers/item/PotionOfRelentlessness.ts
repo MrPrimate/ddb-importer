@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Relentlessness (Grim Hollow Campaign Guide): drinking is a self-enchantment lasting 1
@@ -40,7 +41,7 @@ export default class PotionOfRelentlessness extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant: I5eActivityDuration = { value: "", units: "inst", special: "", override: true };
+    const instant: I5eActivityDuration = instantDuration();
     return [
       itemActivity(PotionOfRelentlessness.RELENTLESS, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         activationType: "special",

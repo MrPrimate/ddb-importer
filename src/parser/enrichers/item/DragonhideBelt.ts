@@ -1,6 +1,7 @@
 import { DDBSources, utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dragonhide Belt (Fizban's Treasury of Dragons), the root and the +1 to +3 records: +1 to +3 to the
@@ -46,7 +47,7 @@ export default class DragonhideBelt extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

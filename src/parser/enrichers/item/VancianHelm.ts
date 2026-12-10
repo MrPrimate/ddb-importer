@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Vancian Helm (The Griffon's Saddlebag: Book One): DDB's +1 to Armor Class while worn. Any creature can
@@ -25,7 +26,7 @@ export default class VancianHelm extends DDBEnricherData {
       noeffect: true,
       // any creature can store a spell, and an overload happens whether or not you are attuned
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         visibility: { requireMagic: false },
       } as Partial<I5eActivity>,
     };
@@ -42,7 +43,7 @@ export default class VancianHelm extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["psychic"] })],
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true }, visibility: { requireMagic: false } },
+        data: { duration: instantDuration(), visibility: { requireMagic: false } },
       }),
     ];
   }

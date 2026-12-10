@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tempest Griffon Bracers (The Griffon's Saddlebag: Book Two): +5 feet of speed (DDB's effect). Once
@@ -19,7 +20,7 @@ export default class TempestGriffonBracers extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

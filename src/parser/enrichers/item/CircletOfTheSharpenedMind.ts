@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Circlet of the Sharpened Mind (The Griffon's Saddlebag: Book Two): a special Attack action
@@ -23,7 +24,7 @@ export default class CircletOfTheSharpenedMind extends DDBEnricherData {
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod", types: ["force"] })],
         },
         range: { value: "10", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
         visibility: { requireMagic: true },
       } as Partial<I5eActivity>,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, optinCheckAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Draconic Visage (Where Evil Lives): +1 AC and Draconic (DDB's). The mask's color, changed after a
@@ -32,7 +33,7 @@ export default class DraconicVisage extends DDBEnricherData {
           // dnd5e defaults a multi-type part to its first type, so the starting White's cold leads
           parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, types: ["cold", ...Object.values(DraconicVisage.COLORS).filter((type) => type !== "cold")] })],
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

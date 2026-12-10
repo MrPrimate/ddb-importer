@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Life Turner (The Griffon's Saddlebag: Book Two): when a creature you can see within 120 feet dies,
@@ -25,7 +26,7 @@ export default class LifeTurner extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 120,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -35,7 +36,7 @@ export default class LifeTurner extends DDBEnricherData {
       condition: "At the end of your extra turn: the dead creature returns to life with hit points equal to your current total (up to its maximum) and can stand up if prone; you die",
       range: { value: "120", units: "ft" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     return [
       {

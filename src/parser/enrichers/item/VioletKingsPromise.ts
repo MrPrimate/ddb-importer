@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Violet King's Promise (The Griffon's Saddlebag: Book Two), a rapier and spellcasting focus: an extra
@@ -25,7 +26,7 @@ export default class VioletKingsPromise extends DDBEnricherData {
   static CONDEMN = "Decree: Condemn";
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant: Partial<I5eActivity> = { duration: { value: "", units: "inst", special: "", override: true } };
+    const instant: Partial<I5eActivity> = { duration: instantDuration() };
     const clemency = itemHeal(
       VioletKingsPromise.CLEMENCY,
       DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["healing"], scalingMode: "whole" }),

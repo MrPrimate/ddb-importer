@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Whistle of Freedom (Humblewood Tales): each creature within 100 feet that hears the whistle has
@@ -15,7 +16,7 @@ export default class WhistleOfFreedom extends DDBEnricherData {
       activationCondition: "Each creature within 100 feet that can hear it, and hasn't benefited in the last 24 hours. A mind-controlling effect on a creature that hears it (such as dominate person) ends",
       overrideActivation: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { count: "", type: "creature", choice: false, special: "" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Puzzler's Wit (The Book of Many Things): 3 charges, regaining 1d4 - 1 at dawn (the parse
@@ -16,7 +17,7 @@ export default class RingOfPuzzlersWit extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

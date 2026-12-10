@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Infernal Puzzle Box: a creature that spends 1 hour holding the box makes a DC 30 Intelligence
@@ -31,7 +32,7 @@ export default class InfernalPuzzleBox extends DDBEnricherData {
         selfTarget: true,
         condition: "When your check to solve the puzzle fails by 5 or more",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Open the Box", {
         activationType: "action",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /** Mystery Key: the official Roll for Chance, an Action whose d100 succeeds on 5 or less (5 percent). */
 export default class MysteryKey extends DDBEnricherData {
@@ -16,7 +17,7 @@ export default class MysteryKey extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         roll: { prompt: false, visible: false, name: "Roll for Chance", formula: "1d100cs<6" },
       },
     };

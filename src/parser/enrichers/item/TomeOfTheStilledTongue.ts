@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of the Stilled Tongue: once per dawn, a Bonus Action to cast a spell written in the tome
@@ -12,7 +13,7 @@ export default class TomeOfTheStilledTongue extends DDBEnricherData {
       name: "Cast Spell",
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

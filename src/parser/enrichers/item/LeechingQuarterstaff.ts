@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemHeal, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Leeching Quarterstaff (The Griffon's Saddlebag: Book One): a +1 quarterstaff with 6 charges, 1d6 back
@@ -22,7 +23,7 @@ export default class LeechingQuarterstaff extends WeaponProperties {
       offMidiHitPath(itemHeal("Leeched Vigor", DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }), {
         condition: "After Siphon Life: Hit Points equal to the Necrotic damage dealt, entered as the situational bonus",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
     ];
   }

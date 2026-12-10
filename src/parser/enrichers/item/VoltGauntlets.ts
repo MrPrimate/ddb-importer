@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Volt Gauntlets (The Griffon's Saddlebag: Book One): Unarmed Strikes made with your fists deal Piercing
@@ -23,7 +24,7 @@ export default class VoltGauntlets extends DDBEnricherData {
       data: {
         range: { value: null, units: "spec", special: "The creature hit", override: true },
         damage: { onSave: "full" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

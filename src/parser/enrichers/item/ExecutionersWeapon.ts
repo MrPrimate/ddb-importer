@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, offMidiHitPath } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Executioner's Axe, Battleaxe, Greataxe, Halberd and Handaxe (2024 Dungeon Master's Guide):
@@ -15,7 +16,7 @@ export default class ExecutionersWeapon extends DDBEnricherData {
       offMidiHitPath(itemHeal("Executioner's Temporary Hit Points", DDBEnricherData.basicDamagePart({ bonus: "0", types: ["temphp"] }), {
         condition: "You hit a Humanoid with the weapon: enter the extra Slashing damage dealt as the situational bonus",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
     ];
   }

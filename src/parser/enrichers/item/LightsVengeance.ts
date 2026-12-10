@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Light's Vengeance (World of Warcraft: Icecrown Citadel): +3 (DDB's) and an extra 2d10 radiant
@@ -27,7 +28,7 @@ export default class LightsVengeance extends DDBEnricherData {
             condition: "While holding the weapon: each Undead in the Emanation. A Frightened target must use its movement to move as far from you as it can; the effect ends early on a target that takes any damage",
             override: true,
           } as I5eActivity["activation"];
-          activity.range = { value: null, units: "self", special: "", override: true } as I5eActivity["range"];
+          activity.range = selfRange();
           foundry.utils.setProperty(activity, "target", {
             override: true,
             prompt: true,

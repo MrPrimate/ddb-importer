@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bloodaxe (Explorer's Guide to Wildemount): +2 (DDB's modifiers) and an extra 1d6 necrotic damage to
@@ -20,7 +21,7 @@ export default class Bloodaxe extends DDBEnricherData {
       itemActivity("Bloodthirst", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
           healing: DDBEnricherData.basicDamagePart({ bonus: "10", type: "temphp" }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: {

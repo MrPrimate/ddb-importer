@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemHeal } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Helm of Heroes (The Griffon's Saddlebag: Book One): +1 AC while you wear no armor (a Shield is fine),
@@ -27,7 +28,7 @@ export default class HelmOfHeroes extends DDBEnricherData {
       targetType: "ally",
       overrideTarget: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { type: "ally", count: "", choice: false, special: "You and your allies within 10 feet" },
@@ -43,7 +44,7 @@ export default class HelmOfHeroes extends DDBEnricherData {
       itemHeal(`${HelmOfHeroes.GLIMMER}: Temporary Hit Points`, DDBEnricherData.basicDamagePart({ customFormula: "floor(@details.level / 2)", types: ["temphp"] }), {
         condition: "At the start of each of your turns while the helm glimmers",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

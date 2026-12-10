@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hardened Delerium-tipped Arrows (Dungeons of Drakkenheim): a creature hit by a ranged attack
@@ -22,7 +23,7 @@ export default class HardenedDeleriumTippedArrows extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         range: { value: null, units: "spec", special: "The creature hit", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wind and Whirl (The Griffon's Saddlebag: Book Two): a pair of +1 scimitars (DDB's bonus) attuned as
@@ -33,20 +34,20 @@ export default class WindAndWhirl extends WeaponProperties {
         condition: "Speak the command words and throw both scimitars at a point you can see: on a failure a creature is flung 20 feet from the point in a random direction and knocked Prone. The scimitars then fly back to your hands",
         template: { type: "cylinder", size: "15", height: "30", count: "1" },
         range: { value: "60", units: "ft" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemProperty("Flung Into an Object", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: impact,
         condition: "A creature flung by the whirlwind strikes an object, such as a wall or the floor: 1d6 for every 10 feet it was thrown (set the scaling to the tens of feet)",
         range: { value: null, units: "spec", special: "The flung creature" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemProperty(WindAndWhirl.INTO_CREATURE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], formula: "15" },
         damageParts: impact,
         condition: "A creature flung by the whirlwind is thrown at another creature, which takes the same damage as the flung one (1d6 for every 10 feet thrown: set the scaling to the tens of feet) and is knocked Prone on a failure",
         range: { value: null, units: "spec", special: "The creature struck" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
     for (const activity of activities.slice(1)) {

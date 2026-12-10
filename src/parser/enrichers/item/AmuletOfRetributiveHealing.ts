@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Amulet of Retributive Healing (D&D Beyond Drops): 3 charges, 1d3 back at dawn (DDB's). When you
@@ -21,8 +22,8 @@ export default class AmuletOfRetributiveHealing extends DDBEnricherData {
       data: {
         // the amount restored is only known at the table, so it is entered as the roll's bonus
         healing: DDBEnricherData.basicDamagePart({ customFormula: "0", type: "healing" }),
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

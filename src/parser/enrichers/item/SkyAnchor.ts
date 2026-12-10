@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sky Anchor (The Griffon's Saddlebag: Book Two), a +1 spear (DDB's) with a normal throwing range of
@@ -35,7 +36,7 @@ export default class SkyAnchor extends DDBEnricherData {
         condition: "The spear comes free after 1 minute, on a successful DC 15 Strength check, or when you speak its command word again as a bonus action, and is pulled back to the point",
         range: { value: null, units: "spec", special: "The creature the spear was lodged in" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }
@@ -50,7 +51,7 @@ export default class SkyAnchor extends DDBEnricherData {
           if (activity.type !== "check") continue;
           activity.name = SkyAnchor.CHECK;
           foundry.utils.setProperty(activity, "activation", { type: "action", value: 1, condition: "A creature within reach of the lodged spear, freeing it from itself or another target on a success", override: true });
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
         }
       },
     };

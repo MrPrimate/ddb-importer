@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemFeature, itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tectonic Gauntlets (The Griffon's Saddlebag: Book One, cursed): 15 charges, 1d10 + 5 back at dawn
@@ -53,7 +54,7 @@ export default class TectonicGauntlets extends DDBEnricherData {
         onSave: "full",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning"], scalingMode: "whole", scalingNumber: 1 })],
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
       itemFeature(TectonicGauntlets.PLATE, {
         activationType: "action",
@@ -72,7 +73,7 @@ export default class TectonicGauntlets extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["force"] })],
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

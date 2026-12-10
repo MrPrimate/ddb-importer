@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Plate of the Dawnmartyr, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -37,7 +38,7 @@ export default class PlateOfTheDawnmartyr extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: this.stage >= 1 ? 2 : 1, denomination: 6, types: this.types })],
         },
@@ -48,7 +49,7 @@ export default class PlateOfTheDawnmartyr extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stage < 2) return [];
     const condition = "You are reduced to 0 hit points: a blast of healing flame surrounds you";
-    const inst = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+    const inst = instantDuration();
     return [
       itemActivity("Healing Flame", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         noConsumeTargets: false,

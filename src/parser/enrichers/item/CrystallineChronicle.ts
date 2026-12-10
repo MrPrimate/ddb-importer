@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crystalline Chronicle (Tasha's Cauldron of Everything), one of the book's wizard spellbooks: 3
@@ -24,7 +25,7 @@ export default class CrystallineChronicle extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

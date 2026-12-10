@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Salting Stick (D&D Beyond Drops, December 2026): a staff with 6 charges, regaining 1d6 + 1 at dawn.
@@ -28,7 +29,7 @@ export default class SaltingStick extends DDBEnricherData {
         charges: "1",
         noeffect: true,
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // the stick works only for someone attuned to it
           visibility: { requireMagic: true },
         },

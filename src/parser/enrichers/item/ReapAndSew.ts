@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import utils from "../../../lib/Utils";
 import { itemFeature, itemProperty, offMidiHitPath, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Reap and Sew (The Griffon's Saddlebag: Book One): a +2 light crossbow dealing Force damage (DDB's) whose
@@ -40,7 +41,7 @@ export default class ReapAndSew extends WeaponProperties {
         save: { ability: ["wis"], formula: "12" },
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
     ];
   }

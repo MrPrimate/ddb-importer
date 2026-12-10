@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cratering Quarterstaff (The Griffon's Saddlebag: Book One): a +1 quarterstaff (DDB's bonus) needing
@@ -26,7 +27,7 @@ export default class CrateringQuarterstaff extends WeaponProperties {
       range: { value: null, units: "self" },
       noeffect: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         midiProperties: { otherActivityCompatible: false },
       },
     })];

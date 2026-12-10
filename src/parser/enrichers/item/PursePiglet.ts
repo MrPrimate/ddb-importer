@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Purse Piglet (The Griffon's Saddlebag: Book One): an animated ceramic piggy bank holding coins. A
@@ -20,7 +21,7 @@ export default class PursePiglet extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

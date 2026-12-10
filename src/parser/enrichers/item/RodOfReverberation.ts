@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Reverberation (The Griffon's Saddlebag: Book Two): 3 charges, all back at dawn (DDB's). When
@@ -34,7 +35,7 @@ export default class RodOfReverberation extends DDBEnricherData {
         activationType: "special",
         condition: "The attack misses you because of the Reverberating Guard",
         range: { value: null, units: "spec", special: "The attacker" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

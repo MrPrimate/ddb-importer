@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, optinSkillAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bloodmire Soulflame Lantern (The Griffon's Saddlebag: Book Two): once attuned it sheds bright
@@ -44,7 +45,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
           // "for 1d12 hours" has no rest period: one use, restored by hand
           uses: { spent: 0, max: "1", recovery: [] },
           healing: DDBEnricherData.basicDamagePart({ customFormula: "max(1, @consumed.hd + @abilities.con.mod)", types: ["healing"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "reaction", value: 1, condition: "When you are reduced to 0 hit points but not killed outright: spend one Hit Die (your largest; pick another by hand), then the curse takes another if you have any (use Feed the Flame). Can't be used again for 1d12 hours" },
@@ -53,7 +54,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
         noConsumeTargets: false,
         additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "1", scaling: { mode: "", formula: "" } }],
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "The curse: open the door and hold your hand over the flame, or whenever you gain or spend Hit Dice (no action), sacrifice one Hit Die (pick another by hand). Unfed for 24 hours, you die" },
@@ -61,7 +62,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
       itemActivity("Soulflame Vigor", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["temphp"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "When a creature within the lantern's light (including you) reduces a living target to 0 hit points" },

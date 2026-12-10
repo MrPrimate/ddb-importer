@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemHeal, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Windrazor (The Griffon's Saddlebag: Book One): a +2 Longsword with the Finesse property. 10 charges,
@@ -45,7 +46,7 @@ export default class Windrazor extends WeaponProperties {
         activationType: "special",
         condition: "Heroism cast from the sword: at the start of each of the target's turns while the spell lasts, it gains the sword's +5 modifier in Temporary Hit Points, in place of the spell's own roll",
         range: { value: null, units: "spec", special: "The heroism target" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
     ];
   }

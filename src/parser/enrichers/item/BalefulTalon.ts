@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Baleful Talon (The Book of Many Things): +1 (DDB's); when you hit a creature and roll a 19 or 20 on
@@ -14,7 +15,7 @@ export default class BalefulTalon extends DDBEnricherData {
           if (activity.type !== "save") continue;
           activity.name = "Baleful Flare";
           activity.activation = { type: "special", value: null, condition: "When you hit a creature with a 19 or 20 on the attack roll: reduced to 0 hit points, it turns to dust", override: true } as I5eActivity["activation"];
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
         }
       },
     };

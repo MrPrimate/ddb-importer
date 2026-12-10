@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Inexhaustible Armor (Monsters of Drakkenheim), every armor: while attuned you gain an extra use of
@@ -23,8 +24,8 @@ export default class InexhaustibleArmor extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
         healing: DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "healing" }),
         visibility: { requireMagic: true } as I5eActivity["visibility"],
       },

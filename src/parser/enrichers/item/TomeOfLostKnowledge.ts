@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of Lost Knowledge (The Griffon's Saddlebag: Book Two), a spellbook and arcane focus for a
@@ -35,7 +36,7 @@ export default class TomeOfLostKnowledge extends DDBEnricherData {
       condition: "Each time you prepare a spell from another spellbook while cursed: scale to the spell's level",
       damageParts: [DDBEnricherData.basicDamagePart({ bonus: "1", types: ["psychic"], scalingMode: "whole", scalingFormula: "1" })],
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     foundry.utils.setProperty(curse, "overrides.addConsumptionScalingMax", "9");
 

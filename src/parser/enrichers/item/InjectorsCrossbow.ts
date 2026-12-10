@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Injector's Crossbow (Monsters of Drakkenheim), hand, light and heavy: +1 (DDB's), ignores
@@ -29,7 +30,7 @@ export default class InjectorsCrossbow extends DDBEnricherData {
         condition: `${InjectorsCrossbow.CONDITION}: the target takes an extra 2d6 Poison damage`,
         range: { value: null, units: "spec", special: "The creature you hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }
@@ -72,7 +73,7 @@ export default class InjectorsCrossbow extends DDBEnricherData {
       activity.activation = { type: "special", value: null, condition: InjectorsCrossbow.CONDITION, override: true };
       activity.range = { value: null, units: "spec", special: "The creature you hit", override: true };
       activity.target = { override: true, affects: { count: "1", type: "creature" }, template: {} } as I5eActivity["target"];
-      activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+      activity.duration = instantDuration();
       // the poisons are the attuned crossbow's magic, as Virulent is; the unchosen root has no attunement gate
       if (this.data.type === "weapon") foundry.utils.setProperty(activity, "visibility.requireMagic", true);
     }

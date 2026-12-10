@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Weapon of Certain Death (Explorer's Guide to Wildemount), one record per weapon: a creature it
@@ -30,7 +31,7 @@ export default class WeaponOfCertainDeath extends DDBEnricherData {
 
       override get activity(): IDDBActivityData {
         const base = super.activity ?? {};
-        return { ...base, data: { ...(base.data ?? {}), duration: { value: "", units: "inst", special: "", override: true } } };
+        return { ...base, data: { ...(base.data ?? {}), duration: instantDuration() } };
       }
 
       override get effects(): IDDBEffectHint[] {
@@ -43,7 +44,7 @@ export default class WeaponOfCertainDeath extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

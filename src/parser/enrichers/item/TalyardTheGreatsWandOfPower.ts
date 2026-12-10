@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Talyard the Great's Wand of Power (The Griffon's Saddlebag: Book One): 3 charges, 1d3 back at dusk,
@@ -17,7 +18,7 @@ export default class TalyardTheGreatsWandOfPower extends DDBEnricherData {
         activationType: "special",
         condition: "Heroism cast from the wand: at the start of each of the target's turns while the spell lasts, it gains the wand's +3 modifier in Temporary Hit Points, in place of the spell's own roll",
         range: { value: null, units: "spec", special: "The heroism target" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

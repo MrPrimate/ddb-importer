@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Arcanist Gauntlets (The Griffon's Saddlebag: Book Two): a spellcasting focus. Casting with a slot
@@ -20,7 +21,7 @@ export default class ArcanistGauntlets extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         roll: { prompt: false, visible: true, formula: "1d6", name: "Gauntlets Roll" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

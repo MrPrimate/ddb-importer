@@ -8,6 +8,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 interface IElementalCharges {
   max: string;
@@ -55,7 +56,7 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
       addActivityConsume: true,
       data: {
         uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     }, {
       activationOverride: { type: "hour", value: 1, condition: "" },

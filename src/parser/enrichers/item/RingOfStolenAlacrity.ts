@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Stolen Alacrity (The Griffon's Saddlebag: Book Two): if you aren't surprised, your reaction
@@ -20,7 +21,7 @@ export default class RingOfStolenAlacrity extends DDBEnricherData {
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "A creature you can see that also rolled initiative" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

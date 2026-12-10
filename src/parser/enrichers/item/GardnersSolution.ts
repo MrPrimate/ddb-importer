@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gardner's Solution (Obojima: Tales from the Tall Grass): rubbed on a plant, the plant grows to
@@ -19,7 +20,7 @@ export default class GardnersSolution extends DDBEnricherData {
           affects: { type: "object", count: "1", choice: false, special: "A plant" },
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

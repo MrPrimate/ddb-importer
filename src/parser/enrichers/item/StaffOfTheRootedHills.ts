@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of the Rooted Hills (Bigby Presents: Glory of the Giants): a +1 quarterstaff (DDB's). The
@@ -17,7 +18,7 @@ export default class StaffOfTheRootedHills extends DDBEnricherData {
 
   /** The parse gave the staff's attack the restraint's duration. */
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get addAutoAdditionalActivities(): boolean {
@@ -29,7 +30,7 @@ export default class StaffOfTheRootedHills extends DDBEnricherData {
       itemProperty(StaffOfTheRootedHills.VINES, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], formula: "12" },
         condition: "The first time you hit a creature with the staff on your turn",
-        data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: instantDuration() },
       }),
     ];
   }

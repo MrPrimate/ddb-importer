@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Skymetal Staff (Dungeons of Drakkenheim): once on your turn, a creature hit by a melee attack
@@ -21,14 +22,14 @@ export default class SkymetalStaff extends WeaponProperties {
         onSave: "none",
         condition: "Once on your turn, when you hit a creature with a melee attack using this weapon",
         range: weaponRange(this),
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }
 
   // the parse gives the staff's attack DDB's 1-turn duration
   override get activity(): IDDBActivityData {
-    return { ...super.activity, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { ...super.activity, data: { duration: instantDuration() } };
   }
 
   override get effects(): IDDBEffectHint[] {

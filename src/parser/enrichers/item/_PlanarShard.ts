@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The trigger every Tasha's Cauldron of Everything planar shard shares: its property fires when
@@ -7,7 +8,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export const METAMAGIC_CONDITION = "When you use a Metamagic option on a spell while holding or wearing the shard";
 
 /** An instantaneous activity duration, so the activity does not take the item's parsed one. */
-export const INSTANT_DURATION: I5eActivityDuration = { value: "", units: "inst", special: "", override: true };
+export const INSTANT_DURATION: I5eActivityDuration = instantDuration();
 
 /** Until the start of your next turn. */
 export const ROUND_DURATION: I5eActivityDuration = { value: "1", units: "round", special: "", override: true };

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, itemProperty, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Silken Spite, an Arm of the Betrayers (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -29,7 +30,7 @@ export default class SilkenSpite extends WeaponProperties {
       noeffect: true,
       primaryOnly: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

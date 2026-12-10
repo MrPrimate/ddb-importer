@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crypt Keeper Glaive (The Griffon's Saddlebag: Book One): a +3 glaive (DDB's bonus). Reducing a
@@ -30,7 +31,7 @@ export default class CryptKeeperGlaive extends DDBEnricherData {
         range: { value: null, units: "spec", special: "The target you hit" },
         noeffect: true,
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           midiProperties: { otherActivityCompatible: false },
         },
       }),

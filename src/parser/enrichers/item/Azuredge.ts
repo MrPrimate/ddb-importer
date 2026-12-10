@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Azuredge (Waterdeep: Dragon Heist): a +3 battleaxe. Its extra 2d6 radiant against fiends and
@@ -20,7 +21,7 @@ export default class Azuredge extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { data: { duration: instantDuration() } };
   }
 
   #hurl(): IDDBAdditionalActivity {
@@ -46,7 +47,7 @@ export default class Azuredge extends DDBEnricherData {
           attack: { type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: true, parts: [] },
           range: { override: true, value: "60", units: "ft", special: "Long range 180 feet" },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // the charges only work for the attuned wielder
           visibility: { requireMagic: true },
         },
@@ -66,7 +67,7 @@ export default class Azuredge extends DDBEnricherData {
         data: {
           damage: { includeBase: false, parts: radiant },
           range: { value: "", units: "spec", special: "The creature you hit", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         generateDamage: true,

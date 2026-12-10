@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Instrument of Roses and Thorns (The Griffon's Saddlebag: Book Two, attunement by a bard). Giving a
@@ -30,7 +31,7 @@ export default class InstrumentOfRosesAndThorns extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant: Partial<I5eActivity> = { duration: { value: "", units: "inst", special: "", override: true } };
+    const instant: Partial<I5eActivity> = { duration: instantDuration() };
     return [
       itemProperty(InstrumentOfRosesAndThorns.ENERVATE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You use the instrument to give a creature a Bardic Inspiration die: another creature within 60 feet of you that can hear you gains an Enervation die on a failed save",

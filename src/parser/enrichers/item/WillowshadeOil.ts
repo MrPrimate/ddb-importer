@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Willowshade Oil (Explorer's Guide to Wildemount): an action to apply it to a creature petrified for
@@ -12,7 +13,7 @@ export default class WillowshadeOil extends DDBEnricherData {
       name: "Apply Oil",
       activationCondition: "A creature that has been petrified for less than 1 minute; the condition ends at the start of its next turn",
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

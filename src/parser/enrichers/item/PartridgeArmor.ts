@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Partridge Armor (One-Shot Wonders: Holiday Adventure Pack), every armor record: +1 AC (DDB's).
@@ -18,8 +19,8 @@ export default class PartridgeArmor extends DDBEnricherData {
       itemConsumeValue: "1",
       targetType: "self",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

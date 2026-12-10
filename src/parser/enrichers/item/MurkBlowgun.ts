@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemActivityId, itemProperty, weaponRange } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Murk Blowgun (The Griffon's Saddlebag: Book Two): ranged hits deal an extra 1d4 poison (DDB's). A
@@ -29,7 +30,7 @@ export default class MurkBlowgun extends WeaponProperties {
           attack: { ability: "str", type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["bludgeoning"] })] },
           range: { value: "5", units: "ft", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
         targetType: "creature",
         targetCount: "1",

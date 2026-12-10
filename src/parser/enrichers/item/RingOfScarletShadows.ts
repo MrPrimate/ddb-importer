@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SoulbinderItem from "./_SoulbinderItem";
 import { itemActivity, itemFeature, optinSkillAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Scarlet Shadows, a Soulbinder's item (Flee, Mortals!): darkvision 60 feet (DDB's) and
@@ -18,7 +19,7 @@ export default class RingOfScarletShadows extends SoulbinderItem {
   static bladeAttack(ability: "str" | "dex", label: string): IDDBAdditionalActivity {
     return itemActivity(`${RingOfScarletShadows.BLADE} (${label})`, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // the blade exists only through the ring's magic; dnd5e leaves attacks visible without it
         visibility: { requireMagic: true },
         damage: {

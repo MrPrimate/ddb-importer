@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dragon-Kindled Edge (The Griffon's Saddlebag: Book One): a +3 longsword (DDB's bonus); you know
@@ -40,7 +41,7 @@ export default class DragonKindledEdge extends WeaponProperties {
         condition: "The first target you hit with an attack roll while the sword has the haze: the breath weapon's damage type, ignoring Resistance and Immunity",
         range: { value: null, units: "spec", special: "The target you hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
       offMidiHitPath(itemFeature("Lesser Draconic Resistance", {
         period: "dawn",

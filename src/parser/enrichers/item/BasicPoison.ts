@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivityId, itemProperty, itemText } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Basic Poison (the 2024 record) and Poison, Basic (vial) (the 2014 one): one vial coats a weapon or up
@@ -68,7 +69,7 @@ export default class BasicPoison extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const poison = DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["poison"] });
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } as I5eActivityDuration };
+    const instant = { duration: instantDuration() };
     const rider = this.is2014
       ? itemProperty(BasicPoison.SAVE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], formula: "10" },

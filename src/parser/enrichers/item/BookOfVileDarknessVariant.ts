@@ -2,8 +2,9 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import {
   itemFeature, itemProperty, optinSkillAdvantage, setItemCastCharges, setItemCastDetails, setItemCastUses,
 } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
-const INSTANT = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+const INSTANT = instantDuration();
 
 /**
  * Book of Vile Darkness (variant, Keys from the Golden Vault). The parse made two bare Charisma saves

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Storm Seer Lamp (The Griffon's Saddlebag: Book Two): a bonus action touching the crystal makes it
@@ -21,7 +22,7 @@ export default class StormSeerLamp extends DDBEnricherData {
       addActivityConsume: true,
       data: {
         uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] },
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "8", units: "hour", special: "", override: true },
       } as Partial<I5eActivity>,
     };

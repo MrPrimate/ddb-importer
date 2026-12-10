@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Phase Axe (The Griffon's Saddlebag: Book One): a +1 battleaxe with the Thrown property, range 20/60
@@ -19,7 +20,7 @@ export default class PhaseAxe extends WeaponProperties {
         save: { ability: ["dex"], formula: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force" })],
         range: { value: null, units: "spec", special: "A creature within 10 feet of the target hit" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
       offMidiHitPath(itemFeature("Recall the Axe", {
         activationType: "bonus",

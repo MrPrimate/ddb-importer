@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _Illrigger from "../class/illrigger/_Illrigger";
 import { itemActivity, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * True Name (The Illrigger Revised), every weapon record, attuned by an illrigger: on an 18-20
@@ -66,7 +67,7 @@ export default class TrueName extends DDBEnricherData {
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] },
           healing: DDBEnricherData.basicDamagePart({ customFormula: _Illrigger.ILLRIGGER_LEVEL, types: ["temphp"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // only an illrigger has the seal pool to give back to
           ..._Illrigger.boonVisibility(1),
         },

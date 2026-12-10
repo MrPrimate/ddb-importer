@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Gi of Shifting Seasons (The Griffon's Saddlebag: Book Two): the gi takes on one season at a time,
@@ -33,7 +34,7 @@ export default class GiOfShiftingSeasons extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "", units: "spec", special: "Until the gi changes season", override: true },
       },
     };
@@ -56,7 +57,7 @@ export default class GiOfShiftingSeasons extends DDBEnricherData {
       itemActivity(GiOfShiftingSeasons.RENEWAL, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "4", types: ["temphp"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "When the gi changes to Spring" },

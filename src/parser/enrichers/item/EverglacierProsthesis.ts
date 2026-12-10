@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Everglacier Prosthesis (The Griffon's Saddlebag: Book Two): attached, it gives cold resistance
@@ -33,7 +34,7 @@ export default class EverglacierProsthesis extends DDBEnricherData {
         },
         range: { value: "30", units: "ft", special: "", override: true },
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // the factory leaves attacks visible unattuned, as weapon swings; this is the prosthesis's magic
         visibility: { requireMagic: true },
       } as Partial<I5eActivity>,

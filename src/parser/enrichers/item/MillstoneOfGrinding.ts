@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Millstone of Grinding (Where Evil Lives): the parsed action, which any creature can take, adds the
@@ -15,7 +16,7 @@ export default class MillstoneOfGrinding extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

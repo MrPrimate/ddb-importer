@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Direstone Dwarven Key (The Griffon's Saddlebag: Book Two): a +1 handaxe (DDB's) whose hits on a
@@ -26,7 +27,7 @@ export default class DirestoneDwarvenKey extends WeaponProperties {
         range: { value: null, units: "spec", special: "Each creature or object in the doorway" },
         noeffect: true,
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           target: {
             override: true,
             affects: { count: "", type: "creatureOrObject", choice: false, special: "" },

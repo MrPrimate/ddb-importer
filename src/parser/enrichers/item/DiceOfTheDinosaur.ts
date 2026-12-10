@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dice of the Dinosaur (Dr Dhrolin's Dictionary of Dinosaurs): the first roll each day summons the
@@ -27,7 +28,7 @@ export default class DiceOfTheDinosaur extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         roll: { prompt: false, visible: true, formula: "1d6", name: "Face Rolled" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

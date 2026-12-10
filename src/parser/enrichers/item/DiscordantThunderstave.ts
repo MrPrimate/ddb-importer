@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Discordant Thunderstave (The Griffon's Saddlebag: Book One): a +1 quarterstaff (DDB's bonus) with the
@@ -21,7 +22,7 @@ export default class DiscordantThunderstave extends WeaponProperties {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, type: "thunder" })],
       range: { value: null, units: "spec", special: "The target you hit" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     })));
   }
 

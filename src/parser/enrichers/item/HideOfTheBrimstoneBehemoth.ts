@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hide of the Brimstone Behemoth (The Crooked Moon Part One), a relic cloak. DDB's records carry its
@@ -37,7 +38,7 @@ export default class HideOfTheBrimstoneBehemoth extends CrookedMoonRelic {
         template: { type: "radius", size: "10" },
         range: { value: null, units: "self" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
     if (this.veryRare) {
@@ -52,7 +53,7 @@ export default class HideOfTheBrimstoneBehemoth extends CrookedMoonRelic {
         template: { type: "cone", size: "30" },
         range: { value: null, units: "self" },
         uses: { max: "1", period: "dusk" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }));
     }
     return activities;

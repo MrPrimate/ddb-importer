@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ehagan's Moving Ladder (The Griffon's Saddlebag: Book Two): standing on the platform, a bonus action
@@ -24,7 +25,7 @@ export default class EhagansMovingLadder extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

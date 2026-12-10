@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Concealed Blade (Grim Hollow): when you roll Initiative, a Dexterity (Deception) check opposed by
@@ -23,9 +24,9 @@ export default class ConcealedBlade extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you roll Initiative: opposed by others' Wisdom (Perception) checks. You have Advantage on your first attack in the first round against an enemy that failed",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         check: { ability: "dex", associated: ["dec"], dc: { calculation: "", formula: "" } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // midi would otherwise run this check against the target of every Strike hit
         midiProperties: { otherActivityCompatible: false },
       },
@@ -53,7 +54,7 @@ export default class ConcealedBlade extends DDBEnricherData {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["piercing"] })],
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, { generateAttack: true }),
     ];

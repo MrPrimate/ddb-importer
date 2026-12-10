@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Illusionist's Bracers (Guildmasters' Guide to Ravnica): whenever you cast a cantrip, a bonus
@@ -13,7 +14,7 @@ export default class IllusionistsBracers extends DDBEnricherData {
       activationType: "bonus",
       overrideActivation: true,
       activationCondition: "You cast a cantrip earlier this turn: cast that cantrip a second time",
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

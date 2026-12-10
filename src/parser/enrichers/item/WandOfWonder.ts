@@ -12,6 +12,7 @@ import {
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 import SRDSummonItem from "./SRDSummonItem";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of Wonder: "Use Wand" spends the charge (an action, a target or point within 120 feet) and
@@ -53,7 +54,7 @@ export default class WandOfWonder extends SRDSummonItem {
 
   /** A fresh instantaneous duration: activities must not share one object. */
   static instant(): I5eActivityDuration {
-    return { value: "", units: "inst", special: "", override: true };
+    return instantDuration();
   }
 
   // the parsed table save leaks its Blinded status onto every activity; the results carry their own

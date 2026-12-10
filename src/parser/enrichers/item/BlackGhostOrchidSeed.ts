@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Black Ghost Orchid Seed (Journeys through the Radiant Citadel): a creature that eats the seed is
@@ -21,7 +22,7 @@ export default class BlackGhostOrchidSeed extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

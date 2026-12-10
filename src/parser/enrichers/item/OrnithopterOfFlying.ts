@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ornithopter of Flying (The Wild Beyond the Witchlight): a 30-foot flying speed while ridden (DDB's
@@ -15,7 +16,7 @@ export default class OrnithopterOfFlying extends DDBEnricherData {
       activationCondition: "If it loses its rider while airborne, it falls and can't fly again for this many days",
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         roll: { prompt: false, visible: true, formula: "1d6 + 4", name: "Days Grounded" },
       },
     };

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Rod of Refstophobia (The Griffon's Saddlebag: Book Two): an action and its command word push away
@@ -21,7 +22,7 @@ export default class RodOfRefstophobia extends DDBEnricherData {
       addScalingFormula: "1",
       addConsumptionScalingMax: "60",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "", units: "spec", special: "The minutes spent", override: true },
       } as Partial<I5eActivity>,
     };

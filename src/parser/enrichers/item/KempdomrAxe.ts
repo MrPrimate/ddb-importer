@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kempdomr Axe (Northlands Worldbook), each "Kempdomr <axe>" record and the "Kempdomr Axe" root
@@ -32,7 +33,7 @@ export default class KempdomrAxe extends WeaponProperties {
       charges: "1",
       data: {
         visibility: { requireMagic: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     });
   }

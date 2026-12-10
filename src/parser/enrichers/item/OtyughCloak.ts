@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Otyugh Cloak (The Griffon's Saddlebag: Book One): a Magic action sends simple messages or images to a
@@ -27,7 +28,7 @@ export default class OtyughCloak extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

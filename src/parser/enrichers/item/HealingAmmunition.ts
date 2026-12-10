@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Healing Ammunition (The Griffon's Saddlebag: Book One): an attack with it deals no damage; hitting a
@@ -31,7 +32,7 @@ export default class HealingAmmunition extends DDBEnricherData {
           bonus: "max(1, @abilities.dex.mod + @abilities.wis.mod)",
           type: "healing",
         }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

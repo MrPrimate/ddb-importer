@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Festerwood Buckler (The Griffon's Saddlebag: Book One): held, its pustules shed Bright Light in 5
@@ -20,7 +21,7 @@ export default class FesterwoodBuckler extends DDBEnricherData {
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
         damage: { onSave: "none" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

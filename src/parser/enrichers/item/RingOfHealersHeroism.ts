@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Healer's Heroism (The Griffon's Saddlebag: Book Two): when you use an action to restore hit
@@ -26,7 +27,7 @@ export default class RingOfHealersHeroism extends DDBEnricherData {
         condition: "When you use an action to restore hit points to a creature other than yourself",
         selfTarget: true,
         noeffect: false,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

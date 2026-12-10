@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Graz'tchar, the Decadent End (Tal'Dorei Campaign Setting Reborn): a +3 greatsword (DDB's). Corrosive
@@ -40,7 +41,7 @@ export default class GraztcharTheDecadentEnd extends DDBEnricherData {
     return {
       func: ({ enricher }) => {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
-        const inst = { value: "", units: "inst", special: "", override: true };
+        const inst = instantDuration();
         for (const activity of Object.values(activities)) {
           foundry.utils.setProperty(activity, "duration", inst);
           if (activity.name?.startsWith("Restriction: When you hit a creature that has an Intelligence score of 4")) {
@@ -56,7 +57,7 @@ export default class GraztcharTheDecadentEnd extends DDBEnricherData {
             foundry.utils.setProperty(activity, "duration", { value: "1", units: "hour", special: "", override: true });
           } else if (activity.type === "save" && activity.name === GraztcharTheDecadentEnd.PERSONALITY) {
             activity.activation = { type: "special", value: null, condition: "The attuned wielder disobeys the sword's urges for an extended time", override: true } as I5eActivity["activation"];
-            activity.range = { value: null, units: "self", special: "", override: true } as I5eActivity["range"];
+            activity.range = selfRange();
             foundry.utils.setProperty(activity, "target", { override: true, prompt: false, affects: { count: "", type: "self", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } });
             foundry.utils.setProperty(activity, "duration", { value: "24", units: "hour", special: "", override: true });
           }

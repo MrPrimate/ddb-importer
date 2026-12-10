@@ -1,5 +1,6 @@
 import { itemUses } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Slip-Bane Bracelet (Northlands Worldbook): 1d4 + 2 claws, taken at the maximum of 6 (remove the
@@ -18,7 +19,7 @@ export default class SlipBaneBracelet extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: instantDuration() } as Partial<I5eActivity>,
     };
   }
 

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cloak of the Boundless Spirit (The Griffon's Saddlebag: Book One): 3 charges, all back at dawn
@@ -26,7 +27,7 @@ export default class CloakOfTheBoundlessSpirit extends DDBEnricherData {
       data: {
         range: { override: true, value: "15", units: "ft", special: "" },
         target: { override: true, affects: { type: "ally", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         roll: { prompt: false, visible: true, formula: "2d6", name: "Damage Reduced" },
       },
     };

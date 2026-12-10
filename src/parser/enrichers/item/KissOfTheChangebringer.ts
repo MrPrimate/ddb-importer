@@ -8,6 +8,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kiss of the Changebringer, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -45,7 +46,7 @@ export default class KissOfTheChangebringer extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

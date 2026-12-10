@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCast, itemCastSpellName, itemProperty, setItemCastDetails, setItemCastSpellSlot, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of Living Memories (one record per rarity; the plain record repeats the uncommon text).
@@ -54,7 +55,7 @@ export default class TomeOfLivingMemories extends DDBEnricherData {
       condition: "When you fail the Knowledge from Beyond check",
       selfTarget: true,
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     const shipped = shippedItemSpellNames(this);
     if (shipped.length === 0) return [failure];

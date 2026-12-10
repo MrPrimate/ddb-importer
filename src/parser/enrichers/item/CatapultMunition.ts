@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Catapult Munition (Strixhaven: A Curriculum of Chaos): thrown 30 feet, it explodes in a 15-foot
@@ -18,7 +19,7 @@ export default class CatapultMunition extends DDBEnricherData {
           affects: { count: "", type: "creature", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "sphere", size: "15", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["fire"] })],

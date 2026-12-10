@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Galvanic Steelsnare (The Griffon's Saddlebag: Book One): a magic Net with the Heavy property. Thrown
@@ -52,7 +53,7 @@ export default class GalvanicSteelsnare extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         damage: { parts: [DDBEnricherData.basicDamagePart({ number, denomination: 6, type: "lightning" })] },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     }, {
       generateDamage: true,

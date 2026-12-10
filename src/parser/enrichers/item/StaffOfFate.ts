@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Fate (Candlekeep Mysteries): a +3 quarterstaff (DDB's modifier) with 6 charges that never
@@ -14,7 +15,7 @@ export default class StaffOfFate extends DDBEnricherData {
   /** The quarterstaff attack; the parser read a turn from Altered Outcome's text. */
   override get activity(): IDDBActivityData {
     return {
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 
@@ -32,7 +33,7 @@ export default class StaffOfFate extends DDBEnricherData {
         activationCondition: "After expending the last charge: on 9 or lower the staff becomes a nonmagical quarterstaff that breaks the first time it hits and deals damage; on 10 or higher use Regain Charges",
         data: {
           roll: { formula: "1d20", prompt: false, visible: true, name: "Fate of the Staff" },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
       itemActivity("Regain Charges", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -40,7 +41,7 @@ export default class StaffOfFate extends DDBEnricherData {
         // a negative spend: dnd5e rolls the formula and gives the charges back, never more than are spent
         addItemConsume: true,
         itemConsumeValue: "-min(1d6, @item.uses.spent)",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

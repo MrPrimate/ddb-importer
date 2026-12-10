@@ -8,6 +8,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Borealus (Humblewood Campaign Setting): fire resistance and cold immunity (DDB's modifiers),
@@ -34,7 +35,7 @@ export default class TheBorealus extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

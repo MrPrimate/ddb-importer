@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Beast Whistle (Humblewood Tales): blowing it tells every Beast within 100 feet that hears it where
@@ -17,8 +18,8 @@ export default class BeastWhistle extends DDBEnricherData {
       // centred on you and applying nothing, so no area to place
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

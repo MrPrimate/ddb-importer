@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow Tag (The Griffon's Saddlebag: Book Two), a coin: an action tosses it into the shadow of a
@@ -40,7 +41,7 @@ export default class ShadowTag extends DDBEnricherData {
         condition: `${destroy}: on a failed save (it can choose to fail), the tagged creature teleports to an unoccupied space on solid ground you can see within 15 feet of you`,
         range: { value: "1000", units: "ft" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

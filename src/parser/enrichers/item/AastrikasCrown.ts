@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Aastrika's Crown (Where Evil Lives): fire resistance (DDB's). Blend with the Blaze touches a
@@ -19,7 +20,7 @@ export default class AastrikasCrown extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Experimental Goblin Jetpack (World of Warcraft): firing up the jets is a Magic action giving a Fly
@@ -19,7 +20,7 @@ export default class ExperimentalGoblinJetpack extends DDBEnricherData {
       overrideActivation: true,
       targetType: "self",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "1", units: "hour", special: "", override: true },
         roll: { prompt: false, visible: true, formula: "1d12", name: "Hours Until the Jets Work Again" },
       },

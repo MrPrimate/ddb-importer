@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dragon Horn Pauldron (The Griffon's Saddlebag: Book Two): +1 AC (DDB's) and resistance to the
@@ -28,7 +29,7 @@ export default class DragonHornPauldron extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

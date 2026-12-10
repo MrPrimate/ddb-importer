@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Halberd of the Peacock (The Griffon's Saddlebag: Book One): a +1 halberd (DDB's) with 5 charges, 1d4
@@ -19,7 +20,7 @@ export default class HalberdOfThePeacock extends WeaponProperties {
       condition: "Cursed by the halberd: you reduce a creature to 0 Hit Points with it",
       save: { ability: ["wis"], formula: "12" },
       selfTarget: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     }))];
   }
 

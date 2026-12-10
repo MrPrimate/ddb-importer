@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kindred Vitae (Vampire: The Masquerade: Bound by Blood): drinking it raises your Strength by 2 and
@@ -27,7 +28,7 @@ export default class KindredVitae extends DDBEnricherData {
       itemHeal("Increased Vitality", DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["temphp"] }), {
         condition: "You drink the vitae",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

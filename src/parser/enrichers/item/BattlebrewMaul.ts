@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Battlebrew Maul (The Griffon's Saddlebag: Book One): a +1 maul (DDB's bonus) whose keg brews
@@ -26,7 +27,7 @@ export default class BattlebrewMaul extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "fire" })],
         condition: "The sprayed target next takes Fire damage within the minute: the liquor burns away",
         range: { value: null, units: "spec", special: "The sprayed creature" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
     // neither follows every hit; midi would otherwise roll them on each one

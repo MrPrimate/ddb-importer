@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Vertebrae Sword (Obojima: Tales from the Tall Grass): when you hit a creature with it, you can use
@@ -24,7 +25,7 @@ export default class VertebraeSword extends DDBEnricherData {
       data: {
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["piercing"] })] },
         range: { value: "", units: "spec", special: "The creature you just hit", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     }, {
       activationOverride: {

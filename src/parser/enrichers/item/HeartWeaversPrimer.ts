@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heart Weaver's Primer (Tasha's Cauldron of Everything), a wizard spellbook: 3 charges regaining
@@ -24,7 +25,7 @@ export default class HeartWeaversPrimer extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "A target of the spell", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

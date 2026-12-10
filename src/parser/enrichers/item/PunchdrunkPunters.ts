@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Punchdrunk Punters (The Pugilist Class; the Brass Knuckles, Hand Claws and Punch Knife records by
@@ -20,7 +21,7 @@ export default class PunchdrunkPunters extends DDBEnricherData {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["poison"] })],
       range: { value: null, units: "spec", special: "A creature you can see" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     // nothing is spent: scaling only counts the Toxin Points
     foundry.utils.setProperty(release, "overrides.data.consumption", { targets: [], scaling: { allowed: true, max: "10" } });

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Blood Fury Tattoo (Tasha's Cauldron of Everything): 10 charges regained at dawn. On a weapon hit a
@@ -22,7 +23,7 @@ export default class BloodFuryTattoo extends DDBEnricherData {
       activationCondition: "When you hit a creature with a weapon attack: you regain hit points equal to the necrotic damage dealt",
       targetType: "creature",
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -50,7 +51,7 @@ export default class BloodFuryTattoo extends DDBEnricherData {
           addItemConsume: true,
           noTemplate: true,
           data: {
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
           },
         },
       },

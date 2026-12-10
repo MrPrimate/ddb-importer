@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bloodwell Vial (Tasha's Cauldron of Everything), the root and the +1 to +3 records: a spellcasting
@@ -19,7 +20,7 @@ export default class BloodwellVial extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 const MASK_CAST = "Advantage on Constitution saves to maintain Concentration on it (the Mask Concentration toggle)";
 
@@ -51,7 +52,7 @@ export default class MaskOfDendallen extends DDBEnricherData {
         condition: "While cursed by the mask, you roll a 1 on a D20 Test",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, type: "psychic" })],
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Changed Voice", {
         condition: "You remove the mask after being cursed by it: roll on the item's voice table. Your face returns to normal over 1d4 days",

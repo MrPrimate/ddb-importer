@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dead Ringer (The Griffon's Saddlebag: Book One): when you drop to 0 HP or fail a Death Saving Throw
@@ -21,7 +22,7 @@ export default class DeadRinger extends DDBEnricherData {
       data: {
         range: { override: true, value: "30", units: "ft", special: "" },
         target: { override: true, affects: { type: "enemy", count: "3", choice: false, special: "The three enemies nearest to you" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { onSave: "none" },
       },
     };

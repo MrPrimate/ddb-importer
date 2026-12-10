@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Mask (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dusk (DDB's). When
@@ -29,7 +30,7 @@ export default class NightstalkersMask extends DDBEnricherData {
         condition: "You hit a creature with an attack while invisible from the mask's Shadow Veil",
         range: { value: null, units: "spec", special: "The creature hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

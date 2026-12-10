@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Club of the Forest Drake (The Griffon's Saddlebag: Book Two): once per dawn, an action and the
@@ -42,7 +43,7 @@ export default class ClubOfTheForestDrake extends WeaponProperties {
         template: "creature",
         range: { value: null, units: "spec", special: "A creature grappled by the vines" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       ...escapes,
     ];

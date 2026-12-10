@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Death Knell (The Griffon's Saddlebag: Book One): a +2 halberd (DDB's bonus). Once per turn, reducing a
@@ -21,7 +22,7 @@ export default class DeathKnell extends WeaponProperties {
       range: { value: null, units: "spec", special: "Centered on the creature you dropped" },
       noeffect: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         midiProperties: { otherActivityCompatible: false },
       },
     });

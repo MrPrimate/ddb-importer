@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Godsteel Warplate (The Griffon's Saddlebag: Book Two): +1 plate (DDB's). The first time you don and
@@ -15,7 +16,7 @@ export default class GodsteelWarplate extends DDBEnricherData {
       itemActivity("Godsteel Vitality", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
           healing: DDBEnricherData.basicDamagePart({ bonus: "50", types: ["temphp"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "longRest", value: null, condition: "Whenever you finish a long rest while attuned, and the first time you don and attune to the armor. You lose these temporary hit points if you remove the armor" },

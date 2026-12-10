@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Liquid Arcana (Obojima: Tales from the Tall Grass): the brewer rolls a d4 for the highest spell
@@ -28,7 +29,7 @@ export default class LiquidArcana extends DDBEnricherData {
           },
         ],
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
     ];
@@ -53,7 +54,7 @@ export default class LiquidArcana extends DDBEnricherData {
         consumption: {
           scaling: { allowed: true, max: "4" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

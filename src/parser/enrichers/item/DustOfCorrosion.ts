@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Dust of Corrosion (The Wild Beyond the Witchlight): one throw fills a 10-foot cube from you;
@@ -13,13 +14,13 @@ export default class DustOfCorrosion extends DDBEnricherData {
       name: "Throw Dust",
       activationCondition: "Only creatures made wholly or partly of ferrous metal save; nonmagical ferrous objects in the area turn to dust",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { count: "", type: "creature", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "cube", size: "10", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { onSave: "half" },
       },
     };

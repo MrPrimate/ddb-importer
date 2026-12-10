@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Twin Blades of Azzinoth (World of Warcraft), a pair of warglaives on one record: +3 (DDB's) and an
@@ -58,7 +59,7 @@ export default class TwinBladesOfAzzinoth extends DDBEnricherData {
             affects: { count: "1", type: "creature", choice: false, special: "" },
             template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
           });
-          activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+          activity.duration = instantDuration();
         }
         for (const effect of enricher.data.effects ?? []) {
           if (!(effect.statuses ?? []).includes("stunned")) continue;

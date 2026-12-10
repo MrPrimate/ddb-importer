@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Boog's Ball (Flee, Mortals!): thrown as an action at a point within 60 feet, it grows to a
@@ -26,7 +27,7 @@ export default class BoogsBall extends DDBEnricherData {
           template: { type: "sphere", size: "10", units: "ft", count: "", contiguous: false },
         },
         damage: { onSave: "none" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -42,7 +43,7 @@ export default class BoogsBall extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["bludgeoning"] })],
         onSave: "none",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dwarven Boozehound's Backpack (The Griffon's Saddlebag: Book Two): an 8-gallon tank of magical ale
@@ -46,7 +47,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
         },
         range: { value: "30", units: "ft", special: "", override: true },
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // the factory leaves attacks visible unattuned, as weapon swings; this is the tank's magic
         visibility: { requireMagic: true },
       } as Partial<I5eActivity>,
@@ -65,7 +66,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "1",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: {
           type: "action",
@@ -102,7 +103,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
       itemActivity(DwarvenBoozehoundsBackpack.DWARF, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
           healing: DDBEnricherData.basicDamagePart({ customFormula: "10", types: ["temphp"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "A dwarf drinks one of the elixirs: 10 temporary hit points instead" },

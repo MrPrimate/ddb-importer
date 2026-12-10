@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Fungal Symbiosis (Heliana's Guide to Monster Hunting: Part 2). Grow Mushrooms is the roll
@@ -69,7 +70,7 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
         onSave: "half",
         condition: "Throw the mushroom at a point you can see: it explodes in flames, igniting unattended flammable objects",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemHeal(RingOfFungalSymbiosis.BLOOM, DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "2", types: ["healing"] }), {
         activationType: "action",

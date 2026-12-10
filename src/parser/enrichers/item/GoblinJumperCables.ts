@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Goblin Jumper Cables (World of Warcraft): once per dawn (DDB's use), a Magic action and a DC 15
@@ -31,7 +32,7 @@ export default class GoblinJumperCables extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["lightning"] })],
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gateway Ring: tossed into a space within 10 feet, the ring becomes a portal duplicating gate for up
@@ -20,7 +21,7 @@ export default class GatewayRing extends DDBEnricherData {
       rangeType: "touch",
       overrideRange: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

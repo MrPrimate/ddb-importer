@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Grappling Gun (Grim Hollow): shoots a Grappling Hook on a rope up to 150 feet, catching on a DC 10
@@ -23,7 +24,7 @@ export default class GrapplingGun extends DDBEnricherData {
       data: {
         range: { value: "150", units: "ft", special: "", override: true },
         check: { ability: "dex", associated: ["acr"], dc: { calculation: "", formula: "10" } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

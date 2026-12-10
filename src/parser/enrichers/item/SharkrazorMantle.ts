@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSkillAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sharkrazor Mantle (The Griffon's Saddlebag: Book One): a Swim Speed of 60 feet (DDB's) and underwater
@@ -23,7 +24,7 @@ export default class SharkrazorMantle extends DDBEnricherData {
       data: {
         range: { value: "", units: "touch", special: "", override: true },
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "piercing" })] },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

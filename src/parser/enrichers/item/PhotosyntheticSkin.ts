@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemHeal, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Photosynthetic Skin (Obojima: Tales from the Tall Grass): for 24 hours, while the sun is out you
@@ -42,7 +43,7 @@ export default class PhotosyntheticSkin extends DDBEnricherData {
       itemHeal(PhotosyntheticSkin.HEAL, DDBEnricherData.basicDamagePart({ bonus: "1", types: ["healing"] }), {
         selfTarget: true,
         condition: "At the start of every hour while the sun is out",
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

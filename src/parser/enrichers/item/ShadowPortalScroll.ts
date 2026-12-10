@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow Portal Scroll (Book of Ebon Tides): reading it opens a portal that transports every creature
@@ -26,7 +27,7 @@ export default class ShadowPortalScroll extends DDBEnricherData {
           template: { type: "radius", size: "10", units: "ft", count: "", contiguous: false, stationary: false },
           override: true,
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

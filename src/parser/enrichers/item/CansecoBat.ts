@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Canseco Bat (Obojima: Tales from the Tall Grass): a +1 warhammer. Once per dawn, when a hostile
@@ -34,7 +35,7 @@ export default class CansecoBat extends DDBEnricherData {
           attack: { type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: false, parts: [] },
           range: { value: "30", units: "ft", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
     ];

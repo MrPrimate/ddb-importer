@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Starmetal Shard Spear (The Griffon's Saddlebag: Book Two), a +1 spear (DDB's) that flies back to
@@ -18,7 +19,7 @@ export default class StarmetalShardSpear extends DDBEnricherData {
   static ALL = "Recall Shards: All 3";
 
   static RECALL_DATA = {
-    duration: { value: "", units: "inst", special: "", override: true },
+    duration: instantDuration(),
     damage: { critical: { allow: false } },
   } as Partial<I5eActivity>;
 

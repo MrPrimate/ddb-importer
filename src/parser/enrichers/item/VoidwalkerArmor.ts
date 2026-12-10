@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Voidwalker Armor (The Book of Many Things): a bonus action, for the armor's use per dawn, summons an
@@ -38,7 +39,7 @@ export default class VoidwalkerArmor extends DDBEnricherData {
         save: { ability: ["cha"], formula: "11" },
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: instantDuration() },
       }),
     ];
   }

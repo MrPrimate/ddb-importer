@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Grim Hollow Campaign Guide's addictive drugs (Aether Blood, Full Moon Extract, Dreams Leaves):
@@ -49,7 +50,7 @@ export default abstract class GrimHollowDrug extends DDBEnricherData {
       noTemplate: true,
       // dnd5e stamps the activity's duration on applied effects without their own, which would end the
       // addiction with the dose; each dose effect carries its own duration
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 
@@ -60,7 +61,7 @@ export default abstract class GrimHollowDrug extends DDBEnricherData {
         save: { ability: ["cha"], formula: "10" },
         condition: "While addicted, you consume another dose (it negates the addiction until you finish a Long Rest): make this save before using Consume",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Scissors of Shadow Snipping (The Wild Beyond the Witchlight): once per dawn (spent whether or not
@@ -18,7 +19,7 @@ export default class ScissorsOfShadowSnipping extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { onSave: "none" },
       },
     };

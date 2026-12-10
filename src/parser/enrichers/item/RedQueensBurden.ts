@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemHeal, itemProperty, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Red Queen's Burden (The Griffon's Saddlebag: Book Two): a +1 glaive (Strength 17 to wield) whose hits
@@ -40,7 +41,7 @@ export default class RedQueensBurden extends WeaponProperties {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty(RedQueensBurden.COWER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], formula: "17" },
@@ -82,7 +83,7 @@ export default class RedQueensBurden extends WeaponProperties {
           attack: { type: { value: "melee", classification: "weapon" } },
           // the fire comes from the damage enchantment, as on every glaive attack
           damage: { includeBase: true, parts: [] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
         targetType: "creature",

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastId, itemFeature, itemHeal, itemUses, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 type TTea = "common" | "veryRare";
 
@@ -59,7 +60,7 @@ export default class OrosteadIcedTea extends DDBEnricherData {
         itemHeal("Refreshing Vigor", DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, bonus: "20", types: ["temphp"] }), {
           condition: "A very rare sip rolls a 3, or a 7 and you choose this benefit",
           selfTarget: true,
-          data: { duration: { value: "", units: "inst", special: "", override: true } },
+          data: { duration: instantDuration() },
         }),
         itemFeature("Spell Slot Recovery", {
           condition: "A very rare sip rolls an 8, or a 7 and you choose this benefit: recover expended spell slots with a combined level of 8 or less, none 6th level or higher (by hand). With no expended slots, you can cast the tea's fireball once within the next 8 hours instead",

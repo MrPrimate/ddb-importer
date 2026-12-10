@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ythryn Mythallar (Icewind Dale: Rime of the Frostmaiden): a 50-foot globe shedding bright light in
@@ -26,7 +27,7 @@ export default class YthrynMythallar extends DDBEnricherData {
         // a hazard of the globe itself, usable from an unattuned stand-in
         visibility: { requireMagic: false },
         damage: { onSave: "half" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

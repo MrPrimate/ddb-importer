@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nine Lives (Where Evil Lives): +1 and an extra 1d6 necrotic on a hit (DDB's). The sword holds up to
@@ -21,7 +22,7 @@ export default class NineLives extends DDBEnricherData {
         selfTarget: true,
         charges: "1",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["necrotic"] })],
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature(NineLives.DRINK, {
         condition: "When you deal damage to a Dragon with the sword while it has fewer than 9 charges: it regains 1 charge",

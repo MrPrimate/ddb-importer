@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Enucleator Modifications (Where Evil Lives): Lord Syuul's enucleator has energy for three body
@@ -18,7 +19,7 @@ export default class EnucleatorModifications extends DDBEnricherData {
       overrideActivation: true,
       data: {
         range: { value: null, units: "spec", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Red Fury (Critical Role: Call of the Netherdeep): a swimming speed equal to your walking
@@ -42,7 +43,7 @@ export default class RingOfRedFury extends DDBEnricherData {
         save: { ability: ["cha"], formula: "20" },
         condition: "When you use Ruidium Rage: on a failure gain an exhaustion level (set it by hand where the effect does not raise it), and become corrupted if you are not already",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

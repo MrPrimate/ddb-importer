@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Warmind Wand (The Griffon's Saddlebag: Book One): 7 charges, 1d6 + 1 back at dawn (DDB's), in place of
@@ -21,7 +22,7 @@ export default class WarmindWand extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const inst = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const inst = { duration: instantDuration() } as Partial<I5eActivity>;
     const ally = { value: "30", units: "ft" as TDistanceUnit, special: "An ally who can see or hear you" };
     return [
       itemFeature("Forced Endurance", {

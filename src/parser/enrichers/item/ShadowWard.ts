@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow Ward (The Griffon's Saddlebag: Book One): Advantage on Dexterity (Stealth) checks (an effect;
@@ -23,7 +24,7 @@ export default class ShadowWard extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Mythallar Cloak (Netheril's Fall): 10 charges, 1d10 back at dawn (DDB's). A Bonus Action and a
@@ -26,7 +27,7 @@ export default class MythallarCloak extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "1", units: "minute", special: "Or until you end it early (no action required)", override: true },
       },
     };
@@ -49,7 +50,7 @@ export default class MythallarCloak extends DDBEnricherData {
           noConsumeTargets: true,
           noTemplate: true,
           data: {
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
           },
         },
       },

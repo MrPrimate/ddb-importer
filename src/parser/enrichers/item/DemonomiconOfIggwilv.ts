@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemCast, itemProperty, setItemCastCharges, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Demonomicon of Iggwilv, the 2014 (Tasha's Cauldron of Everything, "(Legacy)") and 2024 records,
@@ -67,7 +68,7 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
       data: {
         uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
         range: { value: null, units: "spec", special: "A fiend you can see", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -91,7 +92,7 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
         activationType: "longRest",
         condition: "When you finish a Long Rest on the book's plane, a fiend trapped in it may try to possess you; on a success it can't try again for 7 days",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       ...DemonomiconOfIggwilv.SPELLS
         .filter(([spell]) => DemonomiconOfIggwilv.ENSNARED_SPELLS.includes(spell) && !shipped.includes(spell))

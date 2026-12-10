@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 interface IDenierSave {
   ability: string;
@@ -97,7 +98,7 @@ export default class JoCatianDenier extends WeaponProperties {
       range: { value: null, units: "spec", special: "The creature hit" },
       charges: "1",
       noeffect: !save.effect,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     }));
   }
 

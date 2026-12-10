@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Armor of the Northeastern Wind (The Griffon's Saddlebag: Book Two):
@@ -29,7 +30,7 @@ export default class NightstalkersArmorOfTheNortheasternWind extends DDBEnricher
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
           prompt: true,
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wyvernwing (The Griffon's Saddlebag: Book One): a +1 Greatsword with 4 charges, 1d4 back at dawn
@@ -22,7 +23,7 @@ export default class Wyvernwing extends WeaponProperties {
       range: { value: null, units: "self" },
       charges: "1",
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     }));
   }
 

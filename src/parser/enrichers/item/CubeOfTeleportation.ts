@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cube of Teleportation (The Griffon's Saddlebag: Book Two): 3 charges regaining 1d3 at dawn. Holding
@@ -22,7 +23,7 @@ export default class CubeOfTeleportation extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Spelleater Tome (Heliana's Guide to Monster Hunting: Part 1): DDB's 8 charges (1d4 + 4 at dawn) and
@@ -32,7 +33,7 @@ export default class SpelleaterTome extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 
@@ -47,7 +48,7 @@ export default class SpelleaterTome extends DDBEnricherData {
         addScalingFormula: "1",
         // the highest spell it can store: up to 2 charges, or 5 for the Rare tome
         addConsumptionScalingMax: this.rare ? "5" : "2",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: {
           type: "special",

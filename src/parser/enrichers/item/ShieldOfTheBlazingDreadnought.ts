@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shield of the Blazing Dreadnought (Bigby Presents: Glory of the Giants): activated as a bonus
@@ -20,7 +21,7 @@ export default class ShieldOfTheBlazingDreadnought extends DDBEnricherData {
       addItemConsume: true,
       targetSelf: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "1", units: "minute", special: "", override: true },
       },
     };
@@ -43,7 +44,7 @@ export default class ShieldOfTheBlazingDreadnought extends DDBEnricherData {
         onSave: "half",
         condition: "While the shield is active, once per turn: in place of one attack when you take the Attack action",
         range: { value: "5", units: "ft" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: instantDuration() },
       }),
     ];
   }

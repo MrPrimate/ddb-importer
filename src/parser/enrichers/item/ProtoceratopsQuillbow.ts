@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Protoceratops Quillbow (Dr Dhrolin's Dictionary of Dinosaurs), every crossbow record and DDB's
@@ -21,7 +22,7 @@ export default class ProtoceratopsQuillbow extends WeaponProperties {
         targetCount: "",
         range: { value: null, units: "spec", special: "Within 5 feet of the creature hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

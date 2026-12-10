@@ -1,4 +1,5 @@
 import ReusableHandout from "./_ReusableHandout";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Star Map of Creation (Where Evil Lives): a minute of study reads an omen, as often as you like; the
@@ -17,7 +18,7 @@ export default class StarMapOfCreation extends ReusableHandout {
       targetSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

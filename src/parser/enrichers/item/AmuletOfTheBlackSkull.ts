@@ -1,7 +1,8 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
-const INSTANT = { duration: { value: "", units: "inst", special: "", override: true } } as const;
+const INSTANT = { duration: instantDuration() } as const;
 
 /**
  * Amulet of the Black Skull (Tomb of Annihilation): 6 charges (1d6 back at dawn), one teleporting

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hammer of Runic Focus (The Book of Many Things): 3 charges (1d3 at dawn, DDB's). Rune Circle, a
@@ -11,7 +12,7 @@ export default class HammerOfRunicFocus extends DDBEnricherData {
 
   /** The parse gave the hammer's attack the rune circle's minute. */
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { data: { duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

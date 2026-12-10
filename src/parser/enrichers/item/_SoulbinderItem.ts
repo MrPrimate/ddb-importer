@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Base for a Soulbinder's sentient item (Flee, Mortals!): the item's curse is the DC 18 Wisdom save
@@ -24,7 +25,7 @@ export default abstract class SoulbinderItem extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

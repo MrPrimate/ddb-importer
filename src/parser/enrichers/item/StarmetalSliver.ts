@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Starmetal Sliver (The Griffon's Saddlebag: Book Two), a dagger: an action tosses it into orbit
@@ -45,7 +46,7 @@ export default class StarmetalSliver extends DDBEnricherData {
             attack: { type: { value: "melee", classification: "weapon" } },
             damage: { includeBase: true, parts: [] },
             range: { override: true, value: "10", long: null, units: "ft", special: "" },
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
             visibility: { requireMagic: true },
           },
         },

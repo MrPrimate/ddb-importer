@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escalatingCurseSave, itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Jinxed Poker Chip (The Crooked Moon Part One).
@@ -36,7 +37,7 @@ export default class JinxedPokerChip extends DDBEnricherData {
       noeffect: true,
       data: {
         roll: { prompt: false, visible: true, formula: "1d6", name: "Flip the Chip" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

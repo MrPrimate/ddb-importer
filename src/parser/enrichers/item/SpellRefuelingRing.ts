@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Spell-Refueling Ring: once per dawn (DDB's use), a Bonus Action recovers one expended spell slot of
@@ -13,9 +14,9 @@ export default class SpellRefuelingRing extends DDBEnricherData {
     if (foundry.utils.getProperty(this.ddbParser, "ddbName") !== "Spell-Refueling Ring") return null;
     return {
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: { override: true, affects: { count: "", type: "self", choice: false, special: "" } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         consumption: {
           scaling: { allowed: true, max: "3" },
           targets: [

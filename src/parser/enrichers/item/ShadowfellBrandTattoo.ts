@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shadowfell Brand Tattoo (Tasha's Cauldron of Everything): darkvision 60 feet and Advantage on
@@ -18,7 +19,7 @@ export default class ShadowfellBrandTattoo extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

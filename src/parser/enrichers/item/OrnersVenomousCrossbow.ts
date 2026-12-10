@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, weaponRange } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Orner's Venomous Crossbow (The Griffon's Saddlebag: Book Two): a +1 hand crossbow (DDB's) with 4
@@ -36,7 +37,7 @@ export default class OrnersVenomousCrossbow extends WeaponProperties {
         data: {
           attack: { type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["poison"] })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // not overridden: dnd5e takes the crossbow's own range
           range: { value: null, units: "", special: "", override: false },
           // attacks are exempt from the default attunement gate; the charges are the attuned wielder's

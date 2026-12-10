@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Periapt of Reflection (The Griffon's Saddlebag: Book One): when you fail an Intelligence, Wisdom or
@@ -25,7 +26,7 @@ export default class PeriaptOfReflection extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: instantDuration() } as Partial<I5eActivity>,
     };
   }
 
@@ -35,7 +36,7 @@ export default class PeriaptOfReflection extends DDBEnricherData {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "psychic" })],
       selfTarget: true,
       noeffect: false,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     // the curse persists even if you aren't wearing (or attuned to) the necklace
     foundry.utils.setProperty(curse, "overrides.data.visibility.requireMagic", false);

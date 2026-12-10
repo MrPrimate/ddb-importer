@@ -1,8 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
-const INSTANT = { value: "", units: "inst", special: "", override: true } as const;
+const INSTANT = instantDuration();
 
 /**
  * Dodecahedron of Doom (Waterdeep: Dungeon of the Mad Mage): hurled up to 60 feet as an action, it

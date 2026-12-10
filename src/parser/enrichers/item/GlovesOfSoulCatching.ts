@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gloves of Soul Catching (Candlekeep Mysteries): Constitution 20 (DDB's modifier), and after an
@@ -27,7 +28,7 @@ export default class GlovesOfSoulCatching extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "The creature your unarmed strike hit", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["force"] })],
@@ -41,7 +42,7 @@ export default class GlovesOfSoulCatching extends DDBEnricherData {
       condition: "Instead of Advantage: regain hit points equal to the force damage dealt (enter it as the situational bonus)",
       selfTarget: true,
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     return [
       {

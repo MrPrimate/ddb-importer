@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Thunderbuss (Bigby Presents: Glory of the Giants): a +1 pistol dealing thunder damage (DDB's)
@@ -15,7 +16,7 @@ export default class Thunderbuss extends DDBEnricherData {
 
   /** The parse gave the pistol's attack the no-reactions duration. */
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -52,7 +53,7 @@ export default class Thunderbuss extends DDBEnricherData {
           } as I5eActivity["target"];
           foundry.utils.setProperty(activity, "consumption.targets", [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
           foundry.utils.setProperty(activity, "damage.onSave", "half");
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
         }
       },
     };

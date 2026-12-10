@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crystal Blade (Fizban's Treasury of Dragons), each sword record: an extra 1d8 radiant on a hit
@@ -22,7 +23,7 @@ export default class CrystalBlade extends DDBEnricherData {
       selfTarget: true,
       charges: "1",
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     // a heal has no damage; itemProperty always sets one
     delete (heal.overrides?.data as Record<string, unknown> | undefined)?.damage;

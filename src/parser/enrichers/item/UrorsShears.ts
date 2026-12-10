@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Uror's Shears (Northlands Sagas): an action cuts through 5 feet of any single object. Against a
@@ -29,7 +30,7 @@ export default class UrorsShears extends DDBEnricherData {
         attack: { ability: "str", bonus: "1", flat: false, type: { value: "melee", classification: "weapon" } },
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ bonus: "1", types: ["force"] })] },
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };
@@ -43,14 +44,14 @@ export default class UrorsShears extends DDBEnricherData {
         charges: "1",
         range: { value: null, units: "spec", special: "The creature the shears hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemProperty(UrorsShears.HOLDS, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "When the creature succeeds on its Cut the Thread save",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 10, types: ["force"] })],
         range: { value: null, units: "spec", special: "The creature the shears hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Fated Edge", {
         activationType: "action",

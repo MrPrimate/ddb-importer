@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Monster Tamer's Shield (The Griffon's Saddlebag: Book Two): while holding it, a beast or
@@ -23,7 +24,7 @@ export default class MonsterTamersShield extends DDBEnricherData {
         condition: "While holding the shield, you take damage from a melee attack made by a beast or monstrosity",
         range: { value: null, units: "spec", special: "The attacking beast or monstrosity" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature(MonsterTamersShield.PROTECTION, {
         condition: "While you hold the shield and are attuned to a monster tamer's sword: apply this to the creature the sword captured",

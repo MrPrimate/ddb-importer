@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gloves of Mimicry (The Griffon's Saddlebag: Book Two): an action casts mage hand at will, and
@@ -53,7 +54,7 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         condition: "Visually pinch a creature you can see. If it was concentrating on a spell, it has Disadvantage on the save to maintain concentration",
         range: { value: "60", units: "ft" },
         charges: "1",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemProperty(GlovesOfMimicry.TAUNT, helper.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], formula: "16" },

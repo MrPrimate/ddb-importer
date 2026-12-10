@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gnomengarde Grenade: a bonus action arms it, an action hurls it up to 120 feet, and it explodes
@@ -30,7 +31,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
         affects: { count: "", type: "creature", choice: false, special: "" },
         template: { count: "1", contiguous: false, type: "sphere", size: "60", width: "", height: "", units: "ft" },
       },
-      duration: { value: "", units: "inst", special: "", override: true },
+      duration: instantDuration(),
     } as Partial<I5eActivity>;
   }
 

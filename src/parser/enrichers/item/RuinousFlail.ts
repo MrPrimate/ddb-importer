@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ruinous Flail (The Book of Many Things): +1 (DDB's), double damage to objects (text). On a hit, for
@@ -14,7 +15,7 @@ export default class RuinousFlail extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { data: { duration: instantDuration() } };
   }
 
   override get addAutoAdditionalActivities(): boolean {
@@ -33,7 +34,7 @@ export default class RuinousFlail extends DDBEnricherData {
         condition: "At the start of each of the poisoned creature's turns",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "necrotic" })],
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: instantDuration() },
       }),
     ];
   }

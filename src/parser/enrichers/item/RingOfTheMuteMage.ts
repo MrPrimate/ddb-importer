@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of the Mute Mage (The Griffon's Saddlebag: Book Two): once per dawn (DDB's use), a spell of 3rd
@@ -14,7 +15,7 @@ export default class RingOfTheMuteMage extends DDBEnricherData {
       activationCondition: "When you cast a spell of 3rd level or lower that requires only verbal components: cast it using somatic components instead. No benefit for a spell that requires a target to hear its verbal component",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

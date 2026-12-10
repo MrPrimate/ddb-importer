@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, litWeaponEnchantment } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Caduceus Flail (The Griffon's Saddlebag: Book Two): a bonus action and the command word make the
@@ -45,7 +46,7 @@ export default class CaduceusFlail extends WeaponProperties {
         data: {
           // the same amount the Radiant Pulse rolled, entered as the situational bonus
           healing: DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: `${channel}: friendly creatures in the flail's bright light regain hit points equal to the Radiant Pulse's roll: enter that total as the situational bonus` },

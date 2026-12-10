@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemHeal, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heartless Cage Pendant (The Griffon's Saddlebag: Book Two): 1d4 + 8 charges when found (12 at
@@ -19,7 +20,7 @@ export default class HeartlessCagePendant extends SRDSummonItem {
         condition: "When a hostile creature you can see within 30 feet is reduced to 0 hit points: it dies before anything can restore it or keep it from falling to 0, and can't be restored to life by a spell of 5th level or lower. A creature with legendary actions is immune. You gain the temporary hit points",
         charges: "1",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

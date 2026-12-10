@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Flamefriend Lantern (Tal'Dorei Campaign Setting Reborn): attuning needs a DC 10 Charisma check to bond
@@ -51,7 +52,7 @@ export default class FlamefriendLantern extends DDBEnricherData {
       itemActivity("Fiery Retort", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         data: {
           damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", type: "fire" })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "While the Fiery Retort benefit lasts: a creature hits you with a melee attack" },

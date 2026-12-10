@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemCheck, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Razortooth weapons (Dr Dhrolin's Dictionary of Dinosaurs), every record and DDB's "Razortooth
@@ -51,7 +52,7 @@ export default class RazortoothWeapon extends WeaponProperties {
             parts: [DDBEnricherData.basicDamagePart({ customFormula: "@scaling", types: ["slashing"], scalingMode: "none" })],
           },
           consumption: { targets: [], scaling: { allowed: true, max: "30" } },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           range: { value: null, units: "spec", special: "The bleeding creature", override: true },
           target: {
             override: true,

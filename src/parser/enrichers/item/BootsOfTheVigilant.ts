@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Boots of the Vigilant (Tal'Dorei Campaign Setting Reborn): after you roll initiative, add a d8 to
@@ -19,7 +20,7 @@ export default class BootsOfTheVigilant extends DDBEnricherData {
       noTemplate: true,
       data: {
         roll: { prompt: false, visible: true, formula: "1d8", name: "Initiative Bonus" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

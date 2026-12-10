@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Alchemist's Doom (Strixhaven: A Curriculum of Chaos): alchemist's fire whose flames deal 2d6 fire
@@ -25,7 +26,7 @@ export default class AlchemistsDoom extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "20", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         attack: { ability: "dex", type: { value: "ranged", classification: "weapon" } },
         damage: { includeBase: false, parts: [] },
       },
@@ -40,7 +41,7 @@ export default class AlchemistsDoom extends DDBEnricherData {
         for (const activity of Object.values(activities)) {
           // the parser read a turn from "at the start of each of its turns"
           if (activity.type === "check") {
-            activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+            activity.duration = instantDuration();
           }
           if (activity.type !== "damage") continue;
           // the text gives the 2d6 twice; the parse made a part of each

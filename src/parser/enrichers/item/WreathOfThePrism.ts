@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wreath of the Prism, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened,
@@ -25,7 +26,7 @@ export default class WreathOfThePrism extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 export default class JavelinOfLightning extends DDBEnricherData {
 
@@ -53,7 +54,7 @@ export default class JavelinOfLightning extends DDBEnricherData {
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["lightning"] })],
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     }, {
       generateAttack: true,

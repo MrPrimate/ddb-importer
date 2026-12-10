@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, itemCast, itemCastId, itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 interface IGorgetProperty {
   /** the character class (10th level) that unlocks the property */
@@ -148,7 +149,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
 
   get properties(): IGorgetProperty[] {
     const helper = DDBEnricherData.ChangeHelper;
-    const instant: Partial<I5eActivity> = { duration: { value: "", units: "inst", special: "", override: true } };
+    const instant: Partial<I5eActivity> = { duration: instantDuration() };
     return [
       {
         className: "Barbarian",
@@ -354,7 +355,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
       condition: "Whenever you give a creature a Bardic Inspiration die",
       range: { value: "60", units: "ft" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     return {
       ...heal,

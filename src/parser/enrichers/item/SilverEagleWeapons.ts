@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, noExtraAttackDamage, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 const DAMAGE_TYPES: Record<string, string> = {
   greataxe: "slashing",
@@ -46,7 +47,7 @@ export default class SilverEagleWeapons extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: this.damageType })],
         range: { value: null, units: "spec", special: "The creature hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
     ];
   }

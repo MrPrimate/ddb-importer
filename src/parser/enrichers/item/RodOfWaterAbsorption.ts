@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Water Absorption (The Griffon's Saddlebag: Book Two): holds up to 40 gallons, absorbing up to
@@ -32,7 +33,7 @@ export default class RodOfWaterAbsorption extends DDBEnricherData {
         template: { type: "line", size: "30", width: "1" },
         range: { value: "", units: "self" },
         scalingMax: "4",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

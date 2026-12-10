@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Horn of the Hrimthursar (Northlands Worldbook), once per dawn: a 60-foot Cone of freezing wind,
@@ -15,7 +16,7 @@ export default class HornOfTheHrimthursar extends DDBEnricherData {
       name: HornOfTheHrimthursar.BLAST,
       activationType: "action",
       overrideActivation: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: instantDuration() } as Partial<I5eActivity>,
     };
   }
 

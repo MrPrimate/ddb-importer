@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, finishOwnUseCasts } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Armor of the Valiant Soul, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -54,7 +55,7 @@ export default class ArmorOfTheValiantSoul extends DDBEnricherData {
       noConsumeTargets: true,
       targetType: "ally",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { count: "", type: "ally", choice: false, special: "" },

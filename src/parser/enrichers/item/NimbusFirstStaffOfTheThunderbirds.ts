@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivity, itemCastSpellName, itemFeature, itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nimbus, First Staff of the Thunderbirds (The Griffon's Saddlebag: Book Two), an artifact: a +1 magic
@@ -79,7 +80,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
         // dnd5e adds the staff's bonus to the attack roll, but to damage only on a base damage part
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, bonus: "@mod + @item.magicalBonus", types: ["bludgeoning"] })] },
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // attacks are exempt from the default attunement gate
         visibility: { requireMagic: true, ...(level ? { level } : {}) },
       } as Partial<I5eActivity>,
@@ -118,7 +119,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
         condition: "Variant property (9th level): the first target you hit with the staff on each of your turns (pick the damage type)",
         range: { value: null, units: "spec", special: "The creature hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }), 9),
       NimbusFirstStaffOfTheThunderbirds.#fromLevel(itemFeature("Wind Spirits", {
         activationType: "bonus",

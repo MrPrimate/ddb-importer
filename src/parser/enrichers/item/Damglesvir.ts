@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dämglesvir (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: +2 (DDB's), every weapon
@@ -28,7 +29,7 @@ export default class Damglesvir extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.data.type !== "weapon") return [];
-    const instant: I5eActivityDuration = { value: "", units: "inst", special: "", override: true };
+    const instant: I5eActivityDuration = instantDuration();
     return [
       itemFeature(Damglesvir.UNMENDING, {
         condition: "Adept tier: a creature that takes damage from the sword can't regain Hit Points until the start of your next turn",

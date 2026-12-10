@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { finishOwnUseCasts, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Xibalban Blade (The Griffon's Saddlebag: Book Two): a +1 longsword (DDB's bonus) dealing an extra
@@ -28,7 +29,7 @@ export default class XibalbanBlade extends WeaponProperties {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "necrotic" })],
       condition: "When you hit a creature that is not a construct, plant, or undead with the sword. While your blood elemental is under your control within 120 feet, it regains hit points equal to this damage",
       range: { value: null, units: "spec", special: "The creature you hit" },
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     // it follows only some hits; midi would otherwise roll it against constructs, plants and undead
     foundry.utils.setProperty(drinker, "overrides.data.midiProperties", { otherActivityCompatible: false });

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ruffordia goeppertii Root (Dr Dhrolin's Dictionary of Dinosaurs): eating it gives Resistance to
@@ -21,7 +22,7 @@ export default class RuffordiaGoeppertiiRoot extends DDBEnricherData {
         activationType: "longRest",
         condition: "You finish a Long Rest within 24 hours of eating the roots",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Glowing Ember (Humblewood Tales): its command word, spoken within 60 feet, makes the crystal glow
@@ -26,7 +27,7 @@ export default class GlowingEmber extends DDBEnricherData {
           affects: { count: "", type: "creature", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" },
         } as I5eActivity["target"],
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // DDB's parse left the outcome blank; a success takes half
         damage: { onSave: "half" },
       } as Partial<I5eActivity>,

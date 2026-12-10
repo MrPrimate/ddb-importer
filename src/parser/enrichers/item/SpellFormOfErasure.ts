@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Spell Form of Erasure (Where Evil Lives): an hour deciphers it, and an hour-long ritual (up to three
@@ -19,7 +20,7 @@ export default class SpellFormOfErasure extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

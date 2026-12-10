@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heart of Damned Intervention (The Griffon's Saddlebag: Book Two): fire resistance and Infernal
@@ -59,7 +60,7 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
         range: { value: null, units: "spec", special: "A creature bound by the chains" },
         noeffect: true,
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           visibility,
         } as Partial<I5eActivity>,
       }),
@@ -78,7 +79,7 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
       noTemplate: true,
       data: {
         uses: { spent: 0, max: "", recovery: [] },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: 15, denomination: 6, types: ["necrotic"] })],
         },
@@ -95,7 +96,7 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: ["fire"] })],
         noeffect: true,
         range: { value: null, units: "spec", special: "The creature bound by the chains" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemActivity("Summon Devil", DDBEnricherData.ACTIVITY_TYPES.SUMMON, {
         addActivityConsume: true,

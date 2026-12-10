@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dragon Tamer Lance (The Griffon's Saddlebag: Book One): a +1 lance (DDB's bonus); you know Draconic
@@ -28,14 +29,14 @@ export default class DragonTamerLance extends WeaponProperties {
         charges: "1",
         scalingMax: "2",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
       itemProperty(DragonTamerLance.DREAD, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], formula: "17" },
         condition: "A Dragon you hit with Draconic Charge",
         range: { value: null, units: "spec", special: "The Dragon you hit" },
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           midiProperties: { otherActivityCompatible: false },
         },
       }),

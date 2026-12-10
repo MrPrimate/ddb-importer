@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cauldron of Plenty (Icewind Dale: Rime of the Frostmaiden): water poured in and stirred for 1
@@ -15,7 +16,7 @@ export default class CauldronOfPlenty extends DDBEnricherData {
       activationCondition: "Stir water poured into the cauldron: one nourishing meal for up to four people per gallon",
       addItemConsume: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

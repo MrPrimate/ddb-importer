@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Silver Eagle Studded Cuirass (The Griffon's Saddlebag: Book Two), studded leather: any critical hit
@@ -17,8 +18,8 @@ export default class SilverEagleStuddedCuirass extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
         roll: { prompt: false, visible: true, formula: "2d6", name: "Damage Reduction" },
       } as Partial<I5eActivity>,
     };

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Phasing Bow (The Griffon's Saddlebag: Book Two): one record per bow or crossbow, and DDB's root
@@ -54,7 +55,7 @@ export default class PhasingWeapon extends WeaponProperties {
           },
           // ammunition has no range for the attack to inherit
           ...(this.isRoot ? { range: { value: range, long: String(this.normalRange * 4), units: "ft", special: "", override: true } } : {}),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // attacks are exempt from the default attunement gate
           visibility: { requireMagic: true },
         } as Partial<I5eActivity>,

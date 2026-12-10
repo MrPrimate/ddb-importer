@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wraps of Aphaeleon (Grim Hollow Campaign Guide): on your turn, spend 3 Focus Points (no action
@@ -18,7 +19,7 @@ export default class WrapsOfAphaeleon extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

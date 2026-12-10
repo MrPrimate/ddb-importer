@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bolt (The Griffon's Saddlebag: Book One): a +1 heavy crossbow (DDB's bonus) firing lightning, so
@@ -18,7 +19,7 @@ export default class Bolt extends WeaponProperties {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "lightning", scalingMode: "whole", scalingNumber: 1 })],
       condition: "Another creature within 10 feet of you takes Lightning damage while you hold the crossbow: set the scaling to each full 10 Lightning damage it took",
       selfTarget: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     // blank: no cap on the tens, however much damage the creature took
     foundry.utils.setProperty(rod, "overrides.addConsumptionScalingMax", "");

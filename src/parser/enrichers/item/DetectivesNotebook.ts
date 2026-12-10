@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, optinSkillAdvantage, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Detective's Notebook (The Griffon's Saddlebag: Book Two): +1 to Investigation and Insight checks
@@ -21,7 +22,7 @@ export default class DetectivesNotebook extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

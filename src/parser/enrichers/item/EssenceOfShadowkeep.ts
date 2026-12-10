@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Essence of Shadowkeep (Where Evil Lives): necrotic resistance (DDB's) and an extra 1d6 necrotic on
@@ -25,7 +26,7 @@ export default class EssenceOfShadowkeep extends DDBEnricherData {
       noTemplate: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

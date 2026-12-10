@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Torpedo Ammunition (The Griffon's Saddlebag: Book One), every ammunition record: its range rules apply
@@ -15,7 +16,7 @@ export default class TorpedoAmmunition extends DDBEnricherData {
       activationCondition: "Fired underwater: ignore the normal drawbacks of underwater combat. Fired out of water: the attack's normal and long ranges are halved",
       overrideActivation: true,
       noConsumeTargets: true,
-      data: { range: { value: null, units: "self", special: "", override: true } },
+      data: { range: selfRange() },
     };
   }
 

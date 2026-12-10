@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nimbus Coronet (Bigby Presents: Glory of the Giants): no damage from falling (dnd5e 6.1's falling
@@ -25,7 +26,7 @@ export default class NimbusCoronet extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "15", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

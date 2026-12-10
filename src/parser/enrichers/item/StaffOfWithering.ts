@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Withering: on a hit, spend a charge for an extra 2d10 Necrotic and a DC 15 Constitution
@@ -20,7 +21,7 @@ export default class StaffOfWithering extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       primaryOnly: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

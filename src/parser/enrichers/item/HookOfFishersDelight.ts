@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hook of Fisher's Delight (Icewind Dale: Rime of the Frostmaiden): immersed on a fishing line, the
@@ -30,7 +31,7 @@ export default class HookOfFishersDelight extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         roll: { prompt: false, visible: true, formula: "1d20", name: "Fish" },
       },
     };
@@ -47,7 +48,7 @@ export default class HookOfFishersDelight extends DDBEnricherData {
         activationType: "action",
         condition: "The yellow fish (11-14), once removed from the hook: thrown at a creature you can see, it then disappears",
         range: { value: "120", units: "ft" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemActivity("Eat Gold Fish", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         activationType: "action",
@@ -57,7 +58,7 @@ export default class HookOfFishersDelight extends DDBEnricherData {
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["temphp"] }),
           range: { value: null, units: "touch", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
     ];

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, itemProperty, noExtraAttackDamage, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue, recordRarity } from "./_RarityTier";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Bonze's Bokken, Wind Ripper (Heliana's Guide to Monster Hunting: Part 2), every weapon record. DDB's
@@ -53,7 +54,7 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
         data: {
           attack: { ability: this.windRipAbility, type: { value: "ranged", classification: "spell" } },
           visibility: { requireMagic: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
       itemFeature("Gale", {
@@ -75,7 +76,7 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
     if (recordRarity(this.recordName) === "legendary") {
       const fly = itemCast("Fly", { charges: 2 });
       // the sword casts it on yourself only
-      foundry.utils.setProperty(fly, "overrides.data.range", { value: null, units: "self", special: "", override: true });
+      foundry.utils.setProperty(fly, "overrides.data.range", selfRange());
       foundry.utils.setProperty(fly, "overrides.data.target", {
         override: true,
         affects: { type: "self", count: "", choice: false, special: "" },

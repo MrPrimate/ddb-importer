@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of the Wrath Bringer (Bigby Presents: Glory of the Giants): when you hit a creature with an
@@ -32,7 +33,7 @@ export default class CrownOfTheWrathBringer extends DDBEnricherData {
         targetCount: "1",
         data: {
           range: { value: null, units: "spec", special: "The creature you hit", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd", types: ["psychic"] })] },
         },
       }),

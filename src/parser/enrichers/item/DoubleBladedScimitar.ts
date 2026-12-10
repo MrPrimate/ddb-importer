@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Double-Bladed Scimitar (Wayfinder's Guide to Eberron): after attacking with it as part of the
@@ -10,7 +11,7 @@ import utils from "../../../lib/Utils";
 export default class DoubleBladedScimitar extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { data: { duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -35,7 +36,7 @@ export default class DoubleBladedScimitar extends DDBEnricherData {
         data: {
           attack: { type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: false, parts },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       },
     }];

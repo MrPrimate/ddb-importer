@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Torrdok's Magnificent Forgery (The Griffon's Saddlebag: Book Two): an action and the first command
@@ -19,7 +20,7 @@ export default class TorrdoksMagnificentForgery extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
 import { restrictedAttacksSpendShot } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Exandria firearms (Critical Role: Tal'Dorei's unofficial firearm rules): DDB gives each a
@@ -47,7 +48,7 @@ export default class ExandriaFirearm extends DDBEnricherData {
       ...(this.misfire > 0
         ? { activationCondition: `Misfires on a d20 of ${this.misfire} or lower (${this.misfire + 1} if not proficient): the attack misses and the gun needs repair` }
         : {}),
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 
@@ -81,7 +82,7 @@ export default class ExandriaFirearm extends DDBEnricherData {
         data: {
           save: { ability: ["dex"], dc: { calculation: "", formula: "8 + @prof + @abilities.dex.mod" } },
           damage: { onSave: "none", parts },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           range: { value: null, units: "spec", special: "The target hit", override: true },
           target: {
             override: true,

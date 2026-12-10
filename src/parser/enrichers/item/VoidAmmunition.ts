@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Void Ammunition (The Griffon's Saddlebag: Book One), every ammunition record: attacks with it deal
@@ -28,7 +29,7 @@ export default class VoidAmmunition extends DDBEnricherData {
       activationCondition: "The ammunition makes no sound when fired or striking a surface, leaves no discernible wounds, and vanishes after hitting or missing",
       overrideActivation: true,
       noConsumeTargets: true,
-      data: { range: { value: null, units: "self", special: "", override: true } },
+      data: { range: selfRange() },
     };
   }
 

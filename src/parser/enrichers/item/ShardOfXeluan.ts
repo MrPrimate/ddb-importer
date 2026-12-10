@@ -1,7 +1,8 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
-const INSTANT = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+const INSTANT = instantDuration();
 
 // the curse outlives attunement ("until you are targeted by a remove curse spell")
 const CURSE_VISIBILITY = { requireMagic: false } as I5eActivity["visibility"];

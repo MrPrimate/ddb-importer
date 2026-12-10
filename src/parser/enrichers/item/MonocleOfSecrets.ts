@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinCheckAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Monocle of Secrets (Where Evil Lives): Advantage on ability checks to find secret doors and traps
@@ -17,7 +18,7 @@ export default class MonocleOfSecrets extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

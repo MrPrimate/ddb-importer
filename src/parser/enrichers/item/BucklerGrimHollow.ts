@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Buckler (Grim Hollow): a +1 shield worn on the forearm that can also be used as a Martial Melee
@@ -28,7 +29,7 @@ export default class BucklerGrimHollow extends DDBEnricherData {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["bludgeoning"] })],
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, { generateAttack: true }),
     ];

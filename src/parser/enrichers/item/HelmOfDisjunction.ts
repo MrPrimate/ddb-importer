@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Helm of Disjunction (Legendary Magic Items): as an action, an antimagic pulse in a 300-foot
@@ -20,14 +21,14 @@ export default class HelmOfDisjunction extends DDBEnricherData {
       activationCondition: "A 300-foot pulse: potions and scrolls in it are destroyed, other magic items (not artifacts or those you carry) are suppressed for 1 minute, and spells touching it end. Restore the use after 1d4 days",
       addItemConsume: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           prompt: true,
           affects: { count: "", type: "creature", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { onSave: "none", parts: [] },
       },
     };

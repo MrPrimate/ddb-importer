@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Relentless Bulwark (The Griffon's Saddlebag: Book One): 6 charges, 1d4 + 2 back at dawn, and a charge
@@ -19,7 +20,7 @@ export default class RelentlessBulwark extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

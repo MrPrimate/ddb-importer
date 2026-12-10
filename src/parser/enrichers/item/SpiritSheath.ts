@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit Sheath (The Griffon's Saddlebag: Book Two), a +1 scimitar (DDB's) for a creature with Wisdom
@@ -31,7 +32,7 @@ export default class SpiritSheath extends DDBEnricherData {
         data: {
           attack: { ability: "wis", type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: true, parts: [] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           visibility: { requireMagic: true },
         },
       },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Splinterguard (The Griffon's Saddlebag: Book Two), splint armor for a druid or ranger whose first
@@ -22,14 +23,14 @@ export default class Splinterguard extends DDBEnricherData {
 
   static area(choice = false): Partial<I5eActivity> {
     return {
-      range: { value: null, units: "self", special: "", override: true },
+      range: selfRange(),
       target: {
         override: true,
         affects: { type: "creature", count: "", choice, special: "Other creatures within 10 feet of you" },
         template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
         prompt: false,
       },
-      duration: { value: "", units: "inst", special: "", override: true },
+      duration: instantDuration(),
     } as Partial<I5eActivity>;
   }
 

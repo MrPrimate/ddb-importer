@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Exertion (Obojima: Tales from the Tall Grass): you can take another action this round, at
@@ -15,7 +16,7 @@ export default class PotionOfExertion extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Take another action this round, at initiative count 1",
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

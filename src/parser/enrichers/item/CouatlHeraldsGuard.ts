@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { couatlFlight, dropCouatlAutoFlight } from "./_CouatlFlight";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Couatl Herald's Guard (The Griffon's Saddlebag: Book One): a shield attuned by a good creature. When
@@ -19,7 +20,7 @@ export default class CouatlHeraldsGuard extends DDBEnricherData {
       data: {
         range: { override: true, value: "10", units: "ft", special: "" },
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

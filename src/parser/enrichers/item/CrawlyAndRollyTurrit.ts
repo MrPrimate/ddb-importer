@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crawly & Rolly Turrit (Heliana's Guide to Monster Hunting: Part 2): Deploy (an action, once per dawn)
@@ -65,7 +66,7 @@ export default class CrawlyAndRollyTurrit extends DDBEnricherData {
         condition: "The mending spell is cast on the turret while it has at least 1 hit point",
         range: { value: null, units: "touch" },
         template: "creature",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       repair,
     ];

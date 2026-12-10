@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Magebane Bomb (Grim Hollow Campaign Guide): one throw, a ranged weapon attack (as an improvised
@@ -33,7 +34,7 @@ export default class MagebaneBomb extends DDBEnricherData {
         range: { value: "20", long: 60, units: "ft", special: "", override: true },
         attack: { ability: "dex", bonus: "", flat: false, type: { value: "ranged", classification: "weapon" } },
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["acid"] })] },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

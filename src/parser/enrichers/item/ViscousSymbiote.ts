@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Viscous Symbiote (Heliana's Guide to Monster Hunting: Part 2); the records print the variants
@@ -71,7 +72,7 @@ export default class ViscousSymbiote extends DDBEnricherData {
           data: {
             attack: { ability: "none", bonus: "9", flat: true, type: { value: "melee", classification: "weapon" } },
             visibility: { requireMagic: true },
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
           } as Partial<I5eActivity>,
         }),
       );

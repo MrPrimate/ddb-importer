@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemFeature, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ulmyr's Eye (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: Guidance at will; 12
@@ -34,7 +35,7 @@ export default class UlmyrsEye extends DDBEnricherData {
       overrideRange: true,
       noTemplate: true,
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 
@@ -55,7 +56,7 @@ export default class UlmyrsEye extends DDBEnricherData {
         addScalingMode: "amount",
         addScalingFormula: "1",
         addConsumptionScalingMax: "9",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: { type: "special", value: null, condition: "Adept tier, while holding the orb: expend charges equal to the level of one of your prepared spells to cast it without expending a spell slot" },
       }),

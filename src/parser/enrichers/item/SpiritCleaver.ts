@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit Cleaver (The Griffon's Saddlebag: Book Two), a +3 dagger dealing slashing damage (DDB's), for
@@ -21,7 +22,7 @@ export default class SpiritCleaver extends DDBEnricherData {
           foundry.utils.setProperty(activity, "range", { value: null, units: "spec", special: "The creature hit", override: true });
           foundry.utils.setProperty(activity, "target.override", true);
           foundry.utils.setProperty(activity, "target.affects", { type: "creature", count: "1", choice: false, special: "" });
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
         }
       },
     };

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Platinum Scarf (Fizban's Treasury of Dragons): three scales a dawn, each pulled as an action:
@@ -26,7 +27,7 @@ export default class PlatinumScarf extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         healing: DDBEnricherData.basicDamagePart({ number: 10, denomination: 4, types: ["healing"] }),
       },
     };
@@ -69,7 +70,7 @@ export default class PlatinumScarf extends DDBEnricherData {
           // roll data as `prof`, so the wielder's bonus is read from the attributes
           attack: { ability: "str", bonus: "@attributes.prof", type: { value: "melee", classification: "weapon" } },
           range: { value: "5", units: "ft", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           damage: {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "@mod", types: ["radiant"] })],
@@ -89,7 +90,7 @@ export default class PlatinumScarf extends DDBEnricherData {
           attack: { ability: "str", bonus: "@attributes.prof", type: { value: "ranged", classification: "weapon" } },
           // an activity range has no long range
           range: { value: "20", units: "ft", special: "Long range 60 feet", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           damage: {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "@mod", types: ["radiant"] })],
@@ -106,7 +107,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         allowCritical: true,
         data: {
           range: { value: "60", units: "ft", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["radiant"] })] },
         },
       }),

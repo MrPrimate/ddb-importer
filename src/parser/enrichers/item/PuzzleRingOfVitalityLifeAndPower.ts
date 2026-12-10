@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 const AURA = "the aura is a 30-foot Emanation lasting 1 minute; it ends early if you take off the ring or drop to 0 Hit Points";
 
@@ -32,7 +33,7 @@ export default class PuzzleRingOfVitalityLifeAndPower extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

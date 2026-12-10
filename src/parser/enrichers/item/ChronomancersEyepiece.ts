@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Chronomancer's Eyepiece (The Griffon's Saddlebag: Book Two): 5 charges regaining 1d4 + 1 at dawn.
@@ -31,7 +32,7 @@ export default class ChronomancersEyepiece extends DDBEnricherData {
         range: { value: "60", units: "ft", special: "", override: true },
         target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         save: { ability: ["cha"], dc: { calculation: "", formula: "16" } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

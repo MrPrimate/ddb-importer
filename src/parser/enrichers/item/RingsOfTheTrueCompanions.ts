@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rings of the True Companions (The Griffon's Saddlebag: Book Two): when another creature you can see
@@ -27,7 +28,7 @@ export default class RingsOfTheTrueCompanions extends DDBEnricherData {
         visibility: { requireMagic: false },
         range: { value: null, units: "spec", special: "A creature you can see", override: true },
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "A creature wearing one of the rings" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }
@@ -39,7 +40,7 @@ export default class RingsOfTheTrueCompanions extends DDBEnricherData {
         condition: "With 4 or more attuned wearers, when you cast cure wounds from the rings on another wearer: scale it to the charges spent (1d4 + 1 each)",
         scalingMax: "4",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Waning Moon (Flee, Mortals!): a +1 longbow dealing an extra 2d6 force to a creature that can't
@@ -16,7 +17,7 @@ export default class WaningMoon extends DDBEnricherData {
     return {
       additionalDamageIncludeBase: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

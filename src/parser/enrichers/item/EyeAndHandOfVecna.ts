@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Eye and Hand of Vecna together. The parser's single save merged the hand's Icy Touch dice
@@ -72,7 +73,7 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
           range: { override: true, units: "touch" },
           save: { ability: ["con"], dc: { calculation: "", formula: "18" } },
           damage: { onSave: "none", parts: [] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       };
     }
@@ -90,7 +91,7 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 7, denomination: 6, types: ["necrotic"] })],
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -133,7 +134,7 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
         : "You start your turn with at least 1 Hit Point",
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, type: "healing" }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     });
   }

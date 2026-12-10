@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemProperty, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 interface IShardSpell {
   spell: string;
@@ -62,7 +63,7 @@ export default class ShardSolitaire extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -77,7 +78,7 @@ export default class ShardSolitaire extends DDBEnricherData {
         selfTarget: true,
         condition: "Immediately after a Rift Step of more than 30 feet",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: instantDuration() },
       }),
       ...this.spells
         .filter(({ spell }) => !shipped.includes(spell))

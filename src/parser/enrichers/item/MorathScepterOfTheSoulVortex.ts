@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, litWeaponEnchantment } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Morath, Scepter of the Soul Vortex: while its flames are lit, an action makes a ranged spell
@@ -39,7 +40,7 @@ export default class MorathScepterOfTheSoulVortex extends DDBEnricherData {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["necrotic"] })],
       data: {
         attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // the rod's magic, not a weapon attack, so an unattuned holder has no skull
         visibility: { requireMagic: true },
       },
@@ -57,7 +58,7 @@ export default class MorathScepterOfTheSoulVortex extends DDBEnricherData {
       condition: "When the skull hits a creature: regain hit points equal to half the necrotic damage dealt (enter it as the situational bonus)",
       selfTarget: true,
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     return [
       {
@@ -87,7 +88,7 @@ export default class MorathScepterOfTheSoulVortex extends DDBEnricherData {
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "-1",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

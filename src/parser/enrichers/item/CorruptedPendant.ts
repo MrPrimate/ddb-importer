@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Corrupted Pendant (Obojima: Tales from the Tall Grass): once per dawn, while wearing it, an action
@@ -21,7 +22,7 @@ export default class CorruptedPendant extends DDBEnricherData {
         addItemConsume: true,
         // a negative use cost restores the use
         itemConsumeValue: "-1",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: { type: "hour", value: 1, condition: "After the dawn following a use: the ritual consumes three common potion ingredients (spend them by hand)" },
       }),

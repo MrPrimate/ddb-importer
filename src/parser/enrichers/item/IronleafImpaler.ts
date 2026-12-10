@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ironleaf Impaler (The Griffon's Saddlebag: Book Two; the Javelin and Spear records share it): a +1
@@ -33,7 +34,7 @@ export default class IronleafImpaler extends WeaponProperties {
         range: this.shrapnelRange,
         charges: "1",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

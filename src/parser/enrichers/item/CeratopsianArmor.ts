@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ceratopsian armours (Dr Dhrolin's Dictionary of Dinosaurs), one record per armour and rarity:
@@ -32,7 +33,7 @@ export default class CeratopsianArmor extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: {
           includeBase: false,
           parts: [

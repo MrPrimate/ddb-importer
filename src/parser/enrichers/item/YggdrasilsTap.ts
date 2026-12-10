@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Yggdrasil's Tap (The Pugilist Class): DDB's +1. On a hit you can roll and spend a Hit Point Die: the
@@ -16,7 +17,7 @@ export default class YggdrasilsTap extends DDBEnricherData {
       damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd", types: ["piercing"], scalingMode: "none" })],
       range: { value: null, units: "spec", special: "The creature hit" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     // the extra damage equals the die's roll, so a critical doesn't double it
     foundry.utils.setProperty(tap, "overrides.data.damage.critical", { allow: false });

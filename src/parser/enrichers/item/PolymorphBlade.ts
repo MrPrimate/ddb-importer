@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Polymorph Blade (Lost Laboratory of Kwalish), one record per sword: on a 20 on the attack roll
@@ -11,7 +12,7 @@ export default class PolymorphBlade extends DDBEnricherData {
 
   // the parse reads a duration from the property text onto the weapon attack
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get addAutoAdditionalActivities(): boolean {
@@ -33,7 +34,7 @@ export default class PolymorphBlade extends DDBEnricherData {
       }),
       itemActivity("New Form", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "A polymorph from the blade: read the form from the item's table",
-        data: { roll: { formula: "1d20", prompt: false, visible: true, name: "New Form" }, duration: { value: "", units: "inst", special: "", override: true } },
+        data: { roll: { formula: "1d20", prompt: false, visible: true, name: "New Form" }, duration: instantDuration() },
       }),
     ];
   }

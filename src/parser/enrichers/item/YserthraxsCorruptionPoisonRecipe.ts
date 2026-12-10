@@ -1,4 +1,5 @@
 import ReusableHandout from "./_ReusableHandout";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Yserthrax's Corruption Poison Recipe (Where Evil Lives): the parsed save and force damage describe
@@ -34,7 +35,7 @@ export default class YserthraxsCorruptionPoisonRecipe extends ReusableHandout {
       override: true,
     };
     damage.consumption = { ...damage.consumption, targets: [] } as I5eActivity["consumption"];
-    damage.duration = { value: "", units: "inst", special: "", override: true };
+    damage.duration = instantDuration();
   }
 
 }

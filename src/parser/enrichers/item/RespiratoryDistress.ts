@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Respiratory Distress (Obojima: Tales from the Tall Grass): thrown at a point within 60 feet, it
@@ -21,7 +22,7 @@ export default class RespiratoryDistress extends DDBEnricherData {
           affects: { type: "creature", count: "", choice: false, special: "" },
           template: { contiguous: false, type: "sphere", size: "15", units: "ft", count: "1" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

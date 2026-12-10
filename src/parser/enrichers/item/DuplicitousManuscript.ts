@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Duplicitous Manuscript (Tasha's Cauldron of Everything), a wizard spellbook that reads as romance
@@ -24,7 +25,7 @@ export default class DuplicitousManuscript extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "A creature you can see", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -45,7 +46,7 @@ export default class DuplicitousManuscript extends DDBEnricherData {
         overrides: {
           noConsumeTargets: true,
           noTemplate: true,
-          data: { duration: { value: "", units: "inst", special: "", override: true } },
+          data: { duration: instantDuration() },
         },
       },
     ];

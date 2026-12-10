@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Seraphim's Stiletto (The Griffon's Saddlebag: Book Two), a dagger for a good creature: a pool of 20
@@ -11,7 +12,7 @@ import { itemHeal, itemProperty, itemUses } from "./_ItemActivities";
 export default class SeraphimsStiletto extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemHeal("Healing Touch", DDBEnricherData.basicDamagePart({ customFormula: "@scaling", types: ["healing"] }), {
         activationType: "action",

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { dropAutoChanges, itemCast, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of Storms (The Griffon's Saddlebag: Book Two): lightning and thunder resistance (DDB's), and
@@ -24,7 +25,7 @@ export default class CrownOfStorms extends DDBEnricherData {
   static FIRST_WAVE = "Thunderwave: First Cast";
   static ASPECT_EFFECT_ID = "ddbCrownStormAsp";
 
-  static INSTANT = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+  static INSTANT = { duration: instantDuration() } as Partial<I5eActivity>;
 
   override get type(): IDDBActivityType {
     return DDBEnricherData.ACTIVITY_TYPES.ENCHANT;

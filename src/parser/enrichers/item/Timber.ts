@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Timber (The Griffon's Saddlebag: Book One): a handaxe whose bonus to attack and damage rolls equals its
@@ -30,7 +31,7 @@ export default class Timber extends WeaponProperties {
       charges: "3",
       range: { value: null, units: "spec", special: "The target hit" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     }));
   }
 
@@ -40,7 +41,7 @@ export default class Timber extends WeaponProperties {
       addItemConsume: true,
       itemConsumeValue: value,
       noConsumeTargets: false,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     }, {
       activationOverride: { type: "special", value: null, condition },
     }));

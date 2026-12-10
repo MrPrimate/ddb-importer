@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow's Edge (World of Warcraft: Icecrown Citadel): +3 (DDB's). Drain Soul: a creature it reduces
@@ -21,7 +22,7 @@ export default class ShadowsEdge extends DDBEnricherData {
       itemHeal("Drain Soul", DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["temphp"] }), {
         condition: "Whenever you use Shadow's Edge to reduce a creature that isn't a Construct to 0 Hit Points, the axe slays it and devours its soul: Temporary Hit Points equal to half its Hit Point maximum, rounded down (enter it as the situational bonus)",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

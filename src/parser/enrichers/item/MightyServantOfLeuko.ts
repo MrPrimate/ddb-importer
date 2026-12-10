@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mighty Servant of Leuk-o (Tasha's Cauldron of Everything), the artifact construct (the official
@@ -51,7 +52,7 @@ export default class MightyServantOfLeuko extends DDBEnricherData {
         damageParts: ["force", "lightning", "thunder"]
           .map((type) => DDBEnricherData.basicDamagePart({ number: 25, denomination: 6, types: [type] })),
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

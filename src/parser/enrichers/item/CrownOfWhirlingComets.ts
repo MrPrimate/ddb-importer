@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of Whirling Comets (The Book of Many Things): 6 charges (1d6 at dawn, DDB's). Star Flight, a
@@ -27,7 +28,7 @@ export default class CrownOfWhirlingComets extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "120", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "cold", scalingMode: "whole", scalingNumber: 2 })] },
       },
     };

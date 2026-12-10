@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shootist Bandolier (Abomination Vaults): holds up to three Repeating Crossbow Magazines, and lets
@@ -16,8 +17,8 @@ export default class ShootistBandolier extends DDBEnricherData {
       noConsumeTargets: true,
       targetType: "self",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemFeature, usedUpItemUses } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 const COLOR_TYPES: Record<string, string> = {
   Black: "acid",
@@ -44,13 +45,13 @@ export default class ChromaticRose extends DDBEnricherData {
       activationCondition: "Blowing the petals destroys the rose",
       addItemConsume: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { count: "", type: "creature", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "cone", size: "20", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
         damage: {
           onSave: "half",

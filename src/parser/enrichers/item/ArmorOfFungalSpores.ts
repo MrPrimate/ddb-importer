@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Armor of Fungal Spores (The Book of Many Things), every armor record (the hint): as a bonus action
@@ -24,7 +25,7 @@ export default class ArmorOfFungalSpores extends DDBEnricherData {
           template: { contiguous: false, type: "radius", size: "10", units: "ft" },
         },
         range: { override: true, value: null, units: "self", special: "" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

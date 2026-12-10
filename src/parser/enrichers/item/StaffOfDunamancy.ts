@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Dunamancy (Explorer's Guide to Wildemount): 10 charges, 1d6 + 4 back at dawn (DDB's uses;
@@ -20,7 +21,7 @@ export default class StaffOfDunamancy extends DDBEnricherData {
     return {
       primaryOnly: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

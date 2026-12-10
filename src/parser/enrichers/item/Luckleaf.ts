@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Luckleaf (The Griffon's Saddlebag: Book Two): 5 leaves, never regrowing. With it on you, spend any
@@ -24,7 +25,7 @@ export default class Luckleaf extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         roll: { prompt: false, visible: true, formula: "@scaling", name: "Bonus or Penalty" },
       },
     };

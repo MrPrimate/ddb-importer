@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 const SIGNETS = [
   { key: "blindness", name: "End Blindness", condition: "You have the Blinded condition while wearing the signet of blindness: end it" },
@@ -34,7 +35,7 @@ export default class SignetRingsOfBlindnessDeafnessAndSilence extends DDBEnriche
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

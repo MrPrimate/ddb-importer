@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, removeItemSpellCasts } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Pumpkin Patch Guard (Obojima: Tales from the Tall Grass): for 1 minute your head is a jack-o'-lantern
@@ -48,7 +49,7 @@ export default class PumpkinPatchGuard extends DDBEnricherData {
         noeffect: false,
         noTemplate: false,
         data: {
-          range: { value: null, units: "self", special: "", override: true },
+          range: selfRange(),
           target: {
             override: true,
             affects: { type: "creature", count: "", choice: false, special: "Each creature in the cone" },

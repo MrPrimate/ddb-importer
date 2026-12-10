@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wyrmreaver Gauntlets (Bigby Presents: Glory of the Giants): your Unarmed Strikes deal an extra
@@ -84,7 +85,7 @@ export default class WyrmreaverGauntlets extends DDBEnricherData {
           foundry.utils.setProperty(activity, "damage.parts", []);
           // the parser's own save is not hidden on an unattuned item, as the enricher's activities are
           foundry.utils.setProperty(activity, "visibility.requireMagic", true);
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
         }
       },
     };

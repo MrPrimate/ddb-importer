@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Edible Book of Recipes (The Griffon's Saddlebag: Book One): a minute writing a simple recipe makes a
@@ -28,7 +29,7 @@ export default class EdibleBookOfRecipes extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: instantDuration() } as Partial<I5eActivity>,
     };
   }
 
@@ -38,7 +39,7 @@ export default class EdibleBookOfRecipes extends DDBEnricherData {
         activationType: "action",
         condition: "Eat a page with a complex recipe (another creature fed a page uses its own Proficiency Bonus): your Hit Point maximum also rises by the amount healed until you finish a Long Rest (by hand), and you can repeat a save to end the Poisoned condition or a magical contagion. Once every 24 hours per creature",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Last Page", {
         activationType: "special",

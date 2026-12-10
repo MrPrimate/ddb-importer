@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The giant rune items whose properties include a spell (Orb of the Stein Rune, Pennant of the Vind
@@ -33,7 +34,7 @@ export default class GiantRune extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData | null {
-    const instant: I5eActivityDuration = { value: "", units: "inst", special: "", override: true };
+    const instant: I5eActivityDuration = instantDuration();
     if (this.recordName.startsWith("Orb of the Stein Rune")) {
       return {
         name: "Indomitable Stand",

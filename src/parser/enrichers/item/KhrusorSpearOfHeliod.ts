@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Khrusor, Spear of Heliod (Mythic Odysseys of Theros): +3 and an extra 2d8 radiant on a hit
@@ -34,7 +35,7 @@ export default class KhrusorSpearOfHeliod extends DDBEnricherData {
       selfTarget: true,
       uses: { max: "1", period: "dawn" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     return [
       {
@@ -60,7 +61,7 @@ export default class KhrusorSpearOfHeliod extends DDBEnricherData {
           data: {
             attack: { type: { value: "melee", classification: "weapon" } },
             damage: { includeBase: true, parts: radiant },
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
             uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
           },
         },

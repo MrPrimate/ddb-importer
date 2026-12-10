@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Absorbing Tattoo (Tasha's Cauldron of Everything), one record per damage type plus the root,
@@ -26,7 +27,7 @@ export default class AbsorbingTattoo extends DDBEnricherData {
       targetType: "self",
       data: {
         name: "Damage Absorption",
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gloves of Amphibios (The Griffon's Saddlebag: Book Two): climbing costs no extra movement (DDB's
@@ -21,7 +22,7 @@ export default class GlovesOfAmphibios extends DDBEnricherData {
       data: {
         range: { value: null, units: "spec", special: "Each creature you are grappling", override: true },
         target: { override: true, affects: { type: "creature", count: "", choice: false, special: "Each creature grappled by you that isn't wearing armor" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Glyph of Wayward Travels (Faster, Purple Worm! Everybody Dies, Vol. 1): breaking the tile as a Bonus
@@ -20,7 +21,7 @@ export default class GlyphOfWaywardTravels extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

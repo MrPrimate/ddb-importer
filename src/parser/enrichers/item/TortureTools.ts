@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Torture Tools (Steinhardt's Guide to the Eldritch Hunt): an hour of use on a Restrained creature gives
@@ -27,7 +28,7 @@ export default class TortureTools extends DDBEnricherData {
       overrideActivation: true,
       data: {
         check: { ability: "dex" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -39,7 +40,7 @@ export default class TortureTools extends DDBEnricherData {
         condition: "When your check fails: 10 Bludgeoning, Piercing or Slashing damage of your choice",
         damageParts: [DDBEnricherData.basicDamagePart({ bonus: "10", types: ["bludgeoning", "piercing", "slashing"] })],
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

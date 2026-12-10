@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Trampling Crossbow (The Griffon's Saddlebag: Book Two), a magic heavy crossbow. When you roll a 20
@@ -21,7 +22,7 @@ export default class TramplingCrossbow extends DDBEnricherData {
           foundry.utils.setProperty(activity, "range", { value: null, units: "spec", special: "The target hit and up to 2 other targets you can see within 15 feet of it", override: true });
           foundry.utils.setProperty(activity, "target.override", true);
           foundry.utils.setProperty(activity, "target.affects", { type: "creatureOrObject", count: "3", choice: false, special: "" });
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
           foundry.utils.setProperty(activity, "damage.critical.allow", false);
           // midi would otherwise run the stampede after every hit, not only on a 20
           foundry.utils.setProperty(activity, "midiProperties", { ...activity.midiProperties, otherActivityCompatible: false });

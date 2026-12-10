@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Hearthstone (World of Warcraft): activating the stone takes 1 minute and a Magic action and
@@ -23,8 +24,8 @@ export default class Hearthstone extends DDBEnricherData {
       noTemplate: true,
       targetType: "self",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { DICTIONARY } from "../../../config/_module";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Helm of the Broken Dragon (The Griffon's Saddlebag: Book Two): psychic resistance (DDB's effect)
@@ -35,7 +36,7 @@ export default class HelmOfTheBrokenDragon extends DDBEnricherData {
         save: { ability: ["wis"], calculation: "con" },
         range: { value: null, units: "spec", special: "A creature affected by the whispers" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

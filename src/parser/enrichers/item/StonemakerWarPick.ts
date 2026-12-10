@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, moveItemUseToCast, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stonemaker War Pick (The Book of Many Things): +1 (DDB's). Meld into stone from it once per dawn (the
@@ -13,7 +14,7 @@ export default class StonemakerWarPick extends DDBEnricherData {
   static SPELL = "Meld into Stone";
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { data: { duration: instantDuration() } };
   }
 
   override get addAutoAdditionalActivities(): boolean {

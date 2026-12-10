@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Cap of Vanishing (Stranger Things: Welcome to the Hellfire Club): 3 charges back at dawn (read from the text);
@@ -13,7 +14,7 @@ export default class CapOfVanishing extends DDBEnricherData {
       activationType: "action",
       activationCondition: "While wearing the cap",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" } },
       },
     };

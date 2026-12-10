@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Holy Water (2024): replacing one attack of the Attack action, throw the flask at a creature you can
@@ -14,7 +15,7 @@ export default class HolyWater extends DDBEnricherData {
       activationCondition: "In place of one attack of the Attack action; roll the damage only against a Fiend or an Undead (nothing else is harmed)",
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { onSave: "none" },
       },
     };

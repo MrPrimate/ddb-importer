@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Knight's Standard of Virtue (The Griffon's Saddlebag: Book One): a +1 glaive (DDB's). You and allies
@@ -24,7 +25,7 @@ export default class KnightsStandardOfVirtue extends WeaponProperties {
         condition: "After Shield an Ally: Force damage equal to the damage you reduced, 5 or the ally's damage if less, entered as the situational bonus",
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["force"] })],
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Agony, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -32,11 +33,11 @@ export default class Agony extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const inst = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+    const inst = instantDuration();
     return [
       itemFeature(Agony.MARK, {
         condition: "You damage a creature with Agony: it is marked for 10 minutes or until you damage a different creature",
@@ -134,7 +135,7 @@ export default class Agony extends DDBEnricherData {
             if (builtId !== id && built.name === Agony.MARKED) delete activities[builtId];
           }
           activity.name = Agony.MARKED;
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
           foundry.utils.setProperty(activity, "visibility.requireMagic", true);
         }
       },

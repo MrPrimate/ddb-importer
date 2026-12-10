@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 interface IDrakkenheimTrigger {
   /** the activity's name; the parsed activity when `additional` is not set */
@@ -222,7 +223,7 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
   /** The range and target of an activity reaching `range`, the trigger's by default. */
   rangeData(range = this.trigger?.range): Partial<I5eActivity> {
     if (!range) return {};
-    if (range === "self") return { range: { value: null, units: "self", special: "", override: true } };
+    if (range === "self") return { range: selfRange() };
     return {
       range: { value: range.value, units: range.value ? "ft" : "spec", special: range.special, override: true },
       target: { override: true, affects: { count: this.trigger?.targetCount ?? "1", type: "creature" }, template: { contiguous: false, units: "ft", type: "" } },
@@ -248,7 +249,7 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
       data: {
         ...this.rangeData(trigger.effectActivity?.damageRange ?? trigger.range),
         ...(trigger.healing ? { healing: trigger.healing } : {}),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -262,7 +263,7 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
           condition: trigger.effectActivity.condition,
           data: {
             ...this.rangeData(),
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
           },
         }),
       ];
@@ -275,7 +276,7 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
         range: { value: null, units: "spec", special: trigger.range === "self" ? "" : trigger.range.special },
         noeffect: !trigger.effect,
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // midi runs an item's other activity on every attack hit; Daze needs a Critical Hit
           midiProperties: { otherActivityCompatible: false },
         },

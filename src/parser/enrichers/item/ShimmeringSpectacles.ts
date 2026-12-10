@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Shimmering Spectacles (The Griffon's Saddlebag: Book Two): a bonus action makes them shine, shedding
@@ -16,7 +17,7 @@ export default class ShimmeringSpectacles extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
       } as Partial<I5eActivity>,
     };
   }

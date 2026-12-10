@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escalatingCurseSave, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Revelry Suit (The Crooked Moon Part One), medium armor whose +2 to AC is its magical bonus here
@@ -34,7 +35,7 @@ export default class RevelrySuit extends DDBEnricherData {
       itemConsumeValue: "1",
       noeffect: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

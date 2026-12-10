@@ -9,6 +9,7 @@ import {
   setItemCastDetails,
   weaponStrike,
 } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Thunderous Flail (The Griffon's Saddlebag: Book One): 3 charges, 1d3 back at dawn (DDB's). While it
@@ -52,7 +53,7 @@ export default class ThunderousFlail extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["lightning"] })],
         range: { value: null, units: "spec", special: "The target hit" },
         noeffect: true,
-        data: { visibility: { requireMagic: true }, duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { visibility: { requireMagic: true }, duration: instantDuration() } as Partial<I5eActivity>,
       })),
       offMidiHitPath(itemFeature("Recall the Ball", {
         activationType: "bonus",

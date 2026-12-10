@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import utils from "../../../lib/Utils";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Poison Soaked Kukri (Stranger Things: Welcome to the Hellfire Club), as the Dagger of Venom: once per
@@ -37,7 +38,7 @@ export default class PoisonSoakedKukri extends DDBEnricherData {
           data: {
             enchant: { self: true },
             // the weapon's thrown range otherwise shows on coating your own blade
-            range: { value: null, units: "self", special: "", override: true },
+            range: selfRange(),
             duration: { value: "1", units: "minute", special: "Or until an attack with the blade hits a creature" },
             ...(itemUses ? {} : { uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] } }),
           },
@@ -60,7 +61,7 @@ export default class PoisonSoakedKukri extends DDBEnricherData {
           noConsumeTargets: true,
           data: {
             damage: { onSave: "none" },
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
           },
         },
       },
@@ -105,7 +106,7 @@ export default class PoisonSoakedKukri extends DDBEnricherData {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
         for (const activity of Object.values(activities)) {
           if (activity.type !== "attack") continue;
-          activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+          activity.duration = instantDuration();
         }
       },
     };

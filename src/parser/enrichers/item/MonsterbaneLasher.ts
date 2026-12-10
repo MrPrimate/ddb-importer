@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Monsterbane Lasher (The Griffon's Saddlebag: Book One): a +1 whip dealing an extra 1d4 Slashing
@@ -22,7 +23,7 @@ export default class MonsterbaneLasher extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type })],
         range: { value: null, units: "spec", special: "The creature hit" },
         uses: { max: "1", period: "dawn" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       },
     )));
   }

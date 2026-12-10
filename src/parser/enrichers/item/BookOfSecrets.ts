@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Book of Secrets (Where Evil Lives): an hour of study finds a secret about a public figure of your
@@ -19,7 +20,7 @@ export default class BookOfSecrets extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

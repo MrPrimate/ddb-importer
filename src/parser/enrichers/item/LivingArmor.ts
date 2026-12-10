@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Living Armor (every armor record): +1 AC and necrotic, poison and psychic resistance (DDB's
@@ -16,7 +17,7 @@ export default class LivingArmor extends DDBEnricherData {
         additionalConsumptionTargets: [
           { type: "hitDice", target: "smallest", value: "ceil(@attributes.hd.value / 2)", scaling: { mode: "", formula: "" } },
         ],
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: {
           type: "longRest",

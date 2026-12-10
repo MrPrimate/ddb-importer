@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nether Scroll of Azumar (Candlekeep Mysteries): not consumed. After 30 days of study, a DC 25
@@ -33,7 +34,7 @@ export default class NetherScrollOfAzumar extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 16, denomination: 10, types: ["psychic"] })],
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Gain Benefits", {
         condition: "On a successful check; the scroll can increase your Intelligence only once",

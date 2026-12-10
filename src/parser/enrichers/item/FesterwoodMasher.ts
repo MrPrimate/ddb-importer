@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Festerwood Masher (The Griffon's Saddlebag: Book One, the maul and warhammer records): a +2 hammer
@@ -39,7 +40,7 @@ export default class FesterwoodMasher extends WeaponProperties {
         noeffect: true,
         data: {
           consumption: { targets: [], scaling: { allowed: true, max: "3" } },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       })),
     ];

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Thalamus Thread (The Griffon's Saddlebag: Book Two), a bowstring making a strung weapon's ranged
@@ -18,7 +19,7 @@ export default class ThalamusThread extends DDBEnricherData {
       activationCondition: "You hit a creature with a ranged attack using a bow or crossbow strung with the thread: speak its command word. The damage is taken whatever the save; a construct or undead succeeds automatically",
       data: {
         range: { value: null, units: "spec", special: "The creature hit", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { onSave: "full" },
         // midi: constructs and undead succeed automatically, so they take the damage but not the stun;
         // typeOrRace reads the creature type first, where raceOrType reads a species name

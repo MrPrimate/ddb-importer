@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Noisemaker (Grim Hollow): thrown as a Utilize action into a space within 60 feet, its noise forces
@@ -58,7 +59,7 @@ export default class Noisemaker extends DDBEnricherData {
       if (activity.type !== "check") continue;
       activity.name = "End the Fear";
       activity.activation = { type: "action", value: 1, condition: "Influence action, by another creature the Frightened creature can see or hear", override: true };
-      activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+      activity.duration = instantDuration();
     }
   }
 

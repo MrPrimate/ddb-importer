@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ouroboros Rapier (The Griffon's Saddlebag: Book One): a +1 rapier. An 8 on its damage die deals the
@@ -19,7 +20,7 @@ export default class OuroborosRapier extends WeaponProperties {
         condition: "You roll an 8 on the damage die for an attack with the rapier",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "poison" })],
         range: { value: null, units: "spec", special: "The creature hit" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
       offMidiHitPath(itemProperty(OuroborosRapier.BITE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the rapier against a creature",

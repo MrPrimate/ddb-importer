@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hunter's Brooch (Abomination Vaults): Sacred Flame (DC 13) at will, as a cantrip from an item is
@@ -22,7 +23,7 @@ export default class HuntersBrooch extends DDBEnricherData {
       data: {
         uses: { spent: 0, max: "", recovery: [] },
         range: { value: null, units: "spec", special: "The creature you hit", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { critical: { allow: false }, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: ["radiant"] })] },
       },
     };
@@ -41,7 +42,7 @@ export default class HuntersBrooch extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 12, types: ["radiant"] })],
         range: { value: null, units: "spec", special: "The creature you hit" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

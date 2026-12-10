@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, weaponRange } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Medzo's Crossbow (The Griffon's Saddlebag: Book Two): a hand crossbow whose ranged hits deal 3d4
@@ -26,7 +27,7 @@ export default class MedzosCrossbow extends WeaponProperties {
         condition: "You hit and roll three of the same number on the damage dice: 1, reroll one of the dice (you must use the new roll); 2, the next attack roll against the target before the end of your next turn has Advantage; 3, the target has Disadvantage on attack rolls until the end of your next turn; 4, if the target is hostile, 30 gp appears at your feet",
         range: weaponRange(this),
         noeffect: false,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Jammed", {
         condition: "You roll a 1 on an attack roll with the crossbow: it jams and can't be used again until the end of your next turn",

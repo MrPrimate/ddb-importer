@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shock and Ore (Frontiers of Eberron: Quickstone), a pair of war picks attuned as one: while
@@ -20,7 +21,7 @@ export default class ShockAndOre extends DDBEnricherData {
         condition: "You hit a target with a melee attack using Shock",
         range: { value: null, units: "spec", special: "The creature hit" },
         charges: "1",
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Powered Armor (Lost Laboratory of Kwalish): +1 AC, Strength 18 and Advantage on death saves
@@ -61,7 +62,7 @@ export default class PoweredArmor extends DDBEnricherData {
       this.#power("Force Field", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "5", types: ["temphp"], scalingMode: "none" }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
       this.#power(PoweredArmor.BOOSTERS, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -75,7 +76,7 @@ export default class PoweredArmor extends DDBEnricherData {
           damage: { includeBase: false, parts: laser },
           range: { value: "120", units: "ft", special: "", override: true },
           target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: {} },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // dnd5e leaves attacks visible without requireMagic; the armor's powers need attunement
           visibility: { requireMagic: true },
         },
@@ -98,7 +99,7 @@ export default class PoweredArmor extends DDBEnricherData {
       }),
       itemActivity("Energy Cell Charges", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "When the armor is found: its energy cell holds this many charges; mark the rest of the 20 spent",
-        data: { roll: { formula: "2d10", prompt: false, visible: true, name: "Energy Cell Charges" }, duration: { value: "", units: "inst", special: "", override: true } },
+        data: { roll: { formula: "2d10", prompt: false, visible: true, name: "Energy Cell Charges" }, duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Astronomer's Boon (The Griffon's Saddlebag: Book Two): with a constellation found in the night sky
@@ -27,7 +28,7 @@ export default class AstronomersBoon extends DDBEnricherData {
       // gives the stars back to the pool, which is empty after dusk
       additionalConsumptionTargets: [{ type: "itemUses", target: "", value: `-${stars}`, scaling: { mode: "", formula: "" } }],
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     }, {
       activationOverride: { type: "action", value: 1, condition: `With ${constellation} found in the night sky through the glass: speak the command word to gain its ${stars} stars, which vanish at the next dusk. Once per dusk, for one constellation` },

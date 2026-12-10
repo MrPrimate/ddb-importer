@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import IgnoreDamageReduction from "./IgnoreDamageReduction";
 import { itemFeature, itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necrolace (The Griffon's Saddlebag: Book One): up to 3 charges, gaining 1 when you reduce a Small or
@@ -30,7 +31,7 @@ export default class Necrolace extends IgnoreDamageReduction {
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "necrotic", scalingMode: "whole", scalingNumber: 1 })],
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }
@@ -41,7 +42,7 @@ export default class Necrolace extends IgnoreDamageReduction {
         activationType: "special",
         condition: "After Death into Life: another creature you can see regains twice the Necrotic damage you took, entered as the situational bonus",
         range: { value: "30", units: "ft" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Absorb Life Energy", {
         condition: "You reduce a Small or larger enemy to 0 Hit Points: the necklace glows and gains 1 charge, up to 3",

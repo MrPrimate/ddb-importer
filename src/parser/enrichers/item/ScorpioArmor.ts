@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSaveAdvantage } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Scorpio Armor (The Griffon's Saddlebag: Book Two), half plate or plate whose first benefits work
@@ -21,7 +22,7 @@ export default class ScorpioArmor extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
       } as Partial<I5eActivity>,
     };
   }

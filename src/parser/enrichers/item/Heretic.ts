@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heretic (Quests from the Infinite Staircase): a +3 longsword (DDB's) with 6 charges, 1d4 + 1 at dawn
@@ -72,7 +73,7 @@ export default class Heretic extends DDBEnricherData {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
         // the attack's parsed duration is the paralysis's turn
         for (const activity of Object.values(activities)) {
-          if (activity.type === "attack") foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          if (activity.type === "attack") foundry.utils.setProperty(activity, "duration", instantDuration());
         }
       },
     };

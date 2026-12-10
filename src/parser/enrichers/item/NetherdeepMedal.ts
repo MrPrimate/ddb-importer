@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 interface IMedal {
   activationType: TActivationCost;
@@ -61,7 +62,7 @@ export default class NetherdeepMedal extends DDBEnricherData {
       data: {
         duration: medal.effect?.seconds
           ? { value: "1", units: "hour", special: "", override: true }
-          : medal.effect ? { value: "1", units: "round", special: "Until the start of your next turn", override: true } : { value: "", units: "inst", special: "", override: true },
+          : medal.effect ? { value: "1", units: "round", special: "Until the start of your next turn", override: true } : instantDuration(),
         ...(medal.temphp ? { healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "2", types: ["temphp"] }) } : {}),
       },
     };

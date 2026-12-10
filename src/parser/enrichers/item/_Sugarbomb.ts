@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /** The name of the shared Upset Stomach save and its Poisoned effect. */
 export const UPSET_STOMACH = "Upset Stomach";
@@ -13,7 +14,7 @@ export function upsetStomachSave(): IDDBAdditionalActivity {
     condition: "You eat a sugarbomb while under the effects of another one with this property: the first one's effects end and are replaced by the new one's. Apply Poisoned only on a failure",
     save: { ability: ["con"], formula: "13" },
     selfTarget: true,
-    data: { duration: { value: "", units: "inst", special: "", override: true } },
+    data: { duration: instantDuration() },
   });
 }
 

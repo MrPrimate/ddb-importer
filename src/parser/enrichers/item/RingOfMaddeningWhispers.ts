@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Ring of Maddening Whispers (World of Warcraft: Icecrown Citadel): Dominate Monster (level 9, DC 19)
@@ -18,8 +19,8 @@ export default class RingOfMaddeningWhispers extends DDBEnricherData {
       overrideActivation: true,
       targetType: "self",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

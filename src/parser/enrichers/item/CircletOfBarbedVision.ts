@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Circlet of Barbed Vision, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -35,7 +36,7 @@ export default class CircletOfBarbedVision extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -45,7 +46,7 @@ export default class CircletOfBarbedVision extends DDBEnricherData {
       itemActivity("Remove the Circlet", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         data: {
           damage: { parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "psychic" })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "You remove the circlet: your Charisma score returns to normal" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Temporal Salvation (Explorer's Guide to Wildemount): when you die wearing it, you reappear
@@ -24,7 +25,7 @@ export default class RingOfTemporalSalvation extends DDBEnricherData {
       rangeSelf: true,
       addItemConsume: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         healing: DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, bonus: "@abilities.con.mod", type: "healing" }),
       },
     };

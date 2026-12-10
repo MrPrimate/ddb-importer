@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tote of Tricky Treat Sugarbombs (The Griffon's Saddlebag: Book One): a bag of 5d8 + 10 candies, as
@@ -45,7 +46,7 @@ export default class ToteOfTrickyTreatSugarbombs extends DDBEnricherData {
         condition: "You roll a 1 on the candy table: on a failed save, spend your action on your next turn retching and reeling. Apply Retching only on a failure",
         save: { ability: ["con"], formula: "13" },
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

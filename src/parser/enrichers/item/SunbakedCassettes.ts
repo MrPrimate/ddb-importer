@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sunbaked Cassettes (Obojima: Tales from the Tall Grass): as a Bonus Action you roll a d4. On 1 to 3
@@ -33,7 +34,7 @@ export default class SunbakedCassettes extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         roll: { formula: "1d4", name: "Draw Power", prompt: false, visible: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }
@@ -58,7 +59,7 @@ export default class SunbakedCassettes extends DDBEnricherData {
           consumption: {
             scaling: { allowed: true, max: "9" },
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
       itemActivity(SunbakedCassettes.REGAIN_PACT, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -76,7 +77,7 @@ export default class SunbakedCassettes extends DDBEnricherData {
           },
         ],
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
     ];

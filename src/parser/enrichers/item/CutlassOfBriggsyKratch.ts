@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cutlass of Briggsy Kratch (The Crooked Moon Part One), a relic scimitar whose +1 to +3 is DDB's
@@ -47,7 +48,7 @@ export default class CutlassOfBriggsyKratch extends CrookedMoonRelic {
         condition: "When the mark ends: the marked creature if you hit it more times, you if it hit you more times, both of you on a tie",
         range: { value: null, units: "spec", special: "The marked creature or you" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
     if (this.veryRare) {
@@ -64,7 +65,7 @@ export default class CutlassOfBriggsyKratch extends CrookedMoonRelic {
         condition: "A creature curses you. You also can't be targeted by Divination spells or perceived through magical scrying sensors",
         range: { value: null, units: "spec", special: "The creature that cursed you" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }));
     }
     return activities;

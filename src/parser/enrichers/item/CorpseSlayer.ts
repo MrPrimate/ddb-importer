@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Corpse Slayer (Explorer's Guide to Wildemount), one record per weapon: +1 (DDB's modifiers). A hit
@@ -40,7 +41,7 @@ export default class CorpseSlayer extends DDBEnricherData {
       if (activity.type !== "attack") continue;
       const attack = activity as I5eAttackActivity;
       // fresh objects: the parser's activities can share their duration, damage and consumption
-      attack.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+      attack.duration = instantDuration();
       // matches a second pass too, once the attack carries its new name
       if (!(attack.name ?? "").startsWith("Restriction:") && attack.name !== CorpseSlayer.UNDEAD) continue;
       attack.name = CorpseSlayer.UNDEAD;

@@ -7,6 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Liliana's Rose (Tales from the Shadows), carried:
@@ -53,7 +54,7 @@ export default class LilianasRose extends DDBEnricherData {
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
           damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6 })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "Prick your finger on a thorn; the rose feeds on your blood" },
@@ -64,7 +65,7 @@ export default class LilianasRose extends DDBEnricherData {
       ].map((heal) => itemActivity(heal.name, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: [heal.type] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: {

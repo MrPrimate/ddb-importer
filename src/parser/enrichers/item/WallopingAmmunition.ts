@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Walloping Ammunition (arrows, bolts, needles and bullets): the official Walloping Save, a DC 10
@@ -20,7 +21,7 @@ export default class WallopingAmmunition extends DDBEnricherData {
       overrideRange: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

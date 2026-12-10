@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Longevity: drinking it reduces your physical age by 1d6 + 6 years, with a cumulative
@@ -14,7 +15,7 @@ export default class PotionOfLongevity extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         roll: { prompt: false, visible: true, formula: "1d6 + 6", name: "Determine Years" },
       },
     };

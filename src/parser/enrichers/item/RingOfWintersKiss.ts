@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Winter's Kiss (Book of Ebon Tides): when you take cold damage, on your next turn you can make
@@ -21,7 +22,7 @@ export default class RingOfWintersKiss extends DDBEnricherData {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["cold"] })],
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // the factory's attunement gate skips attacks; this one exists only through the ring
           visibility: { requireMagic: true },
         },

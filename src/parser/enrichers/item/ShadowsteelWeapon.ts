@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shadowsteel weapons (Grim Hollow Campaign Guide), each "Shadowsteel <blade>" record and the
@@ -27,7 +28,7 @@ export default class ShadowsteelWeapon extends WeaponProperties {
     // the effects end on their own, so the "for hours" DDB reads from the text is not the activity's
     const data = {
       visibility: { requireMagic: true },
-      duration: { value: "", units: "inst", special: "", override: true },
+      duration: instantDuration(),
     } as Partial<I5eActivity>;
     return [
       itemProperty(ShadowsteelWeapon.AGONY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {

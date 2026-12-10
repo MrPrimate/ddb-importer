@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Grenade Launcher: propels a grenade from the wielder's inventory, 120 feet in the 2014 book and 1,000
@@ -47,7 +48,7 @@ export default class GrenadeLauncher extends DDBEnricherData {
         save: { ability: ["dex"], formula: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 6, types: ["piercing"] })],
         onSave: "half",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       this.shot(GrenadeLauncher.SMOKE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, "Smoke", {
         // the 2014 grenade starts its cloud a round after landing and lasts until wind disperses it

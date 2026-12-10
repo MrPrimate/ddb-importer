@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Reaper's Revenge (The Crooked Moon Part One): drinking grants 3d8 Temporary Hit Points, then for
@@ -30,7 +31,7 @@ export default class ReapersRevenge extends CrookedMoonPotion {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemHeal("Reaper's Vigor", DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["healing"] }), {
         activationType: "reaction",

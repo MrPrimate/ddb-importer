@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivity, itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Runestone of the Wild Titan (The Crooked Moon Part One), a relic whose Strength and Constitution
@@ -34,7 +35,7 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     const activities: IDDBAdditionalActivity[] = [
       itemFeature(RunestoneOfTheWildTitan.WEIGHT, {
         activationType: "bonus",
@@ -63,7 +64,7 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
               includeBase: false,
               parts: [DDBEnricherData.basicDamagePart({ number: this.legendary ? 3 : 2, denomination: 10, bonus: "@mod", types: ["bludgeoning"] })],
             },
-            duration: { value: "", units: "inst", special: "", override: true },
+            duration: instantDuration(),
           },
         }, {
           activationOverride: {

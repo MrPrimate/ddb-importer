@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Glacierpress Boots (Northlands Worldbook), 3 charges (1d3 at dawn). Activate (1 charge, 1 hour):
@@ -33,7 +34,7 @@ export default class GlacierpressBoots extends DDBEnricherData {
         save: { ability: ["str"], formula: "15" },
         condition: "While the boots are active, the first time you enter a creature's space during a straight-line move: on a failure it is pushed ahead of you for the rest of your move",
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of Puppetry (The Griffon's Saddlebag: Book Two): 7 charges, 1d6 + 1 back at dawn. Attach
@@ -36,7 +37,7 @@ export default class WandOfPuppetry extends DDBEnricherData {
       rangeType: "spec",
       rangeSpecial: "A strung creature",
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }
@@ -60,7 +61,7 @@ export default class WandOfPuppetry extends DDBEnricherData {
       addConsumptionScalingMax: "@item.uses.value",
       data: { ...attach.overrides?.data, midiProperties: { chooseEffects: true } } as Partial<I5eActivity>,
     };
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       attach,
       itemProperty("Strung Arm", DDBEnricherData.ACTIVITY_TYPES.SAVE, {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import IgnoreDamageReduction from "./IgnoreDamageReduction";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ear Cuff of the Vampire Bat (The Griffon's Saddlebag: Book One): after a failed Wisdom (Perception)
@@ -24,7 +25,7 @@ export default class EarCuffOfTheVampireBat extends IgnoreDamageReduction {
       noTemplate: true,
       data: {
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "1", type: "necrotic" })] },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

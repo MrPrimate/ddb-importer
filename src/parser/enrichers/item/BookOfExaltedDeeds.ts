@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 export default class BookOfExaltedDeeds extends DDBEnricherData {
 
@@ -24,7 +25,7 @@ export default class BookOfExaltedDeeds extends DDBEnricherData {
         "Track progress toward 80 hours; DDB’s attuned Wisdom bonus is already applied. Resolve other " +
         "permanent benefits after completion.",
       // the description's times are study, lore and the River Styx's century, none of them these
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 
@@ -40,7 +41,7 @@ export default class BookOfExaltedDeeds extends DDBEnricherData {
       itemActivity("Dismiss Halo", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "bonus",
         activationCondition: "Remove the halo effect manually",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemActivity("Forbidden Reading Damage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         targetType: "creature",
@@ -55,7 +56,7 @@ export default class BookOfExaltedDeeds extends DDBEnricherData {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 24, denomination: 6, type: "radiant" })],
           },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
     ];

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Silverwind, the Cleansing Breeze (The Griffon's Saddlebag: Book Two), an artifact +1 finesse
@@ -92,7 +93,7 @@ export default class SilverwindTheCleansingBreeze extends DDBEnricherData {
             foundry.utils.setProperty(activity, "range", { value: null, units: "touch", special: "", override: true });
             SilverwindTheCleansingBreeze.targetOneCreature(activity);
             foundry.utils.setProperty(activity, "visibility", { ...activity.visibility, requireMagic: true });
-            foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+            foundry.utils.setProperty(activity, "duration", instantDuration());
           } else if (activity.name === "Con Save") {
             activity.name = SilverwindTheCleansingBreeze.NATURAL_20;
             foundry.utils.setProperty(activity, "activation", { type: "special", value: null, condition: "Variant property (slaying or helping slay Malfuriel the Betrayer or a similarly powerful fiend): you roll a 20 on an attack roll with the sword against a creature. Restrained until the end of your next turn on a failure, or petrified if it is a fiend", override: true });

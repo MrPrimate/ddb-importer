@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Flayer Slayer (Phandelver and Below: The Shattered Obelisk): a +1 greataxe (DDB's) dealing an
@@ -33,7 +34,7 @@ export default class FlayerSlayer extends DDBEnricherData {
             template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
           });
           foundry.utils.setProperty(activity, "damage.onSave", "none");
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
           foundry.utils.setProperty(activity, "visibility.requireMagic", true);
         }
       },

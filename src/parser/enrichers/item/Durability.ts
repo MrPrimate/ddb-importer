@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Durability (Obojima: Tales from the Tall Grass): for 1 minute you gain 10 Temporary Hit Points at
@@ -41,7 +42,7 @@ export default class Durability extends DDBEnricherData {
         activationCondition: "At the start of each of your turns while the potion lasts (1 minute)",
         data: {
           healing: DDBEnricherData.basicDamagePart({ bonus: "10", types: ["temphp"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
     ];

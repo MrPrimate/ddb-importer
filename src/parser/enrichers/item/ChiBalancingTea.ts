@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Chi-Balancing Tea (The Griffon's Saddlebag: Book Two), a potion: drinking it cures short-term
@@ -25,7 +26,7 @@ export default class ChiBalancingTea extends DDBEnricherData {
         noConsumeTargets: false,
         additionalConsumptionTargets: [{ type: "itemUses", target: "feat:monks-focus", value: "-(1d4 + 1)", scaling: { mode: "", formula: "" } }],
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // a visibility identifier alone hides nothing without a minimum level
           visibility: { identifier: DDBEnricherData.classIdentifier("Monk"), level: { min: 2, max: null } },
         },

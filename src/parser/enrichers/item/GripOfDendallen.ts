@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Grip of Dendallen (The Griffon's Saddlebag: Book One): while worn, your Unarmed Strikes deal 1d6
@@ -54,7 +55,7 @@ export default class GripOfDendallen extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "necrotic" })],
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       DDBEnricherData.maximumDamageActivity({
         condition: "When you hit a plant or Plant creature with an Unarmed Strike",

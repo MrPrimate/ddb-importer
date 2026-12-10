@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow armor whose attunement lets you halve one kind of damage as a Reaction (Armor of
@@ -28,7 +29,7 @@ export default abstract class GrimHollowHalvingArmor extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         visibility: { requireMagic: true },
       },
     };

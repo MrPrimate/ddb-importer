@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Babble Pipes (One-Shot Wonders: Holiday Adventure Pack): once a day, an action; each creature in a
@@ -15,7 +16,7 @@ export default class BabblePipes extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
       },
     };
   }

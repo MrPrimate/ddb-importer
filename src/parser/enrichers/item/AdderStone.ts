@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Adder Stone (Grim Hollow Campaign Guide): the first time you would gain the Paralyzed condition
@@ -17,7 +18,7 @@ export default class AdderStone extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

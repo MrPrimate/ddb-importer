@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Base for Exploring Eberron's arcane artillery (Siege Staffs and the Long Rod): a fixed engine,
@@ -33,7 +34,7 @@ export default abstract class SiegeArtillery extends DDBEnricherData {
   get releaseRange(): Partial<I5eActivity> {
     return {
       range: { value: this.artilleryRange.long, units: "ft", special: "", override: true },
-      duration: { value: "", units: "inst", special: "", override: true },
+      duration: instantDuration(),
     } as Partial<I5eActivity>;
   }
 
@@ -58,7 +59,7 @@ export default abstract class SiegeArtillery extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: rangeSpecial, override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         damage: { includeBase: false, parts: [] },
       } as Partial<I5eActivity>,
     };

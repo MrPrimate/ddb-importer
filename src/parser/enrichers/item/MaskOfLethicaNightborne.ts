@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemHeal, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mask of Lethica Nightborne (The Crooked Moon Part One), a relic whose Wisdom and Charisma save
@@ -33,12 +34,12 @@ export default class MaskOfLethicaNightborne extends CrookedMoonRelic {
           condition: "At the start of your turn, a Frightened creature of your choice within 60 feet; on a success its Frightened condition ends",
           range: { value: "60", units: "ft" },
           noeffect: true,
-          data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+          data: { duration: instantDuration() } as Partial<I5eActivity>,
         }),
         itemHeal("Balm of Midnight: Temporary Hit Points", DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["temphp"] }), {
           condition: "The creature succeeded on the Balm of Midnight save while in an area of Darkness",
           range: { value: "60", units: "ft" },
-          data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+          data: { duration: instantDuration() } as Partial<I5eActivity>,
         }),
       );
     }

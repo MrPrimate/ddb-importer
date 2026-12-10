@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Corecut Dagger (Tal'Dorei Campaign Setting Reborn): a +1 dagger (DDB's). When you hit, you can
@@ -17,7 +18,7 @@ export default class CorecutDagger extends DDBEnricherData {
         data: {
           // the rider's dice double on a critical hit like the hit's own
           damage: { critical: { allow: true }, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "necrotic" })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "You hit with an attack using the dagger: spend 1 Hit Die for the extra necrotic damage" },

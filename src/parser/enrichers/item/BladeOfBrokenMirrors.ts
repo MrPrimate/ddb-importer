@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Blade of Broken Mirrors, an Arm of the Betrayers (Explorer's Guide to Wildemount; Dormant,
@@ -25,7 +26,7 @@ export default class BladeOfBrokenMirrors extends WeaponProperties {
       noeffect: true,
       primaryOnly: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

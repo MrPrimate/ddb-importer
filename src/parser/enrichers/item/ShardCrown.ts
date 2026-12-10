@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, itemUses, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shard Crown (Heliana's Guide to Monster Hunting: Part 1): 5, 8 or 12 charges (1d4 + 1, 1d4 + 4 or
@@ -42,7 +43,7 @@ export default class ShardCrown extends DDBEnricherData {
         // the parser reads the Legendary crown's shard damage into the save
         damage: { onSave: "none", parts: [] },
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }
@@ -67,7 +68,7 @@ export default class ShardCrown extends DDBEnricherData {
           attack: { ability: "none", type: { value: "ranged", classification: "spell" } },
           visibility: { requireMagic: true },
           range: { value: "90", units: "ft", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["piercing"] })] },
         } as Partial<I5eActivity>,
       }, {

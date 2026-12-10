@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemHeal, itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Grieving Tree (Exploring Eberron), a Dhakaani torture device controlled while attuned and within
@@ -86,7 +87,7 @@ export default class GrievingTree extends DDBEnricherData {
         template: "creature",
         range: { value: null, units: "spec", special: "A prisoner of the tree" },
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // the tree heals its prisoners whether or not anyone is attuned to it
           visibility: { requireMagic: false },
         } as Partial<I5eActivity>,

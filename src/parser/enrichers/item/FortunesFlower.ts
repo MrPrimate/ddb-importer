@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemCast, setItemCastDetails, setItemCastUses, itemUses, shippedItemSpellNames } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fortune's Flower (The Griffon's Saddlebag: Book Two): five petals, the item's uses, never regained.
@@ -32,7 +33,7 @@ export default class FortunesFlower extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         roll: { prompt: false, visible: true, formula: "1d100", name: "Glimmer (5 or lower)" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

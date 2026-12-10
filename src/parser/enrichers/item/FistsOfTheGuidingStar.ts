@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fists of the Guiding Star (The Griffon's Saddlebag: Book Two): a bonus action and 1 Focus Point
@@ -40,7 +41,7 @@ export default class FistsOfTheGuidingStar extends DDBEnricherData {
         data: {
           // extra damage on the guided attack, so it doubles when that attack is a critical hit
           damage: { critical: { allow: true }, parts: [DDBEnricherData.basicDamagePart({ customFormula: "@scale.monk.die + max(@abilities.wis.mod, 1)", types: ["radiant"] })] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "The guided creature's next attack hits" },

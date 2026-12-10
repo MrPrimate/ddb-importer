@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, optinSaveAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mage Eater Scythe (The Griffon's Saddlebag: Book Two): DDB's +2 glaive. Advantage on saves against
@@ -20,7 +21,7 @@ export default class MageEaterScythe extends WeaponProperties {
       condition,
       range: { value: null, units: "spec", special: "The creature hit" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     foundry.utils.mergeObject(activity.overrides as object, {
       noConsumeTargets: false,

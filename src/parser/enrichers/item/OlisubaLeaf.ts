@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Olisuba Leaf (Explorer's Guide to Wildemount): a dose of the tea drunk during a long rest reduces
@@ -14,7 +15,7 @@ export default class OlisubaLeaf extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

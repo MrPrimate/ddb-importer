@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Webgrip Bow (The Griffon's Saddlebag: Book Two), every bow record (the name hints) and the
@@ -71,7 +72,7 @@ export default class WebgripBow extends SRDSummonItem {
         condition: "A laced arrow (Lace Arrow) hits: a Medium or smaller target and each Medium or smaller creature within 5 feet of it make the save; a Large target saves alone; Huge or larger creatures are unaffected",
         template: { type: "radius", size: "5", count: "1" },
         range: this.isWeapon ? weaponRange(this) : { value: null, units: "spec", special: "The bow's range" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       ...summons,
     ];

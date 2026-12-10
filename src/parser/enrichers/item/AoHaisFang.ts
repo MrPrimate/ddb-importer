@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ao Hai's Fang (The Griffon's Saddlebag: Book Two), a monk's +3 sword (DDB's bonus; proficiency and
@@ -17,7 +18,7 @@ export default class AoHaisFang extends DDBEnricherData {
     return {
       attack: { ability: "", bonus: "", flat: false, type: { value: "melee", classification: "weapon" } },
       damage: { includeBase: true, parts: [] },
-      duration: { value: "", units: "inst", special: "", override: true },
+      duration: instantDuration(),
       // only the attuned wielder can rage
       visibility: { requireMagic: true },
     } as Partial<I5eActivity>;

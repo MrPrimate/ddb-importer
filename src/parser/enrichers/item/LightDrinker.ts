@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Light Drinker, in the Player Pack (150, 2014 rules) and the Campaign Guide (208, 2024 rules): +2 and
@@ -22,7 +23,7 @@ export default class LightDrinker extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       primaryOnly: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

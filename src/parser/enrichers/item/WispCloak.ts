@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wisp Cloak (The Griffon's Saddlebag: Book Two): Advantage on death saving throws (DDB's effect) and
@@ -17,7 +18,7 @@ export default class WispCloak extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: { override: true, value: "10", units: "ft", special: "" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

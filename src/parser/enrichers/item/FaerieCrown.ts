@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Faerie Crown (Grim Hollow Campaign Guide): 1d6 + 3 butterflies when first donned after attuning,
@@ -19,7 +20,7 @@ export default class FaerieCrown extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

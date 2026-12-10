@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dragonbreath Ammunition (The Griffon's Saddlebag: Book Two): when you take the Attack action and
@@ -35,7 +36,7 @@ export default class DragonbreathAmmunition extends DDBEnricherData {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: [type] })],
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     }, {
       activationOverride: {

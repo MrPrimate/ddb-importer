@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Force Gauntlet (The Griffon's Saddlebag: Book One): 5 charges, 1d4 + 1 back at dawn (DDB's). When
@@ -21,7 +22,7 @@ export default class ForceGauntlet extends DDBEnricherData {
       data: {
         range: { value: null, units: "spec", special: "The target hit", override: true },
         damage: { onSave: "full" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

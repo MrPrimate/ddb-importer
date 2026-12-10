@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Potion of Malice (Grim Hollow Campaign Guide): spores anger enemies within 10 feet, each making a
@@ -22,7 +23,7 @@ export default class PotionOfMalice extends DDBEnricherData {
       name: PotionOfMalice.SPORES,
       activationCondition: "You give off spores that anger enemies within 10 feet",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           affects: { type: "enemy", count: "", choice: false, special: "" },
           template: { contiguous: false, type: "radius", size: "10", units: "ft", count: "1", width: "", height: "" },

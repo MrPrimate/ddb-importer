@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivityId, itemCheck, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mandible Bident (The Griffon's Saddlebag: Book Two): once on each of your turns, a melee hit on a
@@ -14,7 +15,7 @@ export default class MandibleBident extends WeaponProperties {
   static GRIP = "Mandible Grip";
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty(MandibleBident.GRIP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str", "dex"], formula: "13" },

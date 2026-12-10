@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dazzling Weapon (Eberron: Forge of the Artificer), one record per weapon: +1 (DDB's modifiers) and
@@ -43,7 +44,7 @@ export default class DazzlingWeapon extends DDBEnricherData {
             condition: "Immediately after being hit by an attack roll; the attacker makes the save",
           } as I5eActivity["activation"];
           activity.range = { override: true, value: null, units: "self", special: "" } as I5eActivity["range"];
-          activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+          activity.duration = instantDuration();
           activity.target = {
             override: true,
             template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },

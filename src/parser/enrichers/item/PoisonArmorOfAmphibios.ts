@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSaveAdvantage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Poison Armor of Amphibios (The Griffon's Saddlebag: Book Two): one record per armor (leather,
@@ -32,7 +33,7 @@ export default class PoisonArmorOfAmphibios extends DDBEnricherData {
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
           prompt: true,
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

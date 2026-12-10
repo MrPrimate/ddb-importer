@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Master Machinist's Marvelous Mallet: a charge casts the Mending cantrip, touching the hammer to
@@ -15,7 +16,7 @@ export default class MasterMachinistsMarvelousMallet extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       primaryOnly: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     };
   }
 

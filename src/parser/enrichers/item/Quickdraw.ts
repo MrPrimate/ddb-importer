@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Quickdraw (The Griffon's Saddlebag: Book One): a wrist-worn hand crossbow fired by two rings, holding
@@ -46,7 +47,7 @@ export default class Quickdraw extends DDBEnricherData {
       offMidiHitPath(itemActivity("Reload and Reset the Rings", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         addItemConsume: true,
         itemConsumeValue: "-@item.uses.spent",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: { type: "minute", value: 1, condition: "" },
       })),

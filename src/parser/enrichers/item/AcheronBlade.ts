@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Acheron Blade (Explorer's Guide to Wildemount), one record per sword: +1 (DDB's modifiers) and
@@ -18,7 +19,7 @@ export default class AcheronBlade extends DDBEnricherData {
     return {
       primaryOnly: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -30,7 +31,7 @@ export default class AcheronBlade extends DDBEnricherData {
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] },
           healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "4", type: "temphp" }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "While holding the sword" },

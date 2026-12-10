@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cinnabar Rapier (The Griffon's Saddlebag: Book One): 10 charges, 1d8 + 2 back at dawn (DDB's). On a
@@ -19,7 +20,7 @@ export default class CinnabarRapier extends WeaponProperties {
       charges: "1",
       scalingMax: "@item.uses.value",
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     }))];
   }
 

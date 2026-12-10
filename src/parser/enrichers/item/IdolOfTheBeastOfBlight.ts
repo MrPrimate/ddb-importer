@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivity, itemFeature, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Idol of the Beast of Blight (The Crooked Moon Part One), a relic: a Spellcasting Focus whose spell
@@ -38,7 +39,7 @@ export default class IdolOfTheBeastOfBlight extends CrookedMoonRelic {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     const activities: IDDBAdditionalActivity[] = [
       itemActivity(IdolOfTheBeastOfBlight.TOUCH, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
         noeffect: false,

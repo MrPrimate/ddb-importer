@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ruinblade (Infernal Machine Rebuild): a +2 greatsword whose hit on an undead creature deals an
@@ -32,7 +33,7 @@ export default class Ruinblade extends DDBEnricherData {
           if (activity.type !== "attack") continue;
           // the parser read "until the next dawn" as the attacks' duration; a fresh object, as the
           // parser's activities share theirs
-          activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+          activity.duration = instantDuration();
         }
       },
     };

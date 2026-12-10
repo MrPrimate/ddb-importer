@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemText, itemUses } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Coat of Lies (Lairs of Etharis, Grim Hollow Campaign Guide): DDB's +1 AC and Deception Advantage
@@ -21,7 +22,7 @@ export default class CoatOfLies extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         duration: { value: "", units: "spec", special: "Until you cast a spell or the start of your next turn", override: true },
       },
     };

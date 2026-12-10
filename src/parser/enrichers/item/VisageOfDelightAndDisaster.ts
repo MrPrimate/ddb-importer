@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Visage of Delight and Disaster (The Griffon's Saddlebag: Book One): two d10 Bardic Inspiration dice,
@@ -41,7 +42,7 @@ export default class VisageOfDelightAndDisaster extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const inst = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const inst = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       VisageOfDelightAndDisaster.confer(VisageOfDelightAndDisaster.DELIGHT, "joyful or uplifting"),
       VisageOfDelightAndDisaster.confer(VisageOfDelightAndDisaster.DISASTER, "grim or haunting"),

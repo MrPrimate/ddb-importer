@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Censer of Arguing Spirits (Obojima: Tales from the Tall Grass): with the lid off, the smoke faces of
@@ -19,8 +20,8 @@ export default class CenserOfArguingSpirits extends DDBEnricherData {
       itemConsumeValue: "1",
       noTemplate: true,
       data: {
-        range: { value: null, units: "self", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        range: selfRange(),
+        duration: instantDuration(),
       },
     };
   }

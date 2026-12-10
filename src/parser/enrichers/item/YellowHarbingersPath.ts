@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastId, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Yellow Harbinger's Path (The Griffon's Saddlebag: Book Two), the root and one record per armor (the
@@ -93,7 +94,7 @@ export default class YellowHarbingersPath extends DDBEnricherData {
         condition: "Choose a point you can see: a volley of spectral arrows falls from the sky",
         template: { type: "cylinder", size: "30", height: "60", count: "1" },
         range: { value: "120", units: "ft" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       YellowHarbingersPath.markCast(YellowHarbingersPath.MARK, 1),
       YellowHarbingersPath.markCast(`${YellowHarbingersPath.MARK} (3rd Level)`, 2, 3),

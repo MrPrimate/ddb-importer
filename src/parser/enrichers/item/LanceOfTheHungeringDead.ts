@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemHeal, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Lance of the Hungering Dead (The Griffon's Saddlebag: Book One): the first time on each of your turns
@@ -21,7 +22,7 @@ export default class LanceOfTheHungeringDead extends WeaponProperties {
       offMidiHitPath(itemHeal("Drain Life", DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["temphp"] }), {
         condition: "After Hungering Strike: Temporary Hit Points equal to half the Necrotic damage dealt (round up), entered as the situational bonus",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       })),
     ];
   }

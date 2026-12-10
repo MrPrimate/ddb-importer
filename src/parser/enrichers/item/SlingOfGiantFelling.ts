@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sling of Giant Felling (The Book of Many Things): when you hit a Giant with a ranged attack, the
@@ -13,7 +14,7 @@ export default class SlingOfGiantFelling extends DDBEnricherData {
           if (activity.type !== "save") continue;
           activity.name = "Giant Felling";
           activity.activation = { type: "special", value: null, condition: "When you hit a Giant with a ranged attack roll using the sling", override: true } as I5eActivity["activation"];
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "duration", instantDuration());
         }
       },
     };

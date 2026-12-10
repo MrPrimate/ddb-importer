@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Last Stand Armor (Explorer's Guide to Wildemount), one record per armor: +1 AC (DDB's). If the
@@ -13,14 +14,14 @@ export default class LastStandArmor extends DDBEnricherData {
       activationType: "special",
       activationCondition: "If you die while wearing the armor: it is destroyed",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           prompt: false,
           affects: { count: "", type: "creature", choice: false, special: "Each celestial, fey, and fiend within 30 feet, unless already on its home plane" },
           template: { count: "1", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

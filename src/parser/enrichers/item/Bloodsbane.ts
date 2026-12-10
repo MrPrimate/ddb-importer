@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 interface IBloodsbaneComponent {
   name: string;
@@ -92,7 +93,7 @@ export default class Bloodsbane extends DDBEnricherData {
         data: {
           save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
           damage: { onSave: "none", parts: [] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: {

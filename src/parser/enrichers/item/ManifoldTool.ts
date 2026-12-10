@@ -3,6 +3,7 @@ import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 interface IArtisanToolForm {
   name: string;
@@ -48,7 +49,7 @@ export default class ManifoldTool extends DDBEnricherData {
     return {
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // an ability here would beat the tool's own, which each form sets; untransformed it has no check
         check: { ability: "", associated: [], dc: { calculation: "", formula: "" } },
       } as Partial<I5eActivity>,

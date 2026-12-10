@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Withered Hand (The Crooked Moon Part One), whose +1 to spell attack rolls and save DCs DDB's
@@ -41,7 +42,7 @@ export default class WitheredHand extends DDBEnricherData {
         charges: "1",
         uses: { max: "1", period: "lr" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemProperty(`${WitheredHand.CURSE}: After a Long Rest`, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "@item.uses.spent", types: ["maximum"] })],
@@ -49,7 +50,7 @@ export default class WitheredHand extends DDBEnricherData {
         condition: "When you finish a Long Rest, which restores your Hit Point maximum: lose again every point Withering Curse has taken. The count is the hand's: a new bearer resets its uses, and a former bearer keeps the loss by hand",
         selfTarget: true,
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

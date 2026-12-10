@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Life's Flower Restorative (The Griffon's Saddlebag: Book Two, a prosthetic limb): 10 flowers,
@@ -14,7 +15,7 @@ export default class LifesFlowerRestorative extends DDBEnricherData {
     const activity = itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       selfTarget: true,
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
       ...options,
     });
     return {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hag-Stitched Troll Armor (Monsters of Drakkenheim), hide, leather and DDB's unsized record: +1 AC
@@ -32,7 +33,7 @@ export default class HagStitchedTrollArmor extends DDBEnricherData {
       noeffect: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "@scaling", types: ["healing"] }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemFeature, itemHeal, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Scarlet Scourge (The Griffon's Saddlebag: Book Two): a +1 whip that gains a charge when it hits a
@@ -26,7 +27,7 @@ export default class ScarletScourge extends DDBEnricherData {
         selfTarget: true,
         charges: "1",
         scalingMax: "@item.uses.value",
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

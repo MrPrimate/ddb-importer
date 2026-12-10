@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Djinn and Tonic (The Griffon's Saddlebag: Book Two): the common potion's wind tussles your hair
@@ -50,7 +51,7 @@ export default class DjinnAndTonic extends DDBEnricherData {
         condition: "When the gaseous form ends: each Large or smaller creature within 30 feet of you",
         template: { type: "radius", size: "30" },
         range: { value: null, units: "self" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

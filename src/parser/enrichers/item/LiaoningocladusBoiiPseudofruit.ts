@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Liaoningocladus boii Pseudofruit (Dr Dhrolin's Dictionary of Dinosaurs): the tree yields 1d20
@@ -30,7 +31,7 @@ export default class LiaoningocladusBoiiPseudofruit extends DDBEnricherData {
         condition: "Eat one of the tree's red pseudofruits (it yields 1d20)",
         targetCount: "1",
         range: { value: null, units: "touch" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
   }

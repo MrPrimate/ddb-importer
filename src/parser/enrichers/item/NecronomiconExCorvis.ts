@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivityId, itemProperty, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necronomicon Ex Corvis (Humblewood Campaign Setting): a week's study gives +2 Intelligence and
@@ -49,7 +50,7 @@ export default class NecronomiconExCorvis extends SRDSummonItem {
         condition: "Instead of paying gold to copy a spell from the book into your spellbook; also gives you one level of exhaustion",
         damageParts: [DDBEnricherData.basicDamagePart({ bonus: "1" })],
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

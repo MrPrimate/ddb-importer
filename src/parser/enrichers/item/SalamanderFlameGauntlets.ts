@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Salamander Flame Gauntlets (The Griffon's Saddlebag: Book Two): your unarmed strikes with your hands
@@ -26,7 +27,7 @@ export default class SalamanderFlameGauntlets extends DDBEnricherData {
         data: {
           attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
           range: { value: "30", units: "ft", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })] },
           // attacks stay visible unattuned by default (a magic weapon still swings); this one is the gauntlets' magic
           visibility: { requireMagic: true },

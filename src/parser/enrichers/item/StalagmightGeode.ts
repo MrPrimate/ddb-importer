@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Stalagmight Geode (The Griffon's Saddlebag: Book Two), a +1 greatclub (DDB's) whose crystals grow:
@@ -55,8 +56,8 @@ export default class StalagmightGeode extends DDBEnricherData {
           if (activity.type !== "save") continue;
           activity.name = "Crystal Shrapnel";
           foundry.utils.setProperty(activity, "activation", { type: "special", value: null, condition: "Right after you roll a 12 on the greatclub's d12 damage die: each creature other than you within 5 feet of it. The damage die then becomes a d8 again", override: true });
-          foundry.utils.setProperty(activity, "range", { value: null, units: "self", special: "", override: true });
-          foundry.utils.setProperty(activity, "duration", { value: "", units: "inst", special: "", override: true });
+          foundry.utils.setProperty(activity, "range", selfRange());
+          foundry.utils.setProperty(activity, "duration", instantDuration());
         }
       },
     };

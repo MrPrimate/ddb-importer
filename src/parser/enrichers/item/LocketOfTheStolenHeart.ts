@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Locket of the Stolen Heart (The Griffon's Saddlebag: Book Two): immunity to being charmed while worn
@@ -18,7 +19,7 @@ export default class LocketOfTheStolenHeart extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // the curse outlasts the attunement
         visibility: { requireMagic: false },
       },

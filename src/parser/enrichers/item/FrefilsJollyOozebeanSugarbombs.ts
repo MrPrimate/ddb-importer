@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
 import { upsetStomachEffect, upsetStomachSave } from "./_Sugarbomb";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Frefil's Jolly Oozebean Sugarbombs (The Griffon's Saddlebag: Book One): opening a pack rolls 4d8 for
@@ -45,14 +46,14 @@ export default class FrefilsJollyOozebeanSugarbombs extends DDBEnricherData {
         activationType: "bonus",
         condition: "Eat a red oozebean",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemProperty("Acid Grip", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Under a blue oozebean: you successfully grapple a creature, or it successfully grapples you",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "acid" })],
         range: { value: null, units: "spec", special: "The grappling or grappled creature" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       upsetStomachSave(),
     ];

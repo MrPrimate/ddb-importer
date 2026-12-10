@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Overshield (The Griffon's Saddlebag: Book One): +1 AC on top of the Shield's bonus (DDB's), +2 while
@@ -22,7 +23,7 @@ export default class Overshield extends DDBEnricherData {
       overrideTarget: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "8", type: "temphp" }),
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

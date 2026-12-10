@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Enzymatic Gastrostaff (The Griffon's Saddlebag: Book Two): acid resistance while held and an extra
@@ -21,7 +22,7 @@ export default class EnzymaticGastrostaff extends WeaponProperties {
       condition: "At the start of each of the enlarged creature's turns",
       range: enlarged,
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
     return [
       {
@@ -37,7 +38,7 @@ export default class EnzymaticGastrostaff extends WeaponProperties {
         range: enlarged,
         // dnd5e reads the level from its own Exhaustion condition, which an applied status effect isn't
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fool's Blade (The Book of Many Things), the root and its swords (exact-name hints: a "Fool's "
@@ -19,7 +20,7 @@ export default class FoolsBlade extends DDBEnricherData {
 
   /** The parse gave the sword's attack the feint's "until the start of your next turn". */
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { data: { duration: instantDuration() } };
   }
 
   /** DDB's ammunition-typed root parses Misdirect as its only activity; it is rebuilt below. */
@@ -45,7 +46,7 @@ export default class FoolsBlade extends DDBEnricherData {
         range: { value: "60", units: "ft" },
         uses: { max: "1", period: "dawn" },
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: instantDuration() },
       }),
     ];
   }

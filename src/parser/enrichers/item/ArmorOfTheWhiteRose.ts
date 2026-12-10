@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Armor of the White Rose (Book of Ebon Tides), every armor record: DDB's immunities and
@@ -21,13 +22,13 @@ export default class ArmorOfTheWhiteRose extends DDBEnricherData {
         condition: "When you hit with a melee attack",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["necrotic"] })],
         noeffect: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemActivity("Devour the Soul", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         noeffect: true,
         data: {
           healing: DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["healing"] }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         activationOverride: { type: "special", value: null, condition: `When the soul-devouring strike hits. ${ArmorOfTheWhiteRose.OVERFLOW}` },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Leather Golem Armor (Lost Laboratory of Kwalish): +1 AC (DDB's magical bonus) and +1 to saves
@@ -22,7 +23,7 @@ export default class LeatherGolemArmor extends DDBEnricherData {
         activationCondition: "Whenever you take lightning damage",
         data: {
           healing: DDBEnricherData.basicDamagePart({ bonus: "5", types: ["temphp"], scalingMode: "none" }),
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
       itemActivity(LeatherGolemArmor.AVERSION, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -32,7 +33,7 @@ export default class LeatherGolemArmor extends DDBEnricherData {
       }),
       itemActivity("Curse: Berserk", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "While cursed, a critical hit is made against you: on a 6 you go berserk and the armor can't be removed",
-        data: { roll: { formula: "1d6", prompt: false, visible: true, name: "Berserk" }, duration: { value: "", units: "inst", special: "", override: true } },
+        data: { roll: { formula: "1d6", prompt: false, visible: true, name: "Berserk" }, duration: instantDuration() },
       }),
     ];
   }

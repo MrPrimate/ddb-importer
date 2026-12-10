@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 type TMaskProperty = "lingeringShock" | "dragonFire" | "wintersFury";
 
@@ -7,7 +8,7 @@ type TMaskProperty = "lingeringShock" | "dragonFire" | "wintersFury";
 type TMaskActivity = Exclude<TMaskProperty, "wintersFury">;
 
 // the description's first duration is Dragon Sight's 5 minutes, which the other uses must not take
-const INSTANT = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+const INSTANT = { duration: instantDuration() } as Partial<I5eActivity>;
 
 /**
  * The Tyranny of Dragons dragon masks (Black, Blue, Green, Red, White) and the Mask of the Dragon

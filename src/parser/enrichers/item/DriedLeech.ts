@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dried Leech (The Book of Many Things), the root and its ammunition records (the hint): on a hit with
@@ -20,7 +21,7 @@ export default class DriedLeech extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "The attached target", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

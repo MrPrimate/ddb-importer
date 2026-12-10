@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of Sunrise (Flee, Mortals!): a bonus action toggles red light (10 feet bright, 10 more dim),
@@ -34,7 +35,7 @@ export default class EyeOfSunrise extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 5, denomination: 6, types: ["force"] }),
           ],
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -50,7 +51,7 @@ export default class EyeOfSunrise extends DDBEnricherData {
         ],
         noeffect: true,
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           // the objects in the explosion's cone, which the explosion already placed
           target: {
             override: true,

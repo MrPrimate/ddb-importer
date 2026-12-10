@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hither-Thither Staff (Legendary Magic Items): a quarterstaff with 4 charges (1d4 at dawn, DDB's),
@@ -11,7 +12,7 @@ export default class HitherThitherStaff extends DDBEnricherData {
 
   /** The parse gave the staff's attack the portals' duration. */
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

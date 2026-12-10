@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Glamsyni Shield (Northlands Sagas): while wielding it, a Reaction teleports you up to 10 feet to an
@@ -23,7 +24,7 @@ export default class GlamsyniShield extends DDBEnricherData {
       targetType: "self",
       data: {
         range: { value: "10", units: "ft", special: "", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

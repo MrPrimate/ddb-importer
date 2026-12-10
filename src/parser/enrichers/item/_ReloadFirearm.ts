@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { hasItemSource, itemActivity, itemText, itemUses } from "./_ItemActivities";
 import { restrictedAttacksSpendShot } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Magazine counts belong only to the firearm definitions with the Reload property: the DMG firearms
@@ -78,7 +79,7 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "-@item.uses.spent",
         // otherwise a duration parsed from the gun's text (Pump Shotgun's round) lands on the reload
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
     if (this.bonusActionReload) {
@@ -87,7 +88,7 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "-@item.uses.spent",
         // otherwise a duration parsed from the gun's text (Pump Shotgun's round) lands on the reload
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }));
     }
     const source = (this.ddbParser as DDBItem).ddbDefinition;

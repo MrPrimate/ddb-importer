@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hatred, the Wrathful Edge (The Griffon's Saddlebag: Book Two): a +3 sentient greataxe (DDB's)
@@ -35,7 +36,7 @@ export default class HatredTheWrathfulEdge extends DDBEnricherData {
         activationType: "special",
         condition: "When you reduce a living creature to 0 hit points with the axe: enter the fire or lightning damage that attack dealt as the situational bonus",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemProperty("Explosive Rage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Barbarian only: the first time you enter a rage after finishing a short or long rest, up to 6 creatures of your choice within 10 feet of you take the damage (choose fire or lightning)",
@@ -43,7 +44,7 @@ export default class HatredTheWrathfulEdge extends DDBEnricherData {
         targetCount: "6",
         range: { value: "10", units: "ft" },
         uses: { max: "1", period: "sr" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemActivity("Raging Retribution", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationCondition: "While raging: a creature that touches you or hits you with a melee attack while within 5 feet of you takes the damage (choose fire or lightning)",
@@ -52,7 +53,7 @@ export default class HatredTheWrathfulEdge extends DDBEnricherData {
         data: {
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: HatredTheWrathfulEdge.TYPES })] },
           range: { value: "5", units: "ft", special: "", override: true },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
     ];

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Harm (Grim Hollow Campaign Guide): roll 1d4, which becomes your new Hit Point total (set
@@ -17,7 +18,7 @@ export default class PotionOfHarm extends DDBEnricherData {
       activationCondition: "Your Hit Point total becomes the roll. A creature at 0 Hit Points instead suffers a Death Saving Throw failure and begins dying if it is Stable",
       data: {
         roll: { prompt: false, visible: true, formula: "1d4", name: "New Hit Point Total" },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

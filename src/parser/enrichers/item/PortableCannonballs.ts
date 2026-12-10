@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Portable Cannonballs (Valda's Spire of Secrets: Player Pack): twenty iron balls. Poured out as a
@@ -32,7 +33,7 @@ export default class PortableCannonballs extends DDBEnricherData {
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["bludgeoning"] })],
         },
         range: { value: null, units: "spec", special: "The path of the rolling cannonballs", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         target: { override: true, affects: { type: "creature", count: "", choice: false, special: "Each creature in the cannonballs' path" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };
@@ -47,7 +48,7 @@ export default class PortableCannonballs extends DDBEnricherData {
         template: { type: "square", size: "10" },
         range: { value: "10", units: "ft" },
         data: {
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
           behaviors: [
             DDBEnricherData.BehaviorHelper.activity({
               events: ["tokenEnter"],
@@ -62,7 +63,7 @@ export default class PortableCannonballs extends DDBEnricherData {
         condition: "A creature moving across the poured ball bearings; a failure knocks it Prone",
         save: { ability: ["dex"], formula: "10" },
         range: { value: null, units: "self" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
       itemFeature("Expand into Cannonballs", {
         activationType: "bonus",
@@ -75,7 +76,7 @@ export default class PortableCannonballs extends DDBEnricherData {
         range: { value: null, units: "spec", special: "The creature the ball hits" },
         noeffect: true,
         // it replaces the hit's damage, so it rolls as a critical when the attack crits
-        data: { damage: { critical: { allow: true } }, duration: { value: "", units: "inst", special: "", override: true } },
+        data: { damage: { critical: { allow: true } }, duration: instantDuration() },
       }),
     ];
   }

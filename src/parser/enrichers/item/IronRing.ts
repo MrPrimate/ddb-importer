@@ -1,5 +1,6 @@
 import { itemUses } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Iron Ring (Flee, Mortals!): an action and the passphrase teleport you into the Cyst, or within it
@@ -21,7 +22,7 @@ export default class IronRing extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

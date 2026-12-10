@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Veil of the Weeping Widow (The Crooked Moon Part One), a relic whose Wisdom check and save bonus
@@ -31,7 +32,7 @@ export default class VeilOfTheWeepingWidow extends CrookedMoonRelic {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     const activities: IDDBAdditionalActivity[] = [];
     if (this.veryRare) {
       activities.push(itemProperty("Psychic Shock", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

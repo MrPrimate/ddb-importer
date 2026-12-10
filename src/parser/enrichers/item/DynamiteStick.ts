@@ -1,8 +1,9 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 // the 2014 text's longer fuse ("usually 1 to 6 rounds") otherwise parses as the explosion's duration
-const INSTANT: I5eActivityDuration = { value: "", units: "inst", special: "", override: true };
+const INSTANT: I5eActivityDuration = instantDuration();
 
 /**
  * Dynamite Stick (2024) and Dynamite (Stick) (2014): the 5-foot sphere burst the parser leaves off the

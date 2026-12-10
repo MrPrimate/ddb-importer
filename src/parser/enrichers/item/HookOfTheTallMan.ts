@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hook of the Tall Man (The Crooked Moon Part One), a relic war pick whose +1 to +3 is DDB's magic
@@ -40,7 +41,7 @@ export default class HookOfTheTallMan extends CrookedMoonRelic {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const instant = { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>;
+    const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     const activities: IDDBAdditionalActivity[] = [
       itemProperty(HookOfTheTallMan.SNARE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], calculation: "str" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { noExtraAttackDamage } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bow of Four, in the Player Pack (150, 2014 rules) and the Campaign Guide (208, 2024 rules): while
@@ -24,7 +25,7 @@ export default class BowOfFour extends DDBEnricherData {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: this.is2014 ? 2 : 4, denomination: 8, types: [damageType] })],
         },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         // the arrows exist only through the bow's magic
         visibility: { requireMagic: true },
       },
@@ -34,7 +35,7 @@ export default class BowOfFour extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     const plain = noExtraAttackDamage();
     // the parse gives the bow's own attack the arrows' summoning duration
-    return { ...plain, data: { ...plain.data, duration: { value: "", units: "inst", special: "", override: true } } };
+    return { ...plain, data: { ...plain.data, duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

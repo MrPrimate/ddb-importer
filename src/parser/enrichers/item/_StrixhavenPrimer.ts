@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Strixhaven college primers (Strixhaven: A Curriculum of Chaos): 3 charges regaining 1d3 at
@@ -41,7 +42,7 @@ export default abstract class StrixhavenPrimer extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         roll: { prompt: false, visible: true, formula: "1d4", name: "Primer Bonus" },
       },
     };
@@ -59,7 +60,7 @@ export default abstract class StrixhavenPrimer extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }),
     ];

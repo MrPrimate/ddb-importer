@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 interface IPaintedStone {
   /** what the stone does, for its effect */
@@ -128,7 +129,7 @@ export default class PaintedStones extends DDBEnricherData {
           itemActivity("Magical Spike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
             data: {
               damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["force"] })] },
-              duration: { value: "", units: "inst", special: "", override: true },
+              duration: instantDuration(),
             },
           }, {
             activationOverride: { type: "reaction", value: 1, condition: "While the umber stone's effect lasts; the spike hits automatically" },
@@ -141,7 +142,7 @@ export default class PaintedStones extends DDBEnricherData {
           itemActivity(PaintedStones.BEARS_ENDURANCE, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
             data: {
               healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["temphp"], scalingMode: "none" }),
-              duration: { value: "", units: "inst", special: "", override: true },
+              duration: instantDuration(),
             },
           }, {
             activationOverride: { type: "special", value: null, condition: "When you choose Bear's Endurance as one of the mustard stone's two benefits" },
@@ -152,7 +153,7 @@ export default class PaintedStones extends DDBEnricherData {
           itemActivity("Life Drain", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
             data: {
               healing: DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["healing"] }),
-              duration: { value: "", units: "inst", special: "", override: true },
+              duration: instantDuration(),
             },
           }, {
             activationOverride: { type: "special", value: null, condition: "While the bone stone's effect lasts, each time you damage a creature with a weapon or spell attack" },

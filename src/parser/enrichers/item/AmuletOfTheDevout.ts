@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Amulet of the Devout (Tasha's Cauldron of Everything), the root and the +1 to +3 records: a holy
@@ -18,7 +19,7 @@ export default class AmuletOfTheDevout extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

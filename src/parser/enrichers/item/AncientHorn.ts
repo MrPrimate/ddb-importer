@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ancient Horn (Dr Dhrolin's Dictionary of Dinosaurs): a Bard's spellcasting focus (described).
@@ -23,7 +24,7 @@ export default class AncientHorn extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "Anywhere in the multiverse", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
   }

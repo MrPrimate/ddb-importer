@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SwordOfSharpness from "./SwordOfSharpness";
 import { itemActivity, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tearulai (Waterdeep: Dungeon of the Mad Mage), a sentient sword of sharpness: hitting an object
@@ -37,7 +38,7 @@ export default class Tearulai extends SwordOfSharpness {
       activationCondition: "An evil creature that tries to attune to the sword",
       data: {
         damage: { includeBase: false, parts },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
         visibility: { requireMagic: false },
       },
     }, {

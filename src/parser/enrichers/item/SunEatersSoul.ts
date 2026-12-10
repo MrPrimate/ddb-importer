@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sun Eater's Soul (Flee, Mortals!): two features, each three times per dusk on its own uses. A
@@ -25,7 +26,7 @@ export default class SunEatersSoul extends DDBEnricherData {
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
         uses: SunEatersSoul.USES,
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
@@ -37,7 +38,7 @@ export default class SunEatersSoul extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           uses: SunEatersSoul.USES,
-          duration: { value: "", units: "inst", special: "", override: true },
+          duration: instantDuration(),
         },
       }, {
         generateHealing: true,

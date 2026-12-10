@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Blade of the Medusa (Lost Laboratory of Kwalish), one record per sword: on a 20 on the attack
@@ -19,7 +20,7 @@ export default class BladeOfTheMedusa extends DDBEnricherData {
 
   // the parse reads a duration from the property text onto the weapon attack
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get addAutoAdditionalActivities(): boolean {

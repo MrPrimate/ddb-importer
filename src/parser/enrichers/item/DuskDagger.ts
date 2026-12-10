@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dusk Dagger (The Griffon's Saddlebag: Book Two), every rarity and the root: a hit on a creature
@@ -18,7 +19,7 @@ export default class DuskDagger extends WeaponProperties {
       // a thrown dagger hits at range too
       range: { value: null, units: "spec", special: "The creature hit" },
       noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
+      data: { duration: instantDuration() },
     });
   }
 

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Ruling (Quests from the Infinite Staircase): a quarterstaff that, as an action while held,
@@ -30,7 +31,7 @@ export default class StaffOfRuling extends SRDSummonItem {
 
   /** The parse gave the staff's attack the thunderclap's turn. */
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { duration: { value: "", units: "inst", special: "", override: true } } };
+    return { primaryOnly: true, data: { duration: instantDuration() } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -71,7 +72,7 @@ export default class StaffOfRuling extends SRDSummonItem {
         condition: "The orb detonates: add 2d6 for each of your turns it lasted without detonating, to 10d6; end your concentration on the orb",
         template: { type: "sphere", size: "20", count: "1" },
         range: { value: null, units: "spec" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: instantDuration() },
       }),
       ...summons,
       itemProperty(StaffOfRuling.THUNDER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {

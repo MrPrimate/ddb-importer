@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Spirit Repellent (Obojima: Tales from the Tall Grass): imbibed, or poured on a 1-foot square, it makes
@@ -19,7 +20,7 @@ export default class SpiritRepellent extends DDBEnricherData {
       overrideTarget: true,
       activationCondition: "Each spirit of challenge rating 5 or lower within 30 feet of you; one that moves within range later saves then",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "Each spirit of challenge rating 5 or lower" },

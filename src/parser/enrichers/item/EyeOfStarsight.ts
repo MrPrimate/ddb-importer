@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of Starsight (Humblewood Tales): 3 charges, 1d3 at dusk (DDB's). Cosmic Insight is DDB's
@@ -16,7 +17,7 @@ export default class EyeOfStarsight extends DDBEnricherData {
       activationCondition: "After you roll a skill check, attack roll or saving throw but before the outcome is determined: reroll it and take the new result. Not while the orb is outside the amulet",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }

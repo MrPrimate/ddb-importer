@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemText } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ashbringer (World of Warcraft: Icecrown Citadel), the family record and its True State and
@@ -28,7 +29,7 @@ export default class Ashbringer extends DDBEnricherData {
       itemHeal("Steal Life", DDBEnricherData.basicDamagePart({ bonus: "20", types: ["temphp"] }), {
         condition: "Whenever you use Ashbringer to reduce a creature to 0 Hit Points (Corrupted State)",
         selfTarget: true,
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }),
     ];
   }
@@ -54,7 +55,7 @@ export default class Ashbringer extends DDBEnricherData {
             affects: { count: "", type: "creature", choice: true, special: "Each creature of your choice in a 10-foot Emanation originating from the target" },
             template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
           });
-          activity.duration = { value: "", units: "inst", special: "", override: true } as I5eActivity["duration"];
+          activity.duration = instantDuration();
         }
       },
     };

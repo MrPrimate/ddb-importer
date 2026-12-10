@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Einherjar's Drinking Horn (Northlands Worldbook), 6 charges (1d6 at dawn). Drink (1 charge): a
@@ -15,7 +16,7 @@ export default class EinherjarsDrinkingHorn extends DDBEnricherData {
       activationType: "action",
       activationCondition: "Put the horn to your lips: the mead sustains the drinker for a day",
       overrideActivation: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: instantDuration() } as Partial<I5eActivity>,
     };
   }
 
@@ -25,7 +26,7 @@ export default class EinherjarsDrinkingHorn extends DDBEnricherData {
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "6",
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: { type: "action", value: 1, condition: "Drink deeply: the mead sustains the drinker for a day and removes 1 Exhaustion level (Remove Exhaustion). A creature can't benefit from this reduction more than two days in a row" },
       }),
@@ -34,7 +35,7 @@ export default class EinherjarsDrinkingHorn extends DDBEnricherData {
         noConsumeTargets: false,
         // a positive attribute cost subtracts, lowering the level by 1
         additionalConsumptionTargets: [{ type: "attribute", target: "attributes.exhaustion", value: "1", scaling: { mode: "", formula: "" } }],
-        data: { duration: { value: "", units: "inst", special: "", override: true } },
+        data: { duration: instantDuration() },
       }, {
         activationOverride: { type: "special", value: null, condition: "You drank from the Feast and have at least 1 Exhaustion level; for another drinker, lower their Exhaustion by hand" },
       }),

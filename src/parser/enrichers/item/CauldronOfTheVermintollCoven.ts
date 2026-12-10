@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivityId, itemFeature, itemHeal, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cauldron of the Vermintoll Coven (The Crooked Moon Part One), a relic: a Spellcasting Focus whose
@@ -48,7 +49,7 @@ export default class CauldronOfTheVermintollCoven extends CrookedMoonRelic {
         condition: cookpotCondition,
         targetCount: "10",
         range: { value: null, units: "spec", special: "Creatures that eat the food" },
-        data: { duration: { value: "", units: "inst", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
     if (this.veryRare) {
