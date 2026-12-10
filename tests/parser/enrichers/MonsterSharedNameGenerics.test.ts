@@ -113,6 +113,19 @@ import FeedOnTheCrowd from "../../../src/parser/enrichers/monster/MasterOfCruelt
 import VoiceOfLife from "../../../src/parser/enrichers/monster/Trostani/VoiceOfLife";
 import MoltenForm from "../../../src/parser/enrichers/monster/CinderslagElemental/MoltenForm";
 import ForcedObedience from "../../../src/parser/enrichers/monster/ObzedatGhost/ForcedObedience";
+import FeyPresence from "../../../src/parser/enrichers/monster/MaryGreymalkin/FeyPresence";
+import FragileBones from "../../../src/parser/enrichers/monster/OozeFolk/FragileBones";
+import IndependentTentacles from "../../../src/parser/enrichers/monster/ClockworkKraken/IndependentTentacles";
+import NotDeadYet from "../../../src/parser/enrichers/monster/DonJonRaskin/NotDeadYet";
+import CargoHauler from "../../../src/parser/enrichers/monster/PirateBosun/CargoHauler";
+import FadingEyesight from "../../../src/parser/enrichers/monster/Sauriv/FadingEyesight";
+import EyeOfCorruption from "../../../src/parser/enrichers/monster/MrDory/EyeOfCorruption";
+import LightOfSekolah from "../../../src/parser/enrichers/monster/SahuaginDeepDiver/LightOfSekolah";
+import Roooooglog from "../../../src/parser/enrichers/monster/BullywugCroaker/Roooooglog";
+import CroakedDecree from "../../../src/parser/enrichers/monster/BullywugRoyal/CroakedDecree";
+import WarpShadow from "../../../src/parser/enrichers/monster/MonstrousPeryton/WarpShadow";
+import FallingApart from "../../../src/parser/enrichers/monster/SkeletalJuggernaut/FallingApart";
+import CurseCrossReference from "../../../src/parser/enrichers/monster/Generic/CurseCrossReference";
 import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -2267,5 +2280,161 @@ describe("ObzedatGhost ForcedObedience", () => {
     expect(marker.duration.expiry).toBe("targetEnd");
     expect(marker.statuses).toEqual([]);
     expect(other.duration.expiry).toBeUndefined();
+  });
+});
+
+describe("MaryGreymalkin FeyPresence", () => {
+  it("offers Frightened beside the parser's Charmed until the end of her next turn", () => {
+    const e = feature(FeyPresence, "Fey Presence", "Test Presence. Each creature saves or become charmed or frightened by her (her choice) until the end of her next turn.");
+    expect(e.effects).toMatchObject([{ name: "Status: Frightened", statuses: ["frightened"], options: { expiry: "sourceEnd" } }]);
+    expect(e.activity).toMatchObject({ data: { midiProperties: { chooseEffects: true } } });
+  });
+
+  it("adds nothing to a single condition", () => {
+    expect(feature(FeyPresence, "Fey Presence", "Test Presence. Each creature saves or become charmed.").effects).toEqual([]);
+  });
+});
+
+describe("OozeFolk FragileBones and ClockworkKraken IndependentTentacles", () => {
+  it("build no activity for a damage threshold trait", () => {
+    expect(feature(FragileBones, "Fragile Bones", "Test Bones. Past every 3 damage, its walking speed is reduced by 10 feet.").type).toBe("none");
+    expect(feature(IndependentTentacles, "Independent Tentacles", "Test Tentacles. Any test tentacle is destroyed if it takes more than 9 damage.").type).toBe("none");
+  });
+
+  it("keep the parser's activity for other wording", () => {
+    expect(feature(FragileBones, "Fragile Bones", "Test Bones. It takes 5 damage.").type).toBeNull();
+    expect(feature(IndependentTentacles, "Independent Tentacles", "Test Tentacles. It takes 20 damage.").type).toBeNull();
+  });
+});
+
+describe("DonJonRaskin NotDeadYet", () => {
+  it("applies attack advantage to himself until the end of his next turn", () => {
+    const e = feature(NotDeadYet, "Not Dead Yet", "Test Yet. Once knocked out, the test captain stands back up and gains advantage on attack rolls until the end of his next turn.");
+    expect(e.activity).toMatchObject({ targetType: "self", rangeSelf: true });
+    expect(e.effects).toMatchObject([{ name: "Not Dead Yet", options: { expiry: "sourceEnd" } }]);
+    expect(e.effects[0].changes).toEqual([ChangeHelper.ruleAdvantageChange("attack")]);
+  });
+
+  it("changes nothing without the advantage", () => {
+    const e = feature(NotDeadYet, "Not Dead Yet", "Test Yet. The test captain stands back up.");
+    expect(e.activity).toBeNull();
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("PirateBosun CargoHauler and Sauriv FadingEyesight", () => {
+  it("transfer the named check advantage and skill disadvantage", () => {
+    const hauler = feature(CargoHauler, "Cargo Hauler", "Test Hauler. The test bosun has advantage on Strength checks.").effects;
+    expect(hauler).toMatchObject([{ options: { transfer: true } }]);
+    expect(hauler[0].changes).toEqual([ChangeHelper.advantageAbilityCheckChange("str")]);
+    const eyesight = feature(FadingEyesight, "Fading Eyesight", "Test Eyesight. It has disadvantage on all Wisdom (Perception) checks.").effects;
+    expect(eyesight).toMatchObject([{ options: { transfer: true } }]);
+    expect(eyesight[0].changes).toEqual([ChangeHelper.disadvantageSkillChange("prc")]);
+  });
+
+  it("add nothing for other wording", () => {
+    expect(feature(CargoHauler, "Cargo Hauler", "Test Hauler. It carries crates.").effects).toEqual([]);
+    expect(feature(FadingEyesight, "Fading Eyesight", "Test Eyesight. Its sight fades.").effects).toEqual([]);
+  });
+});
+
+describe("MrDory EyeOfCorruption", () => {
+  it("adds the two vulnerabilities for 1 minute", () => {
+    const [effect] = feature(EyeOfCorruption, "Eye of Corruption", "Test Eye. On a failed save, it takes damage and then gains vulnerability to both necrotic and poison damage for 1 minute.").effects;
+    expect(effect.options).toMatchObject({ durationSeconds: 60 });
+    expect(effect.changes).toEqual([ChangeHelper.damageVulnerabilityChange("necrotic"), ChangeHelper.damageVulnerabilityChange("poison")]);
+  });
+});
+
+describe("SahuaginDeepDiver LightOfSekolah", () => {
+  it("makes the save a radius around the diver", () => {
+    const e = feature(LightOfSekolah, "Light of Sekolah", "Test Light. Any creature within 25 feet of the test diver that can see the light saves or is charmed.");
+    expect(e.activity).toMatchObject({ rangeSelf: true, overrideTarget: true, data: { target: { template: { type: "radius", size: "25" }, affects: { type: "creature" } } } });
+  });
+
+  it("adds Incapacitated to the parser's Charmed effect", async () => {
+    const e = feature(LightOfSekolah, "Light of Sekolah", "Test Light. A creature saves or is charmed. A creature charmed in this way is incapacitated.");
+    const charmed: Record<string, any> = { name: "Status: Charmed", statuses: ["charmed"] };
+    const other: Record<string, any> = { name: "Other", statuses: [] };
+    e.document = { system: { activities: {} }, effects: [charmed, other] };
+    await e.cleanup();
+    expect(charmed.statuses).toEqual(["charmed", "incapacitated"]);
+    expect(other.statuses).toEqual([]);
+  });
+});
+
+describe("BullywugCroaker Roooooglog", () => {
+  it("heals allies with the temporary hit points", () => {
+    const e = feature(Roooooglog, "Rooooo-glog", "Test Song. Each ally within 30 feet that can hear it gains 10 temporary hit points.");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ targetType: "ally", data: { healing: { bonus: "10", types: ["temphp"] } } });
+  });
+
+  it("changes nothing without the grant", () => {
+    expect(feature(Roooooglog, "Rooooo-glog", "Test Song. It sings.").type).toBeNull();
+  });
+});
+
+describe("BullywugRoyal CroakedDecree", () => {
+  it("gives allies advantage on the first attack roll of their next turn", () => {
+    const e = feature(CroakedDecree, "Croaked Decree", "Test Decree. Each ally that can hear it has advantage on its first attack roll on its next turn.");
+    expect(e.activity).toMatchObject({ targetType: "ally" });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ daeSpecialDurations: ["1Attack"], options: { expiry: "targetEnd" } });
+    expect(effect.changes).toEqual([ChangeHelper.ruleAdvantageChange("attack")]);
+  });
+});
+
+describe("MonstrousPeryton WarpShadow", () => {
+  const text = "Test Shadow. It chooses up to three creatures within 60 feet. Each must save or become cursed. While cursed, whenever it makes an attack roll, an ability check, or a saving throw, it must roll a d4 and subtract that number from the roll.";
+
+  it("targets the chosen creatures without a template", () => {
+    expect(feature(WarpShadow, "Warp Shadow", text).activity).toMatchObject({ targetType: "creature", targetCount: "3", noTemplate: true });
+  });
+
+  it("puts the die penalty on the parser's Cursed effect", async () => {
+    const e = feature(WarpShadow, "Warp Shadow", text);
+    const cursed: Record<string, any> = { name: "Status: Cursed", statuses: ["cursed"], system: { changes: [] } };
+    e.document = { system: { activities: {} }, effects: [cursed] };
+    await e.cleanup();
+    expect(cursed.system.changes).toEqual(["attack", "check", "save"].map((category) => ChangeHelper.ruleBonusChange(category as TRuleChangeCategory, "-1d4")));
+  });
+
+  it("changes nothing without the penalty", () => {
+    expect(feature(WarpShadow, "Warp Shadow", "Test Shadow. It chooses up to three creatures.").activity).toBeNull();
+  });
+});
+
+describe("SkeletalJuggernaut FallingApart", () => {
+  it("makes the hurt-only start of turn loss a special activation", () => {
+    const e = feature(FallingApart, "Falling Apart", "Test Apart. When the test golem does not have all of its hit points at the start of its turn, it crumbles a little.");
+    expect(e.activity).toMatchObject({ activationType: "special", activationCondition: "Start of its turn, while below its hit point maximum", overrideActivation: true });
+  });
+
+  it("changes nothing for other wording", () => {
+    expect(feature(FallingApart, "Falling Apart", "Test Apart. It crumbles.").activity).toBeNull();
+  });
+});
+
+describe("CurseCrossReference", () => {
+  const ddbMonster = (specialTraitsDescription: string) => ({ ddbMonster: { source: { specialTraitsDescription, actionsDescription: "" } } });
+
+  it("puts the curse trait's save penalty on the weapon's Cursed effect", async () => {
+    const e = feature(CurseCrossReference, "Test Blade", "Test Blade. Hit: the target is cursed for 1 minute (see Test Curse).",
+      ddbMonster("<p>Test Curse. Creatures that are cursed by the knight (see Test Blade) have Disadvantage on Wisdom and Intelligence saving throws.</p>"));
+    const cursed: Record<string, any> = { name: "Status: Cursed", statuses: ["cursed"], system: { changes: [] } };
+    const other: Record<string, any> = { name: "Other", statuses: [], system: { changes: [] } };
+    e.document = { system: { activities: {} }, effects: [cursed, other] };
+    await e.cleanup();
+    expect(cursed.system.changes).toEqual([ChangeHelper.disadvantageAbilitySaveChange("wis"), ChangeHelper.disadvantageAbilitySaveChange("int")]);
+    expect(other.system.changes).toEqual([]);
+  });
+
+  it("changes nothing when no trait names the weapon", async () => {
+    const e = feature(CurseCrossReference, "Test Blade", "Test Blade. Hit: the target is cursed.", ddbMonster("<p>Test Curse. Creatures that are cursed by the knight (see Other Blade) have Disadvantage on Wisdom saving throws.</p>"));
+    const cursed: Record<string, any> = { name: "Status: Cursed", statuses: ["cursed"], system: { changes: [] } };
+    e.document = { system: { activities: {} }, effects: [cursed] };
+    await e.cleanup();
+    expect(cursed.system.changes).toEqual([]);
   });
 });

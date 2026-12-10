@@ -31,6 +31,7 @@ export { default as Counterattack } from "./Counterattack";
 export { default as CreatureTypeExtraDamage } from "./CreatureTypeExtraDamage";
 export { default as Crush } from "./Crush";
 export { default as CurlUp } from "./CurlUp";
+export { default as CurseCrossReference } from "./CurseCrossReference";
 export { default as DamageAura } from "./DamageAura";
 export { default as DarkDevotion } from "./DarkDevotion";
 export { default as DarklordRestoration } from "./DarklordRestoration";
