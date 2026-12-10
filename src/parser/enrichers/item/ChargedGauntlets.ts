@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Charged Gauntlets (Monsters of Drakkenheim): each Unarmed Strike hit while attuned gives a charge,
@@ -48,7 +48,7 @@ export default class ChargedGauntlets extends DDBEnricherData {
         activationType: "special",
         activationCondition: "Enchant your Unarmed Strike: Charged while the gauntlets hold 1 to 4 charges, Overcharged at 5 or more. Remove the enchantment when they're empty",
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           restrictions: { type: "weapon", allowMagical: true },
         },
       }),

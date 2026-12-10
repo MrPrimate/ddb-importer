@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 const SEASONS = [
   { season: "Spring", type: "radiant" },
@@ -36,7 +37,7 @@ export default class SignetRingsOfTheFeyCourt extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "1", units: "round", special: "", override: true },
+        duration: activityDuration({ units: "round", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, srdWeaponForms } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Mercurial Form (Tal'Dorei Campaign Setting Reborn): a steel rod, stubbed as an improvised
@@ -94,7 +95,7 @@ export default class RodOfMercurialForm extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you name another weapon or it turns back into the rod", override: true },
+          duration: specialDuration("Until you name another weapon or it turns back into the rod"),
         },
         func: async () => {
           this.forms = await srdWeaponForms({ is2014: this.is2014 ?? false, typeValues: ["simpleM", "martialM", "simpleR", "martialR"] });

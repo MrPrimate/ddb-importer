@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Fungal Symbiosis (Heliana's Guide to Monster Hunting: Part 2). Grow Mushrooms is the roll
@@ -58,7 +58,7 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const minute = { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>;
+    const minute = { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>;
     const result: IDDBAdditionalActivity[] = [
       itemFeature("Grow Mushrooms", {
         condition: "You finish a long rest wearing the ring: roll twice (four times while attuned) for the mushrooms that grow on that limb. They last until your next long rest, and lose their magic 10 minutes after being plucked (plucking is part of the action to use one)",

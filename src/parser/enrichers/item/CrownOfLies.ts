@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of Lies (Vecna: Eve of Ruin): while attuned, as an action, take the exact appearance and voice
@@ -17,7 +18,7 @@ export default class CrownOfLies extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you die, your attunement ends, or you transform again", override: true },
+        duration: specialDuration("Until you die, your attunement ends, or you transform again"),
       },
     };
   }

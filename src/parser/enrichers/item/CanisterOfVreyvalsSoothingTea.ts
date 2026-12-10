@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Canister of Vreyval's Soothing Tea (The Griffon's Saddlebag: Book Two): 2d4 + 2 bags of tea when
@@ -30,7 +30,7 @@ export default class CanisterOfVreyvalsSoothingTea extends DDBEnricherData {
       targetType: "self",
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "2", types: ["healing"] }),
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

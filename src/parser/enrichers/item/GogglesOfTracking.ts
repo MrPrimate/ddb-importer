@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Goggles of Tracking (Northlands Worldbook), 3 charges (1d3 at dawn): for 1 hour you see tracks
@@ -13,7 +14,7 @@ export default class GogglesOfTracking extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "1", units: "hour", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "hour", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

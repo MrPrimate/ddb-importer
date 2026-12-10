@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Godsteel Worldcarver: a +2 greatsword or longsword with an extra 1d8 radiant on a hit (DDB's
@@ -73,7 +74,7 @@ export default class GodsteelWorldcarver extends WeaponProperties {
             restrictions: { type: "weapon", allowMagical: true },
             enchant: { self: true },
             // stored until retrieved, so the activity must not cap the enchantment
-            duration: { units: "spec" },
+            duration: durationPatch({ units: "spec" }),
           },
         },
       },

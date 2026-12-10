@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Equisetum sp. Potion (Dr Dhrolin's Dictionary of Dinosaurs): brewed from fresh shoots it heals
@@ -24,7 +24,7 @@ export default class EquisetumSpPotion extends DDBEnricherData {
       name: EquisetumSpPotion.DRINK,
       data: {
         ...(this.toxic
-          ? { duration: { value: "24", units: "hour", special: "", override: true } }
+          ? { duration: activityDuration({ units: "hour", value: "24" }) }
           : {
             healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "1", type: "healing" }),
             duration: instantDuration(),

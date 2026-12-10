@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Egg of Primal Water (The Griffon's Saddlebag: Book Two): an action throws the egg at a point within
@@ -21,7 +22,7 @@ export default class EggOfPrimalWater extends DDBEnricherData {
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
         target: { override: true, affects: { type: "", count: "", choice: false, special: "" }, template: { type: "radius", size: "20", units: "ft", count: "", contiguous: false } },
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       },
     };
   }

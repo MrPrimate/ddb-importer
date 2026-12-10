@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Only Members Jacket (Obojima: Tales from the Tall Grass): while wearing it you can use an action to
@@ -19,7 +20,7 @@ export default class OnlyMembersJacket extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you take the jacket off", override: true },
+        duration: specialDuration("Until you take the jacket off"),
       } as Partial<I5eActivity>,
     };
   }

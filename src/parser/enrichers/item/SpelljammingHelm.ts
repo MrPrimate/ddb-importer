@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Spelljamming Helm (Spelljammer: Adventures in Space): attuned and sitting in it, while you
@@ -19,7 +20,7 @@ export default class SpelljammingHelm extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "While you concentrate", concentration: true, override: true },
+        duration: activityDuration({ units: "spec", special: "While you concentrate", concentration: true }),
       },
     };
   }

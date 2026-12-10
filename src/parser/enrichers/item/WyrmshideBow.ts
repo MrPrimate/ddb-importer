@@ -3,6 +3,7 @@ import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { dropAutoChanges, itemActivity, itemActivityId, itemHeal, itemUses, weaponDamageBonus } from "./_ItemActivities";
+import { activityDuration, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Wyrmshide Bow (The Griffon's Saddlebag: Book Two), the root and one record per dragon color: a
@@ -44,7 +45,7 @@ export default class WyrmshideBow extends WeaponProperties {
       condition: "When the cowl forms: 25 temporary hit points, which last for 1 minute",
       selfTarget: true,
       uses: { max: "1", period: "dawn" },
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     // once per cowl: each cowl adds a fresh rider copy, so its one use never comes back
     foundry.utils.setProperty(heal, "overrides.data.uses.recovery", []);
@@ -61,7 +62,7 @@ export default class WyrmshideBow extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you lose all the cowl's temporary hit points" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you lose all the cowl's temporary hit points" }),
         },
       }, {
         activationOverride: {

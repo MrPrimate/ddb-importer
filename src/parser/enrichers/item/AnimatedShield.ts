@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Animated Shield: a Bonus Action animates it for a minute, hovering to protect you as if
@@ -15,7 +16,7 @@ export default class AnimatedShield extends DDBEnricherData {
       activationType: "bonus",
       targetType: "self",
       data: {
-        duration: { value: "1", units: "minute", override: true },
+        duration: durationPatch({ units: "minute", value: "1", override: true }),
       },
     };
   }

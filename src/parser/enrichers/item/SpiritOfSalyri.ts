@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit of Salyri (Obojima: Tales from the Tall Grass): for 24 hours you gain proficiency with one type
@@ -26,7 +27,7 @@ export default class SpiritOfSalyri extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Pick one type of armor",
       data: {
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
         // Midi's automatic application would otherwise apply all four armor types
         midiProperties: { chooseEffects: true },
       } as Partial<I5eActivity>,

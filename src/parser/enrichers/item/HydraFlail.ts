@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Hydra Flail (The Griffon's Saddlebag: Book Two): +2 to damage rolls for each head the flail has,
@@ -25,7 +26,7 @@ export default class HydraFlail extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
         },
       }),
     ];

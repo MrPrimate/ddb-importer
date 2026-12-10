@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, noExtraAttackDamage, weaponDamageBonus } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Warhammer of Eruptions: once smoldering (after its first hit in a combat) it adds 1d6 fire, and
@@ -42,7 +43,7 @@ export default class WarhammerOfEruptions extends WeaponProperties {
           data: {
             restrictions: { type: "weapon", allowMagical: true },
             enchant: { self: true },
-            duration: { value: "3", units: "round" },
+            duration: durationPatch({ units: "round", value: "3" }),
           },
         },
       },

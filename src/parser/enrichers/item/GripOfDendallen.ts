@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Grip of Dendallen (The Griffon's Saddlebag: Book One): while worn, your Unarmed Strikes deal 1d6
@@ -34,7 +34,7 @@ export default class GripOfDendallen extends DDBEnricherData {
       overrideTarget: true,
       data: {
         damage: { onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "piercing" })] },
-        duration: { value: "", units: "spec", special: "Until a Remove Curse spell or similar magic", override: true },
+        duration: specialDuration("Until a Remove Curse spell or similar magic"),
       } as Partial<I5eActivity>,
     };
   }
@@ -45,7 +45,7 @@ export default class GripOfDendallen extends DDBEnricherData {
         noeffect: false,
         activationCondition: "Enchant your Unarmed Strike while you wear the gloves",
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
         },
       }),

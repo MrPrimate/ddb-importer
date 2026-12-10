@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Mask of the Maestro (Grim Hollow Campaign Guide): 3 charges, no recovery stated (DDB's), each
@@ -13,7 +14,7 @@ export default class MaskOfTheMaestro extends DDBEnricherData {
       Polymorph: {
         range: { value: "", units: "self" },
         target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", count: "", contiguous: false, size: "", width: "", height: "", units: "ft" } } as Omit<I5eActivityTarget, "override">,
-        duration: { value: "1", units: "minute", special: "", concentration: true },
+        duration: durationPatch({ units: "minute", value: "1", special: "", concentration: true }),
       },
     });
   }

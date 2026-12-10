@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Bow of Mind Thievery (The Griffon's Saddlebag: Book One): an extra 1d4 psychic on every hit
@@ -22,7 +23,7 @@ export default class BowOfMindThievery extends WeaponProperties {
         condition: "You hit a Humanoid with an arrow fired from the bow: on a failure it is subjected to dominate person as if you cast it, for up to 1 minute, without Concentration",
         range: { value: null, units: "spec", special: "The Humanoid you hit" },
         noeffect: false,
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemFeature("See Through Its Eyes", {
         activationType: "bonus",

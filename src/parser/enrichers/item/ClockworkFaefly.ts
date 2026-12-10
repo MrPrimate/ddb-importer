@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemFeature, ownUseCasts } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Clockwork Faefly (The Griffon's Saddlebag: Book One): two taps (a bonus action) set it hovering 5
@@ -36,7 +37,7 @@ export default class ClockworkFaefly extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until grasped or reduced to 0 Hit Points", override: true },
+        duration: specialDuration("Until grasped or reduced to 0 Hit Points"),
       },
     };
   }

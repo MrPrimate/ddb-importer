@@ -1,6 +1,7 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Coat of the Crest (Tal'Dorei Campaign Setting Reborn): +1 AC (DDB's). 3 charges, 1d3 at dawn (DDB's,
@@ -21,7 +22,7 @@ export default class CoatOfTheCrest extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true },
+        duration: specialDuration("Until the start of your next turn"),
       },
     };
   }

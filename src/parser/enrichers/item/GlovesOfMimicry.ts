@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Gloves of Mimicry (The Griffon's Saddlebag: Book Two): an action casts mage hand at will, and
@@ -67,7 +67,7 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         condition: "Remove a glove and slap a creature you can see with it, challenging it to a duel; the glove then returns to your hand",
         range: { value: "30", units: "ft" },
         charges: "1",
-        data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } },
+        data: { duration: specialDuration("Until the start of your next turn") },
       }),
     ];
   }

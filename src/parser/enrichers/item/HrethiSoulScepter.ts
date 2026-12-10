@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Four charge-fed properties; DDB carries no charges for the rod. The parser's primary becomes
@@ -31,7 +32,7 @@ export default class HrethiSoulScepter extends DDBEnricherData {
         attack: { ability: "none", type: { value: "ranged", classification: "spell" } },
         damage: { includeBase: false },
         range: { override: true, value: "60", units: "ft" },
-        duration: { override: true, value: "", units: "inst" },
+        duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };
   }
@@ -41,7 +42,7 @@ export default class HrethiSoulScepter extends DDBEnricherData {
       regionPlacer("Sandstorm", {
         template: { type: "radius", size: "15" },
         activationCondition: "Heavily obscured for creatures other than you; ordinary projectiles entering it miss",
-        duration: { value: "1", units: "hour", concentration: true },
+        duration: durationPatch({ units: "hour", value: "1", concentration: true }),
         consume: true,
         consumeValue: "5",
         behaviors: [
@@ -65,7 +66,7 @@ export default class HrethiSoulScepter extends DDBEnricherData {
         template: { type: "circle", size: "30" },
         range: "60",
         activationCondition: "Creatures spend 3 feet of movement for every 1 foot moved through the area",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         consumeValue: "3",
         behaviors: [

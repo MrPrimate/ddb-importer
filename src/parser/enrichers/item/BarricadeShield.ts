@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Barricade Shield (The Griffon's Saddlebag: Book One): once per dawn (DDB's use), a Magic action
@@ -20,7 +21,7 @@ export default class BarricadeShield extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

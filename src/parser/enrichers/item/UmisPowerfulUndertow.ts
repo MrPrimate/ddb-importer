@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Umi's Powerful Undertow (Obojima: Tales from the Tall Grass): for 1 hour after drinking it, spells
@@ -23,7 +24,7 @@ export default class UmisPowerfulUndertow extends SRDSummonItem {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Horn of Battle's Call (Northlands Worldbook), once per dawn: up to five allies within 120 feet who
@@ -24,7 +24,7 @@ export default class HornOfBattlesCall extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 120,
       overrideRange: true,
-      data: { duration: { value: "1", units: "round", special: "Until the start of your next turn", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "round", value: "1", special: "Until the start of your next turn" }) } as Partial<I5eActivity>,
     };
   }
 

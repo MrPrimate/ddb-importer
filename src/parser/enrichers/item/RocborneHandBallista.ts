@@ -3,6 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import {
   itemProperty, noExtraAttackDamage, offMidiHitPath, weaponDamageBonus, weaponDamageEnchantment,
 } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Rocborne Hand Ballista (The Griffon's Saddlebag: Book One): a +1 heavy crossbow using twice the
@@ -28,7 +29,7 @@ export default class RocborneHandBallista extends WeaponProperties {
         save: { ability: ["con"], formula: "16" },
         range: { value: null, units: "spec", special: "The creature hit" },
         charges: "1",
-        data: { duration: { value: "1", units: "round", special: "", override: true } },
+        data: { duration: activityDuration({ units: "round", value: "1" }) },
       })),
     ];
   }

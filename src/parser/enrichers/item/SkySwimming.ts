@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Sky Swimming (Obojima: Tales from the Tall Grass): for 10 minutes a Fly Speed of 15 feet with hover,
@@ -18,7 +19,7 @@ export default class SkySwimming extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "10", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "10" }),
       } as Partial<I5eActivity>,
     };
   }

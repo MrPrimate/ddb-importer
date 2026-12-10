@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Belt of the Berserker (Northlands Worldbook). Foolhardy Rage, chosen as you Rage: an extra Bonus
@@ -19,7 +20,7 @@ export default class BeltOfTheBerserker extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "10", units: "minute", special: "While your Rage lasts", override: true },
+        duration: activityDuration({ units: "minute", value: "10", special: "While your Rage lasts" }),
       },
     };
   }

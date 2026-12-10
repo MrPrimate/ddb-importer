@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Circlet of the Huntsman's Third Eye (The Griffon's Saddlebag: Book One): Advantage on Wisdom
@@ -31,7 +31,7 @@ export default class CircletOfTheHuntsmansThirdEye extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

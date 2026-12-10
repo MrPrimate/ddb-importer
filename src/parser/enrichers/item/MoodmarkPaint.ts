@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Moodmark Paint (Guildmasters' Guide to Ravnica): a jar of paint for one creature, dabbed on the
@@ -19,7 +20,7 @@ export default class MoodmarkPaint extends DDBEnricherData {
       noeffect: false,
       data: {
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: {} },
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
 import { noExtraAttackDamage, unrestrictedDamageFormulas, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Volcanic Fury rolls its save as the ground erupts, once per dawn, and leaves the 20-foot cube
@@ -39,7 +40,7 @@ export default class FuriousFlail extends DDBEnricherData {
         template: { type: "cube", size: "20" },
         range: "10",
         activationCondition: "A point within the weapon's reach; each creature in the area other than you",
-        duration: { units: "perm" },
+        duration: durationPatch({ units: "perm" }),
         consume: true,
         save: { ability: ["dex"], dc: "26" },
         damageParts: [

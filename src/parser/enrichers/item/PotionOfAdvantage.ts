@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Advantage (The Wild Beyond the Witchlight): drinking it gives Advantage on one ability
@@ -20,7 +21,7 @@ export default class PotionOfAdvantage extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 const ROSE_THORNS = "Rose Thorns";
 
@@ -37,7 +38,7 @@ export default class TheRoseBasket extends DDBEnricherData {
       regionPlacer("Field of Roses", {
         template: { type: "square", size: "25" },
         activationCondition: "Centred on your location; dismissed as a Bonus Action",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["plants"] }),

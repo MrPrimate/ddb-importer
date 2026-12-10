@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Killskull Longbow of Dread (The Griffon's Saddlebag: Book One): up to 4 charges (DDB's pool), one
@@ -25,7 +26,7 @@ export default class KillskullLongbowOfDread extends WeaponProperties {
         condition: "A creature hit by Dread Shot. It repeats the save at the end of each of its turns, ending the effect on a success",
         save: { ability: ["wis"], formula: "15" },
         range: { value: null, units: "spec", special: "The creature hit" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       })),
       offMidiHitPath(itemFeature("Etch a Line", {
         condition: "You reduce a Small or larger creature to 0 Hit Points with the bow: it gains 1 charge, up to 4",

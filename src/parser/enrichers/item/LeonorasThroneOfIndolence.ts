@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Leonora's Throne of Indolence (Valda's Spire of Secrets: Player Pack): a Magic action and the
@@ -25,7 +26,7 @@ export default class LeonorasThroneOfIndolence extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        duration: { value: "", units: "spec", special: "Until you speak the command word again", override: true },
+        duration: specialDuration("Until you speak the command word again"),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

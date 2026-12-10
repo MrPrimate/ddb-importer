@@ -11,7 +11,7 @@ import {
   shippedItemSpellNames,
   weaponRange,
 } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wave (2014) "functions as a trident of fish command" and can be used "as a cube of force by
@@ -54,7 +54,7 @@ export default class Wave extends DDBEnricherData {
       itemConsumeValue: `${charges}`,
       noTemplate: false,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     }, {
       activationOverride: {

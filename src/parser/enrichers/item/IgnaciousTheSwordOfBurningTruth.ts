@@ -9,6 +9,7 @@ import {
   shippedItemSpellNames,
   weaponDamageBonus,
 } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Ignacious, the Sword of Burning Truth, a sentient Relic of Saint Vitruvio (Dungeons of
@@ -45,7 +46,7 @@ export default class IgnaciousTheSwordOfBurningTruth extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you douse the blade, or drop or sheathe the sword" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you douse the blade, or drop or sheathe the sword" }),
         },
       }),
       ...(shippedItemSpellNames(this).includes(IgnaciousTheSwordOfBurningTruth.SPELL)

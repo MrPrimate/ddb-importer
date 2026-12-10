@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Kinetic Pop (Obojima: Tales from the Tall Grass): poured over a nonmagical weapon, it doubles the
@@ -37,7 +38,7 @@ export default class KineticPop extends DDBEnricherData {
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
         restrictions: { type: "weapon", allowMagical: false },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

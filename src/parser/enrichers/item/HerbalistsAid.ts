@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Herbalist's Aid (Obojima: Tales from the Tall Grass): for the next hour, a +3 bonus to ability
@@ -19,7 +20,7 @@ export default class HerbalistsAid extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shadowscale Shroud (The Griffon's Saddlebag: Book Two), +2 scale mail with necrotic resistance and
@@ -27,7 +27,7 @@ export default class ShadowscaleShroud extends DDBEnricherData {
       addActivityConsume: true,
       data: {
         uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] },
-        duration: { value: "10", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "10" }),
         range: selfRange(),
       } as Partial<I5eActivity>,
     };

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Dancing Juice (Obojima: Tales from the Tall Grass): coats one melee weapon for an hour. When you hit
@@ -53,7 +54,7 @@ export default class DancingJuice extends DDBEnricherData {
         data: {
           range: { value: "", units: "spec", special: "The creature hit", override: true },
           save: { ability: ["con"], dc: { calculation: "", formula: "12" } },
-          duration: { value: "", units: "spec", special: "Until the end of the target's next turn", override: true },
+          duration: specialDuration("Until the end of the target's next turn"),
         } as Partial<I5eActivity>,
       }),
     ];

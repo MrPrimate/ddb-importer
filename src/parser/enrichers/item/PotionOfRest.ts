@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemHeal } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Rest (Humblewood Tales): drunk before a Short or Long Rest, you wake with 1d10 + 5
@@ -20,7 +21,7 @@ export default class PotionOfRest extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until the end of your next rest", override: true },
+        duration: specialDuration("Until the end of your next rest"),
       },
     };
   }

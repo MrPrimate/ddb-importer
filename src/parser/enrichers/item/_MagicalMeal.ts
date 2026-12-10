@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemText, usedUpItemUses } from "./_ItemActivities";
 import { rarityValue, TItemRarityTier } from "./_RarityTier";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * A magical meal (Heliana's Guide to Monster Hunting): 10 minutes to eat, feeding one Large
@@ -77,7 +78,7 @@ export default abstract class _MagicalMeal extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "The creatures sharing the meal", override: true },
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
       },
     };
   }

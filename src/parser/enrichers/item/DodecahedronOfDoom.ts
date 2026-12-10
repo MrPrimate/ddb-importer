@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -91,7 +91,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["temphp"] }),
         range: { value: "", units: "touch", special: "", override: true },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     });
     return [
@@ -122,7 +122,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         activationCondition: "The die casts darkness on itself",
         noTemplate: false,
         data: {
-          duration: { value: "10", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "10" }),
           range: { value: null, units: "spec", special: "The die", override: true },
           target: {
             override: true,

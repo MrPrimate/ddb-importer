@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { itemFeature, itemUses } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Felinobelix (Heliana's Guide to Monster Hunting: Part 2): 3 charges (Legendary 6), all back at
@@ -60,7 +61,7 @@ export default class Felinobelix extends DDBEnricherData {
       },
       data: {
         range: { value: null, units: "spec", special: "Near you, at the GM's discretion", override: true },
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
       },
     };
   }

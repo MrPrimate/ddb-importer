@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Powered Armor (Lost Laboratory of Kwalish): +1 AC, Strength 18 and Advantage on death saves
@@ -67,7 +67,7 @@ export default class PoweredArmor extends DDBEnricherData {
       }),
       this.#power(PoweredArmor.BOOSTERS, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       this.#power("Arm Laser", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         allowCritical: true,
@@ -87,7 +87,7 @@ export default class PoweredArmor extends DDBEnricherData {
       }),
       this.#power("Translate Writing", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "up to one thousand words of nonmagical writing you can see",
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       this.#power("Air Supply", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "you can breathe normally in any environment",

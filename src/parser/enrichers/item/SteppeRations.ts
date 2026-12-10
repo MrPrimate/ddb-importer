@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Steppe Rations (Humblewood Tales): eating a bar gives Resistance to cold damage for 1 hour, a benefit
@@ -13,7 +14,7 @@ export default class SteppeRations extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

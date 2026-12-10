@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Mosspot (Obojima: Tales from the Tall Grass): you polymorph into a mossling spirit, as the spell,
@@ -27,7 +28,7 @@ export default class Mosspot extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
         transform: { customize: true, mode: "", preset: "" },
         settings: {
           preset: "",

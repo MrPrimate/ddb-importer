@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Crimson Mist (Grim Hollow Campaign Guide): a Magic action sprays the pheromones on one target
@@ -24,7 +25,7 @@ export default class CrimsonMist extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

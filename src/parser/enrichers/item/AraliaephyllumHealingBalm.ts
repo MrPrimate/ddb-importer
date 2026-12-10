@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Araliaephyllum sp. Healing Balm (Dr Dhrolin's Dictionary of Dinosaurs): applied to a creature
@@ -26,7 +27,7 @@ export default class AraliaephyllumHealingBalm extends DDBEnricherData {
       data: {
         range: { value: null, units: "touch", special: "", override: true },
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "2", type: "healing" }),
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       } as Partial<I5eActivity>,
     };
   }

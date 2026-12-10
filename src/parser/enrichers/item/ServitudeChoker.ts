@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Servitude Choker (The Griffon's Saddlebag: Book One): a Magic action drapes the necklace on a Small
@@ -23,7 +24,7 @@ export default class ServitudeChoker extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "", units: "touch", special: "", override: true },
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
         roll: { prompt: false, visible: true, formula: "1d8", name: "Hours Before Reuse" },
         uses: { spent: 0, max: "1", recovery: [] },
       } as Partial<I5eActivity>,

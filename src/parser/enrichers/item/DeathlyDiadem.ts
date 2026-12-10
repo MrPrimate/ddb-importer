@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Deathly Diadem (The Griffon's Saddlebag: Book Two): necrotic resistance (DDB's), always under the
@@ -19,7 +20,7 @@ export default class DeathlyDiadem extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

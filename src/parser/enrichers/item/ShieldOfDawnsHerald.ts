@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shield of Dawn's Herald (Book of Ebon Tides): 3 charges regaining 1d3 at dawn. A charge projects a
@@ -29,7 +29,7 @@ export default class ShieldOfDawnsHerald extends DDBEnricherData {
           template: { type: "line", size: "120", width: "10", units: "ft", count: "", contiguous: false, stationary: false },
           override: true,
         },
-        duration: { value: "1", units: "minute", special: "", concentration: true, override: true },
+        duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       },
     };
   }

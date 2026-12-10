@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemActivity, itemFeature, litWeaponEnchantment } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Dagger of First Light (The Griffon's Saddlebag: Book Two): Advantage on initiative while holding
@@ -23,7 +24,7 @@ export default class DaggerOfFirstLight extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you speak the command word again" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again" }),
         },
       }),
       itemFeature(DaggerOfFirstLight.FIRST, {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Mythallar Bracelet (Netheril's Fall): three beads; a Magic action plucks one for Advantage on
@@ -25,7 +25,7 @@ export default class MythallarBracelet extends DDBEnricherData {
       targetSelf: true,
       data: {
         range: selfRange(),
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ghaal'duur, the Mighty Dirge (Exploring Eberron), an artifact warhorn. DDB's +4 Charisma (to 24)
@@ -43,7 +44,7 @@ export default class GhaalduurTheMightyDirge extends DDBEnricherData {
           template: { type: "", size: "", units: "ft", count: "", contiguous: false },
         },
         range: { value: "600", units: "ft", special: "", override: true },
-        duration: { value: "10", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "10" }),
       },
     };
   }
@@ -60,7 +61,7 @@ export default class GhaalduurTheMightyDirge extends DDBEnricherData {
       condition: "Part of The Sound of Victory: every enemy within 600 feet that can hear you, against your Bard spell save DC",
       targetCount: "",
       range: { value: "600", units: "ft" },
-      data: { duration: { value: "10", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "10" }) },
     });
     foundry.utils.setProperty(dirge, "build.targetOverride.affects.type", "enemy");
     return [dirge];

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Broom of Flying: the rider gets the broom's 50-foot fly speed only while astride it. DDB ships
@@ -23,7 +24,7 @@ export default class BroomOfFlying extends DDBEnricherData {
         range: { override: true, units: "self" },
         // an applied effect with no expiry inherits the activity's duration, and the ride lasts
         // until the rider lands
-        duration: { value: "", units: "spec", special: "Until you land or stop riding the broom" },
+        duration: durationPatch({ units: "spec", value: "", special: "Until you land or stop riding the broom" }),
       },
     };
   }

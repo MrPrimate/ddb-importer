@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { upsetStomachEffect, upsetStomachSave } from "./_Sugarbomb";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Shielding Turtle Sugarbombs (The Griffon's Saddlebag: Book One): eaten as a Magic action, one reduces
@@ -27,7 +28,7 @@ export default class ShieldingTurtleSugarbombs extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

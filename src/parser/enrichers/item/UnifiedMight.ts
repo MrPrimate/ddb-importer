@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Unified Might (Obojima: Tales from the Tall Grass): for 1 hour two ability scores of your choice
@@ -17,7 +18,7 @@ export default class UnifiedMight extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Apply two of the six effects; with Midi-QOL pick one in its dialog and apply the second from the card, or drag it from this item's Effects tab if the card has no tray",
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
         midiProperties: { chooseEffects: true },
       } as Partial<I5eActivity>,
     };

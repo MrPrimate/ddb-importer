@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Pendant of the Tempered Fury (The Griffon's Saddlebag: Book One): with no armor and no Shield,
@@ -28,7 +29,7 @@ export default class PendantOfTheTemperedFury extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "1",
         data: {
-          duration: { value: "1", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "1" }),
           restrictions: { type: "weapon", allowMagical: true },
         } as Partial<I5eActivity>,
       }, {

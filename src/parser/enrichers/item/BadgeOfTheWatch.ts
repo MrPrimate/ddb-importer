@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SystemHelpers from "../../../lib/SystemHelpers";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Badge of the Watch (Waterdeep: Dragon Heist): +2 AC while worn if you aren't using a shield, gated
@@ -16,7 +17,7 @@ export default class BadgeOfTheWatch extends DDBEnricherData {
       overrideActivation: true,
       noTemplate: true,
       rangeSelf: true,
-      data: { duration: { value: "", units: "", special: "", override: true } },
+      data: { duration: activityDuration({ units: "" }) },
     };
   }
 

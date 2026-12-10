@@ -11,7 +11,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 type TMask = "Crocodile" | "Hawk" | "Jackal" | "Lion" | "Mule";
 
@@ -88,7 +88,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         activationCondition: "Enchant your Unarmed Strike while wearing the lion mask: your nails extend into claws. Remove the enchantment when you take the mask off",
         data: {
           restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
         } as Partial<I5eActivity>,
       }));
     }
@@ -125,7 +125,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         foundry.utils.mergeObject(summon.overrides?.data as object, {
           range: { override: true, value: null, units: "spec", special: "The space of the humanoid the beam killed" },
           target: { override: true, affects: { count: "", type: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
-          duration: { value: "", override: true },
+          duration: durationPatch({ value: "", override: true }),
         });
         activities.push(summon);
       }

@@ -11,6 +11,7 @@ import {
   removeItemCasts,
   removeItemSpellListEntries,
 } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Scroll of the Jester: reading it ("Cast", an action) spends the scroll and is a self-enchantment
@@ -104,7 +105,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
       data: {
         enchant: { self: true },
         restrictions: { allowMagical: true },
-        duration: { value: "1", units: "minute", special: "", concentration: true, override: true },
+        duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       },
     }, {
       activationOverride: { type: "action", value: 1, condition: "" },
@@ -120,7 +121,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
       range: { value: null, units: "self" },
       data: {
         target: { affects: { choice: true } },
-        duration: { value: "1", units: "minute", special: "", concentration: false, override: true },
+        duration: activityDuration({ units: "minute", value: "1", concentration: false }),
       },
     });
   }
@@ -143,7 +144,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
         profileKeys: [{ count: 1, name: "IllusionaryDuplicate" }],
         data: {
           range: { value: "30", units: "ft", special: "", override: true },
-          duration: { value: "1", units: "minute", special: "While the jesters remain", concentration: false, override: true },
+          duration: activityDuration({ units: "minute", value: "1", special: "While the jesters remain", concentration: false }),
         },
       },
     };

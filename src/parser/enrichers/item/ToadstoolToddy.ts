@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /** Toadstool Toddy (Grim Hollow Campaign Guide): a Humanoid who drinks it has Immunity to Fire and Cold damage for 1 hour. */
 export default class ToadstoolToddy extends DDBEnricherData {
@@ -11,7 +12,7 @@ export default class ToadstoolToddy extends DDBEnricherData {
     return {
       name: "Drink",
       targetSelf: true,
-      data: { duration: { value: "1", units: "hour", special: "", override: true } },
+      data: { duration: activityDuration({ units: "hour", value: "1" }) },
     };
   }
 

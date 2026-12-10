@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { permanentDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Bug Smashers (The Griffon's Saddlebag: Book One): Unarmed Strikes with the gloves deal Bludgeoning
@@ -27,7 +28,7 @@ export default class BugSmashers extends DDBEnricherData {
       data: {
         range: { override: true, value: null, units: "spec", special: "The creature you hit" },
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true },
+        duration: specialDuration("Until the start of your next turn"),
         damage: { onSave: "full" },
       },
     };
@@ -40,7 +41,7 @@ export default class BugSmashers extends DDBEnricherData {
         activationType: "special",
         activationCondition: "Enchant your Unarmed Strike while wearing the gloves: it can deal Piercing damage instead of Bludgeoning",
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           restrictions: { type: "weapon", allowMagical: true },
         },
       }),

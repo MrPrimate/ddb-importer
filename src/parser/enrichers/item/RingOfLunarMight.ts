@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The parser's save is the bonus-action gravity wave, which strikes one creature and places
@@ -26,7 +27,7 @@ export default class RingOfLunarMight extends DDBEnricherData {
         save: { ability: ["str"], dc: { calculation: "", formula: "16" } },
         damage: { onSave: "none" },
         range: { override: true, value: "20", units: "ft" },
-        duration: { override: true, value: "", units: "inst" },
+        duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };
   }
@@ -37,7 +38,7 @@ export default class RingOfLunarMight extends DDBEnricherData {
         template: { type: "radius", size: "20" },
         affects: "enemy",
         activationCondition: "Friendly creatures other than you spend 1 foot of movement for every 2 feet moved inside",
-        duration: { value: "10", units: "minute", concentration: true },
+        duration: durationPatch({ units: "minute", value: "10", concentration: true }),
         uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] },
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain(),

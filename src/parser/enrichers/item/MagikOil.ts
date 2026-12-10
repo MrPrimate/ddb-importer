@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Magik Oil (Heliana's Guide to Monster Hunting: Part 2), a socketed augment. Socketed on a weapon,
@@ -33,7 +34,7 @@ export default class MagikOil extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         restrictions: { type: "weapon", allowMagical: true },
-        duration: { value: "", units: "perm", special: "While socketed", override: true },
+        duration: activityDuration({ units: "perm", special: "While socketed" }),
       } as Partial<I5eActivity>,
     };
   }
@@ -45,7 +46,7 @@ export default class MagikOil extends DDBEnricherData {
         activationCondition: MagikOil.CONDITION,
         data: {
           restrictions: { type: "equipment", categories: ["light", "medium", "heavy"], allowMagical: true },
-          duration: { value: "", units: "perm", special: "While socketed", override: true },
+          duration: activityDuration({ units: "perm", special: "While socketed" }),
         },
       }),
     ];

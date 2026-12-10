@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Thought Talker Orbs (Grim Hollow Campaign Guide): touching the orbs together (a Magic action)
@@ -25,7 +25,7 @@ export default class ThoughtTalkerOrbs extends DDBEnricherData {
       // the sphere moves with whoever carries the Emitter Orb, so a placed area would mark the wrong spot
       noTemplate: true,
       data: {
-        duration: { value: "7", units: "day", special: "", override: true },
+        duration: activityDuration({ units: "day", value: "7" }),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Slamming the maul down turns a circle into swamp for 1 minute: 5 feet of radius for the first
@@ -15,7 +16,7 @@ export default class QuagmireMaul extends DDBEnricherData {
         template: { type: "circle", size: "5 * @scaling" },
         range: "5",
         activationCondition: "The wielder crosses the swamp as normal terrain while holding the maul",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         consumeScalingMax: "@item.uses.value",
         behaviors: [

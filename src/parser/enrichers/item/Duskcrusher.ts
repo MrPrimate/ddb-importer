@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Duskcrusher (Explorer's Guide to Wildemount): a bonus action summons a radiant warhammer head that
@@ -25,7 +26,7 @@ export default class Duskcrusher extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you use an action to make the head disappear" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you use an action to make the head disappear" }),
         },
       }),
     ];

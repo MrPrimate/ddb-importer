@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Sabalites longirhachis Fruits (Dr Dhrolin's Dictionary of Dinosaurs): eating them gives Advantage
@@ -10,7 +11,7 @@ export default class SabalitesLongirhachisFruits extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Eat the Fruits",
-      data: { duration: { value: "24", units: "hour", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "hour", value: "24" }) } as Partial<I5eActivity>,
     };
   }
 

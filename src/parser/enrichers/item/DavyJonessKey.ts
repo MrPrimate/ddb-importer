@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escapeCheck, regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Release the Kraken opens a 15-foot-radius gate for 1 minute, once per dawn, and the ground in
@@ -20,7 +21,7 @@ export default class DavyJonessKey extends DDBEnricherData {
       regionPlacer("Release the Kraken", {
         template: { type: "circle", size: "15" },
         range: "60",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain(),

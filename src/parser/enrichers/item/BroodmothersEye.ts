@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Broodmother's Eye (Heliana's Guide to Monster Hunting: Part 1): socketed, Intense Stare fixes on a
@@ -17,7 +18,7 @@ export default class BroodmothersEye extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     };
   }
 

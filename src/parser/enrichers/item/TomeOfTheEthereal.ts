@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of the Ethereal (Flee, Mortals!): 3 charges regaining all at dusk (DDB's). When a creature
@@ -24,7 +25,7 @@ export default class TomeOfTheEthereal extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true },
+        duration: specialDuration("Until the start of your next turn"),
       },
     };
   }

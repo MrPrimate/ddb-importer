@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Wind Riders (The Griffon's Saddlebag: Book Two): boots letting you move normally in difficult
@@ -24,7 +25,7 @@ export default class WindRiders extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Gaseous Form": {
         activation: { type: "action", value: 1, condition: WindRiders.CONDITION },
-        duration: { value: "1", units: "minute", special: "", concentration: true },
+        duration: durationPatch({ units: "minute", value: "1", special: "", concentration: true }),
         // the boots turn their wearer, not a touched creature
         range: { value: "", units: "self" },
         target: {

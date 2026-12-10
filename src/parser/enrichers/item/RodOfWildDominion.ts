@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Rod of Wild Dominion (Exploring Eberron): DDB's Advantage on Animal Handling and Survival checks,
@@ -16,7 +17,7 @@ export default class RodOfWildDominion extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {
-      "Dominate Beast": { duration: { value: "1", units: "hour", special: "Concentration, up to 1 hour", concentration: true } },
+      "Dominate Beast": { duration: durationPatch({ units: "hour", value: "1", special: "Concentration, up to 1 hour", concentration: true }) },
     });
     for (const activity of Object.values(data.system?.activities ?? {})) {
       if (activity.type === "cast" && itemCastSpellName(activity) === "Dominate Beast") {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * A worn item that turns you into one beast as an action (Book of Ebon Tides: the bearskin and
@@ -47,7 +48,7 @@ export default abstract class BeastFormItem extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you return to your normal form", override: true },
+        duration: specialDuration("Until you return to your normal form"),
         transform: { customize: true, mode: "", preset: "" },
         settings: {
           effects: this.keptEffects,

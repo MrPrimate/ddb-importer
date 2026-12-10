@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Verax Weapon (The Griffon's Saddlebag: Book Two), every weapon record: +1 (DDB's), and
@@ -47,7 +48,7 @@ export default class VeraxWeapon extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { allowMagical: true },
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
         },
       }),
     ];

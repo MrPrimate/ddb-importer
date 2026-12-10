@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCast, itemCastSpellName, itemProperty, setItemCastDetails, setItemCastSpellSlot, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of Living Memories (one record per rarity; the plain record repeats the uncommon text).
@@ -44,7 +44,7 @@ export default class TomeOfLivingMemories extends DDBEnricherData {
       data: {
         check: { ability: "int", associated: [], dc: { calculation: "", formula: "10" } },
         // the proficiency lasts 10 minutes
-        duration: { value: "10", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "10" }),
       },
     };
   }

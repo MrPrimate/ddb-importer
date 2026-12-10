@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import RandomTableItem from "./_RandomTableItem";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * A bag holds a single kind of kernel, set once by a d8 on the table, so the type roll spends
@@ -32,7 +33,7 @@ export default class TossableKernels extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         range: { override: true, value: "20", units: "ft" },
-        duration: { override: true, value: "", units: "inst" },
+        duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };
   }

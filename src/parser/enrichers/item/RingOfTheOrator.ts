@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of the Orator (Phandelver and Below: The Shattered Obelisk): 6 charges (1d6 at dawn, DDB's),
@@ -16,7 +17,7 @@ export default class RingOfTheOrator extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

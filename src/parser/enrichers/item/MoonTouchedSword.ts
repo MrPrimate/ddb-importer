@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Moon-Touched Sword (every sword record): in darkness the unsheathed blade sheds moonlight, bright
@@ -24,7 +25,7 @@ export default class MoonTouchedSword extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until the blade is sheathed or leaves darkness" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until the blade is sheathed or leaves darkness" }),
         },
       }),
     ];

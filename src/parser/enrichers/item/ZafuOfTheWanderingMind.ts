@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Zafu of the Wandering Mind (The Griffon's Saddlebag: Book One): settling into a meditation on the
@@ -26,7 +27,7 @@ export default class ZafuOfTheWanderingMind extends DDBEnricherData {
       overrideTarget: true,
       noConsumeTargets: true,
       noeffect: true,
-      data: { duration: { value: "", units: "spec", special: "Until the meditation ends", override: true } } as Partial<I5eActivity>,
+      data: { duration: specialDuration("Until the meditation ends") } as Partial<I5eActivity>,
     };
   }
 

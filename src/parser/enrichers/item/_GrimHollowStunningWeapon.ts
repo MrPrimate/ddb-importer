@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * A Grim Hollow weapon whose trigger forces a DC 15 Constitution save or the Stunned condition
@@ -29,7 +30,7 @@ export default abstract class GrimHollowStunningWeapon extends DDBEnricherData {
         save: { ability: ["con"], formula: "15" },
         condition: this.stunCondition,
         range: { value: null, units: "spec", special: "The creature hit" },
-        data: { duration: { value: "", units: "spec", special: "Until the end of the target's next turn", override: true } },
+        data: { duration: specialDuration("Until the end of the target's next turn") },
       }),
     ];
   }

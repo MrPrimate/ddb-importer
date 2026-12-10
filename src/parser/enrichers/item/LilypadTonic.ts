@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { removeItemCasts } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Lilypad Tonic (The Crooked Moon Part One): drinking gives the effect of Polymorph without
@@ -27,7 +28,7 @@ export default class LilypadTonic extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
         transform: { customize: true, mode: "", preset: "" },
         settings: {
           preset: "",

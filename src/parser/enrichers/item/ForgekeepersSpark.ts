@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Forgekeeper's Spark (The Griffon's Saddlebag: Book Two): a sentient coal whose fire spirit tends the
@@ -23,7 +24,7 @@ export default class ForgekeepersSpark extends DDBEnricherData {
       activationCondition: "Place the coal in a fire: the spirit emerges and tends a fire filling up to a 5-foot cube. Taken out of the fire, it stays with the burning coal for up to 1 minute",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until the fire goes out or is doused", override: true },
+        duration: specialDuration("Until the fire goes out or is doused"),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Raging Henbane (Heliana's Guide to Monster Hunting: Part 2): eating the mushroom (an action, its
@@ -28,7 +29,7 @@ export default class RagingHenbane extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     };
   }
 

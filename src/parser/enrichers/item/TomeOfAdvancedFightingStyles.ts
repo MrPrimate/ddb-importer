@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of Advanced Fighting Styles (The Griffon's Saddlebag: Book Two): 48 hours of study over 6
@@ -27,7 +28,7 @@ export default class TomeOfAdvancedFightingStyles extends DDBEnricherData {
       rangeSelf: true,
       addItemConsume: true,
       data: {
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         // one style: midi would apply every linked effect without the choice
         midiProperties: { chooseEffects: true },
       } as Partial<I5eActivity>,

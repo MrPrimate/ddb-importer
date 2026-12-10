@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Roake's Clay Urn (Obojima: Tales from the Tall Grass): as an action, one spirit of your choice within
@@ -24,7 +25,7 @@ export default class RoakesClayUrn extends DDBEnricherData {
       itemConsumeValue: "99 * @item.uses.spent",
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "", units: "spec", special: "Until the urn's seal is broken or the urn is destroyed", override: true },
+        duration: specialDuration("Until the urn's seal is broken or the urn is destroyed"),
       } as Partial<I5eActivity>,
     };
   }

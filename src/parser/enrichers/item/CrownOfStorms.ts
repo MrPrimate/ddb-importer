@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { dropAutoChanges, itemCast, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of Storms (The Griffon's Saddlebag: Book Two): lightning and thunder resistance (DDB's), and
@@ -45,7 +45,7 @@ export default class CrownOfStorms extends DDBEnricherData {
       data: {
         enchant: { self: true },
         restrictions: { type: "equipment", allowMagical: true },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

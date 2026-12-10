@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SystemHelpers from "../../../lib/SystemHelpers";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Feather Token (Feather Fall) (Wayfinder's Guide to Eberron / Eberron: Rising from the Last War):
@@ -18,7 +19,7 @@ export default class FeatherTokenFeatherFall extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "spec", special: "Until you land", override: true } },
+      data: { duration: specialDuration("Until you land") },
     };
   }
 

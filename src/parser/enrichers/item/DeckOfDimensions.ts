@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Deck of Dimensions (The Book of Many Things): 6 charges (1d6 at dawn, DDB's). Marked Card, a bonus
@@ -19,7 +20,7 @@ export default class DeckOfDimensions extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Fractal Key (Monsters of Drakkenheim): as an action in a Thin Place, open a gate to the Ethereal
@@ -15,7 +16,7 @@ export default class FractalKey extends DDBEnricherData {
       activationCondition: "In a Thin Place: the gate lasts 1 minute, then the key crumbles to dust",
       overrideActivation: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Brand of Tyranny (Frontiers of Eberron: Quickstone): DDB's +1 spell attack and save DC and its
@@ -11,7 +12,7 @@ export default class BrandOfTyranny extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Brand",
-      data: { duration: { value: "", units: "spec", special: "Until the next dawn", override: true } } as Partial<I5eActivity>,
+      data: { duration: specialDuration("Until the next dawn") } as Partial<I5eActivity>,
     };
   }
 

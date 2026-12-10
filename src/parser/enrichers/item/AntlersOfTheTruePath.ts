@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Antlers of the True Path (Humblewood Tales): 10 minutes visualizing a familiar person, place or
@@ -16,7 +17,7 @@ export default class AntlersOfTheTruePath extends DDBEnricherData {
       overrideActivation: true,
       data: {
         range: { value: "1000", units: "ft", special: "", override: true },
-        duration: { value: "", units: "spec", special: "As long as you maintain Concentration, as if concentrating on a spell", concentration: true, override: true },
+        duration: activityDuration({ units: "spec", special: "As long as you maintain Concentration, as if concentrating on a spell", concentration: true }),
       },
     };
   }

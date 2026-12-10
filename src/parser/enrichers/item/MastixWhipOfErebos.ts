@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mastix, Whip of Erebos (Mythic Odysseys of Theros): +3 (DDB's modifier) and an extra 2d8
@@ -24,7 +24,7 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: null, units: "", special: "", override: true } } };
+    return { data: { duration: activityDuration({ units: "", value: null }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

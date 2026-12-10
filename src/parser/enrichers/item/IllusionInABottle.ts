@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Illusion in a Bottle (Obojima: Tales from the Tall Grass): poured out, an illusion of your choice
@@ -20,7 +21,7 @@ export default class IllusionInABottle extends DDBEnricherData {
           affects: { type: "", count: "", choice: false, special: "" },
           template: { contiguous: false, type: "cube", size: "20", units: "ft", count: "" },
         },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

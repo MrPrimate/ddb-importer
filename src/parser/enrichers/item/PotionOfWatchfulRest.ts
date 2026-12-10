@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Watchful Rest (Waterdeep: Dungeon of the Mad Mage): for 8 hours after you drink it,
@@ -14,7 +15,7 @@ export default class PotionOfWatchfulRest extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "8", units: "hour", special: "", override: true } },
+      data: { duration: activityDuration({ units: "hour", value: "8" }) },
     };
   }
 

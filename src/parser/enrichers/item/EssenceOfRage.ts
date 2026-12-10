@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Essence of Rage (The Griffon's Saddlebag: Book One): drinking it starts a level 1 Barbarian's rage
@@ -23,7 +24,7 @@ export default class EssenceOfRage extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "1", units: "minute", special: "Or until you have the Incapacitated condition", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "minute", value: "1", special: "Or until you have the Incapacitated condition" }) } as Partial<I5eActivity>,
     };
   }
 

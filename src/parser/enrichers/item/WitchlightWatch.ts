@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Witchlight Watch (The Wild Beyond the Witchlight): the attuned owner packs up or unpacks the
@@ -24,7 +25,7 @@ export default class WitchlightWatch extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

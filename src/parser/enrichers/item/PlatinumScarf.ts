@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Platinum Scarf (Fizban's Treasury of Dragons): three scales a dawn, each pulled as an action:
@@ -46,7 +46,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         targetCount: 1,
         data: {
           range: { value: null, units: "touch", special: "", override: true },
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
         },
       }),
       itemActivity("Radiant Hammer", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -56,7 +56,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         noConsumeTargets: false,
         addItemConsume: true,
         data: {
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
         },
       }),
       itemActivity("Hammer Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {

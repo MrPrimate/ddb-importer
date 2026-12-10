@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Gauntlets of Deliverance (The Griffon's Saddlebag: Book Two): when you magically cure a creature
@@ -20,7 +21,7 @@ export default class GauntletsOfDeliverance extends DDBEnricherData {
       activationCondition: "While the gauntlets contain a condition, touch a creature; the stored condition is lost whether it succeeds or fails",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until the end of your next turn", override: true },
+        duration: specialDuration("Until the end of your next turn"),
       },
     };
   }

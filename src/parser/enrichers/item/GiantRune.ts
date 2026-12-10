@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * The giant rune items whose properties include a spell (Orb of the Stein Rune, Pennant of the Vind
@@ -42,7 +42,7 @@ export default class GiantRune extends DDBEnricherData {
         activationCondition: "For 1 minute or until you move: an enemy that moves within 10 feet of you must save or be unable to move any farther this turn",
         noConsumeTargets: true,
         data: {
-          duration: { value: "1", units: "minute", special: "Or until you move any distance", override: true },
+          duration: activityDuration({ units: "minute", value: "1", special: "Or until you move any distance" }),
         },
       };
     }

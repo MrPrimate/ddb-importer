@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import RandomTableItem from "./_RandomTableItem";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Planter Kernels (Humblewood Tales), the planting half of Kwark's Wondrous Kernels, as Tossable
@@ -33,7 +34,7 @@ export default class PlanterKernels extends DDBEnricherData {
       data: {
         range: { override: true, value: "5", units: "ft" },
         target: { override: true, affects: { count: "", type: "space", choice: false, special: "" } } as I5eActivity["target"],
-        duration: { override: true, value: "1", units: "hour", special: "" },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

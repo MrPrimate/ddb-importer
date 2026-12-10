@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Blade of the Medusa (Lost Laboratory of Kwalish), one record per sword: on a 20 on the attack
@@ -38,19 +38,19 @@ export default class BladeOfTheMedusa extends DDBEnricherData {
         condition: "You roll a 20 on an attack roll against a creature; it is immune if immune to the weapon's damage type, not made of flesh, or has legendary actions",
         save,
         range: { value: "5", units: "ft" },
-        data: { duration: { value: "", units: "spec", special: "Until three saves succeed or three fail", override: true } },
+        data: { duration: specialDuration("Until three saves succeed or three fail") },
       }),
       itemProperty(BladeOfTheMedusa.CURSE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "While cursed, you roll a 1 on an attack roll with this weapon",
         save,
         selfTarget: true,
-        data: { duration: { value: "", units: "spec", special: "Until three saves succeed or three fail", override: true } },
+        data: { duration: specialDuration("Until three saves succeed or three fail") },
       }),
       itemActivity(BladeOfTheMedusa.STONE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "The restrained creature fails its third save; remove its Medusa's Gaze: Restrained effect",
         noeffect: false,
         data: {
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
           target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: {} },
           range: { value: null, units: "spec", special: "The restrained creature", override: true },
         },

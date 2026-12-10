@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Soft Steps (Obojima: Tales from the Tall Grass): for 10 minutes a +2 bonus to Dexterity
@@ -17,7 +18,7 @@ export default class PotionOfSoftSteps extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "10", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "10" }),
       } as Partial<I5eActivity>,
     };
   }

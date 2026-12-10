@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Corrupted Pendant (Obojima: Tales from the Tall Grass): once per dawn, while wearing it, an action
@@ -44,7 +44,7 @@ export default class CorruptedPendant extends DDBEnricherData {
       noTemplate: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "floor(@attributes.hp.max / 3)", types: ["healing"] }),
-        duration: { value: "", units: "spec", special: "No Short Rest benefits until the next dawn", override: true },
+        duration: specialDuration("No Short Rest benefits until the next dawn"),
       } as Partial<I5eActivity>,
     };
   }

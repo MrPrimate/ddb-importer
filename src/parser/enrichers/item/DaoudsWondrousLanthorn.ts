@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Daoud's Wondrous Lanthorn (Quests from the Infinite Staircase): it always sheds bright light for 60
@@ -37,7 +38,7 @@ export default class DaoudsWondrousLanthorn extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you brighten it", override: true },
+        duration: specialDuration("Until you brighten it"),
       },
     };
   }

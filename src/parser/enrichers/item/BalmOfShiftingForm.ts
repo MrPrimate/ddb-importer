@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Balm of Shifting Form (Where Evil Lives): a dose rubbed on as an action alters the user's
@@ -20,7 +21,7 @@ export default class BalmOfShiftingForm extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you finish a long rest", override: true },
+        duration: specialDuration("Until you finish a long rest"),
       },
     };
   }

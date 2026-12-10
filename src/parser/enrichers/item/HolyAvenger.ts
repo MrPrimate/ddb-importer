@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 const AURA = "Holy Avenger Aura";
 
@@ -43,7 +44,7 @@ export default class HolyAvenger extends DDBEnricherData {
       affects: "ally",
       activationType: "special",
       activationCondition: "While holding the drawn weapon",
-      duration: { units: "perm" },
+      duration: durationPatch({ units: "perm" }),
       behaviors: [
         DDBEnricherData.BehaviorHelper.applyEffect({ effects: name }),
       ],

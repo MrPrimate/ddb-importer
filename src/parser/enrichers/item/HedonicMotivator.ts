@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Hedonic Motivator (The Griffon's Saddlebag: Book Two): a magic whip with 3 charges, 1d3 back at
@@ -26,7 +27,7 @@ export default class HedonicMotivator extends DDBEnricherData {
       itemProperty(HedonicMotivator.MOTIVATION, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         ...lash,
         condition: "Lash a friendly creature: it can add 1d4 + 2 to one ability check, attack roll or saving throw it makes before the start of your next turn",
-        data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } } as Partial<I5eActivity>,
+        data: { duration: specialDuration("Until the start of your next turn") } as Partial<I5eActivity>,
       }),
     ];
   }

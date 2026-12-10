@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Helm of the Sentinel (Exploring Eberron): DDB's 3 charges (all back at dawn) stand. Counterspell
@@ -33,7 +34,7 @@ export default class HelmOfTheSentinel extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until the counterspell takes effect or the next dawn", override: true },
+        duration: specialDuration("Until the counterspell takes effect or the next dawn"),
       },
     };
   }

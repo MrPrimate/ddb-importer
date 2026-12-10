@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Treasure Rat (Where Evil Lives): opening its cage makes it point at the nearest unattended magic
@@ -19,7 +20,7 @@ export default class TreasureRat extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

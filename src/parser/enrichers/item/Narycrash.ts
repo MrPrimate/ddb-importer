@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SystemHelpers from "../../../lib/SystemHelpers";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Narycrash (Dragonlance: Shadow of the Dragon Queen), a balloon parachute: when you fall while wearing
@@ -18,7 +19,7 @@ export default class Narycrash extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you land", override: true },
+        duration: specialDuration("Until you land"),
         roll: { prompt: false, visible: true, formula: "1d20", name: "Parachute Check" },
       },
     };

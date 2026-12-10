@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Moonstone Bracers (The Griffon's Saddlebag: Book Two): immunity to the moonbeam spell's damage and
@@ -20,7 +21,7 @@ export default class MoonstoneBracers extends DDBEnricherData {
         noConsumeTargets: false,
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] },
-          duration: { value: "1", units: "hour", special: "", concentration: true, override: true },
+          duration: activityDuration({ units: "hour", value: "1", concentration: true }),
           transform: { customize: true, mode: "", preset: "polymorph" },
           settings: {
             effects: ["origin", "otherOrigin", "spell"],

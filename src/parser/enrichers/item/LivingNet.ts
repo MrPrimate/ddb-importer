@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Living Net (Grim Hollow Campaign Guide): used as a normal Net, which in the 2024 rules replaces an
@@ -32,7 +32,7 @@ export default class LivingNet extends DDBEnricherData {
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
         },
         save: { ability: ["dex"], dc: { calculation: "dex", formula: "" } },
-        duration: { value: "", units: "spec", special: "Until it escapes or the net is destroyed (AC 15, 15 HP)", override: true },
+        duration: specialDuration("Until it escapes or the net is destroyed (AC 15, 15 HP)"),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Club of Unconsciousness (The Pugilist Class; the Greatclub by NAME_HINTS): DDB's +1. A Critical Hit
@@ -17,7 +18,7 @@ export default class ClubOfUnconsciousness extends DDBEnricherData {
         condition: "You score a Critical Hit with the weapon",
         save: { ability: ["con"], formula: "15", calculation: "" },
         range: { value: null, units: "spec", special: "The creature hit" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
     ];
   }

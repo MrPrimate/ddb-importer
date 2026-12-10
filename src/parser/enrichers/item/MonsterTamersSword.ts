@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Monster Tamer's Sword (The Griffon's Saddlebag: Book Two): one record per sword, and DDB's root.
@@ -35,7 +35,7 @@ export default class MonsterTamersSword extends WeaponProperties {
           match: { proficiency: false, attacks: false, saves: false, disposition: true },
           bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
           range: { value: "10", units: "ft", special: "", override: true },
-          duration: { value: "1", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "1" }),
         } as Partial<I5eActivity>,
       }, { generateSummon: true }),
       itemFeature("Recall Creature", {

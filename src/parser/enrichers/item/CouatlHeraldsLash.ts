@@ -3,6 +3,7 @@ import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty } from "./_ItemActivities";
 import { couatlFlight, dropCouatlAutoFlight } from "./_CouatlFlight";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Couatl Herald's Lash (The Griffon's Saddlebag: Book One): a +1 whip (DDB's bonus) with the Light
@@ -36,7 +37,7 @@ export default class CouatlHeraldsLash extends WeaponProperties {
       condition: "Once on each of your turns, in place of one attack of the Attack action: a Medium or smaller creature within the whip's reach. Apply Grappled, or Restrained instead (removing Grappled) if the whip already grapples it. Until it ends, you can't use the whip against another target",
       range: { value: "10", units: "ft" },
       data: {
-        duration: { value: "", units: "spec", special: "Until it escapes, you move more than 10 feet away or drop the whip", override: true },
+        duration: specialDuration("Until it escapes, you move more than 10 feet away or drop the whip"),
         // midi applies every linked effect unless it asks which one
         midiProperties: { otherActivityCompatible: false, chooseEffects: true },
       },

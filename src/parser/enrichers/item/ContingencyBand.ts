@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Contingency Band (The Griffon's Saddlebag: Book Two): the ring holds up to 3 consumed healing
@@ -33,7 +33,7 @@ export default class ContingencyBand extends DDBEnricherData {
       additionalConsumptionTargets: [{ type: "itemUses", target: "", value: "-1", scaling: { mode: "", formula: "" } }],
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

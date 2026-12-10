@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class RingOfXRayVision extends DDBEnricherData {
 
@@ -24,7 +25,7 @@ export default class RingOfXRayVision extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       activationCondition: "See through qualifying materials within 30 feet for 1 minute; resolve vision manually",
-      data: { duration: { value: "1", units: "minute", concentration: false } },
+      data: { duration: durationPatch({ units: "minute", value: "1", concentration: false }) },
     };
   }
 

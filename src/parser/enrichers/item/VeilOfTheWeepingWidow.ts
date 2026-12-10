@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Veil of the Weeping Widow (The Crooked Moon Part One), a relic whose Wisdom check and save bonus
@@ -50,7 +50,7 @@ export default class VeilOfTheWeepingWidow extends CrookedMoonRelic {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 8, types: ["psychic"] })],
         condition: "You are the target of a Divination spell: its caster",
         range: { value: null, units: "spec", special: "The Divination spell's caster" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
       }));
     }
     return activities;

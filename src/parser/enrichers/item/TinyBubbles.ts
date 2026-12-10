@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Drinking the potion rolls nothing: it fills a 20-foot cube with bubbles for 1 hour, and the
@@ -17,7 +18,7 @@ export default class TinyBubbles extends DDBEnricherData {
       template: { type: "cube", size: "20" },
       range: "30",
       activationType: "bonus",
-      duration: { value: "1", units: "hour" },
+      duration: durationPatch({ units: "hour", value: "1" }),
       consume: true,
       behaviors: [
         DDBEnricherData.BehaviorHelper.activity({

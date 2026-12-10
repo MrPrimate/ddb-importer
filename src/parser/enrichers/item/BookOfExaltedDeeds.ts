@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 export default class BookOfExaltedDeeds extends DDBEnricherData {
 
@@ -36,7 +36,7 @@ export default class BookOfExaltedDeeds extends DDBEnricherData {
         noeffect: false,
         activationCondition:
           "After completing the book; bright light 10 feet, dim light another 10 feet. Apply target-dependent benefits manually.",
-        data: { duration: { value: "", units: "spec", special: "Until you dismiss it", override: true } },
+        data: { duration: specialDuration("Until you dismiss it") },
       }),
       itemActivity("Dismiss Halo", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "bonus",

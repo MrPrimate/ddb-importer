@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow: Player's Guide Advanced Ammunition whose text changes the firing weapon's damage
@@ -53,7 +54,7 @@ export default class GrimHollowAdvancedAmmunition extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: { value: null, units: "spec", special: "The creature hit", override: true },
-        duration: { value: "", units: "spec", special: "Until the end of its next turn", override: true },
+        duration: specialDuration("Until the end of its next turn"),
         // only some creature types qualify, which midi cannot check, so it must not fire the rider
         // on every hit with the ammunition
         midiProperties: { otherActivityCompatible: false },

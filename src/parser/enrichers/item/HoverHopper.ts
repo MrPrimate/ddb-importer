@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SystemHelpers from "../../../lib/SystemHelpers";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Hover Hopper (Obojima: Tales from the Tall Grass): balloons that inflate and deflate on a command
@@ -19,7 +20,7 @@ export default class HoverHopper extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you deflate the balloons", override: true },
+        duration: specialDuration("Until you deflate the balloons"),
       } as Partial<I5eActivity>,
     };
   }

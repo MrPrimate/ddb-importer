@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 const MUSHROOM_DAMAGE = "Mushroom Damage";
 
@@ -24,7 +25,7 @@ export default class FesterwoodFungalStave extends DDBEnricherData {
         template: { type: "square", size: "5", count: "@scaling" },
         range: "60",
         activationCondition: "One unoccupied space on solid ground per charge spent; dismissed as a Bonus Action",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         consumeScalingMax: "@item.uses.value",
         behaviors: [

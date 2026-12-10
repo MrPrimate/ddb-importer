@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Evolunite Shard (Dr Dhrolin's Dictionary of Dinosaurs), filed by DDB as a trinket: touching a
@@ -42,7 +43,7 @@ export default class EvoluniteShard extends DDBEnricherData {
         noeffect: true,
         noTemplate: true,
         data: {
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
           transform: { customize: true, mode: "", preset: "" },
           settings: {
             // the crab's statistics, Hit Points included, replace the creature's

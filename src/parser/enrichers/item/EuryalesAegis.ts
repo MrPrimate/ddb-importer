@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemProperty, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Euryale's Aegis (The Book of Many Things): DDB's poison resistance and petrified immunity are kept.
@@ -26,7 +27,7 @@ export default class EuryalesAegis extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "", units: "spec", special: "Until the start of the target's next turn", override: true },
+        duration: specialDuration("Until the start of the target's next turn"),
       },
     };
   }
@@ -38,7 +39,7 @@ export default class EuryalesAegis extends DDBEnricherData {
         condition: "At the start of the restrained creature's next turn: on a failure petrified for 24 hours, on a success the restraint ends",
         save: { ability: ["con"], formula: "20" },
         range: { value: "30", units: "ft" },
-        data: { duration: { value: "24", units: "hour", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: activityDuration({ units: "hour", value: "24" }) },
       }),
       ...EuryalesAegis.SPELLS.filter((spell) => !shipped.includes(spell)).map((spell) => itemCast(spell, { perPeriod: "dawn" })),
     ];

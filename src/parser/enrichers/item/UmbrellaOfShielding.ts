@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Umbrella from "./Umbrella";
 import { itemActivity } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Umbrella of Shielding (Obojima: Tales from the Tall Grass): a +1 Umbrella, so it keeps Break Fall.
@@ -17,7 +18,7 @@ export default class UmbrellaOfShielding extends Umbrella {
       itemActivity(UmbrellaOfShielding.SHIELD, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,
         data: {
-          duration: { value: "", units: "spec", special: "Against the triggering attack", override: true },
+          duration: specialDuration("Against the triggering attack"),
         } as Partial<I5eActivity>,
       }, {
         activationOverride: { type: "reaction", value: 1, condition: "When you are targeted by a ranged weapon attack while wielding the umbrella; remove the bonus once that attack is resolved" },

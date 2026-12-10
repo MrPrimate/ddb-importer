@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Lodestone Armor (Grim Hollow Campaign Guide): a Bonus Action enhances its polarity for 1 minute,
@@ -20,7 +21,7 @@ export default class LodestoneArmor extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       noConsumeTargets: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     };
   }
 

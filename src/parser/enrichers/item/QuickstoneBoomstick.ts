@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Quickstone Boomstick (Frontiers of Eberron: Quickstone): when you cast a spell of 1st level or
@@ -28,7 +29,7 @@ export default class QuickstoneBoomstick extends DDBEnricherData {
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["thunder"], scalingMode: "whole", scalingNumber: 1 })],
         },
         consumption: { targets: [], scaling: { allowed: true, max: "9" } },
-        duration: { value: "", units: "spec", special: "Until the end of its next turn", override: true },
+        duration: specialDuration("Until the end of its next turn"),
       } as Partial<I5eActivity>,
     };
   }

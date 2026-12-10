@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, moveItemUseToCast, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stonemaker War Pick (The Book of Many Things): +1 (DDB's). Meld into stone from it once per dawn (the
@@ -26,7 +26,7 @@ export default class StonemakerWarPick extends DDBEnricherData {
       itemProperty("Petrification", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "When you score a critical hit against a creature with fewer than 100 hit points: spend one of the pick's 1d6 + 1 petrification charges (count them by hand; none return)",
         save: { ability: ["con"], formula: "15" },
-        data: { duration: { value: "8", units: "hour", special: "", override: true } as I5eActivity["duration"] },
+        data: { duration: activityDuration({ units: "hour", value: "8" }) },
       }),
     ];
   }

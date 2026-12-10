@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Bell of Alarm (The Griffon's Saddlebag: Book Two): 4 charges, all regained at dawn; an action and a
@@ -14,7 +15,7 @@ export default class BellOfAlarm extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       data: {
-        duration: { value: "8", units: "hour", special: "Up to 8 hours", override: true },
+        duration: activityDuration({ units: "hour", value: "8", special: "Up to 8 hours" }),
       },
     };
   }

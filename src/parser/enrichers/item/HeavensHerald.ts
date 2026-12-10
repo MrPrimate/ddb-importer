@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heaven's Herald (Grim Hollow Campaign Guide): once per dawn a Magic action blows a battle call
@@ -31,7 +31,7 @@ export default class HeavensHerald extends DDBEnricherData {
       data: {
         range: { value: "600", units: "ft", special: "", override: true },
         healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["healing"] }),
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
       } as Partial<I5eActivity>,
     };
   }

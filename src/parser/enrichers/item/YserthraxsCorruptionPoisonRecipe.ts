@@ -1,5 +1,5 @@
 import ReusableHandout from "./_ReusableHandout";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Yserthrax's Corruption Poison Recipe (Where Evil Lives): the parsed save and force damage describe
@@ -18,7 +18,7 @@ export default class YserthraxsCorruptionPoisonRecipe extends ReusableHandout {
       overrideActivation: true,
       data: {
         // the parse read the crafting hour as the duration
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

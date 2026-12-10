@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemProperty } from "./_ItemActivities";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Noradreno Mucorales (Heliana's Guide to Monster Hunting: Part 1): eating the mushroom (an action,
@@ -33,7 +34,7 @@ export default class NoradrenoMucorales extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     };
   }
 
@@ -43,7 +44,7 @@ export default class NoradrenoMucorales extends DDBEnricherData {
         save: { ability: ["con"], formula: "15" },
         condition: "The start of each of your turns while the mushroom's haste lasts",
         selfTarget: true,
-        data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } },
+        data: { duration: specialDuration("Until the start of your next turn") },
       }),
     ];
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Dice of the Dinosaur (Dr Dhrolin's Dictionary of Dinosaurs): the first roll each day summons the
@@ -48,7 +48,7 @@ export default class DiceOfTheDinosaur extends DDBEnricherData {
           match: { proficiency: false, attacks: false, saves: false, disposition: false },
           bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
           range: { value: "1", units: "mi", special: "", override: true },
-          duration: { value: "", units: "spec", special: "Until slain, or the next dawn", override: true },
+          duration: specialDuration("Until slain, or the next dawn"),
         } as Partial<I5eActivity>,
       }),
     ];

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Lightscreen Hover Boots (The Griffon's Saddlebag: Book Two): a bonus action clicks the heels to
@@ -28,7 +29,7 @@ export default class LightscreenHoverBoots extends DDBEnricherData {
       noTemplate: true,
       noeffect: false,
       data: {
-        duration: { value: "", units: "spec", special: "Until you stop hovering", override: true },
+        duration: specialDuration("Until you stop hovering"),
       },
     };
   }

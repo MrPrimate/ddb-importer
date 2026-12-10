@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gnomengarde Grenade: a bonus action arms it, an action hurls it up to 120 feet, and it explodes
@@ -92,7 +92,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
             template: {},
           } as IDDBActivityBuild["targetOverride"],
           generateDuration: true,
-          durationOverride: { override: true, value: "", units: "inst" },
+          durationOverride: durationPatch({ units: "inst", value: "", override: true }),
         },
         overrides: {
           noTemplate: true,

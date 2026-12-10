@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Heretic (Quests from the Infinite Staircase): a +3 longsword (DDB's) with 6 charges, 1d4 + 1 at dawn
@@ -32,7 +32,7 @@ export default class Heretic extends DDBEnricherData {
         condition: "Once per turn, you hit a creature with the sword; Celestials have Disadvantage on the save",
         range: { value: "5", units: "ft" },
         charges: "1",
-        data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } as I5eActivity["duration"] },
+        data: { duration: specialDuration("Until the start of your next turn") },
       }),
     ];
   }

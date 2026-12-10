@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
 import JarlpactRing from "./_JarlpactRing";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of the Glacial Jarl (Northlands Worldbook): your melee weapon attacks deal an extra 1d6 Cold
@@ -24,7 +25,7 @@ export default class RingOfTheGlacialJarl extends JarlpactRing {
         charges: "1",
         condition: "You hit a creature with a melee weapon attack: allies who can see or hear you have Advantage on attacks against it until the start of your next turn",
         range: { value: null, units: "spec", special: "The creature you hit" },
-        data: { duration: { value: "1", units: "round", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: activityDuration({ units: "round", value: "1" }) } as Partial<I5eActivity>,
       }),
     ];
   }

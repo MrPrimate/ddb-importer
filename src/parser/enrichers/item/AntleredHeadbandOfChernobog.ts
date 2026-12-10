@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
 import { wornMeleeAttack } from "./_NorthlandsItems";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Antlered Headband of Chernobog (Northlands Worldbook).
@@ -38,7 +39,7 @@ export default class AntleredHeadbandOfChernobog extends DDBEnricherData {
         range: { value: null, units: "spec", special: "The creature you damaged" },
         data: {
           visibility: { requireMagic: true },
-          duration: { value: "1", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "1" }),
         } as Partial<I5eActivity>,
       }),
     ];

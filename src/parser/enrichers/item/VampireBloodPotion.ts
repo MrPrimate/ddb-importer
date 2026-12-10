@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Vampire Blood Potion (Monsters of Drakkenheim): for 1 minute, Advantage on Strength, Dexterity
@@ -24,7 +24,7 @@ export default class VampireBloodPotion extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

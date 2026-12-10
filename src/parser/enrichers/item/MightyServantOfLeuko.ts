@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mighty Servant of Leuk-o (Tasha's Cauldron of Everything), the artifact construct (the official
@@ -35,7 +35,7 @@ export default class MightyServantOfLeuko extends DDBEnricherData {
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "" },
         },
         save: { ability: ["wis"], dc: { calculation: "", formula: "20" } },
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       },
     };
   }

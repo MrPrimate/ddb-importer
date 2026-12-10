@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
 import BestowCurse from "../spell/BestowCurse";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Lafula's Iron Teapot (Obojima: Tales from the Tall Grass): tea brewed in it carries a curse the
@@ -36,7 +37,7 @@ export default class LafulasIronTeapot extends DDBEnricherData {
           affects: { type: "creature", count: "6", choice: false, special: "" },
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
-        duration: { value: "1", units: "year", special: "Or until the curse is removed", override: true },
+        duration: activityDuration({ units: "year", value: "1", special: "Or until the curse is removed" }),
       } as Partial<I5eActivity>,
     };
   }

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Ratatam's Glowskin Elixir (Obojima: Tales from the Tall Grass): for 8 hours your skin sheds dim light
@@ -51,7 +51,7 @@ export default class RatatamsGlowskinElixir extends DDBEnricherData {
         activationCondition: "Brighten the glow; delete the Intensified effect (another Bonus Action) to diminish it again",
         noeffect: false,
         data: {
-          duration: { value: "", units: "spec", special: "Until you diminish it or the potion ends", override: true },
+          duration: specialDuration("Until you diminish it or the potion ends"),
         } as Partial<I5eActivity>,
       }),
       itemActivity(RatatamsGlowskinElixir.FLARE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -71,7 +71,7 @@ export default class RatatamsGlowskinElixir extends DDBEnricherData {
             affects: { type: "creature", count: "", choice: false, special: "Each creature within 30 feet of you that can see" },
             template: { contiguous: false, type: "radius", size: "30", units: "ft", count: "1" },
           },
-          duration: { value: "1", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "1" }),
         } as Partial<I5eActivity>,
       }),
     ];

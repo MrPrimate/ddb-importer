@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Bridle of Capturing (Infernal Machine Rebuild): an action and the command word lash the bridle
@@ -39,7 +40,7 @@ export default class BridleOfCapturing extends DDBEnricherData {
             affects: { count: "1", type: "creature", choice: false, special: "A beast" },
             prompt: false,
           },
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
         },
       }),
       itemFeature("Release", {

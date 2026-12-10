@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Frying Pan (Obojima: Tales from the Tall Grass): while wielding it, a Bonus Action gives +1 AC
@@ -15,7 +16,7 @@ export default class FryingPan extends DDBEnricherData {
       itemActivity(FryingPan.GUARD, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,
         data: {
-          duration: { value: "", units: "spec", special: "Until the end of your next turn", override: true },
+          duration: specialDuration("Until the end of your next turn"),
         } as Partial<I5eActivity>,
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "While wielding the frying pan and no shield" },

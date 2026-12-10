@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Retractable Shield (Grim Hollow): worn as a bracer, it gives its +2 AC only while extended (equip
@@ -20,7 +20,7 @@ export default class RetractableShield extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        duration: { value: "", units: "spec", special: "Against the triggering attack", override: true },
+        duration: specialDuration("Against the triggering attack"),
       },
     };
   }

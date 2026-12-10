@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Shroud of Kairious (Tales from the Shadows): a censer. Its command word starts a 15-foot radius of
@@ -30,7 +31,7 @@ export default class ShroudOfKairious extends DDBEnricherData {
           affects: { type: "creature", count: "", choice: false, special: "" },
           template: { type: "radius", size: "15", units: "ft", count: "1", contiguous: false, width: "", height: "" },
         },
-        duration: { value: "2", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "2" }),
       },
     };
   }

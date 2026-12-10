@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Don't Eat Dirt (Obojima: Tales from the Tall Grass): for 10 days you are immune to the Prone
@@ -13,7 +14,7 @@ export default class DontEatDirt extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "10", units: "day", special: "", override: true },
+        duration: activityDuration({ units: "day", value: "10" }),
       },
     };
   }

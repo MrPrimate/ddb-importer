@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Axe of the Galloping Headsman: +1 Rare, +2 Very Rare, +3 Legendary, each tier adding properties.
@@ -119,11 +120,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             noTemplate: true,
             data: {
               // an applied effect with no expiry inherits the activity's duration
-              duration: {
-                value: "",
-                units: "spec",
-                special: "Until the property is used again, the target dies, or it leaves the plane",
-              },
+              duration: durationPatch({ units: "spec", value: "", special: "Until the property is used again, the target dies, or it leaves the plane" }),
             },
           },
         },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { upsetStomachEffect, upsetStomachSave } from "./_Sugarbomb";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Kindle Egg Sugarbomb (The Griffon's Saddlebag: Book One): eaten as a Magic action, it gives you
@@ -26,7 +27,7 @@ export default class KindleEggSugarbomb extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "1", units: "hour", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "hour", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

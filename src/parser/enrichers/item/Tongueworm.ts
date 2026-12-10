@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Tongueworm (Exploring Eberron), a daelkyr symbiont. Worm Strike, a Bonus Action, is an Unarmed
@@ -44,7 +45,7 @@ export default class Tongueworm extends DDBEnricherData {
         save: { ability: ["con"], formula: "13" },
         condition: "Worm Strike hits: the target is Poisoned on a failure",
         range: { value: "5", units: "ft" },
-        data: { duration: { value: "1", units: "round", special: "Until the start of your next turn", override: true } },
+        data: { duration: activityDuration({ units: "round", value: "1", special: "Until the start of your next turn" }) },
       }),
     ];
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Aegis of Radiance (The Griffon's Saddlebag: Book One): +1 AC beyond the Shield's (DDB's) and usable
@@ -20,7 +21,7 @@ export default class AegisOfRadiance extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

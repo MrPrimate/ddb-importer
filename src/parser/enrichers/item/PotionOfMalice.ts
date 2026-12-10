@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Potion of Malice (Grim Hollow Campaign Guide): spores anger enemies within 10 feet, each making a
@@ -31,7 +31,7 @@ export default class PotionOfMalice extends DDBEnricherData {
           prompt: true,
         },
         save: { ability: ["wis"], dc: { calculation: "", formula: "10" } },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

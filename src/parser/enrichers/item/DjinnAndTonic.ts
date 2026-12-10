@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Djinn and Tonic (The Griffon's Saddlebag: Book Two): the common potion's wind tussles your hair
@@ -37,7 +37,7 @@ export default class DjinnAndTonic extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };
@@ -87,7 +87,7 @@ export default class DjinnAndTonic extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Gaseous Form": {
         activation: { type: "action", value: 1, condition: "Drink the potion: you gain the effect of gaseous form for 10 minutes, with no concentration, or until you end it with an action. The spell's effect keeps its own 1-hour duration: end it after 10 minutes" },
-        duration: { value: "10", units: "minute", special: "", concentration: false },
+        duration: durationPatch({ units: "minute", value: "10", special: "", concentration: false }),
         range: { value: "", units: "self" },
         target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } } as Omit<I5eActivityTarget, "override">,
         ignoreProperties: ["concentration"],

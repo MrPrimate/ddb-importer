@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Prosthetic Limb: it replaces a lost limb and is detached or reattached as an action. The 2014
@@ -15,7 +16,7 @@ export default class ProstheticLimb extends DDBEnricherData {
       data: {
         range: { override: true, value: null, units: "touch", special: "" },
         target: { override: true, affects: { count: "", type: "self", choice: false, special: "" }, template: {} },
-        duration: { override: true, value: "", units: "perm", special: "" },
+        duration: permanentDuration(),
       } as Partial<I5eActivity>,
     };
   }

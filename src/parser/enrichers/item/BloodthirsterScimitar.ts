@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, noExtraAttackDamage, weaponDamageBonus } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Bloodthirster Scimitar: resistance to necrotic damage while held. Forgoing an attack of the
@@ -33,7 +34,7 @@ export default class BloodthirsterScimitar extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "1", units: "minute" },
+          duration: durationPatch({ units: "minute", value: "1" }),
         },
       }),
     ];

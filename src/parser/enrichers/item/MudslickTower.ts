@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Mudslick Tower (Phandelver and Below: The Shattered Obelisk): as an action, place the sphere and
@@ -22,7 +23,7 @@ export default class MudslickTower extends DDBEnricherData {
           affects: { count: "", type: "creature", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "cube", size: "20", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         damage: { onSave: "half" },
       },
     };

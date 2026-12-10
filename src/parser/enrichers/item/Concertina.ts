@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Concertina: once per dawn (DDB's item use), an action while playing freezes an area of mist or
@@ -29,7 +30,7 @@ export default class Concertina extends DDBEnricherData {
         template: { type: "cylinder", size: "15", height: "0.5" },
         range: { value: null, units: "spec" },
         charges: "1",
-        data: { duration: { value: "1", units: "hour", special: "", override: true } },
+        data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),
       itemCheck("Break Free", {
         ability: "str",

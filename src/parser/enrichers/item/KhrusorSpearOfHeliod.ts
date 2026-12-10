@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Khrusor, Spear of Heliod (Mythic Odysseys of Theros): +3 and an extra 2d8 radiant on a hit
@@ -25,7 +25,7 @@ export default class KhrusorSpearOfHeliod extends DDBEnricherData {
   ];
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: null, units: "", special: "", override: true } } };
+    return { data: { duration: activityDuration({ units: "", value: null }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

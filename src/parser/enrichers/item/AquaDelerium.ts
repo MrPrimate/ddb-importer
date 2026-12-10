@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitPointMaximumLoss, selfNecrotic } from "./_Contamination";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Aqua Delerium (Dungeons of Drakkenheim): drinking it rolls 1d6 for the combined level of spell
@@ -27,7 +28,7 @@ export default class AquaDelerium extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         roll: { formula: "1d6", name: "Spell Slot Levels", prompt: false, visible: true },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

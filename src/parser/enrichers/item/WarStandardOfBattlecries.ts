@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * War Standard of Battlecries (The Griffon's Saddlebag: Book One): a Magic action extends it to 10 feet,
@@ -30,7 +30,7 @@ export default class WarStandardOfBattlecries extends DDBEnricherData {
     } as IDDBActivityBuild["targetOverride"];
     return [
       itemActivity(WarStandardOfBattlecries.RAISE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
-        data: { duration: { value: "", units: "spec", special: "While the standard is extended", override: true } } as Partial<I5eActivity>,
+        data: { duration: specialDuration("While the standard is extended") } as Partial<I5eActivity>,
       }, {
         activationOverride: {
           type: "action",
@@ -43,7 +43,7 @@ export default class WarStandardOfBattlecries extends DDBEnricherData {
       itemActivity(WarStandardOfBattlecries.BATTLECRY, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,
         noTemplate: false,
-        data: { duration: { value: "", units: "spec", special: "Until the end of combat", override: true } } as Partial<I5eActivity>,
+        data: { duration: specialDuration("Until the end of combat") } as Partial<I5eActivity>,
       }, {
         activationOverride: {
           type: "special",

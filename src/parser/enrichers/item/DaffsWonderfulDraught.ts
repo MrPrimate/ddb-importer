@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Daff's Wonderful Draught (Frontiers of Eberron: Quickstone): Drink (a Bonus Action, on you or a
@@ -60,7 +60,7 @@ export default class DaffsWonderfulDraught extends DDBEnricherData {
       "Tasha's Hideous Laughter": {
         ...details("The drinker rolled 6: it saves or suffers the effects for 1 minute, with no Concentration"),
         // an overridden duration without concentration strips the spell's Concentration
-        duration: { value: "1", units: "minute", special: "", concentration: false },
+        duration: durationPatch({ units: "minute", value: "1", special: "", concentration: false }),
         // dnd5e 6.0 keeps it under a duration override, so it is also an ignored property
         ignoreProperties: ["concentration"],
       },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Pomade of Ten Thousand Styles (The Griffon's Saddlebag: Book One): holds 4 uses and regains 1d4 at
@@ -20,7 +21,7 @@ export default class PomadeOfTenThousandStyles extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you finish a Long Rest", override: true },
+        duration: specialDuration("Until you finish a Long Rest"),
       } as Partial<I5eActivity>,
     };
   }

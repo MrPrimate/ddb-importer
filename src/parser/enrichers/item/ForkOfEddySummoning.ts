@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Fork of Eddy Summoning (Netheril's Fall): once per dawn (DDB's use) a Magic action summons the
@@ -16,7 +16,7 @@ export default class ForkOfEddySummoning extends DDBEnricherData {
       data: {
         range: selfRange(),
         target: { override: true, affects: { type: "space", count: "1", choice: false, special: "An unoccupied space as close to you as possible" } },
-        duration: { value: "1", units: "hour", special: "Or until it dies or you dismiss it as a Bonus Action", override: true },
+        duration: activityDuration({ units: "hour", value: "1", special: "Or until it dies or you dismiss it as a Bonus Action" }),
       },
     };
   }

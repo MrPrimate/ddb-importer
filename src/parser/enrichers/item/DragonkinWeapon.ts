@@ -3,6 +3,7 @@ import utils from "../../../lib/Utils";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, weaponDamageBonus } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Dragonkin Weapon (The Griffon's Saddlebag: Book One), the root and each weapon (the name hint): a +1
@@ -37,7 +38,7 @@ export default class DragonkinWeapon extends WeaponProperties {
       data: {
         enchant: { self: true },
         restrictions: { type: "weapon", allowMagical: true },
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
       },
     })];
   }

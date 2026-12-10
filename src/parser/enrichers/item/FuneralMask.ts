@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Funeral Mask (Grim Hollow Campaign Guide): once per dawn a Magic action alters your appearance for
@@ -21,7 +22,7 @@ export default class FuneralMask extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "8", units: "hour", special: "", override: true } },
+      data: { duration: activityDuration({ units: "hour", value: "8" }) },
     };
   }
 

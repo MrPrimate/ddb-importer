@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow Sibling (Exploring Eberron), a daelkyr symbiont. Shadow Shroud, a Bonus Action, wraps you in
@@ -47,7 +48,7 @@ export default class ShadowSibling extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you retract the shadow as a Bonus Action", override: true },
+        duration: specialDuration("Until you retract the shadow as a Bonus Action"),
       },
     };
   }

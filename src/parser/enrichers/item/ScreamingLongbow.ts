@@ -3,6 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import {
   itemProperty, noExtraAttackDamage, offMidiHitPath, unrestrictedDamageFormulas, weaponDamageBonus, weaponDamageEnchantment,
 } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Screaming Longbow (The Griffon's Saddlebag: Book One): once attuned, its hits deal an extra 2d4
@@ -26,7 +27,7 @@ export default class ScreamingLongbow extends WeaponProperties {
         save: { ability: ["con"], formula: "15" },
         template: { type: "radius", size: "5" },
         range: { value: null, units: "spec", special: "Centered on the target" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       })),
     ];
   }

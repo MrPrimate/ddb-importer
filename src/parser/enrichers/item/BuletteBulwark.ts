@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Bulette Bulwark (The Griffon's Saddlebag: Book Two): a +1 shield (DDB's bonus) with 3 charges,
@@ -20,7 +21,7 @@ export default class BuletteBulwark extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", concentration: true, override: true },
+        duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       },
     };
   }

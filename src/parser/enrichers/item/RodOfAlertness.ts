@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemSpentCount, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Protective Aura: the planted rod lights a 60-foot radius for 10 minutes, giving the wielder and
@@ -42,7 +43,7 @@ export default class RodOfAlertness extends DDBEnricherData {
           generateActivation: true,
           activationOverride: { type: "action", value: 1, condition: "" },
           generateDuration: true,
-          durationOverride: { value: "10", units: "minute" },
+          durationOverride: durationPatch({ units: "minute", value: "10" }),
           generateRange: true,
           rangeOverride: { units: "self" },
           generateTarget: true,

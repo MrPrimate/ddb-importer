@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 const BURNING = "Burning Oil Damage";
 
@@ -38,7 +39,7 @@ export default class Oil extends DDBEnricherData {
         rangeSpecial: "Where the oil was poured",
         activationType: "special",
         activationCondition: "The poured oil is set alight",
-        duration: { value: "2", units: "round" },
+        duration: durationPatch({ units: "round", value: "2" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenEnter", "tokenTurnEnd"],

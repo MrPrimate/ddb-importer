@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Lord Commander's Badge, a Seal of Drakkenheim (Dungeons of Drakkenheim): once per dawn (DDB's
@@ -22,7 +23,7 @@ export default class LordCommandersBadge extends SealOfDrakkenheim {
         noeffect: false,
         data: {
           healing: DDBEnricherData.basicDamagePart({ customFormula: "20", type: "temphp" }),
-          duration: { value: "", units: "spec", special: "While the temporary hit points last", override: true },
+          duration: specialDuration("While the temporary hit points last"),
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "Allies you can see who can hear the command" },

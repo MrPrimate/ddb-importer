@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class DaernsInstantFortress extends DDBEnricherData {
 
@@ -22,7 +23,7 @@ export default class DaernsInstantFortress extends DDBEnricherData {
       rangeType: "touch",
       overrideRange: true,
       data: {
-        duration: { units: "perm", concentration: false },
+        duration: durationPatch({ units: "perm", concentration: false }),
         target: {
           affects: { type: this.is2014 ? "creatureOrObject" : "object", count: "" },
           template: { type: "cube", size: "20", units: "ft" },

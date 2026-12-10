@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Paralyzing Bolt (Grim Hollow Campaign Guide): a creature that takes damage from the bolt makes a
@@ -25,7 +26,7 @@ export default class ParalyzingBolt extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "The creature hit", override: true },
-        duration: { value: "", units: "spec", special: "Until the end of your next turn", override: true },
+        duration: specialDuration("Until the end of your next turn"),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,5 +1,6 @@
 import { CompendiumHelper, logger } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * AU 2024. Beast Transformation shape-shifts the wearer's familiar into the gem's Beast for 10
@@ -36,7 +37,7 @@ export default class NecklaceOfTheBeastlyFamiliar extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "10", units: "minute", concentration: false },
+        duration: durationPatch({ units: "minute", value: "10", concentration: false }),
         transform: {
           customize: true,
           mode: "",

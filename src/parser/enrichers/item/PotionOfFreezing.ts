@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Freezing (Obojima: Tales from the Tall Grass): poured into a liquid, it freezes up to a
@@ -20,7 +21,7 @@ export default class PotionOfFreezing extends DDBEnricherData {
           affects: { type: "object", count: "1", choice: false, special: "A liquid, no more than a 20-foot cube of it" },
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Hammer Time (Heliana's Guide to Monster Hunting: Part 1), every weapon record: 3 charges (Uncommon)
@@ -33,7 +34,7 @@ export default class HammerTime extends WeaponProperties {
         save: { ability: ["cha"], formula: this.tier({ uncommon: "15", "very rare": "16" }) },
         condition: "The next creature you hit within a minute of Chronal Blink. On a failure it vanishes, reappearing in its space (or the nearest unoccupied space) at the end of your next turn",
         range: weaponRange(this),
-        data: { duration: { value: "1", units: "round", special: "", override: true } },
+        data: { duration: activityDuration({ units: "round", value: "1" }) },
       }),
     ];
     if (this.tier({ uncommon: false, "very rare": true })) {

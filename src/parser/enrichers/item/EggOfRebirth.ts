@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Egg of Rebirth (Humblewood Tales): once per dawn (DDB's use) a Reaction gives you Advantage on a
@@ -30,7 +30,7 @@ export default class EggOfRebirth extends DDBEnricherData {
       noTemplate: true,
       removeDamageParts: true,
       data: {
-        duration: { value: "", units: "spec", special: "The saving throw", override: true },
+        duration: specialDuration("The saving throw"),
       },
     };
   }

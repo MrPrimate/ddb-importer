@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Orlassk's Reach: dominate monster on an Aberration once per dawn (the item's use), and a touch
@@ -44,7 +44,7 @@ export default class OrlassksReach extends DDBEnricherData {
       "Flesh to Stone": {
         activation: { type: "special", value: null, condition: "Any creature you touch with the stone fingertips, whether you will it or not" },
         range: { value: "", units: "touch" },
-        duration: { value: "1", units: "minute", special: "You can't end it early", concentration: false },
+        duration: durationPatch({ units: "minute", value: "1", special: "You can't end it early", concentration: false }),
         // dnd5e 6.0 keeps a cast spell's concentration under a duration override
         ignoreProperties: ["concentration"],
         dc: 18,

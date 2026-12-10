@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Light Sling (The Griffon's Saddlebag: Book Two): an action and the command word hurl a ball of light
@@ -28,7 +29,7 @@ export default class LightSling extends DDBEnricherData {
           attack: { ability: "", type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: false, parts: [] },
           range: { value: "30", units: "ft", special: "", override: true },
-          duration: { value: "1", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "1" }),
         },
         targetType: "creature",
         targetCount: "1",
@@ -41,7 +42,7 @@ export default class LightSling extends DDBEnricherData {
         save: { ability: ["dex"], formula: "10" },
         condition: "The ball of light hits an unwilling creature, or an object one wears or carries: on a success the ball winks out",
         range: { value: "30", units: "ft" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
     ];
   }

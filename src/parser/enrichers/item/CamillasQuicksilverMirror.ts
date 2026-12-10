@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Camilla's Quicksilver Mirror (The Griffon's Saddlebag: Book Two): while attuned, an action forces
@@ -35,7 +36,7 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
         range: { value: "30", units: "ft", special: "", override: true },
         target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         save: { ability: ["wis"], dc: { calculation: "", formula: "16" } },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
         visibility: { requireMagic: true },
       },
     };
@@ -57,11 +58,11 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
         condition: "You look at your reflection while holding the mirror and aren't attuned to it. Repeat the save at the start of each of your turns or when you take damage (with Advantage if you can't see the mirror); on a success you are immune for 24 hours",
         selfTarget: true,
         // the gaze is the unattuned holder's, so it must not hide until attunement
-        data: { duration: { value: "", units: "spec", special: "Until a repeated save succeeds", override: true }, visibility: { requireMagic: false } as I5eActivity["visibility"] },
+        data: { duration: specialDuration("Until a repeated save succeeds"), visibility: { requireMagic: false } as I5eActivity["visibility"] },
       }),
       itemActivity(CamillasQuicksilverMirror.REFLECT, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,
-        data: { duration: { value: "", units: "spec", special: "Until dispelled", override: true } },
+        data: { duration: specialDuration("Until dispelled") },
       }, {
         activationOverride: { type: "action", value: 1, condition: "Look into the mirror: your reflection becomes a stored one, which is then lost, and your appearance changes as the alter self spell's Change Appearance option. Doesn't count against the mirror's uses" },
       }),

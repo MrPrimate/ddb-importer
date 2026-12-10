@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Automimicry Cape (Dr Dhrolin's Dictionary of Dinosaurs): as a Bonus Action you give yourself
@@ -24,7 +25,7 @@ export default class AutomimicryCape extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "turn", special: "", override: true },
+        duration: activityDuration({ units: "turn" }),
       } as Partial<I5eActivity>,
     };
   }

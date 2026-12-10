@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Harp of Gilded Plenty (Bigby Presents: Glory of the Giants), a sentient artifact: attuning takes a
@@ -63,7 +64,7 @@ export default class HarpOfGildedPlenty extends DDBEnricherData {
     setItemCastDetails(this.data, {
       [HarpOfGildedPlenty.FEAST]: { activation: { type: "minute", value: 10, condition: "Play the harp; restore the use after 1d10 + 10 days" } },
       // a duration override without concentration would strip it from the cached spell
-      [HarpOfGildedPlenty.CALM]: { duration: { value: "1", units: "hour", special: "", concentration: true } },
+      [HarpOfGildedPlenty.CALM]: { duration: durationPatch({ units: "hour", value: "1", special: "", concentration: true }) },
     });
   }
 

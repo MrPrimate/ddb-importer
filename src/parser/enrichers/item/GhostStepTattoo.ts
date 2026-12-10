@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ghost Step Tattoo (Tasha's Cauldron of Everything): 3 charges regained at dawn; as a bonus action
@@ -25,7 +25,7 @@ export default class GhostStepTattoo extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "round", special: "Until the end of your next turn", override: true },
+        duration: activityDuration({ units: "round", value: "1", special: "Until the end of your next turn" }),
       },
     };
   }

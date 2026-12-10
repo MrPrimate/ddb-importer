@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ghost Armor (Book of Ebon Tides), every armor record: a bonus action command word lets you move
@@ -25,7 +25,7 @@ export default class GhostArmor extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "round", special: "", override: true },
+        duration: activityDuration({ units: "round", value: "1" }),
       },
     };
   }

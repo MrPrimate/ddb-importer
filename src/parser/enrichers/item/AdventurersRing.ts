@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { durationPatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Adventurer's Ring (Forgotten Realms: Heroes of Faerûn): while its cover is open the ring sheds
@@ -17,7 +17,7 @@ export default class AdventurersRing extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        duration: { override: true, units: "spec", special: "Until you close the cover as a Bonus Action" },
+        duration: durationPatch({ units: "spec", special: "Until you close the cover as a Bonus Action", override: true }),
         range: selfRange(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" } },
       },

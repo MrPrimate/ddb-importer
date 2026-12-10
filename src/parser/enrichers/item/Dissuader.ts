@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 import { finishOwnUseCasts, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dissuader (Arcana Unleashed): a +1 quarterstaff (DDB's) whose three properties are each once per
@@ -35,7 +35,7 @@ export default class Dissuader extends DDBEnricherData {
         template: { type: "radius", size: "30" },
         activationType: "action",
         activationCondition: "While holding the staff",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({

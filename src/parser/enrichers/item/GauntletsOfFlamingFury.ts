@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Gauntlets of Flaming Fury: a bonus action wreathes one or two melee weapons in your grasp in
@@ -29,7 +30,7 @@ export default class GauntletsOfFlamingFury extends DDBEnricherData {
           // one or two weapons; dnd5e shows the count on the card but does not enforce it
           target: { override: true, affects: { count: "2", type: "object", choice: true, special: "" } },
           restrictions: { type: "weapon", allowMagical: true, categories: ["simpleM", "martialM"] },
-          duration: { value: "", units: "spec", special: "Until you sheathe or let go of either weapon" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you sheathe or let go of either weapon" }),
         },
       }, {
         activationOverride: {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Thessaltoxin (Infernal Machine Rebuild): a DC 15 Constitution save or the creature takes a new
@@ -11,7 +12,7 @@ export default class Thessaltoxin extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: { value: "", units: "spec", special: "Until the end of the target's next long rest", override: true },
+        duration: specialDuration("Until the end of the target's next long rest"),
       },
     };
   }

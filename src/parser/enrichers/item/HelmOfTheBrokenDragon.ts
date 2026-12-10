@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { DICTIONARY } from "../../../config/_module";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Helm of the Broken Dragon (The Griffon's Saddlebag: Book Two): psychic resistance (DDB's effect)
@@ -29,7 +29,7 @@ export default class HelmOfTheBrokenDragon extends DDBEnricherData {
         template: "creature",
         targetCount: "",
         range: { value: null, units: "spec", special: "Creatures that failed the save against your breath weapon" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
       }),
       itemProperty(HelmOfTheBrokenDragon.REPEAT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "At the end of each of its turns, an affected creature repeats the saving throw against your breath weapon DC, ending the whispers on itself on a success",

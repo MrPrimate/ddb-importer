@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Dragon Vessel (Fizban's): once per dawn, a bonus action fills the empty vessel with a drink or
@@ -26,7 +27,7 @@ export default class DragonVessel extends HoardItem {
         },
         // the text's "24 hours" is the potion's shelf life, not a duration
         generateDuration: true,
-        durationOverride: { override: true, value: "", units: "inst" },
+        durationOverride: durationPatch({ units: "inst", value: "", override: true }),
       })),
     ];
   }

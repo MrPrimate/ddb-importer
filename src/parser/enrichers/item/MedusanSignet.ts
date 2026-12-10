@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Medusan Signet (The Griffon's Saddlebag: Book Two): dropping to 0 hit points without dying turns
@@ -28,7 +29,7 @@ export default class MedusanSignet extends DDBEnricherData {
       itemHeal("Stone's Protection", DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "3", types: ["temphp"] }), {
         condition: "You regain consciousness from the ring's stone form. After its third use, the ring then crumbles to dust (delete it)",
         selfTarget: true,
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
     ];
   }

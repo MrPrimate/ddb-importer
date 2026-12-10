@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Animated Inks (The Pugilist Class; the rarity records by NAME_HINTS): drinking it puts a tattoo of a
@@ -26,7 +27,7 @@ export default class AnimatedInks extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you end or lose Attunement to the potion", override: true },
+        duration: specialDuration("Until you end or lose Attunement to the potion"),
       },
     };
   }
@@ -38,7 +39,7 @@ export default class AnimatedInks extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           uses: { spent: 0, max: "1", recovery: [] },
-          duration: { value: "10", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "10" }),
           summon: { mode: "cr", prompt: true },
           match: { disposition: true },
           profiles: [{ name: "", count: "1", cr: this.maxCR }],

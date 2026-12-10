@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivityId, itemFeature } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Weapon Charms (Valda's Spire of Secrets: Player Pack 2), one record per charm: a Magic action
@@ -47,7 +48,7 @@ export default class WeaponCharm extends DDBEnricherData {
         visibility: { requireMagic: false },
         restrictions: { type: "weapon", allowMagical: true },
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         target: { override: true, affects: { type: "", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

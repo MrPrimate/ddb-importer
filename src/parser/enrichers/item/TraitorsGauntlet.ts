@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { permanentDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Traitor's Gauntlet (The Griffon's Saddlebag: Book Two): while worn, your unarmed strikes with your
@@ -29,7 +30,7 @@ export default class TraitorsGauntlet extends DDBEnricherData {
       activationCondition: "Enchant your Unarmed Strike while you wear the gloves and gauntlet: only strikes with your hands are affected",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         restrictions: { type: "weapon", allowMagical: true },
       },
     };
@@ -41,7 +42,7 @@ export default class TraitorsGauntlet extends DDBEnricherData {
         noeffect: false,
         activationCondition: "Speak the command word while holding a nonmagical melee weapon in the gauntlet's hand",
         data: {
-          duration: { value: "", units: "spec", special: "Until you throw, drop or stow the weapon", override: true },
+          duration: specialDuration("Until you throw, drop or stow the weapon"),
           restrictions: { type: "weapon", allowMagical: false, categories: ["simpleM", "martialM"] },
         },
       }, {

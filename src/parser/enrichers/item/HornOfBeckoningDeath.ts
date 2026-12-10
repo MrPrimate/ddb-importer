@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Horn of Beckoning Death (Legendary Magic Items): as an action, a 30-foot sphere of crimson smoke
@@ -24,7 +24,7 @@ export default class HornOfBeckoningDeath extends DDBEnricherData {
           affects: { count: "", type: "creature", choice: false, special: "" },
           template: { count: "", contiguous: false, type: "sphere", size: "30", width: "", height: "", units: "ft" },
         },
-        duration: { value: "10", units: "minute", special: "", concentration: true, override: true },
+        duration: activityDuration({ units: "minute", value: "10", concentration: true }),
       },
     };
   }

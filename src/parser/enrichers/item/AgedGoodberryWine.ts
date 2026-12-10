@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Aged Goodberry Wine (The Griffon's Saddlebag: Book Two): a bottle of 8 servings, each taking 1
@@ -20,7 +21,7 @@ export default class AgedGoodberryWine extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

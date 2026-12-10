@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 const CRUSH = () => [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "2", type: "bludgeoning" })];
 
@@ -33,7 +33,7 @@ export default class KrakensWhip extends WeaponProperties {
         save: { ability: ["str", "dex"], formula: "13" },
         damageParts: CRUSH(),
         range: { value: "10", units: "ft" },
-        data: { duration: { value: "", units: "spec", special: "Until the grapple ends", override: true } },
+        data: { duration: specialDuration("Until the grapple ends") },
       })),
       offMidiHitPath(itemProperty("Crushing Grasp", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "At the end of each of the grappled creature's turns",

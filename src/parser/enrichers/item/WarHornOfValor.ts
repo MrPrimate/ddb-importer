@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * War Horn of Valor (Bigby Presents: Glory of the Giants): blow it as a bonus action to end the
@@ -26,7 +26,7 @@ export default class WarHornOfValor extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true },
+        duration: specialDuration("Until the start of your next turn"),
       },
     };
   }

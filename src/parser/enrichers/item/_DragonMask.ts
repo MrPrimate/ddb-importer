@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 type TMaskProperty = "lingeringShock" | "dragonFire" | "wintersFury";
 
@@ -75,7 +75,7 @@ export default abstract class _DragonMask extends DDBEnricherData {
         selfTarget: true,
         uses: { max: "1", period: "day" },
         noeffect: false,
-        data: { duration: { value: "5", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "5" }) },
       }),
       ...this.properties
         .filter((property): property is TMaskActivity => property !== "wintersFury")

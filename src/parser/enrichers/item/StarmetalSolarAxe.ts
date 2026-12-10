@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemText } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Starmetal Solar Axe: in its fused Greataxe state, flames on the axe shed Bright Light in a 20
@@ -39,7 +40,7 @@ export default class StarmetalSolarAxe extends DDBEnricherData {
         selfTarget: true,
         noeffect: false,
         // an applied effect with no expiry inherits the activity's duration; the light lasts while held
-        data: { duration: { value: "", units: "spec", special: "While you hold the fused Greataxe" } },
+        data: { duration: durationPatch({ units: "spec", value: "", special: "While you hold the fused Greataxe" }) },
       }),
     ];
   }

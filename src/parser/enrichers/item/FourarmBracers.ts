@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fourarm Bracers (The Griffon's Saddlebag: Book One): 5 charges, 1d4 + 1 back at dawn (DDB's). A Magic
@@ -26,7 +26,7 @@ export default class FourarmBracers extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

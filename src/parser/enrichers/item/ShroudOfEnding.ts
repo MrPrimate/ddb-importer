@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shroud of Ending (Humblewood Tales): DDB's Blessings of Tyton (+2 AC and saves, poison and disease
@@ -31,7 +32,7 @@ export default class ShroudOfEnding extends DDBEnricherData {
         // made as the creature attunes, so usable before the item is attuned
         visibility: { requireMagic: false },
         uses: { spent: 0, max: "", recovery: [] },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }
@@ -44,7 +45,7 @@ export default class ShroudOfEnding extends DDBEnricherData {
       range: { value: "120", units: "ft" },
       uses: { max: "1", period: "" },
       data: {
-        duration: { value: "", units: "spec", special: "Until a remove curse spell is cast on the target", override: true },
+        duration: specialDuration("Until a remove curse spell is cast on the target"),
       },
     });
     foundry.utils.setProperty(hasten, "overrides.data.uses.recovery", []);

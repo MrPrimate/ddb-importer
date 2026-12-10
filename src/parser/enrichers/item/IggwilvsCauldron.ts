@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, permanentDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Iggwilv's Cauldron (The Wild Beyond the Witchlight), an artifact: the root and the gold and iron
@@ -47,7 +47,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
       data: {
         // made as the creature attunes, so usable before the item is attuned
         visibility: { requireMagic: false },
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
         damage: { onSave: "none", parts: [] },
       },
@@ -122,7 +122,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         noeffect: false,
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
           range: selfRange(),
           target: {
             override: true,
@@ -148,7 +148,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         activationCondition: "Touch it with a unicorn's horn while reciting \"The Witch Queen's Cauldron\": everyone within 1,000 feet not attuned to it is frozen in time. Repeating it, destroying the cauldron or sending it to another plane ends it for all; an antimagic field or a unicorn's horn frees only the creature it touches",
         noeffect: false,
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           range: selfRange(),
           target: {
             override: true,

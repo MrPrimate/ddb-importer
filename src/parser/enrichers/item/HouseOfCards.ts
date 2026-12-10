@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * House of Cards (The Book of Many Things): as an action, for the deck's use per dawn, the cards
@@ -16,7 +17,7 @@ export default class HouseOfCards extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       },
     };
   }

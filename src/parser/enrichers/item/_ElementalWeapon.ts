@@ -8,7 +8,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 interface IElementalCharges {
   max: string;
@@ -66,7 +66,7 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
   // Tinderstrike's blade "smolders for 1d4 minutes" after dealing damage, which the parser reads
   // as the attack's duration
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst" } } };
+    return { data: { duration: durationPatch({ units: "inst", value: "" }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

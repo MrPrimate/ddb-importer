@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Winged Helm of Wisdom (Northlands Worldbook), once per dawn: a Fly Speed of 60 feet for 1 hour,
@@ -15,7 +16,7 @@ export default class WingedHelmOfWisdom extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "1", units: "hour", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "hour", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

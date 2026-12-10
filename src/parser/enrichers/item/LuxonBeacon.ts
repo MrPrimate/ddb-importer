@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Luxon Beacon (Explorer's Guide to Wildemount): a creature that touches it and concentrates for a
@@ -20,7 +21,7 @@ export default class LuxonBeacon extends DDBEnricherData {
       targetCount: 1,
       addItemConsume: true,
       data: {
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
       },
     };
   }

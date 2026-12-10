@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Black Sap (Explorer's Guide to Wildemount): a dose makes the creature immune to the charmed and
@@ -15,7 +16,7 @@ export default class BlackSap extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: { value: "", units: "spec", special: "1d6 hours (charm and fear immunity); 2d4 hours (poisoned)", override: true },
+        duration: specialDuration("1d6 hours (charm and fear immunity); 2d4 hours (poisoned)"),
       },
     };
   }

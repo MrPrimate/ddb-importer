@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Mirror of Reflected Pasts (Dragonlance: Shadow of the Dragon Queen): activated as an action it
@@ -26,7 +27,7 @@ export default class MirrorOfReflectedPasts extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "30", units: "ft", special: "", override: true },
-        duration: { value: "", units: "spec", special: "Until the mirror is deactivated or the creature can't see it", override: true },
+        duration: specialDuration("Until the mirror is deactivated or the creature can't see it"),
       },
     };
   }

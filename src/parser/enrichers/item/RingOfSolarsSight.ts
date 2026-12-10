@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Solar's Sight (The Griffon's Saddlebag: Book Two): 4 charges, 1d3 + 1 back at dawn (DDB's).
@@ -17,7 +18,7 @@ export default class RingOfSolarsSight extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Hunter's Mark": {
         activation: { type: "bonus", value: 1, condition: "While wearing the ring: lasts 1 minute. Your weapon attack rolls against the marked target gain a +2 bonus, and a hit deals radiant damage instead of the weapon's normal damage type (both by hand)" },
-        duration: { value: "1", units: "minute", special: "", concentration: true },
+        duration: durationPatch({ units: "minute", value: "1", special: "", concentration: true }),
       },
     });
   }

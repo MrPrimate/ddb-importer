@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Iridescent Armor (Grim Hollow Campaign Guide): +1 to Armor Class (DDB's). Once per dawn a Magic
@@ -20,7 +21,7 @@ export default class IridescentArmor extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "1", units: "hour", special: "2 hours with Stage 1 of the Fey Transformation", override: true } },
+      data: { duration: activityDuration({ units: "hour", value: "1", special: "2 hours with Stage 1 of the Fey Transformation" }) },
     };
   }
 

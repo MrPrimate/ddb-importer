@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Rostungr Armor (Northlands Worldbook), the root and each "Rostungr <armor>" record. DDB's +1 AC and
@@ -22,7 +23,7 @@ export default class RostungrArmor extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       addItemConsume: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     };
   }
 

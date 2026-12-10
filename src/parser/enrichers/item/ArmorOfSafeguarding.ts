@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Armor of Safeguarding (Bigby Presents: Glory of the Giants), the root and its four armors (the
@@ -11,7 +12,7 @@ export default class ArmorOfSafeguarding extends DDBEnricherData {
 
   static CASTS = [{
     spell: "Beacon of Hope",
-    duration: { value: "1", units: "minute" as const, special: "" },
+    duration: durationPatch({ units: "minute" as const, value: "1", special: "" }),
     ignoreProperties: ["concentration"],
   }];
 

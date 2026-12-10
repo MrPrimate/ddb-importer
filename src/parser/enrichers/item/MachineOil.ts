@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Machine Oil (Obojima: Tales from the Tall Grass): poured over a working machine, it powers the device
@@ -19,7 +20,7 @@ export default class MachineOil extends DDBEnricherData {
           affects: { type: "object", count: "1", choice: false, special: "machine in working condition" },
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

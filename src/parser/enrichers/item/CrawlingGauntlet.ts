@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Crawling Gauntlet (Exploring Eberron): Talons is an enchantment of your Unarmed Strike, slashing
@@ -17,7 +18,7 @@ export default class CrawlingGauntlet extends DDBEnricherData {
         noeffect: false,
         activationCondition: "Enchant your Unarmed Strike while attuned to the gauntlet",
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
         },
       }),

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Blade of Avernus: a +3 longsword (DDB's modifier) that functions as a vorpal sword, so it
@@ -17,7 +18,7 @@ export default class BladeOfAvernus extends WeaponProperties {
   static RECALL = "Word of Recall";
 
   override get activity(): IDDBActivityData {
-    return { noeffect: true, data: { duration: { value: null, units: "", special: "", override: true } } };
+    return { noeffect: true, data: { duration: activityDuration({ units: "", value: null }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -27,7 +28,7 @@ export default class BladeOfAvernus extends WeaponProperties {
         activationType: "action",
         condition: "Point the sword at one devil you can see; a charmed devil follows your orders, and an order it perceives as suicidal ends the effect and this power against that devil",
         range: { value: "60", units: "ft" },
-        data: { duration: { value: "1", units: "hour", special: "", override: true } },
+        data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),
     ];
   }

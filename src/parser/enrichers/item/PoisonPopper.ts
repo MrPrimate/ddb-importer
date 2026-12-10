@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Throwing the fruit rolls nothing: it places a 10-foot-radius cloud for 1 minute whose region
@@ -15,7 +16,7 @@ export default class PoisonPopper extends DDBEnricherData {
     return regionPlacerData("Throw", {
       template: { type: "sphere", size: "10" },
       range: "60",
-      duration: { value: "1", units: "minute" },
+      duration: durationPatch({ units: "minute", value: "1" }),
       consume: true,
       behaviors: [
         DDBEnricherData.BehaviorHelper.activity({

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { noExtraAttackDamage, unrestrictedDamageFormulas, weaponDamageBonus } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Edge of Dissolution: a bonus action and the command word make acid seep from the blade until the
@@ -44,7 +45,7 @@ export default class EdgeOfDissolution extends WeaponProperties {
             restrictions: { type: "weapon", allowMagical: true },
             enchant: { self: true },
             // lasts until the word is spoken again, so the activity must not cap the enchantment
-            duration: { units: "spec" },
+            duration: durationPatch({ units: "spec" }),
           },
         },
       },

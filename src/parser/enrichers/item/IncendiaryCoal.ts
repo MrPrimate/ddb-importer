@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Incendiary Coal (Northlands Worldbook): breathe on it and throw it up to 30 feet (Ignite, spending
@@ -27,7 +27,7 @@ export default class IncendiaryCoal extends DDBEnricherData {
           affects: { count: "", type: "", choice: false, special: "" },
           template: { count: "1", contiguous: false, type: "sphere", size: "5", width: "", height: "", units: "ft" },
         },
-        duration: { value: "", units: "spec", special: "Until the fire grows to 30 feet and shrinks back to nothing", override: true },
+        duration: specialDuration("Until the fire grows to 30 feet and shrinks back to nothing"),
       } as Partial<I5eActivity>,
     };
   }

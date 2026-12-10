@@ -1,5 +1,6 @@
 import { itemActivityId, itemFeature } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Gold Canary Figurine of Wondrous Power (Fizban's Treasury of Dragons): thrown within 60 feet it
@@ -24,7 +25,7 @@ export default class GoldCanaryFigurineOfWondrousPower extends SRDSummonItem {
       noTemplate: true,
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
       },
     };
   }

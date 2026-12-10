@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Dwarven Boozehound's Backpack (The Griffon's Saddlebag: Book Two): an 8-gallon tank of magical ale
@@ -60,7 +60,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
         save: { ability: ["con"], formula: "15" },
         condition: "A creature hit by the ale blast",
         range: { value: "30", units: "ft" },
-        data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } },
+        data: { duration: specialDuration("Until the start of your next turn") },
       }),
       itemActivity("Ale Blast: Object", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noConsumeTargets: false,
@@ -84,7 +84,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
         addScalingMode: "amount",
         addScalingFormula: "1",
         addConsumptionScalingMax: "4",
-        data: { duration: { value: "", units: "spec", special: "Until the next dawn", override: true } },
+        data: { duration: specialDuration("Until the next dawn") },
       }, {
         activationOverride: {
           type: "minute",
@@ -94,7 +94,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
       }),
       itemActivity(DwarvenBoozehoundsBackpack.DRINK, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,
-        data: { duration: { value: "8", units: "hour", special: "", override: true } },
+        data: { duration: activityDuration({ units: "hour", value: "8" }) },
       }, {
         activationOverride: { type: "action", value: 1, condition: "A creature that isn't a dwarf drinks one of the elixirs" },
         rangeOverride: { override: true, value: null, units: "touch", special: "" },

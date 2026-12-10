@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ottaveggr Talharpa (Northlands Worldbook), once per dawn: allies within 60 feet who can hear it have
@@ -22,7 +23,7 @@ export default class OttaveggrTalharpa extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 60,
       overrideRange: true,
-      data: { duration: { value: "1", units: "hour", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "hour", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

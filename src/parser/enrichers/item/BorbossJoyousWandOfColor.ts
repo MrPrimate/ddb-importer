@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Borboss' Joyous Wand of Color (The Griffon's Saddlebag: Book One): while holding it you draw
@@ -18,7 +19,7 @@ export default class BorbossJoyousWandOfColor extends DDBEnricherData {
       data: {
         range: { override: true, value: null, units: "touch", special: "" },
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Soarsled (Exploring Eberron): Activate, a Magic action while standing on the sled in a Syranian
@@ -24,7 +25,7 @@ export default class Soarsled extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you step off the sled (10 minutes in total outside a manifest zone)", override: true },
+        duration: specialDuration("Until you step off the sled (10 minutes in total outside a manifest zone)"),
       },
     };
   }

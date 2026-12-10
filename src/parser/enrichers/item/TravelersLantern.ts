@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import GenericLightSource from "./GenericLightSource";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Lantern, Traveler's (Humblewood Tales): bright light in 15 feet and dim light 15 feet more, for 6
@@ -20,7 +21,7 @@ export default class TravelersLantern extends GenericLightSource {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "6", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "6" }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Instrument of Roses and Thorns (The Griffon's Saddlebag: Book Two, attunement by a bard). Giving a
@@ -38,7 +38,7 @@ export default class InstrumentOfRosesAndThorns extends DDBEnricherData {
         // the bard's spell save DC: "spellcasting" would follow a multiclass actor's main casting ability
         save: { ability: ["cha"], calculation: "cha" },
         range: { value: "60", units: "ft" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemFeature("Roll Enervation Dice", {
         activationType: "reaction",

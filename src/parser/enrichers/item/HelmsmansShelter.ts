@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Helmsman's Shelter (The Griffon's Saddlebag: Book One): a +1 shield (DDB's AC) granting +1 to ability
@@ -20,7 +21,7 @@ export default class HelmsmansShelter extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: { value: "300", units: "ft", special: "", override: true },
-        duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true },
+        duration: specialDuration("Until the start of your next turn"),
       } as Partial<I5eActivity>,
     };
   }

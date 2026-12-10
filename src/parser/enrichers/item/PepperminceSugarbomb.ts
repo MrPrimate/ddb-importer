@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { upsetStomachEffect, upsetStomachSave } from "./_Sugarbomb";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Peppermince Sugarbomb (The Griffon's Saddlebag: Book One): a Bonus Action crunches it, dealing you
@@ -29,7 +30,7 @@ export default class PepperminceSugarbomb extends DDBEnricherData {
       overrideTarget: true,
       data: {
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "piercing" })] },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

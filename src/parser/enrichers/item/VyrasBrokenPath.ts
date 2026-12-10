@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Vyra's Broken Path (The Griffon's Saddlebag: Book Two): a cloak giving Advantage on Stealth checks
@@ -60,7 +61,7 @@ export default class VyrasBrokenPath extends DDBEnricherData {
           allowMagical: true,
           data: {
             enchant: { self: true },
-            duration: { value: "", units: "spec", special: "Until you speak the command phrase", override: true },
+            duration: specialDuration("Until you speak the command phrase"),
           },
         },
       },

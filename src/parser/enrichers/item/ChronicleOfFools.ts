@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Chronicle of Fools (Humblewood Tales): an action grants you or a creature that can hear you
@@ -19,7 +20,7 @@ export default class ChronicleOfFools extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "You or a creature that can hear you", override: true },
-        duration: { value: "", units: "spec", special: "Until the creature makes the ability check", override: true },
+        duration: specialDuration("Until the creature makes the ability check"),
       },
     };
   }

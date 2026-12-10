@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Grand Friendship (Obojima: Tales from the Tall Grass): divided among up to eight creatures, it
@@ -22,7 +23,7 @@ export default class GrandFriendship extends DDBEnricherData {
       activationCondition: "Divided among two to eight creatures; apply both effects to each",
       noTemplate: true,
       data: {
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       },
     };
   }

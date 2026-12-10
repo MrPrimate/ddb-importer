@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * pressing the ruby against a Simple or Martial weapon for 10 minutes is an
@@ -21,7 +22,7 @@ export default class RubyOfTheWarMage extends DDBEnricherData {
       targetCount: "1",
       data: {
         // the ruby stays attached until it is removed; DDB's text otherwise gives the enchantment a duration
-        duration: { value: "", units: "inst", override: true },
+        duration: durationPatch({ units: "inst", value: "", override: true }),
         restrictions: {
           type: "weapon",
           // any Simple or Martial weapon, magical ones included

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Skyglider Shield (The Griffon's Saddlebag: Book Two): resistance to poison damage while holding it.
@@ -21,7 +21,7 @@ export default class SkygliderShield extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        duration: { value: "", units: "spec", special: "Until you land, or the end of a turn in which you didn't fly at least 15 feet", override: true },
+        duration: specialDuration("Until you land, or the end of a turn in which you didn't fly at least 15 feet"),
       } as Partial<I5eActivity>,
     };
   }

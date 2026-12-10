@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Musical Mixer (Obojima: Tales from the Tall Grass): uncorked, it plays ethereal music for 1 hour as it
@@ -14,7 +15,7 @@ export default class MusicalMixer extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

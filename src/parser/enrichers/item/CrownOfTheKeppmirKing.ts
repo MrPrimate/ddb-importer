@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of the Keppmir King (Grim Hollow Campaign Guide): Resistance to Cold damage, and your
@@ -30,7 +31,7 @@ export default class CrownOfTheKeppmirKing extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         transform: { customize: true, mode: "", preset: "" },
         settings: {
           effects: ["origin", "otherOrigin"],

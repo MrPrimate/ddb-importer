@@ -8,6 +8,7 @@ import {
   setItemCastDetails,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of Gilding (The Griffon's Saddlebag: Book Two): Enhance Beauty (an action, a living target
@@ -47,7 +48,7 @@ export default class WandOfGilding extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 30,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }
@@ -59,7 +60,7 @@ export default class WandOfGilding extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
         },
       }, {
         activationOverride: {

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasItemSource, itemActivity, itemUses } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The Arcana Unleashed evolving dagger. The Three, Ten and Many Keyholes tiers, read from the
@@ -158,7 +159,7 @@ export default class KeyholesDagger extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "1", units: "round" },
+          duration: durationPatch({ units: "round", value: "1" }),
         },
       }),
     ];

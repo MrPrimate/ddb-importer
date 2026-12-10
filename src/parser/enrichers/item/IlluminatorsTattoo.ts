@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Illuminator's Tattoo (Tasha's Cauldron of Everything): once per dawn, as an action, a touched page
@@ -15,7 +16,7 @@ export default class IlluminatorsTattoo extends DDBEnricherData {
       targetType: "object",
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       },
     };
   }

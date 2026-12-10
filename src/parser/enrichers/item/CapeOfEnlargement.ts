@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Cape of Enlargement (Phandelver and Below: The Shattered Obelisk): 3 charges (1d3 at dawn, DDB's),
@@ -18,7 +19,7 @@ export default class CapeOfEnlargement extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "10", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "10" }),
       },
     };
   }

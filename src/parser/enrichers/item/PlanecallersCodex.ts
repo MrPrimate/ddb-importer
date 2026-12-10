@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class PlanecallersCodex extends DDBEnricherData {
 
@@ -22,7 +23,7 @@ export default class PlanecallersCodex extends DDBEnricherData {
       targetCount: "1",
       rangeType: "any",
       activationCondition: "When your conjuration spell summons or creates one creature",
-      data: { duration: { value: "1", units: "minute", concentration: false } },
+      data: { duration: durationPatch({ units: "minute", value: "1", concentration: false }) },
     };
   }
 

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Memento of the Shapeless (The Griffon's Saddlebag: Book One): a +2 weapon (DDB's) that reshapes into
@@ -26,7 +26,7 @@ export default class MementoOfTheShapeless extends WeaponProperties {
         condition: "You hit a creature with the weapon and attempt to grapple it (no action required). Until the grapple ends you can't attack or grapple another creature with the weapon; releasing the weapon ends it",
         save: { ability: ["str"], formula: "13" },
         range: { value: null, units: "spec", special: "The creature hit" },
-        data: { duration: { value: "", units: "spec", special: "Until the grapple ends", override: true } },
+        data: { duration: specialDuration("Until the grapple ends") },
       })),
       itemActivity("Pseuperpod", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         noConsumeTargets: false,

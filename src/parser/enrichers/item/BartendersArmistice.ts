@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The field rolls its Charisma save as it appears, so throwing the coaster is the save, and its
@@ -16,7 +17,7 @@ export default class BartendersArmistice extends DDBEnricherData {
     return regionPlacerData("Throw Coaster", {
       template: { type: "cylinder", size: "30", height: "15" },
       range: "30",
-      duration: { value: "10", units: "minute" },
+      duration: durationPatch({ units: "minute", value: "10" }),
       save: { ability: ["cha"], dc: "15" },
       linkEffects: true,
       behaviors: [

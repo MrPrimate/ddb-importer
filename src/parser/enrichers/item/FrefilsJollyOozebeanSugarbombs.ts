@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
 import { upsetStomachEffect, upsetStomachSave } from "./_Sugarbomb";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Frefil's Jolly Oozebean Sugarbombs (The Griffon's Saddlebag: Book One): opening a pack rolls 4d8 for
@@ -31,7 +31,7 @@ export default class FrefilsJollyOozebeanSugarbombs extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

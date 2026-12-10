@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Stitching Needle (Grim Hollow): sewing shut the mouth of a willing, Unconscious or Incapacitated
@@ -21,7 +22,7 @@ export default class StitchingNeedle extends DDBEnricherData {
       data: {
         range: { value: null, units: "touch", special: "", override: true },
         target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: { contiguous: false, units: "ft", type: "" } },
-        duration: { value: "", units: "perm", special: "Until the stitches are removed", override: true },
+        duration: activityDuration({ units: "perm", special: "Until the stitches are removed" }),
       },
     };
   }

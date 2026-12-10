@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Overgrown Barkshield (Heliana's Guide to Monster Hunting: Part 2). Bark Armour (an action, DDB's once
@@ -39,7 +39,7 @@ export default class OvergrownBarkshield extends DDBEnricherData {
       noTemplate: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: this.tier({ uncommon: 1, rare: 3, "very rare": 5 }), denomination: 8, types: ["temphp"] }),
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

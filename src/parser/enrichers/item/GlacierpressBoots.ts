@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Glacierpress Boots (Northlands Worldbook), 3 charges (1d3 at dawn). Activate (1 charge, 1 hour):
@@ -24,7 +24,7 @@ export default class GlacierpressBoots extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "1", units: "hour", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "hour", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

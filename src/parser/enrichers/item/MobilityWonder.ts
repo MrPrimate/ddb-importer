@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Mobility Wonder (Forgotten Realms: Adventures in Faerûn): once wound, for 24 hours your Speed is
@@ -21,7 +21,7 @@ export default class MobilityWonder extends DDBEnricherData {
       data: {
         range: selfRange(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" } },
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       },
     };
   }

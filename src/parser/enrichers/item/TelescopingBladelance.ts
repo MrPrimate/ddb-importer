@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Telescoping Bladelance (The Griffon's Saddlebag: Book One): a lance (DDB's record) that a Bonus Action
@@ -29,7 +30,7 @@ export default class TelescopingBladelance extends WeaponProperties {
           allowMagical: true,
           data: {
             enchant: { self: true },
-            duration: { value: "", units: "perm", special: "", override: true },
+            duration: permanentDuration(),
           },
         },
       },

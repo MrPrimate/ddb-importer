@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { quantityUses, determineQuantity } from "./_ItemQuantity";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class NolzursMarvelousPigments extends DDBEnricherData {
 
@@ -19,7 +20,7 @@ export default class NolzursMarvelousPigments extends DDBEnricherData {
       rangeSelf: true,
       overrideTarget: true,
       data: {
-        duration: { value: "10", units: "minute", concentration: !this.is2014 },
+        duration: durationPatch({ units: "minute", value: "10", concentration: !this.is2014 }),
         target: {
           affects: { type: "space", count: "" },
           template: { type: this.is2014 ? "square" : "cube", size: this.is2014 ? "10" : "20", units: "ft" },

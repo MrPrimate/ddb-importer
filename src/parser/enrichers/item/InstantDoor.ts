@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Instant Door (Book of Ebon Tides): turning the key makes a door through a wall up to 5 feet thick
@@ -16,7 +17,7 @@ export default class InstantDoor extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "", units: "spec", special: "Until you remove it", override: true },
+        duration: specialDuration("Until you remove it"),
       },
     };
   }

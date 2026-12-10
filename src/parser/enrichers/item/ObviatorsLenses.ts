@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Obviator's Lenses (Acquisitions Incorporated): a bonus action makes them work as eyes of minute
@@ -28,7 +29,7 @@ export default class ObviatorsLenses extends DDBEnricherData {
       noeffect: false,
       targetType: "self",
       rangeSelf: true,
-      data: { duration: { value: "", units: "spec", special: "Until the next dawn", override: true } },
+      data: { duration: specialDuration("Until the next dawn") },
     };
   }
 

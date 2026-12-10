@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, litWeaponEnchantment, weaponDamageBonus } from "./_ItemActivities";
+import { durationPatch, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Mace of the Pumpkin King (The Griffon's Saddlebag: Book Two): between dusk and dawn the pumpkin
@@ -24,14 +25,14 @@ export default class MaceOfThePumpkinKing extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until dawn" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until dawn" }),
         },
       }),
       itemProperty(MaceOfThePumpkinKing.FRIGHT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], formula: "13" },
         condition: "You roll a 20 on an attack roll with the mace while its flame is lit",
         range: { value: null, units: "spec", special: "The target of the attack" },
-        data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } },
+        data: { duration: specialDuration("Until the start of your next turn") },
       }),
     ];
   }

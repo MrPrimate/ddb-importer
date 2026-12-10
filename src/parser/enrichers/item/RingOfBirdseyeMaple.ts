@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Birdseye Maple (Heliana's Guide to Monster Hunting: Part 2): DDB's 5 charges (1d4 + 1 at
@@ -22,7 +23,7 @@ export default class RingOfBirdseyeMaple extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "60", units: "ft", special: "", override: true },
-        duration: { value: "1", units: "hour", special: "Or until you stop touching the plant or surface (attuned, until you grow another eye)", override: true },
+        duration: activityDuration({ units: "hour", value: "1", special: "Or until you stop touching the plant or surface (attuned, until you grow another eye)" }),
       },
     };
   }

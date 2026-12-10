@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wildskin Armor (The Griffon's Saddlebag: Book Two): hide armor for a druid. When you use Wild Shape
@@ -25,7 +26,7 @@ export default class WildskinArmor extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: { override: true, value: null, units: "spec", special: "Your Wild Shape form" },
-        duration: { value: "", units: "spec", special: "Until your Wild Shape ends", override: true },
+        duration: specialDuration("Until your Wild Shape ends"),
       },
     };
   }

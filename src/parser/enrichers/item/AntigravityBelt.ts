@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Antigravity Belt (Quests from the Infinite Staircase): a full energy cell gives 10 charges (DDB had
@@ -23,7 +24,7 @@ export default class AntigravityBelt extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "1 minute per charge spent", override: true },
+        duration: specialDuration("1 minute per charge spent"),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The wall between two electrified pylons rolls its save as it appears, so electrifying is the
@@ -20,7 +21,7 @@ export default class LightningPylons extends DDBEnricherData {
       range: "5",
       activationType: "bonus",
       activationCondition: "A charged pylon within 5 feet; creatures made of metal or wearing metal armor save with Disadvantage",
-      duration: { value: "1", units: "minute" },
+      duration: durationPatch({ units: "minute", value: "1" }),
       save: { ability: ["dex"], dc: "15" },
       damageParts: [
         DDBEnricherData.basicDamagePart({ number: 5, denomination: 8, types: ["lightning"] }),

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
+import { activityDuration, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Camper's Respite (The Griffon's Saddlebag: Book Two): a bonus action and its first command word
@@ -27,7 +28,7 @@ export default class CampersRespite extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "12", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "12" }),
       },
     };
   }
@@ -41,7 +42,7 @@ export default class CampersRespite extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "equipment", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you speak the command word again" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again" }),
         },
       }),
     ];

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shape-Shifter's Circlet (The Griffon's Saddlebag: Book One): spending 1 minute massaging your ears,
@@ -18,7 +19,7 @@ export default class ShapeShiftersCirclet extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until dismissed, you remove the circlet, or you have the Unconscious condition", override: true },
+        duration: specialDuration("Until dismissed, you remove the circlet, or you have the Unconscious condition"),
       } as Partial<I5eActivity>,
     };
   }

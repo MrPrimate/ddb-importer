@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { activityDuration, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Fireweaver Gloves (The Griffon's Saddlebag: Book One): produce flame at will from the gloves (DDB's
@@ -25,7 +26,7 @@ export default class FireweaverGloves extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 
@@ -43,7 +44,7 @@ export default class FireweaverGloves extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Produce Flame": {
         attack: 5,
-        duration: { value: "1", units: "hour", special: "" },
+        duration: durationPatch({ units: "hour", value: "1", special: "" }),
         activation: { type: "bonus", value: 1, condition: FireweaverGloves.CAST_CONDITION },
       },
     });

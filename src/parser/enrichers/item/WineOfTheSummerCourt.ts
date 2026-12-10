@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Wine of the Summer Court (Book of Ebon Tides): Advantage on Charisma checks for 1 hour (DDB's
@@ -11,7 +12,7 @@ export default class WineOfTheSummerCourt extends DDBEnricherData {
     return {
       activationCondition: "Once in the hour, you can reroll one failed ability check, attack roll, or saving throw",
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

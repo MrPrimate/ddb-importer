@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Aviana's Feather (World of Warcraft): the wings are sprouted as a Magic action and last until ended
@@ -21,7 +21,7 @@ export default class AvianasFeather extends DDBEnricherData {
       targetType: "self",
       data: {
         range: selfRange(),
-        duration: { value: "", units: "perm", special: "Until you end it as a Magic action or your Attunement ends", override: true },
+        duration: activityDuration({ units: "perm", special: "Until you end it as a Magic action or your Attunement ends" }),
       },
     };
   }

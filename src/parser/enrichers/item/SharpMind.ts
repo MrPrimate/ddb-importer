@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Sharp Mind (Obojima: Tales from the Tall Grass): for 8 hours a +2 bonus to Intelligence saving
@@ -18,7 +19,7 @@ export default class SharpMind extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
       } as Partial<I5eActivity>,
     };
   }

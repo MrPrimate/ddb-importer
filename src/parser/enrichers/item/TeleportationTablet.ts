@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Teleportation Tablet (Critical Role: Call of the Netherdeep): studying its sigil sequence for 10
@@ -25,7 +26,7 @@ export default class TeleportationTablet extends DDBEnricherData {
           template: { count: "1", contiguous: false, type: "circle", size: "5", width: "", height: "", units: "ft" },
         },
         // a special duration: a round would let region cleanup remove the circle before your next turn ends
-        duration: { value: "", units: "spec", special: "Until the end of your next turn: remove the circle then", override: true },
+        duration: specialDuration("Until the end of your next turn: remove the circle then"),
       },
     };
   }

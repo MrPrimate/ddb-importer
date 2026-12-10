@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Immovable Button (The Griffon's Saddlebag: Book One): a Bonus Action and a command word fix the
@@ -27,7 +28,7 @@ export default class ImmovableButton extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "", units: "touch", special: "", override: true },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Treant Arrow (Flee, Mortals!): a creature the arrow damages is Restrained by sprouting vines until
@@ -22,7 +23,7 @@ export default class TreantArrow extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "", units: "spec", special: "", override: true },
-        duration: { value: "", units: "spec", special: "Until freed with a DC 15 Strength (Athletics) or Dexterity (Acrobatics) check", override: true },
+        duration: specialDuration("Until freed with a DC 15 Strength (Athletics) or Dexterity (Acrobatics) check"),
       },
     };
   }

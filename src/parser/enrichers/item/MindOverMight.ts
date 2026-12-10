@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Mind Over Might (Obojima: Tales from the Tall Grass): for 24 hours your Strength (Athletics) and
@@ -25,7 +26,7 @@ export default class MindOverMight extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Apply the effect for the ability you choose",
       data: {
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       } as Partial<I5eActivity>,
     };
   }

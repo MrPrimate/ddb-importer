@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Scuttling Lantern (Obojima: Tales from the Tall Grass): touched as an action it lights (bright light
@@ -17,7 +18,7 @@ export default class ScuttlingLantern extends DDBEnricherData {
       data: {
         range: { value: null, units: "touch", special: "", override: true },
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft" } },
-        duration: { override: true, value: "", units: "spec", special: "Until you snuff it out, or it is more than 500 feet from you" },
+        duration: specialDuration("Until you snuff it out, or it is more than 500 feet from you"),
       } as Partial<I5eActivity>,
     };
   }

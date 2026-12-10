@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Kinesthetic Projection: a +2 shortsword with an extra 1d6 psychic on a hit (DDB's "On hit"
@@ -24,7 +25,7 @@ export default class KinestheticProjection extends WeaponProperties {
       noeffect: true,
       data: {
         damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["psychic"] })] },
-        duration: { value: "", units: "inst" },
+        duration: durationPatch({ units: "inst", value: "" }),
       },
     };
   }
@@ -46,7 +47,7 @@ export default class KinestheticProjection extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "1", units: "minute" },
+          duration: durationPatch({ units: "minute", value: "1" }),
         },
       }),
       itemProperty("Visceral Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {

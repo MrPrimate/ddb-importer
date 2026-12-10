@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, optinSkillAdvantage } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Bloodmire Soulflame Lantern (The Griffon's Saddlebag: Book Two): once attuned it sheds bright
@@ -25,7 +25,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         target: {
           override: true,
           affects: { count: "", type: "self", choice: false, special: "" },

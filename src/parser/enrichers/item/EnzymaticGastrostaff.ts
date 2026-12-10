@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Enzymatic Gastrostaff (The Griffon's Saddlebag: Book Two): acid resistance while held and an extra
@@ -52,7 +52,7 @@ export default class EnzymaticGastrostaff extends WeaponProperties {
           condition: "Touch a Medium or smaller willing creature with the staff: Enlarge only, with no concentration. While enlarged it deals double damage to objects and structures and gains 1d6 + 4 temporary hit points at the start of each of its turns; it ends early at 0 hit points, and then the creature gains 1 level of Exhaustion",
         },
         range: { value: "", units: "touch" },
-        duration: { value: "1", units: "minute", special: "", concentration: false },
+        duration: durationPatch({ units: "minute", value: "1", special: "", concentration: false }),
         target: { affects: { type: "creature", count: "1", choice: false, special: "A Medium or smaller willing creature" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } } as Omit<I5eActivityTarget, "override">,
         ignoreProperties: ["concentration"],
       },

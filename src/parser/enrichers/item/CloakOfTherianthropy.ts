@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Cloak of Therianthropy (Grim Hollow Campaign Guide): Advantage on Strength (Athletics) checks
@@ -27,7 +28,7 @@ export default class CloakOfTherianthropy extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", concentration: false, override: true },
+        duration: activityDuration({ units: "hour", value: "1", concentration: false }),
         transform: { customize: true, mode: "", preset: "polymorph" },
         settings: {
           effects: ["origin", "otherOrigin", "spell"],

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Constantori's Portrait (Keys from the Golden Vault), a sentient painting: while attuned you can
@@ -27,7 +28,7 @@ export default class ConstantorisPortrait extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "any", special: "", override: true },
-        duration: { value: "", units: "spec", special: "While you concentrate", concentration: true, override: true },
+        duration: activityDuration({ units: "spec", special: "While you concentrate", concentration: true }),
       },
     };
   }

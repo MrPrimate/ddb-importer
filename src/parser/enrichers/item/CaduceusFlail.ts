@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, litWeaponEnchantment } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Caduceus Flail (The Griffon's Saddlebag: Book Two): a bonus action and the command word make the
@@ -27,7 +27,7 @@ export default class CaduceusFlail extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you speak the command word again or drop or stow the flail" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again or drop or stow the flail" }),
         },
       }),
       itemProperty("Undead Bane", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

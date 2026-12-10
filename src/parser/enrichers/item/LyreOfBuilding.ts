@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Lyre of Building (Tasha's Cauldron of Everything), as the official copy: mending at will, and
@@ -22,7 +23,7 @@ export default class LyreOfBuilding extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "300", units: "ft", special: "", override: true },
-        duration: { value: "1", units: "round", special: "", override: true },
+        duration: activityDuration({ units: "round", value: "1" }),
       },
     };
   }

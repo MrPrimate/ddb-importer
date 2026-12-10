@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Drinking the potion rolls nothing: it places a 20-foot emanation on the drinker for 10 minutes
@@ -16,7 +17,7 @@ export default class SilenceOfTheDrowned extends DDBEnricherData {
     return regionPlacerData("Drink", {
       template: { type: "radius", size: "20" },
       activationType: "bonus",
-      duration: { value: "10", units: "minute" },
+      duration: durationPatch({ units: "minute", value: "10" }),
       consume: true,
       behaviors: [
         DDBEnricherData.BehaviorHelper.applyEffect({

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { findSRDItemSummon, srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Magic items that put a creature or an object on the map: figurines, bags of tricks, horns,
@@ -137,7 +138,7 @@ export default class SRDSummonItem extends DDBEnricherData {
         affects: aura.affects,
         activationType: "special",
         activationCondition: aura.condition,
-        duration: { units: "spec", special: "While the creature is ridden" },
+        duration: durationPatch({ units: "spec", special: "While the creature is ridden" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({ events: aura.events, activityName: saveName, excludeSelf: true }),
         ],

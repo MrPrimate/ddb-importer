@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Tooth of the Jinxed Leviathan (The Crooked Moon Part One), a relic dagger and Spellcasting Focus
@@ -32,7 +33,7 @@ export default class ToothOfTheJinxedLeviathan extends CrookedMoonRelic {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const minute = { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>;
+    const minute = { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>;
     const save = { ability: ["cha"], formula: `${this.dc}` };
     const activities: IDDBAdditionalActivity[] = [
       itemProperty(ToothOfTheJinxedLeviathan.JINX, DDBEnricherData.ACTIVITY_TYPES.SAVE, {

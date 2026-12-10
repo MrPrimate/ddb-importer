@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Oni Braid (Frontiers of Eberron: Quickstone): while wearing it, speaking its command word makes
@@ -17,7 +18,7 @@ export default class OniBraid extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "spec", special: "Until you speak it again", override: true } } as Partial<I5eActivity>,
+      data: { duration: specialDuration("Until you speak it again") } as Partial<I5eActivity>,
     };
   }
 

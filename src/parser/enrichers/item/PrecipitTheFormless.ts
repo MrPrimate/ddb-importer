@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasNickname, itemActivity, itemCast, itemProperty } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 type TPrecipitState = "Gas" | "Liquid" | "Solid";
 
@@ -169,7 +170,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
       rangeOverride: { value: "60", units: "ft" },
       targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } },
       generateDuration: true,
-      durationOverride: { override: true, value: "", units: "inst" },
+      durationOverride: durationPatch({ units: "inst", value: "", override: true }),
     });
   }
 
@@ -226,7 +227,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
           // an applied effect with no expiry inherits the activity's duration; a state lasts until changed
-          duration: { value: "", units: "spec", special: "Until the staff changes state" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until the staff changes state" }),
         },
       }),
       itemActivity("State Change (Reaction)", DDBEnricherData.ACTIVITY_TYPES.FORWARD, {

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
 import JarlpactRing from "./_JarlpactRing";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of the Tempest Jarl (Northlands Worldbook): Resistance to Cold, Lightning and Thunder damage.
@@ -26,7 +27,7 @@ export default class RingOfTheTempestJarl extends JarlpactRing {
       noTemplate: true,
       data: {
         range: { value: null, units: "spec", special: "The creature you damaged", override: true },
-        duration: { value: "1", units: "round", special: "", override: true },
+        duration: activityDuration({ units: "round", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

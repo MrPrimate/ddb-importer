@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastSpellName, itemUses, shippedItemSpellNames } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The nightingale's 6 charges (1d6 + 1 back at dawn) pay for its spells by level; Speak with
@@ -42,7 +43,7 @@ export default class QueenEhlissasMarvelousNightingale extends DDBEnricherData {
       targetType: "self",
       noConsumeTargets: true,
       data: {
-        duration: { override: true, value: "10", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "10", override: true }),
       },
     };
   }

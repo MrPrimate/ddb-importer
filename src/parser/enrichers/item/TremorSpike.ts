@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Tremor Spike (The Griffon's Saddlebag: Book Two): standing the rod on its legs, or collapsing it,
@@ -19,7 +20,7 @@ export default class TremorSpike extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you press the button again or the rod stops standing", override: true },
+        duration: specialDuration("Until you press the button again or the rod stops standing"),
       } as Partial<I5eActivity>,
     };
   }

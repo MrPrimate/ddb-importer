@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Whispergust Mote (The Griffon's Saddlebag: Book Two): a sentient breath of air, a magical object
@@ -16,7 +17,7 @@ export default class WhispergustMote extends DDBEnricherData {
       targetType: "self",
       data: {
         range: { override: true, value: null, units: "self", special: "" },
-        duration: { value: "", units: "spec", special: "Until the mote chooses to appear", override: true },
+        duration: specialDuration("Until the mote chooses to appear"),
       },
     };
   }

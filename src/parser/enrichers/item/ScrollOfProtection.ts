@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Reading the scroll spends it and surrounds the reader with a 5-foot barrier that moves with them
@@ -19,7 +20,7 @@ export default class ScrollOfProtection extends DDBEnricherData {
       activationType: "action",
       addItemConsume: true,
       data: {
-        duration: { override: true, value: "5", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "5", override: true }),
         range: { override: true, units: "self", value: null },
         target: {
           override: true,

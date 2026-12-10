@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, itemActivity, itemCast, itemProperty, optinSkillAdvantage, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Verminshroud, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -64,7 +64,7 @@ export default class Verminshroud extends DDBEnricherData {
           itemProperty(Verminshroud.VENOM, helper.ACTIVITY_TYPES.SAVE, {
             save: { ability: ["con"], formula: "17" },
             condition: "When you bite a creature and deal damage to it; it repeats the save at the end of each of its turns",
-            data: { duration: { value: "1", units: "minute", special: "", override: true } },
+            data: { duration: activityDuration({ units: "minute", value: "1" }) },
           }),
         ]
         : []),

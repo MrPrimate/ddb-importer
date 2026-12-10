@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Igniting the rope rolls its save at once, so lighting it is the save, and the wall's region
@@ -17,7 +18,7 @@ export default class InfernoRope extends DDBEnricherData {
     return regionPlacerData("Ignite", {
       template: { type: "wall", size: "10", width: "1", height: "15" },
       range: "5",
-      duration: { value: "1", units: "minute" },
+      duration: durationPatch({ units: "minute", value: "1" }),
       consume: true,
       save: { ability: ["dex"], dc: "13" },
       damageParts: [

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemCast, itemFeature, itemProperty, setItemCastUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of the Barrow King (The Crooked Moon Part One), a relic. DDB's records carry none of its
@@ -48,7 +49,7 @@ export default class CrownOfTheBarrowKing extends CrookedMoonRelic {
         save: { ability: ["wis"], formula: "19" },
         condition: "Choose an Undead within 30 feet",
         range: { value: "30", units: "ft" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+        data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
       }));
     }
     return activities;

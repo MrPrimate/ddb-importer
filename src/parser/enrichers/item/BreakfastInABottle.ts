@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Breakfast in a Bottle (Obojima: Tales from the Tall Grass): the brewer rolls a d4 for its servings,
@@ -24,7 +25,7 @@ export default class BreakfastInABottle extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "", units: "touch", special: "", override: true },
-        duration: { value: "1", units: "day", special: "", override: true },
+        duration: activityDuration({ units: "day", value: "1" }),
       },
     };
   }
@@ -39,7 +40,7 @@ export default class BreakfastInABottle extends DDBEnricherData {
         rangeSelf: true,
         // a positive attribute cost subtracts, lowering the level by 1
         additionalConsumptionTargets: [{ type: "attribute", target: "attributes.exhaustion", value: "1", scaling: { mode: "", formula: "" } }],
-        data: { duration: { value: "1", units: "day", special: "", override: true } },
+        data: { duration: activityDuration({ units: "day", value: "1" }) },
       }, {
         activationOverride: { type: "minute", value: 1, condition: "You eat a serving with at least 1 Exhaustion level and haven't benefited since your last Long Rest: satiated for the day" },
       }),

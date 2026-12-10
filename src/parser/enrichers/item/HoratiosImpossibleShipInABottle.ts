@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Horatio's Impossible Ship in a Bottle (The Griffon's Saddlebag: Book Two): speaking the command
@@ -16,7 +17,7 @@ export default class HoratiosImpossibleShipInABottle extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
       } as Partial<I5eActivity>,
     };
   }

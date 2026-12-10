@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fused Chimeric Hide (The Griffon's Saddlebag: Book Two): +1 AC (DDB's). When you enter a rage or use
@@ -50,7 +50,7 @@ export default class FusedChimericHide extends DDBEnricherData {
       condition: `${FusedChimericHide.TRIGGER}: platelike scales`,
       selfTarget: true,
       uses: { max: "1", period: "dawn" },
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     return [
       {

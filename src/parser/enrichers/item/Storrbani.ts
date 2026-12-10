@@ -3,6 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { fabledLevel } from "./_FabledItem";
 import { itemActivity, itemCast, itemProperty, shippedItemSpellNames, weaponRange } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * Storrbani, a fabled longsword DDB ships as one record per level from 5th ("(Lv. 9)") plus an
@@ -32,7 +33,7 @@ export default class Storrbani extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        duration: { override: true, value: "", units: "inst", special: "" },
+        duration: instantDuration(),
         damage: { includeBase: true, parts: [fire] },
       },
     };

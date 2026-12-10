@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Dragon Frog Transmutation (Obojima: Tales from the Tall Grass): drinking turns you into an Elder
@@ -29,7 +30,7 @@ export default class DragonFrogTransmutation extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
         transform: { customize: true, mode: "", preset: "" },
         settings: {
           preset: "",

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Smash Potatoes (The Griffon's Saddlebag: Book One): eating one lets your Unarmed Strikes made with a
@@ -23,7 +24,7 @@ export default class SmashPotatoes extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "1",
         data: {
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
           restrictions: { type: "weapon", allowMagical: true },
         } as Partial<I5eActivity>,
       }, {

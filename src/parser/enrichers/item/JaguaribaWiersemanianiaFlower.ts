@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Jaguariba wiersemaniania Flower (Dr Dhrolin's Dictionary of Dinosaurs): a creature that eats the
@@ -22,7 +23,7 @@ export default class JaguaribaWiersemanianiaFlower extends DDBEnricherData {
       activationCondition: "The creature that eats the flowers saves; it repeats the save whenever it takes damage while affected, ending the effect on a success",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "spec", special: "1d4 minutes", override: true },
+        duration: specialDuration("1d4 minutes"),
       } as Partial<I5eActivity>,
     };
   }

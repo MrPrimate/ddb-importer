@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class DevoteesCenser extends DDBEnricherData {
 
@@ -20,7 +21,7 @@ export default class DevoteesCenser extends DDBEnricherData {
         targetType: "creature",
         overrideTarget: true,
         data: {
-          duration: { value: "1", units: "minute", concentration: false },
+          duration: durationPatch({ units: "minute", value: "1", concentration: false }),
           target: { affects: { type: "creature", count: "" }, template: { type: "radius", size: "10", units: "ft" } },
         },
       }),

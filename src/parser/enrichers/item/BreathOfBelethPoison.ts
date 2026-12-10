@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Breath of Beleth (Grim Hollow), an inhaled poison: a creature breathing in the open container's
@@ -20,7 +21,7 @@ export default class BreathOfBelethPoison extends DDBEnricherData {
           affects: { count: "", type: "creature", choice: false, special: "In the container's space" },
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
         },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

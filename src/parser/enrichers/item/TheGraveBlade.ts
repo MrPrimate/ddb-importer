@@ -3,6 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { fabledLevel } from "./_FabledItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
+import { instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Grave Blade, a fabled longsword DDB ships as one record per level ("(Lv. 9)") plus an
@@ -25,7 +26,7 @@ export default class TheGraveBlade extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        duration: { override: true, value: "", units: "inst", special: "" },
+        duration: instantDuration(),
         damage: {
           includeBase: true,
           parts: this.level >= 9

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import utils from "../../../lib/Utils";
 import { itemFeature, itemProperty, offMidiHitPath, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Reap and Sew (The Griffon's Saddlebag: Book One): a +2 light crossbow dealing Force damage (DDB's) whose
@@ -34,7 +34,7 @@ export default class ReapAndSew extends WeaponProperties {
         condition: "The tethered creature tries to move more than 10 feet away from the tether's point before the end of its next turn. Apply the effect only on a failure",
         save: { ability: ["str"], formula: "15" },
         range: { value: null, units: "spec", special: "The tethered creature" },
-        data: { duration: { value: "1", units: "round", special: "", override: true } },
+        data: { duration: activityDuration({ units: "round", value: "1" }) },
       })),
       offMidiHitPath(itemProperty("Curse: Urge to Craft", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "While cursed, you attempt to begin a Short or Long Rest. On a failure you must sew, knit, crochet or cross-stitch feverishly for at least 1 hour before you can rest",

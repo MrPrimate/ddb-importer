@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemProperty, itemUses, optinSaveAdvantage } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Carrion Shroud (The Griffon's Saddlebag: Book Two): while worn, +2 Constitution (to 20) and
@@ -32,7 +32,7 @@ export default class CarrionShroud extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };
@@ -52,7 +52,7 @@ export default class CarrionShroud extends DDBEnricherData {
         save: { ability: ["wis"], formula: "13" },
         condition: "While cursed, when you reduce a creature within 5 feet of you to 0 hit points (a construct, ooze, plant or undead is an automatic success). Repeat the save at the start of each of your following turns, ending the urge on a success",
         selfTarget: true,
-        data: { duration: { value: "", units: "spec", special: "Until a repeated save succeeds", override: true } },
+        data: { duration: specialDuration("Until a repeated save succeeds") },
       }),
     ];
   }

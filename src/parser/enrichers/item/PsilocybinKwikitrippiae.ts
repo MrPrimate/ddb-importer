@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemFeature, itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Psilocybin Kwikitrippiae (Heliana's Guide to Monster Hunting: Part 2): eating the mushroom (an
@@ -33,7 +34,7 @@ export default class PsilocybinKwikitrippiae extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "10", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "10" }) },
     };
   }
 

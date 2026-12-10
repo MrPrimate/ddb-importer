@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Retaliating Shield of Ink (The Griffon's Saddlebag: Book One): when a Large or smaller creature within
@@ -36,7 +37,7 @@ export default class RetaliatingShieldOfInk extends DDBEnricherData {
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
         save: { ability: ["dex"], dc: { calculation: "", formula: "13" } },
-        duration: { value: "1", units: "round", special: "", override: true },
+        duration: activityDuration({ units: "round", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }
@@ -49,7 +50,7 @@ export default class RetaliatingShieldOfInk extends DDBEnricherData {
         save: { ability: ["dex"], formula: "10" },
         range: { value: "5", units: "ft" },
         charges: "1",
-        data: { duration: { value: "1", units: "round", special: "", override: true } },
+        data: { duration: activityDuration({ units: "round", value: "1" }) },
       }),
     ];
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivityId, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Necronomicon Ex Corvis (Humblewood Campaign Setting): a week's study gives +2 Intelligence and
@@ -32,7 +32,7 @@ export default class NecronomiconExCorvis extends SRDSummonItem {
       noTemplate: true,
       noConsumeTargets: true,
       data: {
-        duration: { value: "", units: "spec", special: "2d4 days, reset each time you copy a spell from the book; remove curse at 5th level or higher ends it", override: true },
+        duration: specialDuration("2d4 days, reset each time you copy a spell from the book; remove curse at 5th level or higher ends it"),
       },
     };
   }

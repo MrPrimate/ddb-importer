@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import ManifoldTool from "./ManifoldTool";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * All-Purpose Tool (Tasha's Cauldron of Everything), the root and its +1, +2 and +3 records: a
@@ -22,7 +23,7 @@ export default class AllPurposeTool extends ManifoldTool {
         activationCondition: "Focus on the tool: choose a cantrip you don't know from any class list. You can cast it for 8 hours, as an artificer cantrip",
         addItemConsume: true,
         data: {
-          duration: { value: "8", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "8" }),
         },
       }),
     ];

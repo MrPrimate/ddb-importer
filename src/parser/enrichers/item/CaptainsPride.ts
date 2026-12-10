@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Captain's Pride (The Griffon's Saddlebag: Book Two), the root and its leather and studded leather
@@ -27,7 +28,7 @@ export default class CaptainsPride extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        duration: { value: "1", units: "minute", special: "", concentration: true, override: true },
+        duration: activityDuration({ units: "minute", value: "1", concentration: true }),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

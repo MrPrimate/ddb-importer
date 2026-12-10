@@ -7,6 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Bookmark (Tomb of Annihilation), Artus Cimber's +3 dagger: while it is drawn, a bonus action
@@ -44,7 +45,7 @@ export default class Bookmark extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you make the gem go dark" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you make the gem go dark" }),
         },
       }, bonus()),
       itemActivity("Compass", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

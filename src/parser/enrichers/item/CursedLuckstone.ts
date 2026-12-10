@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Cursed Luckstone (Ghosts of Saltmarsh): once per dawn, Advantage on one ability check of your
@@ -23,7 +24,7 @@ export default class CursedLuckstone extends DDBEnricherData {
       noeffect: false,
       rangeSelf: true,
       targetType: "self",
-      data: { duration: { value: "", units: "spec", special: "Until your next ability check", override: true } },
+      data: { duration: specialDuration("Until your next ability check") },
     };
   }
 
@@ -32,7 +33,7 @@ export default class CursedLuckstone extends DDBEnricherData {
       itemActivity(CursedLuckstone.CURSE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "While cursed, after you use the stone's magic",
         noeffect: false,
-        data: { duration: { value: "", units: "spec", special: "Your next two ability checks", override: true } },
+        data: { duration: specialDuration("Your next two ability checks") },
       }),
     ];
   }

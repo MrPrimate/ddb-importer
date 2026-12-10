@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Moonseeker's Lantern of Safe Returns (Book of Ebon Tides): an action and the command word make it
@@ -24,7 +25,7 @@ export default class MoonseekersLanternOfSafeReturns extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you speak the command word again", override: true },
+        duration: specialDuration("Until you speak the command word again"),
       },
     };
   }

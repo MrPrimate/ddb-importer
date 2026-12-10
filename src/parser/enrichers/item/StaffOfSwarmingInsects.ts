@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Insect Cloud: one charge fills a 30-foot emanation on the wielder with harmless insects for 10
@@ -14,7 +15,7 @@ export default class StaffOfSwarmingInsects extends DDBEnricherData {
           generateActivation: true,
           activationOverride: { type: "action", value: 1, condition: "" },
           generateDuration: true,
-          durationOverride: { value: "10", units: "minute" },
+          durationOverride: durationPatch({ units: "minute", value: "10" }),
           generateRange: true,
           rangeOverride: { units: "self" },
           generateTarget: true,

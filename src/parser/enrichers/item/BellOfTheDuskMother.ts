@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Dolorous Tolling is the primary save: a 30 ft emanation, Wisdom save or 3d10 psychic plus a
@@ -110,11 +111,7 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
             value: 1,
             condition: "Create a doll (Animated Armor stat block) from a 5-foot Cube of wood, clay or stone within 10 feet",
           },
-          durationOverride: {
-            value: "10",
-            units: "minute",
-            special: "",
-          },
+          durationOverride: durationPatch({ units: "minute", value: "10", special: "" }),
           usesOverride: {
             spent: 0,
             max: "1",

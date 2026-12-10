@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Dekella, Bident of Thassa (Mythic Odysseys of Theros): a +3 trident with an extra 2d10 cold on a
@@ -18,7 +19,7 @@ export default class DekellaBidentOfThassa extends DDBEnricherData {
   static POLYMORPH = "True Polymorph";
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: null, units: "", special: "", override: true } } };
+    return { data: { duration: activityDuration({ units: "", value: null }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

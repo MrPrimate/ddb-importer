@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Manifested Nostalgia (Obojima: Tales from the Tall Grass): for 4 hours you become your child self:
@@ -18,7 +19,7 @@ export default class ManifestedNostalgia extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "4", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "4" }),
       } as Partial<I5eActivity>,
     };
   }

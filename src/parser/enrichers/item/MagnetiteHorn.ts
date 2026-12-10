@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Magnetite Horn (Heliana's Guide to Monster Hunting: Part 1): a Reaction against a weapon attack made
@@ -20,7 +21,7 @@ export default class MagnetiteHorn extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "spec", special: "Against the triggering attack", override: true } },
+      data: { duration: specialDuration("Against the triggering attack") },
     };
   }
 

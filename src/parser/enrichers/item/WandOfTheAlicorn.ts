@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of the Alicorn: sacred flame costs no charges and is cast at 5th level with the wand's save
@@ -40,7 +40,7 @@ export default class WandOfTheAlicorn extends SRDSummonItem {
         data: {
           ...summon.overrides?.data,
           creatureTypes: ["celestial", "fey", "fiend"],
-          duration: { value: "", units: "spec", special: "Until it drops to 0 hit points or you dismiss it", override: true },
+          duration: specialDuration("Until it drops to 0 hit points or you dismiss it"),
         },
       },
     }));

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Unfurling the cloak is a free Bonus Action toggle that sheds light; it spends nothing (eating the
@@ -14,7 +15,7 @@ export default class BrightFungalCloak extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        duration: { override: true, units: "perm" },
+        duration: durationPatch({ units: "perm", override: true }),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" } },
       },
     };

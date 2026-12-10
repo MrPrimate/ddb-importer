@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Snake Charmer's Flute (The Griffon's Saddlebag: Book Two), for someone proficient with wind
@@ -17,7 +18,7 @@ export default class SnakeCharmersFlute extends DDBEnricherData {
       activationType: "action",
       activationCondition: "Requires proficiency with wind instruments. Keep playing as an action each round; any snake that comes within 30 feet of you and isn't under another creature's control makes the contest",
       data: {
-        duration: { value: "", units: "spec", special: "While you keep playing", override: true },
+        duration: specialDuration("While you keep playing"),
       } as Partial<I5eActivity>,
     };
   }

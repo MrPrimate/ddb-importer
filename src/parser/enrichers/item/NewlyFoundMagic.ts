@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Newly Found Magic (Obojima: Tales from the Tall Grass): you learn a random 3rd-level spell for good
@@ -16,7 +17,7 @@ export default class NewlyFoundMagic extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Learn a random 3rd-level spell: add it with a free cast once per Long Rest",
       data: {
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
       } as Partial<I5eActivity>,
     };
   }

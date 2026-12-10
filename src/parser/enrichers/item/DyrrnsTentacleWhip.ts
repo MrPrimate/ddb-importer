@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Dyrrn's Tentacle Whip: +2 and an extra 1d6 psychic on a hit (DDB's modifiers, on the attack).
@@ -13,7 +14,7 @@ export default class DyrrnsTentacleWhip extends DDBEnricherData {
   static STUN = "Stunning Lash";
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: null, units: "", special: "", override: true } } };
+    return { data: { duration: activityDuration({ units: "", value: null }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Candleflame Helm (The Griffon's Saddlebag: Book Two): a bonus action creates a tiny flame above
@@ -28,7 +29,7 @@ export default class CandleflameHelm extends DDBEnricherData {
       data: {
         enchant: { self: true },
         restrictions: { type: "equipment", allowMagical: true },
-        duration: { value: "", units: "spec", special: "Until you extinguish it, remove the helm or are incapacitated", override: true },
+        duration: specialDuration("Until you extinguish it, remove the helm or are incapacitated"),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

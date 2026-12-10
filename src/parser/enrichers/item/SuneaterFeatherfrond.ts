@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Suneater Featherfrond (Heliana's Guide to Monster Hunting: Part 2), a socketed augment: while
@@ -32,7 +33,7 @@ export default class SuneaterFeatherfrond extends DDBEnricherData {
       data: {
         enchant: { self: true },
         restrictions: { type: "equipment", allowMagical: true },
-        duration: { value: "", units: "spec", special: "Until you snuff it out as a bonus action", override: true },
+        duration: specialDuration("Until you snuff it out as a bonus action"),
         // dnd5e derives the attunement gate from requireMagic on a required-attunement item
         visibility: { requireMagic: true },
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },

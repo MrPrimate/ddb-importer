@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Broodmother's Embrace (Heliana's Guide to Monster Hunting: Part 1): DDB's swimming speed stands, and
@@ -80,7 +80,7 @@ export default class BroodmothersEmbrace extends DDBEnricherData {
         selfTarget: true,
         charges: "1",
         noeffect: false,
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemHeal("Chrysalis: Regeneration", DDBEnricherData.basicDamagePart({ number: regen, denomination: 6, types: ["healing"] }), {
         condition: `The start of each of your turns while encased, up to ${cap} hit points in all`,

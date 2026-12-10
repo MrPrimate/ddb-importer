@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { escapeCheck, regionPlacerData, regionTrigger } from "../data/RegionBuilders";
 import { itemFeature } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Astral Luggage (Heliana's Guide to Monster Hunting: Part 1): each fastening is an action that throws
@@ -39,7 +40,7 @@ export default class AstralLuggage extends DDBEnricherData {
       template: { type: "square", size: "20" },
       range: "30",
       activationCondition: "Throw the luggage at a point within 30 feet: the area is affected by black tentacles for 1 minute (no Concentration). If you are attuned, you are immune",
-      duration: { value: "1", units: "minute", special: "" },
+      duration: durationPatch({ units: "minute", value: "1", special: "" }),
       uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
       behaviors: [
         DDBEnricherData.BehaviorHelper.difficultTerrain(),

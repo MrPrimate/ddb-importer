@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, srdWeaponForms } from "./_ItemActivities";
+import { activityDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Gladius of the Everfighter (The Griffon's Saddlebag: Book Two): a +3 sentient gladius (DDB's).
@@ -68,7 +69,7 @@ export default class GladiusOfTheEverfighter extends DDBEnricherData {
         noeffect: false,
         activationCondition: "Enchant your Second Wind and your Action Surge while you hold the gladius (Action Surge can still be used only once on a turn); remove the enchantments when you stop holding it",
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           restrictions: { type: "feat", allowMagical: true },
         },
       }),
@@ -79,7 +80,7 @@ export default class GladiusOfTheEverfighter extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "1", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "1" }),
         },
         func: async () => {
           this.forms = await srdWeaponForms({ is2014: this.is2014 ?? false, typeValues: ["simpleM", "martialM"] });

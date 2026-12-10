@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature, itemProperty, removeItemCasts, weaponRange } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Hour and Minute (The Griffon's Saddlebag: Book Two): a paired dagger (Hour) and shortsword
@@ -43,14 +44,14 @@ export default class HourAndMinute extends DDBEnricherData {
           condition: "When you roll a 20 on an attack roll with Hour against a creature while holding both weapons: it is subjected to the slow spell until the end of your next turn",
           // the group record is no weapon: Hour is a dagger, thrown to 60 feet
           range: this.hasMinute ? { value: "60", units: "ft" as TDistanceUnit } : weaponRange(this),
-          data: { duration: { value: "", units: "spec", special: "Until the end of your next turn", override: true } } as Partial<I5eActivity>,
+          data: { duration: specialDuration("Until the end of your next turn") } as Partial<I5eActivity>,
         })]
         : []),
       ...(this.hasMinute
         ? [itemProperty(HourAndMinute.HASTE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
           condition: "When you roll a 20 on an attack roll with Minute while holding both weapons: you gain the effect of the haste spell until the start of your next turn, without the lethargy when it ends",
           selfTarget: true,
-          data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } } as Partial<I5eActivity>,
+          data: { duration: specialDuration("Until the start of your next turn") } as Partial<I5eActivity>,
         })]
         : []),
       itemFeature("Locate the Pair", {

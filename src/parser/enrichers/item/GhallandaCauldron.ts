@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Ghallanda Cauldron (Exploring Eberron): cooking food in the cauldron cuts its cooking time by 90%
@@ -24,7 +25,7 @@ export default class GhallandaCauldron extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "While you cook in the cauldron", override: true },
+        duration: specialDuration("While you cook in the cauldron"),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Paranoia (Obojima: Tales from the Tall Grass): for 8 hours you can't be surprised. Drinking applies
@@ -14,7 +15,7 @@ export default class Paranoia extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
       } as Partial<I5eActivity>,
     };
   }

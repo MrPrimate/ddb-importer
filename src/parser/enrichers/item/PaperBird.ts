@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Paper Bird (Waterdeep: Dragon Heist): each sheet folds into a bird carrying a message of fifty
@@ -16,7 +17,7 @@ export default class PaperBird extends DDBEnricherData {
       noTemplate: true,
       rangeSelf: true,
       targetType: "self",
-      data: { duration: { value: "", units: "spec", special: "Until it reaches the recipient", override: true } },
+      data: { duration: specialDuration("Until it reaches the recipient") },
     };
   }
 

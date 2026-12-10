@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SystemHelpers from "../../../lib/SystemHelpers";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Fluffplum Tonic (Obojima: Tales from the Tall Grass): for the next hour you are under the effects
@@ -15,7 +16,7 @@ export default class FluffplumTonic extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       },
     };
   }

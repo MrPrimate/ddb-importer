@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Alarm Pylon (D&D Beyond Drops): a Magic action touching its runes activates it with a chosen
@@ -16,7 +17,7 @@ export default class AlarmPylon extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "perm", special: "Until you deactivate it with a Magic action", override: true },
+        duration: activityDuration({ units: "perm", special: "Until you deactivate it with a Magic action" }),
       },
     };
   }

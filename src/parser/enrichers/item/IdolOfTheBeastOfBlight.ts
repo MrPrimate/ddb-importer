@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivity, itemFeature, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Idol of the Beast of Blight (The Crooked Moon Part One), a relic: a Spellcasting Focus whose spell
@@ -45,7 +45,7 @@ export default class IdolOfTheBeastOfBlight extends CrookedMoonRelic {
         noeffect: false,
         activationCondition: "Enchant your Unarmed Strike while you hold the idol",
         data: {
-          duration: { value: "", units: "spec", special: "While you hold the idol", override: true },
+          duration: specialDuration("While you hold the idol"),
           restrictions: { type: "weapon", allowMagical: true },
         },
       }),

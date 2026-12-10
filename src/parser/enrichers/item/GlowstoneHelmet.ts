@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Glowstone Helmet (Book of Ebon Tides): an action casts the one cantrip tied to the helmet (often
@@ -19,7 +20,7 @@ export default class GlowstoneHelmet extends DDBEnricherData {
       activationCondition: "Cast the helmet's own cantrip (often dancing lights, light, mending, or produce flame)",
       overrideActivation: true,
       data: {
-        duration: { value: "", units: "spec", special: "As the cantrip", override: true },
+        duration: specialDuration("As the cantrip"),
       },
     };
   }

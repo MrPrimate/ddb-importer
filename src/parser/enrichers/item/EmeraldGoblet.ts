@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Emerald Goblet (Book of Ebon Tides): a creature that drinks from the goblet is protected from shadow
@@ -27,7 +28,7 @@ export default class EmeraldGoblet extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "1", units: "day", special: "", override: true },
+        duration: activityDuration({ units: "day", value: "1" }),
       },
     };
   }

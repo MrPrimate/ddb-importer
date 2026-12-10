@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ferguson's Talons (The Pugilist Class): DDB's +2, Darkvision 60 feet and 9 charges. Feline Form is
@@ -17,7 +18,7 @@ export default class FergusonsTalons extends DDBEnricherData {
     return [
       itemActivity("Feline Form", DDBEnricherData.ACTIVITY_TYPES.TRANSFORM, {
         data: {
-          duration: { value: "1", units: "hour", special: "", concentration: true, override: true },
+          duration: activityDuration({ units: "hour", value: "1", concentration: true }),
           transform: { customize: true, mode: "", preset: "polymorph" },
           settings: {
             effects: ["origin", "otherOrigin", "spell"],

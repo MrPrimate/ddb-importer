@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Axe Beak Tomahawk (The Griffon's Saddlebag: Book One): a handaxe whose first hit each turn on a
@@ -18,7 +19,7 @@ export default class AxeBeakTomahawk extends WeaponProperties {
       condition: "The first time on each of your turns you hit a creature that has a Fly Speed with the axe",
       range: { value: null, units: "spec", special: "The creature you hit" },
       noeffect: false,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     // it follows only some hits; midi would otherwise roll it on every one
     foundry.utils.setProperty(ground, "overrides.data.midiProperties", { otherActivityCompatible: false });

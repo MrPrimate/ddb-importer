@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The parser's save is a sculpture exploding, which happens when one is destroyed and costs no
@@ -34,7 +35,7 @@ export default class WandOfTheFrostrose extends DDBEnricherData {
           template: { contiguous: false, type: "sphere", size: "20", units: "ft" },
         },
         range: { override: true, value: null, units: "spec", special: "Centered on the sculpture" },
-        duration: { override: true, value: "", units: "inst" },
+        duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };
   }
@@ -45,7 +46,7 @@ export default class WandOfTheFrostrose extends DDBEnricherData {
         template: { type: "square", size: "5", count: "@scaling" },
         range: "60",
         activationCondition: "Each sculpture is a Medium object with AC 12 and 1 Hit Point",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         consumeScalingMax: "min(3, @item.uses.value)",
         behaviors: [

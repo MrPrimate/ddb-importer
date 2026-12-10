@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, weaponRange } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Haemstrike (Heliana's Guide to Monster Hunting: Part 1), every weapon record. DDB's magic bonus
@@ -62,7 +63,7 @@ export default class Haemstrike extends WeaponProperties {
         condition: "While holding the weapon: each creature other than you within 15 feet of you",
         template: { type: "radius", size: "15" },
         range: { value: null, units: "self" },
-        data: { ...Haemstrike.ATTUNED, duration: { value: "1", units: "round", special: "", override: true } },
+        data: { ...Haemstrike.ATTUNED, duration: activityDuration({ units: "round", value: "1" }) },
       }));
     }
     result.push(itemFeature("Attunement Strain", {

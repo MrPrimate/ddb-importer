@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Forecaster's Cloak (The Griffon's Saddlebag: Book Two): an action opens the cloak to show a harmless
@@ -18,7 +19,7 @@ export default class ForecastersCloak extends DDBEnricherData {
       activationCondition: "Open the cloak and speak its command word: a harmless sensory effect within it shows the weather at your location for the next 8 hours",
       overrideActivation: true,
       data: {
-        duration: { value: "1", units: "minute", special: "Or until you close the cloak", override: true },
+        duration: activityDuration({ units: "minute", value: "1", special: "Or until you close the cloak" }),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses, optinCheckAdvantage, setItemCastCharges } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Robes of Beaurêve (Heliana's Guide to Monster Hunting: Part 1): 3 charges, all back at dawn (Legendary
@@ -47,7 +48,7 @@ export default class RobesOfBeaureve extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true },
+        duration: specialDuration("Until the start of your next turn"),
       },
     };
   }

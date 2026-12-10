@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, itemProperty, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Pyxis of Pandemonium (Mythic Odysseys of Theros). Touching it for a minute grants a short rest's
@@ -52,7 +53,7 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
         save: { ability: ["wis"], formula: "17" },
         condition: "A creature that gained a short rest from the vessel; on a success it is immune to the whispers for 24 hours",
         range: { value: "", units: "touch" },
-        data: { duration: { value: "1", units: "hour", special: "", override: true } },
+        data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),
       itemFeature("Open the Vessel", {
         condition: "Roll on the Pyxis of Pandemonium table; the vessel disappears 1 minute later and reappears sealed 24 hours after that",
@@ -63,7 +64,7 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
         condition: "1 Androphagia: each creature within 60 feet of the vessel; a berserk creature repeats the save at the end of each of its turns",
         template: { type: "radius", size: "60" },
         range: { value: null, units: "self" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       ...Object.keys(PyxisOfPandemonium.CALAMITIES)
         .filter((spell) => !shipped.includes(spell))

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nightmare Flask (The Griffon's Saddlebag: Book Two): the orb's uses are the nightmares it holds, up
@@ -50,7 +50,7 @@ export default class NightmareFlask extends DDBEnricherData {
         range: { value: "30", units: "ft" },
         template: { type: "sphere", size: "20" },
         noeffect: false,
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemProperty("Nightmare Torment", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["psychic"] })],

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Hand of the Master (The Griffon's Saddlebag: Book One): the glove works as a missing hand or fingers
@@ -14,7 +15,7 @@ export default class HandOfTheMaster extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Mage Hand": {
         activation: { type: "action", value: 1, condition: HandOfTheMaster.CONDITION },
-        duration: { value: "2", units: "minute", special: "" },
+        duration: durationPatch({ units: "minute", value: "2", special: "" }),
       },
     });
   }

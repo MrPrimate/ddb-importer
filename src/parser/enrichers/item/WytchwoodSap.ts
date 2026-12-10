@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wytchwood Sap (The Crooked Moon Part One): a Bonus Action coats one weapon or up to three pieces
@@ -30,7 +30,7 @@ export default class WytchwoodSap extends DDBEnricherData {
       itemConsumeValue: "1",
       removeDamageParts: true,
       data: {
-        duration: { value: "1", units: "minute", special: "Or until its damage is dealt", override: true },
+        duration: activityDuration({ units: "minute", value: "1", special: "Or until its damage is dealt" }),
       } as Partial<I5eActivity>,
     };
   }

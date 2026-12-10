@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Glowskin (Obojima: Tales from the Tall Grass): for 4 hours your skin sheds bright light in a
@@ -13,7 +14,7 @@ export default class Glowskin extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "4", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "4" }),
       },
     };
   }

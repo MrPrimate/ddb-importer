@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
 import { consumableStub } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Shattering the sphere rolls nothing: it places a 20-foot-radius blizzard for 1d4 rounds that is
@@ -23,7 +24,7 @@ export default class BlizzardSphere extends DDBEnricherData {
       template: { type: "sphere", size: "20" },
       range: "30",
       consume: true,
-      duration: { units: "spec", special: "1d4 rounds" },
+      duration: durationPatch({ units: "spec", special: "1d4 rounds" }),
       behaviors: [
         DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["ice"] }),
         DDBEnricherData.BehaviorHelper.activity({

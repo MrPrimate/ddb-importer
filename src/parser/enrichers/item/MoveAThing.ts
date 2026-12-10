@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Move A Thing (Obojima: Tales from the Tall Grass): poured over an object of 500 pounds or less, it
@@ -20,7 +21,7 @@ export default class MoveAThing extends DDBEnricherData {
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
         roll: { formula: "1d100", name: "Weight Lost", prompt: false, visible: true },
-        duration: { value: "", units: "spec", special: "Until it weighs 10 pounds, then 1 week", override: true },
+        duration: specialDuration("Until it weighs 10 pounds, then 1 week"),
       } as Partial<I5eActivity>,
     };
   }

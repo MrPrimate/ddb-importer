@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Dream Saber (The Griffon's Saddlebag: Book Two): a +1 weapon with an extra 1d4 psychic on every
@@ -28,7 +29,7 @@ export default class DreamSaber extends WeaponProperties {
         condition: "When you put a creature to sleep with the saber: on a failure you learn its surface thoughts and decide what it dreams while asleep",
         range: { value: null, units: "spec", special: "The creature put to sleep" },
         noeffect: true,
-        data: { duration: { value: "10", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "10" }) },
       }),
     ];
   }

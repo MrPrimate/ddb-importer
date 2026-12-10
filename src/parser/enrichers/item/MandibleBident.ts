@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivityId, itemCheck, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Mandible Bident (The Griffon's Saddlebag: Book Two): once on each of your turns, a melee hit on a
@@ -21,7 +21,7 @@ export default class MandibleBident extends WeaponProperties {
         save: { ability: ["str", "dex"], formula: "13" },
         condition: "Once on each of your turns, you hit a Medium or smaller creature with a melee attack with the bident (the creature picks the ability)",
         range: { value: null, units: "spec", special: "The creature hit" },
-        data: { duration: { value: "", units: "spec", special: "Until it escapes or you release it, let go of the weapon or are incapacitated", override: true } },
+        data: { duration: specialDuration("Until it escapes or you release it, let go of the weapon or are incapacitated") },
       }),
       itemCheck("Pry Free", {
         ability: "str",

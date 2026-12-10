@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Frostbite (Northlands Worldbook), 5 charges (1d4 + 1 at dawn). Withering Cold (1 charge): a
@@ -18,7 +18,7 @@ export default class RodOfFrostbite extends DDBEnricherData {
       name: RodOfFrostbite.RAY,
       data: {
         damage: { onSave: "none", includeBase: false, parts: [] },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

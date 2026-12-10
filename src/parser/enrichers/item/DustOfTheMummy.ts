@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Dust of the Mummy (Infernal Machine Rebuild): a DC 12 Constitution save or cursed with mummy rot
@@ -12,7 +13,7 @@ export default class DustOfTheMummy extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: { value: "", units: "spec", special: "Until removed by remove curse or similar magic", override: true },
+        duration: specialDuration("Until removed by remove curse or similar magic"),
       },
     };
   }

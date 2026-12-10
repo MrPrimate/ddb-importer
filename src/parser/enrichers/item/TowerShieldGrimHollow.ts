@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Tower Shield (Grim Hollow): +3 AC, Speed reduced by 10 feet while wielded (a transfer effect, so
@@ -18,7 +18,7 @@ export default class TowerShieldGrimHollow extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        duration: { value: "1", units: "round", special: "Until the start of your next turn", override: true },
+        duration: activityDuration({ units: "round", value: "1", special: "Until the start of your next turn" }),
       },
     };
   }

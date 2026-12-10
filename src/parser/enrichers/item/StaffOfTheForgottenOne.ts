@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Staff of the Forgotten One: Invoke Curse spends a charge and an action on one creature within 60
@@ -75,7 +76,7 @@ export default class StaffOfTheForgottenOne extends DDBEnricherData {
         range: { value: "60", units: "ft" },
         charges: "1",
         // the curse lasts until a spell ends it, so the activity duration must not cap the effect
-        data: { duration: { units: "perm" } },
+        data: { duration: durationPatch({ units: "perm" }) },
       }),
     ];
   }

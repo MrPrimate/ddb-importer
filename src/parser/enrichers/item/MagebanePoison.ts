@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Magebane Poison (The Griffon's Saddlebag: Book Two): one dose. A creature that ingests it makes a
@@ -31,7 +32,7 @@ export default class MagebanePoison extends DDBEnricherData {
       condition,
       range: { value: null, units: "touch" },
       charges: "1",
-      data: { duration: { value: "1", units: "hour", special: "", override: true } },
+      data: { duration: activityDuration({ units: "hour", value: "1" }) },
     });
   }
 

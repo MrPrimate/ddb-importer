@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, itemUses, litWeaponEnchantment, weaponDamageBonus, weaponRange } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Candleflame Bow (The Griffon's Saddlebag: Book Two), every bow and crossbow record and the root: a
@@ -24,7 +25,7 @@ export default class CandleflameWeapon extends WeaponProperties {
           enchant: { self: true },
           // dnd5e checks the restriction against the item itself; the root is DDB's ammunition
           restrictions: { type: this.data.type === "weapon" ? "weapon" : "", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you speak the command word again or drop or stow the weapon" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again or drop or stow the weapon" }),
         },
       }),
       itemProperty("Conflagration", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

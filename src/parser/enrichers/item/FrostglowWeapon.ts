@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Frostglow Weapon (Book of Ebon Tides), the dagger and rapier: once per dawn, a bonus action command
@@ -36,7 +36,7 @@ export default class FrostglowWeapon extends DDBEnricherData {
         range: { value: null, units: "self" },
         charges: "1",
         data: {
-          duration: { value: "1", units: "round", special: "", override: true },
+          duration: activityDuration({ units: "round", value: "1" }),
           visibility: { requireMagic: true },
         },
       }),

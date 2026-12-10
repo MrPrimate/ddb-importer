@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Astounding Vigor (Obojima: Tales from the Tall Grass): drinking gives Temporary Hit Points equal to
@@ -19,7 +20,7 @@ export default class AstoundingVigor extends DDBEnricherData {
       noTemplate: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "@attributes.hp.max", types: ["temphp"] }),
-        duration: { value: "24", units: "hour", special: "Or until the Temporary Hit Points are lost", override: true },
+        duration: activityDuration({ units: "hour", value: "24", special: "Or until the Temporary Hit Points are lost" }),
       } as Partial<I5eActivity>,
     };
   }

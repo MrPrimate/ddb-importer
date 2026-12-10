@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 interface IBloodsbaneComponent {
   name: string;
@@ -80,7 +80,7 @@ export default class Bloodsbane extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "spec", special: "", override: true },
+        duration: specialDuration(""),
       },
     };
   }

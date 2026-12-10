@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Beggar's Wisdom (Frontiers of Eberron: Quickstone): as a Magic action you add 1d4 to your next
@@ -18,7 +19,7 @@ export default class BeggarsWisdom extends DDBEnricherData {
       addItemConsume: true,
       activationCondition: "Declare your desire for assistance with a particular task",
       overrideActivation: true,
-      data: { duration: { value: "1", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

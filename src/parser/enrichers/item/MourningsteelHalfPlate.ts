@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The parser's lone damage roll belongs to the Unholy Aura, so the primary becomes the Death
@@ -25,7 +26,7 @@ export default class MourningsteelHalfPlate extends DDBEnricherData {
       noeffect: true,
       data: {
         range: { override: true, value: null, units: "self", special: "" },
-        duration: { override: true, value: "", units: "inst" },
+        duration: durationPatch({ units: "inst", value: "", override: true }),
         uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] },
         consumption: {
           targets: [{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
@@ -40,7 +41,7 @@ export default class MourningsteelHalfPlate extends DDBEnricherData {
       regionPlacer("Unholy Aura", {
         template: { type: "radius", size: "5" },
         activationType: "bonus",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] },
         // the marker effect below is gained with the aura
         linkEffects: true,

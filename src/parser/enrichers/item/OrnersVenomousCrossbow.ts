@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, weaponRange } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Orner's Venomous Crossbow (The Griffon's Saddlebag: Book Two): a +1 hand crossbow (DDB's) with 4
@@ -56,7 +56,7 @@ export default class OrnersVenomousCrossbow extends WeaponProperties {
         condition: "A Venomous Shot hits",
         range: weaponRange(this),
         noeffect: false,
-        data: { duration: { value: "", units: "spec", special: "Until the end of its next turn", override: true } },
+        data: { duration: specialDuration("Until the end of its next turn") },
       }),
       lastChargeCheck("After spending the crossbow's last charge: on a 1 the vessels shatter (Vessels Burst) and the crossbow ceases to be magical and loses its properties"),
       itemProperty(OrnersVenomousCrossbow.BURST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -67,7 +67,7 @@ export default class OrnersVenomousCrossbow extends WeaponProperties {
         template: { type: "sphere", size: "20" },
         range: { value: null, units: "self" },
         noeffect: false,
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
     ];
   }

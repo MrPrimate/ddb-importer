@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemText, itemUses } from "./_ItemActivities";
 import { regionPlacer } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * One enricher for every armour type and rarity. The parser's reaction is Repulse; the Aura is an
@@ -38,7 +39,7 @@ export default class Haemscale extends DDBEnricherData {
         affects: "enemy",
         activationType: "bonus",
         activationCondition: "Hinders creatures of your choice that are made of ferrous metal or wear ferrous armour",
-        duration: { value: "1", units: "round" },
+        duration: durationPatch({ units: "round", value: "1" }),
         consume: true,
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain(),

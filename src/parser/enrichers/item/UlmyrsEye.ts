@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemFeature, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ulmyr's Eye (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: Guidance at will; 12
@@ -88,7 +88,7 @@ export default class UlmyrsEye extends DDBEnricherData {
     setItemCastUses(data, { unlimited: ["Guidance", "Phantasmal Killer"], limited: ["Foresight"], period: "lr" });
     setItemCastDetails(data, {
       "Foresight": {
-        duration: { value: "1", units: "hour", special: "", concentration: false },
+        duration: durationPatch({ units: "hour", value: "1", special: "", concentration: false }),
         ignoreProperties: ["material"],
       },
       "Phantasmal Killer": {

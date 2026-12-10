@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of the Sky Hunter (Humblewood Tales): 3 charges, 1d3 at dawn (DDB gave no recovery). Stooping
@@ -54,7 +54,7 @@ export default class RingOfTheSkyHunter extends DDBEnricherData {
         charges: "1",
         scalingMax: "3",
         // the applied Grappled takes the scaled activity's duration: a round per charge spent
-        data: { duration: { value: "@scaling", units: "round", special: "", override: true } },
+        data: { duration: activityDuration({ units: "round", value: "@scaling" }) },
       }),
     ];
   }

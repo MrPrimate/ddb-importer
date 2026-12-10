@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, itemProperty, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Silken Spite, an Arm of the Betrayers (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -46,7 +46,7 @@ export default class SilkenSpite extends WeaponProperties {
       itemProperty(SilkenSpite.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], formula: `${this.dc}` },
         condition: "An attack with the coated rapier hits a creature. On a failure by 5 or more it is also unconscious while poisoned this way, waking if it takes damage or is shaken awake",
-        data: { duration: { value: "1", units: "hour", special: "", override: true } },
+        data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),
       ...(this.stage >= 1
         ? SilkenSpite.SPELLS

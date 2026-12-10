@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Anglerfish Helm (Obojima: Tales from the Tall Grass): the helmet's antenna sheds bright light in a
@@ -18,7 +18,7 @@ export default class AnglerfishHelm extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        duration: { override: true, value: "", units: "spec", special: "Until you put the light out" },
+        duration: specialDuration("Until you put the light out"),
         range: selfRange(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft" } },
       },

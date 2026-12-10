@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { itemActivity } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Awakening the snake head is a self-enchantment whose riders are the snake's attack (and its
@@ -34,7 +35,7 @@ export default class StaffOfTheAdder extends DDBEnricherData {
         activationCondition: "Animate for 1 minute; snake head AC 15, HP 20. Track damage manually.",
         noeffect: false,
         data: {
-          duration: { value: "1", units: "minute", concentration: false },
+          duration: durationPatch({ units: "minute", value: "1", concentration: false }),
           enchant: { self: true },
         },
       }),

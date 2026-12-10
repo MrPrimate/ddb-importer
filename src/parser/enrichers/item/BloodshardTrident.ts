@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, weaponDamageBonus } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Bloodshard Trident (The Griffon's Saddlebag: Book Two): while holding it, a bonus action
@@ -32,7 +33,7 @@ export default class BloodshardTrident extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "1", units: "minute" },
+          duration: durationPatch({ units: "minute", value: "1" }),
         },
       }),
     ];

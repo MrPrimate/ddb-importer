@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Whispering Cloak (Book of Ebon Tides): blindsight 60 feet (DDB's modifier). Pulling the hood up (an
@@ -33,7 +34,7 @@ export default class WhisperingCloak extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "@scaling", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "@scaling" }),
       },
     };
   }

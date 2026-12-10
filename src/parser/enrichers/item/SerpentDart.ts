@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Serpent Dart (The Griffon's Saddlebag: Book One): once per dawn (DDB's use) a Bonus Action coats the
@@ -26,7 +27,7 @@ export default class SerpentDart extends WeaponProperties {
         save: { ability: ["con"], formula: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "poison" })],
         range: { value: null, units: "spec", special: "The creature hit" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       })),
     ];
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class BellowsOfStrangulation extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -16,7 +17,7 @@ export default class BellowsOfStrangulation extends DDBEnricherData {
       data: {
         save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
         range: { value: "60", units: "ft" },
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

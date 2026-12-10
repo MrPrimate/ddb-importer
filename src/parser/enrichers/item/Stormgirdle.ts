@@ -4,6 +4,7 @@ import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemCast, itemProperty, shippedItemSpellNames } from "./_ItemActivities";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stormgirdle, a staged artifact (Dormant, Awakened, Exalted). Worn, it grants resistance to
@@ -39,7 +40,7 @@ export default class Stormgirdle extends WeaponProperties {
       }, {
         activationOverride: { type: "action", value: 1, condition: "" },
         generateDuration: true,
-        durationOverride: { override: true, value: "1", units: "minute" },
+        durationOverride: durationPatch({ units: "minute", value: "1", override: true }),
       })),
       itemProperty(Stormgirdle.STRIKE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], formula: "15" },
@@ -49,7 +50,7 @@ export default class Stormgirdle extends WeaponProperties {
         condition: "While you are a Storm Avatar: one creature you can see",
         range: { value: "30", units: "ft" },
         noeffect: true,
-        data: { duration: { override: true, value: "", units: "inst", special: "" } },
+        data: { duration: instantDuration() },
       }),
     ];
     if (this.stage >= 2 && !shippedItemSpellNames(this).includes("Control Weather")) {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Clockwork Mend-A-Pillar (The Griffon's Saddlebag: Book Two): an action and its command phrase set
@@ -24,7 +25,7 @@ export default class ClockworkMendAPillar extends DDBEnricherData {
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
         target: { override: true, affects: { count: "1", type: "object", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "10", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "10" }),
       },
     };
   }

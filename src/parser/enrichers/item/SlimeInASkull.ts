@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { rarityValue } from "./_RarityTier";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Slime-in-a-Skull (Heliana's Guide to Monster Hunting: Part 1): an action and a charge (DDB's 2,
@@ -34,7 +35,7 @@ export default class SlimeInASkull extends DDBEnricherData {
         match: { proficiency: false, attacks: false, saves: false, disposition: true },
         bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class LibramOfSoulsAndFlesh extends DDBEnricherData {
 
@@ -21,7 +22,7 @@ export default class LibramOfSoulsAndFlesh extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       activationCondition: "Undead appearance for 10 minutes; ends when you deal damage or force a save",
-      data: { duration: { value: "10", units: "minute", concentration: false } },
+      data: { duration: durationPatch({ units: "minute", value: "10", concentration: false }) },
     };
   }
 

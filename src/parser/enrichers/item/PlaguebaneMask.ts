@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSaveAdvantage } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Plaguebane Mask (The Griffon's Saddlebag: Book One): Advantage on saves to avoid or end the Poisoned
@@ -29,7 +29,7 @@ export default class PlaguebaneMask extends DDBEnricherData {
           template: { type: "cone", size: "15", units: "ft", count: "", contiguous: false },
         },
         damage: { onSave: "half" },
-        duration: { value: "1", units: "round", special: "", override: true },
+        duration: activityDuration({ units: "round", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

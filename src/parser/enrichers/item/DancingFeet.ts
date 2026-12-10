@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Dancing Feet (Obojima: Tales from the Tall Grass): until you dismiss it as an action, your walking
@@ -20,7 +21,7 @@ export default class DancingFeet extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you dismiss it as an action", override: true },
+        duration: specialDuration("Until you dismiss it as an action"),
       },
     };
   }

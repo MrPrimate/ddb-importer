@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dosedCreatureBuild, hitPointMaximumLoss, selfNecrotic } from "./_Contamination";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Aqua Expurgo (Dungeons of Drakkenheim): an action administers it to yourself or a willing
@@ -29,7 +30,7 @@ export default class AquaExpurgo extends DDBEnricherData {
       noTemplate: true,
       removeDamageParts: true,
       data: {
-        duration: { value: "6", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "6" }),
       },
     };
   }

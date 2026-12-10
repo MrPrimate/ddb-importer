@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Waterskin of Voices (The Griffon's Saddlebag: Book Two): found with 1d6 + 4 servings, at their
@@ -20,7 +21,7 @@ export default class WaterskinOfVoices extends DDBEnricherData {
       rangeSelf: true,
       data: {
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" } },
-        duration: { value: "10", units: "minute", special: "Or until you have spoken 25 words", override: true },
+        duration: activityDuration({ units: "minute", value: "10", special: "Or until you have spoken 25 words" }),
       } as Partial<I5eActivity>,
     };
   }

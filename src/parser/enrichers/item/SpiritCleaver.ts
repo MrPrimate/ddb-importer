@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit Cleaver (The Griffon's Saddlebag: Book Two), a +3 dagger dealing slashing damage (DDB's), for
@@ -32,7 +32,7 @@ export default class SpiritCleaver extends DDBEnricherData {
     setItemCastDetails(this.data, {
       Etherealness: {
         activation: { type: "action", value: 1, condition: "While holding the dagger. From the Ethereal Plane you can attack creatures you can see on your origin plane with the dagger, with Advantage; the spell ends when you do" },
-        duration: { value: "1", units: "minute", special: "" },
+        duration: durationPatch({ units: "minute", value: "1", special: "" }),
       },
     });
   }

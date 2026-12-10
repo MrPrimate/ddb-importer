@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, weaponRange } from "./_ItemActivities";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Heaven's Edge (The Griffon's Saddlebag: Book Two): a +2 dagger (DDB's) whose hits deal an extra
@@ -43,13 +44,13 @@ export default class HeavensEdge extends DDBEnricherData {
         condition: "When you roll a 20 on an attack roll with the dagger against a fiend",
         save: { ability: ["cha"], formula: "15" },
         range: weaponRange(this),
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       // dnd5e's onSave applies an effect on a success as well as a failure, so the success has its own
       itemProperty(HeavensEdge.RESISTED, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "When the fiend succeeds on the saving throw against Banishing Strike: it is Blinded until the start of your next turn",
         range: weaponRange(this),
-        data: { duration: { value: "", units: "spec", special: "Until the start of your next turn", override: true } },
+        data: { duration: specialDuration("Until the start of your next turn") },
       }),
     ];
   }

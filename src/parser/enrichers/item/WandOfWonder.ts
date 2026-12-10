@@ -12,7 +12,7 @@ import {
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 import SRDSummonItem from "./SRDSummonItem";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of Wonder: "Use Wand" spends the charge (an action, a target or point within 120 feet) and
@@ -184,7 +184,7 @@ export default class WandOfWonder extends SRDSummonItem {
         : "Nothing happens at the point; shimmering light extends from you, and each creature in the area must save or have the Blinded condition",
       template: { type: "radius", size: "30" },
       range: { value: null, units: "self" },
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     const petrify = itemProperty(WandOfWonder.PETRIFY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       save: { ability: ["con"], formula: "15" },
@@ -193,7 +193,7 @@ export default class WandOfWonder extends SRDSummonItem {
         : "The creature closest to the point. On a failure it is restrained as it begins to turn to stone and repeats the save at the end of its next turn: petrified on a failure, the effect ends on a success",
       template: "creature",
       range: { value: "120", units: "ft" },
-      data: { duration: { value: "", units: "spec", special: "Until freed by greater restoration or similar magic", override: true } },
+      data: { duration: specialDuration("Until freed by greater restoration or similar magic") },
     });
     const ethereal = itemFeature("Object Vanishes", {
       condition: `An object of the ${is2014 ? "GM" : "DM"}'s choice within 120 feet of the ${is2014 ? "target" : "point"}, neither worn nor carried and no larger than 10 feet in any dimension, disappears into the Ethereal Plane${is2014 ? "" : "; if there is none, nothing happens"}`,

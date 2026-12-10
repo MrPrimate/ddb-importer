@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Anchoring (The Griffon's Saddlebag: Book One): attuned, you breathe underwater and forced
@@ -23,7 +24,7 @@ export default class RingOfAnchoring extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Every weapon of sharpness (and Tearulai): hitting an object maximises the weapon's damage dice.
@@ -37,7 +38,7 @@ export default class SwordOfSharpness extends DDBEnricherData {
           data: {
             enchant: { self: true },
             restrictions: { type: "weapon", allowMagical: true },
-            duration: { value: "", units: "spec", special: "Until you speak the command word again or sheathe the sword" },
+            duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again or sheathe the sword" }),
           },
         })]
         : []),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Overmatter Totem (Where Evil Lives): the parsed action detaches an ear, eye or hand, which hovers
@@ -15,7 +16,7 @@ export default class OvermatterTotem extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until reattached", override: true },
+        duration: specialDuration("Until reattached"),
       },
     };
   }

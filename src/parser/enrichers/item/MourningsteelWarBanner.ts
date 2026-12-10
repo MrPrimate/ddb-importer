@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
 import { regionPlacerData } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Planting the standard costs nothing and makes its own 5-foot space difficult terrain until it
@@ -18,7 +19,7 @@ export default class MourningsteelWarBanner extends DDBEnricherData {
       template: { type: "square", size: "5" },
       range: "5",
       activationCondition: "An unoccupied space within your reach; removing it by force is a DC 25 Strength (Athletics) check",
-      duration: { units: "perm" },
+      duration: durationPatch({ units: "perm" }),
       behaviors: [
         DDBEnricherData.BehaviorHelper.difficultTerrain(),
       ],

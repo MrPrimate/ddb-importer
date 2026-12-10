@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, litWeaponEnchantment, noExtraAttackDamage, weaponDamageBonus, weaponRange } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Soul-Searing Scythe: a +2 scythe. A bonus action and its command word set the blade ablaze,
@@ -31,7 +32,7 @@ export default class SoulSearingScythe extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you speak the command word again or drop or stow the scythe" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again or drop or stow the scythe" }),
         },
       }),
       itemProperty(SoulSearingScythe.SEAR, DDBEnricherData.ACTIVITY_TYPES.SAVE, {

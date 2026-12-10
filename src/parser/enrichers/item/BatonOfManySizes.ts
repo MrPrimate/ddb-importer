@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Baton of Many Sizes (The Griffon's Saddlebag: Book One): a Magic action and command word extend the
@@ -20,7 +21,7 @@ export default class BatonOfManySizes extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until it retracts", override: true },
+        duration: specialDuration("Until it retracts"),
       },
     };
   }

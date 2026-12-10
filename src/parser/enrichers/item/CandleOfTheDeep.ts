@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Candle of the Deep: the official item, a consumable candle of 60 minutes lit for as many minutes
@@ -30,7 +31,7 @@ export default class CandleOfTheDeep extends DDBEnricherData {
       addScalingFormula: "",
       addConsumptionScalingMax: "@item.uses.max",
       data: {
-        duration: { value: "@scaling", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "@scaling" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Pipe of Remembrance (Ghosts of Saltmarsh): once per dawn the pipe's smoke lingers for 10 minutes,
@@ -9,7 +10,7 @@ export default class PipeOfRemembrance extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Light the Pipe",
-      data: { duration: { value: "15", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "15" }) },
     };
   }
 

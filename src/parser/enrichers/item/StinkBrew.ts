@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Stink Brew (Obojima: Tales from the Tall Grass): after you drink it, every other creature within 15
@@ -66,7 +66,7 @@ export default class StinkBrew extends DDBEnricherData {
             affects: { type: "creature", count: "", choice: false, special: "Each other creature within 15 feet of you" },
             template: { contiguous: false, type: "radius", size: "15", units: "ft", count: "1" },
           },
-          duration: { value: "", units: "spec", special: "While the smell lasts", override: true },
+          duration: specialDuration("While the smell lasts"),
         } as Partial<I5eActivity>,
       }),
     ];

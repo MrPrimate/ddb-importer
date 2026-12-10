@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The candle burns for 4 hours in all, lit an hour at a time here (the text counts minutes).
@@ -19,7 +20,7 @@ export default class CandleOfInvocation extends DDBEnricherData {
       activationType: "action",
       addItemConsume: true,
       data: {
-        duration: { override: true, value: "1", units: "hour" },
+        duration: durationPatch({ units: "hour", value: "1", override: true }),
       },
     };
   }

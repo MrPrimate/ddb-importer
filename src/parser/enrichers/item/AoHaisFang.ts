@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ao Hai's Fang (The Griffon's Saddlebag: Book Two), a monk's +3 sword (DDB's bonus; proficiency and
@@ -36,7 +36,7 @@ export default class AoHaisFang extends DDBEnricherData {
         additionalConsumptionTargets: [{ type: "itemUses", target: "feat:monks-focus", value: "4", scaling: { mode: "", formula: "" } }],
         noeffect: false,
         data: {
-          duration: { value: "1", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "1" }),
         },
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "Spend 4 focus points; ends early if you are knocked unconscious, or as a bonus action" },

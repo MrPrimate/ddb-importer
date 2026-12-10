@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Soothsalts (Explorer's Guide to Wildemount): a dose gives Advantage on Intelligence checks for 1d4
@@ -10,7 +11,7 @@ export default class Soothsalts extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: { value: "", units: "spec", special: "1d4 hours", override: true },
+        duration: specialDuration("1d4 hours"),
       },
     };
   }

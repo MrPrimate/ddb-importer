@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SystemHelpers from "../../../lib/SystemHelpers";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Lunar Elixir (Obojima: Tales from the Tall Grass): poured out, it gives a 20-foot-radius,
@@ -28,7 +29,7 @@ export default class LunarElixir extends DDBEnricherData {
           affects: { type: "", count: "", choice: false, special: "creature inside the cylinder" },
           template: { contiguous: false, stationary: true, type: "cylinder", size: "20", height: "300", units: "ft", count: "1" },
         },
-        duration: { value: "8", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "8" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({ effects: LunarElixir.GRAVITY }),
         ],

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Stupor Poison (Abomination Vaults): a DC 14 Constitution save or Poisoned for 1 hour (DDB's save),
@@ -23,7 +24,7 @@ export default class StuporPoison extends DDBEnricherData {
         activationType: "special",
         condition: "A creature that fails the poison's save by 5 or more",
         range: { value: null, units: "spec", special: "The poisoned creature" },
-        data: { duration: { value: "1", units: "hour", special: "", override: true } },
+        data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),
     ];
   }

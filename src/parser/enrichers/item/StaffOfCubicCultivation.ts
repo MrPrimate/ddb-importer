@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Each charge spent raises one 5-foot cube of gelatinous material for 1 minute, so the template
@@ -14,7 +15,7 @@ export default class StaffOfCubicCultivation extends DDBEnricherData {
         template: { type: "cube", size: "5", count: "@scaling" },
         range: "5",
         activationCondition: "Each cube is an object with AC 10, 20 Hit Points and Resistance to Acid damage",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         consumeScalingMax: "@item.uses.value",
         behaviors: [

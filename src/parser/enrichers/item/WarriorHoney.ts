@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Warrior Honey (Northlands Worldbook): Advantage on your first Initiative roll within the next hour
@@ -10,7 +11,7 @@ export default class WarriorHoney extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Eat",
-      data: { duration: { value: "1", units: "hour", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "hour", value: "1" }) } as Partial<I5eActivity>,
     };
   }
 

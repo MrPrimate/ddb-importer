@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, optinSaveAdvantage } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of the Sorcerer King (Grim Hollow Campaign Guide), which DDB types as ammunition: a +2 magic
@@ -58,7 +58,7 @@ export default class StaffOfTheSorcererKing extends DDBEnricherData {
         activationCondition: "Your Hit Point maximum is reduced to 0 while cursed: you die and immediately rise as a Wight",
         targetSelf: true,
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           transform: { customize: true, mode: "", preset: "" },
           settings: {
             effects: ["origin", "otherOrigin"],

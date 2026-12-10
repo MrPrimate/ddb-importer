@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Pike of the Forgotten Legion (The Griffon's Saddlebag: Book One): a +2 pike with 6 charges, 1d4 + 2
@@ -46,7 +47,7 @@ export default class PikeOfTheForgottenLegion extends WeaponProperties {
         template: { type: "line", size: "50", width: "25" },
         range: { value: null, units: "self" },
         charges: "3",
-        data: { duration: { value: "1", units: "round", special: "", override: true } },
+        data: { duration: activityDuration({ units: "round", value: "1" }) },
       })),
     ];
   }

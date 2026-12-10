@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { freeActivityWhenCast, itemCastSpellName, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Bellhop Topper (The Griffon's Saddlebag: Book Two): 3 charges, regaining 1d3 at dawn. An action and
@@ -22,7 +23,7 @@ export default class BellhopTopper extends DDBEnricherData {
       overrideTemplate: true,
       data: {
         range: { value: "5", units: "ft", special: "", override: true },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
         target: {
           override: true,
           affects: { count: "", type: "", choice: false, special: "" },

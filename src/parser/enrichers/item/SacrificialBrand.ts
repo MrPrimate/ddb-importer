@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Sacrificial Brand (Steinhardt's Guide to the Eldritch Hunt), the Eldritch Carving and its Drawn,
@@ -26,7 +27,7 @@ export default class SacrificialBrand extends DDBEnricherData {
         // carving the brand is how it is attuned, so it can't wait for attunement
         visibility: { requireMagic: false },
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "The canvas" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },
     };

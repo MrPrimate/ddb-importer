@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { regionPlacer } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Every "of Grass" weapon shares one property: a bonus action and a charge grow a 10-foot-radius
@@ -17,7 +18,7 @@ export default class WeaponOfGrass extends DDBEnricherData {
         rangeSpecial: "Around the wielder",
         activationType: "bonus",
         activationCondition: "The foliage also provides cover against ranged attacks",
-        duration: { units: "perm" },
+        duration: durationPatch({ units: "perm" }),
         consume: true,
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["plants"] }),

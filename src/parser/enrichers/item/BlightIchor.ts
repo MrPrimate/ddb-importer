@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Blight Ichor (Explorer's Guide to Wildemount): a living creature (not a construct or undead) that
@@ -22,7 +23,7 @@ export default class BlightIchor extends DDBEnricherData {
       activationCondition: "A creature that is neither a construct nor undead",
       // the effects keep their own lengths; an hour here would end the 1d6-hour poison early
       data: {
-        duration: { value: "", units: "spec", special: "1 hour (benefit); 1d6 hours (poisoned); 1 minute (confusion)", override: true },
+        duration: specialDuration("1 hour (benefit); 1d6 hours (poisoned); 1 minute (confusion)"),
       },
     };
   }

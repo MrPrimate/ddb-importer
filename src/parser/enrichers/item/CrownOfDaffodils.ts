@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of Daffodils (Humblewood Tales): its daffodils are the item's uses (up to 4, 1d4 bloom at
@@ -24,7 +25,7 @@ export default class CrownOfDaffodils extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
         roll: { prompt: false, visible: true, formula: "1d20", name: "The Last Daffodil" },
       },
     };

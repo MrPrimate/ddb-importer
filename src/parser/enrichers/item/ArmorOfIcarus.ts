@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Armor of Icarus (The Griffon's Saddlebag: Book Two): +1 AC (DDB's). 6 charges, regaining 1d4 + 2
@@ -21,7 +22,7 @@ export default class ArmorOfIcarus extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "Until you touch the ground", override: true },
+        duration: specialDuration("Until you touch the ground"),
       },
     };
   }

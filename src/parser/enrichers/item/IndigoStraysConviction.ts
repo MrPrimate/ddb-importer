@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
 import { escapeCheck, regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Three charge-fed properties; DDB carries no charges for the gloves. The parser's single damage
@@ -25,7 +26,7 @@ export default class IndigoStraysConviction extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { override: true, value: null, units: "self", special: "" },
-        duration: { override: true, value: "", units: "inst" },
+        duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };
   }
@@ -37,7 +38,7 @@ export default class IndigoStraysConviction extends DDBEnricherData {
         affects: "enemy",
         activationType: "bonus",
         activationCondition: "The aura is magical darkness",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         consumeValue: "3",
         behaviors: [

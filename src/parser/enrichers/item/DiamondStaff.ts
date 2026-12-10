@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Diamond Staff: a +3 quarterstaff. DDB writes the +3 as a bonus to all of the wielder's melee
@@ -23,7 +24,7 @@ export default class DiamondStaff extends DDBEnricherData {
 
   // the light's 1 minute is the text's only duration, which the parser would put on the attack
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: "", units: "inst" } } };
+    return { data: { duration: durationPatch({ units: "inst", value: "" }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -34,7 +35,7 @@ export default class DiamondStaff extends DDBEnricherData {
         selfTarget: true,
         charges: "1",
         noeffect: false,
-        data: { duration: { value: "1", units: "minute" } },
+        data: { duration: durationPatch({ units: "minute", value: "1" }) },
       }),
     ];
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Club of the Forest Drake (The Griffon's Saddlebag: Book Two): once per dawn, an action and the
@@ -35,7 +35,7 @@ export default class ClubOfTheForestDrake extends WeaponProperties {
         template: { type: "cone", size: "15" },
         range: { value: null, units: "self" },
         charges: "1",
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemProperty("Constricting Vines", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["piercing"] })],

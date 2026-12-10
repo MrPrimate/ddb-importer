@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemFeature, itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Tectonic Gauntlets (The Griffon's Saddlebag: Book One, cursed): 15 charges, 1d10 + 5 back at dawn
@@ -41,7 +41,7 @@ export default class TectonicGauntlets extends DDBEnricherData {
         activationType: "special",
         activationCondition: "While wearing the gauntlets: enchant your Unarmed Strike",
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           restrictions: { type: "weapon", allowMagical: true },
         },
       }),

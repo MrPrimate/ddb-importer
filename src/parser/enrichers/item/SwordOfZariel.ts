@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, litWeaponEnchantment, weaponDamageBonus, weaponDamageEnchantment, weaponRange } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sword of Zariel, an artifact longsword. DDB's modifiers give the attunement transformation's
@@ -26,7 +26,7 @@ export default class SwordOfZariel extends WeaponProperties {
   static SEARING = "Searing Radiance";
 
   override get activity(): IDDBActivityData {
-    return { noeffect: true, data: { duration: { value: null, units: "", special: "", override: true } } };
+    return { noeffect: true, data: { duration: activityDuration({ units: "", value: null }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -42,7 +42,7 @@ export default class SwordOfZariel extends WeaponProperties {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "spec", special: "Until you reduce the glow to its normal intensity" },
+          duration: durationPatch({ units: "spec", value: "", special: "Until you reduce the glow to its normal intensity" }),
         },
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "Intensify the sword's light; using it again (Dim Holy Light) returns it to its normal glow" },

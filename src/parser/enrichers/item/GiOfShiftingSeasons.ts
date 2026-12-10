@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Gi of Shifting Seasons (The Griffon's Saddlebag: Book Two): the gi takes on one season at a time,
@@ -35,7 +35,7 @@ export default class GiOfShiftingSeasons extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        duration: { value: "", units: "spec", special: "Until the gi changes season", override: true },
+        duration: specialDuration("Until the gi changes season"),
       },
     };
   }

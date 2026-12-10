@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Golden Harper Pin (Forgotten Realms: Adventures in Faerûn): while wearing it you can cast nondetection
@@ -24,7 +25,7 @@ export default class GoldenHarperPin extends DDBEnricherData {
     setItemCastDetails(data, {
       [GoldenHarperPin.SPELL]: {
         activation: { type: "action", value: 1, condition: "While wearing the pin, on yourself" },
-        duration: { value: "", units: "perm" },
+        duration: durationPatch({ units: "perm", value: "" }),
         range: { value: "", units: "self" },
         target: { affects: { type: "self", count: "", choice: false } },
       },

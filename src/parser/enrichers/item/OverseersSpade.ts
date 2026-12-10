@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Overseer's Spade (The Griffon's Saddlebag: Book Two): an action and a touch within 5 feet excavate
@@ -25,7 +26,7 @@ export default class OverseersSpade extends DDBEnricherData {
           // one cube per scaling step, the uses it spends
           template: { count: "@scaling", contiguous: true, type: "cube", size: "5", width: "", height: "", units: "ft" },
         },
-        duration: { override: true, value: "1", units: "minute", special: "The excavation takes effect after 1 minute" },
+        duration: activityDuration({ units: "minute", value: "1", special: "The excavation takes effect after 1 minute" }),
       },
     };
   }

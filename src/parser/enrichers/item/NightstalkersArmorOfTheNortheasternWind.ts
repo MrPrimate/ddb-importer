@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Armor of the Northeastern Wind (The Griffon's Saddlebag: Book Two):
@@ -43,7 +43,7 @@ export default class NightstalkersArmorOfTheNortheasternWind extends DDBEnricher
         activationCondition: "Enchant your Unarmed Strike while in the armor's gaseous form: your attacks with the Attack action are unarmed strikes of frigid fog. Remove the enchantment when the form ends",
         data: {
           restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
-          duration: { value: "1", units: "minute", special: "", override: true },
+          duration: activityDuration({ units: "minute", value: "1" }),
         } as Partial<I5eActivity>,
       }),
     ];
@@ -79,7 +79,7 @@ export default class NightstalkersArmorOfTheNortheasternWind extends DDBEnricher
         activation: { type: "bonus", value: 1, condition: "Speak the armor's command word: targeting only yourself, as a frigid cloud of fog that leaves illusory frost on what you touch" },
         range: { value: "", units: "self" },
         target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, prompt: false },
-        duration: { value: "1", units: "minute", concentration: true, special: "" },
+        duration: durationPatch({ units: "minute", value: "1", special: "", concentration: true }),
       },
     });
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Hammock of Worlds and the Lesser Hammock of Worlds (Journeys through the Radiant Citadel): unfolded
@@ -26,7 +27,7 @@ export default class HammockOfWorlds extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "spec", special: "Until closed", override: true },
+        duration: specialDuration("Until closed"),
         roll: { prompt: false, visible: true, formula: "1d8", name: "Hours Until Another Portal" },
       },
     };

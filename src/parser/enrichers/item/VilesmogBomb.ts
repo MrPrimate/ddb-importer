@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The vapor lingers for 2 rounds but what it does to a creature lasts a minute, even after the
@@ -18,7 +19,7 @@ export default class VilesmogBomb extends DDBEnricherData {
     return regionPlacerData("Throw", {
       template: { type: "sphere", size: "15" },
       range: "30",
-      duration: { value: "2", units: "round" },
+      duration: durationPatch({ units: "round", value: "2" }),
       behaviors: [
         DDBEnricherData.BehaviorHelper.activity({
           events: ["tokenEnter", "tokenTurnStart"],

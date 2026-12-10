@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Meditative Trance (Obojima: Tales from the Tall Grass): your next Short Rest after drinking grants
@@ -21,7 +22,7 @@ export default class MeditativeTrance extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Your next Short Rest grants the benefits of a Long Rest: it still takes a Short Rest's time, and the GM grants the Long Rest's benefits at its end",
       data: {
-        duration: { value: "", units: "spec", special: "Until your next Short Rest", override: true },
+        duration: specialDuration("Until your next Short Rest"),
       } as Partial<I5eActivity>,
     };
   }

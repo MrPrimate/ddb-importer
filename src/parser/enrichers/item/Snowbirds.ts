@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Snowbirds (Northlands Worldbook): call a buried crystal tern within 100 feet and it fills a 5-foot
@@ -18,7 +19,7 @@ export default class Snowbirds extends DDBEnricherData {
           affects: { count: "", type: "", choice: false, special: "" },
           template: { count: "1", contiguous: false, type: "cylinder", size: "5", width: "", height: "10", units: "ft" },
         },
-        duration: { value: "1", units: "round", special: "Until the start of your next turn", override: true },
+        duration: activityDuration({ units: "round", value: "1", special: "Until the start of your next turn" }),
       } as Partial<I5eActivity>,
     };
   }

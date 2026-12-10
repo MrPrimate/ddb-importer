@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Longspike (Heliana's Guide to Monster Hunting: Part 2), every record. DDB's +2 magic bonus (Very
@@ -31,7 +32,7 @@ export default class Longspike extends WeaponProperties {
       activationType: "bonus",
       condition: "Speak the command word while holding the weapon: the next creature you hit with it within 1 minute makes the save. It repeats the save as an action, ending the effect on a success",
       range: { value: null, units: "spec", special: "The next creature you hit" },
-      data: { duration: { value: "1", units: "minute", special: "", override: true } },
+      data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     for (const activity of [strain, grasp]) {
       foundry.utils.setProperty(activity, "overrides.data.visibility.requireAttunement", true);

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Oaken Candle (The Griffon's Saddlebag: Book Two): lit as an action, it burns with a green flame
@@ -19,7 +20,7 @@ export default class OakenCandle extends DDBEnricherData {
       noTemplate: true,
       data: {
         roll: { formula: "1d8 + 4", name: "Hours Burning", prompt: false, visible: true },
-        duration: { value: "", units: "spec", special: "1d8 + 4 hours (the roll)", override: true },
+        duration: specialDuration("1d8 + 4 hours (the roll)"),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
       },
     };

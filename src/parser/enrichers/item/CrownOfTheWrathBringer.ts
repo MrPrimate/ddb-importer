@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of the Wrath Bringer (Bigby Presents: Glory of the Giants): when you hit a creature with an
@@ -13,7 +13,7 @@ export default class CrownOfTheWrathBringer extends DDBEnricherData {
   static CASTS = [{
     spell: "Fear",
     dc: 15,
-    duration: { value: "1", units: "minute" as const, special: "" },
+    duration: durationPatch({ units: "minute" as const, value: "1", special: "" }),
     ignoreProperties: ["concentration"],
   }];
 

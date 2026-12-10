@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Flood Pauldron (The Griffon's Saddlebag: Book Two): water breathing (text) and a 30-foot swimming
@@ -28,7 +29,7 @@ export default class FloodPauldron extends DDBEnricherData {
           parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["bludgeoning"] })],
         },
         target: { override: true, affects: { type: "creature", count: "", choice: false, special: "Each creature other than you in the cylinder" }, template: { type: "cylinder", size: "10", height: "20", units: "ft", count: "", contiguous: false } },
-        duration: { value: "10", units: "minute", special: "", concentration: true, override: true },
+        duration: activityDuration({ units: "minute", value: "10", concentration: true }),
       },
     };
   }

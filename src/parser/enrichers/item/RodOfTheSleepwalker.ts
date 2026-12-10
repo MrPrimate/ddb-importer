@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Rod of the Sleepwalker (World of Warcraft): DDB's Dominate Monster (DC 17) once per dawn, which the
@@ -12,7 +13,7 @@ export default class RodOfTheSleepwalker extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
       "Dominate Monster": {
-        duration: { value: "8", units: "hour", special: "", concentration: true },
+        duration: durationPatch({ units: "hour", value: "8", special: "", concentration: true }),
       },
     });
   }

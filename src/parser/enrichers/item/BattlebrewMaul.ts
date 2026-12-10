@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Battlebrew Maul (The Griffon's Saddlebag: Book One): a +1 maul (DDB's bonus) whose keg brews
@@ -21,7 +21,7 @@ export default class BattlebrewMaul extends WeaponProperties {
         condition: "You roll a 20 on the d20 for an attack roll with the maul: the keg buckles and sprays the target with liquor",
         range: { value: null, units: "spec", special: "The creature you hit" },
         noeffect: false,
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemProperty("Liquor Ignites", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "fire" })],

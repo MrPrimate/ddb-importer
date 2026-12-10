@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Each charge scorches one 5-foot cube the wearer just walked through, so one use places one cube
@@ -19,7 +20,7 @@ export default class VolcanicBoots extends DDBEnricherData {
       rangeSpecial: "An unoccupied space you just walked through",
       activationType: "special",
       activationCondition: "Walk at least 5 feet on solid ground; one cube per charge",
-      duration: { value: "1", units: "minute" },
+      duration: durationPatch({ units: "minute", value: "1" }),
       consume: true,
       behaviors: [
         DDBEnricherData.BehaviorHelper.activity({

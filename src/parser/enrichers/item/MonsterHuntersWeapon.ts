@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails, setItemCastSpellSlot } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Monster Hunter's weapons (one record per weapon and bonus): on a hit with the weapon, the wielder
@@ -13,7 +14,7 @@ export default class MonsterHuntersWeapon extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Hunter's Mark": {
         activation: { type: "special", value: null, condition: "When you hit with an attack using this weapon, as part of the same action, expending a Ranger spell slot" },
-        duration: { value: "1", units: "minute", special: "Or until the target dies", concentration: false },
+        duration: durationPatch({ units: "minute", value: "1", special: "Or until the target dies", concentration: false }),
         // dnd5e 6.0 keeps a cast spell's concentration under a duration override
         ignoreProperties: ["concentration"],
       },

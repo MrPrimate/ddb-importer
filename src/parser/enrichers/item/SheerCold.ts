@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * A natural 20 coats the ground toward the target in ice for 1 minute, as a cone or a line at the
@@ -27,14 +28,14 @@ export default class SheerCold extends DDBEnricherData {
         template: { type: "cone", size: "15" },
         activationType: "special",
         activationCondition: condition,
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         behaviors: SheerCold.BEHAVIORS(),
       }),
       regionPlacer("Slick Ice (Line)", {
         template: { type: "line", size: "30", width: "5" },
         activationType: "special",
         activationCondition: condition,
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         behaviors: SheerCold.BEHAVIORS(),
       }),
       regionTrigger("Slick Ice Save", {

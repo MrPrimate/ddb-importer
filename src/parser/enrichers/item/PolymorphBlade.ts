@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Polymorph Blade (Lost Laboratory of Kwalish), one record per sword: on a 20 on the attack roll
@@ -26,11 +26,11 @@ export default class PolymorphBlade extends DDBEnricherData {
         save: { ability: ["wis"], formula: "15" },
         range: { value: "5", units: "ft" },
         noeffect: true,
-        data: { duration: { value: "1", units: "hour", special: "", override: true } },
+        data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),
       itemActivity("Curse: Polymorph", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "While cursed, you roll a 1 on an attack roll with this weapon: you are polymorphed into the form New Form rolls",
-        data: { duration: { value: "1", units: "hour", special: "", override: true } },
+        data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),
       itemActivity("New Form", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "A polymorph from the blade: read the form from the item's table",

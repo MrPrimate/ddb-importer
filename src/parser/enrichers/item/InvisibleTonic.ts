@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Invisible Tonic (Obojima: Tales from the Tall Grass): poured over an object that is Small or
@@ -15,7 +16,7 @@ export default class InvisibleTonic extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "An object that is Small or smaller",
       data: {
-        duration: { value: "", units: "perm", special: "Until removed, as if it were a curse", override: true },
+        duration: activityDuration({ units: "perm", special: "Until removed, as if it were a curse" }),
       },
     };
   }

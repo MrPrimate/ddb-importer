@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Shield of Blinding (Book of Ebon Tides): its command word makes a creature you can see make a
@@ -17,7 +18,7 @@ export default class ShieldOfBlinding extends DDBEnricherData {
         activationType: "action",
         condition: "Speak the command word: a creature you can see within range (the book sets no DC or range); it repeats the save at the end of each of its turns",
         range: { value: null, units: "spec" },
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
     ];
   }

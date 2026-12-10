@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Obscuring (Explorer's Guide to Wildemount): 3 charges, 1d3 back at dawn (DDB's uses). An
@@ -21,7 +22,7 @@ export default class RingOfObscuring extends DDBEnricherData {
         activation: { type: "action", value: 1, condition: "" },
         range: { value: "", units: "self" },
         ignoreProperties: ["concentration"],
-        duration: { value: "1", units: "minute", special: "" },
+        duration: durationPatch({ units: "minute", value: "1", special: "" }),
         target: {
           template: { count: "1", contiguous: false, type: "sphere", size: "20", width: "", height: "", units: "ft" },
           affects: { count: "", type: "", choice: false, special: "" },

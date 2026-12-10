@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Iron Belly (Obojima: Tales from the Tall Grass): 5 Temporary Hit Points and Resistance to Poison
@@ -18,7 +19,7 @@ export default class IronBelly extends DDBEnricherData {
       noTemplate: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ bonus: "5", types: ["temphp"] }),
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

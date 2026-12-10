@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Kindred Vitae (Vampire: The Masquerade: Bound by Blood): drinking it raises your Strength by 2 and
@@ -18,7 +18,7 @@ export default class KindredVitae extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "7", units: "day", special: "", override: true },
+        duration: activityDuration({ units: "day", value: "7" }),
       },
     };
   }

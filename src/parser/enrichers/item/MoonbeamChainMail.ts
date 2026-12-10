@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Moonbeam Chain Mail (Book of Ebon Tides): +1 chain mail (DDB's bonus) weighing 5 pounds that always
@@ -23,7 +24,7 @@ export default class MoonbeamChainMail extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "", units: "spec", special: "While under moonlight", override: true },
+        duration: specialDuration("While under moonlight"),
       },
     };
   }

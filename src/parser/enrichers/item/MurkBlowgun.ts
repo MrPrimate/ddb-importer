@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemActivityId, itemProperty, weaponRange } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Murk Blowgun (The Griffon's Saddlebag: Book Two): ranged hits deal an extra 1d4 poison (DDB's). A
@@ -21,7 +21,7 @@ export default class MurkBlowgun extends WeaponProperties {
         save: { ability: ["con"], formula: "13" },
         condition: "You roll a 20 on a ranged attack roll with the blowgun",
         range: weaponRange(this),
-        data: { duration: { value: "", units: "spec", special: "Until the end of its next turn", override: true } },
+        data: { duration: specialDuration("Until the end of its next turn") },
       }),
       itemActivity(MurkBlowgun.CLUB, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         activationType: "action",

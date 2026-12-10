@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class MuroosaBalm extends DDBEnricherData {
 
@@ -6,10 +7,7 @@ export default class MuroosaBalm extends DDBEnricherData {
     return {
       activationType: "minute",
       data: {
-        duration: {
-          value: "1",
-          units: "hour",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }

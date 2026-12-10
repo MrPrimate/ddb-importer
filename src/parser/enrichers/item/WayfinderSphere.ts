@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wayfinder Sphere (The Griffon's Saddlebag: Book Two): tapping it twice (an action, Activate or
@@ -21,7 +22,7 @@ export default class WayfinderSphere extends DDBEnricherData {
       rangeSelf: true,
       data: {
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" } },
-        duration: { value: "", units: "spec", special: "Until you tap it twice again", override: true },
+        duration: specialDuration("Until you tap it twice again"),
       } as Partial<I5eActivity>,
     };
   }

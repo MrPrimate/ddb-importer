@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 const RIDING_HORSE_2014 = "Riding Horse#16997";
 
@@ -21,7 +22,7 @@ export default class IronshodTrotters extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
-          duration: { value: "8", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "8" }),
           transform: { customize: true, mode: "", preset: "" },
           settings: {
             effects: ["origin", "otherOrigin", "spell"],

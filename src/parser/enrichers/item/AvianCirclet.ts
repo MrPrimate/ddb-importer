@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Avian Circlet (The Griffon's Saddlebag: Book One): casts animal messenger and speak with animals
@@ -21,7 +22,7 @@ export default class AvianCirclet extends DDBEnricherData {
         uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
         range: { override: true, value: null, units: "touch", special: "" },
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "A willing Beast with a Fly Speed" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }

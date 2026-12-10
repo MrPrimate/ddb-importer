@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Pack of Revisibility Bombs (The Griffon's Saddlebag: Book Two): 1d3 + 3 bombs when found (6, rolled
@@ -31,7 +32,7 @@ export default class PackOfRevisibilityBombs extends DDBEnricherData {
         template: { type: "sphere", size: "30" },
         charges: "1",
         noeffect: false,
-        data: { duration: { value: "1", units: "minute", special: "", override: true } },
+        data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
     ];
   }

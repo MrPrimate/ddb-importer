@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Pearl of Wisdom Quiver (The Griffon's Saddlebag: Book One): arrows drawn from it ignore underwater
@@ -26,7 +27,7 @@ export default class PearlOfWisdomQuiver extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: { value: "", units: "touch", special: "", override: true },
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       } as Partial<I5eActivity>,
     };
   }

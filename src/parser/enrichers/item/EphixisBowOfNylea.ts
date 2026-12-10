@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemCast, itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ephixis, Bow of Nylea (Mythic Odysseys of Theros): a +3 shortbow (DDB's modifier) that scores a
@@ -26,7 +27,7 @@ export default class EphixisBowOfNylea extends DDBEnricherData {
   static SPRING = "Spring Arrow";
 
   override get activity(): IDDBActivityData {
-    return { data: { duration: { value: null, units: "", special: "", override: true } } };
+    return { data: { duration: activityDuration({ units: "", value: null }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -53,7 +54,7 @@ export default class EphixisBowOfNylea extends DDBEnricherData {
           data: {
             attack: { type: { value: "ranged", classification: "weapon" } },
             damage: { includeBase: false, parts: [] },
-            duration: { value: "8", units: "hour", special: "", override: true },
+            duration: activityDuration({ units: "hour", value: "8" }),
             uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] },
           },
         },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Mind Transfer (Obojima: Tales from the Tall Grass): the first creature to touch you after you
@@ -22,7 +23,7 @@ export default class MindTransfer extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "The first creature to touch you receives your mind for 1 hour from that touch (use First Touch then); at the start of each of its turns, contest Intelligence or Wisdom checks to control it until the start of its next turn, while your body is unconscious. It ends early if you dismiss it as an action or Dispel Evil and Good targets the creature",
       data: {
-        duration: { value: "", units: "spec", special: "1 hour from the first touch", override: true },
+        duration: specialDuration("1 hour from the first touch"),
       } as Partial<I5eActivity>,
     };
   }
@@ -32,7 +33,7 @@ export default class MindTransfer extends DDBEnricherData {
       itemActivity(MindTransfer.TOUCH, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,
         data: {
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
         } as Partial<I5eActivity>,
       }, {
         activationOverride: { type: "special", value: null, condition: "The first creature touches you after you drink Mind Transfer" },

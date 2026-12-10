@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Inquisitive's Goggles (Wayfinder's Guide to Eberron): with the Mark of Finding, your Intuition die
@@ -15,7 +16,7 @@ export default class InquisitivesGoggles extends DDBEnricherData {
       noTemplate: true,
       rangeSelf: true,
       targetType: "self",
-      data: { duration: { value: "", units: "", special: "", override: true } },
+      data: { duration: activityDuration({ units: "" }) },
     };
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Berserker's Mead (Northlands Worldbook): for 1 minute you are Immune to the first 40 points of
@@ -17,7 +18,7 @@ export default class BerserkersMead extends DDBEnricherData {
       activationCondition: "Immune to the first 40 points of damage you take in the next minute: remove any of these Temporary Hit Points left after the minute",
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "40", types: ["temphp"] }),
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

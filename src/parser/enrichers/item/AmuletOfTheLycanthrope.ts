@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { activityDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Amulet of the Lycanthrope (The Griffon's Saddlebag: Book Two).
@@ -35,7 +36,7 @@ export default class AmuletOfTheLycanthrope extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
         restrictions: { type: "weapon", allowMagical: true },
       },
     };
@@ -47,7 +48,7 @@ export default class AmuletOfTheLycanthrope extends DDBEnricherData {
         noeffect: false,
         activationCondition: "You're a lycanthrope: enchant each claw and bite of your animal or hybrid form while you wear the amulet",
         data: {
-          duration: { value: "", units: "perm", special: "", override: true },
+          duration: permanentDuration(),
           restrictions: { type: "weapon", allowMagical: true, categories: ["natural"] },
         },
       }),

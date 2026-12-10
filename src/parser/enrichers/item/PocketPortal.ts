@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Pocket Portal (Obojima: Tales from the Tall Grass): buried and left for 24 hours, the potion sprouts
@@ -21,7 +22,7 @@ export default class PocketPortal extends DDBEnricherData {
           affects: { type: "space", count: "1", choice: false, special: "The ground the potion is buried in" },
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
-        duration: { value: "24", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "24" }),
       } as Partial<I5eActivity>,
     };
   }

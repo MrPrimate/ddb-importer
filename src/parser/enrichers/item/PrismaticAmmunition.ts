@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Prismatic Ammunition (Northlands Worldbook), the root and each "Prismatic <ammunition>" record: a
@@ -25,7 +26,7 @@ export default class PrismaticAmmunition extends DDBEnricherData {
       overrideRange: true,
       noTemplate: true,
       noConsumeTargets: true,
-      data: { duration: { value: "1", units: "round", special: "", override: true } },
+      data: { duration: activityDuration({ units: "round", value: "1" }) },
     };
   }
 

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sunfeather Shroud (Heliana's Guide to Monster Hunting: Part 2). Sunstep, a bonus action in bright
@@ -71,7 +71,7 @@ export default class SunfeatherShroud extends DDBEnricherData {
       template: { type: "radius", size: "15" },
       range: { value: null, units: "self" },
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
         // recharged by an hour of daylight, which no rest period models
         uses: { spent: 0, max: "1", recovery: [] },
       },

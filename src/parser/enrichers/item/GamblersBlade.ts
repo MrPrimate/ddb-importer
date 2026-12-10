@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Gambler's Blade (Lost Laboratory of Kwalish), one record per sword: choose a +1 to +3 bonus to
@@ -27,7 +28,7 @@ export default class GamblersBlade extends DDBEnricherData {
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },
-          duration: { value: "", units: "", special: "", override: true },
+          duration: activityDuration({ units: "" }),
         },
       }),
     ];

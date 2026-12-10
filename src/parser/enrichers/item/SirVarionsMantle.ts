@@ -1,5 +1,6 @@
 import SRDSummonItem from "./SRDSummonItem";
 import { optinSkillAdvantage, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Sir Varion's Mantle (The Griffon's Saddlebag: Book Two): 10 minutes cast find steed from it, the
@@ -34,7 +35,7 @@ export default class SirVarionsMantle extends SRDSummonItem {
         data: {
           ...summon.overrides?.data,
           creatureTypes: ["celestial", "fey", "fiend"],
-          duration: { value: "", units: "spec", special: "Until it drops to 0 hit points or your attunement to the mantle ends", override: true },
+          duration: specialDuration("Until it drops to 0 hit points or your attunement to the mantle ends"),
         },
       },
     }));

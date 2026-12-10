@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Hero's Blade: poured over a weapon, it gives the weapon +3 to attack and damage rolls for a
@@ -16,7 +17,7 @@ export default class HerosBlade extends DDBEnricherData {
       allowMagical: true,
       data: {
         // dnd5e 6.0 stamps the enchant activity's duration onto the applied enchantment
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

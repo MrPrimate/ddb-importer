@@ -3,7 +3,7 @@ import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration } from "../data/ActivityShapes";
 
 interface IArtisanToolForm {
   name: string;
@@ -66,7 +66,7 @@ export default class ManifoldTool extends DDBEnricherData {
         enchant: { self: true },
         restrictions: { type: "tool", allowMagical: true },
         // an applied effect with no expiry inherits the activity's duration; the form is open-ended
-        duration: { value: "", units: "spec", special: "Until you transform it again" },
+        duration: durationPatch({ units: "spec", value: "", special: "Until you transform it again" }),
       },
     });
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Snow Wolf Cowl (Heliana's Guide to Monster Hunting: Part 1): once a dawn, polymorph on yourself
@@ -32,7 +33,7 @@ export default class SnowWolfCowl extends DDBEnricherData {
         noConsumeTargets: false,
         data: {
           uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
-          duration: { value: "1", units: "hour", special: "", override: true },
+          duration: activityDuration({ units: "hour", value: "1" }),
           transform: { customize: true, mode: "", preset: "polymorph" },
           settings: {
             effects: ["origin", "otherOrigin", "spell"],

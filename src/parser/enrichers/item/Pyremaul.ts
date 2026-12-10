@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemProperty, shippedItemSpellNames, weaponRange } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Pyremaul, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -42,7 +43,7 @@ export default class Pyremaul extends WeaponProperties {
           ...(this.stage >= 2 ? { critical: { bonus: "3d6[fire]" } } : {}),
         },
         // the parser reads the immolation's "7 days" as the attack's duration
-        duration: { value: "", units: "inst" },
+        duration: durationPatch({ units: "inst", value: "" }),
       },
     };
   }
@@ -54,7 +55,7 @@ export default class Pyremaul extends WeaponProperties {
         selfTarget: true,
         noeffect: false,
         // an applied effect with no expiry inherits the activity's duration; the light is open-ended
-        data: { duration: { value: "", units: "spec", special: "Until you choose to end it" } },
+        data: { duration: durationPatch({ units: "spec", value: "", special: "Until you choose to end it" }) },
       }),
     ];
     if (this.stage < 1) return activities;
@@ -69,7 +70,7 @@ export default class Pyremaul extends WeaponProperties {
       condition: "When you score a critical hit with this weapon",
       range: weaponRange(this),
       noeffect: false,
-      data: { duration: { value: "", units: "inst" } },
+      data: { duration: durationPatch({ units: "inst", value: "" }) },
     }));
 
     if (this.stage >= 2) {
@@ -80,7 +81,7 @@ export default class Pyremaul extends WeaponProperties {
         noeffect: true,
         data: {
           uses: { spent: 0, max: "1", recovery: [] },
-          duration: { value: "", units: "inst" },
+          duration: durationPatch({ units: "inst", value: "" }),
         },
       });
       // spends its own use, which has no recovery period for 7 days

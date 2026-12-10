@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { DICTIONARY } from "../../../config/_module";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Merriment (Obojima: Tales from the Tall Grass): for 1 hour you are very drunk: Expertise in a skill
@@ -21,7 +22,7 @@ export default class Merriment extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Apply the effect for the skill you choose",
       data: {
-        duration: { value: "1", units: "hour", special: "", override: true },
+        duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };
   }

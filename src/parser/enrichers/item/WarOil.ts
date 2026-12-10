@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Spilling the oil rolls nothing: it places a 10-foot-radius patch of difficult terrain whose
@@ -17,7 +18,7 @@ export default class WarOil extends DDBEnricherData {
     return regionPlacerData("Spill War Oil", {
       template: { type: "circle", size: "10" },
       rangeSpecial: "Where the alchemical ammunition lands (attack against AC 10)",
-      duration: { value: "1", units: "minute" },
+      duration: durationPatch({ units: "minute", value: "1" }),
       consume: true,
       behaviors: [
         DDBEnricherData.BehaviorHelper.difficultTerrain(),

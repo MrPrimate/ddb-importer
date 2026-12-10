@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Donjon's Sundering Sphere (The Book of Many Things): attached to a nonmagical melee weapon as part of
@@ -60,7 +61,7 @@ export default class DonjonsSunderingSphere extends DDBEnricherData {
         save: { ability: ["cha"], formula: "16" },
         charges: "1",
         data: {
-          duration: { value: "", units: "spec", special: "Until the end of the target's next turn", override: true } as I5eActivity["duration"],
+          duration: specialDuration("Until the end of the target's next turn"),
           range: { value: null, units: "spec", special: "The creature hit by the enchanted weapon", override: true } as I5eActivity["range"],
         },
       }),

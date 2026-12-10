@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escapeCheck, regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 const DAILY: I5eSystemLimitedUses = { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] };
 
@@ -18,7 +19,7 @@ export default class CloakOfTheListener extends DDBEnricherData {
     return regionPlacerData("Ooze", {
       template: { type: "square", size: "10" },
       range: "30",
-      duration: { value: "1", units: "minute" },
+      duration: durationPatch({ units: "minute", value: "1" }),
       uses: DAILY,
       behaviors: [
         DDBEnricherData.BehaviorHelper.activity({
@@ -48,7 +49,7 @@ export default class CloakOfTheListener extends DDBEnricherData {
           activationOverride: { type: "action", value: null, condition: "" },
           targetOverride: { override: true, affects: { type: "self" }, template: {} },
           rangeOverride: { override: true, value: null, units: "self", special: "" },
-          durationOverride: { override: true, value: "1", units: "minute" },
+          durationOverride: durationPatch({ units: "minute", value: "1", override: true }),
         },
         overrides: {
           noTemplate: true,

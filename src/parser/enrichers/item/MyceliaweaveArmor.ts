@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Myceliaweave Armor (The Griffon's Saddlebag: Book Two): one record per armor (hide, leather, studded
@@ -30,7 +31,7 @@ export default class MyceliaweaveArmor extends DDBEnricherData {
         condition: "A spell or magical effect causes you to regain hit points: gain temporary hit points equal to half the hit points regained, up to 15 (enter them as the situational bonus)",
         selfTarget: true,
         noeffect: false,
-        data: { duration: { value: "", units: "spec", special: "While you have these temporary hit points", override: true } },
+        data: { duration: specialDuration("While you have these temporary hit points") },
       }),
       withdrawal,
     ];

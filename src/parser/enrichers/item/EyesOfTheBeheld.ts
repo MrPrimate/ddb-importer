@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Eyes of the Beheld (The Griffon's Saddlebag: Book Two): a set of button eyes. An action fixes one to
@@ -22,7 +23,7 @@ export default class EyesOfTheBeheld extends DDBEnricherData {
       overrideActivation: true,
       data: {
         range: { value: null, units: "touch", special: "", override: true },
-        duration: { value: "", units: "perm", special: "", override: true },
+        duration: permanentDuration(),
       },
     };
   }

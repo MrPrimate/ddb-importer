@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Skysail (Tal'Dorei Campaign Setting Reborn): with its wings open and riding it, you glide with a
@@ -15,7 +16,7 @@ export default class Skysail extends DDBEnricherData {
   static CASTS = [{
     spell: "Fly",
     activation: { type: "action" as const, value: 1, condition: "On yourself, while in contact with the skysail; it ends if you lose contact" },
-    duration: { value: "1", units: "minute" as const, special: "" },
+    duration: durationPatch({ units: "minute" as const, value: "1", special: "" }),
     range: { value: "", units: "self" as const },
     target: {
       prompt: false,

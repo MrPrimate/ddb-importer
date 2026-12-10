@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { upsetStomachEffect, upsetStomachSave } from "./_Sugarbomb";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Frefil's Tiny Tasty Tongue Twisty Sugarbombs (The Griffon's Saddlebag: Book One): a Magic action
@@ -26,7 +27,7 @@ export default class FrefilsTinyTastyTongueTwistySugarbombs extends DDBEnricherD
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
-      data: { duration: { value: "5", units: "minute", special: "", override: true } } as Partial<I5eActivity>,
+      data: { duration: activityDuration({ units: "minute", value: "5" }) } as Partial<I5eActivity>,
     };
   }
 

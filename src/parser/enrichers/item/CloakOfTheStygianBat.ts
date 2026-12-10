@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemUses, optinSkillAdvantage } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Cloak of the Stygian Bat, in the Player Pack (150, 2014 rules) and the Campaign Guide (208, 2024
@@ -24,7 +25,7 @@ export default class CloakOfTheStygianBat extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "1" }),
       },
     };
   }
