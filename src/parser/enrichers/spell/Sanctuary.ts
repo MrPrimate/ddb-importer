@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class Sanctuary extends DDBEnricherData {
 
@@ -26,10 +27,7 @@ export default class Sanctuary extends DDBEnricherData {
           generateDamage: false,
           generateSave: true,
           generateDuration: true,
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {
           noConsumeTargets: true,

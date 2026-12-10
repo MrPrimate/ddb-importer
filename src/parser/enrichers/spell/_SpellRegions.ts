@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { MOVEMENT_EVENTS } from "../data/RegionBuilders";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Builders for spells whose area keeps rolling after the cast. Two shapes, chosen by whether the
@@ -49,7 +50,7 @@ interface IOngoingTrigger {
 function followUpBuild(keepSpellDuration: boolean): IDDBActivityBuild {
   return keepSpellDuration
     ? { noConcentration: true }
-    : { generateDuration: true, durationOverride: { units: "inst", concentration: false } };
+    : { generateDuration: true, durationOverride: durationPatch({ units: "inst", concentration: false }) };
 }
 
 export const ONGOING = "Ongoing Save";

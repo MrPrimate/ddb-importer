@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * A form-mode transform with a single form: casting applies Disguised to the caster and "No Form"
@@ -60,10 +61,7 @@ export default class DisguiseSelf extends DDBEnricherData {
             },
             override: true,
           },
-          durationOverride: {
-            units: "inst",
-            override: true,
-          },
+          durationOverride: durationPatch({ units: "inst", override: true }),
         },
         overrides: {
           noConsumeTargets: true,

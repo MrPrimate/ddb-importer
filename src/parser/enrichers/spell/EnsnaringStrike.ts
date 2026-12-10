@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class EnsnaringStrike extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -42,7 +43,7 @@ export default class EnsnaringStrike extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateDamage: true,
           generateConsumption: false,
           noSpellslot: true,
@@ -70,7 +71,7 @@ export default class EnsnaringStrike extends DDBEnricherData {
         init: { name: "Escape Check", type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateCheck: true,
           generateTarget: false,
           generateRange: false,

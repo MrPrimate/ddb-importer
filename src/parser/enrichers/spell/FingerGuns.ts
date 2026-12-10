@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class FingerGuns extends DDBEnricherData {
 
@@ -36,11 +37,7 @@ export default class FingerGuns extends DDBEnricherData {
       activationType: "action",
       data: {
         sort: 2,
-        duration: {
-          override: true,
-          value: null,
-          units: "inst",
-        },
+        duration: durationPatch({ units: "inst", value: null, override: true }),
         attack: {
           type: {
             value: "ranged",

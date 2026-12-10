@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class HungerOfHadar extends DDBEnricherData {
 
@@ -62,7 +63,7 @@ export default class HungerOfHadar extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -92,7 +93,7 @@ export default class HungerOfHadar extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 2,

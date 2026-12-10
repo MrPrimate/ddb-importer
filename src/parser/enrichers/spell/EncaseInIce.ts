@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area, ongoingTrigger } from "./_SpellRegions";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The wave rolls its save as it freezes, restraining those it catches. The ice then stays as
@@ -39,7 +40,7 @@ export default class EncaseInIce extends DDBEnricherData {
         init: { name: "Break Free", type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateCheck: true,
           generateTarget: false,
           generateRange: false,

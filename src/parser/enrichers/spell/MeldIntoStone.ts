@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class MeldIntoStone extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -36,10 +37,7 @@ export default class MeldIntoStone extends DDBEnricherData {
             type: "special",
             condition: "",
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
       },
       {
@@ -63,10 +61,7 @@ export default class MeldIntoStone extends DDBEnricherData {
             type: "special",
             condition: "",
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
       },
     ];

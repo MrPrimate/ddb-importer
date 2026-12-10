@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class DelayedBlastFireball extends DDBEnricherData {
 
@@ -39,10 +40,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           generateActivation: true,
           generateDuration: true,
           noSpellslot: true,
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           activationOverride: {
             type: "special",
           },
@@ -76,10 +74,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           generateDuration: true,
           generateActivation: true,
           noSpellslot: true,
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           activationOverride: {
             type: "special",
           },
@@ -92,10 +87,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           overrideTarget: true,
           data: {
             img: "systems/dnd5e/icons/svg/scale-value.svg",
-            duration: {
-              override: true,
-              units: "inst",
-            },
+            duration: durationPatch({ units: "inst", override: true }),
           },
         },
       },
@@ -110,10 +102,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           generateActivation: true,
           generateDuration: true,
           noSpellslot: true,
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           activationOverride: {
             type: "special",
           },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class TreeStride extends DDBEnricherData {
 
@@ -57,10 +58,7 @@ export default class TreeStride extends DDBEnricherData {
             },
             template: {},
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {
           noConsumeTargets: true,

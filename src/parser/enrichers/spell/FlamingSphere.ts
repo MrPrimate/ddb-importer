@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class FlamingSphere extends DDBEnricherData {
 
@@ -48,7 +49,7 @@ export default class FlamingSphere extends DDBEnricherData {
       },
       build: {
         generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
+        durationOverride: durationPatch({ units: "inst", concentration: false }),
         generateDamage: true,
         generateSave: true,
         generateActivation: false,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Cast as a self-enchantment (see _SelfEnchantSpell). Its one profile carries the mote's cover and
@@ -34,7 +35,7 @@ export default class HolyStarOfMystra extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateAttack: true,
           generateDamage: true,
           generateActivation: true,

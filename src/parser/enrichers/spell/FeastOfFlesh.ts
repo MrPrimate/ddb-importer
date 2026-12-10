@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * A failed save sets the compulsion as a tracker (DDB applied Poisoned at once). The target saves
@@ -24,7 +25,7 @@ export default class FeastOfFlesh extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           generateDuration: true,
-          durationOverride: { units: "hour", value: "1", concentration: false },
+          durationOverride: durationPatch({ units: "hour", value: "1", concentration: false }),
           generateActivation: true,
           activationOverride: {
             type: "special",

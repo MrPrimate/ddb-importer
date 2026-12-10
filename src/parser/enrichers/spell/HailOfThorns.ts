@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class HailOfThorns extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -33,11 +34,7 @@ export default class HailOfThorns extends DDBEnricherData {
           generateActivation: this.is2014,
           noSpellslot: this.is2014,
           generateDuration: this.is2014,
-          durationOverride: {
-            concentration: false,
-            override: true,
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false, override: true }),
         },
         overrides: {
           activationType: this.is2014 ? "special" : "bonus",

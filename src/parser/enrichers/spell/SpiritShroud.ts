@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class SpiritShroud extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -37,7 +38,7 @@ export default class SpiritShroud extends DDBEnricherData {
       },
       build: {
         generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
+        durationOverride: durationPatch({ units: "inst", concentration: false }),
         generateDamage: true,
         generateConsumption: false,
         noSpellslot: true,

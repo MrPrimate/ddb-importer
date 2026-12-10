@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The Wisdom save applies a marker that ends with the concentration. The duration is
@@ -21,7 +22,7 @@ export default class BeastTransmutation extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: { override: true, value: "@item.level - 1", units: "hour", concentration: true },
+        duration: durationPatch({ units: "hour", value: "@item.level - 1", concentration: true, override: true }),
       },
     };
   }

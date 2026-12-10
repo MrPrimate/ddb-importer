@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Detect Thoughts, in the official dnd5e shapes of each printing. 2024: two ways to cast it, Probe
@@ -24,7 +25,7 @@ export default class DetectThoughts extends DDBEnricherData {
       noeffect: true,
       data: {
         sort: 200000,
-        duration: { value: "", units: "inst", special: "", concentration: false, override: true },
+        duration: activityDuration({ units: "inst", concentration: false }),
       },
     };
   }

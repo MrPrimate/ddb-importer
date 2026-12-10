@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class FleshToStone extends DDBEnricherData {
 
@@ -18,7 +19,7 @@ export default class FleshToStone extends DDBEnricherData {
         duplicate: true,
         overrides: {
           name: "Save (no spellslot)",
-          data: { duration: { override: true, units: "inst", concentration: false } },
+          data: { duration: durationPatch({ units: "inst", concentration: false, override: true }) },
           activationType: "special",
           removeSpellSlotConsume: true,
           noConsumeTargets: true,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /** The Hit Point Die sizes a character can hold. */
 export const HIT_DIE_SIZES = [6, 8, 10, 12];
@@ -41,7 +42,7 @@ function followUpBuild(activation: I5eActivityActivation | null | undefined): ID
     generateConsumption: false,
     noSpellslot: true,
     generateDuration: true,
-    durationOverride: { units: "inst", concentration: false },
+    durationOverride: durationPatch({ units: "inst", concentration: false }),
     generateActivation: true,
     activationOverride: activation ?? FOLLOW_UP_ACTIVATION,
   };

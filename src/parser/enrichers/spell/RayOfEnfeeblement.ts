@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class RayOfEnfeeblement extends DDBEnricherData {
 
@@ -21,7 +22,7 @@ export default class RayOfEnfeeblement extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateSave: true,
           generateTarget: true,
           noSpellslot: true,

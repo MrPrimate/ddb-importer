@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET } from "./_SlotFreeActivity";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The cast and the slot-free roll at the end of each turn roll the d20 that picks the form (1-10
@@ -36,7 +37,7 @@ export default class ChildOfLightAndDarkness extends DDBEnricherData {
         generateConsumption: false,
         noSpellslot: true,
         generateDuration: true,
-        durationOverride: { units: "inst", concentration: false },
+        durationOverride: durationPatch({ units: "inst", concentration: false }),
         generateActivation: true,
         generateTarget: true,
         generateRange: true,

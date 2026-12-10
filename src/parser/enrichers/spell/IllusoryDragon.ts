@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Casting summons the importer-built Illusory Dragon actor (see the IllusoryDragon
@@ -58,7 +59,7 @@ export default class IllusoryDragon extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateSave: true,
           generateDamage: false,
           generateActivation: true,
@@ -83,7 +84,7 @@ export default class IllusoryDragon extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateSave: true,
           generateDamage: true,
           generateActivation: true,
@@ -124,7 +125,7 @@ export default class IllusoryDragon extends DDBEnricherData {
           generateRange: false,
           // another creature's check must not start the caster's concentration
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           noSpellslot: true,
           checkOverride: {
             associated: ["inv"],

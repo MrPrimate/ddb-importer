@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Demon Hunter): after a hit the glaive ricochets to a different creature within
@@ -26,7 +27,7 @@ export default class ThrowGlaive extends DDBEnricherData {
           activationType: "special",
           activationCondition: "After a hit, against a different creature within 30 feet of the last target; up to the slot level times",
           data: {
-            duration: { override: true, units: "inst", concentration: false },
+            duration: durationPatch({ units: "inst", concentration: false, override: true }),
           },
         },
       },

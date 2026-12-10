@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The caster teleports along the line before the save, so the teleport is a separate activity used
@@ -75,10 +76,7 @@ export default class RideTheLightning extends DDBEnricherData {
             },
             template: {},
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {
           noConsumeTargets: true,

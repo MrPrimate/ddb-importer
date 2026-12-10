@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Cast as a self-enchantment (see _SelfEnchantSpell): the moonlight on the caster is an effect
@@ -59,10 +60,7 @@ export default class FountOfMoonlight extends DDBEnricherData {
               units: "ft",
             },
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {
           noConsumeTargets: true,

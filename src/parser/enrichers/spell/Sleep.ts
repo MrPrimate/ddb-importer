@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class Sleep extends DDBEnricherData {
 
@@ -35,7 +36,7 @@ export default class Sleep extends DDBEnricherData {
         duplicate: true,
         overrides: {
           name: "Save vs Unconscious",
-          data: { duration: { override: true, units: "inst", concentration: false } },
+          data: { duration: durationPatch({ units: "inst", concentration: false, override: true }) },
           activationType: "special",
           removeSpellSlotConsume: true,
           noConsumeTargets: true,

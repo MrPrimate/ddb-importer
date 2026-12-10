@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class StormSphere extends DDBEnricherData {
 
@@ -51,7 +52,7 @@ export default class StormSphere extends DDBEnricherData {
           noConsumeTargets: true,
           noTemplate: true,
           data: {
-            duration: { override: true, units: "inst", concentration: false },
+            duration: durationPatch({ units: "inst", concentration: false, override: true }),
             range: {
               override: true,
               units: "spec",
@@ -70,7 +71,7 @@ export default class StormSphere extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateAttack: true,
           generateConsumption: false,
           noSpellslot: true,

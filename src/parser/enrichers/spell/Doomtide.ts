@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The 20-foot fog is a placed sphere the caster drifts 10 feet each turn; the
@@ -35,7 +36,7 @@ export default class Doomtide extends DDBEnricherData {
           noConsumeTargets: true,
           noTemplate: true,
           data: {
-            duration: { override: true, units: "inst", concentration: false },
+            duration: durationPatch({ units: "inst", concentration: false, override: true }),
             range: {
               override: true,
               units: "spec",

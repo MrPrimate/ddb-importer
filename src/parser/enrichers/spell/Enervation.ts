@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /** 2014: 4d8 then 4d8 per bonus action; AU 2024: 6d8 then 2d8. Both heal the caster for half. */
 export default class Enervation extends DDBEnricherData {
@@ -32,7 +33,7 @@ export default class Enervation extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateDamage: true,
           generateActivation: true,
           generateConsumption: false,

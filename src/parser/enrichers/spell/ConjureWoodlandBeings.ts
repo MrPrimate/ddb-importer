@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class ConjureWoodlandBeings extends DDBEnricherData {
 
@@ -54,10 +55,7 @@ export default class ConjureWoodlandBeings extends DDBEnricherData {
             type: "special",
             condition: "Enters or ends turn in emanation (1/turn only)",
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           rangeOverride: {
             value: "10",
             units: "ft",

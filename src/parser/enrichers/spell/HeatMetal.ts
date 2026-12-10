@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class HeatMetal extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -11,7 +12,7 @@ export default class HeatMetal extends DDBEnricherData {
           noSpellslot: true,
           noConsumeTargets: true,
           data: {
-            duration: { override: true, units: "inst", concentration: false },
+            duration: durationPatch({ units: "inst", concentration: false, override: true }),
             type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
           },
         },
@@ -23,7 +24,7 @@ export default class HeatMetal extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateDamage: false,
           generateSave: true,
           noSpellslot: true,

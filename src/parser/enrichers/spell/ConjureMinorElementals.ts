@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The 2024 spell is a 15-foot emanation of difficult terrain that adds elemental damage to the
@@ -40,10 +41,7 @@ export default class ConjureMinorElementals extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateDuration: true,
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {
           targetType: "creature",

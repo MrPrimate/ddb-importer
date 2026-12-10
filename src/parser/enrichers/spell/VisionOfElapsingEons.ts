@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * AU 2024. The Paralyzed target repeats the Intelligence save at the end of each of its turns: a
@@ -28,7 +29,7 @@ export default class VisionOfElapsingEons extends DDBEnricherData {
           generateDamage: false,
           // the Exhaustion it applies must not inherit the spell's duration
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           noSpellslot: true,
           saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
           activationOverride: { type: "special", value: null, condition: "End of each of the Paralyzed target's turns (a success ends the spell)" },

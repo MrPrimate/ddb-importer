@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Creating the bubble around a Large or smaller creature or object (one more bubble per slot level
@@ -35,7 +36,7 @@ export default class PolychromaticBubble extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateSave: true,
           generateTarget: true,
           targetOverride: {

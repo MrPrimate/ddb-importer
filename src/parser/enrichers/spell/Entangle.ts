@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class Entangle extends DDBEnricherData {
 
@@ -20,7 +21,7 @@ export default class Entangle extends DDBEnricherData {
         init: { name: "Escape Check", type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateCheck: true,
           generateTarget: false,
           generateRange: false,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Each bolt is a separate save placed as a 5-foot sphere under the cloud; outdoors in a storm the
@@ -54,10 +55,7 @@ export default class CallLightning extends DDBEnricherData {
               units: "ft",
             },
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
       },
       {
@@ -100,10 +98,7 @@ export default class CallLightning extends DDBEnricherData {
               units: "ft",
             },
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
       },
     ];

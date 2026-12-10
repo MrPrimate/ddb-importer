@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Magic Stone: imbuing the pebbles is a self-enchantment on the spell (see _SelfEnchantSpell) that
@@ -57,7 +58,7 @@ export default class MagicStone extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateAttack: true,
           attackData: {
             type: "ranged",

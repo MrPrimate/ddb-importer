@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * 2024: a 10-foot-radius, 40-foot-high cylinder the caster moves along with
@@ -34,7 +35,7 @@ export default class ConjureCelestial extends DDBEnricherData {
       data: {
         sort: 10000,
         // fired every turn the cylinder lasts, so it must not start (and replace) the spell's concentration
-        duration: { override: true, value: "", units: "inst", concentration: false },
+        duration: durationPatch({ units: "inst", value: "", concentration: false, override: true }),
         healing: {
           scaling: {
             mode: "whole",

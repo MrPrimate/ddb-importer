@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area, castPlacer, movementBehavior, movementDamage } from "./_SpellRegions";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast, and DDB calls it instantaneous though the shaping
@@ -20,7 +21,7 @@ export default class ShapePlants extends DDBEnricherData {
         movementBehavior(),
       ], {
         target: area("cube", "5 * @scaling"),
-        duration: { override: true, value: "1", units: "hour" },
+        duration: durationPatch({ units: "hour", value: "1", override: true }),
       }),
       activationCondition: "The area is difficult terrain with thorns only if the plant is a bramble or can grow thorns",
     };

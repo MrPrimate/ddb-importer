@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Parses as the melee attacker's Constitution save; the ranged attack ward the caster gets on
@@ -18,7 +19,7 @@ export default class GustBarrier extends DDBEnricherData {
       overrideTarget: true,
       data: {
         // instantaneous so dnd5e does not stamp the spell's round onto the applied Prone
-        duration: { override: true, value: "", units: "inst", concentration: false },
+        duration: durationPatch({ units: "inst", value: "", concentration: false, override: true }),
       },
     };
   }

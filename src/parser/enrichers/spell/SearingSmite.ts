@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class SearingSmite extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -34,7 +35,7 @@ export default class SearingSmite extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateSave: true,
           saveOverride: {
             ability: ["con"],

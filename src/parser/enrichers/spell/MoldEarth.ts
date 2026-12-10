@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Only one of the cantrip's three uses changes the map: turning a 5-foot cube of ground into
@@ -17,7 +18,7 @@ export default class MoldEarth extends DDBEnricherData {
           generateRange: true,
           generateDuration: true,
           noSpellslot: true,
-          durationOverride: { override: true, value: "1", units: "hour" },
+          durationOverride: durationPatch({ units: "hour", value: "1", override: true }),
           targetOverride: {
             override: true,
             affects: { type: "creature" },

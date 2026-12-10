@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class InsectPlague extends DDBEnricherData {
   override get activity(): IDDBActivityData {
@@ -31,7 +32,7 @@ export default class InsectPlague extends DDBEnricherData {
           noConsumeTargets: true,
           noTemplate: true,
           data: {
-            duration: { override: true, units: "inst", concentration: false },
+            duration: durationPatch({ units: "inst", concentration: false, override: true }),
             range: {
               override: true,
               units: "spec",

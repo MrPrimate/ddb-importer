@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, ongoingAttack, ongoingTrigger } from "./_SpellRegions";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The cast animates a 60-foot cube whose grass is difficult terrain for the caster's enemies, and
@@ -56,7 +57,7 @@ export default class WrathOfNature extends DDBEnricherData {
         init: { name: "Escape Check", type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateCheck: true,
           generateTarget: false,
           generateRange: false,

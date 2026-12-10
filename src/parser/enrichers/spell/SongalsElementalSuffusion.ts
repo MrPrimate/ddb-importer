@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class SongalsElementalSuffusion extends DDBEnricherData {
 
@@ -15,7 +16,7 @@ export default class SongalsElementalSuffusion extends DDBEnricherData {
       data: {
         sort: 2,
         // used on later turns while concentrating, so it must not start (and replace) the concentration
-        duration: { override: true, units: "inst", concentration: false },
+        duration: durationPatch({ units: "inst", concentration: false, override: true }),
         target: {
           override: true,
           template: {

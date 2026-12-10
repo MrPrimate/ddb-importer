@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is a self-enchantment that still places the moonlight area (see _SelfEnchantSpell), whose
@@ -45,7 +46,7 @@ export default class AlustrielsMooncloak extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateConsumption: false,
           noSpellslot: true,
           generateAttack: false,
@@ -69,7 +70,7 @@ export default class AlustrielsMooncloak extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateDamage: false,
           generateHealing: true,
           generateRange: true,

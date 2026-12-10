@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class ConjureFey extends DDBEnricherData {
 
@@ -56,10 +57,7 @@ export default class ConjureFey extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateDuration: true,
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {
           targetType: "ally",

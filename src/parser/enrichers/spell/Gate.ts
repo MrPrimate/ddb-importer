@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Gate: the portal can be vertical or horizontal and 5 or 20 feet across; each is its own template.
@@ -16,7 +17,7 @@ export default class Gate extends DDBEnricherData {
     },
     build: {
       generateDuration: true,
-      durationOverride: { units: "inst", concentration: false },
+      durationOverride: durationPatch({ units: "inst", concentration: false }),
       generateSummon: true,
       noSpellslot: true,
     },

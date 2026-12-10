@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class RagefulNimbus extends DDBEnricherData {
 
@@ -36,10 +37,7 @@ export default class RagefulNimbus extends DDBEnricherData {
           activationType: "reaction",
           overrideActivation: true,
           data: {
-            duration: {
-              value: null,
-              units: "inst",
-            },
+            duration: durationPatch({ units: "inst", value: null }),
           },
         },
       },

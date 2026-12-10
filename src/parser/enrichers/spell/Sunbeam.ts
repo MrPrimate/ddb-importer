@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class Sunbeam extends DDBEnricherData {
 
@@ -15,7 +16,7 @@ export default class Sunbeam extends DDBEnricherData {
         duplicate: true,
         overrides: {
           name: "Create New Line",
-          data: { duration: { override: true, units: "inst", concentration: false } },
+          data: { duration: durationPatch({ units: "inst", concentration: false, override: true }) },
           removeSpellSlotConsume: true,
           noConsumeTargets: true,
         },

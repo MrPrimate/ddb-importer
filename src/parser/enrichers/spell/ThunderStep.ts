@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class ThunderStep extends DDBEnricherData {
 
@@ -54,10 +55,7 @@ export default class ThunderStep extends DDBEnricherData {
             },
             template: {},
           },
-          durationOverride: {
-            units: "inst",
-            concentration: false,
-          },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {
           noConsumeTargets: true,

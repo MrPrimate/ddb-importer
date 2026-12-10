@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * The portal lasts 1 hour, plus 2 hours for each slot level above 3rd, so the cast's duration reads
@@ -10,13 +11,7 @@ export default class ShadowTrove extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        duration: {
-          override: true,
-          value: "1 + (2 * (@item.level - 3))",
-          units: "hour",
-          concentration: false,
-          special: "",
-        },
+        duration: activityDuration({ units: "hour", value: "1 + (2 * (@item.level - 3))", concentration: false }),
       },
     };
   }

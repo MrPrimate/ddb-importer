@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * A follow-up activity on a leveled spell that is used while the spell lasts without spending a
@@ -27,7 +28,7 @@ export function slotFreeActivity({
       generateConsumption: false,
       noSpellslot: true,
       generateDuration: true,
-      durationOverride: { units: "inst", concentration: false },
+      durationOverride: durationPatch({ units: "inst", concentration: false }),
       generateActivation: true,
       activationOverride: activation,
       generateTarget: target !== null,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ongoingTrigger } from "./_SpellRegions";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * The chains roll a save as they burst out, with the piercing damage, then a second kind of save,
@@ -46,7 +47,7 @@ export default class ChainsOfBeleth extends DDBEnricherData {
         init: { name: "Break Free", type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
         build: {
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateCheck: true,
           generateTarget: false,
           generateRange: false,

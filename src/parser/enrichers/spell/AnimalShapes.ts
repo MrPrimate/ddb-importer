@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class AnimalShapes extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,10 +11,7 @@ export default class AnimalShapes extends DDBEnricherData {
       targetType: "willing",
       name: "Cast",
       data: {
-        duration: {
-          value: "24",
-          units: "hour",
-        },
+        duration: durationPatch({ units: "hour", value: "24" }),
         transform: {
           "customize": true,
           "mode": "cr",

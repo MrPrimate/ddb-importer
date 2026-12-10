@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castLevelChanges, endSpellChanges, riders, selfEnchantCast, slotLevels } from "./_SelfEnchantSpell";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * Casting is a self-enchantment on the spell (see _SelfEnchantSpell), and Breathe is its activity
@@ -50,7 +51,7 @@ export default class DragonsBreath extends DDBEnricherData {
           // the copy dnd5e makes of a rider activity is not a rider, so it would inherit the
           // spell's concentration and using it would end the spell
           generateDuration: true,
-          durationOverride: { units: "inst", concentration: false },
+          durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateSave: true,
           generateDamage: true,
           generateTarget: true,
