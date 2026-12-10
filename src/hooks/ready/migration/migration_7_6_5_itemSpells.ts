@@ -8,6 +8,11 @@ import { CompendiumHelper, logger } from "../../../lib/_module";
  * Every item cast linking a charged copy then failed, and so did the copies dnd5e caches on actors
  * for those casts; an at-will copy only stayed at will for anyone adding it from the compendium.
  * This repair puts such a spell back to the shape the spell muncher writes.
+ *
+ * On actors the at-will shape alone proves nothing: the monster parser copies a monster's at-will
+ * spells from the same compendium in that very shape (Detect Magic, Invisibility). An actor's spell is
+ * repaired only when it spends the item's charges or dnd5e cached it for an item cast (see
+ * isItemFlavouredActorSpell).
  */
 
 interface ISpellSource {
@@ -25,6 +30,7 @@ interface ISpellSource {
     }>;
   };
   flags?: {
+    dnd5e?: { cachedFor?: string };
     ddbimporter?: {
       ignoredConsumptionActivityIds?: string[];
       dndbeyond?: { lookup?: string; castAtLevel?: number | null; level?: number | null };
@@ -51,6 +57,18 @@ export function isItemFlavouredSpell(spell: ISpellSource): boolean {
 }
 
 /**
+ * Whether an actor's spell is an item-flavoured copy to repair: one whose activity spends the spell's
+ * own (missing) uses with no slot, or a copy dnd5e cached for an item cast. A monster's own at-will
+ * spell (copied from the compendium at will, spending nothing) is neither, and stays at will.
+ */
+export function isItemFlavouredActorSpell(spell: ISpellSource): boolean {
+  if (!isItemFlavouredSpell(spell)) return false;
+  if (spell.flags?.dnd5e?.cachedFor) return true;
+  return Object.values(spell.system?.activities ?? {}).some((activity) =>
+    activity.consumption?.spellSlot === false && spendsOwnItemUses(activity.consumption?.targets));
+}
+
+/**
  * The update that repairs an item-flavoured spell, or null when it is not one. The spell becomes a
  * normal, unprepared spell; each activity that spent the item's uses spends a spell slot again,
  * except a slot-free follow-up (one the importer marked as consuming nothing, or one with its own
@@ -58,8 +76,10 @@ export function isItemFlavouredSpell(spell: ISpellSource): boolean {
  * nothing; a save the item fixed at its own DC goes back to the caster's spellcasting DC; the
  * item's cast level goes.
  */
-export function itemFlavouredSpellRepair(spell: ISpellSource, unprepared = 0): Record<string, unknown> | null {
-  if (!isItemFlavouredSpell(spell)) return null;
+export function itemFlavouredSpellRepair(
+  spell: ISpellSource, unprepared = 0, { onActor = false }: { onActor?: boolean } = {},
+): Record<string, unknown> | null {
+  if (!(onActor ? isItemFlavouredActorSpell(spell) : isItemFlavouredSpell(spell))) return null;
   const update: Record<string, unknown> = {
     "system.method": "spell",
     "system.prepared": unprepared,
@@ -91,7 +111,7 @@ async function repairActorSpells(actor: Actor.Implementation): Promise<number> {
   const updates = actor.items
     .filter((item) => item.type === "spell")
     .map((item) => {
-      const repair = itemFlavouredSpellRepair(item.toObject() as ISpellSource, unpreparedState());
+      const repair = itemFlavouredSpellRepair(item.toObject() as ISpellSource, unpreparedState(), { onActor: true });
       return repair ? { _id: item.id, ...repair } : null;
     })
     .filter((update): update is { _id: string } & Record<string, unknown> => update !== null);
@@ -140,7 +160,7 @@ async function repairMonstersCompendium(): Promise<number> {
     for (let i = 0; i < ids.length; i += 50) {
       const actors = await pack.getDocuments({ _id__in: ids.slice(i, i + 50) }) as Actor.Implementation[];
       for (const actor of actors) {
-        if (!actor.items.some((item) => item.type === "spell" && isItemFlavouredSpell(item.toObject() as ISpellSource))) continue;
+        if (!actor.items.some((item) => item.type === "spell" && isItemFlavouredActorSpell(item.toObject() as ISpellSource))) continue;
         relock ??= await unlockForRepair(pack);
         repaired += await repairActorSpells(actor);
       }

@@ -1,4 +1,4 @@
-import { isItemFlavouredSpell, itemFlavouredSpellRepair } from "../../../src/hooks/ready/migration/migration_7_6_5_itemSpells";
+import { isItemFlavouredActorSpell, isItemFlavouredSpell, itemFlavouredSpellRepair } from "../../../src/hooks/ready/migration/migration_7_6_5_itemSpells";
 
 // Invented spells shaped like the copies an older character import wrote from an item's DDB entry.
 const itemUse = { type: "itemUses", target: "", value: "1" };
@@ -93,5 +93,21 @@ describe("item-flavoured spell repair (7.6.5)", () => {
     const other = broken();
     other.system.activities.castEmberBurstIII.consumption.targets = [itemUse, { type: "material", target: "ruby" }];
     expect(itemFlavouredSpellRepair(other)!["system.activities.castEmberBurstIII.consumption.targets"]).toEqual([{ type: "material", target: "ruby" }]);
+  });
+
+  it("leaves a monster's own at-will spell alone on an actor, repairing only an item's copy", () => {
+    // the monster parser copies a compendium spell at will, spending nothing and with no uses
+    const monsterAtWill = broken();
+    for (const activity of Object.values(monsterAtWill.system.activities) as any[]) {
+      activity.consumption = { spellSlot: true, targets: [] };
+    }
+    expect(isItemFlavouredSpell(monsterAtWill)).toBe(true);
+    expect(isItemFlavouredActorSpell(monsterAtWill)).toBe(false);
+    expect(itemFlavouredSpellRepair(monsterAtWill, 0, { onActor: true })).toBeNull();
+    // an item's copy that spends the missing uses, or a copy cached for an item cast, is repaired
+    expect(isItemFlavouredActorSpell(broken())).toBe(true);
+    const cached = { ...monsterAtWill, flags: { ...monsterAtWill.flags, dnd5e: { cachedFor: "Actor.a.Item.b.Activity.c" } } };
+    expect(isItemFlavouredActorSpell(cached)).toBe(true);
+    expect(itemFlavouredSpellRepair(cached, 0, { onActor: true })).toMatchObject({ "system.method": "spell" });
   });
 });
