@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * Chilling Fog (D&D Beyond Drops, December 2026). A 20-foot Emanation of cold fog around the caster
@@ -16,7 +17,7 @@ export default class ChillingFog extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { type: "creature", count: "", choice: false, special: "" },
