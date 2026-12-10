@@ -120,3 +120,26 @@ describe("DDBPartyInventoryImporter.applyToActor", () => {
     expect((await DDBPartyInventoryImporter.applyToActor(removed, inventory(), { syncCurrency: false })).deletes).toBe(1);
   });
 });
+
+describe("DDBPartyInventoryImporter.resolveItem", () => {
+  const loadItemLookup = DDBPartyInventoryImporter.loadItemLookup;
+
+  afterAll(() => {
+    DDBPartyInventoryImporter.loadItemLookup = loadItemLookup;
+  });
+
+  it("loads the compendium lookup once per shared cache", async () => {
+    let loads = 0;
+    const compendium = { getDocument: async (id: string) => ({ toObject: () => ({ _id: id, name: `Doc ${id}` }) }) };
+    DDBPartyInventoryImporter.loadItemLookup = async () => {
+      loads++;
+      return { compendium, idByDDBId: new Map<unknown, string>([[110, "doc110"]]) } as any;
+    };
+    const cache = {};
+    const found = await DDBPartyInventoryImporter.resolveItem({ id: 1, definition: { id: 110 } } as any, cache);
+    const missed = await DDBPartyInventoryImporter.resolveItem({ id: 2, definition: { id: 120 } } as any, cache);
+    expect(found).toEqual({ _id: "doc110", name: "Doc doc110" });
+    expect(missed).toBeNull();
+    expect(loads).toBe(1);
+  });
+});

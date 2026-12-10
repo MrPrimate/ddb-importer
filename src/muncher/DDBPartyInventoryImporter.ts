@@ -26,7 +26,7 @@ export default class DDBPartyInventoryImporter {
     if (!create) return null;
 
     const actorName = name ?? `DDB Party (${campaignId})`;
-    const actorData: any = {
+    const actor = await Actor.create({
       name: actorName,
       type: "group",
       flags: {
@@ -35,16 +35,17 @@ export default class DDBPartyInventoryImporter {
           partyInventory: true,
         },
       },
-    };
-    const actor = await (Actor as any).create(actorData);
+    } as Actor.CreateData);
     return actor;
   }
 
-  static async resolveItem(ddbItem: IDDBPartyInventoryItem) {
-    const ddbId = ddbItem?.definition?.id;
-    if (!ddbId) return null;
-    if (ddbItem.definition?.isCustomItem) return null;
-
+  /**
+   * The item compendium's document ids by DDB id and definition id, read from one index load so a
+   * pull does not fetch the index once per party item.
+   * @returns {Promise<{ compendium: CompendiumCollection.Any; idByDDBId: Map<unknown, string> } | null>}
+   *   the lookup, or null when no item compendium is configured
+   */
+  static async loadItemLookup() {
     const compendiumLabel = CompendiumHelper.getCompendiumLabel("inventory");
     const compendium = CompendiumHelper.getCompendium(compendiumLabel, false);
     if (!compendium) {
@@ -52,18 +53,43 @@ export default class DDBPartyInventoryImporter {
       return null;
     }
 
-    const index = await (compendium as any).getIndex({
-      fields: ["name", "type", "img", "system.quantity", "flags.ddbimporter.id", "flags.ddbimporter.definitionId"],
-    });
-    const match = index.find((entry: any) => {
-      const fid = foundry.utils.getProperty(entry, "flags.ddbimporter.id");
-      const def = foundry.utils.getProperty(entry, "flags.ddbimporter.definitionId");
-      return fid === ddbId || def === ddbId;
-    });
-    if (!match) return null;
+    const fields = CompendiumHelper.safeIndexFields(compendium, [
+      "name", "type", "img", "system.quantity", "flags.ddbimporter.id", "flags.ddbimporter.definitionId",
+    ]);
+    const index = await compendium.getIndex({ fields } as Parameters<typeof compendium.getIndex>[0]);
+    const idByDDBId = new Map<unknown, string>();
+    for (const entry of index) {
+      // the first entry for an id wins, as Array.find did over the index
+      for (const path of ["flags.ddbimporter.id", "flags.ddbimporter.definitionId"]) {
+        const ddbId = foundry.utils.getProperty(entry, path);
+        if (ddbId !== undefined && ddbId !== null && !idByDDBId.has(ddbId)) idByDDBId.set(ddbId, entry._id);
+      }
+    }
+    return { compendium, idByDDBId };
+  }
 
-    const document: any = await (compendium as any).getDocument(match._id);
-    return document?.toObject();
+  /**
+   * The item compendium's copy of a party item, as plain data.
+   * @param {IDDBPartyInventoryItem} ddbItem the DDB party item
+   * @param {object} [cache] shared across one pull, so the compendium index is loaded once
+   * @returns {Promise<object | null>} the compendium item's data, or null when it has none
+   */
+  static async resolveItem(
+    ddbItem: IDDBPartyInventoryItem,
+    cache: { lookup?: ReturnType<typeof DDBPartyInventoryImporter.loadItemLookup> } = {},
+  ) {
+    const ddbId = ddbItem?.definition?.id;
+    if (!ddbId) return null;
+    if (ddbItem.definition?.isCustomItem) return null;
+
+    cache.lookup ??= DDBPartyInventoryImporter.loadItemLookup();
+    const lookup = await cache.lookup;
+    if (!lookup) return null;
+    const documentId = lookup.idByDDBId.get(ddbId);
+    if (!documentId) return null;
+
+    const document = await lookup.compendium.getDocument(documentId);
+    return document?.toObject() ?? null;
   }
 
   static buildItemPayload(itemDoc: any, ddbItem: IDDBPartyInventoryItem) {
@@ -177,8 +203,9 @@ export default class DDBPartyInventoryImporter {
 
     const items = inventory?.partyItems ?? [];
     const payloads: any[] = [];
+    const lookupCache = {};
     for (const ddbItem of items) {
-      const matched = await DDBPartyInventoryImporter.resolveItem(ddbItem);
+      const matched = await DDBPartyInventoryImporter.resolveItem(ddbItem, lookupCache);
       const payload = matched
         ? DDBPartyInventoryImporter.buildItemPayload(matched, ddbItem)
         : DDBPartyInventoryImporter.buildFallbackItem(ddbItem);
