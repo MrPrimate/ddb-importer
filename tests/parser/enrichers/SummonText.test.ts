@@ -103,6 +103,10 @@ describe("names with no residue", () => {
     expect(names("When the test hulk dies, five zombie;zombies rise from its remains.")).toEqual(["5 Zombie"]);
   });
 
+  it("read a creature that shares the monster's space", () => {
+    expect(names("The test hag disgorges a swarm of rats, which occupies the same space as the hag.")).toEqual(["1 Swarm of Rats"]);
+  });
+
   it("read a creature the monster regurgitates", () => {
     expect(names("The test horror regurgitates a gibbering mouther in an unoccupied space within 5 feet of it.")).toEqual(["1 Gibbering Mouther"]);
   });

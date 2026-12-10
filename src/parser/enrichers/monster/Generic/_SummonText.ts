@@ -266,8 +266,9 @@ export function parseSummon(source: string, selfName = "") {
     tagged = true;
   }
 
-  // without the tag residue, the text has to say the creatures turn up somewhere
-  const arrives = (/\bappears?\b|\barrives?\b|unoccupied space|\bsummoned (?:creature|\w+)|\bcalled (?:creature|\w+)/i).test(text);
+  // without the tag residue, the text has to say the creatures turn up somewhere ("a swarm of
+  // poisonous snakes, which occupies the same space as the sea fury")
+  const arrives = (/\bappears?\b|\barrives?\b|unoccupied space|\bsummoned (?:creature|\w+)|\bcalled (?:creature|\w+)|\boccup(?:y|ies) the same space as\b/i).test(text);
   if (!tagged && !challenge && !arrives) return null;
 
   // the chance of the summoning itself, not of something the summoned creature later does
