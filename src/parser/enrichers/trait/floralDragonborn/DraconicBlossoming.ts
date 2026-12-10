@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * A Bonus Action self buff: 1d4 regained at the start of each of your turns for
@@ -25,11 +26,7 @@ export default class DraconicBlossoming extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        duration: {
-          override: true,
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1", override: true }),
         enchant: {
           self: true,
         },

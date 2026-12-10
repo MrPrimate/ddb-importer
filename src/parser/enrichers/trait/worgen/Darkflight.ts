@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Worgen (World of Warcraft): a Bonus Action bestial form for 1 minute, Proficiency Bonus uses per
@@ -18,7 +19,7 @@ export default class Darkflight extends DDBEnricherData {
       addItemConsume: true,
       targetType: "self",
       data: {
-        duration: { units: "minute", value: "1" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "2 * @prof", types: ["temphp"] }),
       },
     };

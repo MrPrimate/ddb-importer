@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class FeyStep extends DDBEnricherData {
 
@@ -118,10 +119,7 @@ export default class FeyStep extends DDBEnricherData {
               },
               template: {},
             },
-            duration: {
-              override: true,
-              units: "inst",
-            },
+            duration: durationPatch({ units: "inst", override: true }),
           },
         },
       },

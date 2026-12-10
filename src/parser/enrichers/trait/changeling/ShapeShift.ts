@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ShapeShift extends DDBEnricherData {
 
@@ -12,9 +13,7 @@ export default class ShapeShift extends DDBEnricherData {
       targetType: "self",
       activationType: "action",
       data: {
-        duration: {
-          units: "inst",
-        },
+        duration: durationPatch({ units: "inst" }),
         ...DDBEnricherData.formTransformData({ formless: true }),
       },
     };

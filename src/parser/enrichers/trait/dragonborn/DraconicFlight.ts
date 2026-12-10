@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class DraconicFlight extends DDBEnricherData {
 
@@ -13,10 +14,7 @@ export default class DraconicFlight extends DDBEnricherData {
       targetType: "self",
       addItemConsume: true,
       data: {
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

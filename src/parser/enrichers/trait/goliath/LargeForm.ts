@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class LargeForm extends DDBEnricherData {
 
@@ -10,10 +11,7 @@ export default class LargeForm extends DDBEnricherData {
     return {
       activationType: "bonus",
       data: {
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

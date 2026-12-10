@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Shifting is a self enchantment: using "Shift" picks a shifter type, and that type's enchantment
@@ -45,7 +46,7 @@ export default class Shifting extends DDBEnricherData {
         enchant: {
           self: true,
         },
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

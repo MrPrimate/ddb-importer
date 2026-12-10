@@ -1,5 +1,6 @@
 import Lineage from "../generic/Lineage";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 type TMonstrousLineage = "Aranea" | "Belua" | "Cervus" | "Vespertilio";
 
@@ -59,7 +60,7 @@ export default class MonstrousLineage extends Lineage {
         addItemConsume: true,
         data: {
           visibility: MonstrousLineage.LEVEL_3,
-          duration: { value: "1", units: "minute" },
+          duration: durationPatch({ units: "minute", value: "1" }),
         } as Partial<I5eActivity>,
       };
       case "Belua": return {
@@ -70,7 +71,7 @@ export default class MonstrousLineage extends Lineage {
         addItemConsume: true,
         data: {
           visibility: MonstrousLineage.LEVEL_3,
-          duration: { value: "", units: "inst" },
+          duration: durationPatch({ units: "inst", value: "" }),
         } as Partial<I5eActivity>,
       };
       case "Cervus": return {
@@ -81,7 +82,7 @@ export default class MonstrousLineage extends Lineage {
         addItemConsume: true,
         data: {
           visibility: MonstrousLineage.LEVEL_3,
-          duration: { value: "", units: "inst" },
+          duration: durationPatch({ units: "inst", value: "" }),
           save: {
             ability: ["str"],
             dc: { calculation: "str", formula: "" },
@@ -95,7 +96,7 @@ export default class MonstrousLineage extends Lineage {
         addItemConsume: true,
         data: {
           visibility: MonstrousLineage.LEVEL_3,
-          duration: { value: "1", units: "turn" },
+          duration: durationPatch({ units: "turn", value: "1" }),
         } as Partial<I5eActivity>,
       };
       default: return null;

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the flight effect and Bonus Damage, so the
@@ -23,7 +24,7 @@ export default class CelestialRevelationRadiantSoul extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         enchant: {
           self: true,
         },

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import RegionBehaviorSettings from "../../../../lib/RegionBehaviorSettings";
 import { emanation, regionPlacer } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class CelestialRevelation extends DDBEnricherData {
 
@@ -131,7 +132,7 @@ export default class CelestialRevelation extends DDBEnricherData {
         template: { type: "radius", size: "10" },
         activationType: "special",
         activationCondition: "When you choose Inner Radiance",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             ownerTurn: true,
