@@ -434,6 +434,7 @@ describe("Monster generic AC5e trait enrichers", () => {
     ["The lurker has advantage on saving throws against being poisoned.", "riderStatuses.poisoned"],
     ["The lurker has advantage on saving throws made to resist being poisoned.", "riderStatuses.poisoned"],
     ["The lurker has advantage on saving throws against poison.", "riderStatuses.poisoned || damageTypes.poison"],
+    ["The lurker has advantage on saving throws against poison and disease.", "riderStatuses.poisoned || damageTypes.poison"],
     ["The lurker has advantage on saving throws against being frightened.", null],
   ])("Resilience reads the poison it resists: %s", (text, value) => {
     const changes = ac5eChangesFor(Resilience, "Resilience", text);

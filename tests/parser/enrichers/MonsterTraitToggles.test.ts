@@ -176,6 +176,8 @@ describe("monster ConditionSaveAdvantage", () => {
     expect(chief.effects[0].ac5eChanges[0].value).toBe("riderStatuses.stunned || riderStatuses.paralyzed");
     const cultist = feature(ConditionSaveAdvantage, "Doomvault Devotion", "Inside the test crypt, the cultist has advantage on saving throws against being charmed or frightened.");
     expect(cultist.effects[0].ac5eChanges[0].value).toBe("riderStatuses.charmed || riderStatuses.frightened");
+    const guard = feature(ConditionSaveAdvantage, "Mental Resistance", "The test guard has advantage on saving throws against being charmed, and spells can't paralyze it.");
+    expect(guard.effects[0].ac5eChanges[0].value).toBe("riderStatuses.charmed");
   });
 });
 
