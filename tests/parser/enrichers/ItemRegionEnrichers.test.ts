@@ -9,7 +9,8 @@ import { setMockSettings } from "../../_setup/foundryMocks";
  * synthetic; the real wording lives in the private audit fixtures.
  */
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
-import DDBItemEnricher from "../../../src/parser/enrichers/DDBItemEnricher";
+import DDBItemEnricher, { SOURCE_GATED_ENRICHERS } from "../../../src/parser/enrichers/DDBItemEnricher";
+import utils from "../../../src/lib/Utils";
 import SRDEffects from "../../../src/parser/enrichers/effects/SRDEffects";
 import { area, emanation, escapeCheck, regionPlacer, regionPlacerData, regionTarget, regionTrigger } from "../../../src/parser/enrichers/data/RegionBuilders";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
@@ -659,6 +660,12 @@ describe("Obojima: Tales from the Tall Grass Splinter weapons and gated names", 
       expect(resolveFrom(name, 1)).toBeNull();
     },
   );
+
+  it("names an existing enricher for every source-gated entry", () => {
+    const missing = Object.keys(SOURCE_GATED_ENRICHERS)
+      .filter((name) => !(utils.pascalCase(name) in ItemEnrichers));
+    expect(missing).toEqual([]);
+  });
 
   it("keeps Umi's Powerful Undertow ahead of the summon table's include, with either apostrophe", () => {
     expect(resolveFrom("Umi's Powerful Undertow", 160)).toBe("UmisPowerfulUndertow");

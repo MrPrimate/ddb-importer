@@ -34,7 +34,7 @@ const SUN_AND_MOON_OWN = ["Fan", "Frying Pan", "Shepherd Crook", "Umbrella", "Ve
  * kept to the books they were written for: an item from any other source gets none of them, however
  * its name reached the enricher (a name hint, or the name convention on a renamed "heroism").
  */
-const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
+export const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
   // Obojima: Tales from the Tall Grass
   ...Object.fromEntries([
     "Cat's Eye", "Displacement Field", "Durability", "Fan", "Fire Shield", "Frying Pan", "Glider", "Healing Gas",
@@ -66,10 +66,14 @@ const SOURCE_GATED_ENRICHERS: Record<string, number[]> = {
 let gatedEnricherBooks: Map<unknown, number[]> | null = null;
 
 function enricherBooks(enricher: DDBEnricherData): number[] | undefined {
-  gatedEnricherBooks ??= new Map(Object.entries(SOURCE_GATED_ENRICHERS).map(([name, books]) => [
-    (ItemEnrichers as unknown as Record<string, unknown>)[utils.pascalCase(name)],
-    books,
-  ]));
+  // a name with no enricher is skipped rather than keyed as undefined; the enricher tests pin every
+  // name to an enricher, so a renamed or removed one fails there instead of silently ungating
+  gatedEnricherBooks ??= new Map(Object.entries(SOURCE_GATED_ENRICHERS)
+    .map(([name, books]): [unknown, number[]] => [
+      (ItemEnrichers as unknown as Record<string, unknown>)[utils.pascalCase(name)],
+      books,
+    ])
+    .filter(([enricherClass]) => enricherClass !== undefined));
   return gatedEnricherBooks.get(enricher.constructor);
 }
 
