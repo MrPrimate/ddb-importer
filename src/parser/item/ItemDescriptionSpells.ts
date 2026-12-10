@@ -333,7 +333,7 @@ export default class ItemDescriptionSpells {
     // level to the cap. Every item worded this way casts a 1st-level spell, so a level cap and a
     // charge cap are the same number; a larger rate per level reads as a fixed cost, since the cast's
     // scaling adds one charge a step.
-    const perLevel = (/\b(?:1|one) charge per (?:spell )?level(?: of the spell)?(?:,? up to (?:level )?(\d)(?:st|nd|rd|th)?(?:\s*charges?)?\b)?/i).exec(text);
+    const perLevel = (/\b(?:1|one) charge per (?:spell )?level(?: of the spell)?(?:,? up to (?:level )?(\d+)(?:st|nd|rd|th)?(?:\s*charges?)?\b)?/i).exec(text);
     const free = (/^\W*(?:no charges?|0 charges?|free\b(?!\s+(?:of|from)\b))/i).test(text.replace(/^[^(]*\(/, ""))
       || (/\bwithout (?:using|expending) (?:a |any )?(?:of (?:its|their) )?charges?\b|\bat no cost\b/i).test(text)
       // "you are always under the effect of the X spell": a lasting benefit, never spent
