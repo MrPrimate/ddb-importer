@@ -917,8 +917,15 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     };
   }
 
-  /** The weapon's parsed damage, with its two-handed part when it needs one, and its range. */
+  /**
+   * The weapon's parsed damage, with its two-handed part when it needs one, its range, and its
+   * weapon type: an attack left on dnd5e's simpleM default would lose a printed range to a 5 ft
+   * reach, as dnd5e keeps a range only on ranged, thrown or natural weapons.
+   */
   #applyWeaponDamage() {
+    if ((this.weaponAttack || this.spellAttack) && this.actionData.weaponType) {
+      this.data.system.type.value = this.actionData.weaponType;
+    }
     this.weaponData.system.damage = this.actionData.damage;
     const twoHanded = this.#twoHandedDamage();
     if (twoHanded) this.weaponData.system.damage.versatile = twoHanded;
@@ -1934,11 +1941,7 @@ ${this.data.system.description.value}
       this.weaponData.system.equipped = true;
     }
 
-    if (this.weaponAttack && this.templateType === "weapon") {
-      if (this.actionData.weaponType) {
-        this.data.system.type.value = this.actionData.weaponType;
-      }
-    } else if (this.spellAttack) {
+    if (this.spellAttack) {
       // if (!this.meleeAttack && !this.rangedAttack) {
       //   this.activityType = "save";
       // }
