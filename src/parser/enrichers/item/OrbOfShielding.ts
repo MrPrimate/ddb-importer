@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * The orbs of shielding (Wayfinder's Guide to Eberron / Eberron: Rising from the Last War): a
@@ -35,7 +36,7 @@ export default class OrbOfShielding extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       noConsumeTargets: true,
-      data: { roll: { formula: "1d4", prompt: false, visible: true, name: "Damage Reduction" } },
+      data: { roll: activityRoll({ formula: "1d4", name: "Damage Reduction" }) },
     };
   }
 

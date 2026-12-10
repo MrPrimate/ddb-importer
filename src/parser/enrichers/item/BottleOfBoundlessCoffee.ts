@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bottle of Boundless Coffee (Strixhaven: A Curriculum of Chaos): each drink rolls a d20, and on a 1
@@ -18,7 +18,7 @@ export default class BottleOfBoundlessCoffee extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: instantDuration(),
-        roll: { prompt: false, visible: true, formula: "1d20", name: "Coffee Check" },
+        roll: activityRoll({ formula: "1d20", name: "Coffee Check" }),
       },
     };
   }

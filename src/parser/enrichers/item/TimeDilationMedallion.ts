@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Time Dilation Medallion (Monsters of Drakkenheim): 3 charges (DDB's), crumbling to dust when the
@@ -17,7 +17,7 @@ export default class TimeDilationMedallion extends DDBEnricherData {
       activationCondition: "On your turn: take an extra action, then you can roll 1d6. On a 1, at the end of your turn the medallion casts Maze on you; on a 6, use Regain Charges. The medallion crumbles when its last charge is spent",
       overrideActivation: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d6", name: "Unstuck in Time" },
+        roll: activityRoll({ formula: "1d6", name: "Unstuck in Time" }),
         duration: instantDuration(),
       },
     };

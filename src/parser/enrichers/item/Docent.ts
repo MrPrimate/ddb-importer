@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Docent (Wayfinder's Guide to Eberron / Eberron: Rising from the Last War): a sentient item embedded
@@ -26,7 +26,7 @@ export default class Docent extends DDBEnricherData {
       rangeSelf: true,
       noeffect: false,
       data: {
-        roll: { formula: "1d20 + 6", prompt: false, visible: true, name: "Docent Medicine" },
+        roll: activityRoll({ formula: "1d20 + 6", name: "Docent Medicine" }),
         duration: instantDuration(),
       },
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Gnashing Key (The Griffon's Saddlebag: Book Two): placed in a lock, it destroys and forces the lock
@@ -16,7 +17,7 @@ export default class GnashingKey extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d100", name: "Break Chance" },
+        roll: activityRoll({ formula: "1d100", name: "Break Chance" }),
       },
     };
   }

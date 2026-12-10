@@ -12,7 +12,7 @@ import {
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of Wonder: "Use Wand" spends the charge (an action, a target or point within 120 feet) and
@@ -89,7 +89,7 @@ export default class WandOfWonder extends SRDSummonItem {
             : { count: "1", type: "space", choice: false, special: "A point, the origin of the effect" },
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
         } as I5eActivity["target"],
-        roll: { prompt: false, visible: true, formula: "1d100", name: "Wand of Wonder Effect" },
+        roll: activityRoll({ formula: "1d100", name: "Wand of Wonder Effect" }),
         duration: WandOfWonder.instant(),
       },
     };

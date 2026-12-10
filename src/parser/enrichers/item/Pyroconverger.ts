@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Pyroconverger (Guildmasters' Guide to Ravnica): an action for a 10-foot cone of fire (DC 13
@@ -36,7 +36,7 @@ export default class Pyroconverger extends DDBEnricherData {
     return [
       itemActivity("Malfunction Check", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After each use; on 11 or higher it malfunctions",
-        data: { roll: { formula: "1d10 + @item.uses.spent", prompt: false, visible: true, name: "Malfunction Check" } },
+        data: { roll: activityRoll({ formula: "1d10 + @item.uses.spent", name: "Malfunction Check" }) },
       }),
       itemActivity("Malfunction", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationCondition: "The check totals 11 or higher; it can't be used again until you finish a long rest",

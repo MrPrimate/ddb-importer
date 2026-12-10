@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 export default class DeckOfManyThings extends DDBEnricherData {
 
@@ -26,7 +27,7 @@ export default class DeckOfManyThings extends DDBEnricherData {
       targetType: "self",
       activationCondition:
         "Declare the number of cards first; resolve each draw and its consequences using the source table. No more than 1 hour between draws.",
-      data: this.is2014 ? {} : { roll: { formula: "1d100", prompt: false, visible: true, name: "Card Draw" } },
+      data: this.is2014 ? {} : { roll: activityRoll({ formula: "1d100", name: "Card Draw" }) },
     };
   }
 
@@ -34,7 +35,7 @@ export default class DeckOfManyThings extends DDBEnricherData {
     return [
       itemActivity("Check Deck Size", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "Once when found: 01-75 means thirteen cards; 76-100 means twenty-two",
-        data: { roll: { formula: "1d100", prompt: false, visible: true, name: "Deck Size" } },
+        data: { roll: activityRoll({ formula: "1d100", name: "Deck Size" }) },
       }),
     ];
   }

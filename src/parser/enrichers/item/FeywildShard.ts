@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
 import { INSTANT_DURATION, METAMAGIC_CONDITION } from "./_PlanarShard";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Feywild Shard (Tasha's Cauldron of Everything): when you use a Metamagic option you can roll on
@@ -21,7 +22,7 @@ export default class FeywildShard extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: INSTANT_DURATION,
-        roll: { prompt: false, visible: true, formula: "1d100", name: "Wild Magic Surge" },
+        roll: activityRoll({ formula: "1d100", name: "Wild Magic Surge" }),
       },
     };
   }

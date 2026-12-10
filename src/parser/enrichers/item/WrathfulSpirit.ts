@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Wrathful Spirit (Obojima: Tales from the Tall Grass): drinking it, you roll 2d8; for 1 minute,
@@ -20,7 +21,7 @@ export default class WrathfulSpirit extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        roll: { formula: "2d8", name: "Extra Force Damage", prompt: false, visible: true },
+        roll: activityRoll({ formula: "2d8", name: "Extra Force Damage" }),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,5 +1,6 @@
 import _SimpleUtility from "./_SimpleUtility";
 import { consumableStub, usedUpItemUses } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Firecracker Crystals (The Griffon's Saddlebag: Book One): a Magic action throws a crystal against a
@@ -31,7 +32,7 @@ export default class FirecrackerCrystals extends _SimpleUtility {
       ...activity,
       addItemConsume: true,
       itemConsumeValue: "1",
-      data: { ...activity.data, roll: { prompt: false, visible: true, formula: "1d8", name: "Crystal Color" } } as Partial<I5eActivity>,
+      data: { ...activity.data, roll: activityRoll({ formula: "1d8", name: "Crystal Color" }) } as Partial<I5eActivity>,
     };
   }
 

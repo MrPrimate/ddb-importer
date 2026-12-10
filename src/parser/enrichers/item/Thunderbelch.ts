@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Thunderbelch (Obojima: Tales from the Tall Grass): after you drink it, roll a d4 for the rounds
@@ -52,7 +52,7 @@ export default class Thunderbelch extends DDBEnricherData {
         activationType: "special",
         activationCondition: "Roll once after drinking: on your turn that many rounds after the one you drank in, you must Belch",
         data: {
-          roll: { formula: "1d4", name: "Rounds", prompt: false, visible: true },
+          roll: activityRoll({ formula: "1d4", name: "Rounds" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

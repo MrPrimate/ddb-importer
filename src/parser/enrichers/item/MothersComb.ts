@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mother's Comb (Northlands Sagas): holding it lets a creature ask the Loom of Fables one question in
@@ -21,7 +21,7 @@ export default class MothersComb extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        roll: { prompt: false, visible: true, formula: "1d4", name: "Hours to Weave the Answer" },
+        roll: activityRoll({ formula: "1d4", name: "Hours to Weave the Answer" }),
         duration: instantDuration(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Bag of Cheer (Valda's Spire of Secrets: Player Pack 2): a Magic action pulls a present for another
@@ -22,7 +22,7 @@ export default class BagOfCheer extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        roll: { prompt: false, visible: true, formula: "1d10", name: "Gift" },
+        roll: activityRoll({ formula: "1d10", name: "Gift" }),
         range: touchRange(),
         duration: instantDuration(),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },

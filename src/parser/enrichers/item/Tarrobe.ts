@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemUses, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Tarrobe: the item parse reads the robe's 7 charges and its grease and mireball costs; create or
@@ -27,7 +28,7 @@ export default class Tarrobe extends DDBEnricherData {
       activationType: "special",
       activationCondition: `When targeted by magic missile, a line spell or a spell that requires a ranged attack roll. ${reflect} you are unaffected and the spell is reflected back at its caster`,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d8", name: "Spell Reflection" },
+        roll: activityRoll({ formula: "1d8", name: "Spell Reflection" }),
       },
     };
   }

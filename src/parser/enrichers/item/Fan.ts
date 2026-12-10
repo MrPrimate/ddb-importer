@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fan (Obojima: Tales from the Tall Grass): when you're hit by a ranged weapon attack, your Reaction
@@ -15,7 +15,7 @@ export default class Fan extends DDBEnricherData {
     return [
       itemActivity(Fan.DEFLECT, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         data: {
-          roll: { formula: "@abilities.dex.mod", name: "Damage Reduced", prompt: false, visible: true },
+          roll: activityRoll({ formula: "@abilities.dex.mod", name: "Damage Reduced" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }, {

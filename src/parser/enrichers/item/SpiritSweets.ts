@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit Sweets (Obojima: Tales from the Tall Grass): a spirit of challenge rating 8 or lower that drinks
@@ -16,7 +16,7 @@ export default class SpiritSweets extends DDBEnricherData {
       targetType: "creature",
       activationCondition: "A spirit of challenge rating 8 or lower drinks it and is drunk and happy",
       data: {
-        roll: { formula: "1d4", name: "Days", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d4", name: "Days" }),
         duration: specialDuration("1d4 days (click Days on the card)"),
       } as Partial<I5eActivity>,
     };

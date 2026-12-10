@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rollPatch } from "../data/ActivityShapes";
 
 export default class RingOfTheRam extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -14,10 +15,7 @@ export default class RingOfTheRam extends DDBEnricherData {
           generateActivation: true,
           generateRoll: true,
           generateConsumption: true,
-          rollOverride: {
-            name: "Strength Check",
-            formula: "1d20 + @scaling * 5",
-          },
+          rollOverride: rollPatch({ formula: "1d20 + @scaling * 5", name: "Strength Check" }),
         },
         overrides: {
           addScalingMode: "amount",

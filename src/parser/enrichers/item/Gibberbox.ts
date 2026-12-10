@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { activityRoll, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Opening the lid rolls nothing: it places a 20-foot emanation for 1 minute, once per 24 hours,
@@ -36,7 +36,7 @@ export default class Gibberbox extends DDBEnricherData {
       }),
       regionTrigger("Babbling Behavior", {
         condition: "Failed the Babbling Save: 1-4 does nothing, 5-6 moves in a random direction, 7-8 makes a melee attack against a random creature in reach",
-        roll: { prompt: false, visible: false, name: "Babbling Behavior", formula: "1d8" },
+        roll: activityRoll({ formula: "1d8", name: "Babbling Behavior", visible: false }),
       }),
       regionTrigger("Touch the Paste", {
         condition: "Touches the paste and mouth while the box is open and babbling",

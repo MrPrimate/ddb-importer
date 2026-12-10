@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Gambler's Coin (Valda's Spire of Secrets: Player Pack 2): 3 charges, all back at dawn. When you make
@@ -24,7 +24,7 @@ export default class GamblersCoin extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        roll: { prompt: false, visible: true, formula: "1d2", name: "Coin Flip" },
+        roll: activityRoll({ formula: "1d2", name: "Coin Flip" }),
         duration: instantDuration(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },

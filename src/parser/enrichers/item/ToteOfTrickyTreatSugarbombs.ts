@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tote of Tricky Treat Sugarbombs (The Griffon's Saddlebag: Book One): a bag of 5d8 + 10 candies, as
@@ -34,7 +34,7 @@ export default class ToteOfTrickyTreatSugarbombs extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        roll: { prompt: false, visible: true, formula: "1d20", name: "Candy" },
+        roll: activityRoll({ formula: "1d20", name: "Candy" }),
         duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };

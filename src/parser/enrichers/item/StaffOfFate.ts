@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Fate (Candlekeep Mysteries): a +3 quarterstaff (DDB's modifier) with 6 charges that never
@@ -32,7 +32,7 @@ export default class StaffOfFate extends DDBEnricherData {
       itemActivity("Last Charge", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After expending the last charge: on 9 or lower the staff becomes a nonmagical quarterstaff that breaks the first time it hits and deals damage; on 10 or higher use Regain Charges",
         data: {
-          roll: { formula: "1d20", prompt: false, visible: true, name: "Fate of the Staff" },
+          roll: activityRoll({ formula: "1d20", name: "Fate of the Staff" }),
           duration: instantDuration(),
         },
       }),

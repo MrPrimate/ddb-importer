@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Glamerweave from "./Glamerweave";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Uncommon Glamerweave: the pattern can rise from the cloth, and once per dawn a d4 is added to a
@@ -21,7 +22,7 @@ export default class UncommonGlamerweave extends Glamerweave {
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "1",
-        data: { roll: { formula: "1d4", prompt: false, visible: true, name: "Glamer Flourish" } },
+        data: { roll: activityRoll({ formula: "1d4", name: "Glamer Flourish" }) },
       }),
     ];
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Arcane Battery (Netheril's Fall): a Magic action touching it to a magic item that regains charges
@@ -22,7 +22,7 @@ export default class ArcaneBattery extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: touchRange(),
-        roll: { prompt: false, visible: true, formula: "1d4 + 1", name: "Charges Regained" },
+        roll: activityRoll({ formula: "1d4 + 1", name: "Charges Regained" }),
         duration: instantDuration(),
       },
     };

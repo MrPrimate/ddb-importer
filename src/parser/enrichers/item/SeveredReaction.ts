@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Severed Reaction (Obojima: Tales from the Tall Grass): permanently, you can take two Reactions each
@@ -46,7 +46,7 @@ export default class SeveredReaction extends DDBEnricherData {
         activationType: "special",
         activationCondition: "When you take a second Reaction this round: subtract the result from your current hit points (not temporary hit points)",
         data: {
-          roll: { formula: "floor(@details.level / 2)", name: "Hit Points Lost", prompt: false, visible: true },
+          roll: activityRoll({ formula: "floor(@details.level / 2)", name: "Hit Points Lost" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

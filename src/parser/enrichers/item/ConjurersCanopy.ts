@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activityRoll, durationPatch } from "../data/ActivityShapes";
 
 /** AU 2024: an hour-long 20-foot cube of shelter; the stick then rests for 1d12 hours. */
 export default class ConjurersCanopy extends DDBEnricherData {
@@ -34,7 +34,7 @@ export default class ConjurersCanopy extends DDBEnricherData {
           targetType: "self",
           data: {
             duration: durationPatch({ units: "inst", value: "" }),
-            roll: { name: "Hours Before Reuse", formula: "1d12", prompt: false, visible: true },
+            roll: activityRoll({ formula: "1d12", name: "Hours Before Reuse" }),
           },
         },
       },

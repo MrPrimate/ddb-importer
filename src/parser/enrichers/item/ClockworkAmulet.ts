@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Clockwork Amulet: the official Forgo Roll, once per dawn when you make an attack roll while
@@ -23,7 +23,7 @@ export default class ClockworkAmulet extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: instantDuration(),
-        roll: { prompt: false, visible: false, name: "d20 Result", formula: "10" },
+        roll: activityRoll({ formula: "10", name: "d20 Result", visible: false }),
       },
     };
   }

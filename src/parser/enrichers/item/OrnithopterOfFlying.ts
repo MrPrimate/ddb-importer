@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ornithopter of Flying (The Wild Beyond the Witchlight): a 30-foot flying speed while ridden (DDB's
@@ -17,7 +17,7 @@ export default class OrnithopterOfFlying extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         duration: instantDuration(),
-        roll: { prompt: false, visible: true, formula: "1d6 + 4", name: "Days Grounded" },
+        roll: activityRoll({ formula: "1d6 + 4", name: "Days Grounded" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 interface IFeatherSpell {
   spell: string;
@@ -67,7 +68,7 @@ export default class FeatheredHelm extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        roll: { prompt: false, visible: true, formula: "1d20", name: "Luma Feather" },
+        roll: activityRoll({ formula: "1d20", name: "Luma Feather" }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Baffled Candle (Obojima: Tales from the Tall Grass): while it is lit, the creature holding it is
@@ -16,7 +16,7 @@ export default class BaffledCandle extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: specialDuration("1d4 + 3 minutes, while you hold the lit candle"),
-        roll: { formula: "1d4 + 3", name: "Minutes of Burning", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d4 + 3", name: "Minutes of Burning" }),
       } as Partial<I5eActivity>,
     };
   }

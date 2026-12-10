@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Boreal Pendant (The Griffon's Saddlebag: Book One): cold resistance while attuned (DDB's). 8
@@ -23,7 +23,7 @@ export default class BorealPendant extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: instantDuration(),
-        roll: { prompt: false, visible: true, formula: "1d20", name: "Melt Check" },
+        roll: activityRoll({ formula: "1d20", name: "Melt Check" }),
       },
     };
   }

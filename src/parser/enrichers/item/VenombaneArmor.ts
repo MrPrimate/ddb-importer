@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Venombane Armor (The Griffon's Saddlebag: Book One), every armor record: you can't be caught in webs
@@ -24,7 +24,7 @@ export default class VenombaneArmor extends DDBEnricherData {
       noConsumeTargets: true,
       noeffect: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d8 + @abilities.con.mod", name: "Damage Reduced" },
+        roll: activityRoll({ formula: "1d8 + @abilities.con.mod", name: "Damage Reduced" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

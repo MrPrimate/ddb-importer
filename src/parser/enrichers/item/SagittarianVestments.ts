@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sagittarian Vestments (The Griffon's Saddlebag: Book Two), any medium or heavy armor, whose
@@ -28,7 +28,7 @@ export default class SagittarianVestments extends DDBEnricherData {
       targetCount: "1",
       noeffect: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d20", name: "Stabilize Roll" },
+        roll: activityRoll({ formula: "1d20", name: "Stabilize Roll" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

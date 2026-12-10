@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { TITANS, titanKey } from "../../companions/types/_titans";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Reading the scroll spends it and calls the titan the DM picks or rolls on its table. The titans
@@ -35,7 +36,7 @@ export default class ScrollOfTitanSummoning extends DDBEnricherData {
         activationType: "action",
         addItemConsume: true,
         data: {
-          roll: { prompt: false, visible: true, formula: "1d100", name: "Titan" },
+          roll: activityRoll({ formula: "1d100", name: "Titan" }),
           range,
         },
       };
@@ -68,7 +69,7 @@ export default class ScrollOfTitanSummoning extends DDBEnricherData {
           activationOverride: { type: "special", value: null, condition: "Before reading the scroll, if the DM rolls" },
           generateConsumption: false,
           generateRoll: true,
-          rollOverride: { prompt: false, visible: true, formula: "1d100", name: "Titan" },
+          rollOverride: activityRoll({ formula: "1d100", name: "Titan" }),
         },
         overrides: { noConsumeTargets: true },
       },

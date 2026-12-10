@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wine of the Starry Void (Book of Ebon Tides): drinking it rolls 10d20, each result to be used in any
@@ -13,7 +13,7 @@ export default class WineOfTheStarryVoid extends DDBEnricherData {
       name: "Drink the Wine",
       activationCondition: "Use each result, in any order, in place of an ability check, attack roll or saving throw (death saves included) until all ten are used",
       data: {
-        roll: { prompt: false, visible: true, formula: "10d20", name: "Foreseen Rolls" },
+        roll: activityRoll({ formula: "10d20", name: "Foreseen Rolls" }),
         duration: specialDuration("Until all ten results are used"),
       },
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Spell Recovery (The Griffon's Saddlebag: Book One): drinking it recovers expended spell
@@ -17,7 +17,7 @@ export default class PotionOfSpellRecovery extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d3 + 3", name: "Combined Spell Slot Levels" },
+        roll: activityRoll({ formula: "1d3 + 3", name: "Combined Spell Slot Levels" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

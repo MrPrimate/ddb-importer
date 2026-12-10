@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Daff's Wonderful Draught (Frontiers of Eberron: Quickstone): Drink (a Bonus Action, on you or a
@@ -29,7 +29,7 @@ export default class DaffsWonderfulDraught extends DDBEnricherData {
       targetType: "creature",
       noConsumeTargets: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d6", name: "Potion Effects" },
+        roll: activityRoll({ formula: "1d6", name: "Potion Effects" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Propeller Helm (Waterdeep: Dungeon of the Mad Mage): while worn, an action casts levitate with no
@@ -20,7 +21,7 @@ export default class PropellerHelm extends DDBEnricherData {
     return [
       itemActivity("Magic Loss", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "Each time the levitate spell ends: on 50 or lower the helm becomes nonmagical",
-        data: { roll: { formula: "1d100", prompt: false, visible: true, name: "Magic Loss" } },
+        data: { roll: activityRoll({ formula: "1d100", name: "Magic Loss" }) },
       }),
     ];
   }

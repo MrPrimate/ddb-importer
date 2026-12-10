@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 const INSTANT = { duration: instantDuration() } as const;
 
@@ -56,7 +56,7 @@ export default class AmuletOfTheBlackSkull extends DDBEnricherData {
           ...INSTANT,
           // one result applies: midi would apply every linked effect without the choice
           midiProperties: { chooseEffects: true },
-          roll: { formula: "1d100", prompt: false, visible: true, name: AmuletOfTheBlackSkull.TABLE },
+          roll: activityRoll({ formula: "1d100", name: AmuletOfTheBlackSkull.TABLE }),
         },
       }),
     ];

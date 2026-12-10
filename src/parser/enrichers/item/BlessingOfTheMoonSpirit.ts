@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Blessing of the Moon Spirit (Obojima: Tales from the Tall Grass): its effects are permanent.
@@ -44,7 +44,7 @@ export default class BlessingOfTheMoonSpirit extends DDBEnricherData {
         activationType: "special",
         activationCondition: "When you first drink the potion: set the Blessing of the Moon Spirit effect's maximum Hit Point bonus to the roll",
         data: {
-          roll: { formula: "2d10", name: BlessingOfTheMoonSpirit.INCREASE, prompt: false, visible: true },
+          roll: activityRoll({ formula: "2d10", name: BlessingOfTheMoonSpirit.INCREASE }),
           duration: instantDuration(),
         },
       }),

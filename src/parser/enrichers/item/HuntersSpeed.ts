@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll } from "../data/ActivityShapes";
 
 /**
  * Hunter's Speed (Obojima: Tales from the Tall Grass): for 1 minute a flying speed of 90 feet, and
@@ -20,7 +20,7 @@ export default class HuntersSpeed extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        roll: { formula: "1d4", name: "Additional Attacks (plus 1)", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d4", name: "Additional Attacks (plus 1)" }),
         duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Inscrutable Staff, a Seal of Drakkenheim (Dungeons of Drakkenheim): a +2 quarterstaff giving +2
@@ -36,7 +36,7 @@ export default class InscrutableStaff extends SealOfDrakkenheim {
     return [
       itemActivity(InscrutableStaff.LAST_CHARGE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After spending the last charge: on a 1 the staff triggers an arcane anomaly; on a 20 it regains 1d10 charges (Regain Charges)",
-        data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Last Charge" }, duration: instantDuration() },
+        data: { roll: activityRoll({ formula: "1d20", name: "Last Charge" }), duration: instantDuration() },
       }),
       itemActivity("Regain Charges", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "On a 20 on the Last Charge Check",

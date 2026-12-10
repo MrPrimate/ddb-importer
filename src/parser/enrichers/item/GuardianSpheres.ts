@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Guardian Spheres (Obojima: Tales from the Tall Grass): a set of 1d4 + 1 floating spheres, five at
@@ -25,7 +25,7 @@ export default class GuardianSpheres extends DDBEnricherData {
       addScalingFormula: "1",
       addConsumptionScalingMax: "@item.uses.value",
       data: {
-        roll: { formula: "5 * @scaling", name: "Damage Reduced", prompt: false, visible: true },
+        roll: activityRoll({ formula: "5 * @scaling", name: "Damage Reduced" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRange, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -74,7 +74,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
       noTemplate: true,
       noeffect: true,
       data: {
-        roll: { formula: "1d12", prompt: false, visible: true, name: "Doom Roll" },
+        roll: activityRoll({ formula: "1d12", name: "Doom Roll" }),
         range: feetRange("60"),
         target: { override: true, affects: { type: "space", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: INSTANT,

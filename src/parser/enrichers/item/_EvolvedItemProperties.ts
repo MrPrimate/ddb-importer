@@ -1,6 +1,7 @@
 import { utils } from "../../../lib/_module";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * The Arcana Unleashed "Evolving Magic Items" property tables (Rare, Very Rare and Legendary).
@@ -548,7 +549,7 @@ export default class EvolvedItemProperties {
           target: { affects: { type: "self", count: "" } },
           uses: dawnUses(use.max),
           ...ownUseConsumption(),
-          ...(use.roll ? { roll: { name: use.name, formula: use.roll, prompt: false, visible: true } } : {}),
+          ...(use.roll ? { roll: activityRoll({ formula: use.roll, name: use.name }) } : {}),
           ...(use.durationSeconds
             ? { duration: { value: `${use.durationSeconds / 60}`, units: "minute", concentration: use.concentration ?? false, override: true } }
             : {}),

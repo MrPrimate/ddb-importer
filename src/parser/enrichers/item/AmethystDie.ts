@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Amethyst Die (Flee, Mortals!): 3 charges regaining all at dawn (DDB's). A charge adds a d6 to an
@@ -27,7 +27,7 @@ export default class AmethystDie extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        roll: { prompt: false, visible: true, formula: "1d6", name: "Psionic Boost" },
+        roll: activityRoll({ formula: "1d6", name: "Psionic Boost" }),
         duration: instantDuration(),
       },
     };

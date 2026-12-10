@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Sir Varion's Helm (The Griffon's Saddlebag: Book Two): you can hold your breath three times as long
@@ -18,7 +18,7 @@ export default class SirVarionsHelm extends DDBEnricherData {
       data: {
         range: selfRange(),
         duration: instantDuration(),
-        roll: { prompt: false, visible: true, formula: "1d6", name: "Bonus to the Save" },
+        roll: activityRoll({ formula: "1d6", name: "Bonus to the Save" }),
       } as Partial<I5eActivity>,
     };
   }

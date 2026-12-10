@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { activityRoll, feetRange } from "../data/ActivityShapes";
 
 /**
  * Coin of Decisionry (Acquisitions Incorporated): a flip shows a d4 message. When a creature within
@@ -24,7 +24,7 @@ export default class CoinOfDecisionry extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemActivity("Flip the Coin", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
-        data: { roll: { formula: "1d4", name: "Decision", prompt: false, visible: true } },
+        data: { roll: activityRoll({ formula: "1d4", name: "Decision" }) },
       }),
       itemCheck("Spot the Manipulation", {
         ability: "wis", skill: "ins", dc: "13", activationType: "special",

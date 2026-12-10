@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Medallion of Mettle (The Pugilist Class): whenever you gain Temporary Hit Points you gain 1d6 more.
@@ -24,7 +24,7 @@ export default class MedallionOfMettle extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         duration: instantDuration(),
-        roll: { prompt: false, visible: true, formula: "1d6", name: "Extra Temporary Hit Points" },
+        roll: activityRoll({ formula: "1d6", name: "Extra Temporary Hit Points" }),
       },
     };
   }

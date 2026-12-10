@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Hook of Fisher's Delight (Icewind Dale: Rime of the Frostmaiden): immersed on a fishing line, the
@@ -32,7 +32,7 @@ export default class HookOfFishersDelight extends DDBEnricherData {
       rangeSelf: true,
       data: {
         duration: instantDuration(),
-        roll: { prompt: false, visible: true, formula: "1d20", name: "Fish" },
+        roll: activityRoll({ formula: "1d20", name: "Fish" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Wind Fan: cast Gust of Wind (save DC 13) from it; each later use before the next dawn has a
@@ -24,7 +25,7 @@ export default class WindFan extends DDBEnricherData {
       activationCondition: "Before each use after the first until the next dawn: no success means the fan tears and does not work",
       data: {
         // the official item's check: a d5 over the uses spent so far is the cumulative 20 percent
-        roll: { prompt: false, visible: true, formula: "1d5cs>@item.uses.spent", name: "Tear Check" },
+        roll: activityRoll({ formula: "1d5cs>@item.uses.spent", name: "Tear Check" }),
       },
     };
   }

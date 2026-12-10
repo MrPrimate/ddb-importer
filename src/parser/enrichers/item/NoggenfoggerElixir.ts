@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Noggenfogger Elixir (World of Warcraft): drinking it rolls a d6 for one of three effects, each an
@@ -15,7 +15,7 @@ export default class NoggenfoggerElixir extends DDBEnricherData {
     return {
       name: NoggenfoggerElixir.DRINK,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d6", name: "Effect (1-2 Skeletal, 3-4 Reduce, 5-6 Slow Fall)" },
+        roll: activityRoll({ formula: "1d6", name: "Effect (1-2 Skeletal, 3-4 Reduce, 5-6 Slow Fall)" }),
         duration: specialDuration("1d4 hours (1-4) or 10 minutes (5-6)"),
       },
     };

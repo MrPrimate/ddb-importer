@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Spending a charge on a spell leaves a dust vortex in the caster's space. It threatens every
@@ -38,7 +39,7 @@ export default class SandstormStaff extends DDBEnricherData {
       }),
       regionTrigger("Dust Vortex Drift", {
         condition: "Start of each of your turns, once per vortex: 11 or higher moves it 5 feet in a random direction, 10 or lower ends it",
-        roll: { prompt: false, visible: false, name: "Dust Vortex Drift", formula: "1d20" },
+        roll: activityRoll({ formula: "1d20", name: "Dust Vortex Drift", visible: false }),
       }),
     ];
   }

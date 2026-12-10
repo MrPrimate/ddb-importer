@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Breath of Siberys (Exploring Eberron), a single-use globe: Dissolve, a Magic action, crushes it on
@@ -27,7 +27,7 @@ export default class BreathOfSiberys extends DDBEnricherData {
       data: {
         range: touchRange(),
         duration: instantDuration(),
-        roll: { prompt: false, visible: true, formula: "1d4", name: "Charges Restored" },
+        roll: activityRoll({ formula: "1d4", name: "Charges Restored" }),
       } as Partial<I5eActivity>,
     };
   }

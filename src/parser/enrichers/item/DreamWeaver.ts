@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activityRoll, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU 2024. The tapestry's benefits need it hung and you within 30 feet of it. Dream Wisdom rolls
@@ -23,12 +23,7 @@ export default class DreamWeaver extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "self" }),
         duration: durationPatch({ units: "inst" }),
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Dream Wisdom",
-          formula: "1d20",
-        },
+        roll: activityRoll({ formula: "1d20", name: "Dream Wisdom" }),
       },
     };
   }

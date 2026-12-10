@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Staff of Contaminated Power (Dungeons of Drakkenheim): a +2 quarterstaff (DDB's) with 20 charges
@@ -35,7 +36,7 @@ export default class StaffOfContaminatedPower extends DDBEnricherData {
       regain("Rest in the Deep Haze", "Each hour the staff rests in the Deep Haze", "-min(1, @item.uses.spent)"),
       itemActivity("Last Charge", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "When you expend the last charge, you immediately gain this many levels of contamination",
-        data: { roll: { formula: "1d6", prompt: false, visible: true, name: "Contamination Levels" } },
+        data: { roll: activityRoll({ formula: "1d6", name: "Contamination Levels" }) },
       }),
     ];
   }

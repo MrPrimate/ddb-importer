@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Powered Armor (Lost Laboratory of Kwalish): +1 AC, Strength 18 and Advantage on death saves
@@ -99,7 +99,7 @@ export default class PoweredArmor extends DDBEnricherData {
       }),
       itemActivity("Energy Cell Charges", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "When the armor is found: its energy cell holds this many charges; mark the rest of the 20 spent",
-        data: { roll: { formula: "2d10", prompt: false, visible: true, name: "Energy Cell Charges" }, duration: instantDuration() },
+        data: { roll: activityRoll({ formula: "2d10", name: "Energy Cell Charges" }), duration: instantDuration() },
       }),
     ];
   }

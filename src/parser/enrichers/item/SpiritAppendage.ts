@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit Appendage (Obojima: Tales from the Tall Grass): you grow a 6-foot prehensile tail, usable as a
@@ -15,7 +15,7 @@ export default class SpiritAppendage extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        roll: { formula: "1d12", name: "Days", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d12", name: "Days" }),
         duration: specialDuration("1d12 days (click Days on the card)"),
       } as Partial<I5eActivity>,
     };

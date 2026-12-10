@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of Dreams (The Griffon's Saddlebag: Book One): reading a story takes 10 minutes (Read a Story). The
@@ -28,7 +28,7 @@ export default class TomeOfDreams extends DDBEnricherData {
       noConsumeTargets: true,
       noeffect: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d20", name: "Dream" },
+        roll: activityRoll({ formula: "1d20", name: "Dream" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

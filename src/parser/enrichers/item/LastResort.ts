@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Last Resort (Obojima: Tales from the Tall Grass): a crystalline cocoon forms around you, complete at
@@ -26,7 +26,7 @@ export default class LastResort extends DDBEnricherData {
       noTemplate: true,
       activationCondition: `The cocoon forms fully at the start of your next turn: apply the Cocoon effect then. Cocoon Time: the tens digit is the unit (${LastResort.TIME}), the ones digit the count`,
       data: {
-        roll: { formula: "1d6 * 10 + 1d4", name: "Cocoon Time", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d6 * 10 + 1d4", name: "Cocoon Time" }),
         duration: specialDuration("1d4 of a d6 unit of time (click Cocoon Time on the card)"),
       } as Partial<I5eActivity>,
     };

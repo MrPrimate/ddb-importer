@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
+import { activityRoll } from "../data/ActivityShapes";
 
 export default class AstromancyArchive extends DDBEnricherData {
 
@@ -25,7 +26,7 @@ export default class AstromancyArchive extends DDBEnricherData {
       overrideRange: true,
       activationCondition:
         "After seeing an attack, check or save but before its effects; apply the d4 as a bonus or penalty manually",
-      data: { roll: { formula: "1d4", prompt: false, visible: true, name: "Bonus or Penalty" } },
+      data: { roll: activityRoll({ formula: "1d4", name: "Bonus or Penalty" }) },
     };
   }
 

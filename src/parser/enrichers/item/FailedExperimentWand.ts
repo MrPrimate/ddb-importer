@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemUses, shippedItemSpellNames } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Failed Experiment Wand (Acquisitions Incorporated): 2 charges a day (back at dawn here; DDB's
@@ -22,7 +23,7 @@ export default class FailedExperimentWand extends DDBEnricherData {
     return [
       itemActivity("Which Spell", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "Before each use: 1, fireball; 2, lightning bolt",
-        data: { roll: { formula: "1d2", name: "Random Spell", prompt: false, visible: true } },
+        data: { roll: activityRoll({ formula: "1d2", name: "Random Spell" }) },
       }),
       ...FailedExperimentWand.SPELLS
         .filter((spell) => !shipped.includes(spell))

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fangs of Guile (Humblewood Tales): DDB's Advantage on Deception, Insight and Persuasion and 3 charges
@@ -51,7 +51,7 @@ export default class FangsOfGuile extends DDBEnricherData {
       }),
       itemActivity("Dusk", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         data: {
-          roll: { prompt: false, visible: true, formula: "1d6", name: "No Charges at Dusk" },
+          roll: activityRoll({ formula: "1d6", name: "No Charges at Dusk" }),
           duration: instantDuration(),
         },
       }, {

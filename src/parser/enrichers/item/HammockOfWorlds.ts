@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration, touchRange } from "../data/ActivityShapes";
+import { activityRoll, specialDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Hammock of Worlds and the Lesser Hammock of Worlds (Journeys through the Radiant Citadel): unfolded
@@ -28,7 +28,7 @@ export default class HammockOfWorlds extends DDBEnricherData {
       data: {
         range: touchRange(),
         duration: specialDuration("Until closed"),
-        roll: { prompt: false, visible: true, formula: "1d8", name: "Hours Until Another Portal" },
+        roll: activityRoll({ formula: "1d8", name: "Hours Until Another Portal" }),
       },
     };
   }

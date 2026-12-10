@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Cube of Cubes (Obojima: Tales from the Tall Grass): once per dawn an action solves a side of the
@@ -21,7 +21,7 @@ export default class CubeOfCubes extends DDBEnricherData {
       overrideActivation: true,
       noTemplate: true,
       data: {
-        roll: { formula: "1d6", name: "Puzzle Side", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d6", name: "Puzzle Side" }),
         range: selfRange(),
         duration: instantDuration(),
       } as Partial<I5eActivity>,

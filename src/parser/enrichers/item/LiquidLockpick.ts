@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll } from "../data/ActivityShapes";
 
 /**
  * Liquid Lockpick (Obojima: Tales from the Tall Grass): poured into a lock, it lowers the DC to pick
@@ -20,7 +20,7 @@ export default class LiquidLockpick extends DDBEnricherData {
           affects: { type: "object", count: "1", choice: false, special: "lock not already loosened by this potion" },
           template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
         },
-        roll: { formula: "1d4", name: "DC Reduction", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d4", name: "DC Reduction" }),
         duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };

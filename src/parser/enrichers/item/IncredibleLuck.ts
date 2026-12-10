@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Incredible Luck (Obojima: Tales from the Tall Grass): Advantage on the next 1d4 ability checks,
@@ -17,7 +17,7 @@ export default class IncredibleLuck extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        roll: { formula: "1d4", name: "Lucky Rolls", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d4", name: "Lucky Rolls" }),
         duration: specialDuration("Until you have used the rolled number of Advantages"),
       } as Partial<I5eActivity>,
     };

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SwordOfSharpness from "./SwordOfSharpness";
 import { itemActivity, itemUses, setItemCastCharges } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tearulai (Waterdeep: Dungeon of the Mad Mage), a sentient sword of sharpness: hitting an object
@@ -26,7 +26,7 @@ export default class Tearulai extends SwordOfSharpness {
       this.#evilAttunement(),
       itemActivity("Lop Off a Limb", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "After a 20 on the attack roll against a creature: on another 20 you lop off a limb (the GM's effect)",
-        data: { roll: { formula: "1d20", prompt: false, visible: true, name: "Lop Off a Limb" } },
+        data: { roll: activityRoll({ formula: "1d20", name: "Lop Off a Limb" }) },
       }),
     ];
   }

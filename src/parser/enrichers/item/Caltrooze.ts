@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Caltrops with an acid payload. Spreading the bag places a 5-foot square whose region fires the
@@ -38,7 +39,7 @@ export default class Caltrooze extends DDBEnricherData {
       }),
       regionTrigger("Corrosive Chaos", {
         condition: "A creature fails the save; the caltroozes are then emptied of acid",
-        roll: { prompt: false, visible: false, name: "Corrosive Chaos", formula: "1d4" },
+        roll: activityRoll({ formula: "1d4", name: "Corrosive Chaos", visible: false }),
       }),
       regionTrigger("Corrosive Chaos: Acid Burst", {
         condition: "Rolled a 1 on Corrosive Chaos",

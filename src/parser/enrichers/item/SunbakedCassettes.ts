@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sunbaked Cassettes (Obojima: Tales from the Tall Grass): as a Bonus Action you roll a d4. On 1 to 3
@@ -33,7 +33,7 @@ export default class SunbakedCassettes extends DDBEnricherData {
       activationCondition: "On a 1 to 3 use Regain Spell Slot at that level; on a 4 you teleport 30 feet in a random direction",
       noConsumeTargets: true,
       data: {
-        roll: { formula: "1d4", name: "Draw Power", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d4", name: "Draw Power" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
