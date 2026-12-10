@@ -1782,7 +1782,8 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
         // })
 
         if ("activities" in this.data.system) {
-          for (const activity of Object.values(activityData.activities) as any[]) {
+          for (const activity of Object.values(activityData.activities)) {
+            if (!activity._id) continue;
             this.data.system.activities[activity._id] = activity;
             i++;
           }
@@ -1812,19 +1813,19 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
         if ("activities" in this.data.system) {
           const survivorIdByName = new Map<string, string>();
           const survivingIds = new Set<string>();
-          for (const effect of this.data.effects as any[]) {
+          for (const effect of this.data.effects) {
             if (!effect._id) continue;
             survivingIds.add(effect._id);
             if (effect.name?.startsWith("Status:") && !survivorIdByName.has(effect.name)) {
               survivorIdByName.set(effect.name, effect._id);
             }
           }
-          for (const droppedEffect of activityData.effects as any[]) {
-            if (!droppedEffect._id || survivingIds.has(droppedEffect._id)) continue;
+          for (const droppedEffect of activityData.effects) {
+            if (!droppedEffect._id || !droppedEffect.name || survivingIds.has(droppedEffect._id)) continue;
             const survivorId = survivorIdByName.get(droppedEffect.name);
             if (!survivorId) continue;
-            for (const activity of Object.values(this.data.system.activities) as any[]) {
-              for (const link of (activity.effects ?? []) as any[]) {
+            for (const activity of Object.values(this.data.system.activities)) {
+              for (const link of activity.effects ?? []) {
                 if (link._id === droppedEffect._id) link._id = survivorId;
               }
             }
