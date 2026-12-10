@@ -2300,7 +2300,8 @@ ${this.data.system.description.value}
     [/\blightning\b/i, "Lightning"],
     [/\bthunderclap\b|\bthunder\b/i, "Thunderclap"],
     [/\bice shards\b|\brime\b|\bblast of cold\b|\bcold\b/i, "Cold"],
-    [/\bcurrent\b/i, "Current"],
+    // "its current space" is no water current
+    [/(?<!\b(?:its|their|his|her) )\bcurrent\b/i, "Current"],
     [/\broots?\b|\bvines?\b|\bweeds\b|\bcacti\b|\bcactus\b|\bflowers\b|\bcoral\b/i, "Grasping Growth"],
     [/\beye opens\b|\beye ray\b/i, "Eye Ray"],
     [/\bspikes?\b/i, "Spikes"],
@@ -2315,7 +2316,8 @@ ${this.data.system.description.value}
     [/\btethers?\b/i, "Tether"],
     [/\bspirits?\b/i, "Spirits"],
     [/\bdoors?\b|\bdoorway\b|\bwindows\b|\bentryway\b/i, "Doors"],
-    [/\btime\b|\binitiative\b(?= \w+ reroll)|\breroll initiative\b/i, "Time"],
+    // "before the end of its next turn ... in that time" is no time magic
+    [/(?<!\bin that )\btime\b|\binitiative\b(?= \w+ reroll)|\breroll initiative\b/i, "Time"],
     [/\bduplicates?\b|\bsimulacrum\b|\bphantasmal\b|\billusory\b|\bmajor image\b/i, "Illusion"],
     [/\bteleports?\b|\bplane of existence\b|\bbanished\b/i, "Teleport"],
     [/\bsunlight\b|\bstarlight\b|\bbrilliant light\b/i, "Light"],

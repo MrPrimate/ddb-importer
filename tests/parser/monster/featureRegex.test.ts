@@ -1069,6 +1069,13 @@ describe("DDBMonsterFeature.lairOptionLabel", () => {
     expect(DDBMonsterFeature.lairOptionLabel("The wyrm targets one creature. It must succeed on a save or fall into the water.", 1)).toBe("Water");
     expect(DDBMonsterFeature.lairOptionLabel("The wyrm glimpses the future.", 3)).toBe("Lair Action 4");
   });
+
+  it("does not read 'its current space' or 'in that time' as a water current or time magic", () => {
+    expect(DDBMonsterFeature.lairOptionLabel("The test mind pins one creature in its current space.", 0)).toBe("Lair Action 1");
+    expect(DDBMonsterFeature.lairOptionLabel("One ally gains a bonus; if it does not use it in that time, it is lost.", 1)).toBe("Lair Action 2");
+    expect(DDBMonsterFeature.lairOptionLabel("A swift current sweeps through the pool.", 0)).toBe("Current");
+    expect(DDBMonsterFeature.lairOptionLabel("Time slows around the test sphinx.", 0)).toBe("Time");
+  });
 });
 
 // =============================================================================
