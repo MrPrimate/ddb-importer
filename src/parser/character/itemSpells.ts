@@ -92,6 +92,7 @@ export async function munchSpellEntries(entries: IDDBSpellEntry[], {
   generateSummons = null,
   label = "",
 }: { notifier?: TItemsNotifier | null; generateSummons?: boolean | null; label?: string } = {}): Promise<void> {
+  if (entries.length === 0) return;
   if (notifier) notifier(`Adding ${entries.length} missing ${label}spell(s) to the spells compendium`, { nameField: true });
   const documents = await GenericSpellFactory.getSpells(entries, null, generateSummons);
   const pack = CompendiumHelper.getCompendiumType("spells", false);
