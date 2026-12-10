@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
@@ -62,16 +62,31 @@ const LEGACY_COMBAT_UNIT = new RegExp([
 ].join("|"));
 
 describe("enricher effect expiry hygiene", () => {
+  let enricherSources: { relative: string; content: string }[] = [];
+
+  beforeAll(() => {
+    // Read each enricher file once instead of re-reading the tree for every token and rule check.
+    enricherSources = files.map((file) => ({
+      relative: path.relative(enricherRoot, file),
+      content: fs.readFileSync(file, "utf8"),
+    }));
+  });
+
+  afterAll(() => {
+    enricherSources = [];
+  });
+
   it("finds enricher files to scan", () => {
-    expect(files.length).toBeGreaterThan(100);
+    expect(enricherSources.length).toBeGreaterThan(100);
   });
 
   it.each(NATIVE_TOKENS)("declares no %s token in a daeSpecialDurations hint", (token) => {
+    const tokenPattern = new RegExp(`["'\`]${token}["'\`]`);
     const offenders: string[] = [];
-    for (const file of files) {
-      for (const declaration of fs.readFileSync(file, "utf8").match(DECLARATION) ?? []) {
-        if (new RegExp(`["'\`]${token}["'\`]`).test(declaration)) {
-          offenders.push(path.relative(enricherRoot, file));
+    for (const { relative, content } of enricherSources) {
+      for (const declaration of content.match(DECLARATION) ?? []) {
+        if (tokenPattern.test(declaration)) {
+          offenders.push(relative);
         }
       }
     }
@@ -80,11 +95,11 @@ describe("enricher effect expiry hygiene", () => {
 
   it("pairs no counted duration with a pseudo expiry", () => {
     const offenders: string[] = [];
-    for (const file of files) {
+    for (const { relative, content } of enricherSources) {
       // each `options: { ... }` block, matched non-greedily so blocks stay separate
-      for (const block of fs.readFileSync(file, "utf8").match(/options: \{[^{}]*\}/gs) ?? []) {
+      for (const block of content.match(/options: \{[^{}]*\}/gs) ?? []) {
         if (PSEUDO_EXPIRY.test(block) && COUNTED_DURATION.test(block)) {
-          offenders.push(`${path.relative(enricherRoot, file)}: ${block.replace(/\s+/g, " ")}`);
+          offenders.push(`${relative}: ${block.replace(/\s+/g, " ")}`);
         }
       }
     }
@@ -93,11 +108,10 @@ describe("enricher effect expiry hygiene", () => {
 
   it("requests no rounds or turns duration on any effect hint", () => {
     const offenders: string[] = [];
-    for (const file of files) {
-      const source = fs.readFileSync(file, "utf8");
-      for (const line of source.split("\n")) {
+    for (const { relative, content } of enricherSources) {
+      for (const line of content.split("\n")) {
         if (COMBAT_UNIT_OPTION.test(line) || COMBAT_UNIT_LITERAL.test(line)) {
-          offenders.push(`${path.relative(enricherRoot, file)}: ${line.trim()}`);
+          offenders.push(`${relative}: ${line.trim()}`);
         }
       }
     }
