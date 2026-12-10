@@ -1125,9 +1125,10 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       reach: this.getReach(),
     };
 
-    const rangeSearch1 = /range\s*(\d+)\s*\/\s*(\d+)\s*ft/;
-    const rangeSearch2 = /range\s*(\d+)\s*ft[.]*\s*\/\s*(\d+)\s*ft/;
-    const rangeSearch3 = /range\s*(\d+)\s*(:?ft|feet)/;
+    // DDB sometimes prints "ranged 20/60 ft." for "range 20/60 ft.", and "feet" for "ft."
+    const rangeSearch1 = /ranged?\s*(\d+)\s*\/\s*(\d+)\s*(?:ft|feet)/;
+    const rangeSearch2 = /ranged?\s*(\d+)\s*(?:ft|feet)[.]*\s*\/\s*(\d+)\s*(?:ft|feet)/;
+    const rangeSearch3 = /ranged?\s*(\d+)\s*(:?ft|feet)/;
     const reachSearch = /reach\s*(\d+)\s*(:?ft|feet)/;
     const withinSearch = /within\s*(\d+)\s*(:?ft|feet)/;
 

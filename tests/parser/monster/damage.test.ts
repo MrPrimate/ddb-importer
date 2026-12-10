@@ -218,6 +218,21 @@ describe("DDBMonsterDamage.generateDamage (damageParts shape)", () => {
     expect(dmg.damageParts[0].part).toBeDefined(); // I5eDamagePart object
   });
 
+  it("reads no damage from the hit points of a thrown net", () => {
+    const dmg = makeDamage("Hit: The target is restrained until it escapes. Dealing 10 slashing damage to the net (AC 11) frees the target.", { isAttack: true });
+    expect(dmg.damageParts).toEqual([]);
+  });
+
+  it("reads no damage from the hit points of a bola", () => {
+    const dmg = makeDamage("Hit: 5 (1d6 + 2) bludgeoning damage, and the target is restrained. Dealing 4 slashing damage to the bola (AC 10) frees it.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["1d6 + 2"]);
+  });
+
+  it("keeps the hit's own damage beside a net's hit points", () => {
+    const dmg = makeDamage("Hit: 4 (1d4 + 2) piercing damage, and the target is restrained. Dealing 5 slashing damage to the net frees it.", { isAttack: true });
+    expect(dmg.damageParts.map((p) => p.damageString)).toEqual(["1d4 + 2"]);
+  });
+
   it("reads no alternative from an amount-less list of damage types", () => {
     const dmg = makeDamage("Trigger: The test beast takes Cold, Fire, or Thunder damage. Response: The test beast lashes out. "
       + "Dexterity Saving Throw: DC 13, one creature within 10 feet. Failure: 7 (2d6) Force damage.");

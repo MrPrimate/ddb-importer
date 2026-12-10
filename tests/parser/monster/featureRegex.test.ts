@@ -99,6 +99,22 @@ describe("DDBMonsterFeature.prototype.getRange", () => {
     expect(range.units).toBe("ft");
   });
 
+  it("parses DDB's 'ranged 20/60 ft' misprint", () => {
+    const mock = makeFeatureMock({ strippedHtml: "Ranged Weapon Attack: +5 to hit, ranged 20/60 ft., one Large or smaller creature." });
+    const range = mock.getRange();
+    expect(range.value).toBe(20);
+    expect(range.long).toBe(60);
+    expect(range.units).toBe("ft");
+  });
+
+  it("parses a dual range written in feet", () => {
+    const mock = makeFeatureMock({ strippedHtml: "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or ranged 30/90 feet, one target." });
+    const range = mock.getRange();
+    expect(range.value).toBe(30);
+    expect(range.long).toBe(90);
+    expect(range.units).toBe("ft");
+  });
+
   it("parses 'range 30 ft./120 ft'", () => {
     const mock = makeFeatureMock({ strippedHtml: "Ranged Weapon Attack: +6 to hit, range 30 ft./120 ft., one target." });
     const range = mock.getRange();

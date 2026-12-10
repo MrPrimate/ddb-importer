@@ -604,6 +604,7 @@ describe("DDBDescriptions.featureBasics", () => {
     it.each([
       "The test wyrm spits. The target must make a DC 14 Dexterity saving throw, taking 11 (2d10) fire damage on a failed save, or half as much on a success.",
       "Each creature in the test bog must make a DC 12 Dexterity saving throw, taking 5 (2d4) cold damage and being slowed on a failed save, or half as much damage and not being slowed on a successful one.",
+      "Each creature in the test rockfall must make a DC 12 Strength saving throw, taking 7 (2d6) bludgeoning damage and falling prone on a failed save, or taking half as much damage and not falling prone on a successful one.",
       "The target must succeed on a DC 13 Strength saving throw or take 10 (3d6) bludgeoning damage. If the saving throw is successful, the target takes half the bludgeoning damage and is not lifted.",
       "Each creature that can hear the test bird must make a DC 12 Wisdom saving throw or take 7 (2d6) psychic damage. On a success the creature takes half as much damage.",
       "Wisdom Saving Throw: DC 11, each creature in a 10-foot Emanation originating from the test owl. Failure : 4 (1d8) Psychic damage. Success : Half damage.",
@@ -1280,6 +1281,12 @@ describe("DDBDescriptions.dcParser prerequisite clauses", () => {
     ["a fall alone", "Hit: 9 (2d6 + 2) Bludgeoning damage, and if the target is a creature, it is knocked prone."],
   ])("reads a hit's Prone after %s", (_label, text) => {
     const result = DDBDescriptions.parseStatusCondition({ text, fallbacks: true });
+    expect(result.success).toBe(true);
+    expect(result.condition).toBe("prone");
+  });
+
+  it("reads a save's Prone from 'falling prone on a failed save'", () => {
+    const result = DDBDescriptions.parseStatusCondition({ text: "Each creature in the line must make a DC 13 Dexterity saving throw, taking 9 (2d8) bludgeoning damage and falling prone on a failed save, or half as much damage on a successful one.", fallbacks: true });
     expect(result.success).toBe(true);
     expect(result.condition).toBe("prone");
   });

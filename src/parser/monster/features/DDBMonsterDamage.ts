@@ -6,6 +6,14 @@ import { SAVE_OR_RECURRING_DAMAGE_CONTEXT, isDamageTypeChoice, parseMonsterDamag
 // a DAMAGE_EXPRESSION match; the regex uses named groups so `groups` is always present
 type TDamageMatch = RegExpExecArray & { groups: NonNullable<RegExpExecArray["groups"]> };
 
+/**
+ * Drops the hit points of a thrown net or bola ("Dealing 15 slashing damage to the net (AC 12)
+ * destroys it"): damage a creature deals to free a target, not damage the attack deals.
+ */
+function withoutEntanglerDamage(matches: TDamageMatch[], text: string): TDamageMatch[] {
+  return matches.filter((dmg) => !(/^\s*to (?:the|a) (?:net|bola)\b/i).test(text.slice((dmg.index ?? 0) + dmg[0].length)));
+}
+
 export class DDBMonsterDamage {
 
   ddbMonsterFeature: DDBMonsterFeature;
@@ -190,7 +198,10 @@ export class DDBMonsterDamage {
     this.#findMissClause();
     const startEndRegex = /At the (start|end) of/ig;
     this.hitsMatch = this.hit.split(startEndRegex);
-    const matches = [...this.hitsMatch[0].matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[];
+    const matches = withoutEntanglerDamage(
+      [...this.hitsMatch[0].matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[],
+      this.hitsMatch[0],
+    );
 
     logger.debug(`${this.ddbMonsterFeature.name} Damage matches`, { hit: this.hit, matches, hitsMatch: this.hitsMatch });
 
@@ -219,7 +230,10 @@ export class DDBMonsterDamage {
       this.hitsMatch = this.hit.split(saveRegex);
       // where saves.hit starts in the hit: after the first "saving throw"
       if (this.hitsMatch.length > 1) this.#savesOffset = this.hitsMatch[0].length + this.hitsMatch[1].length;
-      const saveMatches = [...this.hitsMatch[0].matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[];
+      const saveMatches = withoutEntanglerDamage(
+        [...this.hitsMatch[0].matchAll(DDBMonsterDamage.DAMAGE_EXPRESSION)] as TDamageMatch[],
+        this.hitsMatch[0],
+      );
       logger.debug(`${this.ddbMonsterFeature.name} Damage matches`, { hit: this.hit, saveMatches, hitsMatch: this.hitsMatch });
       if (this.splitSaves) this.hitMatches = this.#withoutMissRolls(saveMatches);
       this.saves.type = this.hitsMatch[1];

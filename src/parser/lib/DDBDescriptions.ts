@@ -433,13 +433,14 @@ export default class DDBDescriptions {
    * ("On a successful save, a creature takes half as much damage only", "On a success the creature
    * takes half the damage", "If the saving throw is successful, the target takes half the bludgeoning
    * damage"), the inline "or half as much on a success", "and half as much damage and isn't knocked
-   * prone on a successful one", and the spaced or partial 2024 "Success : Half damage", "Success: Half
-   * the initial damage only". The inline form needs its "or"/"and": "would normally take half damage
-   * on a successful save" is Evasion, not this save.
+   * prone on a successful one", "or taking half as much damage and not falling prone on a successful
+   * one", and the spaced or partial 2024 "Success : Half damage", "Success: Half the initial damage
+   * only". The inline form needs its "or"/"and": "would normally take half damage on a successful
+   * save" is Evasion, not this save.
    */
   static #HALF_ON_SUCCESS_SENTENCE = new RegExp([
     "\\bOn a success(?:ful (?:save|saving throw|one))?[,;]? (?:[\\w'’-]+ ){1,3}?takes? (?:only )?half (?:as much |the |that )?(?:[a-z]+ )?damage\\b",
-    "\\b(?:or|and) half (?:as much )?(?:damage )?(?:and [^.]{0,40}? )?on a success(?:ful (?:save|saving throw|one))?\\b",
+    "\\b(?:or|and) (?:taking )?half (?:as much )?(?:damage )?(?:and [^.]{0,40}? )?on a success(?:ful (?:save|saving throw|one))?\\b",
     "\\bIf the saving throw (?:is successful|succeeds), (?:[\\w'’-]+ ){1,3}?takes? (?:only )?half\\b",
     "\\bSuccess\\s*:\\s*Half (?:the )?(?:initial )?damage\\b",
   ].join("|"), "i");
@@ -1897,10 +1898,11 @@ export default class DDBDescriptions {
         // the last resort: a condition the save's own sentence imposes ("saving throw, or it takes 16
         // (3d10) psychic damage and is frightened", "Creatures who fail this saving throw are pushed 10
         // feet and knocked prone", "must succeed on ... saving throw or have the stunned condition",
-        // "A creature that fails its save takes 4 (1d8) acid damage and is knocked prone"). A 2024
+        // "A creature that fails its save takes 4 (1d8) acid damage and is knocked prone", "saving throw,
+        // taking 22 (3d10 + 6) bludgeoning damage and falling prone on a failed save"). A 2024
         // "Saving Throw: DC 15, one creature that is Grappled by ..." or "... that has the Prone
         // condition" names the targets it may choose, so that sentence imposes nothing.
-        { name: "saveSentence", regex: new RegExp(`(?:saving throw(?!(?:\\s*\\([^)]*\\))?:\\s*DC)|fails? (?:the|its|this) save)\\b[^.]*?\\b(?:${PREREQUISITE_NAMED_GUARD}(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|${PREREQUISITE_NAMED_GUARD}knocked |${PREREQUISITE_NAMED_GUARD}(?:has|have) the )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: condition)?(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
+        { name: "saveSentence", regex: new RegExp(`(?:saving throw(?!(?:\\s*\\([^)]*\\))?:\\s*DC)|fails? (?:the|its|this) save)\\b[^.]*?\\b(?:${PREREQUISITE_NAMED_GUARD}(?:is|are|be|becomes?) (?:instantly |also |magically |knocked )?|${PREREQUISITE_NAMED_GUARD}(?:knocked|falling) |${PREREQUISITE_NAMED_GUARD}(?:has|have) the )(?:\\w+;)?(?<condition>${CONDITION_WORDS})\\b(?: condition)?(?: for (?<durationUnits>\\d+) (?<durationType>minute|round|hour))?`, "ig"), strict: true },
         // one Exhaustion level from the save: "saving throw or gain 1 level of exhaustion", "Failure:
         // 14 (4d6) Psychic damage, and the target gains 1 Exhaustion level", "suffers 1 level of exhaustion"
         { name: "exhaustionLevel", regex: /(?:saving throw|fails? (?:the|its|this) save|On a (?:failed save|failure)|(?<!\b(?:Second|Third|Fourth) )(?:First )?Failure:)[^.]*?\b(?:gains?|suffers?) (?:1|one|an?) (?:level of )?(?<condition>exhaustion)\b/ig, strict: true },
