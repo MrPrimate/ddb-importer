@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { selfRange } from "../../data/ActivityShapes";
 
 /**
  * Vermin Protectors (Circle of Vermin, D&D Beyond Drops December 2026). A Bonus Action manifests a
@@ -36,7 +37,7 @@ export default class VerminProtectors extends DDBEnricherData {
           identifier: this.classIdentifier("Druid"),
         },
         duration: { value: "10", units: "minute", special: "", override: true },
-        range: { value: null, units: "self", special: "", override: true },
+        range: selfRange(),
         target: {
           override: true,
           affects: { type: "self", count: "", choice: false, special: "" },

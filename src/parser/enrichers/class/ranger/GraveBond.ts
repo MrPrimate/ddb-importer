@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { instantDuration } from "../../data/ActivityShapes";
 
 /**
  * Grave Bond (Grim Harbinger, level 11). Grave Fortitude's Necrotic Resistance is DDB's own modifier
@@ -24,7 +25,7 @@ export default class GraveBond extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         range: { value: null, units: "spec", special: "The target of your Omen of Doom", override: true },
-        duration: { value: "", units: "inst", special: "", override: true },
+        duration: instantDuration(),
       },
     };
   }
