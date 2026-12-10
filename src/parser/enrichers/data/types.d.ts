@@ -227,6 +227,8 @@ global {
     visible?: boolean;
   }
 
+  type TActivityRollPatch = Partial<IActivityRollShape>;
+
   /**
    * An activity's own limited uses. With a `period` they recover on it (`recoverAll` unless
    * `type` says otherwise); without one they never recover.

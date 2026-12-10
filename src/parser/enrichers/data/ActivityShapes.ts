@@ -92,6 +92,14 @@ export function feetRange(value: string | number): I5eActivityRange {
   return activityRange({ units: "ft", value });
 }
 
+/**
+ * Only the roll fields given, nothing defaulted, for a block in `overrides.data` (merged over the
+ * parsed roll) or a `rollOverride` the parser takes whole.
+ */
+export function rollPatch(fields: TActivityRollPatch): I5eActivityRoll {
+  return definedFields({ ...fields });
+}
+
 export function activityRoll({
   formula, name = "", prompt = false, visible = true,
 }: IActivityRollShape): I5eActivityRoll {

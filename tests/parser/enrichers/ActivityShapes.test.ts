@@ -12,6 +12,7 @@ import {
   instantDuration,
   permanentDuration,
   rangePatch,
+  rollPatch,
   selfRange,
   selfTarget,
   specialDuration,
@@ -90,6 +91,11 @@ describe("ActivityShapes rolls and uses", () => {
     expect(activityRoll({ formula: "1d4", visible: false })).toEqual({
       prompt: false, visible: false, formula: "1d4", name: "",
     });
+  });
+
+  it("rollPatch writes only the fields given", () => {
+    expect(rollPatch({ formula: "1d6", name: "Wild Magic" })).toEqual({ formula: "1d6", name: "Wild Magic" });
+    expect(rollPatch({ name: "Check", visible: undefined })).toEqual({ name: "Check" });
   });
 
   it("activityUses recovers only with a period", () => {
