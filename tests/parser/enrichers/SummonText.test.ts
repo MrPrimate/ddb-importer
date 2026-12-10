@@ -103,6 +103,10 @@ describe("names with no residue", () => {
     expect(names("When the test hulk dies, five zombie;zombies rise from its remains.")).toEqual(["5 Zombie"]);
   });
 
+  it("read a creature the monster regurgitates", () => {
+    expect(names("The test horror regurgitates a gibbering mouther in an unoccupied space within 5 feet of it.")).toEqual(["1 Gibbering Mouther"]);
+  });
+
   it("are refused when nothing arrives anywhere", () => {
     expect(parseSummon("The mage summons a cone of silver fire.")).toBeNull();
   });
