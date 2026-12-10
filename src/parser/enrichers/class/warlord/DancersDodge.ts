@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Dancer's Presence level 3. After taking the Dodge action with no armor or shield, Distract,
@@ -82,7 +83,7 @@ export default class DancersDodge extends _Warlord {
           rangeType: "ft",
           rangeValue: 30,
           data: {
-            roll: { prompt: false, visible: true, name: "Attack Roll Penalty", formula: _Warlord.DIE },
+            roll: activityRoll({ formula: _Warlord.DIE, name: "Attack Roll Penalty" }),
           },
         }),
       },

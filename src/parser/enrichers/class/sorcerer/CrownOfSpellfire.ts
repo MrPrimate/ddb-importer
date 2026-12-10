@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 export default class CrownOfSpellfire extends DDBEnricherData {
 
@@ -37,10 +38,7 @@ export default class CrownOfSpellfire extends DDBEnricherData {
         activationCondition: "When you are hit by an attack roll",
         addItemConsume: true,
         data: {
-          roll: {
-            name: "Damage Reduction",
-            formula: `(@scaling)d${hd}`,
-          },
+          roll: rollPatch({ formula: `(@scaling)d${hd}`, name: "Damage Reduction" }),
           consumption: {
             spellSlot: true,
             scaling: {

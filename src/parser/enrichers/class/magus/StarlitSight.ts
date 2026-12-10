@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Sidereal Cabal level 3. Darkvision is DDB's modifier (the auto effect stays) and the skill grant
@@ -19,12 +20,7 @@ export default class StarlitSight extends DDBEnricherData {
       rangeSelf: true,
       addItemConsume: true,
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d20",
-          name: "Foretold Roll",
-        },
+        roll: activityRoll({ formula: "1d20", name: "Foretold Roll" }),
       },
     };
   }

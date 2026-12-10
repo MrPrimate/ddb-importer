@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class BardicInspiration extends DDBEnricherData {
 
@@ -10,12 +11,7 @@ export default class BardicInspiration extends DDBEnricherData {
       targetType: "creature",
       addItemConsume: true,
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
-          name: "Inspiration Roll",
-        },
+        roll: activityRoll({ formula: `@scale.${this.classIdentifier("Bard")}.inspiration`, name: "Inspiration Roll", visible: false }),
         // 2014 inspiration lasts 10 minutes, 2024 lasts 1 hour
         duration: this.is2014
           ? { value: "10", units: "minute" }

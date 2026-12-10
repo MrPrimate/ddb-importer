@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class ArmorOfHexes extends DDBEnricherData {
 
@@ -11,12 +12,7 @@ export default class ArmorOfHexes extends DDBEnricherData {
       activationType: "reaction",
       targetType: "self",
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: "1d6",
-          name: "Roll",
-        },
+        roll: activityRoll({ formula: "1d6", name: "Roll", visible: false }),
       },
     };
   }

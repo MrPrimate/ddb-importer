@@ -1,4 +1,5 @@
 import _Dreadlord from "./_Dreadlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Dreadlord's Presence: when a creature attacks an ally within 30 feet, a Reaction spends one
@@ -21,12 +22,7 @@ export default class DemoralizationDiceDontTouchThat extends _Dreadlord {
       rangeValue: this.dominionRange(30),
       ..._Dreadlord.spendDemoralization(),
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Attack Roll Penalty",
-          formula: _Dreadlord.DIE,
-        },
+        roll: activityRoll({ formula: _Dreadlord.DIE, name: "Attack Roll Penalty" }),
       },
     };
   }

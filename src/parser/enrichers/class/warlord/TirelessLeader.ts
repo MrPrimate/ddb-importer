@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Warlord level 20. Rallying Mark, Urgent Orders (and its Coordinated Movements form), Helpful Word
@@ -31,7 +32,7 @@ export default class TirelessLeader extends _Warlord {
       noConsumeTargets: true,
       addConsumptionScalingMax: _Warlord.LIMIT,
       data: {
-        roll: { prompt: false, visible: true, name: "Tireless d4s", formula: "(@scaling)d4" },
+        roll: activityRoll({ formula: "(@scaling)d4", name: "Tireless d4s" }),
       },
     };
   }
@@ -110,7 +111,7 @@ export default class TirelessLeader extends _Warlord {
           rangeValue: 30 * range,
           noConsumeTargets: true,
           ...(charisma
-            ? { data: { roll: { prompt: false, visible: true, name: "Attack Roll Bonus", formula: "@abilities.cha.mod" } } }
+            ? { data: { roll: activityRoll({ formula: "@abilities.cha.mod", name: "Attack Roll Bonus" }) } }
             : {}),
         },
       },

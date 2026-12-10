@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class CounterMageInuredToMagic extends DDBEnricherData {
 
@@ -12,12 +13,7 @@ export default class CounterMageInuredToMagic extends DDBEnricherData {
       activationType: "reaction",
       activationCondition: "You fail a saving throw against a spell or magical effect",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d6",
-          name: "Saving Throw Bonus",
-        },
+        roll: activityRoll({ formula: "1d6", name: "Saving Throw Bonus" }),
       },
     };
   }

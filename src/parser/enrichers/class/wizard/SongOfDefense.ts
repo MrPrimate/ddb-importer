@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 export default class SongOfDefense extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class SongOfDefense extends DDBEnricherData {
       activationType: "reaction",
       activationCondition: "You take damage whilst Bladesong is active",
       data: {
-        roll: {
-          name: "Damage Reduction",
-          formula: `5 * @scaling`,
-        },
+        roll: rollPatch({ formula: `5 * @scaling`, name: "Damage Reduction" }),
         consumption: {
           "scaling": { "allowed": true, "max": "9" },
           "spellSlot": true,

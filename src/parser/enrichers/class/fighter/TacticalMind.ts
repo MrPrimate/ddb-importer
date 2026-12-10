@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class TacticalMind extends DDBEnricherData {
 
@@ -12,12 +13,7 @@ export default class TacticalMind extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you fail an ability check",
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: "1d10",
-          name: "Roll Ability Check Bonus",
-        },
+        roll: activityRoll({ formula: "1d10", name: "Roll Ability Check Bonus", visible: false }),
       },
     };
   }

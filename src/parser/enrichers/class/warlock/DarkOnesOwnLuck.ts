@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /** The 2024 feature is a d10 added to an ability check or saving throw, Charisma modifier (min 1) times per Long Rest. */
 export default class DarkOnesOwnLuck extends DDBEnricherData {
@@ -15,12 +16,7 @@ export default class DarkOnesOwnLuck extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you make an ability check or saving throw",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d10",
-          name: "Roll for your luck",
-        },
+        roll: activityRoll({ formula: "1d10", name: "Roll for your luck" }),
       },
     };
   }

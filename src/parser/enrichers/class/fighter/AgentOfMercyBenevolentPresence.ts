@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /** Couatl Herald Benevolent Presence: spend Mercy Dice and add them to an Insight, Performance or Persuasion check. */
 export default class AgentOfMercyBenevolentPresence extends DDBEnricherData {
@@ -18,7 +19,7 @@ export default class AgentOfMercyBenevolentPresence extends DDBEnricherData {
       addScalingFormula: "1",
       data: {
         consumption: { scaling: { allowed: true, max: "@item.uses.value" } },
-        roll: { prompt: false, visible: true, formula: `(@scaling)d@scale.${this.subclassIdentifier("Couatl Herald")}.agent-of-mercy.faces`, name: "Check Bonus" },
+        roll: activityRoll({ formula: `(@scaling)d@scale.${this.subclassIdentifier("Couatl Herald")}.agent-of-mercy.faces`, name: "Check Bonus" }),
       },
     };
   }

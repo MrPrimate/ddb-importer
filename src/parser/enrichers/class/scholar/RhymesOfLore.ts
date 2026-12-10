@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Free League Scholar: a bonus action grants a creature within 30 feet a Lore die (d6, d8 at 5th
@@ -20,12 +20,7 @@ export default class RhymesOfLore extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: rangePatch({ units: "ft", value: "30", override: true }),
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d(6 + 2 * min(1, floor(@classes.scholar.levels / 5)) + 2 * min(1, floor(@classes.scholar.levels / 10)))",
-          name: "Lore Die",
-        },
+        roll: activityRoll({ formula: "1d(6 + 2 * min(1, floor(@classes.scholar.levels / 5)) + 2 * min(1, floor(@classes.scholar.levels / 10)))", name: "Lore Die" }),
       },
     };
   }

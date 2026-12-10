@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 export default class BragisRuneOfSpeech extends DDBEnricherData {
 
@@ -53,12 +53,7 @@ export default class BragisRuneOfSpeech extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeTargetName: "Bardic Inspiration",
           data: {
-            roll: {
-              prompt: false,
-              visible: false,
-              formula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
-              name: "Bonus to first Charisma check or save in the next hour",
-            },
+            roll: activityRoll({ formula: `@scale.${this.classIdentifier("Bard")}.inspiration`, name: "Bonus to first Charisma check or save in the next hour", visible: false }),
           },
         },
       },

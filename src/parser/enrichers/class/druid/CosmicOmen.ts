@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class CosmicOmen extends DDBEnricherData {
 
@@ -17,12 +18,7 @@ export default class CosmicOmen extends DDBEnricherData {
       activationType: "reaction",
       addItemConsume: true,
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: "1d6",
-          name: "Weal or Woe Roll",
-        },
+        roll: activityRoll({ formula: "1d6", name: "Weal or Woe Roll", visible: false }),
       },
     };
   }

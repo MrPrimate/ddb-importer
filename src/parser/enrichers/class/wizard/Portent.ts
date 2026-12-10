@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Divination: two foretelling d20s after each long rest, three from wizard level 14 (Greater
@@ -37,12 +38,7 @@ export default class Portent extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateRoll: true,
-          rollOverride: {
-            name: "Foretelling Rolls",
-            formula: `(${Portent.DICE})d20`,
-            prompt: false,
-            visible: true,
-          },
+          rollOverride: activityRoll({ formula: `(${Portent.DICE})d20`, name: "Foretelling Rolls" }),
           activationOverride: {
             type: "longRest",
             value: 1,

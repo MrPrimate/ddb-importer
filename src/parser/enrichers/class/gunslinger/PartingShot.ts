@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class PartingShot extends DDBEnricherData {
 
@@ -14,12 +15,7 @@ export default class PartingShot extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Risk",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: `@scale.${this.subclassIdentifier("Secret Agent")}.parting-shot`,
-          name: "Risk Die (add to damage roll)",
-        },
+        roll: activityRoll({ formula: `@scale.${this.subclassIdentifier("Secret Agent")}.parting-shot`, name: "Risk Die (add to damage roll)" }),
       },
     };
   }

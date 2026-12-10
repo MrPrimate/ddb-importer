@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Fortune Rogue (OTFY). Each Long Rest rolls the fortuitous d20s (two, three from The Skin of Your
@@ -19,12 +20,7 @@ export default class BoonOfFortuity extends DDBEnricherData {
       noConsumeTargets: true,
       targetType: "self",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: `(@scale.${this.subclassIdentifier("Fortune Rogue")}.fortuitous-rolls)d20`,
-          name: "Fortuitous Rolls",
-        },
+        roll: activityRoll({ formula: `(@scale.${this.subclassIdentifier("Fortune Rogue")}.fortuitous-rolls)d20`, name: "Fortuitous Rolls" }),
       },
     };
   }

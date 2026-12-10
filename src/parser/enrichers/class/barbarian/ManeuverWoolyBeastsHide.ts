@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverWoolyBeastsHide extends DDBEnricherData {
 
@@ -25,11 +26,7 @@ export default class ManeuverWoolyBeastsHide extends DDBEnricherData {
       addScalingFormula: "2",
       addConsumptionScalingMax: "10",
       data: {
-        roll: {
-          formula: "(1 + @scaling)d6",
-          name: "Damage Reduction",
-          visible: true,
-        },
+        roll: rollPatch({ formula: "(1 + @scaling)d6", name: "Damage Reduction", visible: true }),
         description: {
           chatFlavor: "Reduce the damage by the result, then gain temporary hit points equal to the result.",
         },

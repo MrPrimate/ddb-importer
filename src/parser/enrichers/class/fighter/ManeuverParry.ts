@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class ManeuverParry extends Maneuver {
 
@@ -17,12 +18,7 @@ export default class ManeuverParry extends Maneuver {
       data: this.useMidiAutomations
         ? {}
         : {
-          roll: {
-            prompt: false,
-            visible: false,
-            formula: this.reductionFormula,
-            name: "Reduce Damage Roll",
-          },
+          roll: activityRoll({ formula: this.reductionFormula, name: "Reduce Damage Roll", visible: false }),
         },
     };
   }

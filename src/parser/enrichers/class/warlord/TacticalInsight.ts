@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Tactician's Presence level 3. A Bonus Action Intelligence (Investigation) check contested by the
@@ -56,12 +57,7 @@ export default class TacticalInsight extends _Warlord {
       rangeType: "ft",
       rangeValue: 60,
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Investigation (contested by Deception)",
-          formula: "1d20 + @skills.inv.total",
-        },
+        roll: activityRoll({ formula: "1d20 + @skills.inv.total", name: "Investigation (contested by Deception)" }),
       },
     };
   }

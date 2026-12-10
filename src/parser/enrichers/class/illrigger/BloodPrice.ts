@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Blood Price spends a Hit Die (the parser's "largest" hitDice consumption) and rolls the die it
@@ -18,12 +19,7 @@ export default class BloodPrice extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        roll: {
-          name: "Hit Die",
-          formula: "@consumed.hd",
-          prompt: false,
-          visible: true,
-        },
+        roll: activityRoll({ formula: "@consumed.hd", name: "Hit Die" }),
       },
     };
   }

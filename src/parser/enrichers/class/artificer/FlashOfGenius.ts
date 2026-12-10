@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 export default class FlashOfGenius extends DDBEnricherData {
 
@@ -11,10 +12,7 @@ export default class FlashOfGenius extends DDBEnricherData {
     return {
       activationType: "reaction",
       data: {
-        roll: {
-          name: "Bonus Roll",
-          formula: "max(@abilities.int.mod,1)",
-        },
+        roll: rollPatch({ formula: "max(@abilities.int.mod,1)", name: "Bonus Roll" }),
       },
     };
   }

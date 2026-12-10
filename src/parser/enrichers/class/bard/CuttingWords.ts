@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class CuttingWords extends DDBEnricherData {
 
@@ -11,12 +12,7 @@ export default class CuttingWords extends DDBEnricherData {
       activationType: "reaction",
       targetType: "creature",
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
-          name: "Subtraction Roll",
-        },
+        roll: activityRoll({ formula: `@scale.${this.classIdentifier("Bard")}.inspiration`, name: "Subtraction Roll", visible: false }),
         range: {
           value: 60,
           long: null,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class TandemFootwork extends DDBEnricherData {
 
@@ -10,12 +11,7 @@ export default class TandemFootwork extends DDBEnricherData {
     return {
       activationType: "special",
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
-          name: "Initiative bonus",
-        },
+        roll: activityRoll({ formula: `@scale.${this.classIdentifier("Bard")}.inspiration`, name: "Initiative bonus", visible: false }),
       },
     };
   }

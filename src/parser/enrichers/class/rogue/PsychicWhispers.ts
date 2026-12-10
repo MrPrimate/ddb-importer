@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class PsychicWhispers extends DDBEnricherData {
 
@@ -20,12 +21,7 @@ export default class PsychicWhispers extends DDBEnricherData {
             special: "",
           },
         },
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: `@scale.${this.subclassIdentifier("Soulknife")}.die.die`,
-          name: "Hours active roll",
-        },
+        roll: activityRoll({ formula: `@scale.${this.subclassIdentifier("Soulknife")}.die.die`, name: "Hours active roll", visible: false }),
       },
     };
   }

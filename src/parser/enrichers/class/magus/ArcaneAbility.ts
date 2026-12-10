@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Magus level 5. After failing an ability check, add Intelligence plus the highest level of
@@ -21,12 +22,7 @@ export default class ArcaneAbility extends DDBEnricherData {
       addItemConsume: true,
       addConsumptionScalingMax: "5",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "@abilities.int.mod + @scaling",
-          name: "Ability Check Bonus",
-        },
+        roll: activityRoll({ formula: "@abilities.int.mod + @scaling", name: "Ability Check Bonus" }),
       },
     };
   }

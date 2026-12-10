@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 export default class SpiritShield extends DDBEnricherData {
 
@@ -10,10 +11,7 @@ export default class SpiritShield extends DDBEnricherData {
     return {
       activationType: "reaction",
       data: {
-        roll: {
-          name: "Reduce Damage",
-          formula: `@scale.${this.subclassIdentifier("Path of the Ancestral Guardian")}.spirit-shield`,
-        },
+        roll: rollPatch({ formula: `@scale.${this.subclassIdentifier("Path of the Ancestral Guardian")}.spirit-shield`, name: "Reduce Damage" }),
       },
     };
   }

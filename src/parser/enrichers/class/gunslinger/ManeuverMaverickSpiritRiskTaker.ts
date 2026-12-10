@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class ManeuverMaverickSpiritRiskTaker extends DDBEnricherData {
 
@@ -12,12 +13,7 @@ export default class ManeuverMaverickSpiritRiskTaker extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Once per turn, when you fail an INT, WIS, or CHA check or save (no Risk Die expended)",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d6",
-          name: "Risk Taker Die",
-        },
+        roll: activityRoll({ formula: "1d6", name: "Risk Taker Die" }),
       },
     };
   }

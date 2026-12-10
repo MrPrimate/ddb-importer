@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Tactician's Presence level 7. Proficiency in Intelligence saves (DDB's modifier), and when forced
@@ -20,12 +21,7 @@ export default class InscrutableMind extends _Warlord {
       noTemplate: true,
       ..._Warlord.spendDice(),
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Saving Throw Bonus",
-          formula: _Warlord.DIE,
-        },
+        roll: activityRoll({ formula: _Warlord.DIE, name: "Saving Throw Bonus" }),
       },
     };
   }

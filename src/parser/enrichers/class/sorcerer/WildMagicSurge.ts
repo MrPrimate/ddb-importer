@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class WildMagicSurge extends DDBEnricherData {
 
@@ -10,12 +11,7 @@ export default class WildMagicSurge extends DDBEnricherData {
     return {
       name: "Roll for Surge Change (Nat 20)",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d20",
-          name: "Roll for Surge Change",
-        },
+        roll: activityRoll({ formula: "1d20", name: "Roll for Surge Change" }),
       },
     };
   }

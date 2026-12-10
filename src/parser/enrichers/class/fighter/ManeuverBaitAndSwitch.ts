@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverBaitAndSwitch extends Maneuver {
 
@@ -14,12 +14,7 @@ export default class ManeuverBaitAndSwitch extends Maneuver {
       targetType: "creature",
       data: {
         range: rangePatch({ units: "ft", value: 5 }),
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: this.diceString,
-          name: "AC Bonus",
-        },
+        roll: activityRoll({ formula: this.diceString, name: "AC Bonus", visible: false }),
         // one effect per rolled result: Midi prompts for the one rolled rather than applying all twelve
         midiProperties: { chooseEffects: true },
       },

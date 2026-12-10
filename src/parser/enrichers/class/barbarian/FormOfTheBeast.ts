@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class FormOfTheBeast extends DDBEnricherData {
 
@@ -12,7 +13,7 @@ export default class FormOfTheBeast extends DDBEnricherData {
       activationType: "reaction",
       targetType: "self",
       data: {
-        roll: { prompt: false, visible: false, formula: "1d8", name: "AC Bonus" },
+        roll: activityRoll({ formula: "1d8", name: "AC Bonus", visible: false }),
         // one effect per rolled result: Midi prompts for the one rolled rather than applying all eight
         midiProperties: { chooseEffects: true },
       },

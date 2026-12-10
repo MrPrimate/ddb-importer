@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import MagusMark from "./_MagusMark";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Sylvan Circle level 3: Aegis adds Intelligence (minimum +1) to a failed save by the magus or an
@@ -12,12 +13,7 @@ export default class EmeraldMark extends MagusMark {
       MagusMark.markActivity("Aegis", DDBEnricherData.ACTIVITY_TYPES.UTILITY, MagusMark.aegis({
         activationCondition: "You or a willing creature you can see within 30 feet fails a saving throw",
         data: {
-          roll: {
-            prompt: false,
-            visible: true,
-            formula: "max(1, @abilities.int.mod)",
-            name: "Saving Throw Bonus",
-          },
+          roll: activityRoll({ formula: "max(1, @abilities.int.mod)", name: "Saving Throw Bonus" }),
         },
       })),
       MagusMark.markActivity("Enspell", DDBEnricherData.ACTIVITY_TYPES.UTILITY, MagusMark.enspell()),

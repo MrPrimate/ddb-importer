@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /** Path of the Experiment Monstrosity serum: once per turn, add your Rage Damage bonus to a missed Strength attack roll. */
 export default class MonstrosityAttackRollBonus extends DDBEnricherData {
@@ -14,7 +15,7 @@ export default class MonstrosityAttackRollBonus extends DDBEnricherData {
       activationCondition: "Once per turn, you miss with an attack roll that relies on Strength",
       addItemConsume: true,
       data: {
-        roll: { prompt: false, visible: true, formula: `@scale.${this.classIdentifier("Barbarian")}.rage-damage`, name: "Attack Roll Bonus" },
+        roll: activityRoll({ formula: `@scale.${this.classIdentifier("Barbarian")}.rage-damage`, name: "Attack Roll Bonus" }),
       },
     };
   }

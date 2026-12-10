@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch } from "../../data/ActivityShapes";
 
 export default class SoulBladesPsychicTeleportation extends DDBEnricherData {
 
@@ -12,12 +12,7 @@ export default class SoulBladesPsychicTeleportation extends DDBEnricherData {
       name: "Roll Psychic Teleportation Distance",
       data: {
         img: "systems/dnd5e/icons/svg/trait-saves.svg",
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: `@scale.${this.subclassIdentifier("Soulknife")}.die.die * 10`,
-          name: "Roll Distance Die (multiply by 10 feet)",
-        },
+        roll: activityRoll({ formula: `@scale.${this.subclassIdentifier("Soulknife")}.die.die * 10`, name: "Roll Distance Die (multiply by 10 feet)", visible: false }),
       },
     };
   }

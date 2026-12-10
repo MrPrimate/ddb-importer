@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class SoulBladesHomingStrikes extends DDBEnricherData {
 
@@ -10,12 +11,7 @@ export default class SoulBladesHomingStrikes extends DDBEnricherData {
       activationCondition: "You miss with a Psychic Blade attack",
       data: {
         img: "systems/dnd5e/icons/svg/damage/force.svg",
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: `@scale.${this.subclassIdentifier("Soulknife")}.die.die`,
-          name: "Roll Attack Bonus",
-        },
+        roll: activityRoll({ formula: `@scale.${this.subclassIdentifier("Soulknife")}.die.die`, name: "Roll Attack Bonus", visible: false }),
       },
     };
   }

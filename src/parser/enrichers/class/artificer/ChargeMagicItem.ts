@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 export default class ChargeMagicItem extends DDBEnricherData {
 
@@ -11,10 +12,7 @@ export default class ChargeMagicItem extends DDBEnricherData {
       spellSlotConsumeTarget: "1",
       addConsumptionScalingMax: "",
       data: {
-        roll: {
-          name: "Charges Gained",
-          formula: `(@scaling)`,
-        },
+        roll: rollPatch({ formula: `(@scaling)`, name: "Charges Gained" }),
       },
     };
   }

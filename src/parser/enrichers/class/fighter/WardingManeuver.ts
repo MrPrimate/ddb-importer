@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 export default class WardingManeuver extends DDBEnricherData {
 
@@ -8,10 +9,7 @@ export default class WardingManeuver extends DDBEnricherData {
       activationType: "reaction",
       addItemConsume: true,
       data: {
-        roll: {
-          formula: "1d8",
-          name: "AC Bonus Roll",
-        },
+        roll: rollPatch({ formula: "1d8", name: "AC Bonus Roll" }),
       },
 
     };

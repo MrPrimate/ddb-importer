@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class DivineIntervention extends DDBEnricherData {
 
@@ -8,12 +9,7 @@ export default class DivineIntervention extends DDBEnricherData {
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
         addItemConsume: true,
         data: {
-          roll: {
-            prompt: false,
-            visible: false,
-            formula: "1d100",
-            name: "Implore Aid",
-          },
+          roll: activityRoll({ formula: "1d100", name: "Implore Aid", visible: false }),
         },
       };
     } else {

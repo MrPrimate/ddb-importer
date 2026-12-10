@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class CombatInspiration extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,12 +11,7 @@ export default class CombatInspiration extends DDBEnricherData {
       targetType: "creature",
       data: {
         name: "Defense",
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
-          name: "Inspiration Roll",
-        },
+        roll: activityRoll({ formula: `@scale.${this.classIdentifier("Bard")}.inspiration`, name: "Inspiration Roll" }),
       },
     };
   }

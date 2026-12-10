@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, rollPatch } from "../../data/ActivityShapes";
 
 export default class SpiritsFromBeyond extends DDBEnricherData {
 
@@ -17,10 +17,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
       name: "Channeling",
       activationType: "special",
       data: {
-        roll: {
-          name: "Roll for Channeling",
-          formula: "1d12",
-        },
+        roll: rollPatch({ formula: "1d12", name: "Roll for Channeling" }),
       },
     };
   }

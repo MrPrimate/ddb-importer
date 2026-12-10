@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class PactBoonPactOfTheTalisman extends DDBEnricherData {
 
@@ -10,12 +11,7 @@ export default class PactBoonPactOfTheTalisman extends DDBEnricherData {
     return {
       targetType: "self",
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: "1d4",
-          name: "Roll Ability Check Bonus",
-        },
+        roll: activityRoll({ formula: "1d4", name: "Roll Ability Check Bonus", visible: false }),
       },
     };
   }

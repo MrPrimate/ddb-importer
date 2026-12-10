@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch } from "../../data/ActivityShapes";
 
 /** One Physical Specimen benefit, chosen by its own self-enchant activity. */
 interface ISpecimenBenefit {
@@ -97,12 +97,7 @@ export default class PhysicalSpecimen extends DDBEnricherData {
               value: 1,
               condition: "When you make a Strength (Athletics) or Dexterity (Acrobatics) check",
             },
-            rollOverride: {
-              prompt: false,
-              visible: true,
-              formula: "@abilities.cha.mod",
-              name: "Ability Check Bonus",
-            },
+            rollOverride: activityRoll({ formula: "@abilities.cha.mod", name: "Ability Check Bonus" }),
           },
           overrides: {
             id: PhysicalSpecimen.REACTION_ACTIVITY_ID,

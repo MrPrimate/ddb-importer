@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class DeftDeflection extends DDBEnricherData {
 
@@ -17,12 +18,7 @@ export default class DeftDeflection extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 30,
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1@scale.gunslinger.risk.die",
-          name: "Risk Die (add to ally AC vs attack)",
-        },
+        roll: activityRoll({ formula: "1@scale.gunslinger.risk.die", name: "Risk Die (add to ally AC vs attack)" }),
       },
     };
   }

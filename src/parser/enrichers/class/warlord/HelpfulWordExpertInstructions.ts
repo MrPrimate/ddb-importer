@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Warlord level 9 (Press the Attack). When a creature benefits from the warlord's Help action, a
@@ -20,12 +21,7 @@ export default class HelpfulWordExpertInstructions extends _Warlord {
       noTemplate: true,
       ..._Warlord.spendDice(),
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Leadership Die",
-          formula: _Warlord.DIE,
-        },
+        roll: activityRoll({ formula: _Warlord.DIE, name: "Leadership Die" }),
       },
     };
   }

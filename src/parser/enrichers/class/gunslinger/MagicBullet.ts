@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class MagicBullet extends DDBEnricherData {
 
@@ -14,12 +15,7 @@ export default class MagicBullet extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Risk",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1@scale.gunslinger.risk.die",
-          name: "Risk Die (add to attack roll)",
-        },
+        roll: activityRoll({ formula: "1@scale.gunslinger.risk.die", name: "Risk Die (add to attack roll)" }),
       },
     };
   }

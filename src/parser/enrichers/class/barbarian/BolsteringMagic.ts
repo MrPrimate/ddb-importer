@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, rollPatch } from "../../data/ActivityShapes";
 
 export default class BolsteringMagic extends Generic {
 
@@ -38,10 +38,7 @@ export default class BolsteringMagic extends Generic {
           },
           overrides: {
             data: {
-              roll: {
-                name: "Roll for Spell Slot Level",
-                formula: "1d3",
-              },
+              roll: rollPatch({ formula: "1d3", name: "Roll for Spell Slot Level" }),
             },
           },
         },

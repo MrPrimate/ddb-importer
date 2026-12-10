@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class RecklessTactics extends DDBEnricherData {
 
@@ -17,12 +18,7 @@ export default class RecklessTactics extends DDBEnricherData {
         description: {
           chatFlavor: "Gain Advantage on the attack and add the rolled bonus to its damage; attacks against you have Advantage this round.",
         },
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: `@scale.${this.subclassIdentifier("College of the Road")}.travelers-tricks + max(1, @abilities.wis.mod)`,
-          name: "Bonus weapon damage",
-        },
+        roll: activityRoll({ formula: `@scale.${this.subclassIdentifier("College of the Road")}.travelers-tricks + max(1, @abilities.wis.mod)`, name: "Bonus weapon damage", visible: false }),
       },
     };
   }

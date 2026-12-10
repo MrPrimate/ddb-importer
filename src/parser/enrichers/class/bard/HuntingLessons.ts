@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class HuntingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -21,12 +21,7 @@ export default class HuntingLessons extends DDBEnricherData<DDBClassFeatureEnric
         },
         range: rangePatch({ units: "ft", value: 90 }),
         duration: durationPatch({ units: "hour", value: "1" }),
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: travelersTrickDie(this.ddbEnricher.isClass2014("Bard")),
-          name: "Extra weapon damage vs quarry",
-        },
+        roll: activityRoll({ formula: travelersTrickDie(this.ddbEnricher.isClass2014("Bard")), name: "Extra weapon damage vs quarry", visible: false }),
       },
     };
   }

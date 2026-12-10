@@ -1,5 +1,6 @@
 import { DDBCompendiumFolders, DDBItemImporter, utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 interface IElixirDetail {
   roll: string;
@@ -40,10 +41,7 @@ export default class ExperimentalElixir extends DDBEnricherData {
       // the free elixirs come when you finish a Long Rest; the spell slot version is an action
       activationType: "longRest",
       data: {
-        roll: {
-          name: "Roll for Experimental Elixir",
-          formula: "1d6",
-        },
+        roll: rollPatch({ formula: "1d6", name: "Roll for Experimental Elixir" }),
       },
     };
   }

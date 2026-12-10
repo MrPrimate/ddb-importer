@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodHunter from "./_BloodHunter";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Blood Hunter capstone. DDB ships no action for this feature, so all three
@@ -31,12 +32,7 @@ export default class SanguineMastery extends _BloodHunter {
       activationCondition: SanguineMastery.REROLL_CONDITION,
       noConsumeTargets: true,
       data: {
-        roll: {
-          name: "Hemocraft Die",
-          formula: _BloodHunter.DIE,
-          prompt: false,
-          visible: true,
-        },
+        roll: activityRoll({ formula: _BloodHunter.DIE, name: "Hemocraft Die" }),
       },
     };
   }

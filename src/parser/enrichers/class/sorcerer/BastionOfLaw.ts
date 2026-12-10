@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class BastionOfLaw extends DDBEnricherData {
 
@@ -14,12 +15,7 @@ export default class BastionOfLaw extends DDBEnricherData {
       addScalingMode: "amount",
       addConsumptionScalingMax: "5",
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: "1d8",
-          name: "Roll Law Dice",
-        },
+        roll: activityRoll({ formula: "1d8", name: "Roll Law Dice", visible: false }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -11,12 +11,7 @@ export default class WildSurge extends DDBEnricherData {
     return {
       name: "Roll for Surge",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d8",
-          name: "Roll for Surge",
-        },
+        roll: activityRoll({ formula: "1d8", name: "Roll for Surge" }),
       },
     };
   }

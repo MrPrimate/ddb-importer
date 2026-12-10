@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class ManeuverSkinOfYourTeeth extends DDBEnricherData {
 
@@ -12,12 +13,7 @@ export default class ManeuverSkinOfYourTeeth extends DDBEnricherData {
       activationType: "reaction",
       activationCondition: "When a creature you can see hits you with an attack roll",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1@scale.gunslinger.risk.die",
-          name: "Risk Die",
-        },
+        roll: activityRoll({ formula: "1@scale.gunslinger.risk.die", name: "Risk Die" }),
       },
     };
   }

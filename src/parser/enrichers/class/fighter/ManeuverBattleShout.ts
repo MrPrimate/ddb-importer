@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Battle Shout (World of Warcraft Battle Master maneuver): a Bonus Action shout; until the start of
@@ -18,7 +18,7 @@ export default class ManeuverBattleShout extends Maneuver {
       addItemConsume: true,
       activationType: "bonus",
       data: {
-        roll: { prompt: false, visible: true, formula: this.diceString, name: "Bonus Damage" },
+        roll: activityRoll({ formula: this.diceString, name: "Bonus Damage" }),
         range: rangePatch({ units: "self" }),
         target: {
           override: true,

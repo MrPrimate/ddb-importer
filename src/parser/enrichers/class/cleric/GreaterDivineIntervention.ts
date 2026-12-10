@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class GreaterDivineIntervention extends DDBEnricherData {
 
@@ -9,12 +10,7 @@ export default class GreaterDivineIntervention extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: "2d4",
-          name: "Long rests till next intervention",
-        },
+        roll: activityRoll({ formula: "2d4", name: "Long rests till next intervention", visible: false }),
       },
     };
   }

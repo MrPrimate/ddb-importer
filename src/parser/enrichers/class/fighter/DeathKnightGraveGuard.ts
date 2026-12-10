@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /** Barrow Guard Grave Guard: a Reaction to damage spends a Draugr Die to reduce the damage by its roll plus your Constitution modifier. */
 export default class DeathKnightGraveGuard extends DDBEnricherData {
@@ -15,12 +16,7 @@ export default class DeathKnightGraveGuard extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "death-knight",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: `@scale.${this.subclassIdentifier("Barrow Guard")}.death-knight + @abilities.con.mod`,
-          name: "Damage Reduction",
-        },
+        roll: activityRoll({ formula: `@scale.${this.subclassIdentifier("Barrow Guard")}.death-knight + @abilities.con.mod`, name: "Damage Reduction" }),
       },
     };
   }

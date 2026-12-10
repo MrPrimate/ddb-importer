@@ -1,6 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 interface IBladeBreakerManeuver {
   cost: number;
@@ -85,7 +85,7 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
           activationType: "reaction",
           activationCondition: "You take damage",
           data: {
-            roll: { prompt: false, visible: true, formula: `1d10 + @classes.${this.classIdentifier("Fighter")}.levels`, name: "Damage Reduction" },
+            roll: activityRoll({ formula: `1d10 + @classes.${this.classIdentifier("Fighter")}.levels`, name: "Damage Reduction" }),
           },
         },
         additionalActivities: [{

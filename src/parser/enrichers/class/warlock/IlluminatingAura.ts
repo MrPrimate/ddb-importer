@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Lantern Patron: a bonus action lights the lantern (20 ft bright, 20 ft dim) for a minute, once per
@@ -48,7 +48,7 @@ export default class IlluminatingAura extends DDBEnricherData {
           generateActivation: true,
           generateRoll: true,
           activationOverride: { type: "reaction", value: 1, condition: "A creature in the lantern's bright light makes a saving throw" },
-          rollOverride: { prompt: false, visible: true, formula: "max(1, @abilities.cha.mod)", name: "Save Bonus" },
+          rollOverride: activityRoll({ formula: "max(1, @abilities.cha.mod)", name: "Save Bonus" }),
         },
         overrides: { id: IlluminatingAura.HELPFUL_ID, targetType: "creature", targetCount: 1, noConsumeTargets: true, noTemplate: true },
       },

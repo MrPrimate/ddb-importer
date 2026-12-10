@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodCurse from "./_BloodCurse";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class BloodCurseOfTheEyeless extends _BloodCurse {
 
@@ -19,12 +20,7 @@ export default class BloodCurseOfTheEyeless extends _BloodCurse {
       activationType: "reaction",
       activationCondition: "A creature you can see within 30 feet of you makes an attack, and is not immune to the blinded condition",
       data: {
-        roll: {
-          name: "Hemocraft Die",
-          formula: _BloodCurse.DIE,
-          prompt: false,
-          visible: true,
-        },
+        roll: activityRoll({ formula: _BloodCurse.DIE, name: "Hemocraft Die" }),
       },
     };
   }

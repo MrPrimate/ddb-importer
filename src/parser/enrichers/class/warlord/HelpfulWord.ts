@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Warlord Leadership Dice option. A Bonus Action spends one Leadership Die to take the Help action;
@@ -26,7 +27,7 @@ export default class HelpfulWord extends _Warlord {
         ? {
           data: {
             // the bonus is the warlord's Charisma, so it is rolled here rather than an effect on the ally
-            roll: { prompt: false, visible: true, name: "Attack Roll Bonus", formula: "@abilities.cha.mod" },
+            roll: activityRoll({ formula: "@abilities.cha.mod", name: "Attack Roll Bonus" }),
           },
         }
         : {}),

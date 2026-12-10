@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class BendLuck extends DDBEnricherData {
 
@@ -10,12 +11,7 @@ export default class BendLuck extends DDBEnricherData {
     return {
       name: "Bend Luck Roll",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d4",
-          name: "Bend Luck Roll",
-        },
+        roll: activityRoll({ formula: "1d4", name: "Bend Luck Roll" }),
       },
     };
   }

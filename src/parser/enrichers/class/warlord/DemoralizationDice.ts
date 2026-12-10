@@ -1,4 +1,5 @@
 import _Dreadlord from "./_Dreadlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Dreadlord's Presence level 3. Each Leadership Die spent earns a Demoralization Die of the same
@@ -36,7 +37,7 @@ export default class DemoralizationDice extends _Dreadlord {
       // Fear (3 dice over the limit) and Stand Defiant (uncapped) can spend more than the limit
       addConsumptionScalingMax: "@scale.warlord.leadership-dice.number",
       data: {
-        roll: { prompt: false, visible: false, name: "", formula: "" },
+        roll: activityRoll({ formula: "", visible: false }),
       },
     };
   }

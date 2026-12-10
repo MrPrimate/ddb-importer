@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Dancer's Presence level 3. A Bonus Action and one Leadership Die distract a creature within 30
@@ -21,12 +22,7 @@ export default class BewilderingStepsDistract extends _Warlord {
       rangeValue: 30,
       ..._Warlord.spendDice(),
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Attack Roll Penalty",
-          formula: _Warlord.DIE,
-        },
+        roll: activityRoll({ formula: _Warlord.DIE, name: "Attack Roll Penalty" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Warlord level 2. A pool of Leadership Dice equal to the Warlord level, regained on a Short or
@@ -31,12 +32,7 @@ export default class LeadershipDice extends _Warlord {
       targetType: "self",
       rangeSelf: true,
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          name: "Leadership Die",
-          formula: _Warlord.DIE,
-        },
+        roll: activityRoll({ formula: _Warlord.DIE, name: "Leadership Die", visible: false }),
       },
     };
   }

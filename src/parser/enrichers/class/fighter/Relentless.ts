@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class Relentless extends DDBEnricherData {
 
@@ -12,12 +13,7 @@ export default class Relentless extends DDBEnricherData {
     return {
       activationType: "special",
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: "1d8",
-          name: "Maneuver Roll",
-        },
+        roll: activityRoll({ formula: "1d8", name: "Maneuver Roll", visible: false }),
       },
     };
   }

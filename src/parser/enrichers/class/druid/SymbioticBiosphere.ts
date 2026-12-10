@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, rollPatch } from "../../data/ActivityShapes";
 
 /**
  * Circle of the Hive. Releasing pheromones is a self-enchantment lasting a minute; while it is
@@ -118,10 +118,7 @@ export default class SymbioticBiosphere extends DDBEnricherData {
         noConsumeTargets: true,
         data: {
           ...(description ? { description: { value: description } } : {}),
-          roll: {
-            name: "Reduce Damage",
-            formula: `@abilities.wis.mod + floor(@classes.${this.classIdentifier("Druid")}.levels / 2)`,
-          },
+          roll: rollPatch({ formula: `@abilities.wis.mod + floor(@classes.${this.classIdentifier("Druid")}.levels / 2)`, name: "Reduce Damage" }),
         },
       },
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Coven Patron (OTFY) "Voice of the Many: <Coven>" option documents, each a once per Long Rest
@@ -34,12 +34,7 @@ export default class _VoiceOfTheMany extends DDBEnricherData {
           activationCondition: "Assign the three rolls as bonuses to your AC and two saving throws of your choice",
           data: {
             duration: durationPatch({ units: "minute", value: "1", override: true }),
-            roll: {
-              prompt: false,
-              visible: true,
-              formula: "3d6",
-              name: "Defensive Rolls",
-            },
+            roll: activityRoll({ formula: "3d6", name: "Defensive Rolls" }),
           },
         };
       case "evocation":

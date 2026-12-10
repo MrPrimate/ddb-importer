@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch } from "../../data/ActivityShapes";
 
 export default class PartyAnimal extends DDBEnricherData {
 
@@ -41,12 +41,7 @@ export default class PartyAnimal extends DDBEnricherData {
             value: null,
             condition: "On a hit with a Melee weapon or an Unarmed Strike, while in your aura",
           },
-          rollOverride: {
-            prompt: false,
-            visible: true,
-            formula: "1d8",
-            name: "Roll",
-          },
+          rollOverride: activityRoll({ formula: "1d8", name: "Roll" }),
         },
         overrides: {
           useActivitySnippet: true,

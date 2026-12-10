@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityTenaciousSpell extends DDBEnricherData {
 
@@ -13,12 +13,7 @@ export default class ChannelDivinityTenaciousSpell extends DDBEnricherData {
       activationType: "special",
       activationCondition: "A creature succeeds on a save against your spell",
       data: {
-        roll: {
-          name: "Save Penalty",
-          formula: "1d6",
-          prompt: false,
-          visible: true,
-        },
+        roll: activityRoll({ formula: "1d6", name: "Save Penalty" }),
         range: rangePatch({ units: "spec" }),
       },
     };

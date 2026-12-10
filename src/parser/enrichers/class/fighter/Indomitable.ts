@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class Indomitable extends DDBEnricherData {
 
@@ -18,12 +19,7 @@ export default class Indomitable extends DDBEnricherData {
       data: this.is2014
         ? {}
         : {
-          roll: {
-            prompt: false,
-            visible: false,
-            formula: `@classes.${this.classIdentifier("Fighter")}.levels`,
-            name: "Bonus",
-          },
+          roll: activityRoll({ formula: `@classes.${this.classIdentifier("Fighter")}.levels`, name: "Bonus", visible: false }),
         },
     };
   }
