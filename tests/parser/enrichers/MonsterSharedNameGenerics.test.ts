@@ -72,6 +72,8 @@ import FlameTongueGreatsword from "../../../src/parser/enrichers/monster/ChiefKa
 import WindAura from "../../../src/parser/enrichers/monster/CloudGiantVariant/WindAura";
 import DetectInvisibility from "../../../src/parser/enrichers/monster/Tressym/DetectInvisibility";
 import PealOfThunder from "../../../src/parser/enrichers/monster/YanCBin/PealOfThunder";
+import ReducedThreat from "../../../src/parser/enrichers/monster/Generic/ReducedThreat";
+import MinimumArmorClass from "../../../src/parser/enrichers/monster/Generic/MinimumArmorClass";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -934,6 +936,10 @@ describe("Illumination with a radius the monster picks", () => {
   it("lights dim light alone at its largest", () => {
     expect(light("The ember spirit sheds dim light in a 10- to 25-foot radius.")).toMatchObject({ "token.light.dim": "25" });
   });
+
+  it("reads dim light 'within' a distance", () => {
+    expect(light("The test wisp sheds dim light within 15 feet of itself.")).toMatchObject({ "token.light.dim": "15" });
+  });
 });
 
 describe("CurlUp", () => {
@@ -1555,5 +1561,32 @@ describe("Tressym DetectInvisibility", () => {
 
   it("leaves other wording to the parser", () => {
     expect(feature(DetectInvisibility, "Detect Invisibility", "The test cat notices hidden things.").effects).toEqual([]);
+  });
+});
+
+describe("ReducedThreat", () => {
+  it("takes the penalty off every ability check and saving throw", () => {
+    const [effect] = feature(ReducedThreat, "Reduced Threat", "This test beast is a weaker copy and has -3 penalty on all ability checks and saving throws.").effects;
+    expect(effect).toMatchObject({ name: "Reduced Threat", options: { transfer: true } });
+    expect(effect.changes?.map((change) => [change.key, change.value, change.type])).toEqual([
+      ["check", "-3", "dnd5e.bonus"],
+      ["save", "-3", "dnd5e.bonus"],
+    ]);
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(ReducedThreat, "Reduced Threat", "This test beast has fewer hit points.").effects).toEqual([]);
+  });
+});
+
+describe("MinimumArmorClass", () => {
+  it("raises the AC floor to the printed minimum", () => {
+    const [effect] = feature(MinimumArmorClass, "Barkskin", "The test thrall's AC can't be lower than 15.").effects;
+    expect(effect).toMatchObject({ name: "Barkskin", options: { transfer: true } });
+    expect(effect.changes?.[0]).toMatchObject({ key: "system.attributes.ac.min", value: "15", type: "upgrade" });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(MinimumArmorClass, "Barkskin", "The test thrall's skin is rough.").effects).toEqual([]);
   });
 });

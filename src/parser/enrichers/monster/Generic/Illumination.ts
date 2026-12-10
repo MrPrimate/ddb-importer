@@ -23,7 +23,9 @@ export default class Illumination extends DDBEnricherData {
     const basicRegex = /sheds bright light in a (?:\d+-\s?to )?(?<bright>\d+)-\s?foot radius and dim light (?:in a|for an additional) (?:(?<dim>\d+)-?\s?(?:foot radius|feet)|number of feet equal to the chosen radius)/i;
     const basicMatch = basicRegex.exec(this.ddbParser.strippedHtml ?? "");
 
-    const justDimRegex = /sheds dim light in a (?:\d+-\s?to )?(?<dim>\d+)-\s?foot radius/i;
+    // The faerie sheds dim light in a 15-foot radius.
+    // ... sheds dim light within N feet of itself
+    const justDimRegex = /sheds dim light (?:in a (?:\d+-\s?to )?|within )(?<dim>\d+)(?:-\s?foot radius| feet)/i;
     const justDimMatch = justDimRegex.exec(this.ddbParser.strippedHtml ?? "");
 
     // console.warn("Illumination", {

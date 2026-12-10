@@ -78,6 +78,15 @@ describe("monster Shell Defense", () => {
     expect(effect.changes.map((c: any) => c.key)).toEqual(["system.attributes.ac.bonus"]);
     expect(effect.midiChanges).toEqual([]);
   });
+
+  it("times a shell trait's bonus action and reads 'has a speed of 0'", () => {
+    const e = feature(ShellDefense, "Shell", "Spending a bonus action to retract its legs, the test turtle gains a +2 bonus to AC, and it has a speed of 0 until it comes out.");
+    expect(e.activity).toEqual({ targetSelf: true, noTemplate: true, activationType: "bonus" });
+    expect(e.effects[0].changes.map((c: any) => [c.key, c.value])).toEqual([
+      ["system.attributes.ac.bonus", "2"],
+      ["system.attributes.movement.multiplier", "0"],
+    ]);
+  });
 });
 
 describe("monster Martial Role", () => {
@@ -165,6 +174,8 @@ describe("monster ConditionSaveAdvantage", () => {
     expect(reader.effects).toEqual([]);
     const chief = feature(ConditionSaveAdvantage, "Heart of Hruggek", "The test chief has advantage on saving throws against being stunned, paralyzed, or put to sleep.");
     expect(chief.effects[0].ac5eChanges[0].value).toBe("riderStatuses.stunned || riderStatuses.paralyzed");
+    const cultist = feature(ConditionSaveAdvantage, "Doomvault Devotion", "Inside the test crypt, the cultist has advantage on saving throws against being charmed or frightened.");
+    expect(cultist.effects[0].ac5eChanges[0].value).toBe("riderStatuses.charmed || riderStatuses.frightened");
   });
 });
 

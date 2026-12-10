@@ -4,9 +4,10 @@ import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 /**
  * Shell Defense: the creature withdraws into its shell, gaining an AC bonus and whatever else the
  * text lists (Restrained or Prone, Speed 0, Advantage on Strength and Constitution saves,
- * Disadvantage on Dexterity saves, no reactions through midi or AC5e) until it emerges. The parser's activity (its
- * action type and any recharge) applies the benefit to the creature itself; emerging removes the
- * effect by hand, as no activity marks it.
+ * Disadvantage on Dexterity saves, no reactions through midi or AC5e) until it emerges. The
+ * parser's activity (its action type and any recharge) applies the benefit to the creature itself;
+ * a trait that retracts as a bonus action has no parser activity, so the bonus action is set here.
+ * Emerging removes the effect by hand, as no activity marks it.
  */
 export default class ShellDefense extends _MonsterFeatureSupport {
 
@@ -37,7 +38,9 @@ export default class ShellDefense extends _MonsterFeatureSupport {
 
   override get activity(): IDDBActivityData | null {
     if (!this.acBonus) return null;
-    return { targetSelf: true, noTemplate: true };
+    // a trait that retracts as a bonus action has no parser activity to time it
+    const bonusAction = (/\bbonus action to (?:retract|withdraw)\b/i).test(this.text);
+    return { targetSelf: true, noTemplate: true, ...(bonusAction ? { activationType: "bonus" as const } : {}) };
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -48,7 +51,7 @@ export default class ShellDefense extends _MonsterFeatureSupport {
       C.unsignedAddChange(bonus, 20, "system.attributes.ac.bonus"),
       ...this.saveAbilities("advantage").map((ability) => C.advantageAbilitySaveChange(ability)),
       ...this.saveAbilities("disadvantage").map((ability) => C.disadvantageAbilitySaveChange(ability)),
-      ...((/\bspeed (?:is|becomes) 0\b/i).test(this.text) ? [C.movementMultiplierChange("0")] : []),
+      ...((/\b(?:speed (?:is|becomes) 0|has a speed of 0)\b/i).test(this.text) ? [C.movementMultiplierChange("0")] : []),
     ];
     return [
       {
