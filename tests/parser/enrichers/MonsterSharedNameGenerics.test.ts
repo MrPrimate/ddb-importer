@@ -86,6 +86,13 @@ import CorruptedCarrier from "../../../src/parser/enrichers/monster/OrcNurturedO
 import MaddeningFeast from "../../../src/parser/enrichers/monster/BheurHag/MaddeningFeast";
 import DimensionalRift from "../../../src/parser/enrichers/monster/Boggle/DimensionalRift";
 import Filament from "../../../src/parser/enrichers/monster/CaveFisher/Filament";
+import AttractivePollen from "../../../src/parser/enrichers/monster/Mantrap/AttractivePollen";
+import YellowMusk from "../../../src/parser/enrichers/monster/YellowMuskCreeper/YellowMusk";
+import RingOfWinter from "../../../src/parser/enrichers/monster/ArtusCimber/RingOfWinter";
+import ViolateCorpse from "../../../src/parser/enrichers/monster/Dybbuk/ViolateCorpse";
+import DragonWings from "../../../src/parser/enrichers/monster/Zindar/DragonWings";
+import InfernalCrossbow from "../../../src/parser/enrichers/monster/Orthon/InfernalCrossbow";
+import InvokeCurse from "../../../src/parser/enrichers/monster/Acererak/InvokeCurse";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1787,5 +1794,138 @@ describe("CaveFisher Filament", () => {
 
   it("leaves other wording to the parser", () => {
     expect(feature(Filament, "Filament", "The test fisher spins a line.").activity).toBeNull();
+  });
+});
+
+describe("Mantrap AttractivePollen", () => {
+  it("is a self emanation on the creature kinds the text names", () => {
+    const e = feature(AttractivePollen, "Attractive Pollen", "Sneezing fits start as the test plant releases pollen out to a radius of 20 feet. Any beast or plant within the area must roll a DC 10 Wisdom saving throw to stop sneezing.");
+    expect(e.activity).toMatchObject({
+      rangeSelf: true,
+      overrideTarget: true,
+      data: { target: { affects: { type: "creature", special: "Beast or plant" }, template: { type: "radius", size: "20" } } },
+    });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(AttractivePollen, "Attractive Pollen", "The test plant smells sweet.").activity).toBeNull();
+  });
+});
+
+describe("YellowMuskCreeper YellowMusk", () => {
+  it("is a self emanation on the creature kind the text names", () => {
+    const e = feature(YellowMusk, "Yellow Musk", "The test vine's scent targets all goblins within 20 feet of it, which roll a DC 10 Wisdom saving throw.");
+    expect(e.activity).toMatchObject({
+      rangeSelf: true,
+      data: { target: { affects: { type: "creature", special: "Goblins" }, template: { type: "radius", size: "20" } } },
+    });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(YellowMusk, "Yellow Musk", "The test vine smells.").activity).toBeNull();
+  });
+});
+
+describe("ArtusCimber RingOfWinter", () => {
+  it("places no area for an object's size limit", () => {
+    expect(feature(RingOfWinter, "Ring of Winter", "The test ring makes a snowman, which must be able to fit inside a 5-foot cube.").activity).toEqual({ noTemplate: true });
+    expect(feature(RingOfWinter, "Ring of Winter", "The test ring is cold.").activity).toBeNull();
+  });
+});
+
+describe("Dybbuk ViolateCorpse", () => {
+  it("is a bonus action while possessing a corpse, saved against by the kinds that see it", () => {
+    const e = feature(ViolateCorpse, "Violate Corpse", "Puppet. The test spirit can use a bonus action while it is possessing a corpse to make the body dance a jig. Any goblin that sees this behavior must roll a DC 10 Wisdom saving throw.");
+    expect(e.activity).toMatchObject({
+      activationType: "bonus",
+      activationCondition: "While possessing a corpse",
+      data: { target: { affects: { type: "creature", special: "Goblin that sees the corpse's behavior" } } },
+    });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(ViolateCorpse, "Violate Corpse", "The test spirit wails.").activity).toBeNull();
+  });
+});
+
+describe("Zindar DragonWings", () => {
+  it("gives the flying speed until the wings are dismissed", () => {
+    const e = feature(DragonWings, "Dragon Wings", "As a bonus action, the test sorcerer grows wings, gaining a flying speed of 40 feet until he dismisses them as a bonus action.");
+    expect(e.activity).toMatchObject({ targetSelf: true, activationType: "bonus" });
+    expect(e.effects).toHaveLength(1);
+    expect(e.effects[0].changes?.[0]).toMatchObject({ key: "system.attributes.movement.speeds.fly", value: "40" });
+    expect(e.effects[0].options).toMatchObject({ durationSeconds: null });
+  });
+
+  it("leaves other wording to the parser", () => {
+    expect(feature(DragonWings, "Dragon Wings", "The test sorcerer has wings.").effects).toEqual([]);
+  });
+});
+
+describe("Orthon InfernalCrossbow", () => {
+  it("puts the attack back to its hit and gives each daily option its own use", async () => {
+    const e = feature(InfernalCrossbow, "Infernal Crossbow", "Hit: 7 (1d10 + 2) piercing damage, plus one of the following effects: 1. Spark (1/Day). The target takes 3 (1d6) fire damage. 2. Fizz. Nothing happens. 3. Freeze (1/Day). The target must roll a DC 10 Constitution saving throw or be blinded until the end of the test bow's next turn.");
+    const attack: Record<string, any> = {
+      type: "attack",
+      damage: { includeBase: true, parts: [{ number: 1, denomination: 6 }] },
+      target: { template: { type: "radius", size: "20" }, affects: { count: "" } },
+      consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] },
+      behaviors: [{ type: "ddbDisplay" }],
+    };
+    const spark: Record<string, any> = { name: "1. Spark (1/Day)", type: "save", consumption: { targets: [] }, damage: { onSave: "none", parts: [{ number: 1 }] } };
+    const plain: Record<string, any> = { name: "2. Fizz", type: "save", consumption: { targets: [] } };
+    const freeze: Record<string, any> = { name: "3. Freeze (1/Day)", type: "save", consumption: { targets: [] }, damage: { onSave: "none", parts: [] } };
+    const blinded: Record<string, any> = { statuses: ["blinded"], duration: { value: 3600, units: "seconds" } };
+    e.document = { system: { activities: { attack, spark, plain, freeze }, uses: { max: "1", recovery: [{ period: "day", type: "recoverAll" }] } }, effects: [blinded] };
+    await e.cleanup();
+    expect(attack.damage).toMatchObject({ includeBase: true, parts: [] });
+    expect(attack.target).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "1" } });
+    expect(attack.consumption.targets).toEqual([]);
+    expect(attack.behaviors).toEqual([]);
+    expect(spark.uses).toMatchObject({ max: "1", recovery: [{ period: "day" }] });
+    expect(spark.consumption.targets).toMatchObject([{ type: "activityUses", value: "1" }]);
+    expect(freeze.uses).toMatchObject({ max: "1" });
+    expect(freeze.consumption.targets).toMatchObject([{ type: "activityUses", value: "1" }]);
+    // the damage before the save lands whatever the save; a bolt with no such damage keeps its own
+    expect(spark.damage.onSave).toBe("full");
+    expect(freeze.damage.onSave).toBe("none");
+    expect(blinded.duration).toMatchObject({ expiry: "sourceEnd", value: null });
+    expect(plain.uses).toBeUndefined();
+    expect(e.document.system.uses).toMatchObject({ max: "", recovery: [] });
+    expect(e.additionalActivities).toEqual([]);
+  });
+
+  it("moves a daily option's target-only damage out of the save its area makes", async () => {
+    const e = feature(InfernalCrossbow, "Infernal Crossbow", "Hit: 7 (1d10 + 2) piercing damage, plus one of the following effects: 1. Glare (1/Day). The target takes 3 (1d6) radiant damage. In addition, the target and each creature within 10 feet of it must succeed on a DC 10 Dexterity saving throw or be blinded until the end of the test bow's next turn. 2. Fizz. Nothing happens.");
+    expect(e.keepParsedActivities).toBe(true);
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Glare Damage", id: "ddbOrthonBoltDm1", type: "damage" });
+    expect(extra.init?.id).toHaveLength(16);
+    expect(extra.build?.damageParts).toMatchObject([{ number: 1, denomination: 6, types: ["radiant"] }]);
+    expect(extra.build?.targetOverride?.affects).toMatchObject({ type: "creature", count: "1" });
+    const attack: Record<string, any> = { type: "attack", damage: { parts: [] }, consumption: { targets: [] } };
+    const glare: Record<string, any> = { name: "1. Glare (1/Day)", type: "save", consumption: { targets: [] }, damage: { onSave: "none", parts: [{ number: 1 }] } };
+    e.document = { system: { activities: { attack, glare }, uses: {} }, effects: [] };
+    await e.cleanup();
+    expect(glare.damage).toMatchObject({ onSave: "none", parts: [] });
+    expect(glare.uses).toMatchObject({ max: "1" });
+  });
+});
+
+describe("Acererak InvokeCurse", () => {
+  it("adds the curse's vulnerability to the parser's Cursed effect", async () => {
+    const e = feature(InvokeCurse, "Invoke Curse", "The test lich hexes a foe. Until the curse is ended, the target glows faintly and has vulnerability to cold damage.");
+    const curse: Record<string, any> = { statuses: ["cursed"], system: { changes: [] } };
+    e.document = { system: { activities: {} }, effects: [curse] };
+    await e.cleanup();
+    expect(curse.system.changes).toMatchObject([{ key: "system.traits.dv.value", value: "cold" }]);
+  });
+
+  it("leaves other wording alone", async () => {
+    const e = feature(InvokeCurse, "Invoke Curse", "The test lich curses one creature.");
+    const curse: Record<string, any> = { statuses: ["cursed"], system: { changes: [] } };
+    e.document = { system: { activities: {} }, effects: [curse] };
+    await e.cleanup();
+    expect(curse.system.changes).toEqual([]);
   });
 });
