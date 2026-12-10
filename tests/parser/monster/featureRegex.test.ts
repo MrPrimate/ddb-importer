@@ -1301,6 +1301,35 @@ describe("DDBMonsterFeature damage-dealt drains", () => {
   it("leaves a fixed hit point maximum reduction alone", () => {
     expect(DDBMonsterFeature.HP_MAX_REDUCTION.test("The target's hit point maximum is reduced by 5 (1d10).")).toBe(false);
   });
+
+  it.each([
+    "the brawler gains temporary hit points equal to the damage dealt.",
+    "the cultist gains a number of temporary hit points equal to half that necrotic damage.",
+    "the knight gains temporary hit points equal to the extra damage dealt.",
+    "the shade gains Temporary Hit Points equal to half the damage taken.",
+    "the tree gains temporary hit points equal to half the damage done.",
+  ])("reads temporary hit points sized by the damage dealt: %s", (text) => {
+    expect(DDBMonsterFeature.DAMAGE_DEALT_TEMP_HP.test(text)).toBe(true);
+  });
+
+  it.each([
+    // damage the monster absorbs, not damage it deals
+    "the test golem takes no damage and instead gains temporary hit points equal to half the damage.",
+    "the fox gains temporary hit points equal to its proficiency bonus.",
+    "the haunt gains temporary hit points equal to 5 times the number of unconscious creatures.",
+    "the brawler regains hit points equal to the damage dealt.",
+  ])("leaves other temporary hit point sizes alone: %s", (text) => {
+    expect(DDBMonsterFeature.DAMAGE_DEALT_TEMP_HP.test(text)).toBe(false);
+  });
+
+  it.each([
+    ["Failure or Success: The brute gains", "The brute gains"],
+    ["Success or  Failure:  The brute regains", "The brute regains"],
+    ["Hit: The brute regains", "The brute regains"],
+    ["The brute or its ally regains", "The brute or its ally regains"],
+  ])("strips a leading outcome label: %s", (text, expected) => {
+    expect(text.replace(DDBMonsterFeature.OUTCOME_LABEL, "")).toBe(expected);
+  });
 });
 
 // =============================================================================

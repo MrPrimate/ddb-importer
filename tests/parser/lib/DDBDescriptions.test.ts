@@ -1887,3 +1887,17 @@ describe("DDBDescriptions monster magic wordings", () => {
     expect(DDBDescriptions.magicalAttackScopes("The warden's slam attacks are treated as magical.", "adamantine")).toEqual([]);
   });
 });
+
+describe("DDBDescriptions.GLUED_SENTENCE", () => {
+  const split = (text: string) => text.replace(DDBDescriptions.GLUED_SENTENCE, " ");
+
+  it("puts a space back between joined paragraphs and before a joined numbered option", () => {
+    expect(split("takes 3 damage.On its turn it moves.")).toBe("takes 3 damage. On its turn it moves.");
+    expect(split("equal to the damage dealt.4: Test Boon. The cultist")).toBe("equal to the damage dealt. 4: Test Boon. The cultist");
+  });
+
+  it("leaves a decimal or a number with no option label alone", () => {
+    expect(split("weighs 2.5 pounds.")).toBe("weighs 2.5 pounds.");
+    expect(split("a range of 30/120 ft.10 arrows")).toBe("a range of 30/120 ft.10 arrows");
+  });
+});

@@ -1599,9 +1599,10 @@ export default class DDBDescriptions {
 
   /**
    * A sentence end with no space after it, where `textContent` joined two paragraphs ("psychic
-   * damage.On its turn"), for a space to be put back before splitting into sentences.
+   * damage.On its turn", a numbered option "damage dealt.4: Blazing Boon"), for a space to be put
+   * back before splitting into sentences.
    */
-  static GLUED_SENTENCE = /(?<=[a-z0-9)][.!?])(?=[A-Z])/g;
+  static GLUED_SENTENCE = /(?<=[a-z0-9)][.!?])(?=[A-Z]|\d+: [A-Z])/g;
 
   /**
    * The target's penalty a sentence names with `loses`, its duration and any condition it rides on,

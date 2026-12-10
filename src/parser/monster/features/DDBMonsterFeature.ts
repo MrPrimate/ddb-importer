@@ -732,6 +732,18 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   /** "regains hit points equal to that amount", "regains a number of hit points equal to half the necrotic damage dealt" */
   static DAMAGE_DEALT_HEAL = /\b(?:re)?gains? (?:a number of )?hit points equal to (?:half |twice )?(?:(?:the|that) (?:amount of |total )?)?(?:(?:\w+ )?damage|amount|number|total)\b/i;
 
+  /**
+   * "gains temporary hit points equal to the damage dealt", "equal to half that necrotic damage":
+   * damage the monster deals, not damage it absorbs ("instead gains ... equal to half the damage").
+   */
+  static DAMAGE_DEALT_TEMP_HP = /\bgains? (?:a number of )?temporary hit points equal to (?:half (?:of )?|twice )?(?:that (?:\w+ )?damage|the (?:total |extra )?(?:\w+ )?damage (?:dealt|done|taken))\b/i;
+
+  /**
+   * A 2024 outcome label leading a sentence ("Failure or Success: ", "Hit: "), with the doubled
+   * spaces an emphasis tag leaves in the stripped text.
+   */
+  static OUTCOME_LABEL = /^\s*(?:(?:Failure|Success)\s+or\s+(?:Failure|Success)|Hit\s+or\s+Miss|Failure|Success|Hit|Miss):\s*/i;
+
   /** "hit point maximum is reduced by an amount equal to the necrotic damage taken" */
   static HP_MAX_REDUCTION = /\bhit point maximum (?:is )?(?:reduced|decreases) by an amount equal to (?:half )?(?:the |that )(?:\w+ )?damage\b/i;
 
@@ -779,25 +791,31 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       });
     }
 
-    const heal = extraTypes.has("heal") ? undefined : sentences.find((part) => DDBMonsterFeature.DAMAGE_DEALT_HEAL.test(part));
-    if (!heal) return;
-    const verb = DDBMonsterFeature.DAMAGE_DEALT_HEAL.exec(heal);
-    if (!verb || !this.#subjectIsMonster(heal.slice(0, verb.index))) return;
-    this.additionalActivities.push({
-      name: "Regain Hit Points",
-      type: "heal",
-      options: {
-        noeffect: true,
-        generateDamage: false,
-        includeBaseDamage: false,
-        generateHealing: true,
-        healingPart: zeroPart("healing"),
-        generateConsumption: false,
-        activationOverride: special(`${heal.trim()} (enter the hit points regained as the situational bonus)`),
-        targetOverride: this.#selfTarget,
-        rangeOverride: { value: null, units: "self", special: "" },
-      },
-    } as IAdditionalActivityOutline);
+    if (extraTypes.has("heal")) return;
+    const selfHeal = (regex: RegExp, name: string, type: string, amount: string) => {
+      const sentence = sentences.find((part) => regex.test(part));
+      const verb = sentence ? regex.exec(sentence) : null;
+      // a 2024 outcome label ("Failure or Success: The reveler gains") is no choice of recipient
+      const before = sentence?.slice(0, verb?.index).replace(DDBMonsterFeature.OUTCOME_LABEL, "");
+      if (!sentence || !verb || !this.#subjectIsMonster(before ?? "")) return;
+      this.additionalActivities.push({
+        name,
+        type: "heal",
+        options: {
+          noeffect: true,
+          generateDamage: false,
+          includeBaseDamage: false,
+          generateHealing: true,
+          healingPart: zeroPart(type),
+          generateConsumption: false,
+          activationOverride: special(`${sentence.trim()} (enter the ${amount} as the situational bonus)`),
+          targetOverride: this.#selfTarget,
+          rangeOverride: { value: null, units: "self", special: "" },
+        },
+      } as IAdditionalActivityOutline);
+    };
+    selfHeal(DDBMonsterFeature.DAMAGE_DEALT_HEAL, "Regain Hit Points", "healing", "hit points regained");
+    selfHeal(DDBMonsterFeature.DAMAGE_DEALT_TEMP_HP, "Temporary Hit Points", "temphp", "temporary hit points gained");
   }
 
   /**
