@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 import { itemActivity } from "./_ItemActivities";
 
 /**
@@ -34,7 +35,7 @@ export default abstract class RandomTableItem extends DDBEnricherData {
   static tableRoll(name: string, formula: string, condition: string): IDDBAdditionalActivity {
     return itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
       activationCondition: condition,
-      data: { roll: { formula, prompt: false, visible: true, name } },
+      data: { roll: activityRoll({ formula, name }) },
     });
   }
 
@@ -65,7 +66,7 @@ export default abstract class RandomTableItem extends DDBEnricherData {
       noeffect: true,
       rangeSelf: true,
       targetType: "self",
-      data: { roll: { formula: this.tableFormula, prompt: false, visible: true, name: this.rollName } },
+      data: { roll: activityRoll({ formula: this.tableFormula, name: this.rollName }) },
     };
   }
 

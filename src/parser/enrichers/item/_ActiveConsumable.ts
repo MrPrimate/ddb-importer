@@ -1,3 +1,4 @@
+import { activityDuration } from "../data/ActivityShapes";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 
 /**
@@ -39,7 +40,7 @@ export function activeConsumableDrink({
     allowMagical: true,
     data: {
       enchant: { self: true },
-      duration: { ...duration, concentration: false },
+      duration: activityDuration({ ...duration, concentration: false }),
     },
   };
 }

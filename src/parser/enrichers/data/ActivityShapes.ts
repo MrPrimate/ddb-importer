@@ -17,13 +17,14 @@ function emptyTemplate(): NonNullable<I5eSystemTargetData["template"]> {
 }
 
 export function activityDuration({
-  units, value = "", special = "", concentration, override = true,
+  units, value = "", special = "", concentration, expiry, override = true,
 }: IActivityDurationShape): I5eActivityDuration {
   return {
     value,
     units,
     special,
     ...(concentration === undefined ? {} : { concentration }),
+    ...(expiry === undefined ? {} : { expiry }),
     override,
   };
 }

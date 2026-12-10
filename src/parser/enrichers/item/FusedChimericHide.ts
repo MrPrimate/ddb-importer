@@ -44,7 +44,7 @@ export default class FusedChimericHide extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const minute = { value: "1", units: "minute" };
+    const minute: IActivityDurationShape = { value: "1", units: "minute" };
     const dragon = itemProperty(FusedChimericHide.DRAGON, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: `${FusedChimericHide.TRIGGER}: platelike scales`,
       selfTarget: true,

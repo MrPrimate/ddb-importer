@@ -42,6 +42,11 @@ describe("ActivityShapes durations", () => {
     expect(activityDuration({ units: "inst", concentration: false })).toHaveProperty("concentration", false);
   });
 
+  it("activityDuration adds expiry only when given", () => {
+    expect(activityDuration({ units: "minute", value: "1" })).not.toHaveProperty("expiry");
+    expect(activityDuration({ units: "minute", value: "1", expiry: "turnEnd" })).toHaveProperty("expiry", "turnEnd");
+  });
+
   it("activityDuration can leave the block to a spell's own duration", () => {
     expect(activityDuration({ units: "hour", value: "1", override: false })).toHaveProperty("override", false);
   });

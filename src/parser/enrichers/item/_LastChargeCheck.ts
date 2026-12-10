@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 import { itemActivity } from "./_ItemActivities";
 
 /**
@@ -9,9 +10,9 @@ export function lastChargeCheck(condition = "After spending the last charge; on 
   return itemActivity("Last Charge Check", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
     activationCondition: condition,
     data: {
-      roll: { formula: "1d20", prompt: false, visible: true, name: "Destruction Check" },
+      roll: activityRoll({ formula: "1d20", name: "Destruction Check" }),
       // without one the check would take the item's parsed duration
-      duration: { value: "", units: "inst", special: "", override: true },
+      duration: instantDuration(),
     },
   });
 }

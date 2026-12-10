@@ -22,7 +22,7 @@ export default class StaffOfRuling extends SRDSummonItem {
 
   static THUNDER = "Thunderclap";
 
-  static dawnUse = { max: "1", period: "dawn" };
+  static dawnUse: { max: string; period: TLimitedUsePeriod } = { max: "1", period: "dawn" };
 
   override get clearAutoStatusEffect(): boolean {
     return true;

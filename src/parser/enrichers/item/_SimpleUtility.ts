@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * A worn or held item's single action whose parse picked up a stray area from a distance in its text
@@ -17,7 +18,7 @@ export default abstract class _SimpleUtility extends DDBEnricherData {
   }
 
   get utilityDuration(): I5eActivityDuration {
-    return { value: "", units: "inst", special: "", override: true } as I5eActivityDuration;
+    return instantDuration();
   }
 
   override get type(): IDDBActivityType {
@@ -35,7 +36,7 @@ export default abstract class _SimpleUtility extends DDBEnricherData {
       overrideTarget: true,
       ...(range ? { targetType: "object" } : { targetType: "self", rangeSelf: true }),
       data: {
-        ...(range ? { range: { value: range, units: "ft", special: "", override: true } } : {}),
+        ...(range ? { range: feetRange(range) } : {}),
         duration: this.utilityDuration,
       } as Partial<I5eActivity>,
     };

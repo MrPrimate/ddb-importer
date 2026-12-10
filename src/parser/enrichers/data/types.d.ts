@@ -201,6 +201,8 @@ global {
     special?: string;
     /** omitted from the shape unless given */
     concentration?: boolean;
+    /** what ends the effects the activity applies; omitted from the shape unless given */
+    expiry?: T5eEffectExpiry | null;
     override?: boolean;
   }
 

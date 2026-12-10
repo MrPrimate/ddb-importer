@@ -1,5 +1,20 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import {
+  activityDuration,
+  activityRange,
+  activityRoll,
+  activitySave,
+  activityTarget,
+  activityUses,
+  creatureTarget,
+  feetRange,
+  instantDuration,
+  selfRange,
+  selfTarget,
+  specialDuration,
+  specialRange,
+} from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -78,21 +93,21 @@ export function itemCantripAttack(
       includeBaseDamage: false,
       damageParts: parts,
       activationOverride: { type: "action", value: 1, condition: "" },
-      rangeOverride: { override: true, value: range, units: "ft", special: "" },
-      targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
+      rangeOverride: feetRange(range),
+      targetOverride: creatureTarget(),
     },
     overrides: {
       noConsumeTargets: charges === 0,
       addItemConsume: charges > 0,
       ...(charges > 0 ? { itemConsumeValue: `${charges}` } : {}),
       allowCritical: true,
+      // the item works only for someone attuned to it; dnd5e leaves attack activities visible
+      // unless requireMagic is set, from which it derives the attunement gate
+      requireMagic: true,
       data: {
         attack,
         damage: { includeBase: false, parts },
-        duration: { value: "", units: "inst", special: "", override: true },
-        // the item works only for someone attuned to it; dnd5e leaves attack activities visible
-        // unless requireMagic is set, from which it derives the attunement gate
-        visibility: { requireMagic: true },
+        duration: instantDuration(),
       },
     },
   };
@@ -218,10 +233,9 @@ export function itemActivity(
       generateRange: true,
       generateDamage: false,
       generateConsumption: false,
-      includeBaseDamage: false,
       activationOverride: { type: "special", value: null, condition: "" },
-      rangeOverride: { units: "self" },
-      targetOverride: { affects: { type: "self", count: "", choice: false }, template: { type: "" } },
+      rangeOverride: selfRange(),
+      targetOverride: selfTarget(),
       ...build,
     },
     overrides: {
@@ -258,7 +272,7 @@ export function thrownDamageAttack(enricher: DDBEnricherData, extraTypes: string
         includeBase: false,
         parts: [DDBEnricherData.basicDamagePart({ number: Number(dice[1]), denomination: Number(dice[2]), types: [...new Set(types)], bonus: "@mod" })],
       },
-      duration: { value: "", units: "inst", special: "", override: true },
+      duration: instantDuration(),
     } as Partial<I5eActivity>,
   }, {
     generateAttack: true,
@@ -266,7 +280,7 @@ export function thrownDamageAttack(enricher: DDBEnricherData, extraTypes: string
     activationOverride: { type: "action", value: 1, condition: `Throw the weapon: ${dice[1]}d${dice[2]} damage in place of its usual die` },
     // an attack with no range of its own takes the weapon's thrown ranges
     generateRange: false,
-    targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+    targetOverride: creatureTarget(),
   })];
 }
 
@@ -300,7 +314,7 @@ interface IItemFeatureOptions {
   /** the special range text of a `targetCreature` feature with no `range` ("the creature hit") */
   rangeSpecial?: string;
   targetCount?: string;
-  duration?: { value: string; units: string; special?: string; concentration?: boolean };
+  duration?: Omit<IActivityDurationShape, "override">;
   roll?: { formula: string; name: string };
   /** offers the item's effects matched to it on its card */
   effects?: boolean;
@@ -316,12 +330,12 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
   const activationType = options.activationType ?? "special";
   const data: Partial<I5eActivity> = {};
   if (options.period) {
-    data.uses = { spent: 0, max: options.periodUses ?? "1", recovery: [{ period: options.period, type: "recoverAll", formula: "" }] };
+    data.uses = activityUses({ max: options.periodUses ?? "1", period: options.period });
   }
   // without one the activity would take the item's parsed duration
-  foundry.utils.setProperty(data, "duration", { special: "", ...(options.duration ?? { value: "", units: "inst" }), override: true });
+  data.duration = options.duration ? activityDuration(options.duration) : instantDuration();
   if (options.roll) {
-    foundry.utils.setProperty(data, "roll", { prompt: false, visible: true, ...options.roll });
+    foundry.utils.setProperty(data, "roll", activityRoll(options.roll));
   }
   return itemActivity(name, options.type ?? DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
     noConsumeTargets: !options.charges && !options.period,
@@ -338,11 +352,9 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
     },
     // a creature "you can see" with no stated distance is a special range, not the user's own space
     rangeOverride: options.range
-      ? { override: true, value: options.range.value, units: options.range.units, special: "" }
-      : options.targetCreature ? { override: true, value: null, units: "spec", special: options.rangeSpecial ?? "" } : { units: "self" },
-    targetOverride: options.targetCreature
-      ? { override: true, affects: { count: options.targetCount ?? "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"]
-      : { affects: { type: "self", count: "", choice: false }, template: { type: "" } } as IDDBActivityBuild["targetOverride"],
+      ? activityRange(options.range)
+      : options.targetCreature ? specialRange(options.rangeSpecial ?? "") : selfRange(),
+    targetOverride: options.targetCreature ? creatureTarget(options.targetCount ?? "1") : selfTarget(),
   });
 }
 
@@ -409,7 +421,7 @@ export function objectFormTransform({ form, condition, activationType = "action"
         enchant: { self: true },
         restrictions: { type: "weapon", allowMagical: true },
         // an applied effect with no expiry inherits the activity's duration; the form is open-ended
-        duration: { value: "", units: "spec", special: "Until you change it back to its weapon form" },
+        duration: specialDuration("Until you change it back to its weapon form"),
       },
     }),
     effect: {
@@ -509,7 +521,7 @@ export function itemCast(
       ...(perPeriod
         ? {
           addActivityConsume: true,
-          data: { uses: { spent: 0, max: "1", recovery: [{ period: perPeriod, type: "recoverAll" }] } },
+          data: { uses: activityUses({ max: "1", period: perPeriod }) },
         }
         : {}),
     },
@@ -580,7 +592,7 @@ interface IItemPropertyOptions {
   /** item charges spent per use */
   charges?: string;
   /** the activity's own limited uses: max per recovery period */
-  uses?: { max: string; period: string };
+  uses?: { max: string; period: TLimitedUsePeriod };
   noeffect?: boolean;
   data?: Partial<I5eActivity>;
 }
@@ -596,19 +608,15 @@ export function itemProperty(
   options: IItemPropertyOptions,
 ): IDDBAdditionalActivity {
   const target = options.selfTarget
-    ? { override: true, affects: { count: "", type: "self" }, template: {} }
+    ? activityTarget({ type: "self" })
     : options.template === "creature" || !options.template
-      ? { override: true, affects: { count: options.targetCount ?? "1", type: "creature" }, template: {} }
-      : { override: true, affects: { count: "", type: "creature" }, template: { units: "ft", ...options.template } };
+      ? creatureTarget(options.targetCount ?? "1")
+      : activityTarget({ type: "creature", template: { units: "ft", ...options.template } });
   const data: Partial<I5eActivity> = foundry.utils.mergeObject({
     damage: { onSave: options.onSave ?? "none", includeBase: false, parts: options.damageParts ?? [] },
   }, options.data ?? {}, { inplace: false });
   if (options.uses) {
-    foundry.utils.setProperty(data, "uses", {
-      spent: 0,
-      max: options.uses.max,
-      recovery: [{ period: options.uses.period, type: "recoverAll" }],
-    });
+    foundry.utils.setProperty(data, "uses", activityUses({ max: options.uses.max, period: options.uses.period }));
   }
   return {
     init: { name, type, id: itemActivityId(name) },
@@ -622,17 +630,17 @@ export function itemProperty(
       includeBaseDamage: false,
       damageParts: options.damageParts ?? [],
       saveOverride: options.save
-        ? { ability: options.save.ability, dc: { calculation: options.save.calculation ?? "", formula: options.save.formula ?? "" } }
+        ? activitySave({ ability: options.save.ability, dc: options.save.formula ?? "", calculation: options.save.calculation ?? "" })
         : undefined,
       activationOverride: {
         type: options.activationType ?? "special",
         value: (options.activationType ?? "special") === "special" ? null : 1,
         condition: options.condition ?? "",
       },
-      targetOverride: target as IDDBActivityBuild["targetOverride"],
+      targetOverride: target,
       rangeOverride: options.selfTarget
-        ? { override: true, value: null, units: "self", special: "" }
-        : { override: true, value: options.range ? options.range.value : "5", units: options.range?.units ?? "ft", special: options.range?.special ?? "" },
+        ? selfRange()
+        : activityRange({ value: options.range ? options.range.value : "5", units: options.range?.units ?? "ft", special: options.range?.special ?? "" }),
     },
     overrides: {
       noConsumeTargets: !options.charges && !options.uses,
@@ -664,9 +672,9 @@ export function itemCheck(
   },
 ): IDDBAdditionalActivity {
   // a check is instantaneous; without this it would take the item's parsed duration
-  const data: Partial<I5eActivity> = { duration: { value: "", units: "inst", special: "", override: true } };
-  if (self) data.range = { value: null, units: "self", special: "", override: true };
-  if (period) data.uses = { spent: 0, max: "1", recovery: [{ period, type: "recoverAll", formula: "" }] };
+  const data: Partial<I5eActivity> = { duration: instantDuration() };
+  if (self) data.range = selfRange();
+  if (period) data.uses = activityUses({ max: "1", period });
   return {
     init: { name, type: DDBEnricherData.ACTIVITY_TYPES.CHECK, id: utils.namedIDStub(name, { prefix: "ddbItem" }) },
     build: {
@@ -676,9 +684,7 @@ export function itemCheck(
       generateTarget: true,
       checkOverride: { ability, associated: skill ? [skill] : [], dc: { calculation: "", formula: dc } },
       activationOverride: { type: activationType, value: activationType === "special" ? null : activationValue, condition },
-      targetOverride: self
-        ? { override: true, affects: { count: "", type: "self" }, template: {} }
-        : { override: true, affects: { count: "1", type: "creature" }, template: {} },
+      targetOverride: self ? activityTarget({ type: "self" }) : creatureTarget(),
     },
     overrides: {
       noConsumeTargets: !charges && !period,
@@ -699,7 +705,7 @@ export function itemCheck(
  */
 export function attunementCheck(ability: string, skill: string, dc: string, condition: string): IDDBAdditionalActivity {
   const check = itemCheck("Attunement Check", { ability, skill, dc, activationType: "special", self: true, condition });
-  foundry.utils.setProperty(check, "overrides.data.visibility.requireMagic", false);
+  foundry.utils.setProperty(check, "overrides.requireMagic", false);
   return check;
 }
 
@@ -1196,7 +1202,7 @@ export function setShotRange(enricher: DDBEnricherData, activity: IDDBAdditional
   const definition = (enricher.ddbParser as DDBItem | undefined)?.ddbDefinition;
   const reach = definition?.longRange || definition?.range;
   if (!reach) return;
-  foundry.utils.setProperty(activity, "overrides.data.range", { value: String(reach), units: "ft", special: "", override: true });
+  foundry.utils.setProperty(activity, "overrides.data.range", feetRange(String(reach)));
 }
 
 /**
@@ -1204,7 +1210,7 @@ export function setShotRange(enricher: DDBEnricherData, activity: IDDBAdditional
  * or utility after every attack with the weapon, spending its uses on each hit.
  */
 export function offMidiHitPath(activity: IDDBAdditionalActivity): IDDBAdditionalActivity {
-  foundry.utils.setProperty(activity, "overrides.data.midiProperties.otherActivityCompatible", false);
+  foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
   return activity;
 }
 
@@ -1235,8 +1241,8 @@ export function weaponStrike(name: string, { parts, condition, requireMagic = fa
       ...(charges ? { itemConsumeValue: String(charges) } : {}),
       ...(scalingMax ? { addScalingMode: "amount", addScalingFormula: "1", addConsumptionScalingMax: scalingMax } : {}),
       noeffect: true,
+      ...(requireMagic ? { requireMagic: true } : {}),
       data: {
-        ...(requireMagic ? { visibility: { requireMagic: true } } : {}),
         damage: { includeBase: true, parts },
       },
     },
@@ -1432,14 +1438,10 @@ export function escalatingCurseSave(
     onSave,
     range,
     noeffect,
-    data: { duration: { value: "", units: "inst", special: "", override: true }, ...(data ?? {}) } as Partial<I5eActivity>,
+    data: { duration: instantDuration(), ...(data ?? {}) },
   });
   if (!itemCounter) {
-    foundry.utils.setProperty(save, "overrides.data.uses", {
-      spent: 0,
-      max: escalatingCurseMax(step, base),
-      recovery: [],
-    });
+    foundry.utils.setProperty(save, "overrides.data.uses", activityUses({ max: escalatingCurseMax(step, base) }));
   }
   return {
     ...save,

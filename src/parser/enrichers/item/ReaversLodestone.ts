@@ -13,7 +13,7 @@ export default class ReaversLodestone extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const duration = { value: "1", units: "minute" };
+    const duration: IActivityDurationShape = { value: "1", units: "minute" };
     return [
       itemFeature("Person", {
         activationType: "action",
