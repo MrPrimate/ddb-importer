@@ -122,6 +122,8 @@ describe("text-resolved generics", () => {
     ["Brave Devotion", "ConditionSaveAdvantage"],
     ["Parry and Counter", "Parry"],
     ["Eye of Frost", "StatusRider"],
+    ["Giant Slayer", "CreatureTypeExtraDamage"],
+    ["Duck and Cover", "Parry"],
   ])("loads the shared enricher for %s", (name, enricher) => {
     const Generic = MonsterEnrichers.Generic as Record<string, new (...args: any[]) => unknown>;
     expect(resolve(name, "The test fiend has a trait.")).toBeInstanceOf(Generic[enricher]);

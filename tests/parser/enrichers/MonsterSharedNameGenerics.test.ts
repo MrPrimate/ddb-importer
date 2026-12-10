@@ -1245,6 +1245,12 @@ describe("CreatureTypeExtraDamage", () => {
     expect(effect.ac5eChanges?.[0].value).toBe("bonus=1d8[radiant]; hasAttack && (actionType.mwak || actionType.rwak) && opponentActor.creatureType.includes('fiend')");
   });
 
+  it("reads the extra dice of any weapon attack the monster makes against a creature type", () => {
+    const e = feature(CreatureTypeExtraDamage, "Giant Slayer", "Trained by old hunters, each weapon attack that the test smith makes against a giant deals an extra 4 (1d8) damage on a hit, if it can see the giant.");
+    expect(e.activity).toEqual({ activationCondition: "Hits a giant with a weapon attack" });
+    expect(e.effects[0].ac5eChanges?.[0].value).toBe("bonus=1d8; hasAttack && (actionType.mwak || actionType.rwak) && opponentActor.creatureType.includes('giant')");
+  });
+
   it("leaves a word that is no creature type to the parser", () => {
     const e = feature(CreatureTypeExtraDamage, "Undead Slayer", "When the test hunter hits an enemy with a weapon attack, the enemy takes an extra 5 (2d4) damage of the weapon's type.");
     expect(e.activity).toBeNull();

@@ -486,6 +486,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Brave Devotion": "Condition Save Advantage",
     "Parry and Counter": "Parry",
     "Eye of Frost": "Status Rider",
+    "Giant Slayer": "Creature Type Extra Damage",
+    "Duck and Cover": "Parry",
     "World-Shaking Movement": "Status Rider",
     "Grasping Root": "Ongoing Damage",
     "Whelm": "Ongoing Damage",
