@@ -1440,6 +1440,22 @@ describe("DDBDescriptions.speedReduction guards", () => {
     expect(DDBDescriptions.speedReduction(text)).toBeNull();
   });
 
+  it("ties 'has its speed halved' after 'While poisoned in this way' to Poisoned", () => {
+    const result = DDBDescriptions.speedReduction("Each creature must succeed on a DC 13 Constitution saving throw or be poisoned. While poisoned in this way, a creature has its speed halved by the brew.");
+    expect(result?.mode).toBe("multiplier");
+    expect(result?.value).toBe("0.5");
+    expect(result?.ridesOn).toBe("poisoned");
+  });
+
+  it("reads 'or have its speed halved' after a save", () => {
+    const result = DDBDescriptions.speedReduction("Each creature must succeed on a DC 16 Constitution saving throw or have its speed halved until the end of its next turn.");
+    expect(result?.value).toBe("0.5");
+  });
+
+  it("reads nothing from a speed halved without 'has' or 'is'", () => {
+    expect(DDBDescriptions.speedReduction("The creature moves at its speed halved.")).toBeNull();
+  });
+
   it("ties 'While the creature is Charmed in this way' to Charmed", () => {
     const result = DDBDescriptions.speedReduction("While the creature is Charmed in this way, its Speed is reduced to 0.");
     expect(result?.ridesOn).toBe("charmed");

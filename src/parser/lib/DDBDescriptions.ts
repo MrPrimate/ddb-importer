@@ -1435,16 +1435,16 @@ export default class DDBDescriptions {
 
   /**
    * The speed penalty a feature puts on its target: "the target's Speed decreases by 10 feet until
-   * the end of its next turn", "its Speed is halved", "its speed is reduced to 0". The subject must
-   * be the target's (a monster slowing itself names itself), and a sentence about a success is
-   * skipped: "On a successful save, ... its speed isn't reduced", and a penalty that lands on a
-   * success as well needs an effect the failure does not gate. A sentence led by "Until the curse
-   * ends," or "While Grappled," ties the penalty to that condition.
+   * the end of its next turn", "its Speed is halved", "has its speed halved", "its speed is reduced
+   * to 0". The subject must be the target's (a monster slowing itself names itself), and a sentence
+   * about a success is skipped: "On a successful save, ... its speed isn't reduced", and a penalty
+   * that lands on a success as well needs an effect the failure does not gate. A sentence led by
+   * "Until the curse ends," or "While Grappled," ties the penalty to that condition.
    */
   static speedReduction(text: string): IDDBSpeedReduction | null {
     const plain = utils.nameString(text);
     const named = "(?:the target|the creature|each creature|that creature|a creature|the affected creature)['’]s";
-    const regex = new RegExp(`(?<subject>${named}|\\bits|\\btheir) (?:walking )?speed (?:(?:decreases|is reduced|is lowered) by (?<feet>\\d+) (?:feet|ft)|(?:is|becomes) (?<halved>halved)|(?:is reduced to|decreases to|becomes|drops to|is) (?<zero>0)\\b)`, "i");
+    const regex = new RegExp(`(?<subject>${named}|\\bits|\\btheir) (?:walking )?speed (?:(?:decreases|is reduced|is lowered) by (?<feet>\\d+) (?:feet|ft)|(?:is |becomes |(?<=\\b(?:has|have) (?:its|their) (?:walking )?speed ))(?<halved>halved)|(?:is reduced to|decreases to|becomes|drops to|is) (?<zero>0)\\b)`, "i");
     for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
       // a success's clause, and a second stage ("Second Failure: The creature's Speed is halved")
       if ((/success|^(?:Second|Third) Failure:/i).test(sentence)) continue;
