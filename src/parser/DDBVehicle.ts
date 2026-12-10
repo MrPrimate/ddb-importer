@@ -618,7 +618,7 @@ export default class DDBVehicle {
       }).join("\n");
       this.data.system.details.biography.value += `\n<p>${componentActionSummaries}</p>`;
 
-      const actionsRegex = /On its turn(?:,*) the (?:.*?) can take (\d+) action/g;
+      const actionsRegex = /On its turn(?:,*) the (?:.*?) can take (\d+) action/;
       const actionsMatch = this.source.actionsText.match(actionsRegex);
       const numberOfActions = actionsMatch ? parseInt(actionsMatch[1]) : 1;
 
@@ -685,7 +685,7 @@ export default class DDBVehicle {
   }
 
   async #generateComponents() {
-    const components = this.source.components.sort((c) => c.displayOrder);
+    const components = [...this.source.components].sort((a, b) => a.displayOrder - b.displayOrder);
 
     const componentCount: Record<string, number> = {};
     const uniqueComponents: IDDBVehicleComponent[] = [];
