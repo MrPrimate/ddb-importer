@@ -8,6 +8,7 @@
  * of it runs in CI.
  */
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
+import { hintMidiCompatible, hintRequireMagic } from "../../_fixtures/ddb/activityHints";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import { setMockModules } from "../../_setup/foundryMocks";
@@ -3367,7 +3368,7 @@ describe("Hoard of the Dragon Queen item pass (2026-11-29)", () => {
     expect(ray.overrides).toMatchObject({ noConsumeTargets: true, data: { attack: { bonus: "5", flat: true, type: { classification: "spell" } } } });
     expect(ray.build.damageParts[0]).toMatchObject({ number: 1, denomination: 8, types: ["cold"] });
     expect(ray5.overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
-    expect(ray.overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(ray)).toBe(true);
     expect(ray5.build.damageParts[0]).toMatchObject({ number: 2, denomination: 8 });
     expect(check.overrides.activationCondition).toContain("on a 20");
     expect(enricher.effects.map((e: any) => e.activitiesMatch)).toEqual([["Ray of Frost", "Ray of Frost (5th Level)"]]);
@@ -3915,7 +3916,7 @@ describe("Waterdeep: Dungeon of the Mad Mage item pass (2026-11-29)", () => {
     expect(names).toEqual(expect.arrayContaining(["Lop Off a Limb", "Command Word Light"]));
     expect(names).not.toContain("Natural 20");
     const evil = sword.additionalActivities.find((a: any) => a.init.name === "Evil Attunement");
-    expect(evil.overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(hintRequireMagic(evil)).toBe(false);
     expect(evil.build.damageParts[0]).toMatchObject({ custom: expect.objectContaining({ formula: "20" }), types: ["psychic"] });
     expect(sword.addAutoAdditionalActivities).not.toBe(false);
     expect(sword.additionalActivities.find((a: any) => a.init.name === "Lop Off a Limb").init.type).toBe("utility");
@@ -5358,11 +5359,11 @@ describe("Van Richten's Guide and The Wild Beyond the Witchlight item pass (2026
     const necklace = named(ItemEnrichers.HarkonsBite, "Test Necklace");
     expect(necklace.clearAutoEffects).toBe(true);
     expect(necklace.effects[0]).toMatchObject({ activityMatch: "Wear the Necklace", options: { transfer: false } });
-    expect(necklace.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(hintRequireMagic(necklace.additionalActivities[0])).toBe(false);
     expect(Object.values(ItemEnrichers.HarkonsBite.FALLBACK_FORMS)).toEqual(["Compendium.dnd5e.monsters.Actor.7tRhrxuknTpHpYcA", "Compendium.dnd5e.actors24.Actor.mmWerewolf000000"]);
     const watch = named(ItemEnrichers.WitchlightWatch, "Test Watch");
     expect(watch.effects[0]).toMatchObject({ activityMatch: "Open the Watch", options: { transfer: false } });
-    expect(activity(watch.additionalActivities, "Open the Watch").overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(hintRequireMagic(activity(watch.additionalActivities, "Open the Watch"))).toBe(false);
     expect(necklace.effects[0].data).toEqual({ _id: "ddbHarkonsBiteFx" });
     expect(named(ItemEnrichers.Nepenthe, "Test Sword").effects[0].options.description).toContain("within Nepenthe's aura");
     expect(named(ItemEnrichers.Nepenthe, "Test Sword").ac5eSaveCondition).toBe("isSpell || isMagical");
@@ -5944,7 +5945,7 @@ describe("Bigby Presents: Glory of the Giants item pass (2026-12-02)", () => {
     const harp = named(ItemEnrichers.HarpOfGildedPlenty, "Test Harp");
     const checks = harp.additionalActivities.filter((entry: any) => entry.init.type === "check");
     // made before attuning, so visible on an unattuned harp
-    expect(checks.map((entry: any) => entry.overrides.data.visibility.requireMagic)).toEqual([false, false]);
+    expect(checks.map((entry: any) => hintRequireMagic(entry))).toEqual([false, false]);
     // distinct names, so the two checks get distinct activity ids
     expect(new Set(checks.map((entry: any) => entry.init.id)).size).toBe(2);
     expect(harp.effects[0].changes[0]).toMatchObject({ key: "system.abilities.cha.check.roll.min", value: "10" });
@@ -6285,7 +6286,7 @@ describe("Tal'Dorei Campaign Setting Reborn item pass (2026-12-02)", () => {
     expect(named(ItemEnrichers.StormriderBoots, "Test Boots").effects[0].options.expiry).toBe("turnEnd");
     expect(named(ItemEnrichers.OceanicWeapon, "Test Weapon", "weapon").additionalActivities).toBeNull();
     const bolt = named(ItemEnrichers.TinkertopBoltblaster1000, "Test Crossbow", "weapon").additionalActivities[0];
-    expect(bolt.overrides.data.visibility.requireMagic).toBe(true);
+    expect(hintRequireMagic(bolt)).toBe(true);
     expect(bolt.build.rangeOverride).toMatchObject({ override: true, units: "ft" });
     expect(named(ItemEnrichers.DynamiteExandria, "Test Bomb", "consumable").activity.data.target.affects.type).toBe("creatureOrObject");
   });
@@ -7758,7 +7759,7 @@ describe("Flee, Mortals! item pass (2026-12-03)", () => {
       expect(blade.overrides.data.damage.parts[0]).toMatchObject({ number: 1, denomination: 6, bonus: "@mod", types: ["necrotic"] });
       expect(blade.overrides.data.duration).toMatchObject({ units: "inst", override: true });
       // the blade is the ring's magic, and dnd5e leaves attacks visible without attunement
-      expect(blade.overrides.data.visibility).toEqual({ requireMagic: true });
+      expect(hintRequireMagic(blade)).toBe(true);
     }
     expect(ring.effects.map((effect: any) => effect.name)).toContain("Ring of Scarlet Shadows: Hiding");
     // a trinket is never proficient by itself
@@ -8472,7 +8473,7 @@ describe("Book of Ebon Tides item pass (2026-12-03)", () => {
   });
 
   it("gates the ring's retaliation on attunement and the scepter's mark on sight, and turns daylight ring attacks radiant", () => {
-    expect(named(ItemEnrichers.RingOfWintersKiss, "Ring of Winter's Kiss").additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(named(ItemEnrichers.RingOfWintersKiss, "Ring of Winter's Kiss").additionalActivities[0])).toBe(true);
     const mark = named(ItemEnrichers.ScepterWeapon, "Scepter Mace").effects.find((effect: any) => effect.name === "Scepter Weapon: Glowing Mark");
     expect(mark.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.grants.attack.advantage", value: "canSee" });
     const radiant = named(ItemEnrichers.RingOfDaylight, "Ring of Daylight").effects[1];
@@ -8740,7 +8741,7 @@ describe("The Illrigger Revised item pass (2026-12-03)", () => {
     expect(revolver).toBeInstanceOf(ItemEnrichers.Revolver);
     expect(names(revolver)).toEqual(["Reload (Action)", "Reload (Bonus Action)", "Additional Seal", "Reclaim a Seal"]);
     // the mundane firearm's reloads stay usable unattuned, as its attack does
-    expect(revolver.additionalActivities.slice(0, 2).map((activity: any) => activity.overrides.data.visibility.requireMagic)).toEqual([false, false]);
+    expect(revolver.additionalActivities.slice(0, 2).map((activity: any) => hintRequireMagic(activity))).toEqual([false, false]);
     expect(revolver.effects.map((effect: any) => effect.name)).toEqual(["True Name: Seal Damage"]);
     expect(revolver.override).toMatchObject({ retainUseSpent: true, uses: { max: "6" }, retainActivityUseSpent: true, replaceActivityUses: true });
   });
@@ -8958,7 +8959,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, A and B (2026-12-03)", ()
       ["Positive Energy Shot", "-5", true, ["radiant"]],
       ["Negative Energy Shot", "-5", true, ["necrotic"]],
     ]);
-    expect(valkyrie.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(valkyrie.additionalActivities[0])).toBe(true);
     const [positive, negativeAC5e, negative] = valkyrie.effects;
     // the archer's own attack does not spend the Advantage
     expect([positive.activityMatch, positive.options.expiry, positive.ac5eChanges[0].key, positive.ac5eChanges[0].value]).toEqual([
@@ -9440,7 +9441,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, C (2026-12-05)", () => {
     const gaze = mirror.effects.find((hint: any) => hint.activityMatch === "Unattuned Gaze");
     expect(gaze.options).toMatchObject({ durationSeconds: null, expiry: null });
     // the gaze is the unattuned holder's
-    expect(mirror.additionalActivities[1].overrides.data.visibility.requireMagic).toBe(false);
+    expect(hintRequireMagic(mirror.additionalActivities[1])).toBe(false);
     expect(mirror.effects.find((hint: any) => hint.activityMatch === "Frighten").options.durationSeconds).toBe(60);
     const casts = await parsedCasts(ItemEnrichers.CamillasQuicksilverMirror, ["Alter Self"], { ddbParser: { raw: { itemSpells: [] }, ddbDefinition: {} } });
     // the alter self spell's other options and hour would apply, so the cast is dropped
@@ -9943,7 +9944,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, E (2026-12-06)", () => {
     // the macro maximises the sword's own cards
     expect(JSON.parse(sword.additionalActivities[1].build.ddbMacroOverride.parameters)).toMatchObject({ thisItem: true });
     expect(effect(sword, "Eternal Slayer: Wooden Target").ac5eChanges[0].value).toContain("optin");
-    expect(sword.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(sword.additionalActivities[0])).toBe(true);
     expect(sword.additionalActivities[0].overrides.data.damage).toMatchObject({
       includeBase: true,
       parts: [{ number: 2, denomination: 6, types: ["fire"] }, { number: 2, denomination: 6, types: ["slashing"] }],
@@ -10949,7 +10950,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, I to K (2026-12-06)", () 
     expect(backlash.build.damageParts[0]).toMatchObject({ number: 6, denomination: 6, types: ["necrotic"] });
     expect(unattuned.build).toMatchObject({ saveOverride: { ability: ["con"], dc: { formula: "16" } }, targetOverride: { affects: { type: "self" } } });
     // shown to the unattuned creatures it applies to
-    expect(unattuned.overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(hintRequireMagic(unattuned)).toBe(false);
     expect(effect(instrument, "Enervation Die")).toMatchObject({ activityMatch: "Enervate", options: { transfer: false, durationSeconds: 60 } });
   });
 
@@ -11087,7 +11088,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, L (2026-12-06)", () => {
     expect(names(whip)).toEqual(["Spellcasting Attack", "Spelldrinker Lash", "Spelldrinker Lash (Spellcasting)", "Drink the Spell", "Recover a Spell Slot"]);
     const [spellcasting, lash, lashSpellcasting, drink, recover] = whip.additionalActivities;
     expect(spellcasting.build.attackData).toEqual({ ability: "spellcasting" });
-    expect(spellcasting.overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(spellcasting)).toBe(true);
     expect(lash.build.activationOverride.type).toBe("reaction");
     expect(lashSpellcasting.build).toMatchObject({ attackData: { ability: "spellcasting" }, activationOverride: { type: "reaction" } });
     expect(drink.build.saveOverride).toMatchObject({ ability: ["int", "wis", "cha"], dc: { calculation: "spellcasting" } });
@@ -11380,7 +11381,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, M (2026-12-06)", () => {
   it("blooms temporary hit points and withdraws Constitution from myceliaweave", () => {
     const armor = named(ItemEnrichers.MyceliaweaveArmor, "Myceliaweave Leather Armor");
     expect(names(armor)).toEqual(["Fungal Bloom", "Fungal Withdrawal"]);
-    expect(armor.additionalActivities[1].overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(hintRequireMagic(armor.additionalActivities[1])).toBe(false);
     expect(effect(armor, "Myceliaweave Armor: Fungal Withdrawal").changes[0]).toMatchObject({ key: "system.abilities.con.value", type: "subtract", value: "2>=1" });
   });
 });
@@ -12047,7 +12048,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, N and O (2026-12-06)", ()
     // DDB parses the staff's own attack as a spell attack
     expect(staff.activity.data).toMatchObject({ attack: { type: { value: "melee", classification: "weapon" } }, damage: { includeBase: true, parts: [] } });
     const [gale, galeD8, galeD10] = staff.additionalActivities;
-    expect(gale.overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(gale)).toBe(true);
     // the staff's +1 reaches damage only on a base part
     expect(gale.overrides.data.damage.parts[0].bonus).toBe("@mod + @item.magicalBonus");
     expect(staff.override).toEqual({ retainActivityUseSpent: ["Summon Roc"] });
@@ -12475,7 +12476,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 1 (2026-12-06)", (
     expect(rule.value).toBe("1d4[fire]");
     // hands only: natural weapons (bites, horns) share UNARMED_FILTER
     expect(JSON.parse(rule.conditions)).toEqual({ k: "roll.attack.classification", o: "exact", v: "unarmed" });
-    expect(gauntlets.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(gauntlets.additionalActivities[0])).toBe(true);
     const item = { name: "Salamander Flame Gauntlets", type: "equipment", system: { activities: {} } };
     await build(ItemEnrichers.SalamanderFlameGauntlets, { data: item, ddbParser: { data: item } }).cleanup();
     expect(item.system).toMatchObject({ proficient: 1 });
@@ -13123,8 +13124,8 @@ describe("The Griffon's Saddlebag: Book Two item pass, U and V (2026-12-07)", ()
     expect(clemency.overrides).toMatchObject({ itemConsumeValue: "2", addConsumptionScalingMax: "9", noeffect: false });
     // one die per step and no flat bonus: a 3rd-level spell heals 3d8
     expect(clemency.build.healingPart).toMatchObject({ number: 1, denomination: 8, scaling: { mode: "whole", number: 1, formula: "" } });
-    expect(clemency.overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
-    expect(condemn.overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(hintMidiCompatible(clemency)).toBe(false);
+    expect(hintMidiCompatible(condemn)).toBe(false);
     expect(condemn.build.saveOverride).toMatchObject({ ability: ["dex"], dc: { calculation: "spellcasting" } });
     expect(condemn.overrides).toMatchObject({ itemConsumeValue: "2", data: { damage: { onSave: "half" } } });
     expect(overrule.overrides).toMatchObject({ itemConsumeValue: "1", addScalingMode: "amount", addConsumptionScalingMax: "2" });
@@ -13321,7 +13322,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
     expect(names(wager)).toEqual(["Wager", "Ricochet"]);
     expect(activity(wager, "Wager").overrides.data.roll).toMatchObject({ formula: "1d20" });
     for (const name of ["Wager", "Ricochet"]) {
-      expect(activity(wager, name).overrides.data.midiProperties, name).toEqual({ otherActivityCompatible: false });
+      expect(hintMidiCompatible(activity(wager, name)), name).toBe(false);
     }
 
     const spear = named(ItemEnrichers.WardancersSpear, "Wardancer's Spear", "weapon");
@@ -13333,7 +13334,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
     const staff = named(ItemEnrichers.WardingStaff, "Warding Staff", "weapon");
     expect(names(staff)).toEqual(["Take the Orb", "Orb Teleport"]);
     expect(activity(staff, "Orb Teleport").init.type).toBe("teleport");
-    expect(staff.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false)).toBe(true);
+    expect(staff.additionalActivities.every((candidate: any) => hintMidiCompatible(candidate) === false)).toBe(true);
     const bond = effect(staff, "Warding Staff: Warding Bond");
     expect(bond.changes[0]).toMatchObject({ key: "system.traits.dr.value", value: "ALL" });
     expect(bond.changes).toHaveLength(8);
@@ -13375,7 +13376,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
       expect(wave.build.saveOverride).toMatchObject({ ability: ["dex"], dc: { formula: "15" } });
       expect(wave.build.targetOverride.template).toMatchObject({ type: "cone", size: "30" });
       expect(wave.overrides).toMatchObject({ itemConsumeValue: "1" });
-      expect(wave.overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+      expect(hintMidiCompatible(wave)).toBe(false);
       expect(effect(axe, "Status: Prone").activityMatch).toBe("Crashing Wave");
       expect(axe.override.uses).toMatchObject({ max: "1", recovery: [{ period: "dawn" }] });
     }
@@ -13384,7 +13385,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 1 (2026-12-07)", (
     expect(names(needles)).toEqual(["Bind", "Release", "Escape Check", "Sew"]);
     expect(activity(needles, "Escape Check").build.checkOverride).toMatchObject({ ability: "str", dc: { formula: "13" } });
     expect(effect(needles, "Weaving Wasp Needles: Bound")).toMatchObject({ statuses: ["Restrained"], options: { durationSeconds: null } });
-    expect(needles.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false)).toBe(true);
+    expect(needles.additionalActivities.every((candidate: any) => hintMidiCompatible(candidate) === false)).toBe(true);
     const thrown = { type: "weapon", system: { properties: ["fin", "thr", "amm", "mgc"], ammunition: { type: "blowgunNeedle" } } };
     needles.override.func({ enricher: { data: thrown } });
     expect(thrown.system).toEqual({ properties: ["fin", "thr", "mgc"], ammunition: { type: "" } });
@@ -13409,7 +13410,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, W part 2 (2026-12-07)", (
   const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
-  const midiOff = (enricher: any) => enricher.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false);
+  const midiOff = (enricher: any) => enricher.additionalActivities.every((candidate: any) => hintMidiCompatible(candidate) === false);
 
   it("gives every webgrip bow a web shot and a spider summon on its own daily use", () => {
     const bow = named(ItemEnrichers.WebgripBow, "Webgrip Longbow", "weapon");
@@ -13569,7 +13570,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
   const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
-  const midiOff = (enricher: any) => enricher.additionalActivities.every((candidate: any) => candidate.overrides.data.midiProperties.otherActivityCompatible === false);
+  const midiOff = (enricher: any) => enricher.additionalActivities.every((candidate: any) => hintMidiCompatible(candidate) === false);
 
   it("gives each spite weapon an attack one point stronger, typed as the weapon, and leaves the root alone", () => {
     const dagger = named(ItemEnrichers.WeaponOfSpite, "Dagger of Spite", "weapon");
@@ -13636,7 +13637,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     expect(activity(arrow, "Acid Burn").build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, types: ["acid"] });
     expect(activity(arrow, "Acid Burn").overrides.noeffect).toBe(true);
     // the OverTime rolls the burn, so midi leaves it off the hit
-    expect(activity(arrow, "Acid Burn").overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(hintMidiCompatible(activity(arrow, "Acid Burn"))).toBe(false);
     const lit = effect(arrow, "Acidlight Ammunition: Lit");
     expect(lit.activityMatch).toBe("Lodge");
     expect(lit.changes.map((change: any) => change.key)).toEqual(["system.skills.ste.roll.mode", "token.light.dim"]);
@@ -13651,7 +13652,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     expect(mirror.activity).toMatchObject({ activationType: "reaction", addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "6" });
     expect(mirror.activity.data.damage).toMatchObject({ onSave: "half", parts: [{ number: 1, denomination: 8, scaling: { mode: "whole", number: 1 } }] });
     expect(names(mirror)).toEqual(["Shield"]);
-    expect(activity(mirror, "Shield").overrides.data.uses.recovery).toEqual([{ period: "sr", type: "recoverAll" }]);
+    expect(activity(mirror, "Shield").overrides.data.uses.recovery).toEqual([{ period: "sr", type: "recoverAll", formula: "" }]);
     const casts = await parsedCasts(ItemEnrichers.ArcaneMirror, ["Shield"]);
     expect(casts.Shield.activation).toMatchObject({ type: "reaction", override: true });
   });
@@ -13673,7 +13674,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     expect(boots.activity.data.damage.parts).toHaveLength(1);
     expect(names(boots)).toEqual(["Tear Free"]);
     // cursed boots can come off before they are ever attuned
-    expect(activity(boots, "Tear Free").overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(hintRequireMagic(activity(boots, "Tear Free"))).toBe(false);
     // the curse penalties come with the failed save, not with wearing the boots
     expect(boots.clearAutoEffects).toBe(true);
     expect(effect(boots, "Boots of Dendallen: Cursed")).toMatchObject({ activityMatch: "Curse", options: { transfer: false, expiry: null } });
@@ -13708,7 +13709,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     expect(midiOff(named(ItemEnrichers.BattleTax, "Battle Tax", "weapon"))).toBe(true);
     // the attack-visibility default skips attacks, so the crimson dagger states it
     const dagger = named(ItemEnrichers.BloodmageDagger, "Bloodmage Dagger", "weapon");
-    expect(activity(dagger, "Crimson Dagger").overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(activity(dagger, "Crimson Dagger"))).toBe(true);
     // one charge per rerolled die, up to the charges left
     expect(named(ItemEnrichers.AmuletOfEquilibrium, "Amulet of Equilibrium").activity.addConsumptionScalingMax).toBe("@item.uses.value");
   });
@@ -13756,7 +13757,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 1 (2026-12-07)", ()
     const staff = named(ItemEnrichers.BraidedQuarterstaff, "Braided Quarterstaff", "weapon");
     expect(activity(staff, "Escape the Rope").build.checkOverride).toMatchObject({ ability: "str", associated: ["ath"], dc: { formula: "15" } });
     // midi would otherwise attach the escape check to every staff hit
-    expect(activity(staff, "Escape the Rope").overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(hintMidiCompatible(activity(staff, "Escape the Rope"))).toBe(false);
   });
 
   it("enchants the unarmed strike for the bug smashers and poisons on a 20", () => {
@@ -13820,10 +13821,10 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
     expect(needle.init.type).toBe("attack");
     expect(needle.build).toMatchObject({ includeBaseDamage: true, generateConsumption: false });
     expect(needle.overrides).toMatchObject({ noConsumeTargets: true, data: { damage: { includeBase: true, parts: [{ number: 1, denomination: 4, types: ["piercing"] }] } } });
-    expect(needle.overrides.data.visibility).toBeUndefined();
+    expect(hintRequireMagic(needle)).toBeUndefined();
 
     const pick = named(ItemEnrichers.DirestoneDwarvenPick, "Direstone Dwarven Pick", "weapon");
-    expect(activity(pick, "Stonebreaker").overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(activity(pick, "Stonebreaker"))).toBe(true);
 
     // charges spent after the hit are a damage roll, so a miss spends nothing: one charge per die
     const rapier = named(ItemEnrichers.CinnabarRapier, "Cinnabar Rapier", "weapon");
@@ -13889,7 +13890,8 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
     expect(names(bow)).toEqual(["Pinning Shot", "Pin the Limb", "Escape the Tethers"]);
     const shot = activity(bow, "Pinning Shot");
     expect(shot.build.includeBaseDamage).toBe(false);
-    expect(shot.overrides).toMatchObject({ addItemConsume: true, data: { visibility: { requireMagic: true }, damage: { includeBase: false } } });
+    expect(shot.overrides).toMatchObject({ addItemConsume: true, data: { damage: { includeBase: false } } });
+    expect(hintRequireMagic(shot)).toBe(true);
     const doc = {
       name: "Couatl Herald's Reach (Longbow)",
       system: {
@@ -14015,7 +14017,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 2 (2026-12-07)", ()
       const weapon = named(Enricher, name, "weapon");
       const sides = weapon.additionalActivities.filter((candidate: any) => !["attack", "cast", "ddbmacro"].includes(candidate.init.type));
       expect(sides.length).toBeGreaterThan(0);
-      for (const side of sides) expect(side.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+      for (const side of sides) expect(hintMidiCompatible(side)).toBe(false);
     }
   });
 
@@ -14173,7 +14175,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", ()
     expect(blades.override.uses).toMatchObject({ max: "10", recovery: [{ period: "day", type: "formula", formula: "1d6 + 4" }] });
     expect(activity(blades, "Give").build.healingPart).toMatchObject({ number: 2, denomination: 6, types: ["temphp"] });
     expect(activity(blades, "Take").overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
-    for (const side of blades.additionalActivities) expect(side.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    for (const side of blades.additionalActivities) expect(hintMidiCompatible(side)).toBe(false);
   });
 
   it("spends any number of aegis charges and the harp's charges per spell level", async () => {
@@ -14228,15 +14230,15 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", ()
     expect(flail.activity.data.damage.parts).toEqual([]);
     expect(effect(flail, "Hcor'uk: Walloping")).toMatchObject({ type: "enchant", options: { transfer: true } });
     expect(activity(flail, "Wallop a Structure").overrides.data).toMatchObject({
-      visibility: { requireMagic: true },
       damage: { includeBase: true, parts: [{ number: 1, denomination: 8 }] },
     });
+    expect(hintRequireMagic(activity(flail, "Wallop a Structure"))).toBe(true);
     for (const [Enricher, name, attack] of [
       [ItemEnrichers.FireFire, "Fire Fire!", "Burning Bolt"],
       [ItemEnrichers.ForgemastersMight, "Forgemaster's Might (Maul)", "Iron Raze"],
       [ItemEnrichers.FrostGiantFork, "Frost Giant Fork", "Giant Bite"],
     ] as const) {
-      expect(activity(named(Enricher, name, "weapon"), attack).overrides.data.visibility, attack).toEqual({ requireMagic: true });
+      expect(hintRequireMagic(activity(named(Enricher, name, "weapon"), attack)), attack).toBe(true);
     }
     expect(effect(flail, "Hcor'uk: Prone").statuses).toEqual(["Prone"]);
     const halberd = named(ItemEnrichers.HalberdOfThePeacock, "Halberd of the Peacock", "weapon");
@@ -14316,11 +14318,11 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 3 (2026-12-07)", ()
     expect(axe.override.data.system.magicalBonus).toBeNull();
     const strike = activity(axe, "Hexed Strike");
     expect(strike.overrides.data.attack.bonus).toBe("1");
-    expect(strike.overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(strike)).toBe(true);
     expect(strike.overrides.data.damage).toMatchObject({ includeBase: true, parts: [{ custom: { formula: "1" }, types: ["slashing"] }] });
-    expect(activity(axe, "Hold the Hex").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    expect(hintMidiCompatible(activity(axe, "Hold the Hex"))).toBe(false);
     const lance = named(ItemEnrichers.HurricaneLance, "Hurricane Lance", "weapon");
-    for (const side of lance.additionalActivities) expect(side.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    for (const side of lance.additionalActivities) expect(hintMidiCompatible(side)).toBe(false);
   });
 
   it("gives the scarf and the box their container capacities", async () => {
@@ -14371,13 +14373,13 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 4 (2026-12-07)", ()
       [ItemEnrichers.NightstalkersKanabo, "Nightstalker's Kanabo", "Strike the Sleeper"],
     ] as const) {
       const weapon = named(Enricher, name, "weapon", "weapon", true);
-      expect(activity(weapon, strike).overrides.data.visibility, name).toEqual({ requireMagic: true });
+      expect(hintRequireMagic(activity(weapon, strike)), name).toBe(true);
       for (const side of weapon.additionalActivities.filter((candidate: any) => candidate.init.type !== "attack")) {
-        expect(side.overrides.data.midiProperties?.otherActivityCompatible, `${name}: ${side.init.name}`).toBe(false);
+        expect(hintMidiCompatible(side), `${name}: ${side.init.name}`).toBe(false);
       }
     }
     // a weapon without attunement keeps its strike visible
-    expect(activity(named(ItemEnrichers.IceSickle, "Ice Sickle", "weapon"), "Icy Strike").overrides.data.visibility).toBeUndefined();
+    expect(hintRequireMagic(activity(named(ItemEnrichers.IceSickle, "Ice Sickle", "weapon"), "Icy Strike"))).toBeUndefined();
   });
 
   it("moves the magma pick's every-hit fire onto an attunement-gated enchantment", () => {
@@ -14486,10 +14488,10 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 4 (2026-12-07)", ()
     const mask = named(ItemEnrichers.MaskOfDendallen, "Mask of Dendallen", "wondrous", "equipment", true);
     expect(mask.activity.data.visibility).toEqual({ requireMagic: false });
     for (const name of ["Curse: Rolled a 1", "Changed Voice"]) {
-      expect(activity(mask, name).overrides.data.visibility.requireMagic, name).toBe(false);
+      expect(hintRequireMagic(activity(mask, name)), name).toBe(false);
     }
     const periapt = named(ItemEnrichers.PeriaptOfReflection, "Periapt of Reflection", "wondrous", "equipment", true);
-    expect(activity(periapt, "Curse: Insecurity").overrides.data.visibility.requireMagic).toBe(false);
+    expect(hintRequireMagic(activity(periapt, "Curse: Insecurity"))).toBe(false);
   });
 
   it("skips the kanabo's sleep for exhaustion-immune creatures and sets the kraken escape at 5 feet", () => {
@@ -14582,9 +14584,9 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 5 (2026-12-07)", ()
       [ItemEnrichers.SlingOfTheTinyGiant, "Sling of the Tiny Giant", "Two Sizes Larger"],
     ] as const) {
       const weapon = named(Enricher, name, "weapon", "weapon", true);
-      expect(activity(weapon, strike).overrides.data.visibility, name).toEqual({ requireMagic: true });
+      expect(hintRequireMagic(activity(weapon, strike)), name).toBe(true);
       for (const side of weapon.additionalActivities.filter((candidate: any) => candidate.init.type !== "attack")) {
-        expect(side.overrides.data.midiProperties?.otherActivityCompatible, `${name}: ${side.init.name}`).toBe(false);
+        expect(hintMidiCompatible(side), `${name}: ${side.init.name}`).toBe(false);
       }
     }
     expect(activity(named(ItemEnrichers.RadiantDefender, "Radiant Defender", "weapon", "weapon", true), "Retaliating Strike").build.activationOverride.type).toBe("reaction");
@@ -14832,7 +14834,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 6 (2026-12-07)", ()
   it("keeps the net's escape check and the weapons' side activities off midi's hit path", () => {
     const net = named(ItemEnrichers.SundersludgeNet, "Sundersludge Net");
     expect(activity(net, "Escape Check").init.type).toBe("check");
-    const offMidi = (enricher: any, name: string) => activity(enricher, name).overrides.data.midiProperties.otherActivityCompatible;
+    const offMidi = (enricher: any, name: string) => hintMidiCompatible(activity(enricher, name));
     expect(offMidi(named(ItemEnrichers.Snuff, "Snuff", "weapon", "weapon", true), "Snuff Out the Light")).toBe(false);
     expect(offMidi(named(ItemEnrichers.Thwackstaff, "Thwackstaff", "weapon", "weapon", true), "Punishing Parry")).toBe(false);
     const flail = named(ItemEnrichers.ThunderousFlail, "Thunderous Flail", "weapon", "weapon", true);
@@ -14860,7 +14862,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 6 (2026-12-07)", ()
     expect(ItemEnrichers.Switch.ACTIVATE_ID).toBe(activity(rod, "Activate the Switch").init.id);
     expect(activity(rod, "Bark Armor").build.targetOverride.affects.type).toBe("self");
     expect(activity(rod, "Wisdom Strike").overrides.data.attack.type.value).toBe("");
-    expect(activity(rod, "Bark Armor").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    expect(hintMidiCompatible(activity(rod, "Bark Armor"))).toBe(false);
     const sling = { label: "Sling", typeValue: "simpleR", baseItem: "sling", number: 1, denomination: 4, damageType: "bludgeoning", properties: ["amm"], mastery: "slow", range: { value: 30, long: 120 }, attackType: "ranged" as const };
     const changes = rod.formChanges(sling);
     expect(changes).toEqual(expect.arrayContaining([
@@ -14874,20 +14876,20 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 6 (2026-12-07)", ()
 
   it("frees the net's throw and escape from attunement and keeps the acid gated", () => {
     const net = named(ItemEnrichers.SundersludgeNet, "Sundersludge Net", "wondrous", "equipment", true);
-    expect(activity(net, "Throw the Net").overrides.data.visibility.requireMagic).toBe(false);
-    expect(activity(net, "Escape Check").overrides.data.visibility.requireMagic).toBe(false);
-    expect(activity(net, "Touch the Net").overrides.data.visibility?.requireMagic).toBeUndefined();
+    expect(hintRequireMagic(activity(net, "Throw the Net"))).toBe(false);
+    expect(hintRequireMagic(activity(net, "Escape Check"))).toBe(false);
+    expect(hintRequireMagic(activity(net, "Touch the Net"))).toBeUndefined();
   });
 
   it("targets the shield's throws, sizes the quiver and times the wand's heroism hit points", () => {
     const shield = named(ItemEnrichers.StarmetalShield, "Starmetal Shield", "armor", "equipment", true);
     expect(activity(shield, names(shield)[0]).build.targetOverride.affects).toMatchObject({ count: "3", type: "any" });
-    expect(activity(shield, names(shield)[0]).overrides.data.visibility.requireMagic).toBe(true);
+    expect(hintRequireMagic(activity(shield, names(shield)[0]))).toBe(true);
     expect(named(ItemEnrichers.TethervineQuiver, "Tethervine Quiver", "wondrous", "container").override.data.system.capacity.count).toBe(20);
     const wand = named(ItemEnrichers.TalyardTheGreatsWandOfPower, "Talyard the Great's Wand of Power");
     expect(activity(wand, "Heroism: Temporary Hit Points").build.activationOverride.type).toBe("special");
     const timber = named(ItemEnrichers.Timber, "Timber", "weapon", "weapon", true);
-    expect(activity(timber, "Lose the Charges").overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    expect(hintMidiCompatible(activity(timber, "Lose the Charges"))).toBe(false);
   });
 });
 
@@ -14912,7 +14914,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 7 (2026-12-07)", ()
   const names = (enricher: any) => (enricher.additionalActivities ?? []).map((activity: any) => activity.init?.name);
   const activity = (enricher: any, name: string) => enricher.additionalActivities.find((candidate: any) => candidate.init?.name === name);
   const effect = (enricher: any, name: string) => enricher.effects.find((candidate: any) => candidate.name === name);
-  const offMidi = (enricher: any, name: string) => activity(enricher, name).overrides.data.midiProperties.otherActivityCompatible;
+  const offMidi = (enricher: any, name: string) => hintMidiCompatible(activity(enricher, name));
 
   it("moves voltedge's extra die onto an attunement-gated enchantment and builds its beam", () => {
     const sword = named(ItemEnrichers.Voltedge, "Voltedge (Longsword)", "weapon", "weapon", true);
@@ -15027,7 +15029,7 @@ describe("The Griffon's Saddlebag: Book One item pass, batch 7 (2026-12-07)", ()
     expect(named(ItemEnrichers.WebgripRucksack, "Webgrip Rucksack", "wondrous", "container").override.data.system.capacity).toMatchObject({ volume: { value: 8 }, weight: { value: 80 } });
     const helm = named(ItemEnrichers.VancianHelm, "Vancian Helm", "wondrous", "equipment", true);
     expect(helm.activity.data.visibility.requireMagic).toBe(false);
-    expect(activity(helm, "Overload").overrides.data.visibility.requireMagic).toBe(false);
+    expect(hintRequireMagic(activity(helm, "Overload"))).toBe(false);
     const trident = named(ItemEnrichers.TridentOfTheHydra, "Trident of the Hydra", "weapon", "weapon");
     expect(activity(trident, "Hydra Throw").build.generateRange).toBe(false);
     const vigilus = named(ItemEnrichers.Vigilus, "Vigilus", "weapon", "weapon", true);
@@ -15123,7 +15125,7 @@ describe("Item pass loop-back fixes, set 10 (2026-12-08)", () => {
     const [heal] = axe.additionalActivities;
     expect(heal.init).toMatchObject({ type: "heal", name: "Executioner's Temporary Hit Points" });
     expect(heal.build.healingPart).toMatchObject({ bonus: "0", types: ["temphp"] });
-    expect(heal.overrides.data.midiProperties.otherActivityCompatible).toBe(false);
+    expect(hintMidiCompatible(heal)).toBe(false);
     expect(heal.build.targetOverride.affects.type).toBe("self");
     const activities: Record<string, any> = {
       attack: { type: "attack", name: "" },

@@ -3,6 +3,7 @@
  * MonkeyDM).
  */
 import * as ItemEnrichers from "../../../src/parser/enrichers/item/_module";
+import { hintMidiCompatible, hintRequireMagic } from "../../_fixtures/ddb/activityHints";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import { itemActivityId } from "../../../src/parser/enrichers/item/_ItemActivities";
@@ -114,7 +115,7 @@ describe("small partner books item pass, first set (2026-12-06)", () => {
     expect(check(named(ItemEnrichers.TheKingInYellow, "The King in Yellow", 200))).toMatchObject({ ability: "cha", associated: ["prf"], dc: { formula: "15" } });
     // the check is how the tome is attuned, so it is usable before attunement
     const dzyanCheck = named(ItemEnrichers.BookOfDzyan, "Book of Dzyan", 200).additionalActivities.find((activity: any) => activity.init.name === "Attunement Check");
-    expect(dzyanCheck.overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(hintRequireMagic(dzyanCheck)).toBe(false);
     const hsan = named(ItemEnrichers.SevenCrypticalBooksOfHsan, "Seven Cryptical Books of Hsan", 200);
     expect(hsan.effects[0]).toMatchObject({ options: { transfer: true, disabled: true } });
     const king = named(ItemEnrichers.TheKingInYellow, "The King in Yellow", 200);
@@ -863,9 +864,9 @@ describe("small partner books item pass, fifth set (2026-12-06)", () => {
     expect(bokken("Bonze's Bokken, Wind Ripper Greatsword (Rare)").attack.ability).toBe("str");
     expect(bokken("Bonze's Bokken, Wind Ripper Greatsword (Rare)").visibility.requireMagic).toBe(true);
     const vines = named(ItemEnrichers.OvergrownBarkshield, "Overgrown Barkshield (Rare)", 224).additionalActivities[0];
-    expect(vines.overrides.data.visibility.requireMagic).toBe(true);
+    expect(hintRequireMagic(vines)).toBe(true);
     const tentacles = named(ItemEnrichers.ViscousSymbiote, "Viscous Symbiote (Legendary)", 224).additionalActivities[2];
-    expect(tentacles.overrides.data.visibility.requireMagic).toBe(true);
+    expect(hintRequireMagic(tentacles)).toBe(true);
     const claws = effect(named(ItemEnrichers.ViscousSymbiote, "Viscous Symbiote (Very Rare)", 224), "Claws");
     expect(claws.changes.find((change: any) => change.key === "system.damage.base.custom.formula").value).toBe("2d4 + @mod");
     expect(claws.changes.find((change: any) => change.key === "activities[attack].attack.ability").value).toBe("str");
@@ -950,8 +951,8 @@ describe("small partner books item pass, fifth set (2026-12-06)", () => {
     expect(wristbow.additionalActivities.map((activity: any) => activity.init?.name ?? activity.overrides.name))
       .toEqual(["Quickshot", "Reload (Action)", "Reload (Bonus Action)"]);
     expect(wristbow.additionalActivities[2].overrides).toMatchObject({ addItemConsume: true, itemConsumeValue: "-@item.uses.spent" });
-    expect(wristbow.additionalActivities[2].overrides.data.visibility.requireMagic).toBe(false);
-    expect(wristbow.additionalActivities[0].overrides.data.visibility.requireMagic).toBe(true);
+    expect(hintRequireMagic(wristbow.additionalActivities[2])).toBe(false);
+    expect(hintRequireMagic(wristbow.additionalActivities[0])).toBe(true);
     const bokken = named(ItemEnrichers.BonzesBokkenWindRipper, "Bonze's Bokken, Wind Ripper Rapier (Legendary)", 224, {}, "weapon");
     const fly = bokken.additionalActivities.find((activity: any) => activity.init?.name === "Fly");
     expect(fly.overrides.data.range.units).toBe("self");
@@ -1055,7 +1056,7 @@ describe("small partner books item pass, sixth set (2026-12-06)", () => {
     const tree = named(ItemEnrichers.GrievingTree, "Grieving Tree", 225).additionalActivities;
     const free = tree.find((activity: any) => activity.init?.name === "Free a Prisoner");
     const wounds = tree.find((activity: any) => activity.init?.name === "Freeing Wounds");
-    expect([free.overrides.data.visibility.requireMagic, wounds.overrides.data.visibility.requireMagic]).toEqual([false, false]);
+    expect([hintRequireMagic(free), hintRequireMagic(wounds)]).toEqual([false, false]);
     expect(free.build.targetOverride.affects.special).toMatch(/^The rescuer/);
     const helm = named(ItemEnrichers.HelmOfTheSentinel, "Helm of the Sentinel", 225).additionalActivities[0];
     expect([helm.init.name, helm.build.spellOverride.spellbook]).toEqual(["Counterspell Ward: Trigger", false]);
@@ -1427,7 +1428,7 @@ describe("small partner books item pass, ninth set (2026-12-06)", () => {
     const armor = item("Frozen Studded Leather Armor");
     expect([armor.type, armor.activity.name, armor.effects[0].name]).toEqual(["save", "Freeze the Attacker", "Frozen (DC 15)"]);
     const maul = item("Dazing Maul", "weapon");
-    expect(maul.additionalActivities[0].overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(hintMidiCompatible(maul.additionalActivities[0])).toBe(false);
     expect([maul.type, maul.activity, names(maul)]).toEqual([null, null, ["Daze"]]);
     const charm = item("Charm of Swarms");
     // the 5 feet limits who can be set burning, not the later damage
@@ -1510,7 +1511,7 @@ describe("small partner books item pass, ninth set (2026-12-06)", () => {
     expect(armor.activity.data.healing.custom).toEqual({ enabled: true, formula: "@scaling" });
     expect(armor.additionalActivities[0].overrides.addConsumptionScalingMax).toBe("@item.uses.value");
     // the charges drain whether or not the wearer is attuned
-    expect(armor.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: false });
+    expect(hintRequireMagic(armor.additionalActivities[0])).toBe(false);
     const potion = mod(ItemEnrichers.TrollbloodPotion, "Trollblood Potion");
     expect(potion.type).toBe("enchant");
     expect(potion.override.spendOwnQuantity).toBe(true);
@@ -1551,9 +1552,9 @@ describe("small partner books item pass, ninth set (2026-12-06)", () => {
     bow.override.func({ enricher: { data: bowData } });
     expect(bowData.system.damage.base.types).toEqual(["piercing"]);
     expect(Object.values(bowData.flags.dnd5e.last)[0]).toEqual({ ammunition: "" });
-    expect(bow.additionalActivities[1].overrides.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(hintMidiCompatible(bow.additionalActivities[1])).toBe(false);
     expect(names(bow)).toEqual(["Spectral Shot", "Ghost Sight"]);
-    expect(bow.additionalActivities[0].overrides.data.visibility).toEqual({ requireMagic: true });
+    expect(hintRequireMagic(bow.additionalActivities[0])).toBe(true);
   });
 
   it("gives the Grim Hollow gear its throws, nets and shields", async () => {
@@ -1735,7 +1736,7 @@ describe("small partner books item pass, tenth set (2026-12-07)", () => {
 
     const blade = gh(ItemEnrichers.ShadowsteelWeapon, "Shadowsteel Scimitar", "weapon");
     expect(names(blade)).toEqual(["Shadowsteel Agony", "Shadowsteel Backlash"]);
-    expect(blade.additionalActivities.every((activity: any) => activity.overrides.data.visibility.requireMagic)).toBe(true);
+    expect(blade.additionalActivities.every((activity: any) => hintRequireMagic(activity))).toBe(true);
     expect(effect(blade, "Shadowsteel Agony: Stunned").options).toMatchObject({ durationSeconds: 12, expiry: "targetEnd" });
     expect(blade.additionalActivities[0].overrides.data.duration).toMatchObject({ units: "inst" });
     const breakers = blade.effects.filter((candidate: any) => candidate.name === "Shadowsteel: Armor Breaker");
