@@ -36,8 +36,11 @@ DDBMonster.prototype.parseOutInnateSpells = function(this: DDBMonster, text: str
   if (!innateMatch && !atWillMatch) {
     const mephitMatch = text.match(/(\d+)\/(\w+)(?:.*)?cast (.*),/i);
     if (mephitMatch) {
-      const spell = mephitMatch[3].trim();
-      this.spellList.innate.push({ name: spell, type: mephitMatch[2], value: mephitMatch[1], innate: this.spellList.innateMatch });
+      // "can cast the arcane eye spell," names the spell inside "the ... spell", keeping a
+      // qualifier straight after it ("(spell save DC 13)") but not a purpose ("to contact ...")
+      const spell = mephitMatch[3].trim().replace(/^the (.+?) spell\b( \([^)]*\))?.*$/i, "$1$2");
+      // a count per day is an innate use whether or not an Innate Spellcasting heading came first
+      this.spellList.innate.push({ name: spell, type: mephitMatch[2], value: mephitMatch[1], innate: true });
     }
   }
 };

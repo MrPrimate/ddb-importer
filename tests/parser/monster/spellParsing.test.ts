@@ -76,6 +76,21 @@ describe("DDBMonster.prototype.parseOutInnateSpells", () => {
     expect(mock.spellList.innate[0]).toMatchObject({ name: "fog cloud", type: "day", value: "1" });
   });
 
+  it("mephit fallback reads the spell named inside 'the ... spell'", () => {
+    const mock = makeSpellMock({ spellList: { innate: [], atwill: [], innateMatch: false, edgeCases: [] } });
+    parseOutInnateSpells.call(mock, "Haste (2/Day). The test sage can cast the haste spell (spell save DC 12), needing no material components.");
+
+    expect(mock.spellList.innate).toHaveLength(1);
+    expect(mock.spellList.innate[0]).toMatchObject({ name: "haste (spell save DC 12)", type: "Day", value: "2", innate: true });
+  });
+
+  it("mephit fallback drops the purpose after 'the ... spell'", () => {
+    const mock = makeSpellMock({ spellList: { innate: [], atwill: [], innateMatch: false, edgeCases: [] } });
+    parseOutInnateSpells.call(mock, "Scrying (1/Day). The test sage can cast the scrying spell to watch a distant rival, needing no material components.");
+
+    expect(mock.spellList.innate[0]).toMatchObject({ name: "scrying", type: "Day", value: "1", innate: true });
+  });
+
   it("no match leaves lists unchanged", () => {
     const mock = makeSpellMock({ spellList: { innate: [], atwill: [], innateMatch: false, edgeCases: [] } });
     parseOutInnateSpells.call(mock, "The creature has no spells.");
