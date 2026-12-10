@@ -1855,6 +1855,10 @@ describe("DDBDescriptions monster magic wordings", () => {
     ["The warden's slam attacks are treated as magical for the purpose of bypassing resistance.", ["slam"]],
     ["Until the start of the warden's next turn, the target's attacks are treated as magical.", []],
     ["The warden touches an ally. The ally's attacks are treated as magical.", []],
+    ["In the warden's grip, its maul is magical and hits harder.", ["maul"]],
+    ["The warden's attacks with its Ember Pike are magical.", ["ember pike"]],
+    ["The warden's breath fills the room, and its area is magical darkness.", []],
+    ["The warden's weapon attacks are magical, and its blade is magical.", ["weapon", "blade"]],
   ])("reads the attacks a trait makes magical: %s", (text, scopes) => {
     expect(DDBDescriptions.magicalAttackScopes(text)).toEqual(scopes);
   });

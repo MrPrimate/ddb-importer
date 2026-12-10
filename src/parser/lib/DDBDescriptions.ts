@@ -2481,7 +2481,8 @@ export default class DDBDescriptions {
    * as magical and adamantine"). Returns the lower-case word(s) naming the attacks: "weapon",
    * "unarmed", an attack's name, or "" for all of its attacks. Conditional sentences ("While ...",
    * "If ..."), a timed grant ("until the start of its next turn", "for 1 minute") and another
-   * creature's attacks ("the target's attacks are treated as magical") are left out.
+   * creature's attacks ("the target's attacks are treated as magical") are left out. A named weapon
+   * ("its club is magical") gives that weapon's name.
    */
   static magicalAttackScopes(text: string, material: "magical" | "adamantine" = "magical"): string[] {
     const scopes = new Set<string>();
@@ -2494,6 +2495,14 @@ export default class DDBDescriptions {
         const owner = sentence.slice(0, match.index).trim().split(/\s+/).pop() ?? "";
         if ((/^(?:targets?|creatures?|ally|allies|enem(?:y|ies)|foes?)$/i).test(owner)) continue;
         scopes.add(match[1].trim().toLowerCase());
+      }
+      // a named weapon rather than its attacks ("its club is magical", "attacks with its Antler
+      // Glaive are magical"); the clause has to end there, so "its area is magical darkness" is left
+      const weapon = new RegExp(`\\b(?:its|his|her|their)\\s+((?:[\\w-]+ ){0,2}?[\\w-]+) (?:is|are) (?:considered |treated as )?${quality}(?=[.,;]| and\\b| for\\b|$)`, "gi");
+      for (const match of sentence.matchAll(weapon)) {
+        const name = match[1].trim().toLowerCase();
+        if ((/\b(?:attacks|strikes)$/).test(name)) continue;
+        scopes.add(name);
       }
     }
     return Array.from(scopes);
