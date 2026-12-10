@@ -146,6 +146,18 @@ global {
     midiHealingReaction?: boolean;
     midiSaveReaction?: boolean;
     midiUseCondition?: string;
+    /**
+     * midi-qol runs an item's other compatible activities (saves, damage, utilities) after each
+     * attack hit with it; false keeps this one off that path. Written whether or not midi is active.
+     */
+    midiOtherActivityCompatible?: boolean;
+
+    // Visibility
+    /**
+     * Hide the activity until the item is attuned (dnd5e derives requireAttunement from it), or with
+     * false show it unattuned despite the attunement default an attunement item's activities get.
+     */
+    requireMagic?: boolean;
 
     // Attack
     flatAttack?: string;
@@ -178,6 +190,67 @@ global {
     addSpellUuid?: string;
     /** Fall back to the other ruleset's printing when the feature's ruleset has none (Snare is 2014 only). */
     addSpellUuidAnyRules?: boolean;
+  }
+
+  // -- Activity Shapes (data/ActivityShapes.ts) -------------------------------
+
+  /** An activity's own duration; `value` and `special` default to "", `override` to true. */
+  interface IActivityDurationShape {
+    units: TDurationUnit;
+    value?: string | null;
+    special?: string;
+    /** omitted from the shape unless given */
+    concentration?: boolean;
+    override?: boolean;
+  }
+
+  /** An activity's own range; `value` defaults to null, `special` to "", `override` to true. */
+  interface IActivityRangeShape {
+    units: TDistanceUnit;
+    value?: string | number | null;
+    special?: string;
+    override?: boolean;
+  }
+
+  /** A utility activity's roll; `name` defaults to "", `prompt` to false, `visible` to true. */
+  interface IActivityRollShape {
+    formula: string;
+    name?: string;
+    prompt?: boolean;
+    visible?: boolean;
+  }
+
+  /**
+   * An activity's own limited uses. With a `period` they recover on it (`recoverAll` unless
+   * `type` says otherwise); without one they never recover.
+   */
+  interface IActivityUsesShape {
+    max: string;
+    spent?: number;
+    period?: TLimitedUsePeriod;
+    type?: "recoverAll" | "loseAll" | "formula";
+    formula?: string;
+  }
+
+  /** A save; a fixed `dc` formula, a `calculation` ("spellcasting", an ability key), or both. */
+  type TActivitySaveShape = { ability: string | string[] } & (
+    | { dc: string | number; calculation?: string }
+    | { calculation: string; dc?: string | number }
+  );
+
+  /**
+   * An activity's own target; `count` defaults to "", `choice` to false, `special` to "",
+   * `override` to true. `template` fields are laid over an empty template.
+   */
+  interface IActivityTargetShape {
+    type: TTarget;
+    count?: string;
+    choice?: boolean;
+    special?: string;
+    template?: NonNullable<I5eSystemTargetData["template"]>;
+    /** omitted from the shape unless given */
+    prompt?: boolean;
+    override?: boolean;
   }
 
   // -- Magical Bonus ----------------------------------------------------------

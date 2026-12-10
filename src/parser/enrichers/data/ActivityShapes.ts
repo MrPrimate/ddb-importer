@@ -1,0 +1,116 @@
+/**
+ * Builders for the dnd5e activity data blocks enrichers write by hand: duration, range, roll,
+ * uses, save and target. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
+ * data model is made here rather than in every enricher.
+ *
+ * Duration, range and target default to `override: true`. dnd5e's `_setOverride` lays a spell's
+ * own duration, range and target (and a weapon's range) over any activity block without it, so a
+ * block an enricher writes is the activity's own unless the caller passes `override: false`.
+ *
+ * Imports nothing: it sits in DDBEnricherData's leaf-only import closure.
+ */
+
+/** The empty template dnd5e stores on a target with no area. */
+function emptyTemplate(): NonNullable<I5eSystemTargetData["template"]> {
+  return { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" };
+}
+
+export function activityDuration({
+  units, value = "", special = "", concentration, override = true,
+}: IActivityDurationShape): I5eActivityDuration {
+  return {
+    value,
+    units,
+    special,
+    ...(concentration === undefined ? {} : { concentration }),
+    override,
+  };
+}
+
+/** An instantaneous duration, the activity's own. */
+export function instantDuration(): I5eActivityDuration {
+  return activityDuration({ units: "inst" });
+}
+
+/** A special duration described by `special` ("Until you finish a Long Rest"). */
+export function specialDuration(special: string): I5eActivityDuration {
+  return activityDuration({ units: "spec", special });
+}
+
+/** A permanent duration, the activity's own. */
+export function permanentDuration(): I5eActivityDuration {
+  return activityDuration({ units: "perm" });
+}
+
+export function activityRange({
+  units, value = null, special = "", override = true,
+}: IActivityRangeShape): I5eActivityRange {
+  return { value, units, special, override };
+}
+
+/** The user's own space. */
+export function selfRange(): I5eActivityRange {
+  return activityRange({ units: "self" });
+}
+
+export function touchRange(): I5eActivityRange {
+  return activityRange({ units: "touch" });
+}
+
+/** A range described by `special` ("the creature hit", "a creature you can see"). */
+export function specialRange(special: string): I5eActivityRange {
+  return activityRange({ units: "spec", special });
+}
+
+/** A distance in feet. */
+export function feetRange(value: string | number): I5eActivityRange {
+  return activityRange({ units: "ft", value });
+}
+
+export function activityRoll({
+  formula, name = "", prompt = false, visible = true,
+}: IActivityRollShape): I5eActivityRoll {
+  return { prompt, visible, formula, name };
+}
+
+export function activityUses({
+  max, spent = 0, period, type = "recoverAll", formula = "",
+}: IActivityUsesShape): I5eSystemLimitedUses {
+  return {
+    spent,
+    max,
+    recovery: period ? [{ period, type, formula }] : [],
+  };
+}
+
+export function activitySave(shape: TActivitySaveShape): I5eActivitySave {
+  return {
+    ability: Array.isArray(shape.ability) ? [...shape.ability] : [shape.ability],
+    dc: {
+      calculation: shape.calculation ?? "",
+      formula: shape.dc === undefined ? "" : `${shape.dc}`,
+    },
+  };
+}
+
+export function activityTarget({
+  type, count = "", choice = false, special = "", template, prompt, override = true,
+}: IActivityTargetShape): I5eActivityTarget {
+  return {
+    override,
+    affects: { type, count, choice, special },
+    template: { ...emptyTemplate(), ...(template ?? {}) },
+    ...(prompt === undefined ? {} : { prompt }),
+  };
+}
+
+/** The user alone. */
+export function selfTarget(): I5eActivityTarget {
+  return activityTarget({ type: "self" });
+}
+
+/** `count` creatures (one by default), with no area. */
+export function creatureTarget(count = "1"): I5eActivityTarget {
+  return activityTarget({ type: "creature", count });
+}

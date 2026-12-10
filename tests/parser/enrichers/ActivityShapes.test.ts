@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+import {
+  activityDuration,
+  activityRange,
+  activityRoll,
+  activitySave,
+  activityTarget,
+  activityUses,
+  creatureTarget,
+  feetRange,
+  instantDuration,
+  permanentDuration,
+  selfRange,
+  selfTarget,
+  specialDuration,
+  specialRange,
+  touchRange,
+} from "../../../src/parser/enrichers/data/ActivityShapes";
+
+// The shapes below are the literal blocks enrichers write by hand today, so swapping a literal for
+// its builder leaves the generated activity unchanged.
+
+describe("ActivityShapes durations", () => {
+  it("instantDuration is the common hand-written instantaneous block", () => {
+    expect(instantDuration()).toEqual({ value: "", units: "inst", special: "", override: true });
+  });
+
+  it("specialDuration and permanentDuration fill special and units", () => {
+    expect(specialDuration("Until you finish a Long Rest")).toEqual({
+      value: "", units: "spec", special: "Until you finish a Long Rest", override: true,
+    });
+    expect(permanentDuration()).toEqual({ value: "", units: "perm", special: "", override: true });
+  });
+
+  it("activityDuration keeps the given value and adds concentration only when given", () => {
+    expect(activityDuration({ units: "minute", value: "10" })).toEqual({
+      value: "10", units: "minute", special: "", override: true,
+    });
+    expect(activityDuration({ units: "minute", value: "1", concentration: true })).toEqual({
+      value: "1", units: "minute", special: "", concentration: true, override: true,
+    });
+    expect(activityDuration({ units: "inst", concentration: false })).toHaveProperty("concentration", false);
+  });
+
+  it("activityDuration can leave the block to a spell's own duration", () => {
+    expect(activityDuration({ units: "hour", value: "1", override: false })).toHaveProperty("override", false);
+  });
+});
+
+describe("ActivityShapes ranges", () => {
+  it("selfRange, touchRange and specialRange own their block", () => {
+    expect(selfRange()).toEqual({ value: null, units: "self", special: "", override: true });
+    expect(touchRange()).toEqual({ value: null, units: "touch", special: "", override: true });
+    expect(specialRange("the creature hit")).toEqual({
+      value: null, units: "spec", special: "the creature hit", override: true,
+    });
+  });
+
+  it("feetRange and activityRange keep the value as given", () => {
+    expect(feetRange("30")).toEqual({ value: "30", units: "ft", special: "", override: true });
+    expect(feetRange(60)).toEqual({ value: 60, units: "ft", special: "", override: true });
+    expect(activityRange({ units: "mi", value: "1", override: false })).toEqual({
+      value: "1", units: "mi", special: "", override: false,
+    });
+  });
+});
+
+describe("ActivityShapes rolls and uses", () => {
+  it("activityRoll defaults to an unprompted, visible roll", () => {
+    expect(activityRoll({ formula: "1d20", name: "Destruction Check" })).toEqual({
+      prompt: false, visible: true, formula: "1d20", name: "Destruction Check",
+    });
+    expect(activityRoll({ formula: "1d4", visible: false })).toEqual({
+      prompt: false, visible: false, formula: "1d4", name: "",
+    });
+  });
+
+  it("activityUses recovers only with a period", () => {
+    expect(activityUses({ max: "1" })).toEqual({ spent: 0, max: "1", recovery: [] });
+    expect(activityUses({ max: "3", period: "dawn" })).toEqual({
+      spent: 0, max: "3", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }],
+    });
+    expect(activityUses({ max: "1d6", period: "lr", type: "formula", formula: "1d6", spent: 2 })).toEqual({
+      spent: 2, max: "1d6", recovery: [{ period: "lr", type: "formula", formula: "1d6" }],
+    });
+  });
+});
+
+describe("ActivityShapes saves", () => {
+  it("activitySave takes a fixed DC as the formula with no calculation", () => {
+    expect(activitySave({ ability: "wis", dc: 15 })).toEqual({
+      ability: ["wis"], dc: { calculation: "", formula: "15" },
+    });
+  });
+
+  it("activitySave takes a calculation with an empty formula", () => {
+    expect(activitySave({ ability: ["str", "dex"], calculation: "spellcasting" })).toEqual({
+      ability: ["str", "dex"], dc: { calculation: "spellcasting", formula: "" },
+    });
+  });
+
+  it("activitySave does not share the caller's ability array", () => {
+    const abilities = ["con"];
+    const save = activitySave({ ability: abilities, dc: "13" });
+    save.ability!.push("str");
+    expect(abilities).toEqual(["con"]);
+  });
+});
+
+describe("ActivityShapes targets", () => {
+  it("selfTarget and creatureTarget own their block with an empty template", () => {
+    const empty = { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" };
+    expect(selfTarget()).toEqual({
+      override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: empty,
+    });
+    expect(creatureTarget()).toEqual({
+      override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: empty,
+    });
+    expect(creatureTarget("2").affects).toEqual({ type: "creature", count: "2", choice: false, special: "" });
+  });
+
+  it("activityTarget lays the template over an empty one and adds prompt only when given", () => {
+    const target = activityTarget({ type: "creature", template: { type: "radius", size: "20" }, prompt: false });
+    expect(target.template).toEqual({
+      count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft",
+    });
+    expect(target.prompt).toBe(false);
+    expect(selfTarget()).not.toHaveProperty("prompt");
+  });
+});
+
+describe("ActivityShapes returns fresh objects", () => {
+  it("never hands two callers the same object", () => {
+    const first = instantDuration();
+    first.units = "minute";
+    expect(instantDuration().units).toBe("inst");
+    const target = selfTarget();
+    target.template!.type = "radius";
+    expect(selfTarget().template!.type).toBe("");
+  });
+});
