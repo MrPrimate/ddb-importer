@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activityDuration,
+  durationPatch,
   activityRange,
   activityRoll,
   activitySave,
@@ -45,6 +46,11 @@ describe("ActivityShapes durations", () => {
   it("activityDuration adds expiry only when given", () => {
     expect(activityDuration({ units: "minute", value: "1" })).not.toHaveProperty("expiry");
     expect(activityDuration({ units: "minute", value: "1", expiry: "turnEnd" })).toHaveProperty("expiry", "turnEnd");
+  });
+
+  it("durationPatch writes only the fields given", () => {
+    expect(durationPatch({ value: "1", units: "minute" })).toEqual({ value: "1", units: "minute" });
+    expect(durationPatch({ units: "hour", concentration: true, special: undefined })).toEqual({ units: "hour", concentration: true });
   });
 
   it("activityDuration can leave the block to a spell's own duration", () => {

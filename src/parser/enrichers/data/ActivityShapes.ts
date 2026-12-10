@@ -29,6 +29,20 @@ export function activityDuration({
   };
 }
 
+/** The fields of `fields` that are not undefined. */
+function definedFields<T extends object>(fields: T): T {
+  return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)) as T;
+}
+
+/**
+ * Only the duration fields given, nothing defaulted, for a block in `overrides.data`, which is
+ * merged over the parsed duration: the fields left out keep their parsed values (a parsed `special`,
+ * or no `override`, so a spell's own duration still applies).
+ */
+export function durationPatch(fields: TActivityDurationPatch): I5eActivityDuration {
+  return definedFields({ ...fields });
+}
+
 /** An instantaneous duration, the activity's own. */
 export function instantDuration(): I5eActivityDuration {
   return activityDuration({ units: "inst" });

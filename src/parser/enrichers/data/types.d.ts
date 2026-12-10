@@ -206,6 +206,9 @@ global {
     override?: boolean;
   }
 
+  /** Some of an activity's duration fields, merged over the parsed duration (`durationPatch`). */
+  type TActivityDurationPatch = Partial<IActivityDurationShape>;
+
   /** An activity's own range; `value` defaults to null, `special` to "", `override` to true. */
   interface IActivityRangeShape {
     units: TDistanceUnit;
