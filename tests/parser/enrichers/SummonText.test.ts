@@ -107,6 +107,11 @@ describe("names with no residue", () => {
     expect(names("The test hag disgorges a swarm of rats, which occupies the same space as the hag.")).toEqual(["1 Swarm of Rats"]);
   });
 
+  it("read creatures that arise in unoccupied spaces, past a book note", () => {
+    expect(names("The test herder pulls spirits from below; 1d4 wisp;wisps (without their light; see the Big Book ) arise in unoccupied spaces within 20 feet of it."))
+      .toEqual(["1d4 Wisp"]);
+  });
+
   it("read a creature the monster regurgitates", () => {
     expect(names("The test horror regurgitates a gibbering mouther in an unoccupied space within 5 feet of it.")).toEqual(["1 Gibbering Mouther"]);
   });

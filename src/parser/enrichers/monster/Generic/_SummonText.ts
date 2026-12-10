@@ -164,7 +164,7 @@ export function parseSummon(source: string, selfName = "") {
   let tagged = false;
 
   // "twelve skeletons rise from its remains" when the monster drops to 0 hit points
-  const appearing = /\bappears? in (?:an? |the )?(?:nearest )?unoccupied|\bappear in unoccupied|\barrives?\b|\brises? from (?:its|the) remains\b/i;
+  const appearing = /\b(?:appears?|arises?) in (?:an? |the )?(?:nearest )?unoccupied|\barrives?\b|\brises? from (?:its|the) remains\b/i;
 
   let foundAt = -1;
   for (const [index, sentence] of sentences.entries()) {
