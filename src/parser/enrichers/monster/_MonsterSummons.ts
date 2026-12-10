@@ -1,4 +1,6 @@
-import { CompendiumHelper, logger, utils } from "../../../lib/_module";
+import CompendiumHelper from "../../../lib/CompendiumHelper";
+import logger from "../../../lib/Logger";
+import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { findInMonsterBatch, findInMonsterBatchById, monsterNameKey } from "../../monster/batch";
 
