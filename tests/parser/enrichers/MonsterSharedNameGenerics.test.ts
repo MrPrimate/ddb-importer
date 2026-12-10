@@ -93,6 +93,14 @@ import ViolateCorpse from "../../../src/parser/enrichers/monster/Dybbuk/ViolateC
 import DragonWings from "../../../src/parser/enrichers/monster/Zindar/DragonWings";
 import InfernalCrossbow from "../../../src/parser/enrichers/monster/Orthon/InfernalCrossbow";
 import InvokeCurse from "../../../src/parser/enrichers/monster/Acererak/InvokeCurse";
+import QuiveringPalm from "../../../src/parser/enrichers/monster/Hlam/QuiveringPalm";
+import Dragonborn from "../../../src/parser/enrichers/monster/Valetta/Dragonborn";
+import Deformed from "../../../src/parser/enrichers/monster/DeformedDuergar/Deformed";
+import ElementalGem from "../../../src/parser/enrichers/monster/KaevjaCynavern/ElementalGem";
+import CloakOfShadows from "../../../src/parser/enrichers/monster/VictoroCassalanter/CloakOfShadows";
+import ArcaneRecovery from "../../../src/parser/enrichers/monster/HalasterBlackcloak/ArcaneRecovery";
+import YagnolothLifeLeech from "../../../src/parser/enrichers/monster/Yagnoloth/LifeLeech";
+import TrackerLifeLeech from "../../../src/parser/enrichers/monster/SlitheringTracker/LifeLeech";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1927,5 +1935,130 @@ describe("Acererak InvokeCurse", () => {
     e.document = { system: { activities: {} }, effects: [curse] };
     await e.cleanup();
     expect(curse.system.changes).toEqual([]);
+  });
+});
+
+describe("Hlam QuiveringPalm", () => {
+  const text = "Test Strike. Hit: a save follows. On a failed save, the target is reduced to 0 hit points. On a successful save, the target takes 11 (2d10) necrotic damage. Nothing more happens.";
+
+  it("moves the damage off the hit and the save onto its own success activity", async () => {
+    const e = feature(QuiveringPalm, "Quivering Palm", text);
+    expect(e.keepParsedActivities).toBe(true);
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Damage on a Successful Save", id: "ddbQuiverPalmSuc", type: "damage" });
+    expect(extra.init?.id).toHaveLength(16);
+    expect(extra.build?.damageParts).toMatchObject([{ number: 2, denomination: 10, types: ["necrotic"] }]);
+    const attack: Record<string, any> = { type: "attack", damage: { parts: [{ number: 2, denomination: 10 }] } };
+    const save: Record<string, any> = { type: "save", damage: { onSave: "none", parts: [{ number: 2, denomination: 10 }] } };
+    e.document = { system: { activities: { attack, save } }, effects: [] };
+    await e.cleanup();
+    expect(attack.damage.parts).toEqual([]);
+    expect(save.damage.parts).toEqual([]);
+  });
+
+  it("leaves an ordinary save-for-half touch alone", async () => {
+    const e = feature(QuiveringPalm, "Quivering Palm", "Test Strike. Hit: a save, taking 11 (2d10) necrotic damage on a failure, or half on a success.");
+    expect(e.additionalActivities).toEqual([]);
+    const save: Record<string, any> = { type: "save", damage: { onSave: "half", parts: [{ number: 2 }] } };
+    e.document = { system: { activities: { save } }, effects: [] };
+    await e.cleanup();
+    expect(save.damage.parts).toHaveLength(1);
+  });
+});
+
+describe("Valetta Dragonborn", () => {
+  it("gives a breath that returns on a short or long rest one use", () => {
+    const e = feature(Dragonborn, "Dragonborn", "He can use his action to exhale a 5-foot-wide, 30-foot line of fire (but can't do this again until he finishes a short or long rest); each creature in the line must make a DC 10 Dexterity saving throw.");
+    expect(e.activity).toMatchObject({ addItemConsume: true, rangeSelf: true });
+    expect(e.override?.uses).toMatchObject({ max: "1", recovery: [{ period: "sr", type: "recoverAll" }] });
+  });
+
+  it("changes nothing without the rest limit", () => {
+    const e = feature(Dragonborn, "Dragonborn", "He can use his action to exhale a 30-foot line of fire.");
+    expect(e.activity).toBeNull();
+    expect(e.override).toBeNull();
+  });
+});
+
+describe("DeformedDuergar Deformed", () => {
+  const deformed = (text: string) => makeEnricherData(Deformed, { name: "Deformed", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("reads the conditions after the Perception clause and adds Perception advantage", () => {
+    const e = deformed("Test Trait. The test dwarf has advantage on Wisdom (Perception) checks, and on saving throws against being charmed, stunned, or knocked unconscious.");
+    expect(e.saveAdvantageStatuses).toEqual(["charmed", "stunned", "unconscious"]);
+    const names = e.effects.map((effect) => effect.name);
+    expect(names).toEqual(["Deformed", "Deformed: Perception"]);
+    expect(e.effects[1].changes?.[0].key).toBe("system.skills.prc.roll.mode");
+  });
+
+  it("builds nothing when the text names neither", () => {
+    const e = deformed("Deformed. Its limbs are twisted.");
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("KaevjaCynavern ElementalGem", () => {
+  it("summons an earth elemental when the gem is broken", () => {
+    const e = feature(ElementalGem, "Elemental Gem", "Test Gem. The test sage breaks the elemental gem, summoning an earth elemental.");
+    expect(e.type).toBe("summon");
+    expect(e.creatures).toEqual([{ name: "Earth Elemental", count: "1", ddbId: e.is2024 ? 5194980 : 16853 }]);
+    expect((e.activity?.data as Partial<I5eSummonActivity>)?.profiles).toHaveLength(1);
+    expect(e.activity?.addItemConsume).toBe(true);
+    expect(e.override?.uses).toMatchObject({ max: "1", recovery: [] });
+  });
+
+  it("changes nothing for a gem that summons nothing", () => {
+    const e = feature(ElementalGem, "Elemental Gem", "Elemental Gem. The mage carries a gem worth 500 gp.");
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+  });
+});
+
+describe("VictoroCassalanter CloakOfShadows", () => {
+  it("turns the wearer invisible until the end of its next turn, with no concentration", () => {
+    const e = feature(CloakOfShadows, "Cloak of Shadows", "Test Cloak (2/Day). The test duelist becomes invisible until the end of his next turn, or sooner if he makes an attack or casts a spell.");
+    expect(e.activity).toMatchObject({ targetSelf: true, noTemplate: true });
+    const [effect] = e.effects;
+    expect(effect.statuses).toEqual(["Invisible"]);
+    expect(effect.options?.expiry).toBe("sourceEnd");
+    expect(effect.daeSpecialDurations).toEqual(["1Attack", "1Spell"]);
+    expect(effect.midiProperties).toBeUndefined();
+  });
+});
+
+describe("HalasterBlackcloak ArcaneRecovery", () => {
+  it("is a short rest activation, so it shows on the rest card", () => {
+    const e = feature(ArcaneRecovery, "Arcane Recovery", "Test Recovery (1/Day). When she finishes a short rest, the test sage recovers her spell slots.");
+    expect(e.activity).toMatchObject({ activationType: "shortRest", activationCondition: "When she finishes a short rest, the test sage recovers her spell slots.", targetSelf: true });
+  });
+
+  it("leaves a recovery with no rest trigger alone", () => {
+    expect(feature(ArcaneRecovery, "Arcane Recovery", "Test Recovery. The test sage recovers a spell slot.").activity).toBeNull();
+  });
+});
+
+describe("Yagnoloth LifeLeech", () => {
+  it("lands the damage whatever the save when the save gates only the maximum reduction", async () => {
+    const e = feature(YagnolothLifeLeech, "Life Leech", "Test Leech. The target takes 9 (2d8) necrotic damage. The target must succeed on a DC 12 Constitution saving throw, or its hit point maximum is reduced by the damage taken.");
+    const save: Record<string, any> = { type: "save", damage: { onSave: "none", parts: [{ number: 2 }] } };
+    e.document = { system: { activities: { save } }, effects: [] };
+    await e.cleanup();
+    expect(save.damage.onSave).toBe("full");
+  });
+
+  it("leaves a save that decides the damage alone", async () => {
+    const e = feature(YagnolothLifeLeech, "Life Leech", "Test Leech. The target must succeed on a DC 12 Constitution saving throw or take 9 (2d8) necrotic damage.");
+    const save: Record<string, any> = { type: "save", damage: { onSave: "none", parts: [{ number: 2 }] } };
+    e.document = { system: { activities: { save } }, effects: [] };
+    await e.cleanup();
+    expect(save.damage.onSave).toBe("none");
+  });
+});
+
+describe("SlitheringTracker LifeLeech", () => {
+  it("reads the grappled target's damage as a turn-start roll, not the save's", () => {
+    const e = feature(TrackerLifeLeech, "Life Leech", "Test Leech. One creature must succeed on a DC 12 Dexterity saving throw or be grappled. In addition, the grappled target takes 9 (2d8) necrotic damage at the start of each of its turns.", { isSave: true });
+    expect(e.split?.initial).toEqual([]);
+    expect(e.split?.ongoing).toHaveLength(1);
   });
 });
