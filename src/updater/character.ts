@@ -1628,7 +1628,7 @@ async function activeUpdateActor(actor: TSyncCharacterActor, update: Record<stri
         logger.debug("Updating DDB DeathSaves...");
         promises.push(queue("deathsaves", () => updateDDBDeathSaves(actor)));
       }
-      if (syncXP && changed("system.attributes.xp")) {
+      if (syncXP && changed("system.details.xp")) {
         logger.debug("Updating DDB XP...");
         promises.push(queue("xp", () => updateDDBXP(actor)));
       }
@@ -1971,16 +1971,13 @@ async function activeUpdateEffectTrigger(document: ActiveEffect.Known, state: st
         logger.debug(`Attempting to ${state.toLowerCase()} Condition`, document);
         switch (state) {
           case "CREATE":
-            condition.applied = true;
-            promises.push(updateDDBCondition(parentActor, condition));
+            promises.push(updateDDBCondition(parentActor, { ...condition, applied: true }));
             break;
           case "UPDATE":
-            condition.applied = !document.disabled;
-            promises.push(updateDDBCondition(parentActor, condition));
+            promises.push(updateDDBCondition(parentActor, { ...condition, applied: !document.disabled }));
             break;
           case "DELETE":
-            condition.applied = false;
-            promises.push(updateDDBCondition(parentActor, condition));
+            promises.push(updateDDBCondition(parentActor, { ...condition, applied: false }));
             break;
           // no default
         }
