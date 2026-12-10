@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemProperty, setItemCastDetails, setItemCastUses, weaponRange } from "./_ItemActivities";
+import { itemHeal, itemProperty, setItemCastDetails, setItemCastUses, weaponRange } from "./_ItemActivities";
 
 /**
  * Weapon of the Sun and Moon (every weapon of the family): its daytime Eclipse Power casts Darkness
@@ -19,12 +19,6 @@ export default class WeaponOfTheSunAndMoon extends DDBEnricherData {
    * @returns {IDDBAdditionalActivity[]} the two property activities
    */
   static properties(enricher: DDBEnricherData): IDDBAdditionalActivity[] {
-    const solar = itemProperty("Solar Amulet", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
-      condition: "Whenever you regain hit points from a spell or magical effect",
-      selfTarget: true,
-      noeffect: true,
-      data: { duration: { value: "", units: "inst", special: "", override: true } },
-    });
     return [
       itemProperty("Lunar Weapon", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["radiant"] })],
@@ -33,14 +27,11 @@ export default class WeaponOfTheSunAndMoon extends DDBEnricherData {
         noeffect: true,
         data: { duration: { value: "", units: "inst", special: "", override: true } },
       }),
-      {
-        ...solar,
-        build: {
-          ...solar.build,
-          generateHealing: true,
-          healingPart: DDBEnricherData.basicDamagePart({ customFormula: "3", types: ["healing"] }),
-        },
-      },
+      itemHeal("Solar Amulet", DDBEnricherData.basicDamagePart({ customFormula: "3", types: ["healing"] }), {
+        condition: "Whenever you regain hit points from a spell or magical effect",
+        selfTarget: true,
+        data: { duration: { value: "", units: "inst", special: "", override: true } },
+      }),
     ];
   }
 

@@ -2919,6 +2919,10 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 5 (2026-12-09)", (
       const weapon = ob(Enricher, name, "weapon");
       expect(names(weapon)).toEqual([own, "Lunar Weapon", "Solar Amulet"]);
       expect(weapon.override.retainActivityUseSpent).toBe(true);
+      const solar = weapon.additionalActivities.find((activity: any) => activity.init?.name === "Solar Amulet");
+      expect(solar.init.type).toBe("heal");
+      expect(solar.build).toMatchObject({ generateDamage: false, generateHealing: true, healingPart: { custom: { formula: "3" }, types: ["healing"] } });
+      expect(solar.overrides.data.damage).toBeUndefined();
     }
     expect(effect(ob(ItemEnrichers.FryingPanOfTheSunAndMoon, "Frying Pan of the Sun and Moon", "weapon"), "Frying Pan Guard")).toBeDefined();
     expect(ob(ItemEnrichers.VertebraeSwordOfTheSunAndMoon, "Vertebrae Sword of the Sun and Moon", "weapon").override.uses.max).toBe("5");

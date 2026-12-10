@@ -23,9 +23,8 @@ export default class UmisPowerfulUndertow extends SRDSummonItem {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        damage: { parts: [] },
         duration: { value: "1", units: "hour", special: "", override: true },
-      } as Partial<I5eActivity>,
+      },
     };
   }
 
