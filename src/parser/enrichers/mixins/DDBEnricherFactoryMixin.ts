@@ -756,6 +756,15 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       foundry.utils.setProperty(activity, "damage.critical.allow", true);
     }
 
+    // after the summon branch, which replaces midiProperties wholesale
+    if (overrideData.midiOtherActivityCompatible !== undefined) {
+      foundry.utils.setProperty(activity, "midiProperties.otherActivityCompatible", overrideData.midiOtherActivityCompatible);
+    }
+
+    if (overrideData.requireMagic !== undefined) {
+      foundry.utils.setProperty(activity, "visibility.requireMagic", overrideData.requireMagic);
+    }
+
     if (overrideData.data) {
       const data = utils.isFunction(overrideData.data)
         ? overrideData.data()

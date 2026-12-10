@@ -1014,6 +1014,35 @@ describe("DDBEnricherFactoryMixin._applyActivityDataOverride", () => {
       await e._applyActivityDataOverride(activity, { profileKeys: ["ArtificerCannon"] });
       expect(activity.midiProperties).toEqual({ autoTargetAction: "none", confirmTargets: "never" });
     });
+
+    it("keeps midiOtherActivityCompatible beside the summon midiProperties", async () => {
+      const e = makeEnricher();
+      const activity = makeActivity({ type: "summon" });
+      await e._applyActivityDataOverride(activity, { midiOtherActivityCompatible: false });
+      expect(activity.midiProperties).toEqual({
+        autoTargetAction: "none", confirmTargets: "never", otherActivityCompatible: false,
+      });
+    });
+  });
+
+  describe("midiOtherActivityCompatible", () => {
+    it("writes the midi property whether or not midi is installed", async () => {
+      const e = makeEnricher();
+      const activity = makeActivity({ midiProperties: { confirmTargets: "default" } });
+      await e._applyActivityDataOverride(activity, { midiOtherActivityCompatible: false });
+      expect(activity.midiProperties).toEqual({ confirmTargets: "default", otherActivityCompatible: false });
+    });
+
+    it("leaves the activity alone when unset, and data still wins", async () => {
+      const e = makeEnricher();
+      const untouched = await e._applyActivityDataOverride(makeActivity(), {});
+      expect(untouched.midiProperties).toBeUndefined();
+      const merged = await e._applyActivityDataOverride(makeActivity(), {
+        midiOtherActivityCompatible: false,
+        data: { midiProperties: { otherActivityCompatible: true } } as any,
+      });
+      expect(merged.midiProperties.otherActivityCompatible).toBe(true);
+    });
   });
 
   describe("data merge overrides", () => {
@@ -1795,6 +1824,22 @@ describe("item enricher default activity visibility", () => {
       },
     });
     expect(foundry.utils.getProperty(viaFunc, "visibility.requireMagic")).toBe(false);
+  });
+
+  it("requireMagic: false clears the default on an action-built activity", async () => {
+    const e = makeEnricher({ enricherType: "item", data: { type: "equipment" }, ddbParser: { requiresAttunement: true } });
+    const activity = makeActivity({ type: "save" });
+    e._applyDefaultActivityVisibility(activity);
+    await e._applyActivityDataOverride(activity, { requireMagic: false });
+    expect(activity.visibility.requireMagic).toBe(false);
+  });
+
+  it("requireMagic: false clears the parser's flag, and true hides an activity that had none", async () => {
+    const e = makeEnricher({ enricherType: "item" });
+    const parsed = await e._applyActivityDataOverride(makeActivity({ visibility: { requireMagic: true } }), { requireMagic: false });
+    expect(parsed.visibility.requireMagic).toBe(false);
+    const hidden = await e._applyActivityDataOverride(makeActivity({ type: "attack" }), { requireMagic: true });
+    expect(hidden.visibility.requireMagic).toBe(true);
   });
 });
 
