@@ -251,7 +251,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       ?? [];
     this.characterEffectAbilities = foundry.utils.getProperty(this.raw?.character, "flags.ddbimporter.dndbeyond.effectAbilities") as I5eAbilities;
 
-    this.isContainer = this.ddbDefinition.isContainer && !DDBItem.NON_CONTAINERS.includes(this.rawDDBName);
+    this.isContainer = this.ddbDefinition.isContainer && !DDBItem.NON_CONTAINERS.includes(this.ddbName);
     this.isContainerTag = this.ddbDefinition.tags.includes("Container");
     this.isOuterwearTag = this.ddbDefinition.tags.includes("Outerwear")
       || this.ddbDefinition.tags.includes("Footwear");
@@ -1835,7 +1835,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     this.documentType = "loot";
 
     if (this.isContainer
-      || (!DDBItem.NON_CONTAINERS.includes(this.rawDDBName) && (["Mount", "Vehicle"].includes(this.ddbDefinition.subType ?? "")
+      || (!DDBItem.NON_CONTAINERS.includes(this.ddbName) && (["Mount", "Vehicle"].includes(this.ddbDefinition.subType ?? "")
       || ["Vehicle", "Mount"].includes(typeHint ?? "")))
     ) {
       this.overrides.ddbType = typeHint;
@@ -3027,7 +3027,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
     // Repellent, Tej)
     const spentTrinket = this.systemType.value === "trinket" && !this.ddbDefinition.magic
       && (this.ddbDefinition.tags.includes("Consumable") || this.ddbDefinition.tags.includes("Explosives")
-        || DDBItem.SPENT_TRINKETS.includes(this.rawDDBName));
+        || DDBItem.SPENT_TRINKETS.includes(this.ddbName));
     const autoDestroyValue = !["wand", "trinket", "ring", "wondrous"].includes(this.systemType.value ?? "")
       || this.isSpellwrought || spentTrinket;
     foundry.utils.setProperty(this.data, "system.uses.autoDestroy", autoDestroyValue);

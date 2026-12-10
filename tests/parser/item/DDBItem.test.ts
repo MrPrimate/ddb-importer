@@ -2002,6 +2002,7 @@ describe("DDBItem consumable trinket uses", () => {
       systemType: { value: "trinket" },
       ddbDefinition: { name: nickname, tags, magic: false },
       rawDDBName: name,
+      ddbName: name,
       isSpellwrought: false,
     };
     (DDBItem.prototype as any)._generateConsumableUses.call(fake);
