@@ -220,6 +220,11 @@ describe("DDBMonsterFeature.prototype.getActionType", () => {
     expect(mock.getActionType()).toBe("action");
   });
 
+  it("keeps a reaction when its 'as an action' is another creature's", () => {
+    const mock = makeFeatureMock({ type: "reaction", strippedHtml: "When a creature hits it, the weapon sticks fast until the creature pulls it free as an action." });
+    expect(mock.getActionType()).toBe("reaction");
+  });
+
   it("defaults to type when no text match", () => {
     const mock = makeFeatureMock({ type: "action", strippedHtml: "The creature makes two melee attacks." });
     expect(mock.getActionType()).toBe("action");

@@ -992,7 +992,9 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       action = "reaction";
     } else if (deathDie) {
       action = "special";
-    } else if (actionAction) {
+    } else if (actionAction && this.type !== "reaction") {
+      // a reaction's "as an action" is someone else's ("until the creature succeeds on a DC 12
+      // Strength (Athletics) check as an action to pull it out")
       action = "action";
     }
     const startOfTurn = this.strippedHtml.toLowerCase().match(/at the start of each of its turn|at the start of its turn/i);
