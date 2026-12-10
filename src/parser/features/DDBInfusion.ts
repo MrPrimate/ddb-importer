@@ -149,10 +149,10 @@ export class DDBInfusion {
     this.isMuncher = isMuncher;
     // this.idNames = [];
     // this.compendium = null;
-    this._init();
-    this._generateDataStub();
     this.addToCompendium = addToCompendium;
     this.nameIdPostfix = nameIdPostfix;
+    this._init();
+    this._generateDataStub();
     this.activityType = this._getActivityType();
     this.enricher = new DDBClassFeatureEnricher({
       activityGenerator: DDBFeatureActivity,
@@ -404,7 +404,7 @@ export class DDBInfusion {
       origin: useOrigin ? `Item.${this.data._id}` : null,
     });
     foundry.utils.setProperty(effect, "flags.ddbimporter.infusion", true);
-    const modifiers = foundry.utils.deepClone(modifierData.modifiers) ?? [];
+    const modifiers = foundry.utils.deepClone(modifierData.modifiers ?? []);
     const modifierItem : IDDBInfusionItemMock = {
       definition: {
         name: this.name,
