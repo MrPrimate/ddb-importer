@@ -101,6 +101,19 @@ import CloakOfShadows from "../../../src/parser/enrichers/monster/VictoroCassala
 import ArcaneRecovery from "../../../src/parser/enrichers/monster/HalasterBlackcloak/ArcaneRecovery";
 import YagnolothLifeLeech from "../../../src/parser/enrichers/monster/Yagnoloth/LifeLeech";
 import TrackerLifeLeech from "../../../src/parser/enrichers/monster/SlitheringTracker/LifeLeech";
+import PrimeSpeakersTrident from "../../../src/parser/enrichers/monster/Zegana/PrimeSpeakersTrident";
+import EarthTremors from "../../../src/parser/enrichers/monster/Wurm/EarthTremors";
+import GalvanicOvercast from "../../../src/parser/enrichers/monster/GalvanicBlastseeker/GalvanicOvercast";
+import FormOfFireAndWater from "../../../src/parser/enrichers/monster/BlistercoilWeird/FormOfFireAndWater";
+import BloodWitchDance from "../../../src/parser/enrichers/monster/BloodWitch/BloodWitchDance";
+import BattlefieldInspiration from "../../../src/parser/enrichers/monster/BattleforceAngel/BattlefieldInspiration";
+import FirstStrike from "../../../src/parser/enrichers/monster/Reckoner/FirstStrike";
+import LocusOfTheFiremind from "../../../src/parser/enrichers/monster/NivMizzet/LocusOfTheFiremind";
+import FeedOnTheCrowd from "../../../src/parser/enrichers/monster/MasterOfCruelties/FeedOnTheCrowd";
+import VoiceOfLife from "../../../src/parser/enrichers/monster/Trostani/VoiceOfLife";
+import MoltenForm from "../../../src/parser/enrichers/monster/CinderslagElemental/MoltenForm";
+import ForcedObedience from "../../../src/parser/enrichers/monster/ObzedatGhost/ForcedObedience";
+import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -2060,5 +2073,199 @@ describe("SlitheringTracker LifeLeech", () => {
     const e = feature(TrackerLifeLeech, "Life Leech", "Test Leech. One creature must succeed on a DC 12 Dexterity saving throw or be grappled. In addition, the grappled target takes 9 (2d8) necrotic damage at the start of each of its turns.", { isSave: true });
     expect(e.split?.initial).toEqual([]);
     expect(e.split?.ongoing).toHaveLength(1);
+  });
+});
+
+describe("Zegana PrimeSpeakersTrident", () => {
+  it("puts the attack back to its hit and leaves the boom on the save", async () => {
+    const e = feature(PrimeSpeakersTrident, "Prime Speaker's Trident", "Hit: 7 (1d6 + 4) piercing damage, and the trident emits a thunderous boom. A save follows.");
+    const attack: Record<string, any> = { type: "attack", damage: { includeBase: true, parts: [{ number: 1, denomination: 8 }] }, target: { template: { type: "cube", size: "15" } }, behaviors: [{ type: "ddbDisplay" }] };
+    const save: Record<string, any> = { type: "save", damage: { parts: [{ number: 1, denomination: 8 }] }, target: { template: { type: "cube", size: "15" } } };
+    e.document = { system: { activities: { attack, save } }, effects: [] };
+    await e.cleanup();
+    expect(attack.damage).toMatchObject({ includeBase: true, parts: [] });
+    expect(attack.target).toMatchObject({ template: { type: "" }, affects: { type: "creatureOrObject", count: "1" } });
+    expect(attack.behaviors).toEqual([]);
+    expect(save.damage.parts).toHaveLength(1);
+    expect(save.target.template.type).toBe("cube");
+  });
+
+  it("leaves a plain trident alone", async () => {
+    const e = feature(PrimeSpeakersTrident, "Prime Speaker's Trident", "Hit: 7 (1d6 + 4) piercing damage.");
+    const attack: Record<string, any> = { type: "attack", damage: { parts: [{ number: 1 }] } };
+    e.document = { system: { activities: { attack } }, effects: [] };
+    await e.cleanup();
+    expect(attack.damage.parts).toHaveLength(1);
+  });
+});
+
+describe("Wurm EarthTremors", () => {
+  const text = "Test Tremors. Creatures nearby save or take 7 (2d6) bludgeoning damage. Any structure or object nearby takes 7 (2d6) force damage.";
+
+  it("moves the object damage off the creature save into its own activity", async () => {
+    const e = feature(EarthTremors, "Earth Tremors", text);
+    expect(e.keepParsedActivities).toBe(true);
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Structures and Objects", id: "ddbEarthTremorOb", type: "damage" });
+    expect(extra.init?.id).toHaveLength(16);
+    expect(extra.build?.damageParts).toMatchObject([{ number: 2, denomination: 6, types: ["force"] }]);
+    expect(extra.build?.targetOverride?.affects).toMatchObject({ type: "object" });
+    const save: Record<string, any> = { type: "save", damage: { parts: [{ number: 2, denomination: 6, types: ["bludgeoning"] }, { number: 2, denomination: 6, types: ["force"] }] } };
+    e.document = { system: { activities: { save } }, effects: [] };
+    await e.cleanup();
+    expect(save.damage.parts).toMatchObject([{ types: ["bludgeoning"] }]);
+  });
+
+  it("changes nothing without the object sentence", () => {
+    const e = feature(EarthTremors, "Earth Tremors", "Test Tremors. Any creature nearby must succeed on a DC 12 Dexterity saving throw or fall prone.");
+    expect(e.additionalActivities).toEqual([]);
+  });
+});
+
+describe("GalvanicBlastseeker GalvanicOvercast", () => {
+  const text = "Test Overcast. It rolls a die. On an odd number, it takes 4 (1d8) force damage. On an even number, the spell deals 4 (1d8) lightning damage to failing targets.";
+
+  it("keeps the even roll's damage on the parsed activity and adds the odd roll's backlash on the caster", () => {
+    const e = feature(GalvanicOvercast, "Galvanic Overcast", text);
+    expect(e.activity).toMatchObject({ name: "Even Number: Extra Damage", removeDamageParts: true, damageParts: [{ number: 1, denomination: 8, types: ["lightning"] }] });
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Odd Number: Backlash", id: "ddbGalvanicOddBk", type: "damage" });
+    expect(extra.init?.id).toHaveLength(16);
+    expect(extra.build?.damageParts).toMatchObject([{ number: 1, denomination: 8, types: ["force"] }]);
+    expect(extra.build?.targetOverride?.affects).toMatchObject({ type: "self" });
+    // either roll spends the recharge
+    expect(extra.build?.generateConsumption).toBe(true);
+    expect(extra.build?.consumptionOverride?.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+    expect(extra.overrides?.noConsumeTargets).toBeUndefined();
+  });
+
+  it("changes nothing without both rolls", () => {
+    const e = feature(GalvanicOvercast, "Galvanic Overcast", "Test Overcast. The spell deals 4 (1d8) extra lightning damage.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+  });
+});
+
+describe("BlistercoilWeird FormOfFireAndWater", () => {
+  it("triggers the first burn on entering a space and leaves the ongoing burn to the parser", () => {
+    const e = feature(FormOfFireAndWater, "Form of Fire and Water", "Test Form. The first time the weird enters another creature's space on a turn, it burns.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, name: "Enter Space", activationType: "special", activationCondition: "The first time the weird enters another creature's space on a turn", data: { range: { units: "touch" } } });
+    expect(e.additionalActivities ?? []).toEqual([]);
+  });
+
+  it("changes nothing without the entry trigger", () => {
+    expect(feature(FormOfFireAndWater, "Form of Fire and Water", "Test Form. It can squeeze through narrow spaces.").activity).toBeNull();
+  });
+});
+
+describe("BloodWitch BloodWitchDance", () => {
+  it("is a bonus action", () => {
+    expect(feature(BloodWitchDance, "Blood Witch Dance", "Test Dance. The test witch can use a bonus action to move a cursed creature.").activity).toMatchObject({ activationType: "bonus" });
+    expect(feature(BloodWitchDance, "Blood Witch Dance", "Test Dance. A cursed creature moves.").activity).toBeNull();
+  });
+});
+
+describe("BattleforceAngel BattlefieldInspiration", () => {
+  it("gives up to three creatures the die until the end of the source's next turn", () => {
+    const e = feature(BattlefieldInspiration, "Battlefield Inspiration", "Test Inspiration. It chooses up to three creatures within 30 feet. Each can add a d4 to its attack rolls and saving throws.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "3", noTemplate: true, data: { range: { value: "30", units: "ft" } } });
+    const [ac5e, plain] = e.effects;
+    expect(ac5e).toMatchObject({ ac5eOnly: true, options: { expiry: "sourceEnd" } });
+    expect(ac5e.ac5eChanges?.map((change) => change.value)).toEqual([
+      expect.stringContaining("bonus=1d4; optin;"),
+      expect.stringContaining("bonus=1d4; optin;"),
+    ]);
+    expect(plain).toMatchObject({ ac5eNever: true });
+    expect(plain.changes).toHaveLength(2);
+  });
+
+  it("changes nothing without the die", () => {
+    const e = feature(BattlefieldInspiration, "Battlefield Inspiration", "Test Inspiration. The test angel shouts.");
+    expect(e.type).toBeNull();
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("Reckoner FirstStrike", () => {
+  it("gives advantage on initiative", () => {
+    const e = makeEnricherData(FirstStrike, { name: "First Strike", actions: null, ddbParser: { strippedHtml: "First Strike. The test golem has advantage on initiative rolls." } });
+    expect(e.effects.map((effect) => effect.changes?.[0].key)).toEqual(["system.attributes.init.roll.mode"]);
+  });
+});
+
+describe("NivMizzet LocusOfTheFiremind", () => {
+  it("gives advantage on concentration saves", () => {
+    const e = feature(LocusOfTheFiremind, "Locus of the Firemind", "Test Locus. The test dragon can maintain concentration on two spells. It has advantage on saving throws to maintain concentration on spells.");
+    expect(e.effects).toHaveLength(1);
+    expect(e.effects[0].options?.transfer).toBe(true);
+    expect(e.effects[0].changes?.[0].key).toBe("system.attributes.concentration.roll.mode");
+  });
+
+  it("changes nothing without the advantage", () => {
+    expect(feature(LocusOfTheFiremind, "Locus of the Firemind", "Test Locus. It thinks quickly.").effects).toEqual([]);
+  });
+});
+
+describe("MasterOfCruelties FeedOnTheCrowd", () => {
+  it("adds the advantage until the end of the master's next turn", () => {
+    const e = feature(FeedOnTheCrowd, "Feed on the Crowd", "Test Feed. It has advantage on all attack rolls, ability checks, and saving throws until the end of its next turn.");
+    const [effect] = e.effects;
+    expect(effect.options?.expiry).toBe("sourceEnd");
+    expect(effect.changes).toHaveLength(3);
+  });
+
+  it("changes nothing without the advantage", () => {
+    expect(feature(FeedOnTheCrowd, "Feed on the Crowd", "Test Feed. The test fiend gains 5 temporary hit points.").effects).toEqual([]);
+  });
+});
+
+describe("Trostani VoiceOfLife", () => {
+  it("grants the temporary hit points to one creature in range", () => {
+    const e = feature(VoiceOfLife, "Voice of Life", "Test Voice. It bestows 5 temporary hit points on another creature within 60 feet. Other Option. It sings.");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "1", data: { range: { value: "60" }, healing: { bonus: "5", types: ["temphp"] } } });
+  });
+
+  it("changes nothing without the grant", () => {
+    expect(feature(VoiceOfLife, "Voice of Life", "Voice of Life. The test dryad sings.").type).toBeNull();
+  });
+});
+
+describe("CinderslagElemental MoltenForm", () => {
+  const text = "Test Form. A creature it enters takes 3 (1d6) fire damage and saves or is restrained. A creature that starts its turn restrained in this way takes 3 (1d6) fire damage.";
+
+  it("moves the restrained creature's later burn off the entry save to a turn-start activity", async () => {
+    const e = feature(MoltenForm, "Molten Form", text);
+    expect(e.keepParsedActivities).toBe(true);
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Restrained: Start of Turn", id: "ddbMoltenFormTrn", type: "damage" });
+    expect(extra.init?.id).toHaveLength(16);
+    expect(extra.build?.activationOverride).toMatchObject({ type: "turnStart" });
+    expect(extra.build?.damageParts).toMatchObject([{ number: 1, denomination: 6, types: ["fire"] }]);
+    const save: Record<string, any> = { type: "save", damage: { onSave: "full", parts: [{ number: 1, denomination: 6 }, { number: 1, denomination: 6 }] } };
+    e.document = { system: { activities: { save } }, effects: [] };
+    await e.cleanup();
+    expect(save.damage.parts).toHaveLength(1);
+  });
+
+  it("changes nothing without the later burn", () => {
+    expect(feature(MoltenForm, "Molten Form", "Test Form. A creature it enters takes 3 (1d6) fire damage.").additionalActivities).toEqual([]);
+  });
+});
+
+describe("ObzedatGhost ForcedObedience", () => {
+  it("gives the parser's speed effect and midi's marker the bow's end of the target's next turn", async () => {
+    const e = feature(ForcedObedience, "Forced Obedience", "Test Bow. A target saves or bow until the end of its next turn. Until this bow ends, it can't take actions or reactions.");
+    const speed: Record<string, any> = { name: "Forced Obedience: Speed 0", statuses: [], duration: { value: null, units: "seconds" } };
+    const marker: Record<string, any> = { name: "No Reactions", img: MidiEffects.NO_REACTIONS_ICON, statuses: [], duration: { value: null, units: "seconds" } };
+    const other: Record<string, any> = { name: "Something Else", duration: { value: null, units: "seconds" } };
+    e.document = { system: { activities: {} }, effects: [speed, marker, other] };
+    await e.cleanup();
+    expect(speed.duration.expiry).toBe("targetEnd");
+    expect(speed.statuses).toEqual(["incapacitated"]);
+    expect(marker.duration.expiry).toBe("targetEnd");
+    expect(marker.statuses).toEqual([]);
+    expect(other.duration.expiry).toBeUndefined();
   });
 });
