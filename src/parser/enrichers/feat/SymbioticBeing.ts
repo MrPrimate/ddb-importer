@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Dark Gift: Sustained Symbiosis spends a Hit Die and one of its proficiency-bonus uses per long
@@ -19,7 +20,7 @@ export default class SymbioticBeing extends DDBEnricherData {
         ...(size === "Smallest" ? { id: "ddbSymbSustSmal1" } : {}),
         data: {
           name: `Symbiotic Being: Sustained Symbiosis (${size} Hit Die)`,
-          roll: { name: "Hit Die", formula: "@consumed.hd", prompt: false, visible: true },
+          roll: activityRoll({ formula: "@consumed.hd", name: "Hit Die" }),
           consumption: {
             targets: [
               { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },

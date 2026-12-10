@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow Sangromantic Initiate, the "Sanguine Potency" DDB action: a pool of two d12s spent in
@@ -12,12 +13,7 @@ export default class SanguinePotency extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You cast a sangromancy spell: spend a d12 instead of a Hit Point Die",
       data: {
-        roll: {
-          formula: "1d12",
-          name: "Sanguine Potency",
-          prompt: false,
-          visible: true,
-        },
+        roll: activityRoll({ formula: "1d12", name: "Sanguine Potency" }),
       },
     };
   }

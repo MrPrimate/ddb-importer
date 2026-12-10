@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rollPatch } from "../data/ActivityShapes";
 
 export default class AberrantFortitude extends DDBEnricherData {
   override get usesOnActivity(): boolean {
@@ -10,10 +11,7 @@ export default class AberrantFortitude extends DDBEnricherData {
       noConsumeTargets: true,
       addActivityConsume: true,
       data: {
-        roll: {
-          name: "Roll bonus",
-          formula: `@scale.${this.parentIdentifier}.die`,
-        },
+        roll: rollPatch({ formula: `@scale.${this.parentIdentifier}.die`, name: "Roll bonus" }),
       },
     };
   }

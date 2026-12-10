@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Cthulhu by Torchlight I Fought, I Lived, the "Indomitable Heart" DDB action: a d20 at the start
@@ -12,12 +13,7 @@ export default class IndomitableHeart extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Start of your turn while you have the Frightened condition; on 10 or higher it ends",
       data: {
-        roll: {
-          formula: "1d20",
-          name: "Shake Off Frightened (10+)",
-          prompt: false,
-          visible: true,
-        },
+        roll: activityRoll({ formula: "1d20", name: "Shake Off Frightened (10+)" }),
       },
     };
   }

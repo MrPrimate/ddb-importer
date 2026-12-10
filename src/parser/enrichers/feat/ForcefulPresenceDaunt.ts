@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activityRoll, rangePatch } from "../data/ActivityShapes";
 
 export default class ForcefulPresenceDaunt extends DDBEnricherData {
 
@@ -15,12 +15,7 @@ export default class ForcefulPresenceDaunt extends DDBEnricherData {
       activationType: "bonus",
       data: {
         range: rangePatch({ units: "ft", value: "30" }),
-        roll: {
-          prompt: true,
-          visible: true,
-          formula: "1d20 + @skills.itm.total",
-          name: "Intimidation check (sets the save DC)",
-        },
+        roll: activityRoll({ formula: "1d20 + @skills.itm.total", name: "Intimidation check (sets the save DC)", prompt: true }),
       },
     };
   }

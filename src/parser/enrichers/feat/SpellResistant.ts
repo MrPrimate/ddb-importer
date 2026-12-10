@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 const RESISTANCES = ["Necrotic", "Psychic", "Radiant", "Thunder"];
 
@@ -24,7 +25,7 @@ export default class SpellResistant extends DDBEnricherData {
       activationCondition: "When you would fail a save against a spell or magical effect",
       addItemConsume: true,
       data: {
-        roll: { name: "Save Bonus", formula: "1d6", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d6", name: "Save Bonus" }),
       },
     };
   }

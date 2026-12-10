@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Obojima feat: once per long rest, a reaction negates damage up to three times your level. You then
@@ -19,7 +20,7 @@ export default class MinorCorruption extends DDBEnricherData {
       activationCondition: "You take damage",
       addItemConsume: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "3 * @details.level", name: "Damage Negated (maximum)" },
+        roll: activityRoll({ formula: "3 * @details.level", name: "Damage Negated (maximum)" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Gatekeeper Initiate, the "Protection Against Aberrations" DDB action. The
@@ -20,12 +21,7 @@ export default class GatekeeperInitiateProtectionAgainstAberrations extends DDBE
       activationCondition: "You make a saving throw against the magic abilities of an Aberration or a spell cast by an Aberration",
       targetType: "self",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Save Bonus",
-          formula: "1d4",
-        },
+        roll: activityRoll({ formula: "1d4", name: "Save Bonus" }),
       },
     };
   }

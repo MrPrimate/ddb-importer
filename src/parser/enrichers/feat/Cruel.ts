@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Cruel: proficiency bonus d6 cruelty dice, one per turn. Spent for extra damage (the activity),
@@ -36,7 +37,7 @@ export default class Cruel extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateRoll: true,
-          rollOverride: { name: "Cruelty Die", formula: "1d6", prompt: false, visible: true },
+          rollOverride: activityRoll({ formula: "1d6", name: "Cruelty Die" }),
           activationOverride: {
             type: "special",
             value: 1,

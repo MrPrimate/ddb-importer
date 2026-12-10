@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Crooked Moon Death Defier, the "Cling to Life" DDB action. DDB's action carries a bare 1d20, which
@@ -12,12 +13,7 @@ export default class ClingToLife extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You make a Death Saving Throw",
       data: {
-        roll: {
-          formula: "",
-          name: "",
-          prompt: false,
-          visible: false,
-        },
+        roll: activityRoll({ formula: "", visible: false }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Orb Expert, the "Fortune Teller" DDB action. The prescience die is rolled
@@ -22,12 +23,7 @@ export default class OrbExpertFortuneTeller extends DDBEnricherData {
       targetType: "self",
       noConsumeTargets: true,
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Prescience Roll",
-          formula: "1d6",
-        },
+        roll: activityRoll({ formula: "1d6", name: "Prescience Roll" }),
       },
     };
   }

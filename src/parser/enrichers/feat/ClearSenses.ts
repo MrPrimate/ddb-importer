@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Cthulhu by Torchlight I Pierced the Illusion, the "Clear Senses" DDB action: a d20 at the start
@@ -11,12 +12,7 @@ export default class ClearSenses extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Start of your turn while you have the Charmed condition; on 10 or higher it ends",
       data: {
-        roll: {
-          formula: "1d20",
-          name: "Shake Off Charmed (10+)",
-          prompt: false,
-          visible: true,
-        },
+        roll: activityRoll({ formula: "1d20", name: "Shake Off Charmed (10+)" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Northlands Holmganga Master, the "Duel Intimidation" DDB action: a Bonus Action Charisma
@@ -13,7 +14,7 @@ export default class DuelIntimidation extends DDBEnricherData {
       activationCondition: "Against your holmganga opponent",
       targetType: "creature",
       data: {
-        roll: { prompt: false, visible: true, formula: "1d20 + @skills.itm.total", name: "Intimidation check" },
+        roll: activityRoll({ formula: "1d20 + @skills.itm.total", name: "Intimidation check" }),
       },
     };
   }

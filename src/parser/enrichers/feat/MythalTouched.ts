@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
+import { activityRoll } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "int", label: /intelligence/i, name: "Intelligence" },
@@ -31,7 +32,7 @@ export default class MythalTouched extends DDBEnricherData {
       activationCondition: "A spell attack hits you or you fail a saving throw against a spell",
       addItemConsume: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d20", name: "Mythal-Touched Magic" },
+        roll: activityRoll({ formula: "1d20", name: "Mythal-Touched Magic" }),
       },
     };
   }

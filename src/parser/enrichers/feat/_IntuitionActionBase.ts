@@ -1,14 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rollPatch } from "../data/ActivityShapes";
 
 export default class _IntuitionActionBase extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
       data: {
-        roll: {
-          name: "Roll bonus",
-          formula: `@scale.${this.parentIdentifier}.die`,
-        },
+        roll: rollPatch({ formula: `@scale.${this.parentIdentifier}.die`, name: "Roll bonus" }),
       },
     };
   }

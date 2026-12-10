@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Critical Role Firearm Specialist: the once per rest reaction rolls a d20 against the firearm's
@@ -20,7 +21,7 @@ export default class FirearmSpecialist extends DDBEnricherData {
       activationCondition: "You roll a misfire on an attack with a firearm; it does not misfire if the d20 beats its misfire score",
       targetType: "self",
       data: {
-        roll: { name: "Misfire Reroll", formula: "1d20", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d20", name: "Misfire Reroll" }),
       },
     };
   }

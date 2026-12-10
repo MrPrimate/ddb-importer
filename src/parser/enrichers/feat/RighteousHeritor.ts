@@ -1,4 +1,5 @@
 import Generic from "./Generic";
+import { rollPatch } from "../data/ActivityShapes";
 
 /**
  * Planescape Righteous Heritor. Soothe Pain is DDB's reaction, routed here by name: it reduces the
@@ -18,10 +19,7 @@ export default class RighteousHeritor extends Generic {
       activationType: "reaction",
       activationCondition: "You or a creature within 30 feet takes damage",
       data: {
-        roll: {
-          name: "Damage Reduction",
-          formula: "1d10 + @prof",
-        },
+        roll: rollPatch({ formula: "1d10 + @prof", name: "Damage Reduction" }),
       },
     };
   }

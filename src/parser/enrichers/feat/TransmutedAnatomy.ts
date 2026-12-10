@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 export default class TransmutedAnatomy extends DDBEnricherData {
 
@@ -22,7 +23,7 @@ export default class TransmutedAnatomy extends DDBEnricherData {
       activationCondition: "When you fail a Constitution saving throw",
       addItemConsume: true,
       data: {
-        roll: { name: "Save Bonus", formula: "1d4", prompt: false, visible: true },
+        roll: activityRoll({ formula: "1d4", name: "Save Bonus" }),
       },
     };
   }

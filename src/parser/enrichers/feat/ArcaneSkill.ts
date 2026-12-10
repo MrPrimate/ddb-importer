@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Valda's Spire Player Pack 2 Metabolistic Magic, the "Arcane Skill" DDB action: after failing a
@@ -20,7 +21,7 @@ export default class ArcaneSkill extends DDBEnricherData {
           generateConsumption: true,
           generateActivation: true,
           generateRoll: true,
-          rollOverride: { name: "Arcane Skill Bonus", formula: "2 + @spells.pact.level", prompt: false, visible: true },
+          rollOverride: activityRoll({ formula: "2 + @spells.pact.level", name: "Arcane Skill Bonus" }),
           activationOverride: { type: "special", value: 1, condition: "You fail a D20 Test" },
           consumptionOverride: {
             targets: [
@@ -42,7 +43,7 @@ export default class ArcaneSkill extends DDBEnricherData {
         { type: "spellSlots", value: "1", target: "1", scaling: { mode: "level", formula: "" } },
       ],
       data: {
-        roll: { prompt: false, visible: true, formula: "2 + @scaling", name: "Arcane Skill Bonus" },
+        roll: activityRoll({ formula: "2 + @scaling", name: "Arcane Skill Bonus" }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import Generic from "./Generic";
-import { rangePatch } from "../data/ActivityShapes";
+import { activityRoll, rangePatch, rollPatch } from "../data/ActivityShapes";
 
 /**
  * Dragonlance Adept of the White Robes. The 2nd-level spell is DDB's grant. Protective Ward is DDB's
@@ -51,7 +51,7 @@ export default class AdeptOfTheWhiteRobes extends Generic {
           generateTarget: true,
           generateRange: true,
           generateRoll: true,
-          rollOverride: { name: "Damage Reduction", formula: `(@spells.pact.level)d6 + ${this.#modifier}`, prompt: false, visible: true },
+          rollOverride: activityRoll({ formula: `(@spells.pact.level)d6 + ${this.#modifier}`, name: "Damage Reduction" }),
           activationOverride: { type: "reaction", value: 1, condition: AdeptOfTheWhiteRobes.CONDITION },
           consumptionOverride: {
             targets: [
@@ -84,10 +84,7 @@ export default class AdeptOfTheWhiteRobes extends Generic {
       addConsumptionScalingMax: "9",
       data: {
         range: rangePatch({ units: "ft", value: "30" }),
-        roll: {
-          name: "Damage Reduction",
-          formula: `(@scaling)d6 + ${this.#modifier}`,
-        },
+        roll: rollPatch({ formula: `(@scaling)d6 + ${this.#modifier}`, name: "Damage Reduction" }),
       },
     };
   }

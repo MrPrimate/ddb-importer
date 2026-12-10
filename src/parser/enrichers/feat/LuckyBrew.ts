@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Obojima Potion Brewer, the "Lucky Brew" DDB action: percentile dice when brewing, making two
@@ -11,12 +12,7 @@ export default class LuckyBrew extends DDBEnricherData {
     return {
       activationCondition: "When you brew a potion",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d100",
-          name: "Two potions if equal to or lower than your level",
-        },
+        roll: activityRoll({ formula: "1d100", name: "Two potions if equal to or lower than your level" }),
       },
     };
   }

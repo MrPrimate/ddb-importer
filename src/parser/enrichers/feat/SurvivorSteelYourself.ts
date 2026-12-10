@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Ravenloft Survivor origin feat, the "Survivor: Steel Yourself" DDB action. The bonus lands on a
@@ -19,12 +20,7 @@ export default class SurvivorSteelYourself extends DDBEnricherData {
       targetType: "self",
       addItemConsume: true,
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          name: "Save Bonus",
-          formula: "@prof",
-        },
+        roll: activityRoll({ formula: "@prof", name: "Save Bonus" }),
       },
     };
   }

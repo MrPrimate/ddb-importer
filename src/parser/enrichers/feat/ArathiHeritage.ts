@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Arathi Heritage (World of Warcraft origin feat): Fey Ancestry gives Advantage on saves to avoid or
@@ -20,7 +21,7 @@ export default class ArathiHeritage extends DDBEnricherData {
       targetType: "self",
       addItemConsume: true,
       data: {
-        roll: { prompt: false, visible: true, formula: "1d4", name: "Long Rests Until Restored" },
+        roll: activityRoll({ formula: "1d4", name: "Long Rests Until Restored" }),
       },
     };
   }
