@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../config/_module";
 import { utils, logger } from "../../lib/_module";
 import DDBBasicActivity from "./DDBBasicActivity";
+import { activityDuration, activityRange, emptyTargetTemplate } from "../enrichers/data/ActivityShapes";
 import type DDBFeature from "../features/DDBFeature";
 import { DDBDescriptions, DDBDataUtils } from "../lib/_module";
 
@@ -244,21 +245,16 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
     const duration = DDBDescriptions.getDuration(description, false);
 
     if (duration.type === null) {
-      // the parser intentionally emits null duration values, which the dnd5e schema accepts,
-      // but I5eSystemDurationData.value only allows string | undefined
-      this.data.duration = {
-        value: "",
-        units: "inst",
-        special: "",
-      };
+      this.data.duration = activityDuration({ units: "inst", override: false });
       return;
     }
 
-    this.data.duration = {
+    this.data.duration = activityDuration({
       value: duration.value ?? "",
       units: duration.units as TDurationUnit,
       special: duration.special,
-    };
+      override: false,
+    });
   }
 
   override _generateEffects() {
@@ -272,31 +268,14 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
       return;
     }
     if (this.ddbDefinition.range && this.ddbDefinition.range.aoeType && this.ddbDefinition.range.aoeSize) {
-      if (this.ddbDefinition.range.range) {
-        this.data.range = {
-          value: this.ddbDefinition.range.range,
-          units: "ft",
-          special: "",
-        };
-      } else {
-        this.data.range = {
-          value: null,
-          units: "self",
-          special: "",
-        };
-      }
+      this.data.range = this.ddbDefinition.range.range
+        ? activityRange({ units: "ft", value: this.ddbDefinition.range.range, override: false })
+        : activityRange({ units: "self", override: false });
     } else if (this.ddbDefinition.range && this.ddbDefinition.range.range) {
-      this.data.range = {
-        value: this.ddbDefinition.range.range,
-        units: "ft",
-        special: "",
-      };
+      this.data.range = activityRange({ units: "ft", value: this.ddbDefinition.range.range, override: false });
     } else {
-      this.data.range = {
-        value: ["utility", "summons", "enchant"].includes(this.type) ? null : 5,
-        units: ["utility", "summons", "enchant"].includes(this.type) ? "self" : "ft",
-        special: "",
-      };
+      const ownSpace = ["utility", "summons", "enchant"].includes(this.type);
+      this.data.range = activityRange({ units: ownSpace ? "self" : "ft", value: ownSpace ? null : 5, override: false });
       const description = (this.ddbDefinition.description ?? this.ddbDefinition.snippet ?? "");
       const touchRegex = /touch a creature|creature you touch/ig;
       const touch = touchRegex.exec(description);
@@ -318,15 +297,7 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
         choice: false,
         special: "",
       },
-      template: {
-        count: "",
-        contiguous: false,
-        type: "",
-        size: "",
-        width: "",
-        height: "",
-        units: "ft",
-      },
+      template: emptyTargetTemplate(),
     };
 
     const targetsCreature = this.ddbParent.targetsCreature();
@@ -354,7 +325,8 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
         const own = DDBDescriptions.textArea(block, { areaOnly: true });
         const placed = own ?? DDBDescriptions.textArea(description, { areaOnly: true });
         if (placed) {
-          const sized = ["cone", "sphere", "cylinder", "line", "cube"].includes(placed.sizeWord) ? placed.sizeWord : "radius";
+          const shapes: TTemplate[] = ["cone", "sphere", "cylinder", "line", "cube"];
+          const sized = shapes.find((shape) => shape === placed.sizeWord) ?? "radius";
           target.template.type = own ? placed.type : sized;
           target.template.size = placed.size;
           target.template.height = own ? placed.height : "";
@@ -399,15 +371,7 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
     }
 
     let data = {
-      template: {
-        count: "",
-        contiguous: false,
-        type: "",
-        size: "",
-        width: "",
-        height: "",
-        units: "ft",
-      },
+      template: emptyTargetTemplate(),
       affects: {
         count: "",
         type: "",
@@ -419,7 +383,7 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
 
     const ddbRange = this.ddbDefinition.range;
     if (ddbRange && ddbRange.aoeType && ddbRange.aoeSize) {
-      const type = DICTIONARY.actions.aoeType.find((type) => type.id === ddbRange.aoeType)?.value ?? "";
+      const type = (DICTIONARY.actions.aoeType.find((type) => type.id === ddbRange.aoeType)?.value ?? "") as TTemplate;
       const size = type === "line" ? ddbRange.range : ddbRange.aoeSize;
       data = foundry.utils.mergeObject(data, {
         template: {
@@ -442,15 +406,7 @@ export default class DDBFeatureActivity extends DDBBasicActivity {
     }
 
     if (noTemplate) {
-      data.template = {
-        count: "",
-        contiguous: false,
-        type: "",
-        size: "",
-        width: "",
-        height: "",
-        units: "ft",
-      };
+      data.template = emptyTargetTemplate();
     }
 
     this.data.target = data as unknown as I5eActivityTarget;

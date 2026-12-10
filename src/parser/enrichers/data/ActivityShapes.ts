@@ -12,7 +12,7 @@
  */
 
 /** The empty template dnd5e stores on a target with no area. */
-function emptyTemplate(): NonNullable<I5eSystemTargetData["template"]> {
+export function emptyTargetTemplate(): NonNullable<I5eSystemTargetData["template"]> {
   return { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" };
 }
 
@@ -101,7 +101,7 @@ export function activityTarget({
   return {
     override,
     affects: { type, count, choice, special },
-    template: { ...emptyTemplate(), ...(template ?? {}) },
+    template: { ...emptyTargetTemplate(), ...(template ?? {}) },
     ...(prompt === undefined ? {} : { prompt }),
   };
 }

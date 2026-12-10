@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import { logger, utils } from "../../../lib/_module";
 import DDBDescriptions from "../../lib/DDBDescriptions";
+import { activityRange, activityTarget, activityUses, instantDuration, selfTarget } from "../../enrichers/data/ActivityShapes";
 import DDBEnricherFactoryMixin from "../../enrichers/mixins/DDBEnricherFactoryMixin";
 import SystemHelpers from "../../../lib/SystemHelpers";
 import BehaviorHelper from "../../enrichers/effects/BehaviorHelper";
@@ -294,16 +295,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
       generateActivation: true,
       generateTarget: true,
       generateDDBMacro: true,
-      targetOverride: {
-        override: true,
-        template: {
-          contiguous: false,
-          type: "",
-          size: "",
-          units: "ft",
-        },
-        affects: {},
-      },
+      targetOverride: activityTarget({ type: "" }),
     }, options));
     return activity;
   }
@@ -466,12 +458,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
         },
       ]);
       const period = this.enricher.activity.addSingleFreeRecoveryPeriod ?? "lr";
-      foundry.utils.setProperty(singleActivity, "uses", {
-        override: true,
-        max: "1",
-        spent: 0,
-        recovery: [{ period, type: "recoverAll", formula: undefined }],
-      });
+      foundry.utils.setProperty(singleActivity, "uses", { ...activityUses({ max: "1", period }), override: true });
       foundry.utils.setProperty(this.data, `system.activities.${singleActivity._id}`, singleActivity);
     }
 
@@ -1018,8 +1005,8 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
         damageParts: [],
         noeffect: true,
         saveOverride: { ability: save.ability, dc: { calculation: save.dc.calculation, formula: save.dc.formula } },
-        targetOverride: { affects: { type: "self", count: "1" } } as I5eActivityTarget,
-        rangeOverride: { units: "self" } as I5eActivityRange,
+        targetOverride: activityTarget({ type: "self", count: "1", override: false }),
+        rangeOverride: activityRange({ units: "self", override: false }),
         activationOverride: {
           type: "turnEnd", value: null, condition: text.slice(start, end < 0 ? undefined : end + 1).trim(),
         } as I5eActivityActivation,
@@ -1370,20 +1357,9 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
             "override": true,
             "condition": "Study Action to Investigate",
           },
-          rangeOverride: {
-            units: "any",
-            "override": true,
-          },
-          targetOverride: {
-            affects: {
-              "type": "self",
-            },
-            "override": true,
-          },
-          durationOverride: {
-            "units": "inst",
-            "override": true,
-          },
+          rangeOverride: activityRange({ units: "any" }),
+          targetOverride: selfTarget(),
+          durationOverride: instantDuration(),
         },
       });
     }

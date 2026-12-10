@@ -1,5 +1,6 @@
 import { logger } from "../../lib/_module";
 import DDBBasicActivity from "./DDBBasicActivity";
+import { activityDuration } from "../enrichers/data/ActivityShapes";
 import { IActionData } from "../item/DDBItem";
 import type DDBItem from "../item/DDBItem";
 
@@ -28,7 +29,7 @@ export default class DDBItemActivity extends DDBBasicActivity {
    */
   #defaultDuration(): I5eActivityDuration | null {
     if (this.type === "attack" && this.ddbParent.documentType === "weapon") {
-      return { value: null, units: "inst", special: "" };
+      return activityDuration({ units: "inst", value: null, override: false });
     }
     return this.actionData.duration;
   }

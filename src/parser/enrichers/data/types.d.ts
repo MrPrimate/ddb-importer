@@ -183,7 +183,7 @@ global {
 
     // Spell parsing flags
     addSingleFreeUse?: boolean;
-    addSingleFreeRecoveryPeriod?: string;
+    addSingleFreeRecoveryPeriod?: TLimitedUsePeriod;
     additionalDamageIncludeBase?: boolean;
     stopHealSpellActivity?: boolean;
     splitDamage?: boolean;
