@@ -753,6 +753,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "House Pests": "Summon Creatures",
     "Hunter's Quarry": "Summon Creatures",
     "Ice Wolves": "Summon Creatures",
+    "Indentured Spirits": "Summon Creatures",
     "Lord's Call": "Summon Creatures",
     "Lupine Howl": "Summon Creatures",
     "Ravenous Children": "Summon Creatures",
