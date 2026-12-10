@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class HuntingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -22,10 +23,7 @@ export default class HuntingLessons extends DDBEnricherData<DDBClassFeatureEnric
           value: 90,
           units: "ft",
         },
-        duration: {
-          units: "hour",
-          value: "1",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
         roll: {
           prompt: false,
           visible: false,

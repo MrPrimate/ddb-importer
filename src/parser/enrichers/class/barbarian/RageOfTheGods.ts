@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Taking the divine form is a self-enchantment whose riders are the form's effect and Resurrect,
@@ -29,7 +30,7 @@ export default class RageOfTheGods extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you activate rage",
       data: {
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         enchant: {
           self: true,
         },

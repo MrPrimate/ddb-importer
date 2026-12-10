@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class SpreadingSpores extends DDBEnricherData {
 
@@ -29,10 +30,7 @@ export default class SpreadingSpores extends DDBEnricherData {
           },
           prompt: false,
         },
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

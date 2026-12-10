@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class VascularCorruptionAura extends DDBEnricherData {
 
@@ -13,11 +14,7 @@ export default class VascularCorruptionAura extends DDBEnricherData {
       targetType: "creature",
       addItemConsume: true,
       data: {
-        duration: {
-          override: true,
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1", override: true }),
         target: {
           override: true,
           affects: {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ShadowShroud extends _Illrigger {
 
@@ -16,10 +17,7 @@ export default class ShadowShroud extends _Illrigger {
       targetCount: 1,
       rangeType: "touch",
       data: {
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 interface INaturesSanctuaryLand {
   origin: string;
@@ -45,11 +46,7 @@ export default class NaturesSanctuary extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Wild Shape",
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-          override: true,
-        },
+        duration: durationPatch({ units: "minute", value: "1", override: true }),
         range: {
           value: "120",
           units: "ft",

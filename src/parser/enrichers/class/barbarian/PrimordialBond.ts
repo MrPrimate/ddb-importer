@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the Elements (World of Warcraft) and the WoW Shaman's Elemental Specialization: Resistance
@@ -17,7 +18,7 @@ export default class PrimordialBond extends DDBEnricherData {
       activationType: "special",
       activationCondition: "While your Rage is active",
       data: {
-        duration: { units: "minute", value: "10" },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class SongOfRest extends DDBEnricherData {
 
@@ -9,10 +10,7 @@ export default class SongOfRest extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: {
-          value: "1",
-          units: "hour",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `@scale.${this.classIdentifier("Bard")}.song-of-rest`,
           types: ["healing"],

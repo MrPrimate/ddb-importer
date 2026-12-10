@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class FrostRune extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class FrostRune extends DDBEnricherData {
       activationType: "bonus",
       targetSelf: true,
       data: {
-        duration: {
-          units: "minute",
-          value: "10",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

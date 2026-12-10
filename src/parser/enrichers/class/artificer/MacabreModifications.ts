@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 const GAUNT_SAVE = "Macabre Modification: Gaunt Save";
 
@@ -74,7 +75,7 @@ export default class MacabreModifications extends DDBEnricherData {
         affects: "enemy",
         activationType: "special",
         activationCondition: "Place on the reanimated companion's token",
-        duration: { units: "perm" },
+        duration: durationPatch({ units: "perm" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenTurnStart"],
@@ -110,7 +111,7 @@ export default class MacabreModifications extends DDBEnricherData {
             range: {
               units: "spec",
             },
-            duration: { override: true, value: "", units: "inst" },
+            duration: durationPatch({ units: "inst", value: "", override: true }),
           },
         },
       },

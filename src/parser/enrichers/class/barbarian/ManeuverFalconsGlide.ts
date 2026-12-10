@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverFalconsGlide extends DDBEnricherData {
 
@@ -17,10 +18,7 @@ export default class ManeuverFalconsGlide extends DDBEnricherData {
       activationCondition: "You fall",
       targetType: "self",
       data: {
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

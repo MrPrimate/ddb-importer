@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class BrittleBoneArmor extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class BrittleBoneArmor extends DDBEnricherData {
         range: {
           units: "self",
         },
-        duration: {
-          units: "hour",
-          value: "1",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `2 * @classes.${this.classIdentifier("Wizard")}.levels`,
           types: ["temphp"],

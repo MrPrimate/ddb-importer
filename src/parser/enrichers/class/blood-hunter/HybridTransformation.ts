@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The transformation toggle itself. DDB's matching action ships no limitedUse, so the once per
@@ -54,10 +55,7 @@ export default class HybridTransformation extends DDBEnricherData {
         visibility: {
           identifier: this.classIdentifier("Blood Hunter"),
         },
-        duration: {
-          value: "1",
-          units: "hour",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }
@@ -122,7 +120,7 @@ export default class HybridTransformation extends DDBEnricherData {
             attack,
             target,
             range: { value: 5, units: "ft" },
-            duration: { units: "inst" },
+            duration: durationPatch({ units: "inst" }),
           },
         },
       },
@@ -151,7 +149,7 @@ export default class HybridTransformation extends DDBEnricherData {
             attack,
             target,
             range: { value: 5, units: "ft" },
-            duration: { units: "inst" },
+            duration: durationPatch({ units: "inst" }),
           },
         },
       },
@@ -218,7 +216,7 @@ export default class HybridTransformation extends DDBEnricherData {
           noConsumeTargets: true,
           data: {
             range: { units: "self" },
-            duration: { units: "inst" },
+            duration: durationPatch({ units: "inst" }),
           },
         },
       },

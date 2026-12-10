@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class PartyAnimal extends DDBEnricherData {
 
@@ -15,10 +16,7 @@ export default class PartyAnimal extends DDBEnricherData {
       addItemConsume: true,
       activationType: "bonus",
       data: {
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

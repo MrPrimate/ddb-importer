@@ -1,5 +1,6 @@
 import { CompendiumHelper, logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 interface ISpiritForm {
   /** Activity id, fixed so re-imports keep the same activities. */
@@ -95,7 +96,7 @@ export default class SemblanceOfLife extends DDBEnricherData {
           value: 1,
           condition: `Your ${form.spell.replace("Summon ", "")} vestige is within 90 feet`,
         },
-        durationOverride: { value: "1", units: "hour", concentration: false },
+        durationOverride: durationPatch({ units: "hour", value: "1", concentration: false }),
       },
       overrides: {
         addItemConsume: true,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 const SAVE_ACTIVITIES = [
   { label: "Awe", status: "Charmed", id: "ddbDracPresAweSv" },
@@ -55,10 +56,7 @@ export default class DraconicPresence extends DDBEnricherData {
             units: "ft",
           },
         },
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }
@@ -87,10 +85,7 @@ export default class DraconicPresence extends DDBEnricherData {
           generateTarget: true,
           generateSave: true,
           // the description parser would otherwise take "immune to the aura for 24 hours"
-          durationOverride: {
-            value: "1",
-            units: "minute",
-          },
+          durationOverride: durationPatch({ units: "minute", value: "1" }),
           saveOverride: {
             ability: ["wis"],
             dc: {

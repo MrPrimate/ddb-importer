@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Entering the form is a self-enchantment whose rider is the aura's push damage, so it only
@@ -22,7 +23,7 @@ export default class FormOfTheRiver extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        duration: { value: "1", units: "minute", special: "" },
+        duration: durationPatch({ units: "minute", value: "1", special: "" }),
         enchant: {
           self: true,
         },

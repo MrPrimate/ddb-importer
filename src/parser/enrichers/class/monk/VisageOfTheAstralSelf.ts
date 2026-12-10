@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class VisageOfTheAstralSelf extends DDBEnricherData {
 
@@ -11,10 +12,7 @@ export default class VisageOfTheAstralSelf extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        duration: {
-          units: "minute",
-          value: "10",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

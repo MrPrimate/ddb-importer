@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class MythicSwashbuckler extends DDBEnricherData {
 
@@ -15,7 +16,7 @@ export default class MythicSwashbuckler extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: { value: "5", units: "ft", special: "" },
-        duration: { value: "1", units: "minute", special: "" },
+        duration: durationPatch({ units: "minute", value: "1", special: "" }),
       },
     };
   }

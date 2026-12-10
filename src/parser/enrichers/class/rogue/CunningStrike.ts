@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class CunningStrike extends DDBEnricherData {
 
@@ -18,7 +19,7 @@ export default class CunningStrike extends DDBEnricherData {
           dc: { calculation: "dex", formula: "" },
         },
         // the Poisoned effect carries its own minute
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }
@@ -32,7 +33,7 @@ export default class CunningStrike extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { value: "", units: "inst" },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           generateSave: true,
           generateDamage: false,
           generateTarget: true,
@@ -63,7 +64,7 @@ export default class CunningStrike extends DDBEnricherData {
         },
         build: {
           generateDuration: true,
-          durationOverride: { value: "", units: "inst" },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           generateSave: true,
           generateDamage: false,
           generateTarget: true,

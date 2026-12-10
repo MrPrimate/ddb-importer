@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Miasma (Magical)". Split into two steps:
@@ -81,11 +82,7 @@ export default class SetTrapMiasma extends DDBEnricherData {
         },
         overrides: {
           data: {
-            duration: {
-              override: true,
-              value: "1",
-              units: "minute",
-            },
+            duration: durationPatch({ units: "minute", value: "1", override: true }),
             behaviors: [
               DDBEnricherData.BehaviorHelper.activity({
                 events: ["tokenEnter", "tokenTurnStart"],

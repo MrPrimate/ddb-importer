@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /** One Physical Specimen benefit, chosen by its own self-enchant activity. */
 interface ISpecimenBenefit {
@@ -156,11 +157,7 @@ export default class PhysicalSpecimen extends DDBEnricherData {
           value: 1,
           condition: "",
         },
-        durationOverride: {
-          value: "",
-          units: "spec",
-          special: "Until you finish a Long Rest",
-        },
+        durationOverride: durationPatch({ units: "spec", value: "", special: "Until you finish a Long Rest" }),
       },
       overrides: {
         id: PhysicalSpecimen.activityId(benefit),

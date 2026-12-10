@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class AuraOfResilience extends DDBEnricherData {
 
@@ -15,7 +16,7 @@ export default class AuraOfResilience extends DDBEnricherData {
       activationCondition: "When you use your Dig Deep",
       addItemConsume: true,
       data: {
-        duration: { value: "10", units: "minute", special: "" },
+        duration: durationPatch({ units: "minute", value: "10", special: "" }),
         target: {
           override: true,
           template: {

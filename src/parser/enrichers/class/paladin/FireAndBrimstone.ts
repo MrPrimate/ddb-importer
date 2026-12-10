@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 const PUNISH = "Punish the Wicked";
 
@@ -23,7 +24,7 @@ export default class FireAndBrimstone extends DDBEnricherData {
       targetType: "self",
       addItemConsume: true,
       data: {
-        duration: { override: true, value: "10", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "10", override: true }),
       },
     };
   }

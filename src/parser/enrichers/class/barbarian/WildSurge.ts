@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -32,10 +33,7 @@ export default class WildSurge extends DDBEnricherData {
           generateDamage: true,
           generateTarget: true,
           generateActivation: true,
-          durationOverride: {
-            value: "",
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           activationOverride: {
             type: "special",
           },
@@ -86,10 +84,7 @@ export default class WildSurge extends DDBEnricherData {
           generateHealing: true,
           generateActivation: true,
           generateRange: true,
-          durationOverride: {
-            value: "",
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           activationOverride: {
             type: "special",
           },
@@ -114,10 +109,7 @@ export default class WildSurge extends DDBEnricherData {
           generateDamage: true,
           generateTarget: true,
           generateActivation: true,
-          durationOverride: {
-            value: "",
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           activationOverride: {
             type: "special",
           },
@@ -171,10 +163,7 @@ export default class WildSurge extends DDBEnricherData {
               type: "self",
             },
           },
-          durationOverride: {
-            value: "",
-            units: "spec",
-          },
+          durationOverride: durationPatch({ units: "spec", value: "" }),
           activationOverride: {
             type: "special",
           },
@@ -204,10 +193,7 @@ export default class WildSurge extends DDBEnricherData {
           generateDamage: true,
           generateTarget: true,
           generateActivation: true,
-          durationOverride: {
-            value: "",
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           activationOverride: {
             type: "special",
           },
@@ -240,10 +226,7 @@ export default class WildSurge extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          durationOverride: {
-            value: "",
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           activationOverride: {
             type: "special",
           },
@@ -277,10 +260,7 @@ export default class WildSurge extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          durationOverride: {
-            value: "",
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           activationOverride: {
             type: "special",
           },
@@ -314,10 +294,7 @@ export default class WildSurge extends DDBEnricherData {
           generateDamage: true,
           generateTarget: true,
           generateActivation: true,
-          durationOverride: {
-            value: "",
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           activationOverride: {
             type: "special",
           },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class SuperiorDefense extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -17,10 +18,7 @@ export default class SuperiorDefense extends DDBEnricherData<DDBClassFeatureEnri
       itemConsumeTargetName: this.ddbEnricher.isClass2014("Monk") ? "Ki" : "Monk's Focus",
       itemConsumeValue: 3,
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

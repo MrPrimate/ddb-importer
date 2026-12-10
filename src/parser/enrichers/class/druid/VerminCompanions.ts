@@ -1,5 +1,6 @@
 import { logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 interface IBitingMenaceTier {
   /** Fixed rider activity id, named by the enchantment profile of the same tier. */
@@ -118,7 +119,7 @@ export default class VerminCompanions extends DDBEnricherData {
         generateTarget: true,
         generateDuration: true,
         activationOverride: { type: "action", value: 1, condition: "" },
-        durationOverride: { value: "", units: "inst", special: "" },
+        durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         ...(wildShape
           ? {}
           : {
@@ -187,7 +188,7 @@ export default class VerminCompanions extends DDBEnricherData {
         },
         targetOverride: { override: true, affects: { type: "object", count: "1" }, template: {} },
         rangeOverride: { value: null, units: "spec", special: "Your swarm familiar" },
-        durationOverride: { value: "", units: "perm", special: "Until the familiar disappears" },
+        durationOverride: durationPatch({ units: "perm", value: "", special: "Until the familiar disappears" }),
       },
       overrides: {
         noConsumeTargets: true,
@@ -230,7 +231,7 @@ export default class VerminCompanions extends DDBEnricherData {
         generateRange: true,
         rangeOverride: { value: null, units: "spec", special: "A creature in the swarm's space" },
         generateDuration: true,
-        durationOverride: { value: "", units: "inst", special: "" },
+        durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         noeffect: !tier.assault,
       },
       overrides: {
@@ -256,7 +257,7 @@ export default class VerminCompanions extends DDBEnricherData {
         },
         generateConsumption: false,
         generateDuration: true,
-        durationOverride: { value: "", units: "perm", special: "" },
+        durationOverride: durationPatch({ units: "perm", value: "", special: "" }),
       },
       overrides: {
         id: VerminCompanions.UNDERFOOT_ID,

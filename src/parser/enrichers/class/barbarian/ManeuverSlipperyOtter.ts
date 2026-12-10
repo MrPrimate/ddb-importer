@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverSlipperyOtter extends DDBEnricherData {
 
@@ -17,10 +18,7 @@ export default class ManeuverSlipperyOtter extends DDBEnricherData {
       activationType: "bonus",
       targetType: "self",
       data: {
-        duration: {
-          units: "hour",
-          value: "1",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }

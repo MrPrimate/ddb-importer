@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Oath of the Holy (World of Warcraft) level 20: a 1/LR Bonus Action imbuing the Aura of Protection
@@ -18,10 +19,7 @@ export default class HolyDeliverance extends DDBEnricherData {
       addItemConsume: true,
       targetType: "self",
       data: {
-        duration: {
-          units: "minute",
-          value: "10",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

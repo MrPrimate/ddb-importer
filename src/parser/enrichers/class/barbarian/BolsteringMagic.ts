@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class BolsteringMagic extends Generic {
 
@@ -24,10 +25,7 @@ export default class BolsteringMagic extends Generic {
           build: {
             generateTarget: true,
             generateActivation: true,
-            durationOverride: {
-              value: "",
-              units: "inst",
-            },
+            durationOverride: durationPatch({ units: "inst", value: "" }),
             activationOverride: {
               type: "special",
             },

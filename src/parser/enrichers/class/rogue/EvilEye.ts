@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class EvilEye extends DDBEnricherData {
 
@@ -19,10 +20,7 @@ export default class EvilEye extends DDBEnricherData {
           units: "ft",
           value: "60",
         },
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The effigy is an object set down within 30 feet, so its aura is a fixed 30-foot circle dropped
@@ -23,7 +24,7 @@ export default class BewitchedEffigyWard extends DDBEnricherData {
           template: { contiguous: false, type: "circle", size: "30", units: "ft" },
         },
         range: { override: true, value: "30", units: "ft" },
-        duration: { override: true, value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1", override: true }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({ effects: "Bewitched Effigy: Ward" }),
         ],

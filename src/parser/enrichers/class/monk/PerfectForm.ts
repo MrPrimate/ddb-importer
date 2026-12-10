@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class PerfectForm extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -16,10 +17,7 @@ export default class PerfectForm extends DDBEnricherData<DDBClassFeatureEnricher
       itemConsumeValue: "3",
       itemConsumeTargetName: this.ddbEnricher.isClass2014("Monk") ? "Ki" : "Monk's Focus",
       data: {
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

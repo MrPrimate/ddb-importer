@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class Hellsight extends _Illrigger {
 
@@ -15,10 +16,7 @@ export default class Hellsight extends _Illrigger {
       targetType: "self",
       rangeSelf: true,
       data: {
-        duration: {
-          units: "hour",
-          value: "1",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }

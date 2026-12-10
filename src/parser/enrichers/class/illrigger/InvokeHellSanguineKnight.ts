@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The Sanguine Knight's two Invoke Hell options. Both spend the shared Invoke Hell use.
@@ -58,10 +59,7 @@ export default class InvokeHellSanguineKnight extends _Illrigger {
             value: null,
             condition: "No action required",
           },
-          durationOverride: {
-            units: "minute",
-            value: "1",
-          },
+          durationOverride: durationPatch({ units: "minute", value: "1" }),
         },
         overrides: {
           ..._Illrigger.invokeHellConsume(),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Horizon Walker (XGtE) level 7: as a Bonus Action, cast Etherealness without a spell slot, the
@@ -22,11 +23,7 @@ export default class EtherealStep extends DDBEnricherData {
         spell: {
           spellbook: true,
         },
-        duration: {
-          value: "1",
-          units: "turn",
-          override: true,
-        },
+        duration: durationPatch({ units: "turn", value: "1", override: true }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Shadow Domain (World of Warcraft) and the WoW Priest's Shadow Specialization: a Bonus Action
@@ -19,7 +20,7 @@ export default class Shadowform extends DDBEnricherData {
       itemConsumeTargetName: "Channel Divinity",
       targetType: "self",
       data: {
-        duration: { units: "minute", value: "1" },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

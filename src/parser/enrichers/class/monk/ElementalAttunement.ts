@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ElementalAttunement extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -66,9 +67,7 @@ export default class ElementalAttunement extends DDBEnricherData {
                   classification: "unarmed",
                 },
               },
-              duration: {
-                units: "inst",
-              },
+              duration: durationPatch({ units: "inst" }),
             },
           },
         },
@@ -105,9 +104,7 @@ export default class ElementalAttunement extends DDBEnricherData {
                 value: 15,
                 units: "ft",
               },
-              duration: {
-                units: "inst",
-              },
+              duration: durationPatch({ units: "inst" }),
             },
           },
         },

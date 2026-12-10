@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class GrantTemporaryHitPoints extends DDBEnricherData {
 
@@ -18,10 +19,7 @@ export default class GrantTemporaryHitPoints extends DDBEnricherData {
           value: 30,
           units: "ft",
         },
-        duration: {
-          units: "minute",
-          value: "10",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `floor(@classes.${this.classIdentifier("Bard")}.levels / 2) + @abilities.cha.mod`,
           types: ["temphp"],

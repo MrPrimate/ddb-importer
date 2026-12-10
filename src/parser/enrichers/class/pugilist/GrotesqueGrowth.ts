@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class GrotesqueGrowth extends DDBEnricherData {
 
@@ -16,10 +17,7 @@ export default class GrotesqueGrowth extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you use your Dread Hand feature",
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The use is only spent on a successful banishment, but the activity spends it on every use, so a
@@ -22,10 +23,7 @@ export default class QuidProQuo extends _Illrigger {
       rangeType: "ft",
       rangeValue: 30,
       data: {
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
         save: {
           ability: ["cha"],
           dc: _Illrigger.INTERDICT_DC,

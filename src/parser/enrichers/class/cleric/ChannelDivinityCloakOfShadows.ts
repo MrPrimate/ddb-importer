@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityCloakOfShadows extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -9,10 +10,7 @@ export default class ChannelDivinityCloakOfShadows extends DDBEnricherData {
     return {
       targetType: "self",
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

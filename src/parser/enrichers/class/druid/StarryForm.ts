@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class StarryForm extends DDBEnricherData {
   // the options are modelled on this feature, so DDB's options are not built as documents
@@ -23,7 +24,7 @@ export default class StarryForm extends DDBEnricherData {
         enchant: {
           self: true,
         },
-        duration: { value: "10", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

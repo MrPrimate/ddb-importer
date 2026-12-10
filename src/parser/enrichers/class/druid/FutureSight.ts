@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class FutureSight extends DDBEnricherData {
 
@@ -15,10 +16,7 @@ export default class FutureSight extends DDBEnricherData {
         range: {
           units: "self",
         },
-        duration: {
-          value: "1",
-          units: "hour",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }

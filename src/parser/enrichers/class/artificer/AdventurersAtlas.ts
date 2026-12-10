@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class AdventurersAtlas extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -14,9 +15,7 @@ export default class AdventurersAtlas extends DDBEnricherData {
       addItemConsume: true,
       data: {
         sort: 2,
-        duration: {
-          units: "perm",
-        },
+        duration: durationPatch({ units: "perm" }),
       },
     };
   }

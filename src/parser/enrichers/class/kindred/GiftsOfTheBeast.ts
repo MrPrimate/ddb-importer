@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Kindred (Gifts of the Beast): a bonus action and 1 Blood Point grow claws for a minute; Unarmed
@@ -26,7 +27,7 @@ export default class GiftsOfTheBeast extends DDBEnricherData {
       itemConsumeTargetName: "feat:blood-potency",
       itemConsumeValue: "1",
       data: {
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         enchant: {
           self: true,
         },

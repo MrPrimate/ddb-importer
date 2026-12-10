@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import TerrorizingForce from "./TerrorizingForce";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Infernal Majesty doubles the Terrorizing Force die, so its effect adds a second 1d8 of the type
@@ -25,10 +26,7 @@ export default class InfernalMajesty extends DDBEnricherData {
       rangeSelf: true,
       addItemConsume: true,
       data: {
-        duration: {
-          units: "minute",
-          value: "10",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class GiantsMight extends DDBEnricherData {
 
@@ -10,10 +11,7 @@ export default class GiantsMight extends DDBEnricherData {
     return {
       targetType: "self",
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { area } from "../../data/RegionBuilders";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 interface IHellstorm {
   label: string;
@@ -81,10 +82,7 @@ export default class MasterOfHell extends _Illrigger {
       rangeValue: 150,
       data: {
         target: area("sphere", "50", {}, "enemy"),
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
         save: {
           ability: [storm.ability],
           dc: _Illrigger.INTERDICT_DC,

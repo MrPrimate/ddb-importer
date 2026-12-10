@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Oath of the Holy (World of Warcraft) and the WoW Paladin's Holy Specialization: a Magic action
@@ -22,10 +23,7 @@ export default class BeaconOfLight extends DDBEnricherData {
           units: "ft",
           value: "60",
         },
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

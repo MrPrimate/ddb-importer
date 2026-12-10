@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Investment of the Chain Master changes the familiar Find Familiar calls: it gains a flying or a
@@ -63,7 +64,7 @@ export default class EldritchInvocationsInvestmentOfTheChainMaster extends Gener
         },
         targetOverride: { override: true, affects: { type: "object", count: "1" }, template: {} },
         rangeOverride: { value: null, units: "spec", special: "Your familiar" },
-        durationOverride: { value: "", units: "perm", special: "Until the familiar disappears" },
+        durationOverride: durationPatch({ units: "perm", value: "", special: "Until the familiar disappears" }),
       },
       overrides: {
         noConsumeTargets: true,

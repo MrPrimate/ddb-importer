@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class RuinIncarnate extends DDBEnricherData {
 
@@ -23,10 +24,7 @@ export default class RuinIncarnate extends DDBEnricherData {
         range: {
           units: "self",
         },
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

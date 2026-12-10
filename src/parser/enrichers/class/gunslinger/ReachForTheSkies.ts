@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ReachForTheSkies extends DDBEnricherData {
 
@@ -20,10 +21,7 @@ export default class ReachForTheSkies extends DDBEnricherData {
             formula: "",
           },
         },
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

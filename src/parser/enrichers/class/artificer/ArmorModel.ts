@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -56,11 +57,7 @@ export default class ArmorModel extends DDBEnricherData {
           },
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
-          durationOverride: {
-            value: "",
-            units: "spec",
-            special: "Until the model is changed",
-          },
+          durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
           targetOverride: {
             affects: {
               type: "object",
@@ -97,9 +94,7 @@ export default class ArmorModel extends DDBEnricherData {
           generateDamage: true,
           generateActivation: true,
           generateDuration: true,
-          durationOverride: {
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst" }),
           activationOverride: {
             type: "action",
           },
@@ -236,11 +231,7 @@ export default class ArmorModel extends DDBEnricherData {
           },
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
-          durationOverride: {
-            value: "",
-            units: "spec",
-            special: "Until the model is changed",
-          },
+          durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
           targetOverride: {
             affects: {
               type: "object",
@@ -277,9 +268,7 @@ export default class ArmorModel extends DDBEnricherData {
           generateDamage: true,
           generateActivation: true,
           generateDuration: true,
-          durationOverride: {
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst" }),
           activationOverride: {
             type: "action",
           },
@@ -330,9 +319,7 @@ export default class ArmorModel extends DDBEnricherData {
           generateDamage: true,
           generateActivation: true,
           generateDuration: true,
-          durationOverride: {
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst" }),
           activationOverride: {
             type: "special",
           },
@@ -425,11 +412,7 @@ export default class ArmorModel extends DDBEnricherData {
           },
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
-          durationOverride: {
-            value: "",
-            units: "spec",
-            special: "Until the model is changed",
-          },
+          durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
           targetOverride: {
             affects: {
               type: "object",
@@ -467,9 +450,7 @@ export default class ArmorModel extends DDBEnricherData {
           generateDamage: true,
           generateActivation: true,
           generateDuration: true,
-          durationOverride: {
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst" }),
           activationOverride: {
             type: "special",
           },
@@ -529,10 +510,7 @@ export default class ArmorModel extends DDBEnricherData {
               forceDialog: false,
               confirmTargets: "never",
             },
-            duration: {
-              units: "minute",
-              value: "1",
-            },
+            duration: durationPatch({ units: "minute", value: "1" }),
             effects: [
               {
                 "_id": "ddbGiantStatue03",
@@ -573,10 +551,7 @@ export default class ArmorModel extends DDBEnricherData {
               forceDialog: false,
               confirmTargets: "never",
             },
-            duration: {
-              units: "minute",
-              value: "1",
-            },
+            duration: durationPatch({ units: "minute", value: "1" }),
             visibility: {
               "level": {
                 "min": 15,

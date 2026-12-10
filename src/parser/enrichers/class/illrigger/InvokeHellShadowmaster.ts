@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The Shadowmaster's two Invoke Hell options. Both spend the shared Invoke Hell use. Master of
@@ -53,10 +54,7 @@ export default class InvokeHellShadowmaster extends _Illrigger {
             condition: "The save is made with disadvantage if the target is in dim light or darkness",
           },
           // the hold has no fixed duration, it ends on distance or the illrigger dropping
-          durationOverride: {
-            units: "spec",
-            value: "",
-          },
+          durationOverride: durationPatch({ units: "spec", value: "" }),
           saveOverride: {
             ability: ["cha"],
             dc: _Illrigger.INTERDICT_DC,

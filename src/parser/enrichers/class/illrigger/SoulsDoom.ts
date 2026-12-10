@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The doomed creature takes extra damage equal to the illrigger's proficiency bonus, as a damage
@@ -21,10 +22,7 @@ export default class SoulsDoom extends _Illrigger {
       rangeType: "ft",
       rangeValue: 30,
       data: {
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

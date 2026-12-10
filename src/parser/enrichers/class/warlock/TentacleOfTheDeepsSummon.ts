@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class TentacleOfTheDeepsSummon extends DDBEnricherData {
 
@@ -23,10 +24,7 @@ export default class TentacleOfTheDeepsSummon extends DDBEnricherData {
       targetType: "self",
       activationType: "bonus",
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
         creatureSizes: ["med"],
       },
     };

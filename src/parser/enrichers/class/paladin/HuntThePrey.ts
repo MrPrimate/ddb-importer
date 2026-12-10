@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class HuntThePrey extends DDBEnricherData {
 
@@ -51,9 +52,7 @@ export default class HuntThePrey extends DDBEnricherData {
             },
             template: {},
           },
-          durationOverride: {
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst" }),
         },
         overrides: {
           noConsumeTargets: true,

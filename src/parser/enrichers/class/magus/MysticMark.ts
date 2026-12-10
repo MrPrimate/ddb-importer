@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Magus level 2. A Bonus Action and a spell slot store a prepared spell and grant Aegis
@@ -51,7 +52,7 @@ export default class MysticMark extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Part of the Bonus Action that activates Mystic Mark; expend a spell slot of the stored spell's level or higher",
       data: {
-        duration: { value: "1", units: "hour" },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }
@@ -76,7 +77,7 @@ export default class MysticMark extends DDBEnricherData {
         enchant: {
           self: true,
         },
-        duration: { value: "1", units: "hour" },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }

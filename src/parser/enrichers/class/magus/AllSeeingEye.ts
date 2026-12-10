@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Magus level 10. Once per Long Rest a Bonus Action spends an Esoteric Eye use for 10 minutes of
@@ -26,7 +27,7 @@ export default class AllSeeingEye extends DDBEnricherData {
         },
       ],
       data: {
-        duration: { value: "10", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

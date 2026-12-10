@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 type TPetSpecialization = "Cunning" | "Ferocity" | "Tenacity";
 
@@ -72,7 +73,7 @@ export default class PetSpecialization extends DDBEnricherData {
           },
           targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
           rangeOverride: { value: "60", units: "ft", special: "" },
-          durationOverride: { value: "", units: "perm", special: "While the beast is within 60 feet of you" },
+          durationOverride: durationPatch({ units: "perm", value: "", special: "While the beast is within 60 feet of you" }),
         },
         overrides: {
           noConsumeTargets: true,

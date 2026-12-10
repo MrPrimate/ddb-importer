@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The larger Strike from the Dark dice are handled by that feature; this is the reaction that
@@ -18,10 +19,7 @@ export default class DoomedToTheShadows extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       data: {
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

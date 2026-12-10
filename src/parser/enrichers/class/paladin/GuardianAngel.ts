@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * DDB's two actions (becoming the Guardian Angel, and restoring the use with a spell slot) are
@@ -19,7 +20,7 @@ export default class GuardianAngel extends DDBEnricherData {
         affects: "ally",
         activationType: "special",
         activationCondition: "While you are the Guardian Angel",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({ effects: "Walking Bastion" }),
         ],

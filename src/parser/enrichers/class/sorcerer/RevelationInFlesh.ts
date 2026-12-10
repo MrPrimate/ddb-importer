@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class RevelationInFlesh extends DDBEnricherData {
 
@@ -15,10 +16,7 @@ export default class RevelationInFlesh extends DDBEnricherData {
       addScalingMode: "amount",
       addConsumptionScalingMax: "4",
       data: {
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

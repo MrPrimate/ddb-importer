@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class FifthManifestation extends DDBEnricherData {
 
@@ -15,7 +16,7 @@ export default class FifthManifestation extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        duration: { value: "", units: "spec", special: "until the start of your next turn" },
+        duration: durationPatch({ units: "spec", value: "", special: "until the start of your next turn" }),
       },
     };
   }

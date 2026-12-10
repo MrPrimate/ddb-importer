@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Becoming the avatar is a self-enchantment whose riders are its Restoration, Temp HP and
@@ -28,7 +29,7 @@ export default class AvatarOfNourishment extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: { value: "30", units: "ft", special: "" },
-        duration: { value: "1", units: "minute", special: "" },
+        duration: durationPatch({ units: "minute", value: "1", special: "" }),
         enchant: {
           self: true,
         },

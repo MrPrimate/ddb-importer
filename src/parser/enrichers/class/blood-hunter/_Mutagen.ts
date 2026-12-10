@@ -1,6 +1,7 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodHunter from "./_BloodHunter";
+import { durationPatch } from "../../data/ActivityShapes";
 
 interface IMutagenLevel {
   min: number | null;
@@ -80,10 +81,7 @@ export default class _Mutagen extends _BloodHunter {
         visibility: {
           identifier: this.classIdentifier("Blood Hunter"),
         },
-        duration: {
-          value: "",
-          units: "inst",
-        },
+        duration: durationPatch({ units: "inst", value: "" }),
       },
     };
   }

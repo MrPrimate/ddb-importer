@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { selfRange } from "../../data/ActivityShapes";
+import { activityDuration, durationPatch, selfRange } from "../../data/ActivityShapes";
 
 /**
  * Vermin Protectors (Circle of Vermin, D&D Beyond Drops December 2026). A Bonus Action manifests a
@@ -36,7 +36,7 @@ export default class VerminProtectors extends DDBEnricherData {
         visibility: {
           identifier: this.classIdentifier("Druid"),
         },
-        duration: { value: "10", units: "minute", special: "", override: true },
+        duration: activityDuration({ units: "minute", value: "10" }),
         range: selfRange(),
         target: {
           override: true,
@@ -61,7 +61,7 @@ export default class VerminProtectors extends DDBEnricherData {
           generateTarget: true,
           targetOverride: { override: true, affects: { type: "self", count: "" }, template: {} },
           generateDuration: true,
-          durationOverride: { value: "", units: "inst", special: "" },
+          durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         },
         overrides: {
           noConsumeTargets: true,
@@ -91,7 +91,7 @@ export default class VerminProtectors extends DDBEnricherData {
           generateRange: true,
           rangeOverride: { value: null, units: "spec", special: "The creature you hit, or your swarm familiar's target" },
           generateDuration: true,
-          durationOverride: { value: "", units: "inst", special: "" },
+          durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
           noeffect: true,
         },
         overrides: {
@@ -111,7 +111,7 @@ export default class VerminProtectors extends DDBEnricherData {
           generateTarget: true,
           targetOverride: { override: true, affects: { type: "self", count: "" }, template: {} },
           generateDuration: true,
-          durationOverride: { value: "", units: "inst", special: "" },
+          durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         },
         overrides: {
           noTemplate: true,

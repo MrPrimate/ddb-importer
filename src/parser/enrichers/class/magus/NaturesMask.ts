@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Sylvan Circle level 7. Polymorph is always prepared (FEATURE_SPELLS_FORCE_PREPARED keeps a
@@ -24,11 +25,7 @@ export default class NaturesMask extends DDBEnricherData {
           spellbook: true,
           properties: ["concentration"],
         },
-        duration: {
-          value: "8",
-          units: "hour",
-          override: true,
-        },
+        duration: durationPatch({ units: "hour", value: "8", override: true }),
       },
     };
   }

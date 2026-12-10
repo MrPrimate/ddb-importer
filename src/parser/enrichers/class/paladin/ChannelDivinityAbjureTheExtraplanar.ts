@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityAbjureTheExtraplanar extends DDBEnricherData {
 
@@ -15,10 +16,7 @@ export default class ChannelDivinityAbjureTheExtraplanar extends DDBEnricherData
       targetType: "ally",
       addItemConsume: true,
       data: {
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

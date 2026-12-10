@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Wickerbone Behemoth: a bonus action and a Wild Shape use turn you into a behemoth for 10 minutes
@@ -28,7 +29,7 @@ export default class WickerboneBehemoth extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "wild-shape",
       data: {
-        duration: { value: "10", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "10" }),
         enchant: {
           self: true,
         },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 const COMBO_STAGES = [
   { name: "Begin Combo", effect: "Combo (+2)", total: 2 },
@@ -41,7 +42,7 @@ export default class Combo extends DDBEnricherData {
       activationCondition: condition,
       data: {
         range: { units: "self" },
-        duration: { value: "1", units: "turn" },
+        duration: durationPatch({ units: "turn", value: "1" }),
       },
     };
   }

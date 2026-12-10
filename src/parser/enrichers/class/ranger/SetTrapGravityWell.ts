@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Gravity Well (Magical)". "Create Magical Trap"
@@ -92,11 +93,7 @@ export default class SetTrapGravityWell extends DDBEnricherData {
         },
         overrides: {
           data: {
-            duration: {
-              override: true,
-              value: "1",
-              units: "round",
-            },
+            duration: durationPatch({ units: "round", value: "1", override: true }),
             behaviors: [
               DDBEnricherData.BehaviorHelper.difficultTerrain(),
               DDBEnricherData.BehaviorHelper.activity({

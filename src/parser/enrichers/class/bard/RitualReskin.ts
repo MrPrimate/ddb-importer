@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * College of Fleshweaving. A 10 minute ritual grants one of six hour-long
@@ -20,11 +21,7 @@ export default class RitualReskin extends DDBEnricherData {
       activationValue: 10,
       targetType: "self",
       data: {
-        duration: {
-          value: "1",
-          units: "hour",
-          override: true,
-        },
+        duration: durationPatch({ units: "hour", value: "1", override: true }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 interface IBeastBenefitsTier {
   profileId: string;
@@ -142,7 +143,7 @@ export default class PrimalCompanion extends DDBEnricherData {
         },
         targetOverride: { override: true, affects: { type: "object", count: "1" }, template: {} },
         rangeOverride: { value: null, units: "spec", special: "Your Primal Companion beast" },
-        durationOverride: { value: "", units: "perm", special: "Until the beast vanishes" },
+        durationOverride: durationPatch({ units: "perm", value: "", special: "Until the beast vanishes" }),
       },
       overrides: {
         noConsumeTargets: true,
@@ -184,7 +185,7 @@ export default class PrimalCompanion extends DDBEnricherData {
         generateRange: true,
         rangeOverride: { value: null, units: "spec", special: "The creature the beast hit" },
         generateDuration: true,
-        durationOverride: { value: "", units: "inst", special: "" },
+        durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         noeffect: true,
       },
       overrides: {

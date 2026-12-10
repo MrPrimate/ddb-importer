@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class UnbreakableMajesty extends DDBEnricherData {
 
@@ -38,10 +39,7 @@ export default class UnbreakableMajesty extends DDBEnricherData {
           generateDamage: false,
           generateTarget: true,
           generateActivation: true,
-          durationOverride: {
-            value: "",
-            units: "spec",
-          },
+          durationOverride: durationPatch({ units: "spec", value: "" }),
           activationOverride: {
             type: "special",
           },

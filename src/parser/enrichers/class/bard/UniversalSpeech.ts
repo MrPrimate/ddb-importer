@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class UniversalSpeech extends DDBEnricherData {
 
@@ -16,10 +17,7 @@ export default class UniversalSpeech extends DDBEnricherData {
       rangeValue: 60,
       addItemConsume: true,
       data: {
-        duration: {
-          value: "1",
-          units: "hour",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }

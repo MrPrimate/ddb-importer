@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Taking the form is a self-enchantment whose riders are the form's effect and Umbral Retaliation,
@@ -26,10 +27,7 @@ export default class UmbralForm extends DDBEnricherData {
         range: {
           units: "self",
         },
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
         ...(this.isAction ? {} : { enchant: { self: true } }),
       },
     };

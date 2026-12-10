@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Spirit Caller: a bonus action raises a 10-foot aura on the sorcerer or a
@@ -52,10 +53,7 @@ export default class SpiritAura extends DDBEnricherData {
             height: "",
           },
         },
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

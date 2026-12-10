@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class TravelAlongTheTree extends DDBEnricherData {
 
@@ -59,9 +60,7 @@ export default class TravelAlongTheTree extends DDBEnricherData {
             units: "ft",
             special: "",
           },
-          durationOverride: {
-            units: "inst",
-          },
+          durationOverride: durationPatch({ units: "inst" }),
           activationOverride: {
             type: "bonus",
           },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 interface IMaledictionCurse {
   label: string;
@@ -193,12 +194,7 @@ export default class Malediction extends DDBEnricherData {
         activationCondition: "Used as the Malediction action or Reaction",
         data: {
           range: Malediction.RANGE,
-          duration: {
-            value: "1",
-            units: "minute",
-            concentration: false,
-            override: true,
-          },
+          duration: durationPatch({ units: "minute", value: "1", concentration: false, override: true }),
           spell: {
             spellbook: false,
             // dnd5e 6.0 keeps a cast spell's concentration under a duration override

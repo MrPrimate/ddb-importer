@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Eventide's Splendor (College of the Moon, 2024). DDB ships the Vibrance of the Full Moon heal;
@@ -36,10 +37,7 @@ export default class EventidesSplendor extends DDBEnricherData {
             value: null,
             condition: "When you take a Bonus Action to give a creature a Bardic Inspiration die",
           },
-          durationOverride: {
-            value: "1",
-            units: "round",
-          },
+          durationOverride: durationPatch({ units: "round", value: "1" }),
           targetOverride: {
             affects: {
               count: "1",

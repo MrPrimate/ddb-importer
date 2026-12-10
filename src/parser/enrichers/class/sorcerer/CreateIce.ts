@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Frost Sorcery: a bonus action freezes up to five contiguous 5-foot squares of
@@ -42,11 +43,7 @@ export default class CreateIce extends DDBEnricherData {
             units: "ft",
           },
         },
-        duration: {
-          override: true,
-          value: "1",
-          units: "round",
-        },
+        duration: durationPatch({ units: "round", value: "1", override: true }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["ice"] }),
         ],

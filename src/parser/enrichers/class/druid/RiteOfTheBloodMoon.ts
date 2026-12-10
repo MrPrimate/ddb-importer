@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class RiteOfTheBloodMoon extends DDBEnricherData {
 
@@ -24,10 +25,7 @@ export default class RiteOfTheBloodMoon extends DDBEnricherData {
           customFormula: `3 * @classes.${this.classIdentifier("Druid")}.levels`,
           types: ["temphp"],
         }),
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

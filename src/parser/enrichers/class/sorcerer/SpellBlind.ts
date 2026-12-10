@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class SpellBlind extends DDBEnricherData {
 
@@ -37,10 +38,7 @@ export default class SpellBlind extends DDBEnricherData {
             height: "",
           },
         },
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class SymbioticEntity extends DDBEnricherData {
 
@@ -16,10 +17,7 @@ export default class SymbioticEntity extends DDBEnricherData {
           customFormula: `@classes.${this.classIdentifier("Druid")}.levels * 4`,
           types: ["temphp"],
         }),
-        duration: {
-          value: "10",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

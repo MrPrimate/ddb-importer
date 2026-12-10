@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Great Old One Create Thrall (2024). Summon Aberration cast through this feature needs no
@@ -43,12 +44,7 @@ export default class CreateThrall extends DDBEnricherData {
       activationType: "action",
       noTemplate: true,
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-          concentration: false,
-          override: true,
-        },
+        duration: durationPatch({ units: "minute", value: "1", concentration: false, override: true }),
         consumption: {
           targets: [
             {

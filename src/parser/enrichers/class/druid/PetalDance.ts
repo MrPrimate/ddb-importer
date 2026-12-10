@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class PetalDance extends DDBEnricherData {
 
@@ -16,7 +17,7 @@ export default class PetalDance extends DDBEnricherData {
       itemConsumeTargetName: "Wild Shape",
       data: {
         range: { value: "30", units: "ft", special: "" },
-        duration: { value: "1", units: "hour", special: "" },
+        duration: durationPatch({ units: "hour", value: "1", special: "" }),
       },
     };
   }

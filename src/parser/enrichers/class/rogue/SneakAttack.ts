@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class SneakAttack extends DDBEnricherData {
 
@@ -70,7 +71,7 @@ export default class SneakAttack extends DDBEnricherData {
           generateRange: true,
           generateTarget: true,
           generateDuration: true,
-          durationOverride: { value: "", units: "inst" },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           noeffect: true,
           activationOverride: {
             type: "special",

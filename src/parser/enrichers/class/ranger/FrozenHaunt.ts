@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the partially incorporeal effect and the
@@ -23,7 +24,7 @@ export default class FrozenHaunt extends DDBEnricherData {
       activationCondition: "You cast Hunter's Mark",
       noTemplate: true,
       data: {
-        duration: { value: "10", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "10" }),
         enchant: {
           self: true,
         },

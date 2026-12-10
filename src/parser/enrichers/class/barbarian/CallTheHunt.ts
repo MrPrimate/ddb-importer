@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Call the Hunt (Path of the Beast): entering a rage lets up to max(1, Con) willing creatures
@@ -50,10 +51,7 @@ export default class CallTheHunt extends DDBEnricherData {
             value: null,
             condition: "When you enter your rage",
           },
-          durationOverride: {
-            value: "1",
-            units: "minute",
-          },
+          durationOverride: durationPatch({ units: "minute", value: "1" }),
           targetOverride: {
             affects: {
               count: "max(1, @abilities.con.mod)",

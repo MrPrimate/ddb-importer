@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class FaithfulSummons extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class FaithfulSummons extends DDBEnricherData {
       activationType: "special",
       noTemplate: true,
       data: {
-        duration: {
-          units: "hour",
-          value: "1",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
         profiles: [
           {
             "count": "4",

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The haint drifts around the INSPIRED creature, so its 15-foot aura is an emanation placed on that
@@ -30,7 +31,7 @@ export default class HandyHaintsGrump extends DDBEnricherData {
         range: "60",
         activationType: "special",
         activationCondition: "When you inspire a creature with Bardic Inspiration; place it on that creature",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: [

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * War Domain level 6. 2014: a Reaction spending Channel Divinity for +10 on a nearby attack
@@ -30,12 +31,7 @@ export default class WarGodsBlessing extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Channel Divinity",
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-          concentration: false,
-          override: true,
-        },
+        duration: durationPatch({ units: "minute", value: "1", concentration: false, override: true }),
         spell: {
           properties: ["concentration"],
           spellbook: true,

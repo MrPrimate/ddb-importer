@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class TakeGhastlyForm extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -63,9 +64,7 @@ export default class TakeGhastlyForm extends DDBEnricherData {
             range: {
               units: "self",
             },
-            duration: {
-              units: "inst",
-            },
+            duration: durationPatch({ units: "inst" }),
           },
         },
       },

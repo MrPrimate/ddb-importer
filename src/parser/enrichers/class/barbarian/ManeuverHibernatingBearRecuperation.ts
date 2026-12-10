@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverHibernatingBearRecuperation extends DDBEnricherData {
 
@@ -21,10 +22,7 @@ export default class ManeuverHibernatingBearRecuperation extends DDBEnricherData
       itemConsumeTargetName: "maneuver-points",
       itemConsumeValue: 5,
       data: {
-        duration: {
-          units: "minute",
-          value: "10",
-        },
+        duration: durationPatch({ units: "minute", value: "10" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class PeerlessAthlete extends DDBEnricherData {
 
@@ -8,10 +9,7 @@ export default class PeerlessAthlete extends DDBEnricherData {
       name: "Activate Peerless Athlete",
       addItemConsume: true,
       data: {
-        duration: {
-          units: "hour",
-          value: "1",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
       },
     };
   }

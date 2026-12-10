@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class ProteanRewards extends DDBEnricherData {
 
@@ -17,7 +18,7 @@ export default class ProteanRewards extends DDBEnricherData {
       itemConsumeTargetName: "feat:blood-potency",
       itemConsumeValue: 2,
       data: {
-        duration: { value: "1", units: "minute", special: "" },
+        duration: durationPatch({ units: "minute", value: "1", special: "" }),
       },
     };
   }

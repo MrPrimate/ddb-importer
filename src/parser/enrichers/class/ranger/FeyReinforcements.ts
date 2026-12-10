@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Fey Wanderer (2024) level 11: Summon Fey can be cast without a Material component, and once per
@@ -42,12 +43,7 @@ export default class FeyReinforcements extends DDBEnricherData {
           addItemConsume: true,
           noSpellslot: true,
           data: {
-            duration: {
-              value: "1",
-              units: "minute",
-              concentration: false,
-              override: true,
-            },
+            duration: durationPatch({ units: "minute", value: "1", concentration: false, override: true }),
             spell: {
               spellbook: false,
               // dnd5e 6.0 keeps a cast spell's concentration under a duration override

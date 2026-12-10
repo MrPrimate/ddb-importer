@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class CharmEnemy extends _Illrigger {
 
@@ -18,10 +19,7 @@ export default class CharmEnemy extends _Illrigger {
       rangeType: "ft",
       rangeValue: 30,
       data: {
-        duration: {
-          units: "hour",
-          value: "1",
-        },
+        duration: durationPatch({ units: "hour", value: "1" }),
         save: {
           ability: ["cha"],
           dc: _Illrigger.INTERDICT_DC,

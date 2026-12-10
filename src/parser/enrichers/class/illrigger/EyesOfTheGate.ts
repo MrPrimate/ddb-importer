@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class EyesOfTheGate extends _Illrigger {
 
@@ -24,11 +25,7 @@ export default class EyesOfTheGate extends _Illrigger {
           ability: ["wis"],
           dc: _Illrigger.INTERDICT_DC,
         },
-        duration: {
-          units: "spec",
-          value: "",
-          special: "1 hour per seal expended",
-        },
+        duration: durationPatch({ units: "spec", value: "", special: "1 hour per seal expended" }),
       },
     };
   }

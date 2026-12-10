@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class GutShot extends DDBEnricherData {
 
@@ -15,10 +16,7 @@ export default class GutShot extends DDBEnricherData {
       activationCondition: "You score a critical hit with a ranged weapon attack against a Large or smaller creature",
       noTemplate: true,
       data: {
-        duration: {
-          units: "minute",
-          value: "1",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { emanation, regionTrigger } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class CrownOfHorns extends DDBEnricherData {
   // DDB lists the Horned King form under both "Crown of Horns" and its
@@ -32,10 +33,7 @@ export default class CrownOfHorns extends DDBEnricherData {
             activityChoices: ["Enticement", "Wickedness", "Terror"].map((choice) => `King of All: ${choice}`),
           }),
         ],
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _RiteFocus from "./_RiteFocus";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class RiteFocusTheGenie extends _RiteFocus {
 
@@ -21,10 +22,7 @@ export default class RiteFocusTheGenie extends _RiteFocus {
       activationCondition: _RiteFocus.RITE_CONDITION,
       data: {
         // an active effect duration is numeric, so the formula lives here only
-        duration: {
-          value: this.hemocraftModifierMin1,
-          units: "round",
-        },
+        duration: durationPatch({ units: "round", value: this.hemocraftModifierMin1 }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class DeviousStrikes extends DDBEnricherData {
 
@@ -17,7 +18,7 @@ export default class DeviousStrikes extends DDBEnricherData {
           ability: ["con"],
           dc: { calculation: "dex", formula: "" },
         },
-        duration: { units: "inst" },
+        duration: durationPatch({ units: "inst" }),
       },
     };
   }
@@ -65,7 +66,7 @@ export default class DeviousStrikes extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDuration: true,
-          durationOverride: { value: "", units: "inst" },
+          durationOverride: durationPatch({ units: "inst", value: "" }),
           activationOverride: {
             type: "special",
             condition: "Dealing Sneak Attack damage",

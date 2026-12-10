@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class TranceOfOrder extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class TranceOfOrder extends DDBEnricherData {
       // default scrape picks up the 5 sorcery point recharge effect
       addItemConsume: true,
       data: {
-        duration: {
-          value: "1",
-          units: "minute",
-        },
+        duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
   }
