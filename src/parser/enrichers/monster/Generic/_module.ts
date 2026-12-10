@@ -24,6 +24,7 @@ export { default as Brave } from "./Brave";
 export { default as BurningRider } from "./BurningRider";
 export { default as Camouflage } from "./Camouflage";
 export { default as CataclysmicEvent } from "./CataclysmicEvent";
+export { default as CheckSaveAdvantage } from "./CheckSaveAdvantage";
 export { default as ConditionSaveAdvantage } from "./ConditionSaveAdvantage";
 export { default as ConferFireResistance } from "./ConferFireResistance";
 export { default as ConsumeLife } from "./ConsumeLife";

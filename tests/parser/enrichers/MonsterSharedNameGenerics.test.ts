@@ -126,6 +126,18 @@ import CroakedDecree from "../../../src/parser/enrichers/monster/BullywugRoyal/C
 import WarpShadow from "../../../src/parser/enrichers/monster/MonstrousPeryton/WarpShadow";
 import FallingApart from "../../../src/parser/enrichers/monster/SkeletalJuggernaut/FallingApart";
 import CurseCrossReference from "../../../src/parser/enrichers/monster/Generic/CurseCrossReference";
+import CheckSaveAdvantage from "../../../src/parser/enrichers/monster/Generic/CheckSaveAdvantage";
+import DealingWithOnyx from "../../../src/parser/enrichers/monster/Onyx/DealingWithOnyx";
+import RelativeSize from "../../../src/parser/enrichers/monster/Onyx/RelativeSize";
+import ClockworkBehir from "../../../src/parser/enrichers/monster/ClockworkBehir/ClockworkBehir";
+import HotOilSpray from "../../../src/parser/enrichers/monster/KegRobot/HotOilSpray";
+import AuraOfTerror from "../../../src/parser/enrichers/monster/BlackGauntletOfBane/AuraOfTerror";
+import TrumpetOfBlasting from "../../../src/parser/enrichers/monster/Hollyphant/TrumpetOfBlasting";
+import VoiceOfCommand from "../../../src/parser/enrichers/monster/IronConsul/VoiceOfCommand";
+import Matalotok from "../../../src/parser/enrichers/monster/ArchdukeZarielOfAvernus/Matalotok";
+import KostchtchieMatalotok from "../../../src/parser/enrichers/monster/Kostchtchie/Matalotok";
+import HandOfVecna from "../../../src/parser/enrichers/monster/ArkhanTheCruel/HandOfVecna";
+import ShroudSelf from "../../../src/parser/enrichers/monster/ReaperOfBhaal/ShroudSelf";
 import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -2436,5 +2448,119 @@ describe("CurseCrossReference", () => {
     e.document = { system: { activities: {} }, effects: [cursed] };
     await e.cleanup();
     expect(cursed.system.changes).toEqual([]);
+  });
+});
+
+describe("CheckSaveAdvantage", () => {
+  it("transfers check and save advantage, noting a combat-only trait", () => {
+    const [effect] = feature(CheckSaveAdvantage, "Tactical Discipline", "Test Discipline. The test soldier has advantage on all ability checks and saving throws made during combat.").effects;
+    expect(effect.options).toMatchObject({ transfer: true, description: expect.stringContaining("during combat") });
+    expect(effect.changes).toEqual([ChangeHelper.ruleAdvantageChange("check"), ChangeHelper.ruleAdvantageChange("save")]);
+  });
+
+  it("adds nothing for advantage limited to some rolls", () => {
+    const e = feature(CheckSaveAdvantage, "Tactical Discipline", "Test Discipline. The test soldier has advantage on ability checks and saving throws made to avoid or end the grappled condition.");
+    expect(e.effects).toEqual([]);
+    expect(e.type).toBeNull();
+  });
+});
+
+describe("Onyx DealingWithOnyx and RelativeSize, ClockworkBehir", () => {
+  it("build no activity for rules the characters use", () => {
+    expect(feature(DealingWithOnyx, "Dealing with Onyx", "The test cat cannot be overcome or killed by combat. A hit of 10 or more gives it disadvantage.").type).toBe("none");
+    expect(feature(ClockworkBehir, "Clockwork Behir", "Any character within 5 feet of the construct can use an action to attempt a DC 9 Dexterity check. On a success, it takes 5 damage.").type).toBe("none");
+    expect(feature(DealingWithOnyx, "Dealing with Onyx", "It takes 10 damage.").type).toBeNull();
+  });
+
+  it("gives immunity to all damage and check and save advantage", () => {
+    const [effect] = feature(RelativeSize, "Relative Size", "Any damage the test cat would take is reduced to 0. She has advantage on ability checks and saving throws.").effects;
+    expect(effect.options).toMatchObject({ transfer: true });
+    expect(effect.changes).toEqual([
+      ChangeHelper.addChange("ALL", 20, "system.traits.di.value"),
+      ChangeHelper.ruleAdvantageChange("check"),
+      ChangeHelper.ruleAdvantageChange("save"),
+    ]);
+  });
+});
+
+describe("KegRobot HotOilSpray and Hollyphant TrumpetOfBlasting", () => {
+  it("keeps only the failed save's damage and adds Prone", () => {
+    const e = feature(HotOilSpray, "Hot Oil Spray", "Each creature makes a DC 9 Dexterity saving throw. On a failed save, a creature takes 5 (1d6 + 2) fire damage and falls prone. Later it takes an additional 2 (1d4) fire damage.");
+    expect(e.activity).toMatchObject({ data: { damage: { onSave: "half", parts: [{ number: 1, denomination: 6, bonus: "2", types: ["fire"] }] } } });
+    expect(e.effects).toMatchObject([{ statuses: ["prone"] }]);
+  });
+
+  it("drops the objects' damage", () => {
+    const e = feature(TrumpetOfBlasting, "Trumpet of Blasting", "Each creature makes a DC 9 Constitution saving throw. On a failed save, a creature takes 7 (2d6) thunder damage. Nonmagical objects in the cone take 14 (4d6) thunder damage.");
+    expect(e.activity).toMatchObject({ data: { damage: { parts: [{ number: 2, denomination: 6, types: ["thunder"] }] } } });
+    expect((e.activity?.data as { damage?: { parts?: unknown[] } } | undefined)?.damage?.parts).toHaveLength(1);
+  });
+});
+
+describe("BlackGauntletOfBane AuraOfTerror", () => {
+  it("gives enemies in the emanation disadvantage unless immune to Frightened", () => {
+    const e = feature(AuraOfTerror, "Aura of Terror", "Test Aura. When a hostile creature within 10 feet of the test knight makes an attack roll or a saving throw, it has disadvantage on the roll. Creatures immune to the frightened condition are immune to this trait too.");
+    expect(e.activity).toMatchObject({ targetType: "enemy", data: { target: { template: { type: "radius", size: "10" } } } });
+    const conditions = { o: "NOR", v: [{ k: "traits.ci.value", o: "has", v: "frightened" }] } as IEffectChangeFilter;
+    expect(e.effects[0].changes).toEqual([
+      ChangeHelper.ruleDisadvantageChange("attack", { conditions }),
+      ChangeHelper.ruleDisadvantageChange("save", { conditions }),
+    ]);
+  });
+});
+
+describe("IronConsul VoiceOfCommand", () => {
+  it("targets the chosen allies in range without a template", () => {
+    expect(feature(VoiceOfCommand, "Voice of Command", "Test Voice. The test consul selects up to three allies within 60 feet of it.").activity)
+      .toMatchObject({ targetType: "ally", targetCount: "3", noTemplate: true, rangeValue: 60, overrideRange: true });
+  });
+});
+
+describe("Matalotok", () => {
+  const text = "Hit: 13 (2d8 + 4) bludgeoning damage. On impact the test hammer emits a burst of frost that deals 7 (2d6) cold damage to each creature within 20 feet of it.";
+
+  it("keeps the attack on one target and adds the burst around the wielder", () => {
+    for (const Enricher of [Matalotok, KostchtchieMatalotok]) {
+      const e = feature(Enricher, "Matalotok (Warhammer)", text);
+      expect(e.activity).toMatchObject({ targetCount: "1", noTemplate: true });
+      const [burst] = e.additionalActivities;
+      expect(burst.init).toMatchObject({ type: "damage" });
+      expect(burst.build).toMatchObject({
+        damageParts: [{ number: 2, denomination: 6, types: ["cold"] }],
+        targetOverride: { template: { type: "radius", size: "20" } },
+        rangeOverride: { units: "self" },
+      });
+    }
+  });
+
+  it("changes nothing without the burst", () => {
+    expect(feature(Matalotok, "Matalotok (Warhammer)", "Hit: 13 (2d8 + 4) bludgeoning damage.").additionalActivities).toEqual([]);
+  });
+});
+
+describe("ArkhanTheCruel HandOfVecna", () => {
+  it("makes the charges the feature's uses, regained at dawn", () => {
+    const e = feature(HandOfVecna, "Hand of Vecna", "Test Hand. This relic has 6 charges and regains 1d4 + 2 expended charges daily at dawn. Its bearer can cast the following spells from it by expending charges: hold person (2 charges).");
+    expect(e.override).toMatchObject({ uses: { max: "6", recovery: [{ period: "dawn", type: "formula", formula: "1d4 + 2" }] } });
+  });
+
+  it("changes nothing without the spells and charges", () => {
+    expect(feature(HandOfVecna, "Hand of Vecna", "Test Hand. It has 6 charges and regains 1d4 + 2 expended charges daily at dawn.").override).toBeNull();
+    expect(feature(HandOfVecna, "Hand of Vecna", "Test Hand. It is withered.").override).toBeNull();
+  });
+});
+
+describe("ReaperOfBhaal ShroudSelf", () => {
+  it("ends the invisibility at the start of the reaper's next turn", () => {
+    const e = makeEnricherData(ShroudSelf, {
+      name: "Shroud Self",
+      actions: null,
+      ddbParser: { strippedHtml: "The test reaper magically turns invisible until the start of its next turn.", actionData: { damageParts: [] } },
+    });
+    e.document = { system: { activities: {} }, effects: [] };
+    expect(e.effects.length).toBeGreaterThan(0);
+    expect(e.effects.every((effect) => effect.options?.expiry === "sourceStart")).toBe(true);
+    expect(e.effects.every((effect) => effect.midiProperties?.concentration === false)).toBe(true);
+    expect(e.effects.every((effect) => effect.daeSpecialDurations?.join() === "1Attack,1Spell,DamageDealt")).toBe(true);
   });
 });
