@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /** Reborn: a d6 added to a check, spending a use; it triggers off the check, so it is no action. */
 export default class KnowledgeFromAPastLife extends DDBEnricherData {
@@ -15,12 +16,7 @@ export default class KnowledgeFromAPastLife extends DDBEnricherData {
         ? "After seeing the d20 on an ability check that uses a skill"
         : "When you fail an ability check",
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: "1d6",
-          name: "Bonus to Roll",
-        },
+        roll: activityRoll({ formula: "1d6", name: "Bonus to Roll", visible: false }),
       },
     };
   }

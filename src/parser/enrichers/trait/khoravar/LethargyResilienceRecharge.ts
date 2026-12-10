@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { rollPatch } from "../../data/ActivityShapes";
 
 export default class LethargyResilienceRecharge extends DDBEnricherData {
 
@@ -9,10 +10,7 @@ export default class LethargyResilienceRecharge extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        roll: {
-          name: "Days till Recharge",
-          formula: "1d4",
-        },
+        roll: rollPatch({ formula: "1d4", name: "Days till Recharge" }),
       },
     };
   }

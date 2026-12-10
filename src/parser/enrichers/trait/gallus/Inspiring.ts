@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /** Bright Gallus: an action inspires an ally, who adds a d4 to their next ability check, attack roll or saving throw. */
 export default class Inspiring extends DDBEnricherData {
@@ -14,7 +15,7 @@ export default class Inspiring extends DDBEnricherData {
       targetCount: 1,
       activationType: "action",
       data: {
-        roll: { prompt: false, visible: true, formula: "1d4", name: "Inspiration Die" },
+        roll: activityRoll({ formula: "1d4", name: "Inspiration Die" }),
       },
     };
   }

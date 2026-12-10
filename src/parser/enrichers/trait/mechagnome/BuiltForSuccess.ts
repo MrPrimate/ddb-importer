@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Mechagnome (World of Warcraft): add 1d4 to a D20 Test after rolling, Proficiency Bonus uses per
@@ -18,12 +19,7 @@ export default class BuiltForSuccess extends DDBEnricherData {
       addItemConsume: true,
       targetType: "self",
       data: {
-        roll: {
-          prompt: false,
-          visible: true,
-          formula: "1d4",
-          name: "D20 Test Bonus",
-        },
+        roll: activityRoll({ formula: "1d4", name: "D20 Test Bonus" }),
       },
     };
   }

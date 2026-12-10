@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class StonesEndurance extends DDBEnricherData {
 
@@ -16,12 +17,7 @@ export default class StonesEndurance extends DDBEnricherData {
       data: this.useMidiAutomations
         ? {}
         : {
-          roll: {
-            prompt: false,
-            visible: false,
-            formula: "1d12 + @abilities.con.mod",
-            name: "Reduce Damage Roll",
-          },
+          roll: activityRoll({ formula: "1d12 + @abilities.con.mod", name: "Reduce Damage Roll", visible: false }),
         },
     };
   }
