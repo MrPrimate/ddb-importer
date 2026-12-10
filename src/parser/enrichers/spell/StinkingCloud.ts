@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places DDB's 20-foot sphere, a fixed area, and
@@ -60,10 +61,7 @@ export default class StinkingCloud extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
           },
         },
       }),

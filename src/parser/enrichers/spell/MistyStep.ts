@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 export default class MistyStep extends DDBEnricherData {
 
@@ -12,12 +13,7 @@ export default class MistyStep extends DDBEnricherData {
       overrideActivation: true,
       data: {
         name: "Misty Step",
-        range: {
-          override: true,
-          value: "30",
-          units: "ft",
-          special: "",
-        },
+        range: feetRange("30"),
         target: {
           override: true,
           prompt: false,

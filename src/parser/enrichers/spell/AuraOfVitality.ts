@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Aura of Vitality: the cast creates the 30-foot aura and Heal Creature heals one creature inside it
@@ -28,7 +29,7 @@ export default class AuraOfVitality extends DDBEnricherData {
             denomination: 6,
             types: ["healing"],
           }),
-          rangeOverride: { units: "ft", value: 30 },
+          rangeOverride: rangePatch({ units: "ft", value: 30 }),
         },
       }),
     ];

@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The printed spell names no area for "each target" (the DDB forums treat the wording as broken),
@@ -34,10 +35,7 @@ export default class FelineChaos extends DDBEnricherData {
           onSave: "none",
           parts: [],
         },
-        range: {
-          units: "ft",
-          value: 120,
-        },
+        range: rangePatch({ units: "ft", value: 120 }),
         target: {
           affects: {
             type: "creature",

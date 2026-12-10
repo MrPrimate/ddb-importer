@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castLevelChanges, endSpellChanges, riders, selfEnchantCast, slotLevels } from "./_SelfEnchantSpell";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Summoning the blade is a self-enchantment (see _SelfEnchantSpell): its light is an effect rider
@@ -116,11 +116,7 @@ export default class FlameBlade extends DDBEnricherData {
           overrideActivation: true,
           targetType: "creature",
           data: {
-            range: {
-              override: true,
-              value: 5,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 5, override: true }),
             damage: {
               parts: [this.damagePart],
             },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { MOVEMENT_EVENTS } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Builders for spells whose area keeps rolling after the cast. Two shapes, chosen by whether the
@@ -94,7 +94,7 @@ export function ongoingTrigger({
     },
     overrides: {
       data: {
-        range: { override: true, units: "spec" },
+        range: rangePatch({ units: "spec", override: true }),
         ...(joinConcentration ? { flags: { ddbimporter: { joinConcentration: true } } } : {}),
       },
     },
@@ -123,7 +123,7 @@ export function ongoingClone(
       noTemplate: true,
       data: {
         duration,
-        range: { override: true, units: "spec" },
+        range: rangePatch({ units: "spec", override: true }),
         target: { override: true },
         behaviors: [],
       },
@@ -160,7 +160,7 @@ export function ongoingAttack({
     },
     overrides: {
       noTemplate: true,
-      data: { range: { override: true, units: "spec" } },
+      data: { range: rangePatch({ units: "spec", override: true }) },
     },
   };
 }

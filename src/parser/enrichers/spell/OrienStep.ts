@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * "You teleport up to five feet": the spell's range is Self, so the teleport's 5 ft comes from an
@@ -13,12 +14,7 @@ export default class OrienStep extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        range: {
-          override: true,
-          value: "5",
-          units: "ft",
-          special: "",
-        },
+        range: feetRange("5"),
         target: {
           override: true,
           prompt: false,

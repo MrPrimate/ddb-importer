@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast sets the invisible trap at a point (DDB made the explosion the cast). The first time a
@@ -43,7 +44,7 @@ export default class ExplosiveTrap extends DDBEnricherData {
           onSave: "none",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, type: "fire", scalingMode: "none", scalingNumber: null })],
           generateRange: true,
-          rangeOverride: { override: true, units: "spec", special: "Centred on the trap" },
+          rangeOverride: rangePatch({ units: "spec", special: "Centred on the trap", override: true }),
         },
         overrides: { data: { sort: 2 } },
       }),

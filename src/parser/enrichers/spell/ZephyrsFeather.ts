@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Four feathers orbit the caster. Cast is the first feather's ranged spell attack (1d8 Force, +1d8
@@ -12,7 +13,7 @@ export default class ZephyrsFeather extends DDBEnricherData {
     return {
       name: "Cast",
       // the spell's range is Self, but the feather flies at a creature within 120 feet
-      data: { sort: 1, range: { override: true, value: "120", units: "ft" } },
+      data: { sort: 1, range: rangePatch({ units: "ft", value: "120", override: true }) },
     };
   }
 
@@ -28,7 +29,7 @@ export default class ZephyrsFeather extends DDBEnricherData {
           noeffect: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force", scalingMode: "whole", scalingNumber: 1 })],
           generateRange: true,
-          rangeOverride: { override: true, value: "120", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "120", override: true }),
         },
         overrides: {
           data: {

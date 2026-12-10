@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Casting summons the importer-built Illusory Dragon actor (see the IllusoryDragon
@@ -74,7 +74,7 @@ export default class IllusoryDragon extends DDBEnricherData {
           activationCondition: "When the dragon appears, any enemy that can see it",
           targetType: "enemy",
           noTemplate: true,
-          data: { range: { units: "spec" } },
+          data: { range: rangePatch({ units: "spec" }) },
         },
       },
       {
@@ -110,7 +110,7 @@ export default class IllusoryDragon extends DDBEnricherData {
         overrides: {
           activationType: "bonus",
           targetType: "creature",
-          data: { range: { units: "spec" } },
+          data: { range: rangePatch({ units: "spec" }) },
         },
       },
       {

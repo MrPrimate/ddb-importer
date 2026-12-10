@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled by the cast itself. The area is forced to a "radius" template, an emanation
@@ -100,10 +101,7 @@ export default class SpiritGuardians extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
           },
         },
       }),

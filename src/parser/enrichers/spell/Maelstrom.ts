@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * A 30-foot-radius, 5-foot-deep swirl of water centred on a point within range: a fixed cylinder,
@@ -65,10 +66,7 @@ export default class Maelstrom extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
             damage: { onSave: "none" },
           },
         },

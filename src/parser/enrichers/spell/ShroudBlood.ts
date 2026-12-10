@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieCastActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = {
   override: true,
@@ -23,7 +24,7 @@ export default class ShroudBlood extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
-      ...hitDieCastActivities({ count: 1, target: TARGET, range: { override: true, value: "30", units: "ft" } }),
+      ...hitDieCastActivities({ count: 1, target: TARGET, range: rangePatch({ units: "ft", value: "30", override: true }) }),
       slotFreeActivity({
         name: "Turn Invisible",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,

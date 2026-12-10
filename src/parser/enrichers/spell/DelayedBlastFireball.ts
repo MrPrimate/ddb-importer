@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class DelayedBlastFireball extends DDBEnricherData {
 
@@ -51,10 +51,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           overrideTarget: true,
           data: {
             img: "systems/dnd5e/icons/svg/trait-skills.svg",
-            range: {
-              override: true,
-              units: "any",
-            },
+            range: rangePatch({ units: "any", override: true }),
             save: {
               ability: ["dex"],
               dc: {

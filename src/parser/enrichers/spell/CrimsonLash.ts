@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { HIT_DIE_SIZES, hitDieCastActivities } from "./_HitDiceSpell";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -35,7 +36,7 @@ export default class CrimsonLash extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { override: true, value: "10", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "10", override: true }),
           generateAttack: true,
           attackData: { ability: "spellcasting", bonus: CrimsonLash.LASH_ATTACK, type: "melee", classification: "weapon" },
           generateDamage: true,

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places a 10-foot "radius" emanation that follows
@@ -65,7 +65,7 @@ export default class LightningRing extends DDBEnricherData {
           activationType: "special",
           activationCondition: "Enters the Emanation or ends its turn there",
           noTemplate: true,
-          data: { range: { units: "spec" }, behaviors: [] },
+          data: { range: rangePatch({ units: "spec" }), behaviors: [] },
         },
       },
       {
@@ -92,7 +92,7 @@ export default class LightningRing extends DDBEnricherData {
         overrides: {
           targetType: "creature",
           activationType: "action",
-          data: { range: { units: "self" }, behaviors: [] },
+          data: { range: rangePatch({ units: "self" }), behaviors: [] },
         },
       },
     ];

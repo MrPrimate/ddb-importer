@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castLevelChanges, endSpellChanges, riders, selfEnchantCast, slotLevels } from "./_SelfEnchantSpell";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Casting is a self-enchantment on the spell (see _SelfEnchantSpell), and Breathe is its activity
@@ -56,7 +56,7 @@ export default class DragonsBreath extends DDBEnricherData {
           generateDamage: true,
           generateTarget: true,
           generateRange: true,
-          rangeOverride: { units: "self" },
+          rangeOverride: rangePatch({ units: "self" }),
           targetOverride: {
             override: true,
             affects: { type: "creature" },

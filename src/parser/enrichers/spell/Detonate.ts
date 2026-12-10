@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class Detonate extends DDBEnricherData {
 
@@ -29,7 +30,7 @@ export default class Detonate extends DDBEnricherData {
           activationCondition: "Immediately after the seed's save; excludes the target",
           data: {
             save: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
-            range: { override: true, units: "spec", value: null },
+            range: rangePatch({ units: "spec", value: null, override: true }),
             target: {
               override: true,
               affects: { type: "creature" },

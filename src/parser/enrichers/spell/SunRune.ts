@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast etches the rune into a stone (DDB made the blast the cast). Once while the spell lasts,
@@ -50,7 +51,7 @@ export default class SunRune extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "radiant", scalingMode: "none", scalingNumber: null }),
           ],
           generateRange: true,
-          rangeOverride: { override: true, value: "60", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "60", override: true }),
         },
         overrides: { data: { sort: 2 } },
       }),

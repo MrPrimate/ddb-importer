@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class WallOfLight extends DDBEnricherData {
 
@@ -70,7 +71,7 @@ export default class WallOfLight extends DDBEnricherData {
           noeffect: true,
           // the beam starts at the wall, so its 60 feet are not measured from the caster
           generateRange: true,
-          rangeOverride: { units: "spec", special: "A creature within 60 feet of the wall" },
+          rangeOverride: rangePatch({ units: "spec", special: "A creature within 60 feet of the wall" }),
         },
       }),
       repeatSave("con", "At the end of each of a Blinded creature's turns; a success ends the blindness on it"),

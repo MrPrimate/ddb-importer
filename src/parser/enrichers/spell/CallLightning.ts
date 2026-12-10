@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Each bolt is a separate save placed as a 5-foot sphere under the cloud; outdoors in a storm the
@@ -33,11 +33,7 @@ export default class CallLightning extends DDBEnricherData {
           generateSave: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, type: "lightning", scalingMode: "whole", scalingNumber: 1 })],
           generateRange: true,
-          rangeOverride: {
-            value: "",
-            units: "spec",
-            special: "Beneath storm cloud",
-          },
+          rangeOverride: rangePatch({ units: "spec", value: "", special: "Beneath storm cloud" }),
           generateTarget: true,
           targetOverride: {
             override: true,
@@ -76,11 +72,7 @@ export default class CallLightning extends DDBEnricherData {
             scalingNumber: 1,
           })],
           generateRange: true,
-          rangeOverride: {
-            value: "",
-            units: "spec",
-            special: "Beneath storm cloud",
-          },
+          rangeOverride: rangePatch({ units: "spec", value: "", special: "Beneath storm cloud" }),
           generateTarget: true,
           targetOverride: {
             override: true,

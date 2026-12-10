@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast sets the invisible trap at a point (DDB made the triggered save the cast). The first
@@ -39,7 +40,7 @@ export default class FreezingTrap extends DDBEnricherData {
           saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
           generateDamage: false,
           generateRange: true,
-          rangeOverride: { override: true, units: "spec", special: "Within 5 feet of the trap" },
+          rangeOverride: rangePatch({ units: "spec", special: "Within 5 feet of the trap", override: true }),
         },
         overrides: { data: { sort: 2 } },
       }),

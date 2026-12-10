@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast grants a 60 ft flying speed and, under AC5e, Advantage on the initial save against an
@@ -44,11 +45,7 @@ export default class FreedomOfTheWinds extends DDBEnricherData {
           generateDamage: false,
           generateRange: true,
           generateSave: false,
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
         },
       }),
     ];

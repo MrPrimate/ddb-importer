@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Prismatic Spray's shape, as the official dnd5e copy builds it: one Constitution save whose 20d6
@@ -51,7 +52,7 @@ export default class OctarineSpray extends DDBEnricherData {
           ability: [ability],
           dc: { calculation: "spellcasting", formula: "" },
         },
-        rangeOverride: { units: "any" },
+        rangeOverride: rangePatch({ units: "any" }),
       },
     });
   }

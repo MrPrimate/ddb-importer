@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the indoor 1d12 and the outdoor 2d12 together. The cast is the indoor door's save
@@ -55,7 +56,7 @@ export default class StormDoor extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { value: "120", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "120", special: "" }),
         },
       }),
       slotFreeActivity({
@@ -66,7 +67,7 @@ export default class StormDoor extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { value: "240", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "240", special: "" }),
         },
       }),
       StormDoor.doorSave("New Storm Door", { type: "bonus", value: 1, condition: "On each of your later turns, to a different space" }, 1),

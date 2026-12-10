@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { selfRange } from "../data/ActivityShapes";
 
 /**
  * The cast opens the spell for the minute; each step is a slot-free teleport of up to 60 feet from
@@ -18,7 +19,7 @@ export default class ShadowStep extends DDBEnricherData {
       targetType: "self",
       overrideTarget: true,
       data: {
-        range: { override: true, value: null, units: "self", special: "" },
+        range: selfRange(),
       },
     };
   }

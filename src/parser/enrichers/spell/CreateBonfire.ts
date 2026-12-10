@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class CreateBonfire extends DDBEnricherData {
 
@@ -32,10 +32,7 @@ export default class CreateBonfire extends DDBEnricherData {
           noTemplate: true,
           data: {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
             target: {
               override: true,
             },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the bite as the cast. Cast transforms the tongue for the minute; Bite is the slot-free
@@ -34,7 +35,7 @@ export default class SerpentTongue extends DDBEnricherData {
         activation: { type: "bonus", value: 1, condition: "While the spell lasts" },
         build: {
           generateRange: true,
-          rangeOverride: { override: true, value: "10", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "10", override: true }),
           generateAttack: true,
           attackData: { type: "melee", classification: "spell" },
           generateDamage: true,

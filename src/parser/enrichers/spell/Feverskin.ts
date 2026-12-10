@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility: +15 feet of walking speed for the duration. The melee spell attack
@@ -43,7 +44,7 @@ export default class Feverskin extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "fire", scalingMode: "whole", scalingNumber: 1 }),
           ],
           generateRange: true,
-          rangeOverride: { override: true, units: "touch" },
+          rangeOverride: rangePatch({ units: "touch", override: true }),
         },
         overrides: {
           data: {

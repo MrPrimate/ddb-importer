@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The ammunition is planted in the ground and the area is everything within 30 feet of it. The
@@ -78,10 +79,7 @@ export default class CordonOfArrows extends DDBEnricherData {
         },
         overrides: {
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
             // a creature that succeeds takes no damage
             damage: { onSave: "none" },
           },

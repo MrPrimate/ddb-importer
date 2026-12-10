@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast places the Sphere and spends the slot. Each creature in it can then be given one of the
@@ -39,7 +40,7 @@ export default class DistortedDistance extends DDBEnricherData {
         overrides: {
           targetType: "creature",
           noTemplate: true,
-          data: { range: { units: "spec" } },
+          data: { range: rangePatch({ units: "spec" }) },
         },
       }),
       slotFreeActivity({
@@ -53,7 +54,7 @@ export default class DistortedDistance extends DDBEnricherData {
         overrides: {
           targetType: "creature",
           noTemplate: true,
-          data: { range: { units: "spec" } },
+          data: { range: rangePatch({ units: "spec" }) },
         },
       }),
     ];

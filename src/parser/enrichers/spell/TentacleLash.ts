@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility (DDB rolled the damage as the cast). The melee spell attack against a
@@ -44,7 +45,7 @@ export default class TentacleLash extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 5, denomination: 8, type: "bludgeoning", scalingMode: "whole", scalingNumber: 1 }),
           ],
           generateRange: true,
-          rangeOverride: { override: true, units: "ft", value: "30" },
+          rangeOverride: rangePatch({ units: "ft", value: "30", override: true }),
         },
         overrides: {
           data: {

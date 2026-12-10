@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The lantern holds up to spellcasting-modifier soul fragments. It starts empty: the cast sets
@@ -41,7 +42,7 @@ export default class SpiritLantern extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, bonus: "@mod", type: "necrotic", scalingMode: "none" }),
           ],
-          rangeOverride: { value: "60", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
         },
         overrides: {
           targetType: "creature",
@@ -60,7 +61,7 @@ export default class SpiritLantern extends DDBEnricherData {
           generateRange: true,
           noSpellslot: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, bonus: "@mod", types: ["healing"], scalingMode: "none" }),
-          rangeOverride: { value: "60", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
         },
         overrides: {
           targetType: "creature",
@@ -78,7 +79,7 @@ export default class SpiritLantern extends DDBEnricherData {
           generateRange: true,
           generateTarget: true,
           noSpellslot: true,
-          rangeOverride: { value: "60", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
         },
         overrides: {
           targetType: "creature",

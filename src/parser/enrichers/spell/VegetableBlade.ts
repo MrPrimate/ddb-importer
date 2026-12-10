@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB built the cast as the blade's attack. The cast grows the fronds (a utility). Blade Attack is
@@ -34,7 +35,7 @@ export default class VegetableBlade extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { override: true, value: "5", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", override: true }),
           generateAttack: true,
           generateDamage: true,
           damageParts: [
@@ -50,7 +51,7 @@ export default class VegetableBlade extends DDBEnricherData {
         activation: { type: "bonus", value: 1, condition: "On a later turn; the blade's die shrinks one size" },
         build: {
           generateRange: true,
-          rangeOverride: { override: true, value: "5", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", override: true }),
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, bonus: "@mod", type: "healing", scalingMode: "none", scalingNumber: null }),
         },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled a claw and the Temporary Hit Points as the cast, the heal with a duration that would
@@ -36,7 +37,7 @@ export default class VampiricClaws extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { override: true, value: "5", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", override: true }),
           generateAttack: true,
           attackData: { ability: "spellcasting", type: "melee", classification: "weapon" },
           generateDamage: true,

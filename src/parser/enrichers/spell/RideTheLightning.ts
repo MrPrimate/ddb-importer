@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The caster teleports along the line before the save, so the teleport is a separate activity used
@@ -63,11 +63,7 @@ export default class RideTheLightning extends DDBEnricherData {
             type: "special",
             condition: "As part of casting Ride the Lightning, to the end of the line",
           },
-          rangeOverride: {
-            value: RideTheLightning.DISTANCE,
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: RideTheLightning.DISTANCE, special: "" }),
           targetOverride: {
             prompt: false,
             affects: {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast wards a portal for 10 minutes (DDB made the guardian's save the cast). A creature trying
@@ -42,7 +43,7 @@ export default class ProtectThreshold extends DDBEnricherData {
           damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "psychic", scalingMode: "whole", scalingNumber: 1 })],
           // the guardian strikes at the portal, wherever the caster is
           generateRange: true,
-          rangeOverride: { override: true, units: "spec", special: "The warded portal" },
+          rangeOverride: rangePatch({ units: "spec", special: "The warded portal", override: true }),
         },
         overrides: { data: { sort: 2 } },
       }),

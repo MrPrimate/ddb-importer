@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class GreenFlameBlade extends DDBEnricherData {
 
@@ -14,11 +15,7 @@ export default class GreenFlameBlade extends DDBEnricherData {
       overrideRange: true,
       noTemplate: true,
       data: {
-        range: {
-          override: true,
-          units: "ft",
-          value: "5",
-        },
+        range: rangePatch({ units: "ft", value: "5", override: true }),
       },
     };
   }

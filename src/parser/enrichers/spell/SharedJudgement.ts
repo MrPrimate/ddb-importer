@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the damage as the cast. Cast starts the concentration; Judgement is the slot-free
@@ -36,7 +37,7 @@ export default class SharedJudgement extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { override: true, value: "60", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "60", override: true }),
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 6, type: "radiant", scalingMode: "whole", scalingNumber: 1 })],
         },

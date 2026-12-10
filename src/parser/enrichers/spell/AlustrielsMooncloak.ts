@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Cast is a self-enchantment that still places the moonlight area (see _SelfEnchantSpell), whose
@@ -84,7 +84,7 @@ export default class AlustrielsMooncloak extends DDBEnricherData {
             // the spell has no higher-level casting
             scalingMode: "none",
           }),
-          rangeOverride: { value: 20, units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: 20 }),
         },
         overrides: {
           id: AlustrielsMooncloak.RESPITE_ID,

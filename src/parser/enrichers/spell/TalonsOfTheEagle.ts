@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility with Advantage on Dexterity checks and saves (DDB made the talon
@@ -36,7 +37,7 @@ export default class TalonsOfTheEagle extends DDBEnricherData {
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod", type: "slashing", scalingMode: "half", scalingNumber: 1 })],
           generateRange: true,
-          rangeOverride: { override: true, units: "touch" },
+          rangeOverride: rangePatch({ units: "touch", override: true }),
         },
         overrides: {
           data: {

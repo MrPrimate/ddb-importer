@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Growing the claws is a self-enchantment (see _SelfEnchantSpell). Its profile carries the Claw
@@ -39,7 +40,7 @@ export default class ClawsOfDarkness extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { override: true, value: "10", units: "ft", special: "Reach" },
+          rangeOverride: activityRange({ units: "ft", value: "10", special: "Reach" }),
           generateAttack: true,
           attackOverride: { ability: "spellcasting", type: { value: "melee", classification: "spell" } },
           generateDamage: true,

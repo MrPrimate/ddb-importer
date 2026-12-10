@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is the Magic action that turns the caster's mouth into a maw (no speech or Verbal
@@ -42,7 +43,7 @@ export default class HungryJawsOfFenris extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ customFormula: "(@scaling.increase)d12", type: "piercing", scalingMode: "none", scalingNumber: null }),
           ],
           generateRange: true,
-          rangeOverride: { override: true, units: "touch" },
+          rangeOverride: rangePatch({ units: "touch", override: true }),
         },
         overrides: {
           data: {

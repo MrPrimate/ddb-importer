@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the 4d8 save as the cast, with an Exhaustion effect that ends after a minute. The cast
@@ -19,7 +20,7 @@ export default class DyingOfTheLight extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         save: { ability: [] },
-        range: { override: true, units: "self" },
+        range: rangePatch({ units: "self", override: true }),
         target: {
           override: true,
           affects: { count: "", type: "", choice: false, special: "" },

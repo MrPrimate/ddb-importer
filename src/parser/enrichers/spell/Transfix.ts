@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class Transfix extends DDBEnricherData {
 
@@ -13,7 +13,7 @@ export default class Transfix extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        range: { value: "60", units: "ft" },
+        range: rangePatch({ units: "ft", value: "60" }),
         damage: { parts: [] },
       },
     };

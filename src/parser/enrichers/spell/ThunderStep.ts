@@ -1,16 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class ThunderStep extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
       data: {
-        range: {
-          override: true,
-          value: "",
-          units: "self",
-        },
+        range: rangePatch({ units: "self", value: "", override: true }),
         target: {
           override: true,
           affects: {

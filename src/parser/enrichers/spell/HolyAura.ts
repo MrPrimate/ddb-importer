@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Warded creatures have advantage on saves and attackers have disadvantage against them. A fiend or
@@ -40,10 +41,7 @@ export default class HolyAura extends DDBEnricherData {
         overrides: {
           targetType: "creature",
           data: {
-            range: {
-              units: "ft",
-              value: "30",
-            },
+            range: rangePatch({ units: "ft", value: "30" }),
           },
           overrideRange: true,
           overrideTarget: true,

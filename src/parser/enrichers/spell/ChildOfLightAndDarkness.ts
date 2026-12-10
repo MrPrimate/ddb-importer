@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET } from "./_SlotFreeActivity";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast and the slot-free roll at the end of each turn roll the d20 that picks the form (1-10
@@ -62,7 +62,7 @@ export default class ChildOfLightAndDarkness extends DDBEnricherData {
         noeffect: true,
         activationOverride: { type: "bonus", value: 1, condition: "Light form, once per turn: to a space you can see within your light" },
         targetOverride: { override: true, affects: { count: "1", type: "self" }, template: {} },
-        rangeOverride: { value: "120", units: "ft", special: "" },
+        rangeOverride: rangePatch({ units: "ft", value: "120", special: "" }),
       }),
       ChildOfLightAndDarkness.slotFree("Darkness Form: Push or Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         noeffect: true,
@@ -71,7 +71,7 @@ export default class ChildOfLightAndDarkness extends DDBEnricherData {
         saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
         activationOverride: { type: "bonus", value: 1, condition: "Darkness form, once per turn: on a failed save, pull or push up to 20 feet" },
         targetOverride: { override: true, affects: { count: "3", type: "creature", choice: true, special: "Large or smaller" }, template: {} },
-        rangeOverride: { value: "30", units: "ft", special: "" },
+        rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
       }),
     ];
   }

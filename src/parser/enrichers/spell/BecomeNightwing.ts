@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the breath's 5d6 cone as the cast. The cast gives the caster wings (a 60-foot flying
@@ -32,7 +33,7 @@ export default class BecomeNightwing extends DDBEnricherData {
       ...(this.hasDDBUses ? {} : { addItemConsume: true, itemConsumeValue: "-@item.uses.spent" }),
       data: {
         save: { ability: [] },
-        range: { override: true, units: "self" },
+        range: rangePatch({ units: "self", override: true }),
         target: { override: true, affects: { type: "self" }, template: {} },
       },
     };

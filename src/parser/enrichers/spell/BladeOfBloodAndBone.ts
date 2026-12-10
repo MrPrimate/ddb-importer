@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotLevels } from "./_SelfEnchantSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast lowers the caster's hit point maximum for the day: by 3, plus the slot level for a 2nd
@@ -33,7 +34,7 @@ export default class BladeOfBloodAndBone extends DDBEnricherData {
           generateDamage: true,
           noeffect: true,
           generateRange: true,
-          rangeOverride: { value: "5", units: "ft", special: "" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "(1 + floor(max(@item.level - 2, 0) / 2))d6",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Cast gives the touched creature Advantage on Death Saving Throws (and, with Aura Effects, the
@@ -25,7 +25,7 @@ export default class DeathArmor extends DDBEnricherData {
       data: {
         sort: 2,
         duration: durationPatch({ units: "inst", concentration: false, override: true }),
-        range: { override: true, value: 5, units: "ft" },
+        range: rangePatch({ units: "ft", value: 5, override: true }),
         target: { affects: { count: "1" } },
       },
     };

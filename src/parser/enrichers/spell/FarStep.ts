@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, feetRange, rangePatch } from "../data/ActivityShapes";
 
 export default class FarStep extends DDBEnricherData {
 
@@ -13,12 +13,7 @@ export default class FarStep extends DDBEnricherData {
       activationType: "bonus",
       overrideActivation: true,
       data: {
-        range: {
-          override: true,
-          value: "60",
-          units: "ft",
-          special: "",
-        },
+        range: feetRange("60"),
         target: {
           override: true,
           prompt: false,
@@ -51,11 +46,7 @@ export default class FarStep extends DDBEnricherData {
           activationOverride: {
             type: "bonus",
           },
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
           targetOverride: {
             prompt: false,
             affects: {

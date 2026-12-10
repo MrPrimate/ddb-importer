@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -42,7 +43,7 @@ export default class CallTheRabidBeast extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { override: true, value: "5", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "5", override: true }),
           generateAttack: true,
           attackData: { ability: "str", type: "melee", classification: "weapon" },
           generateDamage: true,

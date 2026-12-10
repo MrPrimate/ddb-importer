@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class WavesOfExhaustion extends DDBEnricherData {
 
@@ -38,7 +38,7 @@ export default class WavesOfExhaustion extends DDBEnricherData {
         overrides: {
           activationType: "action",
           targetType: "creature",
-          data: { range: { units: "self" } },
+          data: { range: rangePatch({ units: "self" }) },
         },
       },
     ];

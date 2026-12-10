@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * After the line's save the caster teleports to an unoccupied space within it, so the teleport
@@ -36,11 +37,7 @@ export default class RideTheRifts extends DDBEnricherData {
           generateDamage: false,
           generateRange: true,
           generateSave: false,
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-            special: "An unoccupied space you can see within the line's area",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60", special: "An unoccupied space you can see within the line's area" }),
         },
         overrides: {
           noeffect: true,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility applying Slimy (advantage against being grappled or restrained and
@@ -44,7 +45,7 @@ export default class Frogskin extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, type: "poison", scalingMode: "whole", scalingNumber: 1 }),
           ],
           generateRange: true,
-          rangeOverride: { override: true, units: "touch" },
+          rangeOverride: rangePatch({ units: "touch", override: true }),
         },
         overrides: {
           data: {
@@ -62,7 +63,7 @@ export default class Frogskin extends DDBEnricherData {
           generateSave: true,
           saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
           generateRange: true,
-          rangeOverride: { override: true, units: "touch" },
+          rangeOverride: rangePatch({ units: "touch", override: true }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

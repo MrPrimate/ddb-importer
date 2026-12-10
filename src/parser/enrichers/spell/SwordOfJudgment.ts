@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast designates the 20-foot Sphere (DDB made the sword's save the cast). Whenever a creature in
@@ -39,7 +40,7 @@ export default class SwordOfJudgment extends DDBEnricherData {
           onSave: "half",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, type: "force", scalingMode: "whole", scalingNumber: 1 })],
           generateRange: true,
-          rangeOverride: { override: true, units: "spec", special: "A creature in the Sphere" },
+          rangeOverride: rangePatch({ units: "spec", special: "A creature in the Sphere", override: true }),
         },
         overrides: { data: { sort: 2 } },
       }),

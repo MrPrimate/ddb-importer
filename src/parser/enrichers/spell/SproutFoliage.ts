@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB built the cast as the thrown attack. The cast covers the caster in foliage (a marker effect
@@ -36,7 +37,7 @@ export default class SproutFoliage extends DDBEnricherData {
         build: {
           noeffect: true,
           generateRange: true,
-          rangeOverride: { override: true, value: "30", units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: "30", override: true }),
           generateAttack: true,
           generateDamage: true,
           damageParts: [

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Conjure Vermin (D&D Beyond Drops, December 2026), built as Conjure Animals 2024 is: a summon of a
@@ -58,7 +59,7 @@ export default class ConjureVermin extends DDBEnricherData {
         },
         build: {
           generateRange: true,
-          rangeOverride: { override: true, value: null, units: "spec", special: "Within 5 feet of the swarm" },
+          rangeOverride: specialRange("Within 5 feet of the swarm"),
           generateDamage: true,
           generateSave: true,
           saveOverride: {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class ConjureFey extends DDBEnricherData {
 
@@ -64,10 +64,7 @@ export default class ConjureFey extends DDBEnricherData {
           activationType: "bonus",
           noTemplate: true,
           data: {
-            range: {
-              units: "ft",
-              value: "30",
-            },
+            range: rangePatch({ units: "ft", value: "30" }),
           },
         },
       },

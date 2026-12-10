@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB's area data gives the cylinder a 10 ft radius; the text's is 15 ft (10 ft tall), set on the
@@ -55,11 +56,7 @@ export default class FreedomOfTheWaves extends DDBEnricherData {
           generateRange: true,
           generateSave: false,
           // the far edge of the 15-foot-radius area is at most 30 feet away
-          rangeOverride: {
-            value: "30",
-            units: "ft",
-            special: "An unoccupied space you can see within the spell's area",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "30", special: "An unoccupied space you can see within the spell's area" }),
         },
         overrides: {
           noeffect: true,

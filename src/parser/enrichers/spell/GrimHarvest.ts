@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * The cast is the dying target's Constitution save, failing which it dies (DDB applied the
@@ -19,7 +20,7 @@ export default class GrimHarvest extends DDBEnricherData {
       noeffect: true,
       noTemplate: true,
       data: {
-        range: { override: true, value: "30", units: "ft", special: "" },
+        range: feetRange("30"),
         target: {
           override: true,
           prompt: false,

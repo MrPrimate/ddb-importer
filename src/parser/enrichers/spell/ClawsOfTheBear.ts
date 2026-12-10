@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /** The claw damage, stepping with the slot as described below. */
 const CLAW_DAMAGE = "(3 + min(2, floor((@item.level - 3) / 2)) + floor(@item.level / 9))d(10 - 2 * floor(@item.level / 9)) + @mod";
@@ -20,7 +21,7 @@ export default class ClawsOfTheBear extends DDBEnricherData {
       damageParts: [
         DDBEnricherData.basicDamagePart({ customFormula: CLAW_DAMAGE, type: "slashing", scalingMode: "none", scalingNumber: null }),
       ],
-      data: { sort: 1, range: { override: true, units: "touch" } },
+      data: { sort: 1, range: rangePatch({ units: "touch", override: true }) },
     };
   }
 
@@ -37,7 +38,7 @@ export default class ClawsOfTheBear extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ customFormula: CLAW_DAMAGE, type: "slashing", scalingMode: "none", scalingNumber: null }),
           ],
           generateRange: true,
-          rangeOverride: { override: true, units: "touch" },
+          rangeOverride: rangePatch({ units: "touch", override: true }),
         },
         overrides: {
           data: {

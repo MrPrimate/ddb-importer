@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, emanation } from "./_SpellRegions";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 const RADIUS = "20 + 5 * @scaling.increase";
 
@@ -32,7 +33,7 @@ export default class ArcanomagneticRepulsion extends DDBEnricherData {
           generateRange: true,
           generateSave: true,
           generateDamage: true,
-          rangeOverride: { override: true, value: RADIUS, units: "ft" },
+          rangeOverride: rangePatch({ units: "ft", value: RADIUS, override: true }),
         },
         overrides: {
           noTemplate: true,

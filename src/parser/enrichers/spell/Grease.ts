@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class Grease extends DDBEnricherData {
 
@@ -34,10 +35,7 @@ export default class Grease extends DDBEnricherData {
           noConsumeTargets: true,
           noTemplate: true,
           data: {
-            range: {
-              override: true,
-              units: "spec",
-            },
+            range: rangePatch({ units: "spec", override: true }),
             target: {
               override: true,
             },

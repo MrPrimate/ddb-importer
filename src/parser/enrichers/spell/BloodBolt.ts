@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class BloodBolt extends DDBEnricherData {
 
@@ -25,11 +26,7 @@ export default class BloodBolt extends DDBEnricherData {
           generateDamage: false,
           generateHealing: true,
           generateRange: true,
-          rangeOverride: {
-            value: "",
-            units: "self",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "self", value: "", special: "" }),
           // a cantrip would otherwise scale the part with the damage dice
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@prof", type: "temphp", scalingMode: "none" }),
         },

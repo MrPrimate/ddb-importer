@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { rangePatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the ranged spell attack for 1d8 Piercing. DDB rolled the redirected shard's 1d4 with it:
@@ -32,7 +33,7 @@ export default class BrittleBoneThrow extends DDBEnricherData {
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "piercing", scalingMode: "whole", scalingNumber: 1 })],
           // measured from the original target, not the caster, so the cast's 60 feet would reject a legal target
           generateRange: true,
-          rangeOverride: { override: true, units: "spec", special: "Within 15 feet of the original target" },
+          rangeOverride: rangePatch({ units: "spec", special: "Within 15 feet of the original target", override: true }),
         },
         overrides: {
           data: {

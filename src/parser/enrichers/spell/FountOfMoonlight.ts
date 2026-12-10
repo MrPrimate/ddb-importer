@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Cast as a self-enchantment (see _SelfEnchantSpell): the moonlight on the caster is an effect
@@ -38,11 +38,7 @@ export default class FountOfMoonlight extends DDBEnricherData {
           generateSave: true,
           noSpellslot: true,
           generateRange: true,
-          rangeOverride: {
-            value: "60",
-            units: "ft",
-            special: "",
-          },
+          rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
           generateTarget: true,
           targetOverride: {
             affects: {

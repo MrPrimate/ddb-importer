@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * A form-mode transform with a single form: casting applies Disguised to the caster and "No Form"
@@ -51,10 +51,7 @@ export default class DisguiseSelf extends DDBEnricherData {
             override: true,
             condition: this.is2014 ? "Action to inspect your appearance" : "Study Action to Investigate",
           },
-          rangeOverride: {
-            units: "any",
-            override: true,
-          },
+          rangeOverride: rangePatch({ units: "any", override: true }),
           targetOverride: {
             affects: {
               type: "self",

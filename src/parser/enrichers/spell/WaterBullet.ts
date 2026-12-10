@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { rangePatch } from "../data/ActivityShapes";
 
 export default class WaterBullet extends DDBEnricherData {
 
@@ -6,11 +7,7 @@ export default class WaterBullet extends DDBEnricherData {
     return {
       name: "1-10 feet",
       data: {
-        range: {
-          override: true,
-          units: "ft",
-          value: "10",
-        },
+        range: rangePatch({ units: "ft", value: "10", override: true }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -32,11 +29,7 @@ export default class WaterBullet extends DDBEnricherData {
         overrides: {
           name: "11-60 feet",
           data: {
-            range: {
-              override: true,
-              units: "ft",
-              value: "60",
-            },
+            range: rangePatch({ units: "ft", value: "60", override: true }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -55,11 +48,7 @@ export default class WaterBullet extends DDBEnricherData {
         overrides: {
           name: "61-90 feet",
           data: {
-            range: {
-              override: true,
-              units: "ft",
-              value: "90",
-            },
+            range: rangePatch({ units: "ft", value: "90", override: true }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({

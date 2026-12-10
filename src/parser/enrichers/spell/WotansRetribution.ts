@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Wotan's Retribution: teleport behind the creature that scored the critical hit, then make a
@@ -15,12 +16,7 @@ export default class WotansRetribution extends DDBEnricherData {
     return {
       name: "Teleport",
       data: {
-        range: {
-          override: true,
-          value: "",
-          units: "ft",
-          special: "Directly behind the creature that triggered the reaction",
-        },
+        range: activityRange({ units: "ft", value: "", special: "Directly behind the creature that triggered the reaction" }),
         target: {
           override: true,
           prompt: false,
