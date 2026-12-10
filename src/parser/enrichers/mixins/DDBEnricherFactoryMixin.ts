@@ -644,11 +644,15 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       });
     }
 
+    // dnd5e `_setOverride("range")` merges a weapon's or spell's own range over an activity range
+    // without override, so a self range has to own its range block. targetType's self range above
+    // stays un-overridden on purpose: it is a fallback that the weapon's or spell's range should replace.
     if (overrideData.rangeSelf) {
       foundry.utils.setProperty(activity, "range", {
         value: null,
         units: "self",
         special: "",
+        override: true,
       });
     }
 

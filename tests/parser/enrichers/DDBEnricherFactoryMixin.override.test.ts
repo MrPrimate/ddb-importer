@@ -849,10 +849,17 @@ describe("DDBEnricherFactoryMixin._applyActivityDataOverride", () => {
       expect(activity.range).toEqual({ value: 60, units: "ft", special: "" });
     });
 
-    it("rangeSelf forces a self range", async () => {
+    it("rangeSelf forces a self range that a weapon's or spell's range cannot replace", async () => {
       const e = makeEnricher();
       const activity = makeActivity({ range: { value: 30, units: "ft", special: "" } });
       await e._applyActivityDataOverride(activity, { rangeSelf: true });
+      expect(activity.range).toEqual({ value: null, units: "self", special: "", override: true });
+    });
+
+    it("targetType's fallback self range stays replaceable by the item's range", async () => {
+      const e = makeEnricher();
+      const activity = makeActivity({ range: { value: null, units: "", special: "" } });
+      await e._applyActivityDataOverride(activity, { targetType: "creature" });
       expect(activity.range).toEqual({ value: null, units: "self", special: "" });
     });
 

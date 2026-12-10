@@ -22,9 +22,6 @@ export default class MaceOfDisruption extends DDBEnricherData {
             affects: { count: "1", type: "creature", choice: false, special: "" },
           },
         },
-        overrides: {
-          rangeSelf: true,
-        },
       },
     ];
   }
