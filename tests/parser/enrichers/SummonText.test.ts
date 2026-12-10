@@ -99,6 +99,10 @@ describe("names with no residue", () => {
       .toEqual(["1 Wight"]);
   });
 
+  it("read creatures that rise from the monster's remains", () => {
+    expect(names("When the test hulk dies, five zombie;zombies rise from its remains.")).toEqual(["5 Zombie"]);
+  });
+
   it("are refused when nothing arrives anywhere", () => {
     expect(parseSummon("The mage summons a cone of silver fire.")).toBeNull();
   });

@@ -163,7 +163,8 @@ export function parseSummon(source: string, selfName = "") {
   let challenge: { count: string; cr: string; types: TCreatureTypes[] } | null = null;
   let tagged = false;
 
-  const appearing = /\bappears? in (?:an? |the )?(?:nearest )?unoccupied|\bappear in unoccupied|\barrives?\b/i;
+  // "twelve skeletons rise from its remains" when the monster drops to 0 hit points
+  const appearing = /\bappears? in (?:an? |the )?(?:nearest )?unoccupied|\bappear in unoccupied|\barrives?\b|\brises? from (?:its|the) remains\b/i;
 
   let foundAt = -1;
   for (const [index, sentence] of sentences.entries()) {
