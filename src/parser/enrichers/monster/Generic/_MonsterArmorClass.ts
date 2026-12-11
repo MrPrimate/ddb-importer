@@ -23,9 +23,10 @@ export default abstract class _MonsterArmorClass extends _MonsterFeatureSupport 
 
   get benefit(): { changes: IActiveEffectChangeData[]; expiry: T5eEffectExpiry } | null {
     // "adds 2 to its AC", "add 2 to their AC", "adds 2 to his Armor Class", "increases his AC by 6", "can increase its AC by 3",
+    // "granting it a +5 bonus to its AC",
     // "gains a +2 bonus to AC", "has a +5 bonus to AC", "grants a +2 bonus to the wearer's AC"
     const amount = this.text.match(
-      /adds? (\d+) to (?:its|his|her|their) (?:AC|armor class)|increases? (?:its|his|her|their) (?:AC|armor class) by (\d+)|(?:gains|has|grants) a \+(\d+) bonus to (?:the wearer's )?(?:AC|armor class)/i,
+      /adds? (\d+) to (?:its|his|her|their) (?:AC|armor class)|increases? (?:its|his|her|their) (?:AC|armor class) by (\d+)|(?:gains|has|grants|granting (?:it|him|her|them)) a \+(\d+) bonus to (?:the wearer's |its |his |her |their )?(?:AC|armor class)/i,
     );
     if (!amount) return null;
     // A melee-only stance needs attack-context filtering that a flat AC effect cannot express.
