@@ -104,6 +104,8 @@ export const MONSTERS: IMonsterDictionary = {
     { id: "LongRest", value: "lr" },
     { id: "Long", value: "lr" },
     { id: "long", value: "lr" },
+    // "Frenzy (1/Rest)": either rest restores it
+    { id: "Rest", value: "sr" },
     { id: "Day", value: "day" },
     { id: "day", value: "day" },
     { id: "Dawn", value: "day" },

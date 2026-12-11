@@ -1004,6 +1004,10 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // the Bonus Action ends the effect, and the feature keeps its own activation
     const bonusAction = this.strippedHtml.toLowerCase()
       .replace(/\b(?:ends?|leaves?|dismiss(?:es)?|reverts?)\b[^.]{0,30}?\bas a bonus action/g, "")
+      // "the orc can then make one attack as a bonus action", "can also immediately cast thunderwave
+      // as a bonus action": a follow-up Bonus Action after the feature, which keeps its own activation
+      // ("can also make a bite attack as a bonus action on each of its turns" is a standing one)
+      .replace(/\bcan (?:also|then)\b[^.]{0,60}?\bas a bonus action(?! on each of)/g, "")
       // "can use a bonus action to command its mount": the rider's Bonus Action
       .match(/as a bonus action|\buse a bonus action to command\b/);
     // "the target can attack an ally as a reaction", "allows each ally to make one attack as a
@@ -1077,8 +1081,11 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     };
 
     // a title's count may carry a lair variant ("3/Day, or 4/Day in Lair"), a lowercase period
-    // ("1/day") or a trailing note ("3/Day; 3rd-Level Spell"); the first count is the plain one
-    const usesSearch = name ? /(\d+)\/(\w+)(?:[),;]| in )/ : /\((\d+)\/(\w+)\)/;
+    // ("1/day"), a rest ("2/Short Rest", "3/Short or Long Rest" and "1/Rest": a short rest restores
+    // them) or a trailing note ("3/Day; 3rd-Level Spell"); the first count is the plain one
+    const usesSearch = name
+      ? /(\d+)\/(\w+)(?: or Long)?(?: Rest)?(?:[),;]| in )/
+      : /\((\d+)\/(\w+)(?: or Long)?(?: Rest)?\)/;
     // the stripped name has lost "(Mythic Trait; Recharges after a Short or Long Rest)"
     const matchString = name
       ? this.titleHTML || this.fullName || this.name
@@ -2066,12 +2073,12 @@ ${this.data.system.description.value}
   }
 
   /**
-   * "(3/Day)", "(1/day)" and "(Recharges after a Short or Long Rest)" in the title are the
-   * feature's uses when the text names none. Written to the action data as well, because the
+   * "(3/Day)", "(1/day)", "(2/Short Rest)" and "(Recharges after a Short or Long Rest)" in the title
+   * are the feature's uses when the text names none. Written to the action data as well, because the
    * special-with-no-uses activity gate reads that, not the item.
    */
   #applyTitleUses() {
-    if (!(/\/day|recharges? after/i).test(`${this.name} ${this.fullName} ${this.titleHTML ?? ""}`)) return;
+    if (!(/\/day|\d\/(?:(?:short|long)(?: or long)? )?rest\b|recharges? after/i).test(`${this.name} ${this.fullName} ${this.titleHTML ?? ""}`)) return;
     this.actionData.uses = this.getUses(true);
     this.data.system.uses = this.actionData.uses;
   }

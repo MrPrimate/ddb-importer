@@ -196,6 +196,15 @@ describe("DDBMonsterFeature.prototype.getActionType", () => {
     expect(reverts.getActionType()).toBe("special");
   });
 
+  it("keeps the section's activation for a follow-up Bonus Action", () => {
+    const then = makeFeatureMock({ type: "action", strippedHtml: "Each ally within 30 feet gains a d4 to attack rolls. The lurker can then make one attack as a bonus action." });
+    expect(then.getActionType()).toBe("action");
+    const also = makeFeatureMock({ type: "action", strippedHtml: "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage. If the attack hits, the lurker can also cast gust of wind as a bonus action." });
+    expect(also.getActionType()).toBe("action");
+    const standing = makeFeatureMock({ type: "special", strippedHtml: "The lurker has advantage on Wisdom (Perception) checks. The lurker can also make a tail attack as a bonus action on each of its turns." });
+    expect(standing.getActionType()).toBe("bonus");
+  });
+
   it("detects 'as a reaction'", () => {
     const mock = makeFeatureMock({ type: "action", strippedHtml: "The creature can use this as a reaction when hit." });
     expect(mock.getActionType()).toBe("reaction");
@@ -1149,11 +1158,28 @@ describe("DDBMonsterFeature.prototype.getUses from the title", () => {
     ["Indomitable (2/day)", "2", "day"],
     ["Legendary Resistance (3/Day, or 4/Day in Lair)", "3", "day"],
     ["Fireball (3/Day; 3rd-Level Spell)", "3", "day"],
-  ])("reads the per-day count in '%s'", (name, max, period) => {
+    ["Rally (2/Short Rest)", "2", "sr"],
+    ["Steady Aim (5/Long Rest)", "5", "lr"],
+    ["Rouse (3/Short or Long Rest)", "3", "sr"],
+    ["Rampage (1/Rest)", "1", "sr"],
+  ])("reads the per-period count in '%s'", (name, max, period) => {
     const uses = titled(name).getUses(true);
     expect(uses.max).toBe(max);
     expect(uses.spent).toBe(0);
     expect(uses.recovery).toEqual([{ period, type: "recoverAll", formula: undefined }]);
+  });
+
+  it("reads a per-rest count from the text", () => {
+    const mock = makeFeatureMock({
+      name: "Rouse",
+      titleHTML: null,
+      isRecharge: null,
+      strippedHtml: "Rouse (2/Short or Long Rest). The test bard rallies an ally.",
+      actionData: { properties: {}, consumptionValue: null },
+    });
+    const uses = mock.getUses(false);
+    expect(uses.max).toBe("2");
+    expect(uses.recovery).toEqual([{ period: "sr", type: "recoverAll", formula: undefined }]);
   });
 
   it.each([
