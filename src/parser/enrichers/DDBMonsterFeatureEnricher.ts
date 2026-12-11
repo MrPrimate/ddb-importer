@@ -963,6 +963,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Always Thinking Ahead": "Ambusher",
     // Tyranny of Dragons
     "Dragon Fanatic": "Dark Devotion",
+    // The Book of Many Things
+    "Flash Step": "Teleport",
+    "Sinister Devotion": "Dark Devotion",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

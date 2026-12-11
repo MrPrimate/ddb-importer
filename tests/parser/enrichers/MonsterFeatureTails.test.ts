@@ -78,6 +78,15 @@ import OtherworldlyMelody from "../../../src/parser/enrichers/monster/Whistler/O
 import PlagueWinds from "../../../src/parser/enrichers/monster/Tlacatecolo/PlagueWinds";
 import Wrap from "../../../src/parser/enrichers/monster/Gadabout/Wrap";
 import SnareShip from "../../../src/parser/enrichers/monster/AsteroidSpider/SnareShip";
+import DestinyCurse from "../../../src/parser/enrichers/monster/FateHag/DestinyCurse";
+import BrimstoneVapor from "../../../src/parser/enrichers/monster/Hulgaz/BrimstoneVapor";
+import SquirmingDodge from "../../../src/parser/enrichers/monster/FragmentOfKrokulmar/SquirmingDodge";
+import EmpoweringAegis from "../../../src/parser/enrichers/monster/Asteria/EmpoweringAegis";
+import StepIntoNothing from "../../../src/parser/enrichers/monster/GrimChampionOfDesolation/StepIntoNothing";
+import FinalBlade from "../../../src/parser/enrichers/monster/HierophantMedusa/FinalBlade";
+import Daggersword from "../../../src/parser/enrichers/monster/XenkYendar/Daggersword";
+import DaggerswordFlourish from "../../../src/parser/enrichers/monster/XenkYendar/DaggerswordFlourish";
+import ShadowDash from "../../../src/parser/enrichers/monster/HarrowHawk/ShadowDash";
 import SpelljammingHelmInterface from "../../../src/parser/enrichers/monster/ClockworkHorror/SpelljammingHelmInterface";
 import InvisibilityCloak from "../../../src/parser/enrichers/monster/StarLancer/InvisibilityCloak";
 import RadiantBeam from "../../../src/parser/enrichers/monster/AstralElfAristocrat/RadiantBeam";
@@ -1328,5 +1337,108 @@ describe("Dragonlance and Tyranny of Dragons monster enrichers", () => {
     expect(e.additionalActivities[0].build).toMatchObject({ activationOverride: { type: "turnStart" } });
     expect(e.effects).toMatchObject([{ name: "Ignite Enemy: On Fire", activityTypesMatch: ["utility"], options: { expiry: null, durationSeconds: null, description: expect.stringContaining("put the fire out") } }]);
     expect(e.effects[0].statuses).toBeUndefined();
+  });
+});
+
+describe("Golden Vault, Thieves' Gallery and Book of Many Things monster enrichers", () => {
+  it("curses on the failed save and rolls the curse damage on each failed d20 roll", () => {
+    const e = feature(DestinyCurse, "Destiny Curse (Costs 2 Actions)", "The test hag hexes one creature it sees within 60 feet (DC 13 Wisdom saving throw). For 1 minute a hexed creature suffers disadvantage on ability checks, attack rolls, and saving throws. The hex stings it for 4 (1d8) force damage the first time each turn it fails one of those d20 rolls.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Curse Damage", id: "ddbDestinyDmg001", type: "damage" }, build: { damageParts: [{ number: 1, denomination: 8, types: ["force"] }], activationOverride: { type: "special" } } }]);
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Destiny Curse: Cursed", statuses: ["Cursed"], activityTypesMatch: ["save"], options: { durationSeconds: 60 } });
+    expect(effect.changes).toHaveLength(13);
+  });
+
+  it("leaves a curse with no listed penalties to the parser", () => {
+    const e = feature(DestinyCurse, "Destiny Curse", "A creature within 60 feet of the test hag makes a DC 13 Wisdom saving throw, taking 4 (1d8) force damage on a failure.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+    expect(e.effects).toEqual([]);
+  });
+
+  it("keeps the parser's poisoned effect beside the vapor's turn-start damage", () => {
+    const e = feature(BrimstoneVapor, "Brimstone Vapor (Recharge 5-6)", "Each creature in a 15-foot cone makes a DC 14 Constitution saving throw or is poisoned for 1 minute. While poisoned this way, it takes 9 (2d8) fire damage at the start of each of its turns.");
+    expect(e.clearAutoEffects).toBe(false);
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Ongoing Damage", type: "damage" }, build: { damageParts: [{ number: 2, denomination: 8, types: ["fire"] }], activationOverride: { type: "turnStart" } } }]);
+  });
+
+  it("gives attackers Disadvantage and itself save Advantage until its next turn", () => {
+    const e = feature(SquirmingDodge, "Squirming Dodge", "Until its next turn starts, an attack roll made against the test ooze has disadvantage, and the test ooze makes saving throws with advantage.");
+    expect(e.activity).toMatchObject({ targetSelf: true, noTemplate: true });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ options: { expiry: "targetStart" }, ac5eChanges: [{ key: "flags.automated-conditions-5e.grants.attack.disadvantage" }], midiChanges: [{ key: "flags.midi-qol.grants.disadvantage.attack.all" }] });
+    expect(effect.changes).toHaveLength(6);
+  });
+
+  it("shields one creature with half cover, fear immunity and weapon attack Advantage", () => {
+    const e = feature(EmpoweringAegis, "Empowering Aegis (Recharge 5-6)", "Until the test knight's next turn starts, one ally within 60 feet of it has half cover. That ally also counts as immune to the frightened condition, and it makes weapon attack rolls with advantage while guarded.");
+    expect(e.activity).toMatchObject({ noTemplate: true, targetType: "creature", targetCount: "1" });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ statuses: ["coverHalf"], options: { expiry: "sourceStart" } });
+    expect(effect.changes?.map((change) => change.key)).toEqual(["system.traits.ci.value", "system.rolls.attack.mwak.mode", "system.rolls.attack.rwak.mode"]);
+  });
+
+  it("ends the invisible teleport once it deals damage", () => {
+    const e = feature(StepIntoNothing, "Step into Nothing (Recharge 5-6)", "The test knight has the invisible condition and teleports to an unoccupied space it can see within 20 feet of itself. It stays invisible until the start of its next turn or right after it deals damage.");
+    expect(e.type).toBe("teleport");
+    expect(e.effects).toMatchObject([{ name: "Step into Nothing: Invisible", statuses: ["Invisible"], daeSpecialDurations: ["DamageDealt"], options: { expiry: "targetStart", description: expect.stringContaining("deals damage") } }]);
+  });
+
+  it("rolls the immune target's extra damage apart from the hit and the save", async () => {
+    const e = feature(FinalBlade, "Final Blade", "Hit: 9 (2d6 + 2) slashing damage plus 7 (2d6) force damage. On a 20 the target makes a DC 15 Constitution saving throw or dies. A target immune to that takes an extra 10 (3d6) force damage from the hit.");
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Immune Target Damage", id: "ddbFinalBladeX01", type: "damage" }, build: { damageParts: [{ number: 3, denomination: 6, types: ["force"] }] } }]);
+    e.document = {
+      system: {
+        activities: {
+          hit: { type: "attack", damage: { parts: [{ number: 2, denomination: 6 }, { number: 3, denomination: 6 }] } },
+          save: { type: "save", activation: { type: "action", condition: "" }, damage: { onSave: "none", parts: [{ number: 3, denomination: 6 }] } },
+        },
+      },
+      effects: [],
+    };
+    await e.cleanup();
+    expect(e.document.system.activities.hit.damage.parts).toEqual([{ number: 2, denomination: 6 }]);
+    expect(e.document.system.activities.save.damage.parts).toEqual([]);
+    expect(e.document.system.activities.save.activation).toMatchObject({ type: "action", condition: expect.stringContaining("On a 20") });
+  });
+
+  it("splits the two weapon forms into their own attacks", async () => {
+    const e = feature(Daggersword, "Daggersword", "Pick the current form:Longsword. Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage, or 8 (1d10 + 3) slashing damage if used with two hands, plus 3 (1d6) radiant damage.Shortsword and Dagger. Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage plus 3 (1d6) radiant damage.");
+    expect(e.activity).toMatchObject({ name: "Longsword", primaryOnly: true, activationCondition: expect.stringContaining("longsword form") });
+    const [twoHanded, extra] = e.additionalActivities;
+    expect(twoHanded.init).toMatchObject({ name: "Longsword (Two-Handed)", id: "ddbDaggerswdLs02", type: "attack" });
+    expect(twoHanded.build).toMatchObject({ attackOverride: { bonus: "6", flat: true }, targetOverride: { affects: { type: "creatureOrObject", count: "1" } }, activationOverride: { condition: expect.stringContaining("wielded with two hands") } });
+    expect(extra.build?.activationOverride?.condition).toContain("shortsword and dagger form");
+    expect(twoHanded.build?.damageParts).toMatchObject([{ number: 1, denomination: 10, bonus: "3", types: ["slashing"] }, { number: 1, denomination: 6, types: ["radiant"] }]);
+    expect(extra.init).toMatchObject({ name: "Shortsword and Dagger", id: "ddbDaggerswdSd01", type: "attack" });
+    expect(extra.build).toMatchObject({ attackOverride: { bonus: "6", flat: true }, rangeOverride: { value: "5", units: "ft" }, targetOverride: { affects: { type: "creatureOrObject", count: "1" } } });
+    expect(extra.build?.damageParts).toHaveLength(2);
+    e.document = { system: { activities: { a: { type: "attack", name: "Longsword", damage: { parts: [{ number: 1, denomination: 6, types: ["radiant"] }, { number: 1, denomination: 6, types: ["radiant"] }] } } } }, effects: [] };
+    await e.cleanup();
+    expect(e.document.system.activities.a.damage.parts).toHaveLength(1);
+  });
+
+  it("gives the hawk Advantage on its first melee attack after the teleport", () => {
+    const e = feature(ShadowDash, "Shadow Dash", "In dim light the test owl teleports up to 20 feet to an unoccupied space it can see. The owl then has advantage on the first melee attack it makes before the end of the turn.");
+    expect(e.type).toBe("teleport");
+    expect(e.effects).toMatchObject([{ name: "Shadow Dash", activityTypesMatch: ["teleport"], daeSpecialDurations: ["1Attack:mwak", "1Attack:msak"], options: { expiry: "turnEnd", durationSeconds: null } }]);
+    expect(e.effects[0].changes).toHaveLength(1);
+    expect(e.effects[0].changes).toMatchObject([{ type: "dnd5e.advantage", key: "attack", conditions: JSON.stringify(ShadowDash.ChangeHelper.MELEE_ATTACK_FILTER) }]);
+    expect(e.effects[0].ac5eChanges).toMatchObject([{ key: "flags.automated-conditions-5e.attack.advantage", value: "once; actionType.mwak || actionType.msak" }]);
+  });
+
+  it("aims the longsword flourish at one creature and the shortsword flourish around Xenk", () => {
+    const e = feature(DaggerswordFlourish, "Daggersword Flourish", "Pick the current form:Longsword. The blade flies at a creature within 30 feet of the test duelist, which must make a DC 14 Dexterity saving throw. On a failure it takes 10 (3d6) piercing damage and is knocked prone.Shortsword and Dagger. Each creature of the duelist's choice within 10 feet of him must make a DC 14 Dexterity throw. On a failure it takes 7 (2d6) piercing damage and has disadvantage on attack rolls until the start of the duelist's next turn, and on a success half as much damage.");
+    expect(e.activity).toMatchObject({ name: "Longsword", activationCondition: expect.stringContaining("longsword form"), targetType: "creature", targetCount: "1", rangeValue: 30, damageParts: [{ number: 3, denomination: 6 }], data: { damage: { onSave: "none" } } });
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Shortsword and Dagger", id: "ddbFlourishSd001", type: "save" });
+    expect(extra.overrides).toMatchObject({ noeffect: false });
+    expect(extra.build).toMatchObject({ onSave: "half", activationOverride: { condition: expect.stringContaining("shortsword and dagger form") } });
+    expect(extra.build).toMatchObject({ saveOverride: { ability: ["dex"], dc: { formula: "14" } }, targetOverride: { template: { type: "radius", size: "10" } } });
+    expect(e.effects).toMatchObject([
+      { name: "Status: Prone", activityMatch: "Longsword" },
+      { name: "Daggersword Flourish: Attack Disadvantage", activityMatch: "Shortsword and Dagger", options: { expiry: "sourceStart" } },
+    ]);
   });
 });
