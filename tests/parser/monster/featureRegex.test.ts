@@ -1162,6 +1162,8 @@ describe("DDBMonsterFeature.prototype.getUses from the title", () => {
     ["Steady Aim (5/Long Rest)", "5", "lr"],
     ["Rouse (3/Short or Long Rest)", "3", "sr"],
     ["Rampage (1/Rest)", "1", "sr"],
+    ["Brew (1/Day )", "1", "day"],
+    ["Brew (2/Day", "2", "day"],
   ])("reads the per-period count in '%s'", (name, max, period) => {
     const uses = titled(name).getUses(true);
     expect(uses.max).toBe(max);
@@ -1205,6 +1207,12 @@ describe("DDBMonsterFeature.prototype.getUses from the title", () => {
     expect(uses.max).toBe("1");
     expect(uses.spent).toBe(0);
     expect(uses.recovery).toEqual([]);
+  });
+
+  it("reads a count whose parenthesis closes outside the title's markup", () => {
+    const mock = titled("Brew (1/Day");
+    mock.titleHTML = "<strong><em>Brew (1/Day</em>).</strong>";
+    expect(mock.getUses(true)).toMatchObject({ max: "1", recovery: [{ period: "day", type: "recoverAll" }] });
   });
 
   it("reads the recharge from the full title when the name was stripped of it", () => {

@@ -1051,7 +1051,8 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
 
 
   #matchRecharge(): RegExpMatchArray | null {
-    const matches = this.fullName.toLowerCase().match(/(?:\(|; )recharge ([0-9–\u2014−-]+)\)/);
+    // "(Recharge 5–6; Requires at Least Two Heads)" carries a note after the recharge
+    const matches = this.fullName.toLowerCase().match(/(?:\(|; )recharge ([0-9–\u2014−-]+)[);]/);
     return matches;
   }
 
@@ -1082,9 +1083,11 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
 
     // a title's count may carry a lair variant ("3/Day, or 4/Day in Lair"), a lowercase period
     // ("1/day"), a rest ("2/Short Rest", "3/Short or Long Rest" and "1/Rest": a short rest restores
-    // them) or a trailing note ("3/Day; 3rd-Level Spell"); the first count is the plain one
+    // them) or a trailing note ("3/Day; 3rd-Level Spell"), sometimes with a stray space ("1/Day )")
+    // or with the parenthesis closing outside the title's markup ("<em>Brew (1/Day</em>)."); the
+    // first count is the plain one
     const usesSearch = name
-      ? /(\d+)\/(\w+)(?: or Long)?(?: Rest)?(?:[),;]| in )/
+      ? /(\d+)\/(\w+)(?: or Long)?(?: Rest)?(?:<\/\w+>)*(?:\s*[),;]|\s*$| in )/
       : /\((\d+)\/(\w+)(?: or Long)?(?: Rest)?\)/;
     // the stripped name has lost "(Mythic Trait; Recharges after a Short or Long Rest)"
     const matchString = name
