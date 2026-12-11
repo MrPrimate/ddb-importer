@@ -1,6 +1,6 @@
 import DDBEnricherData from "./DDBEnricherData";
 import {
-  activityActivation, activitySave, instantDuration, selfRange, specialActivation, targetPatch,
+  activityActivation, activityCheck, activitySave, instantDuration, selfRange, specialActivation, targetPatch,
 } from "./ActivityShapes";
 
 /**
@@ -260,7 +260,7 @@ export function regionTrigger(name: string, trigger: IRegionTrigger): IDDBAdditi
 export function escapeCheck(
   dc: string | { calculation: string; formula: string }, name = "Escape Check",
 ): IDDBAdditionalActivity {
-  const checkDc = typeof dc === "string" ? { calculation: "", formula: dc } : dc;
+  const checkDc = typeof dc === "string" ? { dc } : { calculation: dc.calculation, dc: dc.formula };
   return {
     init: { name, type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
     build: {
@@ -268,7 +268,7 @@ export function escapeCheck(
       generateRange: false,
       generateConsumption: false,
       generateCheck: true,
-      checkOverride: { ability: "", associated: ["acr", "ath"], dc: checkDc },
+      checkOverride: activityCheck({ associated: ["acr", "ath"], ...checkDc }),
     },
     overrides: { noConsumeTargets: true, noTemplate: true, noeffect: true },
   };

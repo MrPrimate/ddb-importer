@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityCheck } from "../data/ActivityShapes";
 
 /**
  * Casting an unknown Warlock cantrip hinges on a DC 10 Intelligence (Arcana) check, and the use is
@@ -19,11 +20,11 @@ export default class DarkShardAmulet extends DDBEnricherData {
       addItemConsume: true,
       targetType: "self",
       data: {
-        check: {
+        check: activityCheck({
           ability: "int",
-          associated: ["arc"],
-          dc: { calculation: "", formula: "10" },
-        },
+          associated: "arc",
+          dc: "10",
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * A failed Dexterity save (10d8 Bludgeoning, half on a success) buries the creature: Prone and
@@ -25,7 +25,7 @@ export default class RocksFall extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { associated: ["ath"], ability: "str", dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("str", "ath"),
         },
         overrides: { data: { sort: 2 } },
       }),

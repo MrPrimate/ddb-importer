@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * A creature that fails the Strength save is Restrained until the spell ends (DDB gave the condition
@@ -27,7 +27,7 @@ export default class Overgrow extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { ability: "str", associated: ["ath"], dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("str", "ath"),
         },
         overrides: { data: { sort: 11 } },
       }),

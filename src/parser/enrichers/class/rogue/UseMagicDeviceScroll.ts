@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityCheck } from "../../data/ActivityShapes";
 
 export default class UseMagicDeviceScroll extends DDBEnricherData {
 
@@ -14,14 +15,11 @@ export default class UseMagicDeviceScroll extends DDBEnricherData {
       activationCondition: "When you use a Spell Scroll of level 2 or higher",
       addConsumptionScalingMax: "9",
       data: {
-        check: {
-          associated: ["arc"],
+        check: activityCheck({
           ability: "int",
-          dc: {
-            calculation: "",
-            formula: "10 + @scaling",
-          },
-        },
+          associated: "arc",
+          dc: "10 + @scaling",
+        }),
       },
     };
   }

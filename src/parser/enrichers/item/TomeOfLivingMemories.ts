@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCast, itemCastSpellName, itemProperty, setItemCastDetails, setItemCastSpellSlot, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, activityActivation, activityDuration, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityCheck, activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of Living Memories (one record per rarity; the plain record repeats the uncommon text).
@@ -42,7 +42,7 @@ export default class TomeOfLivingMemories extends DDBEnricherData {
       activationValue: 1,
       activationCondition: "On a success, proficiency for 10 minutes; on a failure, use Knowledge from Beyond: Failure",
       data: {
-        check: { ability: "int", associated: [], dc: { calculation: "", formula: "10" } },
+        check: activityCheck({ ability: "int", dc: "10" }),
         // the proficiency lasts 10 minutes
         duration: activityDuration({ units: "minute", value: "10" }),
       },

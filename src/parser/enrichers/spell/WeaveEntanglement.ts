@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activityRoll } from "../data/ActivityShapes";
+import { activityActivation, activityRoll, spellcastingCheck } from "../data/ActivityShapes";
 
 /** The table rolls target nothing, so they place no copy of the spell's area. */
 const NO_TARGET: I5eActivityTarget = { override: true, affects: {}, template: {} };
@@ -41,11 +41,7 @@ export default class WeaveEntanglement extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: {
-            associated: [],
-            ability: "",
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+          checkOverride: spellcastingCheck(),
         },
       }),
       slotFreeActivity({

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { activityCheck } from "../data/ActivityShapes";
 
 /**
  * Throw Bands is a 60 ft ranged weapon attack using Dexterity plus proficiency that spends the
@@ -63,7 +64,7 @@ export default class IronBandsOfBilarro extends DDBEnricherData {
         activationCondition:
           "On success, destroy the bands and free the creature. On failure, this creature cannot retry for 24 hours.",
         data: {
-          check: { ability: "str", associated: this.is2014 ? [] : ["ath"], dc: { calculation: "", formula: "20" } },
+          check: activityCheck({ ability: "str", associated: this.is2014 ? [] : ["ath"], dc: "20" }),
         },
       }),
     ];

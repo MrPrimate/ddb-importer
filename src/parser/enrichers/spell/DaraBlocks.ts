@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
 
 /** A creature can use its action on a Strength check against the spell save DC to move a fixed block up to 10 feet (Move Block, slot-free). */
 export default class DaraBlocks extends DDBEnricherData {
@@ -15,7 +15,7 @@ export default class DaraBlocks extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { associated: [], ability: "str", dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("str"),
         },
       }),
     ];

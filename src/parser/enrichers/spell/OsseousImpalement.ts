@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Up to four creatures on the ground make the Dexterity save: a failure takes 3d10 Piercing and is
@@ -56,7 +56,7 @@ export default class OsseousImpalement extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { associated: ["ath"], ability: "str", dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("str", "ath"),
         },
         overrides: { data: { sort: 3 } },
       }),

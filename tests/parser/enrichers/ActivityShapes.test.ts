@@ -3,6 +3,7 @@ import {
   actionActivation,
   activationPatch,
   activityActivation,
+  activityCheck,
   activityDuration,
   durationPatch,
   activityRange,
@@ -10,6 +11,7 @@ import {
   activitySave,
   activityTarget,
   bonusActivation,
+  checkPatch,
   creatureTarget,
   feetRange,
   instantDuration,
@@ -24,6 +26,7 @@ import {
   specialActivation,
   specialDuration,
   specialRange,
+  spellcastingCheck,
   targetPatch,
   touchRange,
   usesPatch,
@@ -207,6 +210,36 @@ describe("ActivityShapes savePatch", () => {
   });
 });
 
+describe("ActivityShapes checks", () => {
+  it("activityCheck writes every stored field, a DC-less contested check by default", () => {
+    expect(activityCheck()).toEqual({ ability: "", associated: [], dc: { calculation: "", formula: "" } });
+    expect(activityCheck({ ability: "cha", associated: "prf" }))
+      .toEqual({ ability: "cha", associated: ["prf"], dc: { calculation: "", formula: "" } });
+    expect(activityCheck({ ability: "int", associated: ["inv", "nat"], dc: 10 }))
+      .toEqual({ ability: "int", associated: ["inv", "nat"], dc: { calculation: "", formula: "10" } });
+  });
+
+  it("activityCheck writes bonus and visible only when given", () => {
+    expect(activityCheck({ ability: "dex", associated: "ste", bonus: "1d8", visible: true })).toEqual({
+      ability: "dex", associated: ["ste"], dc: { calculation: "", formula: "" }, bonus: "1d8", visible: true,
+    });
+  });
+
+  it("spellcastingCheck sets the DC from the caster's spellcasting ability", () => {
+    expect(spellcastingCheck())
+      .toEqual({ ability: "", associated: [], dc: { calculation: "spellcasting", formula: "" } });
+    expect(spellcastingCheck("str", "ath"))
+      .toEqual({ ability: "str", associated: ["ath"], dc: { calculation: "spellcasting", formula: "" } });
+  });
+
+  it("checkPatch writes only the fields given", () => {
+    expect(checkPatch({ ability: "dex" })).toEqual({ ability: "dex" });
+    expect(checkPatch({ ability: "", associated: ["ath", "acr"] }))
+      .toEqual({ ability: "", associated: ["ath", "acr"] });
+    expect(checkPatch({ dc: 15 })).toEqual({ dc: { formula: "15" } });
+  });
+});
+
 describe("ActivityShapes targets", () => {
   it("selfTarget and creatureTarget own their block with an empty template", () => {
     const empty = { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" };
@@ -247,5 +280,8 @@ describe("ActivityShapes returns fresh objects", () => {
     const target = selfTarget();
     target.template!.type = "radius";
     expect(selfTarget().template!.type).toBe("");
+    const associated = ["ath"];
+    activityCheck({ associated }).associated!.push("acr");
+    expect(associated).toEqual(["ath"]);
   });
 });

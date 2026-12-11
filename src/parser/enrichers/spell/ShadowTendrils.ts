@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, activitySave } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * DDB applies the restraint on a hit as well as on the failed save. The cast is the first melee
@@ -83,7 +83,7 @@ export default class ShadowTendrils extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { associated: [], ability: "dex", dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("dex"),
         },
       }),
     ];

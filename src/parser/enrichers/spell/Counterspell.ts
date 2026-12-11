@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityCheck } from "../data/ActivityShapes";
 
 export default class Counterspell extends DDBEnricherData {
 
@@ -15,14 +16,9 @@ export default class Counterspell extends DDBEnricherData {
       return {
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
         data: {
-          check: {
-            associated: [],
+          check: activityCheck({
             ability: "spellcasting",
-            dc: {
-              calculation: "",
-              formula: "",
-            },
-          },
+          }),
         },
       };
     } else {

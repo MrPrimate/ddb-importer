@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { checkPatch, durationPatch } from "../data/ActivityShapes";
 
 export default class Maze extends DDBEnricherData {
 
@@ -24,13 +24,11 @@ export default class Maze extends DDBEnricherData {
         },
         overrides: {
           data: {
-            check: {
+            check: checkPatch({
               ability: "int",
-              dc: {
-                formula: "20",
-                calculation: "",
-              },
-            },
+              calculation: "",
+              dc: "20",
+            }),
           },
         },
       },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area, ongoingTrigger } from "./_SpellRegions";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * The wave rolls its save as it freezes, restraining those it catches. The ice then stays as
@@ -46,7 +46,7 @@ export default class EncaseInIce extends DDBEnricherData {
           generateRange: false,
           generateConsumption: false,
           noSpellslot: true,
-          checkOverride: { ability: "", associated: ["ath"], dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("", "ath"),
         },
         overrides: { noeffect: true, noTemplate: true, activationType: "action" },
       },

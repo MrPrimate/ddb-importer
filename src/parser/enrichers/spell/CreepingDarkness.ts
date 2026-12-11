@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, activityTarget, savePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, savePatch, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The mass fills up to three 10-foot cubes of difficult terrain. Nothing is rolled as it appears:
@@ -68,7 +68,7 @@ export default class CreepingDarkness extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { associated: [], ability: "str", dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("str"),
         },
       }),
     ];

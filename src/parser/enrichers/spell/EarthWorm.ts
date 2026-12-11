@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, activitySave, bonusActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, bonusActivation, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature within 5 feet of the worm" }, template: {} };
 
@@ -93,7 +93,7 @@ export default class EarthWorm extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { ability: "str", associated: ["ath"], dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("str", "ath"),
         },
         overrides: { data: { sort: 5 } },
       }),

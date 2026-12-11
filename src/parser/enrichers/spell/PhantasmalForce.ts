@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, specialActivation, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Phantasmal Force: the save creates the phantasm; its damage lands on the believer each turn and a creature can Study it to see through it. DDB folds the damage into the save roll.
@@ -53,11 +53,7 @@ export default class PhantasmalForce extends DDBEnricherData {
           generateCheck: true,
           generateRange: true,
           noeffect: true,
-          checkOverride: {
-            ability: "",
-            associated: ["inv"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+          checkOverride: spellcastingCheck("", "inv"),
           rangeOverride: rangePatch({ units: "any" }),
         },
       }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, activityCheck } from "../data/ActivityShapes";
 
 /**
  * The cast rolls the smite's damage on the hit, as the other smites, and it can crit. Broken
@@ -31,7 +31,7 @@ export default class SupernalSmite extends DDBEnricherData {
         build: {
           generateCheck: true,
           generateRange: false,
-          checkOverride: { ability: "spellcasting", associated: [], dc: { calculation: "", formula: "" } },
+          checkOverride: activityCheck({ ability: "spellcasting" }),
         },
         overrides: {
           noeffect: true,

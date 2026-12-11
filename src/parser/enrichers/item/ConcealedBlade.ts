@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity } from "./_ItemActivities";
-import { instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activityCheck, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Concealed Blade (Grim Hollow): when you roll Initiative, a Dexterity (Deception) check opposed by
@@ -27,7 +27,7 @@ export default class ConcealedBlade extends DDBEnricherData {
       midiOtherActivityCompatible: false,
       data: {
         range: selfRange(),
-        check: { ability: "dex", associated: ["dec"], dc: { calculation: "", formula: "" } },
+        check: activityCheck({ ability: "dex", associated: "dec" }),
         duration: instantDuration(),
       },
     };

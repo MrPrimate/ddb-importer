@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save and target. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check and target. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -198,6 +198,40 @@ export function savePatch({ ability, calculation, dc }: IActivitySavePatch): I5e
     ability: ability === undefined ? undefined : Array.isArray(ability) ? [...ability] : [ability],
     dc: Object.keys(dcFields).length ? dcFields : undefined,
   });
+}
+
+/**
+ * A check with every field written: a blank ability lets the associated skill or tool supply it, and
+ * a blank DC (no `dc`, no `calculation`) shows no DC.
+ */
+export function activityCheck({
+  ability = "", associated = [], calculation = "", dc, bonus, visible,
+}: IActivityCheckShape = {}): I5eActivityCheck {
+  return {
+    ability,
+    associated: Array.isArray(associated) ? [...associated] : [associated],
+    dc: { calculation, formula: dc === undefined ? "" : `${dc}` },
+    ...definedFields({ bonus, visible }),
+  };
+}
+
+/** Only the check fields given, nothing defaulted, for a block merged over the parsed check. */
+export function checkPatch({
+  ability, associated, calculation, dc, bonus, visible,
+}: IActivityCheckShape): I5eActivityCheck {
+  const dcFields = definedFields({ calculation, formula: dc === undefined ? undefined : `${dc}` });
+  return definedFields({
+    ability,
+    associated: associated === undefined ? undefined : Array.isArray(associated) ? [...associated] : [associated],
+    dc: Object.keys(dcFields).length ? dcFields : undefined,
+    bonus,
+    visible,
+  });
+}
+
+/** A check against the caster's spell save DC. */
+export function spellcastingCheck(ability = "", associated: string | string[] = []): I5eActivityCheck {
+  return activityCheck({ ability, associated, calculation: "spellcasting" });
 }
 
 export function activityTarget({

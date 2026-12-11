@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityCheck } from "../data/ActivityShapes";
 
 interface ISurveyTool {
   ability: string;
@@ -62,7 +63,7 @@ export default class DinosaurSurveyTool extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        check: { ability: tool.ability, associated: tool.skill ? [tool.skill] : [], dc: { calculation: "", formula: tool.dc } },
+        check: activityCheck({ ability: tool.ability, associated: tool.skill ? [tool.skill] : [], dc: tool.dc }),
       } as Partial<I5eActivity>,
     };
   }

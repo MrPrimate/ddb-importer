@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityCheck } from "../data/ActivityShapes";
 
 export default class MonsterCamouflage extends DDBEnricherData {
 
@@ -22,7 +23,7 @@ export default class MonsterCamouflage extends DDBEnricherData {
       rangeType: "any",
       rangeValue: null,
       overrideRange: true,
-      data: { check: { ability: "int", associated: ["inv", "nat"], dc: { calculation: "", formula: "10" } } },
+      data: { check: activityCheck({ ability: "int", associated: ["inv", "nat"], dc: "10" }) },
     };
   }
 

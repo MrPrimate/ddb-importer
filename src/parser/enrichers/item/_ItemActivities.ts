@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityActivation, activityDuration, activityRange, activityRoll, activitySave, activityTarget, creatureTarget, feetRange, instantDuration, limitedUses, selfRange, selfTarget, specialActivation, specialDuration, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityCheck, activityDuration, activityRange, activityRoll, activitySave, activityTarget, creatureTarget, feetRange, instantDuration, limitedUses, selfRange, selfTarget, specialActivation, specialDuration, specialRange } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -676,7 +676,7 @@ export function itemCheck(
       generateActivation: true,
       generateConsumption: false,
       generateTarget: true,
-      checkOverride: { ability, associated: skill ? [skill] : [], dc: { calculation: "", formula: dc } },
+      checkOverride: activityCheck({ ability, associated: skill ? [skill] : [], dc }),
       activationOverride: activityActivation({
         type: activationType,
         value: activationType === "special" ? null : activationValue,

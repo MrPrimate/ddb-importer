@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityCheck, checkPatch } from "../../data/ActivityShapes";
 
 export default class EyeForDetail extends DDBEnricherData {
 
@@ -10,14 +11,9 @@ export default class EyeForDetail extends DDBEnricherData {
     return {
       name: "Perception",
       data: {
-        check: {
-          associated: ["per"],
-          ability: "",
-          dc: {
-            calculation: "",
-            formula: "",
-          },
-        },
+        check: activityCheck({
+          associated: "per",
+        }),
       },
     };
   }
@@ -29,9 +25,9 @@ export default class EyeForDetail extends DDBEnricherData {
         overrides: {
           name: "Investigation",
           data: {
-            check: {
-              associated: ["inv"],
-            },
+            check: checkPatch({
+              associated: "inv",
+            }),
           },
         },
       },

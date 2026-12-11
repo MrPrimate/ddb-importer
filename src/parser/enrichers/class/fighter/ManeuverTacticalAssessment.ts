@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
+import { activityCheck } from "../../data/ActivityShapes";
 
 export default class ManeuverTacticalAssessment extends Maneuver {
 
@@ -14,16 +15,11 @@ export default class ManeuverTacticalAssessment extends Maneuver {
       activationType: "special",
       addItemConsume: true,
       data: {
-        check: {
+        check: activityCheck({
           associated: ["his", "inv", "ins"],
-          ability: "",
           bonus: this.diceString,
-          dc: {
-            calculation: "",
-            formula: "",
-          },
           visible: true,
-        },
+        }),
       },
     };
   }

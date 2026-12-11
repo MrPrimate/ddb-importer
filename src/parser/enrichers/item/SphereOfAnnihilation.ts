@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, feetRange, specialActivation } from "../data/ActivityShapes";
+import { activityActivation, activityCheck, feetRange, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The parsed Dexterity save becomes "Touched by the Sphere", the damage to a creature whose space
@@ -74,15 +74,12 @@ export default class SphereOfAnnihilation extends DDBEnricherData {
             type: "action",
             condition: "While within 60 feet of the sphere",
           }),
-          checkOverride: {
+          checkOverride: activityCheck({
             ability: "int",
-            associated: ["arc"],
-            dc: {
-              calculation: "",
-              formula: "25",
-            },
+            associated: "arc",
+            dc: "25",
             visible: true,
-          },
+          }),
           rangeOverride: feetRange("60"),
         },
         overrides: {

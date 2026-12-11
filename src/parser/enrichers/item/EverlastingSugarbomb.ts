@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemFeature, usedUpItemUses } from "./_ItemActivities";
-import { activitySave, specialActivation } from "../data/ActivityShapes";
+import { activityCheck, activitySave, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Two rolls in sequence: an ability check to bite through to the centre, and
@@ -33,15 +33,11 @@ export default class EverlastingSugarbomb extends DDBEnricherData {
       activationCondition: "Strength or Constitution check, your choice: switch the ability on this activity to use Constitution",
       noConsumeTargets: true,
       data: {
-        check: {
+        check: activityCheck({
           ability: "str",
-          associated: [],
-          dc: {
-            calculation: "",
-            formula: "25",
-          },
+          dc: "25",
           visible: true,
-        },
+        }),
       },
     };
   }

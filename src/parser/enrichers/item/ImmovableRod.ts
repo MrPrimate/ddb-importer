@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, activityCheck } from "../data/ActivityShapes";
 
 /**
  * Immovable Rod: the DC 30 Strength (Athletics) check to move the fixed rod.
@@ -17,7 +17,7 @@ export default class ImmovableRod extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateRange: true,
-          checkOverride: { ability: "", associated: ["ath"], dc: { calculation: "", formula: "30" } },
+          checkOverride: activityCheck({ associated: "ath", dc: "30" }),
           activationOverride: activityActivation({ type: "action", condition: "Against the fixed rod" }),
         },
         overrides: {

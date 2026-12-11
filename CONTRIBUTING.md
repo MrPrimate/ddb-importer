@@ -314,7 +314,7 @@ When there is no DDB action to read the spent count from, build the uses with `l
 
 ### Activity data blocks: use the builders
 
-Do not write an activation, duration, range, target, roll, save or uses block as an object literal.
+Do not write an activation, duration, range, target, roll, save, check or uses block as an object literal.
 Use the builders in `src/parser/enrichers/data/ActivityShapes.ts`, which return the shapes dnd5e stores.
 If dnd5e changes its activity data model, only that file changes, not every enricher.
 Older enrichers still contain some literal blocks, so do not copy one from a neighbour.
@@ -327,6 +327,7 @@ Older enrichers still contain some literal blocks, so do not copy one from a nei
 | target | `selfTarget()`, `creatureTarget("2")`, `activityTarget({ type: "creature", template: { type: "radius", size: "10" } })`, `targetPatch({ ... })` |
 | roll | `activityRoll({ formula: "1d6", name: "Misfortune" })`, `rollPatch({ ... })` |
 | save | `activitySave({ ability: "dex", dc: 15 })`, `activitySave({ ability: "wis", calculation: "spellcasting" })`, `savePatch({ ... })` |
+| check | `activityCheck({ ability: "str", associated: "ath", dc: 15 })`, `activityCheck({ ability: "cha" })` (no DC, a contested roll), `spellcastingCheck("str", "ath")` (against your spell save DC), `checkPatch({ ... })` |
 | uses | `limitedUses({ max: "1", period: "lr" })`, `limitedUses({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] })`, `usesPatch({ ... })` |
 
 Import them with a path relative to your file, for example `"../data/ActivityShapes"` from `item/` or `"../../data/ActivityShapes"` from `class/<class>/`.

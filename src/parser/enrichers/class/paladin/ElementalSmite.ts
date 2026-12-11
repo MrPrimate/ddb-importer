@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activityCheck, activitySave } from "../../data/ActivityShapes";
 
 export default class ElementalSmite extends DDBEnricherData {
 
@@ -119,16 +119,13 @@ export default class ElementalSmite extends DDBEnricherData {
           generateCheck: true,
           generateTarget: false,
           generateRange: false,
-          checkOverride: {
-            "associated": [
+          checkOverride: activityCheck({
+            ability: "str",
+            associated: [
               "ath",
             ],
-            "ability": "str",
-            "dc": {
-              "calculation": "int",
-              "formula": "",
-            },
-          },
+            calculation: "int",
+          }),
         },
       },
     ];

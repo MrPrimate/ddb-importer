@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, spellcastingCheck } from "../data/ActivityShapes";
 
 export default class Entangle extends DDBEnricherData {
 
@@ -27,11 +27,7 @@ export default class Entangle extends DDBEnricherData {
           generateRange: false,
           generateConsumption: false,
           noSpellslot: true,
-          checkOverride: {
-            ability: this.is2014 ? "str" : "",
-            associated: this.is2014 ? [] : ["ath"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+          checkOverride: spellcastingCheck(this.is2014 ? "str" : "", this.is2014 ? [] : ["ath"]),
         },
         overrides: { noeffect: true, noTemplate: true, activationType: "action" },
       },

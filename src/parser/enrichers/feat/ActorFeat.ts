@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityCheck } from "../data/ActivityShapes";
 
 /**
  * Actor (2024): Mimicry is a contested check, system standard is to model this as a check
@@ -29,14 +30,10 @@ export default class ActorFeat extends DDBEnricherData {
       targetType: "creature",
       rangeSelf: true,
       data: {
-        check: {
-          ability: "",
-          associated: ["ins"],
-          dc: {
-            calculation: "cha",
-            formula: "",
-          },
-        },
+        check: activityCheck({
+          associated: "ins",
+          calculation: "cha",
+        }),
       },
     };
   }

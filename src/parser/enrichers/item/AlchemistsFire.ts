@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityCheck, activitySave, activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
 
 export default class AlchemistsFire extends DDBEnricherData {
 
@@ -65,14 +65,10 @@ export default class AlchemistsFire extends DDBEnricherData {
           build: {
             generateCheck: true,
             generateConsumption: false,
-            checkOverride: {
-              associated: [],
+            checkOverride: activityCheck({
               ability: "dex",
-              dc: {
-                calculation: "",
-                formula: "10",
-              },
-            },
+              dc: "10",
+            }),
           },
           overrides: {
             noConsumeTargets: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ongoingTrigger } from "./_SpellRegions";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * The chains roll a save as they burst out, with the piercing damage, then a second kind of save,
@@ -53,7 +53,7 @@ export default class ChainsOfBeleth extends DDBEnricherData {
           generateRange: false,
           generateConsumption: false,
           noSpellslot: true,
-          checkOverride: { ability: "", associated: ["ath"], dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("", "ath"),
         },
         overrides: { noeffect: true, noTemplate: true, activationType: "action" },
       },

@@ -1,6 +1,6 @@
 import _ArcaneShot2024Option from "./_ArcaneShot2024Option";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation } from "../../data/ActivityShapes";
+import { actionActivation, activityCheck } from "../../data/ActivityShapes";
 
 export default class GraspingShot extends _ArcaneShot2024Option {
 
@@ -29,11 +29,11 @@ export default class GraspingShot extends _ArcaneShot2024Option {
           generateTarget: false,
           generateRange: false,
           activationOverride: actionActivation("The Grasped creature or a creature within reach of it"),
-          checkOverride: {
-            associated: ["ath"],
+          checkOverride: activityCheck({
             ability: "str",
-            dc: { calculation: "int", formula: "" },
-          },
+            associated: "ath",
+            calculation: "int",
+          }),
         },
         overrides: { noConsumeTargets: true },
       },

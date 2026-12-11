@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, spellcastingCheck } from "../data/ActivityShapes";
 
 const RANGE: I5eActivityRange = { override: true, value: "5", units: "ft" };
 
@@ -64,7 +64,7 @@ export default class CausticGrip extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { ability: "str", associated: [], dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("str"),
         },
         overrides: { data: { sort: 3 } },
       }),

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activityCheck, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Obojima Vocalist Arcanist, the "Vocal Casting" DDB action: after rolling a spell attack, or
@@ -24,15 +24,11 @@ export default class VocalCasting extends DDBEnricherData {
       targetType: "self",
       addItemConsume: true,
       data: {
-        check: {
-          associated: ["prf"],
+        check: activityCheck({
           ability: "cha",
-          dc: {
-            calculation: "",
-            formula: "",
-          },
+          associated: "prf",
           visible: true,
-        },
+        }),
         duration: durationPatch({ units: "inst", override: true }),
       },
     };

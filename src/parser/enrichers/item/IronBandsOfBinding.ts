@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityCheck, limitedUses } from "../data/ActivityShapes";
 
 export default class IronBandsOfBinding extends DDBEnricherData {
 
@@ -45,14 +45,10 @@ export default class IronBandsOfBinding extends DDBEnricherData {
           generateTarget: false,
           generateRange: false,
           generateCheck: true,
-          checkOverride: {
-            associated: [],
+          checkOverride: activityCheck({
             ability: "str",
-            dc: {
-              calculation: "",
-              formula: "20",
-            },
-          },
+            dc: "20",
+          }),
         },
         overrides: {
           addItemConsume: true,

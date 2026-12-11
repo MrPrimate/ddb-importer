@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCheck, itemProperty } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { checkPatch, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow's own weapon properties, shared by the base weapons (Grim Hollow: Player's Guide) and
@@ -67,7 +67,7 @@ export default abstract class GrimHollowWeaponProperties {
   /** dnd5e rolls each associated skill with its own ability when the check names none. */
   static fixEscape(activities: I5eActivity[]): void {
     const escape = activities.find((activity) => activity.name === GrimHollowWeaponProperties.ESCAPE);
-    if (escape) foundry.utils.mergeObject(escape, { check: { ability: "", associated: ["ath", "acr"] } });
+    if (escape) foundry.utils.mergeObject(escape, { check: checkPatch({ ability: "", associated: ["ath", "acr"] }) });
   }
 
   /** Cumbersome attacks and damage use Strength; the condition tells a wielder without the feat to switch back. */

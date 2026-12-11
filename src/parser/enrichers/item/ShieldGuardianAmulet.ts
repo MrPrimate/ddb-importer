@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityCheck, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shield Guardian Amulet (Icewind Dale: Rime of the Frostmaiden): the attuned wearer knows the
@@ -24,7 +24,7 @@ export default class ShieldGuardianAmulet extends DDBEnricherData {
       targetSelf: true,
       rangeSelf: true,
       data: {
-        check: { ability: "int", associated: ["arc"], dc: { calculation: "", formula: "20" } },
+        check: activityCheck({ ability: "int", associated: "arc", dc: "20" }),
         duration: instantDuration(),
       },
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityCheck, activityRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Keytar (Obojima: Tales from the Tall Grass): as part of a minute-long performance you can try to
@@ -36,7 +36,7 @@ export default class Keytar extends DDBEnricherData {
           template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
         }),
-        check: { ability: "cha", associated: ["prf"], dc: { calculation: "", formula: "" } },
+        check: activityCheck({ ability: "cha", associated: "prf" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

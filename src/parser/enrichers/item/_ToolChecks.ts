@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemText } from "./_ItemActivities";
+import { activityCheck } from "../data/ActivityShapes";
 
 export function hasToolUses(enricher: DDBEnricherData): boolean {
   return !enricher.is2014 && (/Utilize:/i).test(itemText(enricher));
@@ -17,7 +18,7 @@ export function toolCheck(enricher: DDBEnricherData, name: string, ability: stri
     noTemplate: true,
     rangeSelf: true,
     targetType: "self",
-    data: { check: { ability, associated: baseItem ? [baseItem] : [], dc: { calculation: "", formula: String(dc) } } },
+    data: { check: activityCheck({ ability, associated: baseItem ? [baseItem] : [], dc: String(dc) }) },
   };
 }
 

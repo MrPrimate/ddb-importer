@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * While the spell lasts, each time the target tries to cast a spell of this spell's level or lower
@@ -37,11 +37,7 @@ export default class Cannotrip extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: {
-            associated: [],
-            ability: "",
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+          checkOverride: spellcastingCheck(),
         },
       }),
     ];

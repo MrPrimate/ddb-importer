@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
-import { actionActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityCheck, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Planescape Planar Wanderer. Planar Adaptation's resistance is DDB's modifier. DDB's two actions,
@@ -65,11 +65,11 @@ export default class PlanarWanderer extends Generic {
           generateCheck: true,
           generateTarget: true,
           generateRange: true,
-          checkOverride: {
-            associated: ["arc"],
+          checkOverride: activityCheck({
             ability: "int",
-            dc: { calculation: "", formula: "20" },
-          },
+            associated: "arc",
+            dc: "20",
+          }),
           activationOverride: actionActivation("Concentrate on a portal you're aware of within 5 feet"),
           targetOverride: targetPatch({ type: "self" }),
           rangeOverride: rangePatch({ units: "self" }),

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
+import { activityCheck } from "../../data/ActivityShapes";
 
 export default class ManeuverCommandingPresence extends Maneuver {
 
@@ -14,16 +15,12 @@ export default class ManeuverCommandingPresence extends Maneuver {
       activationType: "special",
       addItemConsume: true,
       data: {
-        check: {
-          associated: ["itm", "prf", "per"],
+        check: activityCheck({
           ability: "cha",
+          associated: ["itm", "prf", "per"],
           bonus: this.diceString,
-          dc: {
-            calculation: "",
-            formula: "",
-          },
           visible: true,
-        },
+        }),
       },
     };
   }

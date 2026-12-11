@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, activityCheck } from "../data/ActivityShapes";
 
 /**
  * The reaction redirects a spell of 5th level or lower outright; against a higher-level spell the
@@ -29,14 +29,9 @@ export default class MagicMirror extends DDBEnricherData {
         target: null,
         overrides: {
           data: {
-            check: {
-              associated: [],
+            check: activityCheck({
               ability: "spellcasting",
-              dc: {
-                calculation: "",
-                formula: "",
-              },
-            },
+            }),
           },
         },
       }),

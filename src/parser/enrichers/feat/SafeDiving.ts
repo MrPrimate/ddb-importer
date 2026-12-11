@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityCheck } from "../data/ActivityShapes";
 
 /**
  * Northlands Fjord Jumper, the "Safe Diving" DDB action: falling into a liquid, your Reaction and
@@ -19,11 +20,10 @@ export default class SafeDiving extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        check: {
+        check: activityCheck({
           associated: ["ath", "acr"],
-          ability: "",
-          dc: { calculation: "", formula: "15" },
-        },
+          dc: "15",
+        }),
       },
     };
   }

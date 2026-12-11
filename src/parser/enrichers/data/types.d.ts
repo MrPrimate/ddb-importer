@@ -285,6 +285,22 @@ global {
   }
 
   /**
+   * A check; every field optional. `associated` takes one skill or tool id or several, `dc` a fixed
+   * formula and `calculation` "spellcasting" or an ability key. No `dc` and no `calculation` is a
+   * check without a DC (a contested roll). `bonus` and `visible` are written only when given.
+   */
+  interface IActivityCheckShape {
+    ability?: string;
+    associated?: string | string[];
+    calculation?: string;
+    dc?: string | number;
+    /** a formula added to the roll, resolved against the owning actor's roll data */
+    bonus?: string;
+    /** false hides the chat card's check button from players */
+    visible?: boolean;
+  }
+
+  /**
    * An activity's own target; `count` defaults to "", `choice` to false, `special` to "",
    * `override` to true. `template` fields are laid over an empty template.
    */

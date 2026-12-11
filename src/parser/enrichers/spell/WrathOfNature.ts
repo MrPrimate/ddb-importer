@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, ongoingAttack, ongoingTrigger } from "./_SpellRegions";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * The cast animates a 60-foot cube whose grass is difficult terrain for the caster's enemies, and
@@ -63,11 +63,7 @@ export default class WrathOfNature extends DDBEnricherData {
           generateRange: false,
           generateConsumption: false,
           noSpellslot: true,
-          checkOverride: {
-            ability: "",
-            associated: ["ath"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+          checkOverride: spellcastingCheck("", "ath"),
         },
         overrides: { noeffect: true, noTemplate: true, activationType: "action" },
       },

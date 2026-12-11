@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activitySave } from "../data/ActivityShapes";
+import { actionActivation, activityCheck, activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB made this a utility with no save. A failed Strength save buries the target (Restrained and
@@ -36,7 +36,7 @@ export default class BuriedAlive extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { ability: "str", associated: ["ath"], dc: { calculation: "", formula: "15" } },
+          checkOverride: activityCheck({ ability: "str", associated: "ath", dc: "15" }),
         },
         overrides: { data: { sort: 2 } },
       }),

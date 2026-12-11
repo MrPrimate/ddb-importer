@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityCheck } from "../data/ActivityShapes";
 
 export default class LockingSpellbook extends DDBEnricherData {
 
@@ -21,7 +22,7 @@ export default class LockingSpellbook extends DDBEnricherData {
       rangeType: "touch",
       rangeValue: null,
       overrideRange: true,
-      data: { check: { ability: "dex", associated: ["slt"], dc: { calculation: "", formula: "15" } } },
+      data: { check: activityCheck({ ability: "dex", associated: "slt", dc: "15" }) },
     };
   }
 

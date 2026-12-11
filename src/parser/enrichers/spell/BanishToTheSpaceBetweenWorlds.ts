@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this an Intelligence save with damage on the cast. There is no save: the target is
@@ -43,7 +43,7 @@ export default class BanishToTheSpaceBetweenWorlds extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { ability: "int", associated: [], dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("int"),
         },
         overrides: { data: { sort: 2 } },
       }),

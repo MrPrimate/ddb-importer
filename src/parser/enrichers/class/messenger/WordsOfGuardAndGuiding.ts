@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { bonusActivation } from "../../data/ActivityShapes";
+import { activityCheck, bonusActivation } from "../../data/ActivityShapes";
 
 /** Free League Messenger: a bonus action makes a Charisma check or takes the Help action (aiding an attack on a target up to 30 feet away). */
 export default class WordsOfGuardAndGuiding extends DDBEnricherData {
@@ -14,7 +14,7 @@ export default class WordsOfGuardAndGuiding extends DDBEnricherData {
       targetType: "self",
       activationType: "bonus",
       data: {
-        check: { associated: [], ability: "cha", dc: { calculation: "", formula: "" } },
+        check: activityCheck({ ability: "cha" }),
       },
     };
   }

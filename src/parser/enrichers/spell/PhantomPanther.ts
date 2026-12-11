@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * DDB rolled both damage parts on the save and scaled the 8d6 by "1d6 + 3". The save deals 8d6 Force
@@ -52,7 +52,7 @@ export default class PhantomPanther extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { ability: "str", associated: ["ath"], dc: { calculation: "spellcasting", formula: "" } },
+          checkOverride: spellcastingCheck("str", "ath"),
         },
         overrides: { data: { sort: 3 } },
       }),

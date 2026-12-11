@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
+import { activityCheck } from "../../data/ActivityShapes";
 
 export default class ManeuverAmbush extends Maneuver {
 
@@ -14,16 +15,12 @@ export default class ManeuverAmbush extends Maneuver {
       targetType: "self",
       addItemConsume: true,
       data: {
-        check: {
-          associated: ["ste"],
+        check: activityCheck({
           ability: "dex",
+          associated: "ste",
           bonus: this.diceString,
-          dc: {
-            calculation: "",
-            formula: "",
-          },
           visible: true,
-        },
+        }),
       },
     };
   }

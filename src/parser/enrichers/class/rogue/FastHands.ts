@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityCheck } from "../../data/ActivityShapes";
 
 /**
  * Each Bonus Action option is its own activity: the Sleight of Hand and thieves' tools options are
@@ -19,11 +19,10 @@ export default class FastHands extends DDBEnricherData {
         activationOverride: activityActivation({ type: "bonus" }),
         generateConsumption: false,
         generateCheck: true,
-        checkOverride: {
-          associated,
+        checkOverride: activityCheck({
           ability: "dex",
-          dc: { calculation: "", formula: "" },
-        },
+          associated,
+        }),
       },
     };
   }

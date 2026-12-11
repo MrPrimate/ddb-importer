@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { checkPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Torture Tools (Steinhardt's Guide to the Eldritch Hunt): an hour of use on a Restrained creature gives
@@ -27,7 +27,7 @@ export default class TortureTools extends DDBEnricherData {
       activationCondition: "After an hour of use on a Restrained creature, it gains 1 Exhaustion level; then make this check against a DC of 20 minus the creature's Constitution modifier. On a failure the creature takes 10 damage (Torture Damage)",
       overrideActivation: true,
       data: {
-        check: { ability: "dex" },
+        check: checkPatch({ ability: "dex" }),
         duration: instantDuration(),
       },
     };

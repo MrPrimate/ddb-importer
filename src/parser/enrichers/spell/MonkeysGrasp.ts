@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the start-of-turn damage as the cast. The paw grapples with the caster's spellcasting
@@ -9,9 +9,6 @@ import { actionActivation, activityActivation, targetPatch } from "../data/Activ
  * the start of each of its turns and the escape check are slot-free follow-ups.
  */
 export default class MonkeysGrasp extends DDBEnricherData {
-
-  static DC: I5eActivitySave["dc"] = { calculation: "spellcasting", formula: "" };
-
   override get type(): IDDBActivityType | null {
     return DDBEnricherData.ACTIVITY_TYPES.SAVE;
   }
@@ -21,7 +18,7 @@ export default class MonkeysGrasp extends DDBEnricherData {
       name: "Grasp",
       removeDamageParts: true,
       data: {
-        save: { ability: ["str", "dex"], dc: MonkeysGrasp.DC },
+        save: activitySave({ ability: ["str", "dex"], calculation: "spellcasting" }),
         damage: { onSave: "none" },
         target: targetPatch({
           type: "creature",
@@ -59,7 +56,7 @@ export default class MonkeysGrasp extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: { associated: ["ath", "acr"], ability: "", dc: MonkeysGrasp.DC },
+          checkOverride: spellcastingCheck("", ["ath", "acr"]),
         },
       }),
     ];

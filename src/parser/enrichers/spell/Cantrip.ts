@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * Can'trip tangles the Weave around the target until the start of the caster's next turn. Each
@@ -29,11 +29,7 @@ export default class Cantrip extends DDBEnricherData {
         build: {
           noeffect: true,
           generateCheck: true,
-          checkOverride: {
-            associated: [],
-            ability: "",
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+          checkOverride: spellcastingCheck(),
         },
       }),
     ];

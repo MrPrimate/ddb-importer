@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityCheck, checkPatch } from "../../data/ActivityShapes";
 
 export default class InsightfulFighting extends DDBEnricherData {
 
@@ -12,14 +13,9 @@ export default class InsightfulFighting extends DDBEnricherData {
       targetType: "self",
       activationType: "bonus",
       data: {
-        check: {
-          associated: ["ins"],
-          ability: "",
-          dc: {
-            calculation: "",
-            formula: "",
-          },
-        },
+        check: activityCheck({
+          associated: "ins",
+        }),
       },
     };
   }
@@ -33,9 +29,9 @@ export default class InsightfulFighting extends DDBEnricherData {
           activationType: "special",
           targetType: "creature",
           data: {
-            check: {
-              associated: ["dec"],
-            },
+            check: checkPatch({
+              associated: "dec",
+            }),
           },
         },
       },

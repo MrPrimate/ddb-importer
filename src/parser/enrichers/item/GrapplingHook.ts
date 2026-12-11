@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityCheck } from "../data/ActivityShapes";
 
 export default class GrapplingHook extends DDBEnricherData {
 
@@ -21,7 +22,7 @@ export default class GrapplingHook extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 50,
       overrideRange: true,
-      data: { check: { ability: "dex", associated: ["acr"], dc: { calculation: "", formula: "13" } } },
+      data: { check: activityCheck({ ability: "dex", associated: "acr", dc: "13" }) },
     };
   }
 
