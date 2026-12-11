@@ -1387,8 +1387,29 @@ export default class DDBDescriptions {
     for (let theMatch = theRegex.exec(text); theMatch; theMatch = theRegex.exec(text)) {
       if (theMatch.groups && (includeConditional || !conditional(theMatch))) riders.push(theMatch.groups.a ?? theMatch.groups.b);
     }
-    // "have the poisoned and paralyzed conditions", "is blinded and restrained"
-    const pairMatch = read(new RegExp(`(?:the (?<a1>\\w+) and ${name} conditions|the ${name} and (?<a2>\\w+) conditions|\\bis ${name} and (?<b>\\w+)\\b)`, "i"));
+    // "have the poisoned and paralyzed conditions", "is blinded and restrained", "or be deafened and
+    // stunned", "be knocked prone and stunned"; a word after "and" that is no condition ("be
+    // grappled and pulled") is dropped below. The pair is read in the sentence that first names the
+    // condition: a later save's pair ("On a failed save, a creature ... is knocked prone and
+    // restrained") does not ride on an earlier save's lone condition ("or be knocked prone").
+    const pairRegex = new RegExp(`(?:the (?<a1>\\w+) and ${name} conditions|the ${name} and (?<a2>\\w+) conditions|\\b(?:is|be) (?:knocked )?${name} and (?<b>\\w+)\\b)`, "gi");
+    const firstMention = new RegExp(`\\b${name}\\b`, "i").exec(text);
+    const sentenceEnd = /[.!?](?=\s|<|[A-Z]|$)/g;
+    let pairStart = 0;
+    let pairEnd = text.length;
+    if (firstMention) {
+      for (let end = sentenceEnd.exec(text); end; end = sentenceEnd.exec(text)) {
+        if (end.index < firstMention.index) {
+          pairStart = end.index + 1;
+        } else {
+          pairEnd = end.index + 1;
+          break;
+        }
+      }
+    }
+    pairRegex.lastIndex = pairStart;
+    const pairFound = pairRegex.exec(text);
+    const pairMatch = pairFound?.groups && pairFound.index < pairEnd && (includeConditional || !conditional(pairFound)) ? pairFound : null;
     if (pairMatch?.groups) riders.push(pairMatch.groups.a1 ?? pairMatch.groups.a2 ?? pairMatch.groups.b);
     if (condition.toLowerCase() === "grappled") {
       const rider = DDBDescriptions.GRAPPLE_RIDERS.map((regex) => regex.exec(text)).find((match) => match?.groups);
