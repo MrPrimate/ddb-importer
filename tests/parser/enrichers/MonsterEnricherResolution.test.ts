@@ -49,6 +49,16 @@ describe("monster enricher resolution", () => {
     expect(monsterHint("Witchlight Hand (Small)", "Pixie Dust (1/Day)")).toBe("Witchlight Hand");
     expect(MonsterEnrichers.AnimatedBreath?.LightningBurst).toBeDefined();
     expect(monsterHint("Animated Breath (Lightning Form)", "Lightning Burst (Lightning Form Only)")).toBe("Animated Breath");
+    expect(MonsterEnrichers.PlanarIncarnate?.EnergyBolt).toBeDefined();
+    expect(monsterHint("Planar Incarnate (Celestial Form)", "Energy Bolt")).toBe("Planar Incarnate");
+    expect(monsterHint("Planar Incarnate (Fiend Form)", "Planar Exhalation (Recharge 5-6)")).toBe("Planar Incarnate");
+  });
+
+  it("routes every age of a dragon family to the family's enrichers", () => {
+    expect(MonsterEnrichers.TimeDragon?.TimeBreath).toBeDefined();
+    for (const name of ["Time Dragon Wyrmling", "Young Time Dragon", "Adult Time Dragon", "Ancient Time Dragon"]) {
+      expect(monsterHint(name, "Time Breath (Recharge 5-6)")).toBe("Time Dragon");
+    }
   });
 
   it.each([
@@ -92,6 +102,11 @@ describe("monster enricher resolution", () => {
     ["Psychic Wave (Recharge 6)", "Up To Targets"],
     ["Tempest Call (Requires Storm Rune)", "Chosen Damage Type"],
     ["Watchful Eyes", "Ambusher"],
+    ["Combat Ready", "Ambusher"],
+    ["Dictate (Recharge 5-6)", "Up To Targets"],
+    ["Eternal Vigil", "Ambusher"],
+    ["Instinctive Reflexes", "Ambusher"],
+    ["Evasive Teleportation", "Teleport"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

@@ -250,6 +250,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Witchlight Hand": "Witchlight Hand",
     // one stat block per breath form ("Animated Breath (Lightning Form)")
     "Animated Breath": "Animated Breath",
+    // the four time dragons ("Young Time Dragon", "Time Dragon Wyrmling")
+    "Time Dragon": "Time Dragon",
+    // one stat block per form ("Planar Incarnate (Celestial Form)")
+    "Planar Incarnate (": "Planar Incarnate",
   };
 
   override NAME_HINTS_2014: Record<string, Record<string, string>> = {};
@@ -975,6 +979,13 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Tempest Call": "Chosen Damage Type",
     // Phandelver and Below: The Shattered Obelisk
     "Watchful Eyes": "Ambusher",
+    // Planescape: Adventures in the Multiverse
+    "Combat Ready": "Ambusher",
+    "Dictate": "Up To Targets",
+    "Eternal Vigil": "Ambusher",
+    "Instinctive Reflexes": "Ambusher",
+    // Monstrous Compendium Vol. 3: Minecraft Creatures
+    "Evasive Teleportation": "Teleport",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

@@ -99,6 +99,15 @@ import PhantasmalDuplicates from "../../../src/parser/enrichers/monster/CloakerM
 import Mindbreaker from "../../../src/parser/enrichers/monster/RefractionOfIlvaash/Mindbreaker";
 import PsionicCrown from "../../../src/parser/enrichers/monster/PsionicAshenwight/PsionicCrown";
 import RollingHills from "../../../src/parser/enrichers/monster/CradleOfTheHillScion/RollingHills";
+import TimeBreath from "../../../src/parser/enrichers/monster/TimeDragon/TimeBreath";
+import EnergyBolt from "../../../src/parser/enrichers/monster/PlanarIncarnate/EnergyBolt";
+import PlanarExhalation from "../../../src/parser/enrichers/monster/PlanarIncarnate/PlanarExhalation";
+import HarmfulBreath from "../../../src/parser/enrichers/monster/EnderDragon/HarmfulBreath";
+import InvokeWeakness from "../../../src/parser/enrichers/monster/AurumachRilmani/InvokeWeakness";
+import CommandingWords from "../../../src/parser/enrichers/monster/FatedShaker/CommandingWords";
+import PlanarSmithing from "../../../src/parser/enrichers/monster/MindsEyeMatterSmith/PlanarSmithing";
+import Destruction from "../../../src/parser/enrichers/monster/Creeper/Destruction";
+import BlazeRod from "../../../src/parser/enrichers/monster/Blaze/BlazeRod";
 import SpelljammingHelmInterface from "../../../src/parser/enrichers/monster/ClockworkHorror/SpelljammingHelmInterface";
 import InvisibilityCloak from "../../../src/parser/enrichers/monster/StarLancer/InvisibilityCloak";
 import RadiantBeam from "../../../src/parser/enrichers/monster/AstralElfAristocrat/RadiantBeam";
@@ -1551,5 +1560,80 @@ describe("Glory of the Giants and Shattered Obelisk monster enrichers", () => {
     const e = feature(RollingHills, "Rolling Hills (Recharge 6)", "Earth rises from a point on the ground within 90 feet of the test cradle, a wave up to 20 feet long, up to 20 feet tall, and up to 20 feet wide. A failed save leaves a creature prone and buried. A buried creature has the restrained condition, has total cover, and can't breathe.");
     expect(e.clearAutoEffects).toBe(true);
     expect(e.effects).toMatchObject([{ name: "Rolling Hills: Buried", statuses: ["Prone", "Restrained", "coverTotal", "suffocation"], activityTypesMatch: ["save"] }]);
+  });
+});
+
+describe("Planescape and Minecraft monster enrichers", () => {
+  it("weakens the target, with Poisoned only where the text says so", () => {
+    const base = "The test dragon exhales light in a 30-foot cone. Each creature there must make a DC 15 Constitution saving throw, taking 9 (2d8) force damage on a failed save and being weakened. While the creature is in this state, attack rolls against it have advantage";
+    const repeat = ". A weakened creature can repeat the save whenever its turn ends, and one success frees it.";
+    const plain = feature(TimeBreath, "Time Breath (Recharge 5-6)", `${base}${repeat}`);
+    expect(plain.clearAutoEffects).toBe(true);
+    expect(plain.effects).toMatchObject([{ name: "Weakened", statuses: [], activityTypesMatch: ["save"], ac5eChanges: [{ key: "flags.automated-conditions-5e.grants.attack.advantage" }], midiChanges: [{ key: "flags.midi-qol.grants.advantage.attack.all" }], options: { expiry: null, durationSeconds: null } }]);
+    const poisoned = feature(TimeBreath, "Time Breath (Recharge 5-6)", `${base}, and it has the poisoned condition${repeat}`);
+    expect(poisoned.effects[0].statuses).toEqual(["Poisoned"]);
+    expect(feature(TimeBreath, "Time Breath", "Each creature takes 9 (2d8) force damage.").effects).toEqual([]);
+  });
+
+  it("picks the damage type from the form in the stat block's name", () => {
+    const text = "Hit: 13 (2d12) necrotic damage if the test incarnate is a Fiend or radiant damage if the test incarnate is a Celestial.";
+    const celestial = feature(EnergyBolt, "Energy Bolt", text, { ddbMonster: { name: "Test Incarnate (Celestial Form)" } });
+    expect(celestial.activity).toMatchObject({ removeDamageParts: true, damageParts: [{ number: 2, denomination: 12, types: ["radiant"] }] });
+    expect(celestial.override?.data?.["system.damage.base"]).toMatchObject({ types: ["radiant"] });
+    const fiend = feature(PlanarExhalation, "Planar Exhalation", text, { ddbMonster: { name: "Test Incarnate (Fiend Form)" } });
+    expect(fiend.activity).toMatchObject({ primaryOnly: true, damageParts: [{ types: ["necrotic"] }] });
+    const unnamed = feature(PlanarExhalation, "Planar Exhalation", text, { ddbMonster: { name: "Test Incarnate" } });
+    expect(unnamed.activity?.damageParts?.[0].types).toEqual(["necrotic", "radiant"]);
+  });
+
+  it("keeps the cone's damage and rolls the lingering gas separately", () => {
+    const e = feature(HarmfulBreath, "Harmful Breath (Recharge 5-6)", "The test dragon exhales gas in a 30-foot cone. Each creature there must make a DC 15 Constitution saving throw, taking 21 (6d6) necrotic damage on a failed save, or half as much damage on a successful one. A 20-foot-high, 15-foot-radius cylinder of gas lingers there. Any creature that starts its turn in the cylinder takes 7 (2d6) necrotic damage.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, damageParts: [{ number: 6, denomination: 6, types: ["necrotic"] }] });
+    const [gas, damage] = e.additionalActivities;
+    expect(gas).toMatchObject({ id: "ddbHarmfulGas001", init: { name: "Lingering Gas", type: "utility" }, build: { activationOverride: { type: "special" }, rangeOverride: { units: "spec" }, targetOverride: { template: { type: "cylinder", size: "15", height: "20" } }, durationOverride: { value: "1", units: "round" } }, overrides: { noConsumeTargets: true, noeffect: true } });
+    expect(gas.overrides?.data?.behaviors).toMatchObject([{ type: "ddbMacro", config: { events: ["tokenTurnStart"], args: { activityName: "Gas Damage" } } }]);
+    expect(damage).toMatchObject({ id: "ddbHarmfulGasDmg", init: { name: "Gas Damage", type: "damage" }, build: { damageParts: [{ number: 2, denomination: 6, types: ["necrotic"] }], activationOverride: { type: "special" } }, overrides: { noeffect: true, noTemplate: true } });
+  });
+
+  it("moves the cursed target's extra damage off the save", () => {
+    const e = feature(InvokeWeakness, "Invoke Weakness (Recharge 5-6)", "The test rilmani targets a creature within 60 feet, which must succeed on a DC 14 Wisdom saving throw or be cursed. The next time the test rilmani hits the cursed target with a Test Blade attack, the target takes an extra 9 (2d8) force damage.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Cursed Hit Damage", id: "ddbInvokeWeakHit", type: "damage" }, build: { damageParts: [{ number: 2, denomination: 8, types: ["force"] }], activationOverride: { type: "special", condition: expect.stringContaining("Test Blade") } } }]);
+  });
+
+  it("splits the two commands into their own saves and conditions", () => {
+    const e = feature(CommandingWords, "Commanding Words", "The target must succeed on a DC 12 Wisdom saving throw or suffer one of these effects (choose one or roll a d4):1-2: Grovel. The target takes 7 (2d6) psychic damage and has the prone condition.3-4: Cower. The target takes 3 (1d6) psychic damage and has the frightened condition until the end of its next turn.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.activity).toMatchObject({ name: "Grovel", removeDamageParts: true, damageParts: [{ number: 2, denomination: 6, types: ["psychic"] }] });
+    expect(e.additionalActivities).toMatchObject([{ duplicate: true, id: "ddbCommandCower1", overrides: { name: "Cower", damageParts: [{ number: 1, denomination: 6 }] } }]);
+    expect(e.effects).toMatchObject([
+      { statuses: ["Prone"], activityMatch: "Grovel", options: { expiry: null } },
+      { statuses: ["Frightened"], activityMatch: "Cower", options: { expiry: "targetEnd" } },
+    ]);
+    expect(e.effects[0].options?.description).not.toMatch(/3-4/);
+  });
+
+  it("restrains with the chains and shields with an AC bonus and a retaliation roll", () => {
+    const e = feature(PlanarSmithing, "Planar Smithing", "The test smith picks one (choose one or roll a d4):1-2: Chains. A creature within 30 feet must succeed on a DC 12 Dexterity saving throw or have the restrained condition until the end of its next turn.3-4: Magic Shield. A spectral shield grants the test smith a +3 bonus to its AC until the shield disappears at the start of the test smith's next turn. The first time a creature misses a melee attack roll against the test smith while the shield is conjured, that creature takes 3 (1d6) force damage.");
+    expect(e.activity).toMatchObject({ name: "Chains", removeDamageParts: true });
+    expect(e.additionalActivities).toMatchObject([
+      { init: { name: "Magic Shield", id: "ddbPlanarShield1", type: "utility" }, build: { targetOverride: { affects: { type: "self" } } }, overrides: { noeffect: false } },
+      { init: { name: "Shield Retaliation", id: "ddbPlanarShield2", type: "damage" }, build: { damageParts: [{ number: 1, denomination: 6, types: ["force"] }] } },
+    ]);
+    expect(e.effects).toMatchObject([
+      { statuses: ["Restrained"], activityMatch: "Chains", options: { expiry: "targetEnd" } },
+      { activityMatch: "Magic Shield", changes: [{ key: "system.attributes.ac.bonus", value: "3" }], options: { expiry: "turnStart" } },
+    ]);
+  });
+
+  it("gives the explosion its base damage and a charged copy", () => {
+    const e = feature(Destruction, "Destruction", "The test creeper explodes in a 15-foot-radius sphere centered on itself. Every other creature in the area must make a DC 11 Dexterity saving throw, taking 7 (2d6) force damage on a failed save, or half as much damage on a successful one. Increase this damage by 3 (1d6) if the test creeper is charged. Objects in the area take 7 (2d6) force damage.");
+    expect(e.activity).toMatchObject({ name: "Explode", removeDamageParts: true, damageParts: [{ number: 2, denomination: 6, types: ["force"] }], data: { target: { template: { type: "sphere", size: "15" } }, range: { units: "self" } } });
+    expect(e.additionalActivities).toMatchObject([{ duplicate: true, id: "ddbCreeperCharge", overrides: { name: "Explode (Charged)", damageParts: [{ number: 2, denomination: 6 }, { number: 1, denomination: 6, types: ["force"] }] } }]);
+  });
+
+  it("reads the rod's save from the burst, not the snapping check", () => {
+    const e = feature(BlazeRod, "Blaze Rod", "A creature can try to snap the rod, doing so with a successful DC 12 Strength check. The rod bursts in a 5-foot-radius sphere. Each creature there must make a DC 12 Dexterity saving throw, taking 3 (1d6) fire damage on a failed save, or half as much damage on a successful one.");
+    expect(e.activity).toMatchObject({ activationType: "special", activationCondition: expect.stringContaining("DC 12 Strength check"), data: { save: { ability: ["dex"], dc: { formula: "12" } } } });
   });
 });
