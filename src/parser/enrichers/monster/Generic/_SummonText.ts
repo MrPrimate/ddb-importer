@@ -39,7 +39,9 @@ const COUNT = "\\d+d\\d+(?: ?[+] ?\\d+)?|\\d+|an?|one|two|three|four|five|six|se
 // what the monster does to bring them: "summons", "magically calls", "animates", "disgorges",
 // "causes ... to appear", "chance of summoning", "shouts for aid and"
 // "remains animate for 1 day" is the adjective, so a bare "animate" only calls when a count follows
-const VERB = `summon(?:s|ing)?|calls?(?: forth| up(?! to))?|animates|animate(?= (?:up to )?(?:${COUNT}) )|disgorges?|regurgitates?|conjures?|releases?|caus(?:es?|ing)|shouts? for aid and`;
+// "where it magically transforms into an ice mephit (see its entry ...)": a thrown object becoming a
+// creature with a stat block, which a monster changing its own shape never points to
+const VERB = `summon(?:s|ing)?|calls?(?: forth| up(?! to))?|animates|animate(?= (?:up to )?(?:${COUNT}) )|disgorges?|regurgitates?|conjures?|releases?|caus(?:es?|ing)|shouts? for aid and|transforms? into(?= (?:an?|one) [\\w'; -]{2,40}? \\(see its entry\\b)`;
 
 // a creature name runs until the list moves on or the sentence turns to something else
 const NAME_END = "(?=,|;\\s| or | and |\\.|\\s\\(|:| that | who | whom | which | in | into | to | with | made | bound | within | from | appears?\\b| arrives?\\b| under |$)";

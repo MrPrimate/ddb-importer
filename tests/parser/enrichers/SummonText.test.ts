@@ -112,6 +112,14 @@ describe("names with no residue", () => {
       .toEqual(["1d4 Wisp"]);
   });
 
+  it("read an object that transforms into a creature with its own entry", () => {
+    expect(names("The test witch flings a shard of frost into a space it can see within 20 feet of it, where the shard magically transforms into an ice mephit (see its entry in the Big Book ). The mephit obeys the witch."))
+      .toEqual(["1 Ice Mephit"]);
+    expect(names("The test druid magically transforms into a giant elk for 1 hour.")).toEqual([]);
+    expect(names("The test witch throws a shard, which magically transforms into an ice mephit;Ice Mephit (see its entry in the Big Book )."))
+      .toEqual(["1 Ice Mephit"]);
+  });
+
   it("read a creature the monster regurgitates", () => {
     expect(names("The test horror regurgitates a gibbering mouther in an unoccupied space within 5 feet of it.")).toEqual(["1 Gibbering Mouther"]);
   });
