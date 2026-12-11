@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, optinSaveAdvantage } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, hitDiceTarget, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Mage Eater Scythe (The Griffon's Saddlebag: Book Two): DDB's +2 glaive. Advantage on saves against
@@ -25,7 +25,7 @@ export default class MageEaterScythe extends WeaponProperties {
     });
     foundry.utils.mergeObject(activity.overrides as object, {
       noConsumeTargets: false,
-      additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "2", scaling: { mode: "amount", formula: "1" } }],
+      additionalConsumptionTargets: [hitDiceTarget("smallest", "2", { scalingMode: "amount", scalingFormula: "1" })],
       // 2 Hit Dice, up to 4
       addConsumptionScalingMax: "3",
     });
@@ -41,7 +41,7 @@ export default class MageEaterScythe extends WeaponProperties {
     });
     foundry.utils.mergeObject(barrier.overrides as object, {
       noConsumeTargets: false,
-      additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "5", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [hitDiceTarget("smallest", "5")],
     });
     return [
       MageEaterScythe.devour("Devour", 6, "You hit a creature with the scythe: spend 2 to 4 Hit Dice (1d6 necrotic each)"),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { itemUsesTarget, selfRange } from "../data/ActivityShapes";
 
 /**
  * Robot Controller (Quests from the Infinite Staircase): a full energy cell gives 3 charges (DDB had 1),
@@ -22,7 +22,7 @@ export default class RobotController extends DDBEnricherData {
       ...itemUses(this, "3"),
       func: ({ enricher }) => {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
-        const charge = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
+        const charge = [itemUsesTarget()];
         for (const activity of Object.values(activities)) {
           if (activity.name === "Control") {
             foundry.utils.setProperty(activity, "target", {

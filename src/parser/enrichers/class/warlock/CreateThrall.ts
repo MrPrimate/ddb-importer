@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityConsumption, attributeTarget, durationPatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Great Old One Create Thrall (2024). Summon Aberration cast through this feature needs no
@@ -45,18 +45,7 @@ export default class CreateThrall extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: durationPatch({ units: "minute", value: "1", concentration: false, override: true }),
-        consumption: {
-          targets: [
-            {
-              type: "attribute",
-              value: "1",
-              target: "spells.pact.value",
-              scaling: { mode: "", formula: "" },
-            },
-          ],
-          scaling: { allowed: false, max: "" },
-          spellSlot: true,
-        },
+        consumption: activityConsumption({ targets: [attributeTarget("spells.pact.value")] }),
         tempHP: this.tempHPFormula,
       },
     };

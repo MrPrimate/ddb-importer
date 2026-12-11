@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, consumptionPatch, durationPatch, limitedUses, rangePatch, specialActivation, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Steel Defender (Battle Smith). Improved Defender's benefits to the defender belong to the defender,
@@ -80,12 +80,10 @@ export default class SteelDefender extends DDBEnricherData {
         noTemplate: true,
         data: {
           range: rangePatch({ units: "touch" }),
-          consumption: {
-            scaling: { allowed: true, max: "9" },
-            targets: [
-              { type: "spellSlots", value: "1", target: "1", scaling: { mode: "level", formula: "" } },
-            ],
-          },
+          consumption: consumptionPatch({
+            targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+            scaling: "9",
+          }),
         },
       },
     };

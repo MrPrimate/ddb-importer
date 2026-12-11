@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, unrestrictedDamageParts } from "./_ItemActivities";
-import { activityTemplate, feetRange, instantDuration, limitedUses, reactionActivation, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityTemplate, activityUsesTarget, feetRange, instantDuration, limitedUses, reactionActivation, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ruin's Wake, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -145,7 +145,7 @@ export default class RuinsWake extends DDBEnricherData {
           activity.uses = { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] } as I5eActivity["uses"];
           activity.consumption = {
             ...activity.consumption,
-            targets: [{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
+            targets: [activityUsesTarget()],
           } as I5eActivity["consumption"];
         }
       },

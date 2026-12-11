@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
-import { durationPatch, feetRange } from "../data/ActivityShapes";
+import { durationPatch, feetRange, hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * Kinesthetic Projection: a +2 shortsword with an extra 1d6 psychic on a hit (DDB's "On hit"
@@ -43,7 +43,7 @@ export default class KinestheticProjection extends WeaponProperties {
         noeffect: false,
         activationType: "bonus",
         activationCondition: "Spend 2 Hit Dice: the blade's reach extends by 10 feet for 1 minute",
-        additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "2", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [hitDiceTarget("smallest", "2")],
         data: {
           enchant: { self: true },
           restrictions: { type: "weapon", allowMagical: true },

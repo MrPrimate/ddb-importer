@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, activityRoll, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, hitDiceTarget, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow Sibling (Exploring Eberron), a daelkyr symbiont. Shadow Shroud, a Bonus Action, wraps you in
@@ -28,7 +28,7 @@ export default class ShadowSibling extends DDBEnricherData {
     foundry.utils.setProperty(shield, "overrides.noConsumeTargets", false);
     foundry.utils.setProperty(shield, "build.generateConsumption", true);
     foundry.utils.setProperty(shield, "build.consumptionOverride", {
-      targets: [{ type: "hitDice", target: size.toLowerCase(), value: "1", scaling: { mode: "", formula: "" } }],
+      targets: [hitDiceTarget(size.toLowerCase())],
       scaling: { allowed: false, max: "" },
     });
     return shield;

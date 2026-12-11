@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation } from "../../data/ActivityShapes";
+import { itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
 
 export default class Headshot extends DDBEnricherData {
 
@@ -51,12 +51,7 @@ export default class Headshot extends DDBEnricherData {
           itemConsumeTargetName: "Risk",
           itemConsumeValue: "3",
           additionalConsumptionTargets: [
-            {
-              type: "itemUses",
-              target: "",
-              value: "-1",
-              scaling: { mode: "", formula: "" },
-            },
+            itemUsesTarget("-1"),
           ],
         },
       },

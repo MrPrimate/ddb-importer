@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class TelekineticMaster extends DDBEnricherData {
 
@@ -12,15 +13,7 @@ export default class TelekineticMaster extends DDBEnricherData {
       addItemConsume: true,
       activationType: "special",
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "",
-          value: "-1",
-          scaling: {
-            mode: "",
-            formula: "",
-          },
-        },
+        itemUsesTarget("-1"),
       ],
     };
   }

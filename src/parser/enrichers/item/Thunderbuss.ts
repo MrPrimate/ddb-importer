@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Thunderbuss (Bigby Presents: Glory of the Giants): a +1 pistol dealing thunder damage (DDB's)
@@ -51,7 +51,7 @@ export default class Thunderbuss extends DDBEnricherData {
             affects: { count: "", type: "creature", choice: false, special: "" },
             prompt: true,
           } as I5eActivity["target"];
-          foundry.utils.setProperty(activity, "consumption.targets", [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+          foundry.utils.setProperty(activity, "consumption.targets", [itemUsesTarget()]);
           foundry.utils.setProperty(activity, "damage.onSave", "half");
           foundry.utils.setProperty(activity, "duration", instantDuration());
         }

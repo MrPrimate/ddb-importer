@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, creatureTarget, feetRange, instantDuration, limitedUses, selfRange, selfTarget, specialActivation, specialDuration, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, creatureTarget, feetRange, instantDuration, itemUsesTarget, limitedUses, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -772,7 +772,7 @@ export function setItemCastCharges(
     if (!cast) continue;
     activity.uses = { spent: 0, max: "", recovery: [] };
     foundry.utils.setProperty(activity, "consumption.targets", [
-      { type: "itemUses", target: "", value: `${cast.charges}`, scaling: { mode: "", formula: "" } },
+      itemUsesTarget(`${cast.charges}`),
     ]);
     if (cast.dc !== undefined) setItemCastDC(activity, cast.dc);
   }
@@ -884,7 +884,7 @@ export function setItemCastResource(
     if (!cost) continue;
     activity.uses = { spent: 0, max: "", recovery: [] };
     foundry.utils.setProperty(activity, "consumption.targets", [
-      { type: "itemUses", target: cost.resource, value: `${cost.value}`, scaling: { mode: "", formula: "" } },
+      itemUsesTarget(`${cost.value}`, cost.resource),
     ]);
     linked = true;
   }
@@ -907,7 +907,7 @@ export function setItemCastSpellSlot(
     if (level === undefined) continue;
     activity.uses = { spent: 0, max: "", recovery: [] };
     foundry.utils.setProperty(activity, "consumption.targets", [
-      { type: "spellSlots", target: `${level}`, value: "1", scaling: { mode: "level", formula: "" } },
+      spellSlotTarget(`${level}`, "1", { scalingMode: "level" }),
     ]);
     // a cast spell scales only as its cast allows; a blank max offers every slot from the spell's level up
     foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "" });
@@ -933,7 +933,7 @@ export function setItemCastUses(
     } else if (limited.includes(name)) {
       activity.uses = { spent: 0, max, recovery: [{ period, type: "recoverAll" }] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        activityUsesTarget(),
       ]);
     }
   }
@@ -952,7 +952,7 @@ export function setItemCastManualUse(
     if (activity.type !== "cast" || !spells.includes(itemCastSpellName(activity))) continue;
     activity.uses = { spent: 0, max: "1", recovery: [] };
     foundry.utils.setProperty(activity, "consumption.targets", [
-      { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+      activityUsesTarget(),
     ]);
   }
 }

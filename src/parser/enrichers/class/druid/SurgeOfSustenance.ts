@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 /** Circle of the Symbiote: spends a Wild Shape use and the feature's own once-per-long-rest use. */
 export default class SurgeOfSustenance extends Generic {
@@ -9,12 +10,7 @@ export default class SurgeOfSustenance extends Generic {
     return {
       addItemConsume: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "feat:wild-shape",
-          value: "1",
-          scaling: { mode: "", formula: "" },
-        },
+        itemUsesTarget("1", "feat:wild-shape"),
       ],
     };
   }

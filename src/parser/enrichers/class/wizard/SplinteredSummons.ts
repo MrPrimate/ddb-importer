@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Conjurer (AU 2024) level 14: a Conjuration spirit spell summons two creatures with halved hit
@@ -51,7 +51,7 @@ export default class SplinteredSummons extends DDBEnricherData {
           itemConsumeValue: "-1",
           addConsumptionScalingMax: "9",
           additionalConsumptionTargets: [
-            { type: "spellSlots", value: "1", target: "5", scaling: { mode: "level", formula: "" } },
+            spellSlotTarget("5", "1", { scalingMode: "level" }),
           ],
         },
       },

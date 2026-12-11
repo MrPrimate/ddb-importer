@@ -314,7 +314,7 @@ When there is no DDB action to read the spent count from, build the uses with `l
 
 ### Activity data blocks: use the builders
 
-Do not write an activation, duration, range, target, template, roll, save, check or uses block as an object literal.
+Do not write an activation, duration, range, target, template, roll, save, check, uses or consumption block as an object literal.
 Use the builders in `src/parser/enrichers/data/ActivityShapes.ts`, which return the shapes dnd5e stores.
 If dnd5e changes its activity data model, only that file changes, not every enricher.
 Older enrichers still contain some literal blocks, so do not copy one from a neighbour.
@@ -330,6 +330,8 @@ Older enrichers still contain some literal blocks, so do not copy one from a nei
 | save | `activitySave({ ability: "dex", dc: 15 })`, `activitySave({ ability: "wis", calculation: "spellcasting" })`, `savePatch({ ... })` |
 | check | `activityCheck({ ability: "str", associated: "ath", dc: 15 })`, `activityCheck({ ability: "cha" })` (no DC, a contested roll), `spellcastingCheck("str", "ath")` (against your spell save DC), `checkPatch({ ... })` |
 | uses | `limitedUses({ max: "1", period: "lr" })`, `limitedUses({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] })`, `usesPatch({ ... })` |
+| consumption | `activityConsumption({ targets: [itemUsesTarget()], scaling: "9" })` (scaling `true` for no maximum), `consumptionPatch({ ... })` |
+| consumption target | `itemUsesTarget("1", "feat:sorcery-points")`, `activityUsesTarget()`, `spellSlotTarget("1", "1", { scalingMode: "level" })`, `hitDiceTarget("largest")`, `attributeTarget("spells.pact.value")`, `materialTarget("arrow")`, `consumeTarget({ type, target, value })` |
 
 Import them with a path relative to your file, for example `"../data/ActivityShapes"` from `item/` or `"../../data/ActivityShapes"` from `class/<class>/`.
 

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch, templatePatch, usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, spellSlotTarget, targetPatch, templatePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class EyesOfNight extends DDBEnricherData {
 
@@ -39,21 +39,10 @@ export default class EyesOfNight extends DDBEnricherData {
             activity: {
               id: "activateEyesOfNi",
             },
-            consumption: {
-              targets: [
-                {
-                  type: "spellSlots",
-                  value: "1",
-                  target: "1",
-                  scaling: { mode: "level", formula: "" },
-                },
-              ],
-              scaling: {
-                allowed: true,
-                max: "",
-              },
-              spellSlot: true,
-            },
+            consumption: activityConsumption({
+              targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+              scaling: true,
+            }),
             uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",

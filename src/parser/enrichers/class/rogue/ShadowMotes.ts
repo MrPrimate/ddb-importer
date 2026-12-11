@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Shadow Stalker: the Shadow Mote pool (rogue level per long rest) fuels Shadow Scout, Shadow Swap and
@@ -58,7 +58,7 @@ export default class ShadowMotes extends DDBEnricherData {
       if (targets.some((target) => target.type === "itemUses")) continue;
       foundry.utils.setProperty(activity, "consumption.targets", [
         ...targets,
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        itemUsesTarget(),
       ]);
     }
   }

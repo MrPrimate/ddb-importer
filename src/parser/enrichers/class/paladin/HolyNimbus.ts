@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, specialActivation, spellSlotTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class HolyNimbus extends DDBEnricherData {
 
@@ -80,22 +80,7 @@ export default class HolyNimbus extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "5",
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(-1), spellSlotTarget("5")] }),
         },
       },
     ];

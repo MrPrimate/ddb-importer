@@ -1,5 +1,6 @@
 import VertebraeSword from "./VertebraeSword";
 import WeaponOfTheSunAndMoon from "./WeaponOfTheSunAndMoon";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Vertebrae Sword of the Sun and Moon (Obojima: Tales from the Tall Grass): a Weapon of the Sun and
@@ -24,7 +25,7 @@ export default class VertebraeSwordOfTheSunAndMoon extends VertebraeSword {
     if (!rake) return;
     rake.uses = { spent: 0, max: "", recovery: [] };
     foundry.utils.setProperty(rake, "consumption.targets", [
-      { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+      itemUsesTarget(),
     ]);
   }
 

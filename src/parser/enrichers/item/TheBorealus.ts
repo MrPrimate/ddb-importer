@@ -8,7 +8,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityUsesTarget, instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * The Borealus (Humblewood Campaign Setting): fire resistance and cold immunity (DDB's modifiers),
@@ -59,14 +59,14 @@ export default class TheBorealus extends DDBEnricherData {
         foundry.utils.setProperty(activity, "range", { value: "", units: "self", special: "", override: true });
         // the parser adds the spend only when the item already has a pool, which it can skip building
         foundry.utils.setProperty(activity, "consumption.targets", [
-          { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+          itemUsesTarget(),
         ]);
       }
       // a wall DDB ships as an item spell casts on the prison's own use, as ours does
       if (activity.type === "cast" && itemCastSpellName(activity) === TheBorealus.PRISON) {
         activity.uses = { spent: activity.uses?.spent ?? 0, max: "1", recovery: [] };
         foundry.utils.setProperty(activity, "consumption.targets", [
-          { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+          activityUsesTarget(),
         ]);
       }
     }

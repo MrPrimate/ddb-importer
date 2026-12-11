@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, rangePatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class WarBond extends DDBEnricherData {
 
@@ -45,16 +45,7 @@ export default class WarBond extends DDBEnricherData {
             value: 1,
           }),
           rangeOverride: rangePatch({ units: "self" }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: 1,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(1)] }),
           data: {
             restrictions: {
               type: "weapon",
@@ -77,16 +68,7 @@ export default class WarBond extends DDBEnricherData {
             value: 1,
           }),
           rangeOverride: rangePatch({ units: "self" }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: 1,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(1)] }),
           data: {
             restrictions: {
               type: "weapon",

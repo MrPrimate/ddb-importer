@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitPointMaximumLoss, selfNecrotic } from "./_Contamination";
-import { activityDuration, activityRoll } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, consumptionPatch } from "../data/ActivityShapes";
 
 /**
  * Aqua Delerium (Dungeons of Drakkenheim): drinking it rolls 1d6 for the combined level of spell
@@ -39,7 +39,7 @@ export default class AquaDelerium extends DDBEnricherData {
         "Second Dose",
         DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: ["necrotic"], scalingMode: "whole", scalingNumber: 1 }),
         "When more than one dose is drunk before finishing a long rest: scale to the number of spell levels regained",
-        { data: { consumption: { targets: [], scaling: { allowed: true, max: "6" } } } },
+        { data: { consumption: consumptionPatch({ targets: [], scaling: "6" }) } },
       ),
       hitPointMaximumLoss("After taking the Second Dose damage"),
       selfNecrotic(

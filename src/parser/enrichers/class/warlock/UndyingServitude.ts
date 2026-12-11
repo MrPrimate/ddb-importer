@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class UndyingServitude extends DDBEnricherData {
 
@@ -13,18 +14,7 @@ export default class UndyingServitude extends DDBEnricherData {
         spell: {
           spellbook: true,
         },
-        consumption: {
-          "targets": [
-            {
-              "type": "itemUses",
-              "value": "1",
-              "target": "",
-              "scaling": {
-                "mode": "",
-              },
-            },
-          ],
-        },
+        consumption: consumptionPatch({ targets: [itemUsesTarget()] }),
       },
     };
   }

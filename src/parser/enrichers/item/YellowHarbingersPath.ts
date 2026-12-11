@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastId, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, activityTemplate, bonusActivation, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, bonusActivation, feetRange, hitDiceTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Yellow Harbinger's Path (The Griffon's Saddlebag: Book Two), the root and one record per armor (the
@@ -64,7 +64,7 @@ export default class YellowHarbingersPath extends DDBEnricherData {
     hunt.overrides = {
       ...hunt.overrides,
       noConsumeTargets: false,
-      additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "2", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [hitDiceTarget("smallest", "2")],
     };
     return [
       hunt,

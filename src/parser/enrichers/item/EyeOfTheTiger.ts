@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { activityRoll, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityRoll, consumptionPatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Eye of the Tiger (Heliana's Guide to Monster Hunting: Part 2): Arcane Interference is a reaction and
@@ -25,7 +25,7 @@ export default class EyeOfTheTiger extends DDBEnricherData {
    */
   get spellLevelScaling(): Partial<I5eActivity> {
     const max = rarityValue(this.recordName, { uncommon: "3", "very rare": "6" });
-    return { consumption: { targets: [], scaling: { allowed: true, max } } } as Partial<I5eActivity>;
+    return { consumption: consumptionPatch({ targets: [], scaling: max }) } as Partial<I5eActivity>;
   }
 
   override get stopDefaultActivity(): boolean {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialActivation } from "../data/ActivityShapes";
+import { activityConsumption, hitDiceTarget, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Arcana Unleashed general feat. Life Manipulation rolls up to two unexpended Hit Dice when a
@@ -28,7 +28,7 @@ export default class NecromancyAdept extends DDBEnricherData {
   }
 
   static hitDiceConsumption(size: "smallest" | "largest"): I5eConsumptionTarget[] {
-    return [{ type: "hitDice", target: size, value: "1", scaling: { mode: "amount", formula: "" } }];
+    return [hitDiceTarget(size, "1", { scalingMode: "amount" })];
   }
 
   // the dice actually spent: a "largest" spend falls back to a smaller die once the largest run out
@@ -71,10 +71,10 @@ export default class NecromancyAdept extends DDBEnricherData {
           generateTarget: true,
           activationOverride: specialActivation(NecromancyAdept.ACTIVATION_CONDITION),
           healingPart: NecromancyAdept.hitDiceHealing("largest"),
-          consumptionOverride: {
-            scaling: { allowed: true, max: "2" },
+          consumptionOverride: activityConsumption({
             targets: NecromancyAdept.hitDiceConsumption("largest"),
-          },
+            scaling: "2",
+          }),
         },
         overrides: {
           targetType: "self",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { consumptionPatch, instantDuration, itemUsesTarget, selfRange, spellSlotTarget, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spell-Refueling Ring: once per dawn (DDB's use), a Bonus Action recovers one expended spell slot of
@@ -17,13 +17,10 @@ export default class SpellRefuelingRing extends DDBEnricherData {
         range: selfRange(),
         target: targetPatch({ type: "self", count: "", choice: false, special: "", override: true }),
         duration: instantDuration(),
-        consumption: {
-          scaling: { allowed: true, max: "3" },
-          targets: [
-            { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-            { type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level", formula: "" } },
-          ],
-        },
+        consumption: consumptionPatch({
+          targets: [itemUsesTarget(), spellSlotTarget("1", "-1", { scalingMode: "level" })],
+          scaling: "3",
+        }),
       },
     };
   }

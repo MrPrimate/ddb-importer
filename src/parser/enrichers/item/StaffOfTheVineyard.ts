@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemUses, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, feetRange, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Staff of the Vineyard (The Griffon's Saddlebag: Book Two), a quarterstaff for a cleric, druid, monk
@@ -37,7 +37,7 @@ export default class StaffOfTheVineyard extends DDBEnricherData {
       if (activity.name !== StaffOfTheVineyard.GRAPE) continue;
       activity.uses = { spent: 0, max: "", recovery: [] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        itemUsesTarget(),
       ]);
     }
     setItemCastDetails(this.data, {

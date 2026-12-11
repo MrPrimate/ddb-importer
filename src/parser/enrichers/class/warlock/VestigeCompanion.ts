@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { activityUsesTarget, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Vestige Patron (AU 2024). A companion feature (companions.ts): the primary activity is the
@@ -95,7 +95,7 @@ export default class VestigeCompanion extends DDBEnricherData {
       const targets = (activity.consumption.targets ?? [])
         .filter((target) => !(target.type === "itemUses" && !target.target));
       if (!targets.some((target) => target.type === "activityUses")) {
-        targets.push({ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } });
+        targets.push(activityUsesTarget());
       }
       activity.consumption.targets = targets;
       activity.uses = { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll" }] };

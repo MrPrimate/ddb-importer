@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation } from "../../data/ActivityShapes";
+import { itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Know Your Enemy. The 2024 printing is a bonus action with one use per long rest that can be
@@ -52,7 +52,7 @@ export default class KnowYourEnemy extends DDBEnricherData {
           itemConsumeTargetName: "Combat Superiority",
           itemConsumeValue: 1,
           additionalConsumptionTargets: [
-            { type: "itemUses", target: "", value: "-1" },
+            itemUsesTarget("-1"),
           ],
         },
       },

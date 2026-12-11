@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { consumptionPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class KeeperOfSouls extends DDBEnricherData {
 
@@ -30,12 +30,7 @@ export default class KeeperOfSouls extends DDBEnricherData {
           customFormula: "@scaling",
           types: ["healing"],
         }),
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: String(KeeperOfSouls.MAX_MONSTER_HIT_DICE),
-          },
-        },
+        consumption: consumptionPatch({ scaling: String(KeeperOfSouls.MAX_MONSTER_HIT_DICE) }),
       },
     };
   }

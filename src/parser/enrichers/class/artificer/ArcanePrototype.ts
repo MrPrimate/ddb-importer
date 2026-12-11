@@ -2,7 +2,7 @@ import { logger, CompendiumHelper } from "../../../../lib/_module";
 import { DDBBasicActivity } from "../../../activities/_module";
 import SystemHelpers from "../../../../lib/SystemHelpers";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 interface IPrototypeSelection {
   slotFeatureId: number;
@@ -209,12 +209,7 @@ export default class ArcanePrototype extends DDBEnricherData {
         spellOverride,
         generateConsumption: true,
         consumptionTargetOverrides: [
-          {
-            type: "spellSlots",
-            target: String(imbuedLevel),
-            value: 1,
-            scaling: { mode: "", formula: "" },
-          },
+          spellSlotTarget(String(imbuedLevel), 1),
         ],
       },
     );

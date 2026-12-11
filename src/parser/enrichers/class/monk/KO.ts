@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation } from "../../data/ActivityShapes";
+import { itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Warrior of the Street level 17: once per turn on an Unarmed Strike hit, three Martial Arts dice
@@ -69,12 +69,7 @@ export default class KO extends DDBEnricherData {
           itemConsumeTargetName: "Monk's Focus",
           itemConsumeValue: "5",
           additionalConsumptionTargets: [
-            {
-              type: "itemUses",
-              target: "",
-              value: "-1",
-              scaling: { mode: "", formula: "" },
-            },
+            itemUsesTarget("-1"),
           ],
         },
       },

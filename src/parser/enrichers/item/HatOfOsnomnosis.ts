@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { consumptionPatch } from "../data/ActivityShapes";
 
 /**
  * Hat of Osnomnosis (The Griffon's Saddlebag: Book Two): a sentient hat and arcane focus for wizard
@@ -22,7 +23,7 @@ export default class HatOfOsnomnosis extends DDBEnricherData {
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["psychic"], scalingMode: "whole", scalingNumber: 1 })],
         },
-        consumption: { targets: [], scaling: { allowed: true, max: "9" } },
+        consumption: consumptionPatch({ targets: [], scaling: "9" }),
       } as Partial<I5eActivity>,
     };
   }

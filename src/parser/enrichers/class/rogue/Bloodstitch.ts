@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class Bloodstitch extends DDBEnricherData {
 
@@ -18,12 +18,7 @@ export default class Bloodstitch extends DDBEnricherData {
       itemConsumeTargetName: "Stolen Power",
       itemConsumeValue: "3",
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "",
-          value: "1",
-          scaling: { mode: "", formula: "" },
-        },
+        itemUsesTarget(),
       ],
       data: {
         range: rangePatch({ units: "self" }),

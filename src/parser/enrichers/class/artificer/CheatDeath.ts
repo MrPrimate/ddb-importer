@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityConsumption } from "../../data/ActivityShapes";
 
 export default class CheatDeath extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -13,14 +14,9 @@ export default class CheatDeath extends DDBEnricherData {
           customFormula: "20 * @scaling",
           types: ["healing"],
         }),
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: `@scale.${this.classIdentifier("Artificer")}.replicate-magic-item`,
-          },
-          spellSlot: true,
-          targets: [],
-        },
+        consumption: activityConsumption({
+          scaling: `@scale.${this.classIdentifier("Artificer")}.replicate-magic-item`,
+        }),
       },
     };
   }

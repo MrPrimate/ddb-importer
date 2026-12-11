@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
-import { actionActivation, limitedUses } from "../../data/ActivityShapes";
+import { actionActivation, activityConsumption, itemUsesTarget, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Infernal Conduit is a pool of d10s (Infernal Conduit Dice scale, long rest
@@ -58,17 +58,10 @@ export default class InfernalConduit extends _Illrigger {
             ability: ["con"],
             dc: _Illrigger.INTERDICT_DC,
           },
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: 1,
-                scaling: { mode: "amount", formula: "" },
-              },
-            ],
-            scaling: { allowed: true, max: "@scale.illrigger.infernal-conduit" },
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(1, "", { scalingMode: "amount" })],
+            scaling: "@scale.illrigger.infernal-conduit",
+          }),
         },
         overrides: {
           rangeType: "touch",

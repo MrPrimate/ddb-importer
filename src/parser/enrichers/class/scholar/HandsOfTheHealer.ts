@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { consumptionPatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Free League Scholar: at the end of a short rest, up to twice your proficiency bonus friendly
@@ -24,10 +24,7 @@ export default class HandsOfTheHealer extends DDBEnricherData {
           choice: true,
           override: true,
         }),
-        consumption: {
-          targets: [],
-          scaling: { allowed: true, max: "@classes.scholar.levels" },
-        },
+        consumption: consumptionPatch({ targets: [], scaling: "@classes.scholar.levels" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "(@scaling)d(6 + 2 * min(1, floor(@classes.scholar.levels / 9)))",
           types: ["healing"],

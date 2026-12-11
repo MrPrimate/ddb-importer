@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemUses, setItemCastDetails, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Radiant War Pick (The Griffon's Saddlebag: Book Two): a +1 war pick (DDB's) whose hits deal an extra
@@ -78,7 +79,7 @@ export default class RadiantWarPick extends WeaponProperties {
     for (const activity of Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {
       if (activity.type !== "cast") continue;
       activity.uses = { spent: 0, max: "", recovery: [] };
-      foundry.utils.setProperty(activity, "consumption.targets", [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+      foundry.utils.setProperty(activity, "consumption.targets", [itemUsesTarget()]);
     }
   }
 

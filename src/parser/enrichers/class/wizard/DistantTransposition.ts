@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class DistantTransposition extends DDBEnricherData {
 
@@ -16,7 +17,7 @@ export default class DistantTransposition extends DDBEnricherData {
       itemConsumeValue: "-1",
       addConsumptionScalingMax: "9",
       additionalConsumptionTargets: [
-        { type: "spellSlots", value: "1", target: "3", scaling: { mode: "level", formula: "" } },
+        spellSlotTarget("3", "1", { scalingMode: "level" }),
       ],
     };
   }

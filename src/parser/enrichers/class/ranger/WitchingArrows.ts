@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, specialActivation } from "../../data/ActivityShapes";
+import { activityConsumption, activitySave, specialActivation, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class WitchingArrows extends DDBEnricherData {
 
@@ -45,21 +45,10 @@ export default class WitchingArrows extends DDBEnricherData {
           damage: {
             onSave,
           },
-          consumption: {
-            targets: [
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "1",
-                scaling: { mode: "level", formula: "" },
-              },
-            ],
-            scaling: {
-              allowed: true,
-              max: "",
-            },
-            spellSlot: true,
-          },
+          consumption: activityConsumption({
+            targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+            scaling: true,
+          }),
         },
       },
     };

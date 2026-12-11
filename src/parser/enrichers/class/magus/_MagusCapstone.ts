@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * The level 20 Magus subclass capstones share one shape: a Spell Surge option that spends the
@@ -30,12 +31,7 @@ export default abstract class MagusCapstone extends DDBEnricherData {
       rangeSelf: true,
       addItemConsume: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: this.restoredFeatureName,
-          value: "-1",
-          scaling: { mode: "", formula: "" },
-        },
+        itemUsesTarget("-1", this.restoredFeatureName),
       ],
     };
   }

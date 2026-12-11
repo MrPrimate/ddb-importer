@@ -1,6 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { itemUsesTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 
 export default class AscendantAspect extends DDBEnricherData<DDBClassFeatureEnricher> {
@@ -25,24 +25,8 @@ export default class AscendantAspect extends DDBEnricherData<DDBClassFeatureEnri
         overrides: {
           noConsumeTargets: true,
           additionalConsumptionTargets: [
-            {
-              type: "itemUses",
-              target: "Breath of the Dragon",
-              value: "1",
-              scaling: {
-                mode: "",
-                formula: "",
-              },
-            },
-            {
-              type: "itemUses",
-              target: spend,
-              value: "1",
-              scaling: {
-                mode: "",
-                formula: "",
-              },
-            },
+            itemUsesTarget("1", "Breath of the Dragon"),
+            itemUsesTarget("1", spend),
           ],
           data: {
             target: targetPatch({

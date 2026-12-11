@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, consumptionPatch } from "../../data/ActivityShapes";
 
 export default class TouchOfTheLongDeath extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -27,13 +27,7 @@ export default class TouchOfTheLongDeath extends DDBEnricherData<DDBClassFeature
             }),
           ],
         },
-        consumption: {
-          spellSlot: true,
-          scaling: {
-            allowed: true,
-            max: "10",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "10", spellSlot: true }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { consumptionPatch, rangePatch } from "../data/ActivityShapes";
 
 export default class WandOfMagicMissiles extends DDBEnricherData {
 
@@ -22,12 +22,9 @@ export default class WandOfMagicMissiles extends DDBEnricherData {
             scalingFormula: "1",
           })],
         },
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: this.is2014 ? "@item.uses.max - @item.uses.spent" : "min(@item.uses.max - @item.uses.spent, 3)",
-          },
-        },
+        consumption: consumptionPatch({
+          scaling: this.is2014 ? "@item.uses.max - @item.uses.spent" : "min(@item.uses.max - @item.uses.spent, 3)",
+        }),
         range: rangePatch({ units: "ft", value: "120" }),
       },
     };

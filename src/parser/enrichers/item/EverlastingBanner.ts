@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * The Warlord Class (KibblesTasty). Held by an attuned Warlord who starts their turn with no
@@ -20,12 +21,7 @@ export default class EverlastingBanner extends DDBEnricherData {
       noTemplate: true,
       noConsumeTargets: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "leadership-dice",
-          value: "-1d4",
-          scaling: { mode: "", formula: "" },
-        },
+        itemUsesTarget("-1d4", "leadership-dice"),
       ],
     };
   }

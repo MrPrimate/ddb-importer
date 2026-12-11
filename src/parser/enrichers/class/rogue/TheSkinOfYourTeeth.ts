@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { itemUsesTarget, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Fortune Rogue (OTFY). The third fortuitous roll comes from the fortuitous-rolls scale; replacing
@@ -18,12 +18,7 @@ export default class TheSkinOfYourTeeth extends DDBEnricherData {
       activationCondition: "You or an ally within 60 feet takes 100 damage or less",
       targetType: "ally",
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "boon-of-fortuity",
-          value: "1",
-          scaling: { mode: "", formula: "" },
-        },
+        itemUsesTarget("1", "boon-of-fortuity"),
       ],
       data: {
         range: rangePatch({ units: "ft", value: "60" }),

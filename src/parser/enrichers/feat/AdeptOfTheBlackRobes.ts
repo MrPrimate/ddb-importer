@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
-import { rangePatch, specialActivation } from "../data/ActivityShapes";
+import { activityConsumption, hitDiceTarget, rangePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Dragonlance Adept of the Black Robes. The 2nd-level spell is DDB's grant. Life Channel is DDB's
@@ -22,7 +22,7 @@ export default class AdeptOfTheBlackRobes extends Generic {
   }
 
   static hitDiceConsumption(size: "smallest" | "largest"): I5eConsumptionTarget[] {
-    return [{ type: "hitDice", target: size, value: "1", scaling: { mode: "amount", formula: "" } }];
+    return [hitDiceTarget(size, "1", { scalingMode: "amount" })];
   }
 
   static damagePart(): I5eDamagePart {
@@ -77,10 +77,10 @@ export default class AdeptOfTheBlackRobes extends Generic {
           generateRange: true,
           activationOverride: specialActivation(AdeptOfTheBlackRobes.ACTIVATION_CONDITION),
           damageParts: [AdeptOfTheBlackRobes.damagePart()],
-          consumptionOverride: {
-            scaling: { allowed: true, max: "9" },
+          consumptionOverride: activityConsumption({
             targets: AdeptOfTheBlackRobes.hitDiceConsumption("largest"),
-          },
+            scaling: "9",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
         },
         overrides: {

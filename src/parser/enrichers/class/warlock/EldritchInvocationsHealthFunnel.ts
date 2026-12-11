@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, hitDiceTarget } from "../../data/ActivityShapes";
 
 /**
  * Health Funnel (World of Warcraft Eldritch Invocation): a Bonus Action spends any number of
@@ -18,10 +19,10 @@ export default class EldritchInvocationsHealthFunnel extends DDBEnricherData {
       targetType: "creature",
       activationCondition: "Your familiar or another Fiend you command",
       additionalConsumptionTargets: [
-        { type: "hitDice", target: "largest", value: "1", scaling: { mode: "amount", formula: "" } },
+        hitDiceTarget("largest", "1", { scalingMode: "amount" }),
       ],
       data: {
-        consumption: { scaling: { allowed: true, max: "@attributes.hd.value" } },
+        consumption: consumptionPatch({ scaling: "@attributes.hd.value" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "@consumed.hd + @scaling * @abilities.cha.mod",
           types: ["temphp"],

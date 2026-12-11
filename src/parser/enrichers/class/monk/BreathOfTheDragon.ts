@@ -1,6 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { activityActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 
 export default class BreathOfTheDragon extends DDBEnricherData<DDBClassFeatureEnricher> {
@@ -69,22 +69,7 @@ export default class BreathOfTheDragon extends DDBEnricherData<DDBClassFeatureEn
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "2",
-                target: spend,
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(-1), itemUsesTarget("2", spend)] }),
         },
       },
     ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, consumeTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class AncientMight extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -70,24 +70,14 @@ export default class AncientMight extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
+          consumptionOverride: activityConsumption({
             targets: [
-              {
-                type: "activityUses",
-                target: "ddbPersistentWra",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "4",
-                scaling: { mode: "level", formula: "" },
-              },
+              consumeTarget({ type: "activityUses", target: "ddbPersistentWra", value: -1 }),
+              spellSlotTarget("4", "1", { scalingMode: "level" }),
             ],
             // a spell slot of level 4 or higher (the slider value 1 is a 4th-level slot)
-            scaling: { allowed: true, max: "6" },
-          },
+            scaling: "6",
+          }),
         },
       },
     ];

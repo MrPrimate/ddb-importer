@@ -1,7 +1,7 @@
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { isRelicRoot, relicBonus, relicRootNote } from "./_CrookedMoonRelic";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, activityUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Cane of Phillip Druskenvald (The Crooked Moon Part One), a relic rod: a Spellcasting Focus whose
@@ -68,7 +68,7 @@ export default class CaneOfPhillipDruskenvald extends SRDSummonItem {
     if (!call) return;
     call.uses = { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] };
     foundry.utils.setProperty(call, "consumption.targets", [
-      { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+      activityUsesTarget(),
     ]);
     foundry.utils.setProperty(call, "activation.condition", "Three Hell Hounds, one Incubus or one Succubus appear within 30 feet and obey you for 10 minutes; afterwards they are Indifferent or Friendly if you treated them well");
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, hitDiceTarget, itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Sangromancer: once per turn, after a Wizard spell deals damage, spend a Hit Point Die (a Wizard's
@@ -15,10 +16,7 @@ export default class BloodForBlood extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Once per turn, a Wizard spell you cast damages the creature (roll twice, keep the higher, if it is Bloodied)",
       data: {
-        consumption: {
-          targets: [consumption],
-          scaling: { allowed: false, max: "" },
-        },
+        consumption: consumptionPatch({ targets: [consumption], scaling: false }),
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: die })],
         },
@@ -34,7 +32,7 @@ export default class BloodForBlood extends DDBEnricherData {
     return BloodForBlood.dieDamage(
       "Spend a Sangromancy Die",
       12,
-      { type: "itemUses", target: "full-blooded", value: "1", scaling: { mode: "", formula: "" } },
+      itemUsesTarget("1", "full-blooded"),
     );
   }
 
@@ -55,7 +53,7 @@ export default class BloodForBlood extends DDBEnricherData {
         overrides: BloodForBlood.dieDamage(
           "Spend a Hit Point Die",
           6,
-          { type: "hitDice", target: "d6", value: "1", scaling: { mode: "", formula: "" } },
+          hitDiceTarget("d6"),
         ),
       },
     ];

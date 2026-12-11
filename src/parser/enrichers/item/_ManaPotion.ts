@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { bonusActivation, targetPatch } from "../data/ActivityShapes";
+import { activityConsumption, bonusActivation, itemUsesTarget, spellSlotTarget, targetPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft Potions of Mana and Rejuvenation: drinking regains one expended spell slot of a
@@ -54,12 +54,7 @@ export default abstract class _ManaPotion extends DDBEnricherData {
           : {}),
         activationOverride: bonusActivation(),
         targetOverride: targetPatch({ type: "self", override: true }),
-        consumptionOverride: {
-          targets: [
-            { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-            { type: "spellSlots", target: `${level}`, value: "-1", scaling: { mode: "", formula: "" } },
-          ],
-        },
+        consumptionOverride: activityConsumption({ targets: [itemUsesTarget(), spellSlotTarget(`${level}`, "-1")] }),
       },
     }));
   }

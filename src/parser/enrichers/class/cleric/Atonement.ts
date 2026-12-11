@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Atonement (Discipline Domain, World of Warcraft; the WoW Priest's Discipline Specialization): a
@@ -39,7 +39,7 @@ export default class Atonement extends DDBEnricherData {
           targetOverride: targetPatch({ type: "creature", override: true }),
           // @scaling is 1 unscaled, so scaling the use to the slot level gives the slot level
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@scaling", types: ["healing"] }),
-          consumptionOverride: { spellSlot: false, targets: [], scaling: { allowed: true, max: "8" } },
+          consumptionOverride: activityConsumption({ scaling: "8", spellSlot: false }),
         },
         overrides: {
           noeffect: true,

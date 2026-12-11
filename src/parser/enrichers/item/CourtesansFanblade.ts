@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCastSpellName, itemUses, objectFormTransform } from "./_ItemActivities";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Courtesan's Fanblade (The Griffon's Saddlebag: Book Two): a dagger that opens into a paper fan
@@ -38,7 +39,7 @@ export default class CourtesansFanblade extends WeaponProperties {
       activity.uses = { spent: 0, max: "", recovery: [] };
       foundry.utils.setProperty(activity, "consumption", {
         ...activity.consumption,
-        targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "amount", formula: "1" } }],
+        targets: [itemUsesTarget("1", "", { scalingMode: "amount", scalingFormula: "1" })],
         scaling: { allowed: true, max: "3" },
       });
       foundry.utils.setProperty(activity, "spell.challenge", { save: "13", attack: null, override: true });

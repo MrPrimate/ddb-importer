@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target and template. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template and consumption. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -284,4 +284,62 @@ export function selfTarget(): I5eActivityTarget {
 /** `count` creatures (one by default), with no area. */
 export function creatureTarget(count = "1"): I5eActivityTarget {
   return activityTarget({ type: "creature", count });
+}
+
+/** The stored `{ allowed, max }` for the compact scaling option: false none, true unlimited, a formula a maximum. */
+function consumptionScaling(scaling: boolean | string): NonNullable<I5eActivityConsumption["scaling"]> {
+  return typeof scaling === "string" ? { allowed: true, max: scaling } : { allowed: scaling, max: "" };
+}
+
+/** A consumption block with every field written: no scaling and a spell slot toggle on by default. */
+export function activityConsumption({
+  targets = [], scaling = false, spellSlot = true,
+}: IActivityConsumptionShape = {}): I5eActivityConsumption {
+  return { scaling: consumptionScaling(scaling), spellSlot, targets: [...targets] };
+}
+
+/** Only the consumption fields given, for a block merged over the parsed consumption. */
+export function consumptionPatch({ targets, scaling, spellSlot }: IActivityConsumptionShape): I5eActivityConsumption {
+  return definedFields({
+    scaling: scaling === undefined ? undefined : consumptionScaling(scaling),
+    spellSlot,
+    targets: targets === undefined ? undefined : [...targets],
+  });
+}
+
+/** One consumption target with every field written. */
+export function consumeTarget({
+  type, target = "", value = "1", scalingMode = "", scalingFormula = "",
+}: IConsumeTargetShape): I5eConsumptionTarget {
+  return { type, target, value, scaling: { mode: scalingMode, formula: scalingFormula } };
+}
+
+/** Uses of this item (`target` blank) or of another item (its id, name or `feat:<identifier>`). */
+export function itemUsesTarget(value: string | number = "1", target = "", scaling: IConsumeTargetScalingShape = {}): I5eConsumptionTarget {
+  return consumeTarget({ type: "itemUses", target, value, ...scaling });
+}
+
+/** Uses of this activity. */
+export function activityUsesTarget(value: string | number = "1", scaling: IConsumeTargetScalingShape = {}): I5eConsumptionTarget {
+  return consumeTarget({ type: "activityUses", value, ...scaling });
+}
+
+/** Spell slots of `level` ("1" to "9"). */
+export function spellSlotTarget(level: string, value: string | number = "1", scaling: IConsumeTargetScalingShape = {}): I5eConsumptionTarget {
+  return consumeTarget({ type: "spellSlots", target: level, value, ...scaling });
+}
+
+/** Hit dice: "smallest", "largest" or a die size ("d8"). */
+export function hitDiceTarget(die: string, value: string | number = "1", scaling: IConsumeTargetScalingShape = {}): I5eConsumptionTarget {
+  return consumeTarget({ type: "hitDice", target: die, value, ...scaling });
+}
+
+/** An actor attribute by its path under `system` ("spells.pact.value", "attributes.exhaustion"). */
+export function attributeTarget(path: string, value: string | number = "1", scaling: IConsumeTargetScalingShape = {}): I5eConsumptionTarget {
+  return consumeTarget({ type: "attribute", target: path, value, ...scaling });
+}
+
+/** Quantity of an inventory item, by its identifier. */
+export function materialTarget(identifier: string, value: string | number = "1", scaling: IConsumeTargetScalingShape = {}): I5eConsumptionTarget {
+  return consumeTarget({ type: "material", target: identifier, value, ...scaling });
 }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, hitDiceTarget } from "../../data/ActivityShapes";
 
 /**
  * Trollkin: a bonus action spends up to proficiency bonus Hit Dice, rolling each plus Constitution.
@@ -16,10 +17,10 @@ export default class TrollishRegeneration extends DDBEnricherData {
       activationType: "bonus",
       activationCondition: "Lost until a Short Rest after taking Acid or Fire damage",
       additionalConsumptionTargets: [
-        { type: "hitDice", target: "largest", value: "1", scaling: { mode: "amount", formula: "" } },
+        hitDiceTarget("largest", "1", { scalingMode: "amount" }),
       ],
       data: {
-        consumption: { scaling: { allowed: true, max: "@prof" } },
+        consumption: consumptionPatch({ scaling: "@prof" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "@consumed.hd + @scaling * @abilities.con.mod",
           types: ["healing"],

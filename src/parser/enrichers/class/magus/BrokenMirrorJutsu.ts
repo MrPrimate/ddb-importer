@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, specialActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, itemUsesTarget, specialActivation, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Shadow Court level 7. Mirror Image is always prepared (FEATURE_SPELLS_FORCE_PREPARED keeps a
@@ -67,23 +67,10 @@ export default class BrokenMirrorJutsu extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           activationOverride: activityActivation({ type: "none", condition: "Expend a level 2+ spell slot" }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "-1",
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                target: "2",
-                value: "1",
-                scaling: { mode: "level", formula: "" },
-              },
-            ],
-            scaling: { allowed: true, max: "4" },
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget("-1"), spellSlotTarget("2", "1", { scalingMode: "level" })],
+            scaling: "4",
+          }),
         },
         overrides: {
           targetType: "self",

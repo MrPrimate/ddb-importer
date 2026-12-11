@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, activitySave, bonusActivation, durationPatch, targetPatch, usesPatch } from "../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, bonusActivation, durationPatch, itemUsesTarget, targetPatch, usesPatch } from "../data/ActivityShapes";
 
 export default class Poisoner extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -58,20 +58,7 @@ export default class Poisoner extends DDBEnricherData {
             type: "creature",
             count: "1",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "1",
-                scaling: {
-                  mode: "",
-                  formula: "",
-                },
-              },
-            ],
-            scaling: { allowed: false, max: "" },
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget()] }),
         },
       },
     ];

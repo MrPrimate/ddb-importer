@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { hitDiceTarget, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Yggdrasil's Tap (The Pugilist Class): DDB's +1. On a hit you can roll and spend a Hit Point Die: the
@@ -23,7 +23,7 @@ export default class YggdrasilsTap extends DDBEnricherData {
     foundry.utils.setProperty(tap, "overrides.data.damage.critical", { allow: false });
     foundry.utils.setProperty(tap, "overrides.noConsumeTargets", false);
     foundry.utils.setProperty(tap, "overrides.additionalConsumptionTargets", [
-      { type: "hitDice", target: size, value: "1", scaling: { mode: "", formula: "" } },
+      hitDiceTarget(size),
     ]);
     return tap;
   }

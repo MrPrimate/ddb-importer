@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class ExpertDivination extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,15 +13,7 @@ export default class ExpertDivination extends DDBEnricherData {
       noConsumeTargets: true,
       addConsumptionScalingMax: "5",
       additionalConsumptionTargets: [
-        {
-          type: "spellSlots",
-          value: "-1",
-          target: "1",
-          scaling: {
-            mode: "level",
-            formula: "",
-          },
-        },
+        spellSlotTarget("1", "-1", { scalingMode: "level" }),
       ],
     };
   }

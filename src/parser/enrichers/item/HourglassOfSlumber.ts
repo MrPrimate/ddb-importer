@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName } from "./_ItemActivities";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Hourglass of Slumber (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dusk (DDB's).
@@ -21,7 +22,7 @@ export default class HourglassOfSlumber extends DDBEnricherData {
       // dnd5e counts a linked cast's scaling from the spell's own 1st level, so the 3rd-level cast
       // already scales by 2: -1 + 2 = 1 charge at 3rd level, up to all 3 at 5th
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "-1", scaling: { mode: "amount", formula: "1" } },
+        itemUsesTarget("-1", "", { scalingMode: "amount", scalingFormula: "1" }),
       ]);
       foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "3" });
       foundry.utils.setProperty(activity, "spell.level", 3);

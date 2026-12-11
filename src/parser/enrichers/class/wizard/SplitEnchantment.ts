@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Enchanter (AU 2024) level 6: an Enchantment spell that gains targets at higher levels can be
@@ -32,8 +33,8 @@ export default class SplitEnchantment extends DDBEnricherData {
       addItemConsume: true,
       addConsumptionScalingMax: "7",
       additionalConsumptionTargets: [
-        { type: "spellSlots", value: "1", target: "1", scaling: { mode: "level", formula: "" } },
-        { type: "spellSlots", value: "-1", target: "2", scaling: { mode: "level", formula: "" } },
+        spellSlotTarget("1", "1", { scalingMode: "level" }),
+        spellSlotTarget("2", "-1", { scalingMode: "level" }),
       ],
     };
   }

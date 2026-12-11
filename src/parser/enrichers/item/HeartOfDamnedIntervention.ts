@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityDuration, activityTemplate, feetRange, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTemplate, feetRange, instantDuration, itemUsesTarget, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Heart of Damned Intervention (The Griffon's Saddlebag: Book Two): fire resistance and Infernal
@@ -50,7 +50,7 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
           ? {
             ...activity.overrides,
             noConsumeTargets: false,
-            additionalConsumptionTargets: [{ type: "itemUses", target: `feat:channel-divinity-${identifier}`, value: "1", scaling: { mode: "", formula: "" } }],
+            additionalConsumptionTargets: [itemUsesTarget("1", `feat:channel-divinity-${identifier}`)],
           }
           : activity.overrides,
       },

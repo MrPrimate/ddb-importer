@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialActivation } from "../data/ActivityShapes";
+import { activityConsumption, hitDiceTarget, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Arcana Unleashed general feat. Fueled Evocation rolls up to two unexpended Hit Dice and adds
@@ -29,7 +29,7 @@ export default class EvocationAdept extends DDBEnricherData {
   }
 
   static hitDiceConsumption(size: "smallest" | "largest"): I5eConsumptionTarget[] {
-    return [{ type: "hitDice", target: size, value: "1", scaling: { mode: "amount", formula: "" } }];
+    return [hitDiceTarget(size, "1", { scalingMode: "amount" })];
   }
 
   // the dice actually spent: a "largest" spend falls back to a smaller die once the largest run out
@@ -73,10 +73,10 @@ export default class EvocationAdept extends DDBEnricherData {
           generateTarget: true,
           activationOverride: specialActivation(EvocationAdept.ACTIVATION_CONDITION),
           damageParts: [EvocationAdept.hitDiceDamage("largest")],
-          consumptionOverride: {
-            scaling: { allowed: true, max: "2" },
+          consumptionOverride: activityConsumption({
             targets: EvocationAdept.hitDiceConsumption("largest"),
-          },
+            scaling: "2",
+          }),
         },
         overrides: {
           targetType: "creature",

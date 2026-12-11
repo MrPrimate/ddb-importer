@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activityDuration, activitySave, feetRange, instantDuration, rangePatch, specialDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activitySave, activityUsesTarget, feetRange, instantDuration, rangePatch, specialDuration } from "../data/ActivityShapes";
 
 /**
  * The Eye and Hand of Vecna together. The parser's single save merged the hand's Icy Touch dice
@@ -48,7 +48,7 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
       if (activity.type !== "cast" || itemCastSpellName(activity) !== "Wish") continue;
       activity.uses = { spent: 0, max: "1", recovery: [] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        activityUsesTarget(),
       ]);
     }
     setItemCastDetails(data, { Wish: { activation: actionActivation(wishCondition) } });

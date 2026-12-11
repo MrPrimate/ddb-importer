@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { hitDiceTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Delver's Claws (Bigby Presents: Glory of the Giants): the glove is a simple melee weapon with the
@@ -46,12 +46,7 @@ export default class DelversClaws extends DDBEnricherData {
         activationCondition: "Spend Hit Dice, up to your proficiency bonus",
         noConsumeTargets: false,
         addItemConsume: true,
-        additionalConsumptionTargets: [{
-          type: "hitDice",
-          target: "largest",
-          value: "1",
-          scaling: { mode: "amount", formula: "" },
-        } as I5eConsumptionTarget],
+        additionalConsumptionTargets: [hitDiceTarget("largest", "1", { scalingMode: "amount" }) as I5eConsumptionTarget],
         addConsumptionScalingMax: "@prof",
         data: {
           healing: DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd + @abilities.con.mod", type: "healing" }),

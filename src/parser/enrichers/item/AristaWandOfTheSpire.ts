@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemCastSpellName, itemProperty, itemUses } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { activityTemplate, feetRange, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, itemUsesTarget, selfRange } from "../data/ActivityShapes";
 
 /**
  * Arista, Wand of the Spire (The Griffon's Saddlebag: Book Two), an artifact with 7 charges that all
@@ -144,7 +144,7 @@ export default class AristaWandOfTheSpire extends DDBEnricherData {
     if (fogCloud && sphere) {
       sphere.uses = { spent: 0, max: "", recovery: [] } as I5eActivity["uses"];
       foundry.utils.setProperty(sphere, "consumption.targets", [
-        { type: "itemUses", target: "", value: "4", scaling: { mode: "", formula: "" } },
+        itemUsesTarget("4"),
       ]);
       // the condition reaches the cast spell only through an activation override
       foundry.utils.setProperty(sphere, "activation", {

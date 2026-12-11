@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Shared helpers for Illrigger features: the Baleful Interdict seal pool, the Invoke Hell use,
@@ -38,12 +39,7 @@ export default class _Illrigger extends DDBEnricherData {
 
   /** An extra consumption target spending seals, for activities that already spend another pool. */
   static sealConsumeTarget(value: number | string = 1): I5eConsumptionTarget {
-    return {
-      type: "itemUses",
-      target: _Illrigger.SEAL_POOL,
-      value: `${value}`,
-      scaling: { mode: "", formula: "" },
-    };
+    return itemUsesTarget(`${value}`, _Illrigger.SEAL_POOL);
   }
 
   /**

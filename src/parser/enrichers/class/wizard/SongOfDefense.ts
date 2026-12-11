@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rollPatch } from "../../data/ActivityShapes";
+import { activityConsumption, rollPatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class SongOfDefense extends DDBEnricherData {
 
@@ -14,18 +14,10 @@ export default class SongOfDefense extends DDBEnricherData {
       activationCondition: "You take damage whilst Bladesong is active",
       data: {
         roll: rollPatch({ formula: `5 * @scaling`, name: "Damage Reduction" }),
-        consumption: {
-          "scaling": { "allowed": true, "max": "9" },
-          "spellSlot": true,
-          "targets": [
-            {
-              "type": "spellSlots",
-              "value": "1",
-              "target": "1",
-              "scaling": { "mode": "level", "formula": "" },
-            },
-          ],
-        },
+        consumption: activityConsumption({
+          targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+          scaling: "9",
+        }),
       },
     };
   }

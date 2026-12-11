@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Meta Mantle (The Griffon's Saddlebag: Book Two, attunement by a sorcerer): you can change your
@@ -17,7 +18,7 @@ export default class MetaMantle extends DDBEnricherData {
     const activity = itemFeature(name, { activationType, condition });
     foundry.utils.mergeObject(activity.overrides as object, {
       noConsumeTargets: false,
-      additionalConsumptionTargets: [{ type: "itemUses", target: "feat:sorcery-points", value: `${points}`, scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [itemUsesTarget(`${points}`, "feat:sorcery-points")],
     });
     return activity;
   }

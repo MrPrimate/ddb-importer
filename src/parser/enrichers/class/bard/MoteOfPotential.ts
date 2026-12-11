@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityConsumption, activitySave, consumptionPatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class MoteOfPotential extends DDBEnricherData {
 
@@ -25,12 +25,7 @@ export default class MoteOfPotential extends DDBEnricherData {
           ],
         },
         range: rangePatch({ units: "spec" }),
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: `@scale.${this.classIdentifier("Bard")}.inspiration.faces`,
-          },
-        },
+        consumption: consumptionPatch({ scaling: `@scale.${this.classIdentifier("Bard")}.inspiration.faces` }),
         target: targetPatch({
           type: "creature",
           count: "",
@@ -53,12 +48,9 @@ export default class MoteOfPotential extends DDBEnricherData {
           generateTarget: true,
           generateActivation: false,
           generateHealing: true,
-          consumptionOverride: {
-            scaling: {
-              allowed: true,
-              max: `@scale.${this.classIdentifier("Bard")}.inspiration.faces`,
-            },
-          },
+          consumptionOverride: activityConsumption({
+            scaling: `@scale.${this.classIdentifier("Bard")}.inspiration.faces`,
+          }),
         },
         overrides: {
           noTemplate: true,

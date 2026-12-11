@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityConsumption, attributeTarget, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class MinionsOfChaos extends DDBEnricherData {
 
@@ -13,32 +14,10 @@ export default class MinionsOfChaos extends DDBEnricherData {
         spell: {
           spellbook: true,
         },
-        consumption: {
-          "targets": [
-            {
-              "type": "itemUses",
-              "value": "1",
-              "target": "",
-              "scaling": {
-                "mode": "",
-              },
-            },
-            {
-              "type": "attribute",
-              "value": "1",
-              "target": "spells.pact.value",
-              "scaling": {
-                "mode": "",
-                "formula": "",
-              },
-            },
-          ],
-          "scaling": {
-            "allowed": true,
-            "max": "9",
-          },
-          "spellSlot": true,
-        },
+        consumption: activityConsumption({
+          targets: [itemUsesTarget(), attributeTarget("spells.pact.value")],
+          scaling: "9",
+        }),
       },
     };
   }

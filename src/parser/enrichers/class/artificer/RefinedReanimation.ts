@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityConsumption } from "../../data/ActivityShapes";
 
 export default class RefinedReanimation extends DDBEnricherData {
 
@@ -42,14 +43,7 @@ export default class RefinedReanimation extends DDBEnricherData {
               customFormula: "@scaling",
               types: ["healing"],
             }),
-            consumption: {
-              scaling: {
-                allowed: true,
-                max: `@classes.${this.classIdentifier("Artificer")}.levels * 5`,
-              },
-              spellSlot: true,
-              targets: [],
-            },
+            consumption: activityConsumption({ scaling: `@classes.${this.classIdentifier("Artificer")}.levels * 5` }),
           },
         },
       },

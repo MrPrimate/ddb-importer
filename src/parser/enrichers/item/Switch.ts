@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, itemHeal, offMidiHitPath, srdWeaponForms, weaponDamageBonus, weaponStrike } from "./_ItemActivities";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 const WILD_SHAPE = "feat:wild-shape";
 
@@ -195,7 +196,7 @@ export default class Switch extends DDBEnricherData {
     for (const activity of Object.values(this.data.system?.activities ?? {}) as I5eActivity[]) {
       if (![Switch.ACTIVATE, Switch.BARK].includes(activity.name ?? "")) continue;
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: WILD_SHAPE, value: "1", scaling: { mode: "", formula: "" } },
+        itemUsesTarget("1", WILD_SHAPE),
       ]);
     }
     foundry.utils.setProperty(this.data, "flags.ddbimporter.replaceActivityUses", true);

@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { activityUsesTarget, feetRange } from "../data/ActivityShapes";
 
 /**
  * Sword Between Worlds (Monsters of Drakkenheim), every sword: +2 (DDB's). Once per turn a Critical
@@ -58,7 +58,7 @@ export default class SwordBetweenWorlds extends DDBEnricherData {
       activity.activation = { type: "action", value: 1, condition: "A Magic action while holding the sword", override: true };
       activity.uses = { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        activityUsesTarget(),
       ]);
     }
   }

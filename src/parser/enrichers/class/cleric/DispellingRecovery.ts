@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Arcana Domain (AU 2024): one free Dispel Magic per short rest, and a use can be bought back
@@ -34,12 +34,7 @@ export default class DispellingRecovery extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           activationOverride: activityActivation({ type: "none" }),
-          consumptionOverride: {
-            scaling: { allowed: false, max: "" },
-            targets: [
-              { type: "itemUses", target: "", value: -1, scaling: { mode: "", formula: "" } },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(-1)] }),
         },
         overrides: {
           addItemConsume: true,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemUses, shippedItemSpellNames } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Failed Experiment Wand (Acquisitions Incorporated): 2 charges a day (back at dawn here; DDB's
@@ -39,7 +39,7 @@ export default class FailedExperimentWand extends DDBEnricherData {
       // a shipped cast can carry a per-spell use of its own; the charges are the only cost
       activity.uses = { spent: 0, max: "", recovery: [] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "amount", formula: "" } },
+        itemUsesTarget("1", "", { scalingMode: "amount" }),
       ]);
       foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "@item.uses.value" });
       foundry.utils.setProperty(activity, "spell.challenge", { save: "15", attack: null, override: true });

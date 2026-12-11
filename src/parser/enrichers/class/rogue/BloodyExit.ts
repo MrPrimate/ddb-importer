@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class BloodyExit extends DDBEnricherData {
 
@@ -11,12 +12,7 @@ export default class BloodyExit extends DDBEnricherData {
           itemConsumeTargetName: "Stolen Power",
           itemConsumeValue: "5",
           additionalConsumptionTargets: [
-            {
-              type: "itemUses",
-              target: "",
-              value: "1",
-              scaling: { mode: "", formula: "" },
-            },
+            itemUsesTarget(),
           ],
         },
       },

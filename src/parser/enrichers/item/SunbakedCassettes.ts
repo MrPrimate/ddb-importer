@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, attributeTarget, consumptionPatch, instantDuration, spellSlotTarget } from "../data/ActivityShapes";
 
 /**
  * Sunbaked Cassettes (Obojima: Tales from the Tall Grass): as a Bonus Action you roll a d4. On 1 to 3
@@ -48,17 +48,10 @@ export default class SunbakedCassettes extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: `(${SunbakedCassettes.REFUND})`,
         additionalConsumptionTargets: [
-          {
-            type: "spellSlots",
-            target: "1",
-            value: `-(${SunbakedCassettes.REFUND})`,
-            scaling: { mode: "level", formula: "" },
-          },
+          spellSlotTarget("1", `-(${SunbakedCassettes.REFUND})`, { scalingMode: "level" }),
         ],
         data: {
-          consumption: {
-            scaling: { allowed: true, max: "9" },
-          },
+          consumption: consumptionPatch({ scaling: "9" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),
@@ -69,12 +62,8 @@ export default class SunbakedCassettes extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "min(1,max(0,@spells.pact.max - @spells.pact.value))",
         additionalConsumptionTargets: [
-          {
-            type: "attribute",
-            target: "spells.pact.value",
-            // refunds nothing at a full pool
-            value: "-min(1,max(0,@spells.pact.max - @spells.pact.value))",
-          },
+          // refunds nothing at a full pool
+          attributeTarget("spells.pact.value", "-min(1,max(0,@spells.pact.max - @spells.pact.value))"),
         ],
         data: {
           duration: instantDuration(),

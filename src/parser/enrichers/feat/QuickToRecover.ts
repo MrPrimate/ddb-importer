@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, activityConsumption, hitDiceTarget, itemUsesTarget } from "../data/ActivityShapes";
 
 /** Iron Gut: once per short or long rest, a Bonus Action spends a Hit Point Die to heal its roll plus your Constitution modifier. */
 export default class QuickToRecover extends DDBEnricherData {
@@ -26,13 +26,7 @@ export default class QuickToRecover extends DDBEnricherData {
           customFormula: `@consumed.hd + @abilities.con.mod`,
           types: ["healing"],
         }),
-        consumptionOverride: {
-          targets: [
-            { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-            { type: "hitDice", target: size.toLowerCase(), value: "1", scaling: { mode: "", formula: "" } },
-          ],
-          scaling: { allowed: false, max: "" },
-        },
+        consumptionOverride: activityConsumption({ targets: [itemUsesTarget(), hitDiceTarget(size.toLowerCase())] }),
       },
     }));
   }

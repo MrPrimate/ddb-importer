@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 export default class SearingArcStrike extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -19,13 +20,7 @@ export default class SearingArcStrike extends DDBEnricherData<DDBClassFeatureEnr
         spell: {
           spellbook: true,
         },
-        consumption: {
-          spellSlot: true,
-          scaling: {
-            allowed: true,
-            max: `@classes.${this.classIdentifier("Monk")}.levels`,
-          },
-        },
+        consumption: consumptionPatch({ scaling: `@classes.${this.classIdentifier("Monk")}.levels`, spellSlot: true }),
       },
     };
   }

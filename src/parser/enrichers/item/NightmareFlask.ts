@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, activityRoll, activityTemplate, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, activityTemplate, feetRange, instantDuration, itemUsesTarget, specialRange } from "../data/ActivityShapes";
 
 /**
  * Nightmare Flask (The Griffon's Saddlebag: Book Two): the orb's uses are the nightmares it holds, up
@@ -40,7 +40,7 @@ export default class NightmareFlask extends DDBEnricherData {
     foundry.utils.mergeObject(collect.overrides as object, {
       noConsumeTargets: false,
       // a full flask gains nothing, rather than recording a gain the stored count clamps away
-      additionalConsumptionTargets: [{ type: "itemUses", target: "", value: "-min(1, @item.uses.spent)", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [itemUsesTarget("-min(1, @item.uses.spent)")],
     });
     return [
       itemProperty(NightmareFlask.THROW, DDBEnricherData.ACTIVITY_TYPES.SAVE, {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activityRange, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, durationPatch, itemUsesTarget, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Obscuring (Explorer's Guide to Wildemount): 3 charges, 1d3 back at dawn (DDB's uses). An
@@ -36,7 +36,7 @@ export default class RingOfObscuring extends DDBEnricherData {
     for (const activity of Object.values(data.system?.activities ?? {})) {
       if (activity.type !== "cast") continue;
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        itemUsesTarget(),
       ]);
       activity.uses = { spent: 0, max: "", recovery: [] };
     }

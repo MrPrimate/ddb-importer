@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, consumptionPatch } from "../../data/ActivityShapes";
 
 export default class BalmOfTheSummerCourt extends DDBEnricherData {
 
@@ -14,12 +14,7 @@ export default class BalmOfTheSummerCourt extends DDBEnricherData {
       addItemConsume: true,
       addScalingFormula: "1",
       data: {
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: `@classes.${this.classIdentifier("Druid")}.levels`,
-          },
-        },
+        consumption: consumptionPatch({ scaling: `@classes.${this.classIdentifier("Druid")}.levels` }),
         healing: DDBEnricherData.basicDamagePart({
           number: 1,
           denomination: 6,
@@ -56,14 +51,7 @@ export default class BalmOfTheSummerCourt extends DDBEnricherData {
         },
         overrides: {
           data: {
-            consumption: {
-              scaling: {
-                allowed: true,
-                max: `@classes.${this.classIdentifier("Druid")}.levels`,
-              },
-              spellSlot: true,
-              targets: [],
-            },
+            consumption: activityConsumption({ scaling: `@classes.${this.classIdentifier("Druid")}.levels` }),
           },
         },
       },

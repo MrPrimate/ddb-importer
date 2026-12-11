@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityConsumption, hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * Xanathar's Guide Dwarven Fortitude: whenever you take the Dodge action in combat, you can spend
@@ -28,13 +29,7 @@ export default class DwarvenFortitude extends DDBEnricherData {
           customFormula: "max(1, @consumed.hd + @abilities.con.mod)",
           types: ["healing"],
         }),
-        consumption: {
-          targets: [
-            { type: "hitDice", target: "largest", value: "1", scaling: { mode: "", formula: "" } },
-          ],
-          scaling: { allowed: false, max: "" },
-          spellSlot: false,
-        },
+        consumption: activityConsumption({ targets: [hitDiceTarget("largest")], spellSlot: false }),
       },
     };
   }

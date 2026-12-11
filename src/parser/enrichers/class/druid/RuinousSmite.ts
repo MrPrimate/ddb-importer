@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityConsumption, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Circle of Entropy: once per turn, a weapon or Unarmed Strike attack can spend a spell slot for 1d8
@@ -19,13 +20,10 @@ export default class RuinousSmite extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Once per turn, you make an attack with a weapon or an Unarmed Strike",
       data: {
-        consumption: {
-          targets: [
-            { type: "spellSlots", value: "1", target: "1", scaling: { mode: "level", formula: "" } },
-          ],
-          scaling: { allowed: true, max: "9" },
-          spellSlot: true,
-        },
+        consumption: activityConsumption({
+          targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+          scaling: "9",
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

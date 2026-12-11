@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Ki Blade (The Griffon's Saddlebag: Book Two, attunement by a monk): a +2 shortsword (DDB's) that
@@ -31,7 +31,7 @@ export default class KiBlade extends DDBEnricherData {
     if (this.hasKi) {
       foundry.utils.mergeObject(again.overrides as object, {
         noConsumeTargets: false,
-        additionalConsumptionTargets: [{ type: "itemUses", target: "feat:monks-focus", value: "1", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [itemUsesTarget("1", "feat:monks-focus")],
       });
     }
     return [strike, again];

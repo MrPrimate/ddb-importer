@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { hitDiceTarget, itemUsesTarget, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Greater Aberrant Mark's Mark of Inspiration, DDB's action on the feat. As the official item, it
@@ -25,8 +25,8 @@ export default class MarkOfInspiration extends DDBEnricherData {
       spellSlot: false,
       scaling: { allowed: true, max: "2" },
       targets: [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-        { type: "hitDice", target, value: "1", scaling: { mode: "amount", formula: "1" } },
+        itemUsesTarget(),
+        hitDiceTarget(target, "1", { scalingMode: "amount", scalingFormula: "1" }),
       ],
     } as I5eActivityConsumption;
   }

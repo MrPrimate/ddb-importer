@@ -1,4 +1,5 @@
 import MetamagicGeneric from "./MetamagicGeneric";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * 2014 Twinned Spell costs sorcery points equal to the spell's level (1 for a cantrip), which DDB
@@ -17,7 +18,7 @@ export default class MetamagicTwinnedSpell extends MetamagicGeneric {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        consumption: { scaling: { allowed: true, max: "9" } },
+        consumption: consumptionPatch({ scaling: "9" }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Drover's Band (Abomination Vaults): once per dawn (DDB's use), a Magic action against a creature
@@ -40,7 +41,7 @@ export default class DroversBand extends DDBEnricherData {
           foundry.utils.setProperty(activity, "target.affects", { count: "1", type: "creature", choice: false, special: "" });
           foundry.utils.setProperty(activity, "target.override", true);
           foundry.utils.setProperty(activity, "consumption.targets", [
-            { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+            itemUsesTarget(),
           ]);
         }
       },

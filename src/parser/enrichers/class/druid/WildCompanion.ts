@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation } from "../../data/ActivityShapes";
+import { actionActivation, activityConsumption, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Wild Companion casts Find Familiar for a use of Wild Shape; the 2024 feature also accepts a
@@ -48,17 +48,10 @@ export default class WildCompanion extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           activationOverride: actionActivation(),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "1",
-                scaling: { mode: "level", formula: "" },
-              },
-            ],
-            scaling: { allowed: true, max: "9" },
-          },
+          consumptionOverride: activityConsumption({
+            targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+            scaling: "9",
+          }),
         },
         overrides: {
           noTemplate: true,

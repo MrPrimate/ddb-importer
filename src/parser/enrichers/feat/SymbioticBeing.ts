@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, consumptionPatch, hitDiceTarget, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Dark Gift: Sustained Symbiosis spends a Hit Die and one of its proficiency-bonus uses per long
@@ -21,12 +21,7 @@ export default class SymbioticBeing extends DDBEnricherData {
         data: {
           name: `Symbiotic Being: Sustained Symbiosis (${size} Hit Die)`,
           roll: activityRoll({ formula: "@consumed.hd", name: "Hit Die" }),
-          consumption: {
-            targets: [
-              { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-              { type: "hitDice", target: size.toLowerCase(), value: "1", scaling: { mode: "", formula: "" } },
-            ],
-          },
+          consumption: consumptionPatch({ targets: [itemUsesTarget(), hitDiceTarget(size.toLowerCase())] }),
         },
       },
     };

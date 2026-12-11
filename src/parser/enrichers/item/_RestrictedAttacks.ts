@@ -1,4 +1,4 @@
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 // DDBItem.RESTRICTION_PREFIX; importing the parser here would loop back through the enricher barrels
 const PREFIX = "Restriction: ";
@@ -65,7 +65,7 @@ export function restrictedAttacksSpendShot(data: IEnricherItems): void {
     if (targets.some((target) => target.type === "itemUses")) continue;
     activity.consumption = {
       ...activity.consumption,
-      targets: [...targets, { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
+      targets: [...targets, itemUsesTarget()],
     } as I5eActivity["consumption"];
   }
 }

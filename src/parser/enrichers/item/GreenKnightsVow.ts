@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastSpellName, itemFeature, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { feetRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { feetRange, itemUsesTarget, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Green Knight's Vow (The Griffon's Saddlebag: Book Two): 7 charges, all back at dawn (DDB's).
@@ -82,7 +82,7 @@ export default class GreenKnightsVow extends DDBEnricherData {
       // dnd5e counts a linked cast's scaling from the spell's own 1st level, so the 3rd-level cast
       // already scales by 2: -1 + 2 = 1 charge at 3rd level, up to 7 at 9th
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "-1", scaling: { mode: "amount", formula: "1" } },
+        itemUsesTarget("-1", "", { scalingMode: "amount", scalingFormula: "1" }),
       ]);
       // 1 charge for 3rd level up to all 7 for 9th
       foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "7" });

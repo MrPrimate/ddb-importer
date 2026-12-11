@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, specialRange } from "../../data/ActivityShapes";
+import { activityActivation, consumptionPatch, itemUsesTarget, specialRange } from "../../data/ActivityShapes";
 
 /**
  * Off the Chain (Dog & Hound, level 17). The benefits are the hound's, so the Reaction targets the
@@ -48,12 +48,7 @@ export default class OffTheChain extends DDBEnricherData {
       overrides: {
         noTemplate: true,
         data: {
-          consumption: {
-            targets: [
-              { type: "itemUses", target: "", value: "-1", scaling: { mode: "", formula: "" } },
-              { type: "itemUses", target: "moxie", value: "3", scaling: { mode: "", formula: "" } },
-            ],
-          },
+          consumption: consumptionPatch({ targets: [itemUsesTarget("-1"), itemUsesTarget("3", "moxie")] }),
         },
       },
     };

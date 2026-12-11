@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { limitedUses } from "../data/ActivityShapes";
+import { itemUsesTarget, limitedUses } from "../data/ActivityShapes";
 
 /**
  * A Northlands Worldbook honey whose benefit lasts 1 hour and that lets the eater cast one spell
@@ -72,12 +72,11 @@ export default abstract class NorthlandsHoney extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    const noScaling = { mode: "", formula: "" };
     for (const [id, activity] of Object.entries(this.data.system.activities ?? {}) as [string, I5eActivity][]) {
       if (activity.type === "enchant") {
         // a negative spend restores the cast's use; past 0 dnd5e clamps it rather than refusing
         const targets = activity.consumption?.targets ?? [];
-        const index = targets.push({ type: "itemUses", target: "", value: "-1", scaling: noScaling }) - 1;
+        const index = targets.push(itemUsesTarget("-1")) - 1;
         foundry.utils.setProperty(activity, "consumption.targets", targets);
         // End Honey spends nothing: the enchantment's per-target zeroing ran before this target existed
         const key = `system.activities.${id}.consumption.targets.${index}.value`;
@@ -88,7 +87,7 @@ export default abstract class NorthlandsHoney extends DDBEnricherData {
         }
       } else if (activity.type === "cast" && itemCastSpellName(activity) === this.spell) {
         activity.uses = { spent: 0, max: "", recovery: [] };
-        foundry.utils.setProperty(activity, "consumption.targets", [{ type: "itemUses", target: "", value: "1", scaling: noScaling }]);
+        foundry.utils.setProperty(activity, "consumption.targets", [itemUsesTarget()]);
       }
     }
     setItemCastDetails(this.data, { [this.spell]: this.castDetails });

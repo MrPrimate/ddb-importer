@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, hitDiceTarget, spellSlotTarget } from "../data/ActivityShapes";
 
 /**
  * Matron's Mug (The Griffon's Saddlebag: Book Two): once per dawn an action fills it with a drink
@@ -21,8 +21,8 @@ export default class MatronsMug extends DDBEnricherData {
     foundry.utils.mergeObject(recover.overrides as object, {
       noConsumeTargets: false,
       additionalConsumptionTargets: [
-        { type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level", formula: "" } },
-        { type: "hitDice", target: "smallest", value: "1", scaling: { mode: "amount", formula: "1" } },
+        spellSlotTarget("1", "-1", { scalingMode: "level" }),
+        hitDiceTarget("smallest", "1", { scalingMode: "amount", scalingFormula: "1" }),
       ],
       addConsumptionScalingMax: "5",
     });

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, durationPatch, itemUsesTarget, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Spirit Caller: a bonus action raises a 10-foot aura on the sorcerer or a
@@ -111,22 +111,9 @@ export default class SpiritAura extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "3",
-                target: "feat:sorcery-points",
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), itemUsesTarget("3", "feat:sorcery-points")],
+          }),
         },
       },
     ];

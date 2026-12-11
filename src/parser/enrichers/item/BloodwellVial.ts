@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Bloodwell Vial (Tasha's Cauldron of Everything), the root and the +1 to +3 records: a spellcasting
@@ -15,7 +15,7 @@ export default class BloodwellVial extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you roll any Hit Dice to recover hit points while carrying the vial",
       addItemConsume: true,
-      additionalConsumptionTargets: [{ type: "itemUses", target: "feat:sorcery-points", value: "-5" }],
+      additionalConsumptionTargets: [itemUsesTarget("-5", "feat:sorcery-points")],
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,

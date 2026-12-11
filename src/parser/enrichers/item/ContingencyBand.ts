@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration, reactionActivation } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, itemUsesTarget, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Contingency Band (The Griffon's Saddlebag: Book Two): the ring holds up to 3 consumed healing
@@ -30,7 +30,7 @@ export default class ContingencyBand extends DDBEnricherData {
       activationCondition: "Submerge the ring in a potion of healing or similar healing draft; after 1 minute it consumes the potion and one of its serpents glows (up to 3). Use this once the minute is up, remove the potion from your inventory, and note its grade: each release must match a stored grade (by hand)",
       overrideActivation: true,
       noConsumeTargets: false,
-      additionalConsumptionTargets: [{ type: "itemUses", target: "", value: "-1", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [itemUsesTarget("-1")],
       noTemplate: true,
       data: {
         duration: activityDuration({ units: "minute", value: "1" }),

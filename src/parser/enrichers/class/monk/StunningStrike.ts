@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, itemUsesTarget, rangePatch } from "../../data/ActivityShapes";
 
 export default class StunningStrike extends DDBEnricherData {
 
@@ -17,15 +17,7 @@ export default class StunningStrike extends DDBEnricherData {
       additionalConsumptionTargets: this.is2014
         ? []
         :  [
-          {
-            type: "itemUses",
-            target: "",
-            value: "1",
-            scaling: {
-              mode: "",
-              formula: "",
-            },
-          },
+          itemUsesTarget(),
         ],
       data: {
         range: rangePatch({ units: "touch" }),

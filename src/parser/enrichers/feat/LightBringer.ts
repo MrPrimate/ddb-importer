@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityConsumption, activityUsesTarget, hitDiceTarget, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Astarion's Book of Hungers Light Bringer. Sun's Healing is DDB's action, routed here by name: a
@@ -31,14 +31,10 @@ export default class LightBringer extends Generic {
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd", types: ["healing"] }),
         uses: limitedUses({ max: "1", period: "sr" }),
-        consumption: {
+        consumption: activityConsumption({
+          targets: [activityUsesTarget(), hitDiceTarget("largest")],
           spellSlot: false,
-          scaling: { allowed: false, max: "" },
-          targets: [
-            { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-            { type: "hitDice", target: "largest", value: "1", scaling: { mode: "", formula: "" } },
-          ],
-        } as I5eActivityConsumption,
+        }) as I5eActivityConsumption,
       },
     };
   }

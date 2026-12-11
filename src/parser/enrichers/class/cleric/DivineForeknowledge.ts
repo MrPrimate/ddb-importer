@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class DivineForeknowledge extends DDBEnricherData {
 
@@ -25,23 +25,10 @@ export default class DivineForeknowledge extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            scaling: { allowed: true, max: "4" },
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "6",
-                scaling: { mode: "level", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), spellSlotTarget("6", "1", { scalingMode: "level" })],
+            scaling: "4",
+          }),
         },
       },
     ];

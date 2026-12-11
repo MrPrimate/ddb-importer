@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityConsumption, itemUsesTarget, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class MutateShape extends DDBEnricherData {
 
@@ -23,16 +24,7 @@ export default class MutateShape extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "@item.uses.value",
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget("@item.uses.value")] }),
         },
         overrides: {
           activationType: "special",
@@ -48,24 +40,13 @@ export default class MutateShape extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          consumptionOverride: {
-            scaling: { allowed: true, max: "9" },
-            spellSlot: true,
+          consumptionOverride: activityConsumption({
             targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "-1",
-                scaling: { mode: "amount", formula: "-1" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "1",
-                scaling: { mode: "level", formula: "" },
-              },
+              itemUsesTarget("-1", "", { scalingMode: "amount", scalingFormula: "-1" }),
+              spellSlotTarget("1", "1", { scalingMode: "level" }),
             ],
-          },
+            scaling: "9",
+          }),
         },
         overrides: {
           activationType: "bonus",

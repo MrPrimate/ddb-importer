@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, durationPatch, limitedUses, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, durationPatch, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 export default class AdventurersAtlas extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -113,14 +113,7 @@ export default class AdventurersAtlas extends DDBEnricherData {
               customFormula: `@classes.${this.classIdentifier("Artificer")}.levels * 2`,
               types: ["healing"],
             }),
-            consumption: {
-              scaling: {
-                allowed: true,
-                max: "20",
-              },
-              spellSlot: true,
-              targets: [],
-            },
+            consumption: activityConsumption({ scaling: "20" }),
             visibility: {
               identifier: this.classIdentifier("Artificer"),
               level: {
@@ -232,14 +225,7 @@ export default class AdventurersAtlas extends DDBEnricherData {
               customFormula: "@scaling *2", // "@classes.artificer.levels * 2",
               types: ["healing"],
             }),
-            consumption: {
-              scaling: {
-                allowed: true,
-                max: "20",
-              },
-              spellSlot: true,
-              targets: [],
-            },
+            consumption: activityConsumption({ scaling: "20" }),
           },
         },
       },

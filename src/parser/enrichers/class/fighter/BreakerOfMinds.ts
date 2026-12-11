@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 /** Blade Breaker: a bonus action and up to 3 maneuver points deal 1d6 psychic per point to a creature you are grappling. */
 export default class BreakerOfMinds extends DDBEnricherData {
@@ -19,9 +20,7 @@ export default class BreakerOfMinds extends DDBEnricherData {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        consumption: {
-          scaling: { allowed: true, max: "3" },
-        },
+        consumption: consumptionPatch({ scaling: "3" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

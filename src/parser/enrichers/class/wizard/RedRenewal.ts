@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, hitDiceTarget, itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Sangromancer: once per long rest, finishing a Short Rest restores spent Hit Point Dice and
@@ -16,14 +17,14 @@ export default class RedRenewal extends DDBEnricherData {
       activationType: "shortRest",
       activationCondition: "You finish a Short Rest",
       data: {
-        consumption: {
+        consumption: consumptionPatch({
           targets: [
-            { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-            { type: "hitDice", target: "largest", value: `-floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)`, scaling: { mode: "", formula: "" } },
-            { type: "itemUses", target: "full-blooded", value: `-floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)`, scaling: { mode: "", formula: "" } },
+            itemUsesTarget(),
+            hitDiceTarget("largest", `-floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)`),
+            itemUsesTarget(`-floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)`, "full-blooded"),
           ],
-          scaling: { allowed: false, max: "" },
-        },
+          scaling: false,
+        }),
       },
     };
   }

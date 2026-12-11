@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, durationPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class GrotesqueGrowth extends DDBEnricherData {
 
@@ -40,16 +40,7 @@ export default class GrotesqueGrowth extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(-1)] }),
         },
       },
     ];

@@ -539,7 +539,7 @@ describe("warlock class features", () => {
   it("spends a pact slot on Eldritch Smite and links the Prone effect", () => {
     const e = build(W.EldritchSmite);
     expect(e.type).toBe("damage");
-    expect(e.activity.additionalConsumptionTargets).toEqual([{ type: "attribute", value: "1", target: "spells.pact.value" }]);
+    expect(e.activity.additionalConsumptionTargets).toEqual([{ type: "attribute", value: "1", target: "spells.pact.value", scaling: { mode: "", formula: "" } }]);
     expect(e.activity.data.damage.parts[0].custom.formula).toBe("(1 + @spells.pact.level)d8");
     expect(e.effects[0]).toMatchObject({ statuses: ["Prone"], activityMatch: "Smite" });
   });

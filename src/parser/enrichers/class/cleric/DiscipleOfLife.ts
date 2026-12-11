@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 export default class DiscipleOfLife extends DDBEnricherData {
 
@@ -17,12 +18,7 @@ export default class DiscipleOfLife extends DDBEnricherData {
         description: {
           chatFlavor: "Choose level of spell for scaling",
         },
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: "9",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "9" }),
         healing: DDBEnricherData.basicDamagePart({ bonus: "3", types: ["healing"], scalingMode: "whole", scalingFormula: "1" }),
       },
     };

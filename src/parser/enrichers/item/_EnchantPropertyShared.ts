@@ -1,3 +1,5 @@
+import { activityConsumption, activityUsesTarget } from "../data/ActivityShapes";
+
 /**
  * Building blocks shared by the property tables that ship as enchantments: the Arcana Unleashed
  * evolving-item properties (`_EvolvedItemProperties`) and the Dungeon Master's Guide artifact
@@ -47,10 +49,6 @@ export function dawnUses(max: number): I5eSystemLimitedUses {
 /** Consume one of the activity's own uses (an empty target is "this activity" in dnd5e). */
 export function ownUseConsumption(): Partial<I5eActivity> {
   return {
-    consumption: {
-      targets: [{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
-      scaling: { allowed: false, max: "" },
-      spellSlot: false,
-    },
+    consumption: activityConsumption({ targets: [activityUsesTarget()], spellSlot: false }),
   } as Partial<I5eActivity>;
 }

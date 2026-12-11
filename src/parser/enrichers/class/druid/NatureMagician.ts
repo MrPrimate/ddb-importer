@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class NatureMagician extends DDBEnricherData {
 
@@ -16,25 +17,14 @@ export default class NatureMagician extends DDBEnricherData {
       addScalingMode: "formula",
       addActivityConsume: true,
       additionalConsumptionTargets: [
-        {
-          type: "spellSlots",
-          value: "-1",
-          target: "2",
-          scaling: {
-            mode: "level",
-            formula: "2",
-          },
-        },
+        spellSlotTarget("2", "-1", { scalingMode: "level", scalingFormula: "2" }),
       ],
       data: {
         uses: foundry.utils.mergeObject({ override: true }, this.data.system.uses),
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: `@scale.${this.classIdentifier("Druid")}.wild-shape-uses`,
-          },
+        consumption: consumptionPatch({
+          scaling: `@scale.${this.classIdentifier("Druid")}.wild-shape-uses`,
           spellSlot: true,
-        },
+        }),
       },
     };
   }

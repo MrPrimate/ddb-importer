@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * School of Biomancy: casting a biomancy spell with a slot heals you or the target twice the spell's
@@ -17,10 +18,7 @@ export default class Biostimulation extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You cast a biomancy spell of 1st level or higher with a spell slot (heals you or the target)",
       data: {
-        consumption: {
-          targets: [],
-          scaling: { allowed: true, max: "9" },
-        },
+        consumption: consumptionPatch({ targets: [], scaling: "9" }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "2",
           types: ["healing"],

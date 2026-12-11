@@ -218,7 +218,7 @@ describe("Once-per-turn opt-in AC5e damage bonuses", () => {
     const restore = enricher.additionalActivities[3].build.consumptionOverride.targets;
     expect(restore).toEqual([
       { type: "itemUses", target: "", value: -1, scaling: { mode: "", formula: "" } },
-      { type: "attribute", value: "1", target: "spells.pact.value" },
+      { type: "attribute", target: "spells.pact.value", value: "1", scaling: { mode: "", formula: "" } },
     ]);
     expect(enricher.clearAutoEffects).toBe(true);
     expect(enricher.override.uses.max).toBe("1");

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * Apocalypse Sorcery: casting a Sorcerer spell with a slot can take one cost. Excessive deals Force
@@ -17,10 +17,7 @@ export default class ForbiddenMagic extends DDBEnricherData {
       activationType: "special",
       activationCondition: condition,
       data: {
-        consumption: {
-          targets: [],
-          scaling: { allowed: true, max: "9" },
-        },
+        consumption: consumptionPatch({ targets: [], scaling: "9" }),
         damage: {
           parts: [ForbiddenMagic.selfDamagePart(multiplier, damageType)],
         },

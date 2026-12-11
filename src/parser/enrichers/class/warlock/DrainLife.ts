@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, specialActivation } from "../../data/ActivityShapes";
+import { attributeTarget, consumptionPatch, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 export default class DrainLife extends DDBEnricherData {
 
@@ -63,19 +63,7 @@ export default class DrainLife extends DDBEnricherData {
                 }),
               ],
             },
-            consumption: {
-              targets: [
-                {
-                  type: "attribute",
-                  target: "spells.pact.value",
-                  value: "1",
-                  scaling: {
-                    mode: "",
-                    formula: "",
-                  },
-                },
-              ],
-            },
+            consumption: consumptionPatch({ targets: [attributeTarget("spells.pact.value")] }),
           },
         },
       },

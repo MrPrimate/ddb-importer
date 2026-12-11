@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave } from "../../data/ActivityShapes";
 
 export default class StrengthOfTheGrave extends DDBEnricherData {
 
@@ -16,14 +16,7 @@ export default class StrengthOfTheGrave extends DDBEnricherData {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        consumption: {
-          "targets": [],
-          "scaling": {
-            "allowed": true,
-            "max": "",
-          },
-          "spellSlot": true,
-        },
+        consumption: activityConsumption({ scaling: true }),
         save: activitySave({
           ability: ["cha"],
           dc: "5 + @scaling",

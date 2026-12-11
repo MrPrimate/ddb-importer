@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, specialActivation } from "../../data/ActivityShapes";
+import { activityConsumption, activitySave, itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
 
 export default class DivineBlessings extends DDBEnricherData {
 
@@ -45,17 +45,7 @@ export default class DivineBlessings extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           activationOverride: specialActivation("Kill an Aberration, Beast, Fiend, or Undead of CR 1/2 or higher with your sanctified blade"),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-            scaling: { allowed: false, max: "" },
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(-1)] }),
         },
       },
     ];

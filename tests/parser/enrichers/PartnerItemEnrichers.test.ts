@@ -2491,7 +2491,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", (
     expect(arcana.additionalConsumptionTargets).toEqual([{ type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level", formula: "" } }]);
     expect(arcana.data.consumption.scaling).toEqual({ allowed: true, max: "4" });
     expect(ob(ItemEnrichers.LiquidArcana, "Liquid Arcana").additionalActivities[0].overrides.additionalConsumptionTargets)
-      .toEqual([{ type: "attribute", target: "spells.pact.value", value: "-min(1,max(0,@spells.pact.max - @spells.pact.value)) * min(1,max(0,5 - @spells.pact.level))" }]);
+      .toEqual([{ type: "attribute", target: "spells.pact.value", value: "-min(1,max(0,@spells.pact.max - @spells.pact.value)) * min(1,max(0,5 - @spells.pact.level))", scaling: { mode: "", formula: "" } }]);
 
     expect(findSRDItemSummon("Liquid Cat")).toMatchObject({ activityName: "Pour", activationType: "bonus", profiles: [{ creature: "Cat" }] });
     expect(ob(ItemEnrichers.Mosspot, "Mosspot").activity.data.profiles[0].name).toBe("Mosslings#5322030");

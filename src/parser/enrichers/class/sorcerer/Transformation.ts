@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class Transformation extends DDBEnricherData {
 
@@ -29,23 +29,9 @@ export default class Transformation extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "-1",
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                target: "feat:sorcery-points",
-                value: "5",
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-            scaling: { allowed: false, max: "" },
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget("-1"), itemUsesTarget("5", "feat:sorcery-points")],
+          }),
         },
       },
     ];

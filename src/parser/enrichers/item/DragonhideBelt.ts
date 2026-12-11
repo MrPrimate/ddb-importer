@@ -1,7 +1,7 @@
 import { DDBSources, utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Dragonhide Belt (Fizban's Treasury of Dragons), the root and the +1 to +3 records: +1 to +3 to the
@@ -41,7 +41,7 @@ export default class DragonhideBelt extends DDBEnricherData {
       activationCondition: `Regain ki points equal to a roll of your Martial Arts die. The belt also adds +${this.bonus} to your ki features' save DCs (by hand)`,
       addItemConsume: true,
       additionalConsumptionTargets: [
-        { type: "itemUses", target: "feat:monks-focus", value: `-(@scale.${this.classIdentifier("Monk")}.die)` },
+        itemUsesTarget(`-(@scale.${this.classIdentifier("Monk")}.die)`, "feat:monks-focus"),
       ],
       targetType: "self",
       rangeSelf: true,

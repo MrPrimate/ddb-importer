@@ -1,6 +1,7 @@
 import DDBEnricherData from "./DDBEnricherData";
 import {
-  activityActivation, activityCheck, activitySave, instantDuration, selfRange, specialActivation, targetPatch,
+  activityActivation, activityCheck, activitySave, activityUsesTarget, consumptionPatch, instantDuration, selfRange,
+  specialActivation, targetPatch,
 } from "./ActivityShapes";
 
 /**
@@ -153,10 +154,7 @@ function placerUses({ uses }: IRegionPlacer): Partial<I5eActivity> {
   if (!uses) return {};
   return {
     uses,
-    consumption: {
-      targets: [{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
-      scaling: { allowed: false, max: "" },
-    },
+    consumption: consumptionPatch({ targets: [activityUsesTarget()], scaling: false }),
   };
 }
 

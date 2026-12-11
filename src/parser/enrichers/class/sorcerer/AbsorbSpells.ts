@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class AbsorbSpells extends DDBEnricherData {
 
@@ -11,12 +12,7 @@ export default class AbsorbSpells extends DDBEnricherData {
       name: "Regain Sorcery Points",
       activationType: "special",
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          value: "-1d4",
-          target: "feat:sorcery-points",
-          scaling: { allowed: false, max: "" },
-        },
+        itemUsesTarget("-1d4", "feat:sorcery-points"),
       ],
     };
   }

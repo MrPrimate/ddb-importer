@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * On finishing a Short Rest, regain Sorcery Points: 4 in 2014 (once per short rest), up to half the
@@ -17,24 +18,8 @@ export default class SorcerousRestoration extends DDBEnricherData {
       activationCondition: "When you finish a Short Rest",
       noConsumeTargets: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "Sorcery Points",
-          value: this.is2014 ? "-4" : `-(floor(@classes.${this.classIdentifier("Sorcerer")}.levels / 2))`,
-          scaling: {
-            mode: "",
-            formula: "",
-          },
-        },
-        {
-          type: "itemUses",
-          target: "",
-          value: "1",
-          scaling: {
-            mode: "",
-            formula: "",
-          },
-        },
+        itemUsesTarget(this.is2014 ? "-4" : `-(floor(@classes.${this.classIdentifier("Sorcerer")}.levels / 2))`, "Sorcery Points"),
+        itemUsesTarget(),
       ],
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityConsumption, consumptionPatch, itemUsesTarget, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class LayOnHands extends DDBEnricherData {
 
@@ -11,12 +11,7 @@ export default class LayOnHands extends DDBEnricherData {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: "@item.uses.max - @item.uses.spent",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "@item.uses.max - @item.uses.spent" }),
         healing: DDBEnricherData.basicDamagePart({ bonus: "1", types: ["healing"], scalingMode: "whole", scalingFormula: "1" }),
       },
     };
@@ -69,17 +64,7 @@ export default class LayOnHands extends DDBEnricherData {
         generateConsumption: true,
         generateRange: true,
         generateTarget: true,
-        consumptionOverride: {
-          targets: [
-            {
-              type: "itemUses",
-              target: "",
-              value: "5",
-              scaling: { mode: "", formula: "" },
-            },
-          ],
-          scaling: { allowed: false, max: "" },
-        },
+        consumptionOverride: activityConsumption({ targets: [itemUsesTarget("5")] }),
         rangeOverride: rangePatch({ units: "touch", value: "" }),
         targetOverride: targetPatch({
           type: "creature",

@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { actionActivation, activityActivation, limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, limitedUses, rangePatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024 and 2014 School of Transmutation): the DDB action that consumes the stone
@@ -100,7 +100,7 @@ export default class MasterTransmuter extends Generic {
         noConsumeTargets: true,
         addConsumptionScalingMax: "9",
         additionalConsumptionTargets: [
-          { type: "spellSlots", value: "1", target: "7", scaling: { mode: "level", formula: "" } },
+          spellSlotTarget("7", "1", { scalingMode: "level" }),
         ],
       },
     });

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { itemUsesTarget, rangePatch } from "../../data/ActivityShapes";
 
 export default class StealLuck extends DDBEnricherData {
 
@@ -23,12 +23,7 @@ export default class StealLuck extends DDBEnricherData {
       activationCondition: "A creature you can see within 30 feet is about to make a D20 Test with Advantage",
       addItemConsume: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "Jinx Points",
-          value: "-1",
-          scaling: { mode: "", formula: "" },
-        },
+        itemUsesTarget("-1", "Jinx Points"),
       ],
       data: {
         range: rangePatch({ units: "ft", value: "30" }),

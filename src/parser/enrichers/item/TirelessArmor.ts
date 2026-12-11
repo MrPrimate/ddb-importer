@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { attributeTarget } from "../data/ActivityShapes";
 
 /**
  * Tireless Armor (Northlands Worldbook), the root and each "Tireless <armor>" record (not the
@@ -20,7 +21,7 @@ export default class TirelessArmor extends DDBEnricherData {
       charges: "1",
     });
     foundry.utils.setProperty(negate, "overrides.additionalConsumptionTargets", [
-      { type: "attribute", target: "attributes.exhaustion", value: "1", scaling: { mode: "", formula: "" } },
+      attributeTarget("attributes.exhaustion"),
     ]);
     foundry.utils.setProperty(negate, "overrides.requireMagic", true);
     return [negate];

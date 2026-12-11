@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityActivation, activityDuration, activityRange, usesPatch } from "../data/ActivityShapes";
+import { activityActivation, activityDuration, activityRange, attributeTarget, usesPatch } from "../data/ActivityShapes";
 
 /**
  * Breakfast in a Bottle (Obojima: Tales from the Tall Grass): the brewer rolls a d4 for its servings,
@@ -39,7 +39,7 @@ export default class BreakfastInABottle extends DDBEnricherData {
         targetType: "self",
         rangeSelf: true,
         // a positive attribute cost subtracts, lowering the level by 1
-        additionalConsumptionTargets: [{ type: "attribute", target: "attributes.exhaustion", value: "1", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [attributeTarget("attributes.exhaustion")],
         data: { duration: activityDuration({ units: "day", value: "1" }) },
       }, {
         activationOverride: activityActivation({

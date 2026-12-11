@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { attributeTarget, limitedUses } from "../../data/ActivityShapes";
 
 export default class Tireless extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -25,15 +25,7 @@ export default class Tireless extends DDBEnricherData {
           activationCondition: "When you finish a short rest",
           addActivityConsume: true,
           additionalConsumptionTargets: [
-            {
-              type: "attribute",
-              value: "1",
-              target: "attributes.exhaustion",
-              scaling: {
-                mode: "",
-                formula: "",
-              },
-            },
+            attributeTarget("attributes.exhaustion"),
           ],
           data: {
             uses: limitedUses({

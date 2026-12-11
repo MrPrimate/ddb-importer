@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, spellSlotTarget, usesPatch } from "../../data/ActivityShapes";
 
 export default class SealedFate extends DDBEnricherData {
 
@@ -49,23 +49,10 @@ export default class SealedFate extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            scaling: { allowed: true, max: "6" },
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "4",
-                scaling: { mode: "level", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), spellSlotTarget("4", "1", { scalingMode: "level" })],
+            scaling: "6",
+          }),
         },
       },
     ];

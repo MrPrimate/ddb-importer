@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { consumptionPatch, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Shadowed Thieves' Tools (Abomination Vaults): in Dim Light or Darkness your shadow can work the tools
@@ -15,10 +16,8 @@ export default class ShadowedThievesTools extends DDBEnricherData {
       name: "Shadow Manipulation",
       activationCondition: "In Dim Light or Darkness, while the tools still have their dawn use: disable a trap or pick a lock as if you were up to 5 feet away from your true location",
       data: {
-        consumption: {
-          // spends nothing while the dawn use is there, and is refused (a cost of 1) once it is gone
-          targets: [{ type: "itemUses", target: "", value: "1 - min(1, @item.uses.value)", scaling: { mode: "", formula: "" } }],
-        },
+        // spends nothing while the dawn use is there, and is refused (a cost of 1) once it is gone
+        consumption: consumptionPatch({ targets: [itemUsesTarget("1 - min(1, @item.uses.value)")] }),
       },
     };
   }

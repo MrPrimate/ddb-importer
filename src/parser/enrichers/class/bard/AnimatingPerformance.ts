@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, limitedUses, spellSlotTarget, usesPatch } from "../../data/ActivityShapes";
 
 export default class AnimatingPerformance extends DDBEnricherData {
 
@@ -41,21 +41,10 @@ export default class AnimatingPerformance extends DDBEnricherData {
             activity: {
               id: "summonDanciItem1",
             },
-            consumption: {
-              targets: [
-                {
-                  type: "spellSlots",
-                  value: "1",
-                  target: "3",
-                  scaling: { mode: "level", formula: "" },
-                },
-              ],
-              scaling: {
-                allowed: true,
-                max: "",
-              },
-              spellSlot: true,
-            },
+            consumption: activityConsumption({
+              targets: [spellSlotTarget("3", "1", { scalingMode: "level" })],
+              scaling: true,
+            }),
             uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",

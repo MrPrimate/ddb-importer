@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 export default class SearingSunburst extends Generic {
 
@@ -12,13 +13,7 @@ export default class SearingSunburst extends Generic {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        consumption: {
-          spellSlot: true,
-          scaling: {
-            allowed: true,
-            max: "4",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "4", spellSlot: true }),
         damage: {
           parts: [
             Generic.basicDamagePart({

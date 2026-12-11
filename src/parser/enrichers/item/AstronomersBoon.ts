@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { actionActivation, activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Astronomer's Boon (The Griffon's Saddlebag: Book Two): with a constellation found in the night sky
@@ -26,7 +26,7 @@ export default class AstronomersBoon extends DDBEnricherData {
     const reads = AstronomersBoon.CONSTELLATIONS.map(([constellation, stars]) => itemActivity(`Read ${constellation}`, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
       noConsumeTargets: false,
       // gives the stars back to the pool, which is empty after dusk
-      additionalConsumptionTargets: [{ type: "itemUses", target: "", value: `-${stars}`, scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [itemUsesTarget(`-${stars}`)],
       data: {
         duration: instantDuration(),
       },

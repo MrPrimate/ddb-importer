@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityConsumption, rangePatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class IntertwinedFate extends DDBEnricherData {
 
@@ -24,21 +24,10 @@ export default class IntertwinedFate extends DDBEnricherData {
             }),
           ],
         },
-        consumption: {
-          targets: [
-            {
-              type: "spellSlots",
-              value: "1",
-              target: "1",
-              scaling: { mode: "level", formula: "" },
-            },
-          ],
-          scaling: {
-            allowed: true,
-            max: "",
-          },
-          spellSlot: true,
-        },
+        consumption: activityConsumption({
+          targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+          scaling: true,
+        }),
         range: rangePatch({ units: "ft", value: "30" }),
       },
     };

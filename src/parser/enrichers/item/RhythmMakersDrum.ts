@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 export default class RhythmMakersDrum extends DDBEnricherData {
 
@@ -12,7 +13,7 @@ export default class RhythmMakersDrum extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       activationCondition: "While holding the drum; only when you have an expended use of Bardic Inspiration",
-      additionalConsumptionTargets: [{ type: "itemUses", target: "feat:bardic-inspiration", value: "-1" }],
+      additionalConsumptionTargets: [itemUsesTarget("-1", "feat:bardic-inspiration")],
     };
   }
 

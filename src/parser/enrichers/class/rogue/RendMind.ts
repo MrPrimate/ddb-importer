@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class RendMind extends DDBEnricherData {
 
@@ -55,22 +55,9 @@ export default class RendMind extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "3",
-                target: "Psionic Power",
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), itemUsesTarget("3", "Psionic Power")],
+          }),
         },
       },
     ];

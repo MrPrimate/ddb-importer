@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activitySave, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, activityUsesTarget, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * A multi-property helm. The parser's single save is the closest match for the beams released
@@ -38,7 +38,7 @@ export default class HelmOfBrilliance extends DDBEnricherData {
       if (!gem) continue;
       activity.uses = { spent: 0, max: `${gem.dice * 10}`, recovery: [] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        activityUsesTarget(),
       ]);
     }
     // all four take an action, so the override only adds the condition

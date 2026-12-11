@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityConsumption, hitDiceTarget } from "../data/ActivityShapes";
 
 export default class FueledSpellfire extends DDBEnricherData {
   override get activity(): IDDBActivityData {
@@ -12,24 +13,10 @@ export default class FueledSpellfire extends DDBEnricherData {
           // the largest run out
           formula: "@consumed.hd",
         },
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: "2",
-          },
-          spellSlot: true,
-          targets: [
-            {
-              type: "hitDice",
-              value: "1",
-              target: "largest",
-              scaling: {
-                mode: "amount",
-                formula: "",
-              },
-            },
-          ],
-        },
+        consumption: activityConsumption({
+          targets: [hitDiceTarget("largest", "1", { scalingMode: "amount" })],
+          scaling: "2",
+        }),
       },
     };
   }

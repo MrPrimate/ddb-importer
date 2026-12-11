@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, activityRoll, feetRange, limitedUses, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, activityUsesTarget, feetRange, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shroud of Ending (Humblewood Tales): DDB's Blessings of Tyton (+2 AC and saves, poison and disease
@@ -58,7 +58,7 @@ export default class ShroudOfEnding extends DDBEnricherData {
     foundry.utils.setProperty(step, "overrides.data.uses", { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] });
     // free while the use is there, refused once a 1 has spent it
     foundry.utils.setProperty(step, "overrides.data.consumption", {
-      targets: [{ type: "activityUses", target: "", value: "1 - min(1, @activity.uses.value)", scaling: { mode: "", formula: "" } }],
+      targets: [activityUsesTarget("1 - min(1, @activity.uses.value)")],
       scaling: { allowed: false, max: "" },
     });
     const roll = itemFeature("Night's Shadow", {

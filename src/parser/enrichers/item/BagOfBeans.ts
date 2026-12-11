@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, limitedUses, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, activityUsesTarget, consumptionPatch, itemUsesTarget, limitedUses, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Dump Beans is the primary save: a 10 ft sphere of 5d4 damage (fire in 2014, force in 2024),
@@ -88,12 +88,7 @@ export default class BagOfBeans extends DDBEnricherData {
               chatFlavor: "3d4 dry beans found in bag.",
             },
             // a negative consumption ADDS uses, so rolling this sets the bag's bean count
-            consumption: {
-              targets: [
-                { type: "itemUses", value: "-3d4", target: "", scaling: {} },
-                { type: "activityUses", value: "1", scaling: {} },
-              ],
-            },
+            consumption: consumptionPatch({ targets: [itemUsesTarget("-3d4"), activityUsesTarget()] }),
             uses: limitedUses({
               max: "1",
             }),
@@ -124,11 +119,7 @@ export default class BagOfBeans extends DDBEnricherData {
             description: {
               chatFlavor: "The bean produces an effect 1 minute later; roll on the Bag of Beans table.",
             },
-            consumption: {
-              targets: [
-                { type: "itemUses", value: "1", target: "" },
-              ],
-            },
+            consumption: consumptionPatch({ targets: [itemUsesTarget()] }),
             target: targetPatch({
               type: "space",
               count: "1",

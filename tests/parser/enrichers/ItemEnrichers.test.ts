@@ -5222,7 +5222,7 @@ describe("Tasha's Cauldron of Everything item pass (2026-12-01)", () => {
 
   it("spends the foci's daily uses and words the spellbook study by school", () => {
     expect(named(ItemEnrichers.BloodwellVial, "Test Vial").activity.additionalConsumptionTargets)
-      .toEqual([{ type: "itemUses", target: "feat:sorcery-points", value: "-5" }]);
+      .toEqual([{ type: "itemUses", target: "feat:sorcery-points", value: "-5", scaling: { mode: "", formula: "" } }]);
     expect(named(ItemEnrichers.HeartWeaversPrimer, "Test Book").additionalActivities[0].overrides.activationCondition)
       .toContain("with an enchantment spell");
     expect(named(ItemEnrichers.CrystallineChronicle, "Test Crystal").additionalActivities[0].overrides.activationCondition)
@@ -5485,7 +5485,7 @@ describe("Fizban's Treasury of Dragons item pass (2026-12-01)", () => {
     });
     expect(belt.bonus).toBe("2");
     expect(belt.activity.name).toBe("Regain Ki");
-    expect(belt.activity.additionalConsumptionTargets).toEqual([{ type: "itemUses", target: "feat:monks-focus", value: "-(@scale.monk.die)" }]);
+    expect(belt.activity.additionalConsumptionTargets).toEqual([{ type: "itemUses", target: "feat:monks-focus", value: "-(@scale.monk.die)", scaling: { mode: "", formula: "" } }]);
     expect(belt.override).toMatchObject({ replaceActivityUses: true, uses: { max: "1" } });
     expect(belt.additionalActivities).toBeNull();
   });

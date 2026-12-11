@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class BloodiedButUnbowed extends DDBEnricherData {
 
@@ -9,11 +10,7 @@ export default class BloodiedButUnbowed extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "moxie",
-          value: "-@scale.pugilist.moxie",
-        },
+        itemUsesTarget("-@scale.pugilist.moxie", "moxie"),
       ],
       data: {
         healing: DDBEnricherData.basicDamagePart({

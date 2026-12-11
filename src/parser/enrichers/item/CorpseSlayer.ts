@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Corpse Slayer (Explorer's Guide to Wildemount), one record per weapon: +1 (DDB's modifiers). A hit
@@ -52,7 +52,7 @@ export default class CorpseSlayer extends DDBEnricherData {
       if (spendShot) {
         attack.consumption = {
           ...attack.consumption,
-          targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
+          targets: [itemUsesTarget()],
         } as I5eActivity["consumption"];
       }
     }

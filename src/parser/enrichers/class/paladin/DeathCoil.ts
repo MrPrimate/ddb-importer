@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, bonusActivation, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, consumptionPatch, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Death Coil (World of Warcraft Death Knight and Oath of the Ebon Blade, replacing Lay On Hands): a
@@ -14,11 +14,9 @@ export default class DeathCoil extends DDBEnricherData {
     return this.hasClassFeature({ featureName: "Improved Death Coil" });
   }
 
-  get #scaling(): { allowed: boolean; max: string } {
-    return {
-      allowed: true,
-      max: "clamp(max(@abilities.cha.mod, 1), 1, @item.uses.value)",
-    };
+  /** The consumption slider's maximum: spend up to your Charisma modifier in uses (at least 1). */
+  get #scalingMax(): string {
+    return "clamp(max(@abilities.cha.mod, 1), 1, @item.uses.value)";
   }
 
   override get type(): IDDBActivityType | null {
@@ -34,9 +32,7 @@ export default class DeathCoil extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: rangePatch({ units: "ft", value: "60" }),
-        consumption: {
-          scaling: this.#scaling,
-        },
+        consumption: consumptionPatch({ scaling: this.#scalingMax }),
         save: activitySave({
           ability: ["con"],
           calculation: "cha",
@@ -90,9 +86,7 @@ export default class DeathCoil extends DDBEnricherData {
           addItemConsume: true,
           addScalingMode: "amount",
           data: {
-            consumption: {
-              scaling: this.#scaling,
-            },
+            consumption: consumptionPatch({ scaling: this.#scalingMax }),
           },
         },
       },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, hitDiceTarget } from "../../data/ActivityShapes";
 
 export default class InvocationLifedrinker extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -55,23 +55,7 @@ export default class InvocationLifedrinker extends DDBEnricherData {
             customFormula: `@consumed.hd + (max(1,@abilities.con.mod))`,
             type: "healing",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "hitDice",
-                target: size.toLowerCase(),
-                value: 1,
-                scaling: {
-                  mode: "",
-                  formula: "",
-                },
-              },
-            ],
-            scaling: {
-              allowed: false,
-              max: "",
-            },
-          },
+          consumptionOverride: activityConsumption({ targets: [hitDiceTarget(size.toLowerCase(), 1)] }),
         },
       };
     });

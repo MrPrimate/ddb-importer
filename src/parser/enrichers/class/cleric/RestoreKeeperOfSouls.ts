@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, itemUsesTarget, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class RestoreKeeperOfSouls extends DDBEnricherData {
 
@@ -11,23 +12,10 @@ export default class RestoreKeeperOfSouls extends DDBEnricherData {
       targetType: "self",
       activationType: "none",
       data: {
-        consumption: {
-          scaling: { allowed: true, max: "4" },
-          targets: [
-            {
-              type: "itemUses",
-              target: "",
-              value: -1,
-              scaling: { mode: "", formula: "" },
-            },
-            {
-              type: "spellSlots",
-              value: "1",
-              target: "6",
-              scaling: { mode: "level", formula: "" },
-            },
-          ],
-        },
+        consumption: consumptionPatch({
+          targets: [itemUsesTarget(-1), spellSlotTarget("6", "1", { scalingMode: "level" })],
+          scaling: "4",
+        }),
       },
     };
   }

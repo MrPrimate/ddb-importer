@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 export default class VampiricBite extends DDBEnricherData {
 
@@ -54,13 +55,7 @@ export default class VampiricBite extends DDBEnricherData {
               customFormula: "@scaling",
               type: "healing",
             }),
-            consumption: {
-              scaling: {
-                allowed: true,
-                max: "20",
-              },
-              spellSlot: true,
-            },
+            consumption: consumptionPatch({ scaling: "20", spellSlot: true }),
           },
         },
       },

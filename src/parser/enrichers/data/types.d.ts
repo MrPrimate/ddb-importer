@@ -300,6 +300,32 @@ global {
     visible?: boolean;
   }
 
+  /**
+   * A consumption target's own scaling: `scalingMode` "amount" spends more of it, "level" spends a
+   * higher slot or a larger die; `scalingFormula` overrides how much each step spends.
+   */
+  interface IConsumeTargetScalingShape {
+    scalingMode?: "" | "amount" | "level" | string;
+    scalingFormula?: string;
+  }
+
+  /** One consumption target: `target` is blank for the activity's or item's own uses, `value` "1" by default. */
+  interface IConsumeTargetShape extends IConsumeTargetScalingShape {
+    type: "activityUses" | "itemUses" | "material" | "hitDice" | "spellSlots" | "attribute";
+    target?: string;
+    value?: string | number;
+  }
+
+  /**
+   * A consumption block. `scaling` is the slider that spends more: false (or absent) none, true with
+   * no maximum, a formula ("9") up to that maximum. `spellSlot` is dnd5e's "consume a spell slot" toggle.
+   */
+  interface IActivityConsumptionShape {
+    targets?: I5eConsumptionTarget[];
+    scaling?: boolean | string;
+    spellSlot?: boolean;
+  }
+
   /** An area template's fields, each optional: the shape activityTemplate() and templatePatch() take. */
   type TActivityTemplateShape = NonNullable<I5eSystemTargetData["template"]>;
 

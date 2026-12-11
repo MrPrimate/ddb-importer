@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { consumptionPatch, hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * LotR Defiance: as a bonus action, spend one Hit Die to heal yourself, rolled as a short rest Hit
@@ -23,10 +24,7 @@ export default class Defiance extends DDBEnricherData {
           customFormula: "max(0, @consumed.hd + @abilities.con.mod)",
           types: ["healing"],
         }),
-        consumption: {
-          targets: [{ type: "hitDice", target: "largest", value: "1", scaling: { mode: "", formula: "" } }],
-          scaling: { allowed: false, max: "" },
-        },
+        consumption: consumptionPatch({ targets: [hitDiceTarget("largest")], scaling: false }),
       },
     };
   }

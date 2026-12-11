@@ -1,4 +1,5 @@
 import ExtinguishUndead from "./ExtinguishUndead";
+import { spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Death's Master (Necromancer, AU 2024): the "Extinguish Undead: Spell Slot" DDB action, used
@@ -16,7 +17,7 @@ export default class ExtinguishUndeadSpellSlot extends ExtinguishUndead {
       activationCondition: "An Undead you don't control drops to 0 HP; roll d6s equal to half its unexpended Hit Dice",
       addConsumptionScalingMax: "9",
       additionalConsumptionTargets: [
-        { type: "spellSlots", value: "1", target: "5", scaling: { mode: "level", formula: "" } },
+        spellSlotTarget("5", "1", { scalingMode: "level" }),
       ],
     };
   }

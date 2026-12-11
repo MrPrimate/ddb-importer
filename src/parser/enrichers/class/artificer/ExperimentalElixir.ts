@@ -1,6 +1,6 @@
 import { DDBCompendiumFolders, DDBItemImporter, utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { bonusActivation, limitedUses, rollPatch } from "../../data/ActivityShapes";
+import { bonusActivation, consumptionPatch, limitedUses, rollPatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 interface IElixirDetail {
   roll: string;
@@ -598,17 +598,10 @@ export default class ExperimentalElixir extends DDBEnricherData {
             restrictions: {
               type: "consumable",
             },
-            consumption: {
-              scaling: { allowed: true, max: "9" },
-              targets: [
-                {
-                  type: "spellSlots",
-                  value: "1",
-                  target: "1",
-                  scaling: { mode: "level", formula: "" },
-                },
-              ],
-            },
+            consumption: consumptionPatch({
+              targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+              scaling: "9",
+            }),
           },
         },
       },

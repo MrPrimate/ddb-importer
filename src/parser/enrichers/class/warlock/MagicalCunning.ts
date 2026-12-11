@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { attributeTarget } from "../../data/ActivityShapes";
 
 /**
  * The 1 minute rite regains half the Pact Magic slots; from Warlock 20 Eldritch Master makes it
@@ -23,11 +24,7 @@ export default class MagicalCunning extends DDBEnricherData {
       targetType: "self",
       activationType: "minute",
       additionalConsumptionTargets: [
-        {
-          type: "attribute",
-          value: "-(ceil(@spells.pact.max / 2))",
-          target: "spells.pact.value",
-        },
+        attributeTarget("spells.pact.value", "-(ceil(@spells.pact.max / 2))"),
       ],
       data: {
         visibility: { identifier: this.warlock, level: { min: null, max: MagicalCunning.MASTER_LEVEL - 1 } },
@@ -53,11 +50,7 @@ export default class MagicalCunning extends DDBEnricherData {
           noConsumeTargets: true,
           addItemConsume: true,
           additionalConsumptionTargets: [
-            {
-              type: "attribute",
-              value: "-@spells.pact.max",
-              target: "spells.pact.value",
-            },
+            attributeTarget("spells.pact.value", "-@spells.pact.max"),
           ],
           data: {
             visibility: { identifier: this.warlock, level: { min: MagicalCunning.MASTER_LEVEL, max: null } },

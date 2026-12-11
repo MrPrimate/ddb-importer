@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
-import { permanentDuration, specialRange } from "../data/ActivityShapes";
+import { hitDiceTarget, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Hungry weapons (Exploring Eberron), every weapon record and DDB's "Hungry Weapon" root. Bond is a
@@ -25,7 +25,7 @@ export default class HungryWeapon extends WeaponProperties {
     foundry.utils.setProperty(drain, "overrides.noConsumeTargets", false);
     foundry.utils.setProperty(drain, "build.generateConsumption", true);
     foundry.utils.setProperty(drain, "build.consumptionOverride", {
-      targets: [{ type: "hitDice", target: size.toLowerCase(), value: "1", scaling: { mode: "", formula: "" } }],
+      targets: [hitDiceTarget(size.toLowerCase())],
       scaling: { allowed: false, max: "" },
     });
     return drain;

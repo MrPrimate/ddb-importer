@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemText } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { activityUsesTarget, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Starmetal Solar Axe: in its fused Greataxe state, flames on the axe shed Bright Light in a 20
@@ -68,7 +68,7 @@ export default class StarmetalSolarAxe extends DDBEnricherData {
           activity.uses = { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll" }] } as I5eActivity["uses"];
           activity.consumption = {
             ...(activity.consumption ?? {}),
-            targets: [{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
+            targets: [activityUsesTarget()],
           } as I5eActivity["consumption"];
         }
       },

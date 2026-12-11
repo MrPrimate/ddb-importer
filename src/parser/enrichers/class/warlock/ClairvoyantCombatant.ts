@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, attributeTarget, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class ClairvoyantCombatant extends DDBEnricherData {
 
@@ -23,21 +23,9 @@ export default class ClairvoyantCombatant extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "attribute",
-                value: "1",
-                target: "spells.pact.value",
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), attributeTarget("spells.pact.value")],
+          }),
         },
       },
     ];

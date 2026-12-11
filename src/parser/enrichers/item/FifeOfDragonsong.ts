@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, itemUsesTarget, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Fife of Dragonsong: a hit deals an extra 1d6 thunder. Dragonsong spends a use of Bardic
@@ -51,7 +51,7 @@ export default class FifeOfDragonsong extends WeaponProperties {
         overrides: {
           ...song.overrides,
           additionalConsumptionTargets: [
-            { type: "itemUses", target: "feat:bardic-inspiration", value: "1", scaling: { mode: "", formula: "" } },
+            itemUsesTarget("1", "feat:bardic-inspiration"),
           ],
         },
       },

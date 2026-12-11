@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityUsesTarget, instantDuration, itemUsesTarget, selfRange } from "../data/ActivityShapes";
 
 /**
  * The Whispering Reeds (Abomination Vaults): 7 charges, all at dusk, and Confusion, Fear, Phantasmal
@@ -72,7 +72,7 @@ export default class TheWhisperingReeds extends DDBEnricherData {
               override: true,
             } as I5eActivity["activation"];
             foundry.utils.setProperty(activity, "consumption.targets", [
-              { type: "itemUses", target: "", value: "2", scaling: { mode: "", formula: "" } },
+              itemUsesTarget("2"),
             ]);
             foundry.utils.setProperty(activity, "damage.onSave", "half");
             activity.duration = inst;
@@ -94,7 +94,7 @@ export default class TheWhisperingReeds extends DDBEnricherData {
             foundry.utils.setProperty(activity, "damage.onSave", "half");
             activity.uses = { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] } as I5eActivity["uses"];
             foundry.utils.setProperty(activity, "consumption.targets", [
-              { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+              activityUsesTarget(),
             ]);
             activity.duration = { value: "1", units: "minute", special: "", override: true } as I5eActivity["duration"];
           } else if ((/Curse/).test(activity.name ?? "")) {

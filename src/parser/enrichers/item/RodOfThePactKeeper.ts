@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { attributeTarget } from "../data/ActivityShapes";
 
 export default class RodOfThePactKeeper extends DDBEnricherData {
 
@@ -13,11 +14,7 @@ export default class RodOfThePactKeeper extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       additionalConsumptionTargets: [
-        {
-          type: "attribute",
-          target: "spells.pact.value",
-          value: "-min(1,max(0,@spells.pact.max - @spells.pact.value))",
-        },
+        attributeTarget("spells.pact.value", "-min(1,max(0,@spells.pact.max - @spells.pact.value))"),
       ],
     };
   }
@@ -38,11 +35,7 @@ export default class RodOfThePactKeeper extends DDBEnricherData {
         addItemConsume: true,
         activationCondition: `Regain one expended level ${level} slot you possess`,
         additionalConsumptionTargets: [
-          {
-            type: "attribute",
-            target: `spells.spell${level}.value`,
-            value: `-min(1,max(0,@spells.spell${level}.max - @spells.spell${level}.value))`,
-          },
+          attributeTarget(`spells.spell${level}.value`, `-min(1,max(0,@spells.spell${level}.max - @spells.spell${level}.value))`),
         ],
       });
     });

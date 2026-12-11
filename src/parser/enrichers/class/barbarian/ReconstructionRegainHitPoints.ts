@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, hitDiceTarget } from "../../data/ActivityShapes";
 
 /**
  * Path of the Experiment Reconstruction serum: on activation and at the start of each turn, spend a
@@ -34,10 +34,7 @@ export default class ReconstructionRegainHitPoints extends DDBEnricherData {
           customFormula: `max(1, @consumed.hd + @abilities.con.mod)`,
           types: ["healing"],
         }),
-        consumptionOverride: {
-          targets: [{ type: "hitDice", target: size.toLowerCase(), value: "1", scaling: { mode: "", formula: "" } }],
-          scaling: { allowed: false, max: "" },
-        },
+        consumptionOverride: activityConsumption({ targets: [hitDiceTarget(size.toLowerCase())] }),
       },
     }));
   }

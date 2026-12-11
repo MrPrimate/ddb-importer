@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemActivity } from "./_ItemActivities";
-import { durationPatch, instantDuration, specialRange } from "../data/ActivityShapes";
+import { durationPatch, hitDiceTarget, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Crown of the Wrath Bringer (Bigby Presents: Glory of the Giants): when you hit a creature with an
@@ -23,12 +23,7 @@ export default class CrownOfTheWrathBringer extends DDBEnricherData {
         activationType: "special",
         activationCondition: "You hit a creature with an attack roll",
         noConsumeTargets: true,
-        additionalConsumptionTargets: [{
-          type: "hitDice",
-          target: "largest",
-          value: "1",
-          scaling: { mode: "", formula: "" },
-        } as I5eConsumptionTarget],
+        additionalConsumptionTargets: [hitDiceTarget("largest") as I5eConsumptionTarget],
         targetType: "creature",
         targetCount: "1",
         data: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
-import { activityDuration, activityRoll, feetRange, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, hitDiceTarget, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shadowscale Shroud (The Griffon's Saddlebag: Book Two), +2 scale mail with necrotic resistance and
@@ -43,7 +43,7 @@ export default class ShadowscaleShroud extends DDBEnricherData {
     });
     foundry.utils.mergeObject(strained.overrides as object, {
       noConsumeTargets: false,
-      additionalConsumptionTargets: [{ type: "hitDice", target: "largest", value: "6", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [hitDiceTarget("largest", "6")],
     });
     return [
       strained,

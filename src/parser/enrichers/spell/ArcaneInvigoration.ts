@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * The Magus Class. Roll and expend up to two Hit Dice (one more per slot level above 2) for
@@ -12,7 +13,7 @@ export default class ArcaneInvigoration extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       additionalConsumptionTargets: [
-        { type: "hitDice", target: size, value: "2", scaling: { mode: "amount", formula: "1" } },
+        hitDiceTarget(size, "2", { scalingMode: "amount", scalingFormula: "1" }),
       ],
       data: {
         healing: DDBEnricherData.basicDamagePart({

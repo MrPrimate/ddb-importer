@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, durationPatch, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, durationPatch, itemUsesTarget, limitedUses } from "../../data/ActivityShapes";
 
 export default class TranceOfOrder extends DDBEnricherData {
 
@@ -35,22 +35,9 @@ export default class TranceOfOrder extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "5",
-                target: "feat:sorcery-points",
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), itemUsesTarget("5", "feat:sorcery-points")],
+          }),
         },
       },
     ];

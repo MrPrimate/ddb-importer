@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * Valda's Spire Player Pack 2 Metabolistic Magic, the "Vital Fuel" DDB action: once per Long Rest,
@@ -14,7 +15,7 @@ export default class VitalFuel extends DDBEnricherData {
       activationCondition: "Recover spell slots with a combined level up to the Hit Point Dice expended",
       addConsumptionScalingMax: "@prof",
       additionalConsumptionTargets: [
-        { type: "hitDice", target: "smallest", value: "1", scaling: { mode: "amount", formula: "" } },
+        hitDiceTarget("smallest", "1", { scalingMode: "amount" }),
       ],
     };
   }

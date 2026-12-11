@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * The Magus Class cantrip. The caster expends and rolls Hit Dice and the touched creature regains
@@ -13,7 +14,7 @@ export default class GiveLife extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       additionalConsumptionTargets: [
-        { type: "hitDice", target: size, value: GiveLife.CANTRIP_DICE, scaling: { mode: "", formula: "" } },
+        hitDiceTarget(size, GiveLife.CANTRIP_DICE),
       ],
       data: {
         healing: DDBEnricherData.basicDamagePart({

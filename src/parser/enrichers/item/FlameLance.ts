@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { itemUsesTarget, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Flame Lance (Dungeons of Drakkenheim): a +1 lance (DDB's) with a 5-charge tank (DDB's) that
@@ -33,7 +33,7 @@ export default class FlameLance extends DDBEnricherData {
     for (const activity of Object.values(activities)) {
       if (activity.type !== "cast" || !(activity.name ?? "").startsWith(FlameLance.SPELL)) continue;
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "amount", formula: "" } },
+        itemUsesTarget("1", "", { scalingMode: "amount" }),
       ]);
       foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "@item.uses.value" });
       // a cast can carry a per-spell use of its own; the charges are the only cost

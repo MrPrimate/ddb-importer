@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, specialActivation } from "../../data/ActivityShapes";
+import { activityActivation, specialActivation, spellSlotTarget } from "../../data/ActivityShapes";
 
 const CONVERT_LEVELS = [1, 2, 3, 4];
 const RECOVER: { level: number; cost: number; monkLevel: number }[] = [
@@ -47,7 +47,7 @@ export default class MysticFocus extends DDBEnricherData {
         itemConsumeTargetName: "Monk's Focus",
         itemConsumeValue: `-${level}`,
         additionalConsumptionTargets: [
-          { type: "spellSlots", value: "1", target: `${level}`, scaling: { mode: "", formula: "" } },
+          spellSlotTarget(`${level}`),
         ],
       },
     }));
@@ -68,7 +68,7 @@ export default class MysticFocus extends DDBEnricherData {
         itemConsumeTargetName: "Monk's Focus",
         itemConsumeValue: `${cost}`,
         additionalConsumptionTargets: [
-          { type: "spellSlots", value: "-1", target: `${level}`, scaling: { mode: "", formula: "" } },
+          spellSlotTarget(`${level}`, "-1"),
         ],
       },
     }));

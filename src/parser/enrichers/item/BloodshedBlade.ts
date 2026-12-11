@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, weaponDamageBonus, weaponDamageEnchantment, weaponRange } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * Bloodshed Blade (Bigby Presents: Glory of the Giants), the five swords (the hint; DDB's
@@ -19,12 +19,7 @@ export default class BloodshedBlade extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.isWeapon) return [];
-    const hitDie = (scaling: boolean): I5eConsumptionTarget => ({
-      type: "hitDice",
-      target: "largest",
-      value: "1",
-      scaling: { mode: scaling ? "amount" : "", formula: "" },
-    } as I5eConsumptionTarget);
+    const hitDie = (scaling: boolean): I5eConsumptionTarget => (hitDiceTarget("largest", "1", { scalingMode: scaling ? "amount" : "" }) as I5eConsumptionTarget);
     const types = (this.data.system as { damage?: { base?: { types?: string[] } } }).damage?.base?.types ?? [];
     return [
       itemActivity("Invoke the Rune", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

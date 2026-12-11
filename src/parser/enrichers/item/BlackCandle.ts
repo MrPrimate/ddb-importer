@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escalatingCurseSave, itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { consumptionPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Black Candle (The Crooked Moon Part One).
@@ -40,7 +40,7 @@ export default class BlackCandle extends DDBEnricherData {
         noeffect: true,
         data: {
           duration: instantDuration(),
-          consumption: { scaling: { allowed: true, max: "2" } },
+          consumption: consumptionPatch({ scaling: "2" }),
         } as Partial<I5eActivity>,
       }),
     ];

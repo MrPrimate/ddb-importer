@@ -1,7 +1,7 @@
 import Generic from "./Generic";
 import DDBEnricherData from "../data/DDBEnricherData";
 import DDBDataUtils from "../../lib/DDBDataUtils";
-import { specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityConsumption, hitDiceTarget, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Aberrant Dragonmark. The 2014 Eberron feat spends Hit Dice for temporary hit points; the 2024
@@ -102,7 +102,7 @@ export default class AbberantDragonmark extends Generic {
         rangeValue: 30,
         addItemConsume: true,
         additionalConsumptionTargets: [
-          { type: "hitDice", target: surge.target, value: 1 },
+          hitDiceTarget(surge.target, 1),
         ],
       },
     }));
@@ -132,23 +132,10 @@ export default class AbberantDragonmark extends Generic {
             denomination: die,
             type: "temphp",
           }),
-          consumptionOverride: {
+          consumptionOverride: activityConsumption({
+            targets: [hitDiceTarget(`d${die}`, 1, { scalingMode: "amount", scalingFormula: "1" })],
             spellSlot: false,
-            scaling: {
-              allowed: false,
-            },
-            targets: [
-              {
-                type: "hitDice",
-                target: `d${die}`,
-                value: 1,
-                scaling: {
-                  mode: "amount",
-                  formula: "1",
-                },
-              },
-            ],
-          },
+          }),
         },
       };
     });

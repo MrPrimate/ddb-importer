@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { attributeTarget } from "../../data/ActivityShapes";
 
 /**
  * 2014: a 1 minute entreaty regains all Pact Magic slots, once per Long Rest. 2024: the feature
@@ -20,11 +21,7 @@ export default class EldritchMaster extends DDBEnricherData {
       targetType: "self",
       activationType: "minute",
       additionalConsumptionTargets: [
-        {
-          type: "attribute",
-          value: "-@spells.pact.max",
-          target: "spells.pact.value",
-        },
+        attributeTarget("spells.pact.value", "-@spells.pact.max"),
       ],
     };
   }

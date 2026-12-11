@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemUses, optinSkillAdvantage, setItemCastDetails } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Wand of Shadows (Book of Ebon Tides): Advantage on Stealth checks against creatures that rely on
@@ -33,7 +34,7 @@ export default class WandOfShadows extends DDBEnricherData {
       if (activity.type !== "cast" || itemCastSpellName(activity) !== WandOfShadows.SPELL) continue;
       // each further charge raises the spell a level, as dnd5e casts at the spell's level plus the scaling
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "amount", formula: "1" } },
+        itemUsesTarget("1", "", { scalingMode: "amount", scalingFormula: "1" }),
       ]);
       // the dialog's scaling value counts the base charge, so all 5 charges is a value of 5
       foundry.utils.setProperty(activity, "consumption.scaling", { allowed: true, max: "5" });

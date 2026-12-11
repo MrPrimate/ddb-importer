@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class ArcaneWard extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -94,15 +94,7 @@ export default class ArcaneWard extends DDBEnricherData {
           rangeSelf: true,
           activationType: "bonus",
           additionalConsumptionTargets: [
-            {
-              type: "spellSlots",
-              value: "1",
-              target: "1",
-              scaling: {
-                mode: "level",
-                formula: "",
-              },
-            },
+            spellSlotTarget("1", "1", { scalingMode: "level" }),
           ],
         },
       });

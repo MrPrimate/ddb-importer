@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityConsumption, activityUsesTarget, itemUsesTarget, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
 
 export default class WildResurgence extends DDBEnricherData {
 
@@ -20,12 +20,7 @@ export default class WildResurgence extends DDBEnricherData {
       // a spell slot of any level
       addConsumptionScalingMax: "9",
       additionalConsumptionTargets: [
-        {
-          type: "spellSlots",
-          value: "1",
-          target: "1",
-          scaling: { mode: "level", formula: "" },
-        },
+        spellSlotTarget("1", "1", { scalingMode: "level" }),
       ],
     };
   }
@@ -49,30 +44,10 @@ export default class WildResurgence extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           generateUses: true,
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: 1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "activityUses",
-                target: "",
-                value: 1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "-1",
-                target: "1",
-                scaling: {},
-              },
-            ],
-            // always a level 1 slot
-            scaling: { allowed: false, max: "" },
-          },
+          // always a level 1 slot: no scaling
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(1), activityUsesTarget(1), spellSlotTarget("1", "-1")],
+          }),
           targetOverride: targetPatch({
             type: "self",
             count: "1",

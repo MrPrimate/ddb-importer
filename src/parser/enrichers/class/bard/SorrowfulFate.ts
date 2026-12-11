@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class SorrowfulFate extends DDBEnricherData {
 
@@ -14,12 +15,7 @@ export default class SorrowfulFate extends DDBEnricherData {
       // once per short or long rest, and it also spends a Bardic Inspiration use
       addItemConsume: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "feat:bardic-inspiration",
-          value: "1",
-          scaling: { mode: "", formula: "" },
-        },
+        itemUsesTarget("1", "feat:bardic-inspiration"),
       ],
       data: {
         damage: {

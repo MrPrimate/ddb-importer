@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { hitDiceTarget, instantDuration, itemUsesTarget, selfRange } from "../data/ActivityShapes";
 
 /**
  * Bauble of True Blood (World of Warcraft: Icecrown Citadel): 9 charges, 1d6 at dawn (DDB's). Cure
@@ -25,8 +25,8 @@ export default class BaubleOfTrueBlood extends DDBEnricherData {
       // charge refund clamps at full); a scaling formula, as dnd5e's default steps only numeric and
       // dice terms
       targets: [
-        { type: "hitDice", target: "smallest", value: "min(1, @item.uses.spent)", scaling: { mode: "amount", formula: "1" } },
-        { type: "itemUses", target: "", value: "-1", scaling: { mode: "amount", formula: "" } },
+        hitDiceTarget("smallest", "min(1, @item.uses.spent)", { scalingMode: "amount", scalingFormula: "1" }),
+        itemUsesTarget("-1", "", { scalingMode: "amount" }),
       ],
       // no more dice than there are charges to restore
       scaling: { allowed: true, max: "@item.uses.spent" },
@@ -66,7 +66,7 @@ export default class BaubleOfTrueBlood extends DDBEnricherData {
       if (activity.type !== "cast" || !(activity.name ?? "").startsWith("Cure Wounds")) continue;
       foundry.utils.setProperty(activity, "consumption", {
         spellSlot: false,
-        targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "amount", formula: "" } }],
+        targets: [itemUsesTarget("1", "", { scalingMode: "amount" })],
         // a linked spell's highest level is its own level plus this maximum, less one: up to 9, and
         // no more than the charges left (DDBItem.itemSpellChargeScalingMax's form)
         scaling: { allowed: true, max: "min(@item.uses.value,9)" },

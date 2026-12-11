@@ -1,3 +1,5 @@
+import { itemUsesTarget } from "../../data/ActivityShapes";
+
 /**
  * Fortune Rogue (OTFY) shared pieces. A Luck check is a Charisma check with Expertise that nothing
  * can alter, so it is a plain roll rather than a dnd5e ability check (which effects would modify).
@@ -9,12 +11,7 @@ export const LUCK_CHECK_FORMULA = "1d20 + @abilities.cha.mod + (2 * @prof)";
  * by identifier (dnd5e resolves bare identifiers through actor.identifiedItems; names do not resolve).
  */
 export function fortuneDieConsumption(value = "1"): I5eConsumptionTarget {
-  return {
-    type: "itemUses",
-    target: "beyond-coincidence",
-    value,
-    scaling: { mode: "", formula: "" },
-  };
+  return itemUsesTarget(value, "beyond-coincidence");
 }
 
 export function luckCheckRoll(name = "Luck Check"): Partial<I5eActivity> {

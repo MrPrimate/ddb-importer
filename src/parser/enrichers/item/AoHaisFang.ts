@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, bonusActivation, feetRange, instantDuration, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, feetRange, instantDuration, itemUsesTarget, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ao Hai's Fang (The Griffon's Saddlebag: Book Two), a monk's +3 sword (DDB's bonus; proficiency and
@@ -37,7 +37,7 @@ export default class AoHaisFang extends DDBEnricherData {
       itemActivity(AoHaisFang.WRATH, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noConsumeTargets: false,
         addItemConsume: true,
-        additionalConsumptionTargets: [{ type: "itemUses", target: "feat:monks-focus", value: "4", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [itemUsesTarget("4", "feat:monks-focus")],
         noeffect: false,
         data: {
           duration: activityDuration({ units: "minute", value: "1" }),

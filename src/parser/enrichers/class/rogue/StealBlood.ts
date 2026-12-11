@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation } from "../../data/ActivityShapes";
+import { activityConsumption, itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
 
 export default class StealBlood extends DDBEnricherData {
 
@@ -27,23 +27,7 @@ export default class StealBlood extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           activationOverride: specialActivation("Dealing Sneak Attack damage"),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "1",
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                target: "Stolen Power",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-            scaling: { allowed: false, max: "" },
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(), itemUsesTarget(-1, "Stolen Power")] }),
         },
       },
     ];

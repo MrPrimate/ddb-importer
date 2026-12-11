@@ -11,7 +11,7 @@ import {
   shippedItemSpellNames,
   weaponRange,
 } from "./_ItemActivities";
-import { actionActivation, activityDuration, instantDuration, selfRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityUsesTarget, instantDuration, selfRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wave (2014) "functions as a trident of fish command" and can be used "as a cube of force by
@@ -128,7 +128,7 @@ export default class Wave extends DDBEnricherData {
       if (activity.type !== "cast" || itemCastSpellName(activity) !== Wave.DOMINATE) continue;
       activity.uses = { spent: 0, max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        activityUsesTarget(),
       ]);
     }
     setItemCastDetails(this.data, {

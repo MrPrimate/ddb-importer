@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class RegainBardicInspiration extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,14 +13,7 @@ export default class RegainBardicInspiration extends DDBEnricherData {
       activationType: "special",
       addConsumptionScalingMax: "9",
       additionalConsumptionTargets: [
-        {
-          type: "spellSlots",
-          value: "1",
-          target: "1",
-          scaling: {
-            mode: "level",
-          },
-        },
+        spellSlotTarget("1", "1", { scalingMode: "level" }),
       ],
       data: {
         name: "Regain via Spell Slot",

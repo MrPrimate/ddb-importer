@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class Archdruid extends DDBEnricherData {
 
@@ -20,15 +21,7 @@ export default class Archdruid extends DDBEnricherData {
       // first item-uses target at the pool, so it must be the only one
       noConsumeTargets: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "",
-          value: "-1",
-          scaling: {
-            mode: "",
-            formula: "",
-          },
-        },
+        itemUsesTarget("-1"),
       ],
     };
   }

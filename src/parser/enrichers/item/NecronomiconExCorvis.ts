@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivityId, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { attributeTarget, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Necronomicon Ex Corvis (Humblewood Campaign Setting): a week's study gives +2 Intelligence and
@@ -61,7 +61,7 @@ export default class NecronomiconExCorvis extends SRDSummonItem {
     // dnd5e raises exhaustion through a negative attribute spend
     if (scribe) {
       foundry.utils.setProperty(scribe, "consumption.targets", [
-        { type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: { mode: "", formula: "" } },
+        attributeTarget("attributes.exhaustion", "-1"),
       ]);
     }
     // a 2d4-day duration cannot be rolled onto the effect, so the GM sets its expiry from this

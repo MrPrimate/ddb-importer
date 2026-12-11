@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { hitDiceTarget, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Hollow Eye (Northlands Worldbook): once per dawn, spend one of your Hit Dice to cast Arcane Eye or
@@ -23,8 +24,8 @@ export default class HollowEye extends DDBEnricherData {
         override: true,
       });
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-        { type: "hitDice", target: "smallest", value: "1", scaling: { mode: "", formula: "" } },
+        itemUsesTarget(),
+        hitDiceTarget("smallest"),
       ]);
     }
   }

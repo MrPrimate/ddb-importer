@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityTarget, activityTemplate, feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, consumptionPatch, feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Incendiary Coal (Northlands Worldbook): breathe on it and throw it up to 30 feet (Ignite, spending
@@ -43,7 +43,7 @@ export default class IncendiaryCoal extends DDBEnricherData {
         noeffect: true,
         data: {
           // the scaling dialog picks the fire's current size, 1d6 to 6d6
-          consumption: { scaling: { allowed: true, max: "6" } },
+          consumption: consumptionPatch({ scaling: "6" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

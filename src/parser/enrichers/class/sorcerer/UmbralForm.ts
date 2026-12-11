@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, limitedUses } from "../../data/ActivityShapes";
 
 export default class UmbralForm extends DDBEnricherData {
 
@@ -33,22 +33,9 @@ export default class UmbralForm extends DDBEnricherData {
             activationOverride: activityActivation({
               type: "none",
             }),
-            consumptionOverride: {
-              targets: [
-                {
-                  type: "itemUses",
-                  target: "",
-                  value: -1,
-                  scaling: { mode: "", formula: "" },
-                },
-                {
-                  type: "itemUses",
-                  value: "6",
-                  target: "feat:sorcery-points",
-                  scaling: { allowed: false, max: "" },
-                },
-              ],
-            },
+            consumptionOverride: activityConsumption({
+              targets: [itemUsesTarget(-1), itemUsesTarget("6", "feat:sorcery-points")],
+            }),
           },
         },
       ];

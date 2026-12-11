@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * Magus level 11. DDB's options here only record which Mystic Mark benefit is active ("Active
@@ -30,12 +31,7 @@ export default class SigilSurge extends DDBEnricherData {
           types: ["temphp"],
           scalingMode: "none",
         }),
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: "5",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "5" }),
       },
     };
   }

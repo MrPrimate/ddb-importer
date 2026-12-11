@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { attributeTarget, consumptionPatch, instantDuration, spellSlotTarget } from "../data/ActivityShapes";
 
 /**
  * Liquid Arcana (Obojima: Tales from the Tall Grass): the brewer rolls a d4 for the highest spell
@@ -21,12 +21,11 @@ export default class LiquidArcana extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "1",
         additionalConsumptionTargets: [
-          {
-            type: "attribute",
-            target: "spells.pact.value",
-            // refunds nothing at a full pool or past the potion's 4th-level ceiling
-            value: "-min(1,max(0,@spells.pact.max - @spells.pact.value)) * min(1,max(0,5 - @spells.pact.level))",
-          },
+          // refunds nothing at a full pool or past the potion's 4th-level ceiling
+          attributeTarget(
+            "spells.pact.value",
+            "-min(1,max(0,@spells.pact.max - @spells.pact.value)) * min(1,max(0,5 - @spells.pact.level))",
+          ),
         ],
         data: {
           duration: instantDuration(),
@@ -43,17 +42,10 @@ export default class LiquidArcana extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Pick the level of an expended spell slot, no higher than the brewer's d4 roll",
       additionalConsumptionTargets: [
-        {
-          type: "spellSlots",
-          target: "1",
-          value: "-1",
-          scaling: { mode: "level", formula: "" },
-        },
+        spellSlotTarget("1", "-1", { scalingMode: "level" }),
       ],
       data: {
-        consumption: {
-          scaling: { allowed: true, max: "4" },
-        },
+        consumption: consumptionPatch({ scaling: "4" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

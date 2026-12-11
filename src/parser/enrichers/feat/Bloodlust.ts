@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
-import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { hitDiceTarget, itemUsesTarget, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Astarion's Book of Hungers Bloodlust. Sanguine Feast is DDB's action, routed here by name: it
@@ -20,8 +20,8 @@ export default class Bloodlust extends Generic {
       spellSlot: false,
       scaling: { allowed: false, max: "" },
       targets: [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
-        { type: "hitDice", target, value: "1", scaling: { mode: "", formula: "" } },
+        itemUsesTarget(),
+        hitDiceTarget(target),
       ],
     } as I5eActivityConsumption;
   }

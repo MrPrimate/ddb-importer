@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityConsumption, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class BeguilingMagic extends DDBEnricherData {
 
@@ -19,17 +20,7 @@ export default class BeguilingMagic extends DDBEnricherData {
         },
         build: {
           generateConsumption: true,
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-            scaling: { allowed: false, max: "" },
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(-1)] }),
         },
       },
     ];

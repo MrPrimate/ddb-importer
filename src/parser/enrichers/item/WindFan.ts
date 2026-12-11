@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Wind Fan: cast Gust of Wind (save DC 13) from it; each later use before the next dawn has a
@@ -35,7 +35,7 @@ export default class WindFan extends DDBEnricherData {
     for (const activity of Object.values(activities)) {
       if (activity.type !== "cast" || !(activity.name ?? "").startsWith("Gust of Wind")) continue;
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        itemUsesTarget(),
       ]);
       foundry.utils.setProperty(activity, "spell.challenge", { save: "13", attack: null, override: true });
     }

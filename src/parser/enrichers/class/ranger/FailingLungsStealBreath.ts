@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * Corrupted Ranger (Failing Lungs): stealing a breath consumes every curse marker for 1d4 necrotic
@@ -18,10 +19,7 @@ export default class FailingLungsStealBreath extends DDBEnricherData {
       activationCondition: "A creature you can see (it can't take reactions until the start of your next turn and, if Large or smaller, falls Prone)",
       noTemplate: true,
       data: {
-        consumption: {
-          targets: [],
-          scaling: { allowed: true, max: "4" },
-        },
+        consumption: consumptionPatch({ targets: [], scaling: "4" }),
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["necrotic"], scalingMode: "whole", scalingNumber: 1 })],
         },

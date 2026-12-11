@@ -11,6 +11,7 @@ import { REGION_DISPLAY_BEHAVIOR_TYPE } from "../../../config/regionDisplayProfi
 import EffectPresentation from "../effects/EffectPresentation";
 import ActionIcons from "../effects/ActionIcons";
 import BehaviorHelper from "../effects/BehaviorHelper";
+import { activityUsesTarget, itemUsesTarget, spellSlotTarget } from "../data/ActivityShapes";
 
 interface IActivityDataStructure {
   activities: Record<string, I5eActivity>;
@@ -566,15 +567,11 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       if (activity._id) awaitingUses?.delete(activity._id);
     }
     if (overrideData.addItemConsume) {
-      const consumptionTargets: I5eConsumptionTarget[] = [{
-        type: "itemUses",
-        target: overrideData.itemConsumeTargetName ?? "",
-        value: overrideData.itemConsumeValue ?? "1",
-        scaling: {
-          mode: overrideData.addScalingMode ?? "",
-          formula: overrideData.addScalingFormula ?? "",
-        },
-      }];
+      const consumptionTargets: I5eConsumptionTarget[] = [itemUsesTarget(
+        overrideData.itemConsumeValue,
+        overrideData.itemConsumeTargetName,
+        { scalingMode: overrideData.addScalingMode, scalingFormula: overrideData.addScalingFormula },
+      )];
       foundry.utils.setProperty(activity, "consumption.targets", consumptionTargets);
       if (overrideData.itemConsumeTargetName && overrideData.itemConsumeTargetName !== "") {
         foundry.utils.setProperty(this.data, "flags.ddbimporter.replaceActivityUses", true);
@@ -582,28 +579,18 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     }
     if (overrideData.addActivityConsume) {
       const consumptionTargets = (foundry.utils.getProperty(activity, "consumption.targets") as I5eConsumptionTarget[] | undefined) ?? [];
-      consumptionTargets.push({
-        type: "activityUses",
-        target: "",
-        value: overrideData.activityConsumeValue ?? "1",
-        scaling: {
-          mode: overrideData.addActivityScalingMode ?? "",
-          formula: overrideData.addActivityScalingFormula ?? "",
-        },
-      });
+      consumptionTargets.push(activityUsesTarget(overrideData.activityConsumeValue, {
+        scalingMode: overrideData.addActivityScalingMode,
+        scalingFormula: overrideData.addActivityScalingFormula,
+      }));
       foundry.utils.setProperty(activity, "consumption.targets", consumptionTargets);
     }
     if (overrideData.addSpellSlotConsume) {
       const consumptionTargets = (foundry.utils.getProperty(activity, "consumption.targets") as I5eConsumptionTarget[] | undefined) ?? [];
-      consumptionTargets.push({
-        type: "spellSlots",
-        target: overrideData.spellSlotConsumeTarget ?? "",
-        value: overrideData.spellSlotConsumeValue ?? "1",
-        scaling: {
-          mode: overrideData.addSpellSlotScalingMode ?? "",
-          formula: overrideData.addSpellSlotScalingFormula ?? "",
-        },
-      });
+      consumptionTargets.push(spellSlotTarget(overrideData.spellSlotConsumeTarget ?? "", overrideData.spellSlotConsumeValue, {
+        scalingMode: overrideData.addSpellSlotScalingMode,
+        scalingFormula: overrideData.addSpellSlotScalingFormula,
+      }));
       foundry.utils.setProperty(activity, "consumption.targets", consumptionTargets);
     }
 

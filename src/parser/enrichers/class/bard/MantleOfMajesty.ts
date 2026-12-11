@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class MantleOfMajesty extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -61,23 +61,10 @@ export default class MantleOfMajesty extends DDBEnricherData {
             activationOverride: activityActivation({
               type: "none",
             }),
-            consumptionOverride: {
-              scaling: { allowed: true, max: "7" },
-              targets: [
-                {
-                  type: "itemUses",
-                  target: "",
-                  value: -1,
-                  scaling: { mode: "", formula: "" },
-                },
-                {
-                  type: "spellSlots",
-                  value: "1",
-                  target: "3",
-                  scaling: { mode: "level", formula: "" },
-                },
-              ],
-            },
+            consumptionOverride: activityConsumption({
+              targets: [itemUsesTarget(-1), spellSlotTarget("3", "1", { scalingMode: "level" })],
+              scaling: "7",
+            }),
           },
         } as IDDBAdditionalActivity,
       );

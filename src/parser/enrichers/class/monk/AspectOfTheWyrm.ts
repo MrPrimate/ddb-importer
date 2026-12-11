@@ -1,6 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget } from "../../data/ActivityShapes";
 
 
 export default class AspectOfTheWyrm extends DDBEnricherData<DDBClassFeatureEnricher> {
@@ -50,22 +50,7 @@ export default class AspectOfTheWyrm extends DDBEnricherData<DDBClassFeatureEnri
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "-1",
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "3",
-                target: spend,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget("-1"), itemUsesTarget("3", spend)] }),
         },
       },
     ];

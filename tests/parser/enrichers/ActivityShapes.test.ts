@@ -4,6 +4,7 @@ import {
   activationPatch,
   activityActivation,
   activityCheck,
+  activityConsumption,
   activityDuration,
   durationPatch,
   activityRange,
@@ -11,12 +12,19 @@ import {
   activitySave,
   activityTarget,
   activityTemplate,
+  activityUsesTarget,
+  attributeTarget,
   bonusActivation,
   checkPatch,
+  consumeTarget,
+  consumptionPatch,
   creatureTarget,
   feetRange,
+  hitDiceTarget,
   instantDuration,
+  itemUsesTarget,
   limitedUses,
+  materialTarget,
   permanentDuration,
   rangePatch,
   reactionActivation,
@@ -27,6 +35,7 @@ import {
   specialActivation,
   specialDuration,
   specialRange,
+  spellSlotTarget,
   spellcastingCheck,
   targetPatch,
   templatePatch,
@@ -287,6 +296,38 @@ describe("ActivityShapes targetPatch", () => {
   });
 });
 
+describe("ActivityShapes consumption", () => {
+  it("consumeTarget fills dnd5e's target defaults and the shorthands set type and target", () => {
+    const blank = { mode: "", formula: "" };
+    expect(consumeTarget({ type: "itemUses" })).toEqual({ type: "itemUses", target: "", value: "1", scaling: blank });
+    expect(itemUsesTarget()).toEqual(consumeTarget({ type: "itemUses" }));
+    expect(itemUsesTarget(-1, "feat:sorcery-points", { scalingMode: "amount", scalingFormula: "2" })).toEqual({
+      type: "itemUses", target: "feat:sorcery-points", value: -1, scaling: { mode: "amount", formula: "2" },
+    });
+    expect(activityUsesTarget("2")).toEqual({ type: "activityUses", target: "", value: "2", scaling: blank });
+    expect(spellSlotTarget("1", "1", { scalingMode: "level" }))
+      .toEqual({ type: "spellSlots", target: "1", value: "1", scaling: { mode: "level", formula: "" } });
+    expect(hitDiceTarget("largest").target).toBe("largest");
+    expect(attributeTarget("attributes.exhaustion", "-1"))
+      .toEqual({ type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: blank });
+    expect(materialTarget("arrow").type).toBe("material");
+  });
+
+  it("activityConsumption writes every field, with scaling false, true or a maximum", () => {
+    expect(activityConsumption()).toEqual({ scaling: { allowed: false, max: "" }, spellSlot: true, targets: [] });
+    expect(activityConsumption({ scaling: true }).scaling).toEqual({ allowed: true, max: "" });
+    expect(activityConsumption({ targets: [itemUsesTarget()], scaling: "9", spellSlot: false })).toEqual({
+      scaling: { allowed: true, max: "9" }, spellSlot: false, targets: [itemUsesTarget()],
+    });
+  });
+
+  it("consumptionPatch writes only the fields given", () => {
+    expect(consumptionPatch({ scaling: "@item.uses.value" })).toEqual({ scaling: { allowed: true, max: "@item.uses.value" } });
+    expect(consumptionPatch({ targets: [] })).toEqual({ targets: [] });
+    expect(consumptionPatch({ spellSlot: false, scaling: false })).toEqual({ spellSlot: false, scaling: { allowed: false, max: "" } });
+  });
+});
+
 describe("ActivityShapes returns fresh objects", () => {
   it("never hands two callers the same object", () => {
     const first = instantDuration();
@@ -296,6 +337,9 @@ describe("ActivityShapes returns fresh objects", () => {
     target.template!.type = "radius";
     expect(selfTarget().template!.type).toBe("");
     activityTemplate().size = "30";
+    const targets = [itemUsesTarget()];
+    activityConsumption({ targets }).targets!.push(activityUsesTarget());
+    expect(targets).toHaveLength(1);
     expect(activityTemplate().size).toBe("");
     const associated = ["ath"];
     activityCheck({ associated }).associated!.push("acr");

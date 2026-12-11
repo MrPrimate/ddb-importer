@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation, instantDuration, specialActivation } from "../data/ActivityShapes";
+import { actionActivation, attributeTarget, instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Einherjar's Drinking Horn (Northlands Worldbook), 6 charges (1d6 at dawn). Drink (1 charge): a
@@ -34,7 +34,7 @@ export default class EinherjarsDrinkingHorn extends DDBEnricherData {
       itemActivity("Remove Exhaustion", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noConsumeTargets: false,
         // a positive attribute cost subtracts, lowering the level by 1
-        additionalConsumptionTargets: [{ type: "attribute", target: "attributes.exhaustion", value: "1", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [attributeTarget("attributes.exhaustion")],
         data: { duration: instantDuration() },
       }, {
         activationOverride: specialActivation("You drank from the Feast and have at least 1 Exhaustion level; for another drinker, lower their Exhaustion by hand"),

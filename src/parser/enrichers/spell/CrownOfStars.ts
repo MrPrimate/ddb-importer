@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 export default class CrownOfStars extends DDBEnricherData {
 
@@ -11,15 +12,7 @@ export default class CrownOfStars extends DDBEnricherData {
       name: "Cast Spell",
       targetType: "self",
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "",
-          value: "-7",
-          scaling: {
-            mode: "" as const,
-            formula: "",
-          },
-        },
+        itemUsesTarget("-7", "", { scalingMode: "" as const }),
       ],
     };
   }

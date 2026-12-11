@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Lineage from "../generic/Lineage";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, hitDiceTarget } from "../../data/ActivityShapes";
 
 type TTrollLineage = "Amani Troll" | "Darkspear Troll" | "Zandalari Troll";
 
@@ -40,11 +40,7 @@ export default class TrollLineage extends Lineage {
             value: 1,
             condition: "Whenever you spend Heroic Inspiration",
           }),
-          consumptionOverride: {
-            spellSlot: false,
-            scaling: { allowed: false, max: "" },
-            targets: [{ type: "hitDice", target: "smallest", value: "-1", scaling: { mode: "", formula: "" } }],
-          },
+          consumptionOverride: activityConsumption({ targets: [hitDiceTarget("smallest", "-1")], spellSlot: false }),
         },
       });
     }

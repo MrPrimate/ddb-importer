@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCastSpellName, itemText, setItemCastCharges } from "./_ItemActivities";
-import { activitySave, durationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const BREATH_DAMAGE_TYPES = ["acid", "cold", "fire", "lightning", "poison"];
 
@@ -108,7 +108,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
     }
     // without the spell in the compendium the exhale is all there is, so it spends the potion
     const exhale = activities.find((activity) => activity.name === "Exhale Breath");
-    if (exhale) foundry.utils.setProperty(exhale, "consumption.targets", [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+    if (exhale) foundry.utils.setProperty(exhale, "consumption.targets", [itemUsesTarget()]);
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastSpellName, itemUses, shippedItemSpellNames } from "./_ItemActivities";
-import { durationPatch, specialActivation, specialRange } from "../data/ActivityShapes";
+import { activityUsesTarget, durationPatch, itemUsesTarget, specialActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * The nightingale's 6 charges (1d6 + 1 back at dawn) pay for its spells by level; Speak with
@@ -85,7 +85,7 @@ export default class QueenEhlissasMarvelousNightingale extends DDBEnricherData {
       cast.uses = { spent: 0, max: "", recovery: [] };
       cast.consumption = {
         ...cast.consumption,
-        targets: [{ type: "itemUses", target: "", value: String(cost), scaling: { mode: "", formula: "" } }],
+        targets: [itemUsesTarget(String(cost))],
       };
     } else if (QueenEhlissasMarvelousNightingale.FREE.includes(name)) {
       cast.uses = { spent: 0, max: "", recovery: [] };
@@ -95,7 +95,7 @@ export default class QueenEhlissasMarvelousNightingale extends DDBEnricherData {
       cast.uses = { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] };
       cast.consumption = {
         ...cast.consumption,
-        targets: [{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
+        targets: [activityUsesTarget()],
       };
       const trigger = is2014
         ? "When you see a creature within 60 feet casting a spell"

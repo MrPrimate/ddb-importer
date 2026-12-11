@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, optinSkillAdvantage } from "./_ItemActivities";
-import { actionActivation, activityTarget, feetRange, instantDuration, limitedUses, permanentDuration, reactionActivation, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, feetRange, hitDiceTarget, instantDuration, limitedUses, permanentDuration, reactionActivation, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Bloodmire Soulflame Lantern (The Griffon's Saddlebag: Book Two): once attuned it sheds bright
@@ -38,7 +38,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
       itemActivity("Soulflame Recovery", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         noConsumeTargets: false,
         addActivityConsume: true,
-        additionalConsumptionTargets: [{ type: "hitDice", target: "largest", value: "1", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [hitDiceTarget("largest")],
         data: {
           // "for 1d12 hours" has no rest period: one use, restored by hand
           uses: limitedUses({ max: "1" }),
@@ -50,7 +50,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
       }),
       itemActivity("Feed the Flame", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noConsumeTargets: false,
-        additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "1", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [hitDiceTarget("smallest")],
         data: {
           duration: instantDuration(),
         },

@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class ZealousPresence extends DDBEnricherData {
 
@@ -40,22 +40,7 @@ export default class ZealousPresence extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "1",
-                target: "Rage",
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(-1), itemUsesTarget("1", "Rage")] }),
         },
       },
     ];

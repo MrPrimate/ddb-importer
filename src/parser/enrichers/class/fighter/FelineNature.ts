@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Neko Duelist (OTFY). The Climb Speed comes from DDB's modifier effect. Nine Lives is Second Wind
@@ -17,12 +18,7 @@ export default class FelineNature extends DDBEnricherData {
       activationCondition: "You are reduced to 0 Hit Points but not killed outright",
       targetType: "self",
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "second-wind",
-          value: "1",
-          scaling: { mode: "", formula: "" },
-        },
+        itemUsesTarget("1", "second-wind"),
       ],
       data: {
         healing: DDBEnricherData.basicDamagePart({

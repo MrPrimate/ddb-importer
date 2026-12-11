@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { activityTemplate, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, consumptionPatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * The Magus Class scythe. Sweeping Shear is a DC 13 Dexterity save for chosen creatures within 10
@@ -34,7 +34,7 @@ export default class ScytheOfGrimHarvest extends DDBEnricherData {
         activationCondition: "A creature within 30 feet is reduced to 0 Hit Points; pick its CR or level as the scaling, then make one weapon attack",
         data: {
           healing: DDBEnricherData.basicDamagePart({ customFormula: "@scaling", types: ["temphp"], scalingMode: "none" }),
-          consumption: { targets: [], scaling: { allowed: true, max: "30" } },
+          consumption: consumptionPatch({ targets: [], scaling: "30" }),
         },
       }),
     ];

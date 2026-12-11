@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, instantDuration, materialTarget } from "../data/ActivityShapes";
 
 /**
  * Grenade Launcher: propels a grenade from the wielder's inventory, 120 feet in the 2014 book and 1,000
@@ -36,7 +36,7 @@ export default class GrenadeLauncher extends DDBEnricherData {
     activity.overrides = {
       ...activity.overrides,
       additionalConsumptionTargets: [
-        { type: "material", target: this.grenade(kind), value: "1", scaling: { mode: "", formula: "" } },
+        materialTarget(this.grenade(kind)),
       ],
     };
     return activity;

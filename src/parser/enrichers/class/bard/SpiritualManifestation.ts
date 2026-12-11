@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityUsesTarget, consumptionPatch } from "../../data/ActivityShapes";
 
 export default class SpiritualManifestation extends DDBEnricherData {
 
@@ -14,18 +15,7 @@ export default class SpiritualManifestation extends DDBEnricherData {
         spell: {
           spellbook: true,
         },
-        consumption: {
-          "targets": [
-            {
-              "type": "activityUses",
-              "value": "1",
-              "target": "",
-              "scaling": {
-                "mode": "",
-              },
-            },
-          ],
-        },
+        consumption: consumptionPatch({ targets: [activityUsesTarget()] }),
         uses: this._getSpellUsesWithSpent({
           name: "Empowered Channeling",
           type: "class",

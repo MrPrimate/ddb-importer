@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * The Warlord Class (KibblesTasty). Held by an attuned Warlord, a Bonus Action spends a charge and
@@ -21,12 +22,7 @@ export default class BannerOfLife extends DDBEnricherData {
       rangeValue: 60,
       addItemConsume: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "leadership-dice",
-          value: "1",
-          scaling: { mode: "amount", formula: "" },
-        },
+        itemUsesTarget("1", "leadership-dice", { scalingMode: "amount" }),
       ],
       addConsumptionScalingMax: "@scale.warlord.leadership-limit",
       data: {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { spellSlotTarget } from "../data/ActivityShapes";
 
 /**
  * Valda's Spire Player Pack 2 Flex Caster, the "Downcast" DDB action: a spell cast with a
@@ -13,7 +14,7 @@ export default class Downcast extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You cast a spell with a higher-level spell slot at its base level",
       additionalConsumptionTargets: [
-        { type: "spellSlots", value: "max(-1, @spells.spell1.value - @spells.spell1.max)", target: "1", scaling: { mode: "", formula: "" } },
+        spellSlotTarget("1", "max(-1, @spells.spell1.value - @spells.spell1.max)"),
       ],
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class ManeuverAxolotlsRegeneration extends DDBEnricherData {
 
@@ -55,7 +56,7 @@ export default class ManeuverAxolotlsRegeneration extends DDBEnricherData {
           activationType: "bonus",
           noConsumeTargets: true,
           additionalConsumptionTargets: [
-            { type: "itemUses", target: "maneuver-points", value: 6 },
+            itemUsesTarget(6, "maneuver-points"),
           ],
           data: {
             description: {

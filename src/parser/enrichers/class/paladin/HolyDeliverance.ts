@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, durationPatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, durationPatch, itemUsesTarget, spellSlotTarget, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Oath of the Holy (World of Warcraft) level 20: a 1/LR Bonus Action imbuing the Aura of Protection
@@ -65,22 +65,7 @@ export default class HolyDeliverance extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "-1",
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "5",
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget("-1"), spellSlotTarget("5")] }),
         },
       },
     ];

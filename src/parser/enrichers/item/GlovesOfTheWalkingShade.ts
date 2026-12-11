@@ -1,6 +1,6 @@
 import { itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { hitDiceTarget, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Gloves of the Walking Shade (Book of Ebon Tides): necrotic resistance (DDB's modifier). During a
@@ -24,7 +24,7 @@ export default class GlovesOfTheWalkingShade extends DDBEnricherData {
     });
     shed.overrides = {
       ...shed.overrides,
-      additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "1", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [hitDiceTarget("smallest")],
     };
     return [
       itemFeature(GlovesOfTheWalkingShade.SHADOW, {

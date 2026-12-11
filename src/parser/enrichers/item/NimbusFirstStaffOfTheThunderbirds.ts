@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivity, itemCastSpellName, itemFeature, itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { bonusActivation, feetRange, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { bonusActivation, feetRange, instantDuration, itemUsesTarget, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Nimbus, First Staff of the Thunderbirds (The Griffon's Saddlebag: Book Two), an artifact: a +1 magic
@@ -203,7 +203,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
     if (sixth) {
       foundry.utils.setProperty(sixth, "spell.level", 6);
       foundry.utils.setProperty(sixth, "consumption.targets", [
-        { type: "itemUses", target: "", value: "6", scaling: { mode: "", formula: "" } },
+        itemUsesTarget("6"),
       ]);
     }
   }

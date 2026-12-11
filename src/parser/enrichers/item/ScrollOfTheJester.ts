@@ -11,7 +11,7 @@ import {
   removeItemCasts,
   removeItemSpellListEntries,
 } from "./_ItemActivities";
-import { actionActivation, activityDuration, activityTemplate, feetRange, limitedUses, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTemplate, feetRange, limitedUses, materialTarget, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Scroll of the Jester: reading it ("Cast", an action) spends the scroll and is a self-enchantment
@@ -100,7 +100,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
       activationCondition: "Read the scroll: you become a jester and 8 illusory jesters appear within 30 feet of you",
       // the read spends one scroll from the stack; the jesters are the item's uses while it lasts
       additionalConsumptionTargets: [
-        { type: "material", target: this.documentIdentifier, value: "1", scaling: { mode: "", formula: "" } },
+        materialTarget(this.documentIdentifier),
       ],
       data: {
         enchant: { self: true },

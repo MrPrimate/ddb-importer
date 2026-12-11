@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Shared helpers for the Dreadlord's Presence Demoralization Dice: a pool gained one die per
@@ -12,12 +13,7 @@ export default class _Dreadlord extends _Warlord {
 
   /** A consumption target spending Demoralization Dice. */
   static demoralizationTarget({ value = 1, scaling = false }: { value?: number | string; scaling?: boolean } = {}): I5eConsumptionTarget {
-    return {
-      type: "itemUses",
-      target: _Dreadlord.DEMORALIZATION_POOL,
-      value: `${value}`,
-      scaling: { mode: scaling ? "amount" : "", formula: "" },
-    };
+    return itemUsesTarget(`${value}`, _Dreadlord.DEMORALIZATION_POOL, { scalingMode: scaling ? "amount" : "" });
   }
 
   /** Consumption spending Demoralization Dice, optionally as many as the Leadership Die limit. */

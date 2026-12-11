@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class SorceryIncarnate extends DDBEnricherData {
 
@@ -11,24 +12,8 @@ export default class SorceryIncarnate extends DDBEnricherData {
       name: "Restore Innate Sorcery Use",
       noConsumeTargets: true,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "feat:sorcery-points",
-          value: "2",
-          scaling: {
-            mode: "",
-            formula: "",
-          },
-        },
-        {
-          type: "itemUses",
-          target: "Innate Sorcery",
-          value: "-1",
-          scaling: {
-            mode: "",
-            formula: "",
-          },
-        },
+        itemUsesTarget("2", "feat:sorcery-points"),
+        itemUsesTarget("-1", "Innate Sorcery"),
       ],
     };
   }

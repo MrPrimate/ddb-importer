@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, bonusActivation, limitedUses, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, bonusActivation, itemUsesTarget, limitedUses, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class LunarPhenomenon extends DDBEnricherData {
 
@@ -84,16 +84,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
             type: "creature",
             template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: 1,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(1)] }),
         },
       },
       {
@@ -128,16 +119,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
             type: "willing",
             count: "1",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: 1,
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget(1)] }),
         },
       },
       {
@@ -153,22 +135,9 @@ export default class LunarPhenomenon extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "5",
-                target: "feat:sorcery-points",
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), itemUsesTarget("5", "feat:sorcery-points")],
+          }),
         },
       },
     ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, itemUsesTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class WarpingImplosion extends DDBEnricherData {
 
@@ -37,22 +37,9 @@ export default class WarpingImplosion extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "5",
-                target: "feat:sorcery-points",
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), itemUsesTarget("5", "feat:sorcery-points")],
+          }),
         },
       },
     ];

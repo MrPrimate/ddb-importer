@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Infusion of Light (Oath of the Holy, World of Warcraft; the WoW Paladin's Holy Specialization):
@@ -20,10 +21,10 @@ export default class InfusionOfLight extends DDBEnricherData {
       targetType: "self",
       noConsumeTargets: true,
       additionalConsumptionTargets: [
-        { type: "itemUses", target: "lay-on-hands", value: "-1", scaling: { mode: "amount", formula: "" } },
+        itemUsesTarget("-1", "lay-on-hands", { scalingMode: "amount" }),
       ],
       data: {
-        consumption: { scaling: { allowed: true, max: `5 * @classes.${this.classIdentifier("Paladin")}.levels` } },
+        consumption: consumptionPatch({ scaling: `5 * @classes.${this.classIdentifier("Paladin")}.levels` }),
       },
     };
   }

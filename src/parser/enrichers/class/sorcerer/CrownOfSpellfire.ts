@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, rollPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, hitDiceTarget, itemUsesTarget, rollPatch } from "../../data/ActivityShapes";
 
 export default class CrownOfSpellfire extends DDBEnricherData {
 
@@ -39,24 +39,10 @@ export default class CrownOfSpellfire extends DDBEnricherData {
         addItemConsume: true,
         data: {
           roll: rollPatch({ formula: `(@scaling)d${hd}`, name: "Damage Reduction" }),
-          consumption: {
-            spellSlot: true,
-            scaling: {
-              allowed: true,
-              max: "max(1, @abilities.cha.mod)",
-            },
-            targets: [
-              {
-                "type": "hitDice",
-                "value": "1",
-                "target": `d${hd}`,
-                "scaling": {
-                  "mode": "amount",
-                  "formula": "",
-                },
-              },
-            ],
-          },
+          consumption: activityConsumption({
+            targets: [hitDiceTarget(`d${hd}`, "1", { scalingMode: "amount" })],
+            scaling: "max(1, @abilities.cha.mod)",
+          }),
         },
       },
     };
@@ -109,23 +95,9 @@ export default class CrownOfSpellfire extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            scaling: { allowed: false, max: "" },
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "-1",
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "5",
-                target: "feat:sorcery-points",
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget("-1"), itemUsesTarget("5", "feat:sorcery-points")],
+          }),
         },
       },
     );

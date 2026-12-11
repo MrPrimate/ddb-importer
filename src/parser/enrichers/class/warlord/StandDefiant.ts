@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Paragon's Presence level 7. Once per Short or Long Rest (DDB's use), on being reduced to 0 Hit
@@ -59,7 +60,7 @@ export default class StandDefiant extends _Warlord {
           // per-turn limit does not cap
           noConsumeTargets: true,
           additionalConsumptionTargets: [
-            { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+            itemUsesTarget(),
             _Warlord.diceTarget({ scaling: true }),
           ],
           addConsumptionScalingMax: "",

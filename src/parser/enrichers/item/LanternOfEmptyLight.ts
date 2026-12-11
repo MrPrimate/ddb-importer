@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { activityUsesTarget, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Lantern of Empty Light (Abomination Vaults): a Bonus Action channels its light like a Hooded
@@ -83,7 +83,7 @@ export default class LanternOfEmptyLight extends DDBEnricherData {
             : { value: "", units: "spec", special: "As long as you maintain Concentration and the creature can see the lantern", override: true, concentration: true } as I5eActivity["duration"];
           activity.uses = { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] } as I5eActivity["uses"];
           foundry.utils.setProperty(activity, "consumption.targets", [
-            { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+            activityUsesTarget(),
           ]);
           if (death) activity.effects = [];
         }

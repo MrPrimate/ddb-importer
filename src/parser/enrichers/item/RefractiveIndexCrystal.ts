@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName } from "./_ItemActivities";
+import { activityUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Refractive Index Crystal: its Light cantrip is cast a number of times equal to your Proficiency
@@ -13,7 +14,7 @@ export default class RefractiveIndexCrystal extends DDBEnricherData {
       if (activity.type !== "cast" || itemCastSpellName(activity) !== "Light") continue;
       activity.uses = { spent: 0, max: "@prof", recovery: [{ period: "day", type: "recoverAll" }] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        activityUsesTarget(),
       ]);
     }
   }

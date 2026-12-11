@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, attributeTarget, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Vestige Patron (AU 2024) level 10: when the vestige would drop to 0 HP, a reaction and a pact
@@ -29,11 +29,7 @@ export default class VestigeRecovery extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       additionalConsumptionTargets: [
-        {
-          type: "attribute",
-          value: "1",
-          target: "spells.pact.value",
-        },
+        attributeTarget("spells.pact.value"),
       ],
       data: {
         range: rangePatch({ units: "ft", value: "30" }),

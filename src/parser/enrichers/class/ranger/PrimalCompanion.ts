@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, specialActivation, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, durationPatch, rangePatch, specialActivation, spellSlotTarget, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 interface IBeastBenefitsTier {
   profileId: string;
@@ -78,21 +78,10 @@ export default class PrimalCompanion extends DDBEnricherData {
               activity: {
                 id: "summonPriCSclNe1",
               },
-              consumption: {
-                targets: [
-                  {
-                    type: "spellSlots",
-                    value: "1",
-                    target: "1",
-                    scaling: { mode: "level", formula: "" },
-                  },
-                ],
-                scaling: {
-                  allowed: true,
-                  max: "",
-                },
-                spellSlot: true,
-              },
+              consumption: activityConsumption({
+                targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+                scaling: true,
+              }),
               uses: usesPatch({ spent: null, max: "" }),
               midiProperties: {
                 confirmTargets: "default",

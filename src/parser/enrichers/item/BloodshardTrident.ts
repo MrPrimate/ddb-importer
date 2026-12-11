@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, weaponDamageBonus } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { consumptionPatch, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Bloodshard Trident (The Griffon's Saddlebag: Book Two): while holding it, a bonus action
@@ -25,7 +25,7 @@ export default class BloodshardTrident extends WeaponProperties {
         condition: "While holding the trident: sacrifice 5 hit points per shard (up to 3 shards at a time); this damage can't be reduced or prevented. Then set the shards",
         selfTarget: true,
         noeffect: true,
-        data: { consumption: { targets: [], scaling: { allowed: true, max: "3" } } } as Partial<I5eActivity>,
+        data: { consumption: consumptionPatch({ targets: [], scaling: "3" }) } as Partial<I5eActivity>,
       }),
       itemActivity(BloodshardTrident.SHARDS, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
         noeffect: false,

@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activitySave, instantDuration } from "../data/ActivityShapes";
+import { activitySave, attributeTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bliss (Grim Hollow Campaign Guide), imported as a consumable: taking the pellet is a
@@ -81,7 +81,7 @@ export default class Bliss extends DDBEnricherData {
         activationType: "special",
         activationCondition: "You fail the Comedown save: you gain 1 Exhaustion level",
         noConsumeTargets: false,
-        additionalConsumptionTargets: [{ type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [attributeTarget("attributes.exhaustion", "-1")],
         data: { duration: instantDuration() },
       }),
     ];

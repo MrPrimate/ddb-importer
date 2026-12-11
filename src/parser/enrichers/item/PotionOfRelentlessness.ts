@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activitySave, instantDuration } from "../data/ActivityShapes";
+import { activitySave, attributeTarget, hitDiceTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Relentlessness (Grim Hollow Campaign Guide): drinking is a self-enchantment lasting 1
@@ -47,7 +47,7 @@ export default class PotionOfRelentlessness extends DDBEnricherData {
         activationType: "special",
         activationCondition: "While the potion is active, when you are reduced to 0 Hit Points: expend a Hit Point Die (no action required) and set your Hit Points to 1",
         noConsumeTargets: false,
-        additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "1", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [hitDiceTarget("smallest")],
         data: {
           healing: DDBEnricherData.basicDamagePart({ customFormula: "1", types: ["healing"] }),
           duration: instant,
@@ -65,7 +65,7 @@ export default class PotionOfRelentlessness extends DDBEnricherData {
         activationType: "special",
         activationCondition: "You fail the Reckoning save: you gain 1 Exhaustion level for each Hit Die spent while the potion was active (scale the use to that number; skip it if you spent none)",
         noConsumeTargets: false,
-        additionalConsumptionTargets: [{ type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: { mode: "amount", formula: "-1" } }],
+        additionalConsumptionTargets: [attributeTarget("attributes.exhaustion", "-1", { scalingMode: "amount", scalingFormula: "-1" })],
         addConsumptionScalingMax: "6",
         data: { duration: instant },
       }),

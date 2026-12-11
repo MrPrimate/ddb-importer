@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemCastSpellName, optinSkillAdvantage } from "./_ItemActivities";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Harp of Valor (The Griffon's Saddlebag: Book One): a +2 shortbow (DDB's) that is also a harp and a
@@ -28,7 +29,7 @@ export default class HarpOfValor extends WeaponProperties {
       // one charge per spell level: each step of scaling spends one more and raises the level
       foundry.utils.setProperty(activity, "consumption", {
         ...activity.consumption,
-        targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "amount", formula: "1" } }],
+        targets: [itemUsesTarget("1", "", { scalingMode: "amount", scalingFormula: "1" })],
         scaling: { allowed: true, max: "5" },
       });
     }

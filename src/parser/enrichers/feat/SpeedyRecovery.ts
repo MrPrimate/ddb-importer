@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, activityConsumption, hitDiceTarget } from "../data/ActivityShapes";
 
 export default class SpeedyRecovery extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -28,23 +28,7 @@ export default class SpeedyRecovery extends DDBEnricherData {
             customFormula: `@consumed.hd`,
             type: "healing",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "hitDice",
-                target: size.toLowerCase(),
-                value: 1,
-                scaling: {
-                  mode: "",
-                  formula: "",
-                },
-              },
-            ],
-            scaling: {
-              allowed: false,
-              max: "",
-            },
-          },
+          consumptionOverride: activityConsumption({ targets: [hitDiceTarget(size.toLowerCase(), 1)] }),
         },
       };
     });

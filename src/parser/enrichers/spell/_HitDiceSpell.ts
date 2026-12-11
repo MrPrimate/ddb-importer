@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, hitDiceTarget } from "../data/ActivityShapes";
 
 /** The Hit Point Die sizes a character can hold. */
 export const HIT_DIE_SIZES = [6, 8, 10, 12];
@@ -19,15 +19,7 @@ export function hitDieConsumption(die: number, count: number, perLevel: boolean,
       max: "",
     },
     targets: [
-      {
-        type: "hitDice",
-        target: `d${die}`,
-        value: `${count}`,
-        scaling: {
-          mode: perLevel ? "amount" : "",
-          formula: perLevel ? `${perLevelCount}` : "",
-        },
-      },
+      hitDiceTarget(`d${die}`, `${count}`, { scalingMode: perLevel ? "amount" : "", scalingFormula: perLevel ? `${perLevelCount}` : "" }),
     ],
   };
 }

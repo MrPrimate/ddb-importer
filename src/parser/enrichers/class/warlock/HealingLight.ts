@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { consumptionPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class HealingLight extends DDBEnricherData {
 
@@ -12,12 +12,7 @@ export default class HealingLight extends DDBEnricherData {
       addItemConsume: true,
       addScalingMode: "amount",
       data: {
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: "clamp(@abilities.cha.mod, 1, @item.uses.value)",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "clamp(@abilities.cha.mod, 1, @item.uses.value)" }),
         healing: DDBEnricherData.basicDamagePart({
           number: 1,
           denomination: 6,

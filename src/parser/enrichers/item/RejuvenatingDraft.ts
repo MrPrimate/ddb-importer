@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
 import { recordRarity, type TItemRarityTier } from "./_RarityTier";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * Rejuvenating Draft (The Griffon's Saddlebag: Book Two): one record per rarity and DDB's root (every
@@ -43,7 +43,7 @@ export default class RejuvenatingDraft extends DDBEnricherData {
       });
       foundry.utils.mergeObject(drink.overrides as object, {
         // a negative Hit Dice spend restores spent dice, largest first
-        additionalConsumptionTargets: [{ type: "hitDice", target: "largest", value: `-(${RejuvenatingDraft.DICE[rarity]})`, scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [hitDiceTarget("largest", `-(${RejuvenatingDraft.DICE[rarity]})`)],
       });
       return drink;
     });

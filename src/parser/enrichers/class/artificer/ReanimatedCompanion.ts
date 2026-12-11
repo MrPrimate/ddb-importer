@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class ReanimatedCompanion extends DDBEnricherData {
 
@@ -76,24 +76,11 @@ export default class ReanimatedCompanion extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "1",
-                scaling: { mode: "level", formula: "" },
-              },
-            ],
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), spellSlotTarget("1", "1", { scalingMode: "level" })],
             // a spell slot of any level
-            scaling: { allowed: true, max: "9" },
-          },
+            scaling: "9",
+          }),
         },
       },
     ];

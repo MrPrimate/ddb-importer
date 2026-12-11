@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityConsumption, hitDiceTarget } from "../data/ActivityShapes";
 
 export default class ArcaneVigor extends DDBEnricherData {
 
@@ -33,24 +34,11 @@ export default class ArcaneVigor extends DDBEnricherData {
               scalingMode: "whole",
               scalingNumber: 1,
             }),
-            consumptionOverride: {
+            consumptionOverride: activityConsumption({
+              targets: [hitDiceTarget(`d${die}`, 2, { scalingMode: "amount", scalingFormula: "1" })],
+              scaling: "@item.level",
               spellSlot: false,
-              scaling: {
-                allowed: true,
-                max: "@item.level",
-              },
-              targets: [
-                {
-                  type: "hitDice",
-                  target: `d${die}`,
-                  value: 2,
-                  scaling: {
-                    mode: "amount",
-                    formula: "1",
-                  },
-                },
-              ],
-            },
+            }),
           },
         };
       });

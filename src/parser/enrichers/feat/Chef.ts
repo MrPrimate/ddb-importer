@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityConsumption, itemUsesTarget, limitedUses, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class Chef extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -31,23 +31,7 @@ export default class Chef extends DDBEnricherData {
         },
         build: {
           generateConsumption: true,
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "-@prof",
-                scaling: {
-                  mode: "",
-                  formula: "",
-                },
-              },
-            ],
-            scaling: {
-              allowed: false,
-              max: "",
-            },
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget("-@prof")] }),
         },
       },
       {

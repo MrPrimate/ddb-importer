@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { consumptionPatch, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Crystal Ball of Telepathy: Scrying at will, and Suggestion through the sensor once per dawn.
@@ -19,9 +20,7 @@ export default class CrystalBallOfTelepathy extends DDBEnricherData {
   override async customFunction({ name, activity }: ICustomFunctionOptions) {
     if (name !== "Suggestion" || !activity) return;
     activity.data = foundry.utils.mergeObject(activity.data as I5eCastActivity, {
-      consumption: {
-        targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
-      },
+      consumption: consumptionPatch({ targets: [itemUsesTarget()] }),
     } as Partial<I5eCastActivity>) as I5eCastActivity;
   }
 

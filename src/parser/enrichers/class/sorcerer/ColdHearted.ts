@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * Frost Sorcery: after Cold spell damage to a Large or smaller creature, spend Sorcery Points to cut
@@ -23,7 +24,7 @@ export default class ColdHearted extends DDBEnricherData {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        consumption: { scaling: { allowed: true, max: "" } },
+        consumption: consumptionPatch({ scaling: true }),
       },
     };
   }

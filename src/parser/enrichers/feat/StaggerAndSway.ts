@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { bonusActivation, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, consumptionPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Stagger and Sway (World of Warcraft): Defer Damage reduces each damage taken by the Dex mod and
@@ -21,7 +21,7 @@ export default class StaggerAndSway extends DDBEnricherData {
       targetType: "self",
       data: {
         // the pool has no cap, so the scaling has no maximum: the player picks the number of dice
-        consumption: { scaling: { allowed: true, max: "" } },
+        consumption: consumptionPatch({ scaling: true }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

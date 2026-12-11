@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, spellSlotTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Materializer Minor Creation: a detonated Cube makes creatures within 10 feet save (Dexterity, spell
@@ -61,12 +61,7 @@ export default class CubeDetonation extends DDBEnricherData {
           addScalingMode: "amount",
           addConsumptionScalingMax: "9",
           additionalConsumptionTargets: [
-            {
-              type: "spellSlots",
-              value: "1",
-              target: "1",
-              scaling: { mode: "level" },
-            },
+            spellSlotTarget("1", "1", { scalingMode: "level" }),
           ],
         },
       },

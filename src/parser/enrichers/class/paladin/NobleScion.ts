@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class NobleScion extends DDBEnricherData {
 
@@ -55,23 +55,10 @@ export default class NobleScion extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            scaling: { allowed: true, max: "5" },
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "5",
-                scaling: { mode: "level", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), spellSlotTarget("5", "1", { scalingMode: "level" })],
+            scaling: "5",
+          }),
         },
       },
     ];

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import MysticMark from "./MysticMark";
+import { hitDiceTarget } from "../../data/ActivityShapes";
 
 /**
  * Heaven's Guard level 3. Best Offense adds 2 to weapon and Unarmed Strike damage while a Shield
@@ -17,7 +18,7 @@ export default class Heavensent extends DDBEnricherData {
       targetCount: 1,
       noConsumeTargets: true,
       additionalConsumptionTargets: [
-        { type: "hitDice", target: size, value: "1", scaling: { mode: "", formula: "" } },
+        hitDiceTarget(size),
       ],
       data: {
         healing: DDBEnricherData.basicDamagePart({

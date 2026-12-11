@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { reactionActivation } from "../../data/ActivityShapes";
+import { consumptionPatch, reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * The Coven: a Reaction imposes Disadvantage on a creature studying your illusion, and the first
@@ -21,9 +21,7 @@ export default class HagsGuile extends DDBEnricherData {
       activationCondition: "A creature first sees through your illusion spell with a Study action",
       addItemConsume: true,
       data: {
-        consumption: {
-          scaling: { allowed: true, max: "9" },
-        },
+        consumption: consumptionPatch({ scaling: "9" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

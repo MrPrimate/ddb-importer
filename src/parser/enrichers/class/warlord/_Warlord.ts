@@ -1,6 +1,7 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import DDBDataUtils from "../../../lib/DDBDataUtils";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Shared helpers for Warlord (KibblesTasty) features: the Leadership Dice pool, its die size (DDB's
@@ -55,12 +56,7 @@ export default class _Warlord extends DDBEnricherData {
 
   /** A consumption target spending Leadership Dice, for build blocks of additional activities. */
   static diceTarget({ value = 1, scaling = false }: { value?: number | string; scaling?: boolean } = {}): I5eConsumptionTarget {
-    return {
-      type: "itemUses",
-      target: _Warlord.POOL,
-      value: `${value}`,
-      scaling: { mode: scaling ? "amount" : "", formula: "" },
-    };
+    return itemUsesTarget(`${value}`, _Warlord.POOL, { scalingMode: scaling ? "amount" : "" });
   }
 
   /**

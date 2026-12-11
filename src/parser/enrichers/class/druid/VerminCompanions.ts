@@ -1,6 +1,6 @@
 import { logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activitySave, durationPatch, rangePatch, selfRange, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityConsumption, activitySave, durationPatch, rangePatch, selfRange, specialActivation, spellSlotTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface IBitingMenaceTier {
   /** Fixed rider activity id, named by the enchantment profile of the same tier. */
@@ -123,17 +123,10 @@ export default class VerminCompanions extends DDBEnricherData {
         ...(wildShape
           ? {}
           : {
-            consumptionOverride: {
-              targets: [
-                {
-                  type: "spellSlots",
-                  value: "1",
-                  target: "1",
-                  scaling: { mode: "level", formula: "" },
-                },
-              ],
-              scaling: { allowed: true, max: "9" },
-            },
+            consumptionOverride: activityConsumption({
+              targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+              scaling: "9",
+            }),
           }),
       },
       overrides: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { activityRange, activityTarget } from "../data/ActivityShapes";
+import { activityRange, activityTarget, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Bandolier of the Elements (The Griffon's Saddlebag: Book Two): 6 magic daggers, 1d6 of the
@@ -50,7 +50,7 @@ export default class BandolierOfTheElements extends DDBEnricherData {
     back.overrides = {
       ...back.overrides,
       noConsumeTargets: false,
-      additionalConsumptionTargets: [{ type: "itemUses", target: "", value: "-1", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [itemUsesTarget("-1")],
     };
     return [back];
   }

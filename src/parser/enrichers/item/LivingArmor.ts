@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityActivation, instantDuration } from "../data/ActivityShapes";
+import { activityActivation, hitDiceTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Living Armor (every armor record): +1 AC and necrotic, poison and psychic resistance (DDB's
@@ -15,7 +15,7 @@ export default class LivingArmor extends DDBEnricherData {
       itemActivity("Feed the Armor", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noConsumeTargets: false,
         additionalConsumptionTargets: [
-          { type: "hitDice", target: "smallest", value: "ceil(@attributes.hd.value / 2)", scaling: { mode: "", formula: "" } },
+          hitDiceTarget("smallest", "ceil(@attributes.hd.value / 2)"),
         ],
         data: { duration: instantDuration() },
       }, {

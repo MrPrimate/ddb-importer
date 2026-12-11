@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * Harvest Domain: once per long rest, a short rest feast lets you share Cleric-level d4s of healing
@@ -51,7 +51,10 @@ export default class Cornucopia extends DDBEnricherData {
           targetType: "creature",
           targetCount: 1,
           data: {
-            consumption: { targets: [], scaling: { allowed: true, max: `@classes.${this.classIdentifier("Cleric")}.levels` } },
+            consumption: consumptionPatch({
+              targets: [],
+              scaling: `@classes.${this.classIdentifier("Cleric")}.levels`,
+            }),
           },
         },
       },

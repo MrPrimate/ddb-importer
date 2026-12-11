@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class ClockworkCavalcade extends DDBEnricherData {
 
@@ -37,22 +37,9 @@ export default class ClockworkCavalcade extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: -1,
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "itemUses",
-                value: "7",
-                target: "feat:sorcery-points",
-                scaling: { allowed: false, max: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({
+            targets: [itemUsesTarget(-1), itemUsesTarget("7", "feat:sorcery-points")],
+          }),
         },
       },
     ];

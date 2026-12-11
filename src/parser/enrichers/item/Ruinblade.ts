@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityUsesTarget, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Ruinblade (Infernal Machine Rebuild): a +2 greatsword whose hit on an undead creature deals an
@@ -47,7 +47,7 @@ export default class Ruinblade extends DDBEnricherData {
       if (activity.type !== "cast" || !(activity.name ?? "").startsWith(Ruinblade.DISINTEGRATE)) continue;
       activity.uses = { spent: 0, max: "7", recovery: [{ period: "dawn", type: "formula", formula: "1" }] };
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "activityUses", target: "", value: "7", scaling: { mode: "", formula: "" } },
+        activityUsesTarget("7"),
       ]);
       foundry.utils.setProperty(activity, "target", {
         override: true,

@@ -1,6 +1,6 @@
 import SRDSummonItem from "./SRDSummonItem";
 import { setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, itemUsesTarget, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Eaglereign (The Griffon's Saddlebag: Book One): an hour focusing on the glove summons a giant eagle
@@ -31,7 +31,7 @@ export default class Eaglereign extends SRDSummonItem {
     if (summon) {
       summon.uses = { spent: 0, max: "", recovery: [] };
       foundry.utils.setProperty(summon, "consumption.targets", [
-        { type: "itemUses", target: "", value: "@item.uses.max", scaling: { mode: "", formula: "" } },
+        itemUsesTarget("@item.uses.max"),
       ]);
     }
     setItemCastDetails(this.data, {

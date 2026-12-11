@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, shippedItemSpellNames, usedUpItemUses } from "./_ItemActivities";
-import { activityRoll, activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityRoll, activitySave, consumptionPatch, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Necklace of Fireballs: a thrown bead detonates as a level 3 Fireball with a fixed save DC 15, and
@@ -67,11 +67,11 @@ export default class NecklaceOfFireballs extends DDBEnricherData {
         challenge: { save: "15", override: true },
         level: 3,
       },
-      consumption: {
-        // "increase the damage of the Fireball by 1d6 for each bead after the first (maximum 12d6)"
-        scaling: { allowed: true, max: "min(5, @item.uses.value)" },
-        targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "amount", formula: "" } }],
-      },
+      // "increase the damage of the Fireball by 1d6 for each bead after the first (maximum 12d6)"
+      consumption: consumptionPatch({
+        targets: [itemUsesTarget("1", "", { scalingMode: "amount" })],
+        scaling: "min(5, @item.uses.value)",
+      }),
     } as Partial<I5eCastActivity>;
     activity.data = foundry.utils.mergeObject(activity.data as I5eCastActivity, update) as I5eCastActivity;
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class DivineSmite extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -13,20 +14,10 @@ export default class DivineSmite extends DDBEnricherData {
       addConsumptionScalingMax: "5",
       midiUseCondition: `!["fiend", "undead"].includes(raceOrType)`,
       data: {
-        consumption: {
-          targets: [
-            {
-              type: "spellSlots",
-              value: "1",
-              target: "1",
-              scaling: {
-                mode: "level",
-                formula: "",
-              },
-            },
-          ],
+        consumption: consumptionPatch({
+          targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
           spellSlot: true,
-        },
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

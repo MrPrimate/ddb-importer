@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { hitDiceTarget } from "../../data/ActivityShapes";
 
 /**
  * Knights Stygian level 3. Unnatural Vitality spends a spell slot (level picked as the scaling) for
@@ -17,7 +18,7 @@ export default class Doombringer extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       additionalConsumptionTargets: [
-        { type: "hitDice", target: size, value: "1", scaling: { mode: "", formula: "" } },
+        hitDiceTarget(size),
       ],
       removeDamageParts: true,
       damageParts: [
@@ -48,7 +49,7 @@ export default class Doombringer extends DDBEnricherData {
       addConsumptionScalingMax: "5",
       additionalConsumptionTargets: [
         // regain two Hit Dice per slot level
-        { type: "hitDice", target: "smallest", value: "-2", scaling: { mode: "amount", formula: "-2" } },
+        hitDiceTarget("smallest", "-2", { scalingMode: "amount", scalingFormula: "-2" }),
       ],
     };
   }

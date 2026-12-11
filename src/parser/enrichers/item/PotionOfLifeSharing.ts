@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { attributeTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Life Sharing (Grim Hollow Campaign Guide): drinking is a self-enchantment lasting 1
@@ -70,7 +70,7 @@ export default class PotionOfLifeSharing extends DDBEnricherData {
         activationType: "special",
         activationCondition: "When the potion's effect ends after 1 minute: you gain 1 Exhaustion level",
         noConsumeTargets: false,
-        additionalConsumptionTargets: [{ type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: { mode: "", formula: "" } }],
+        additionalConsumptionTargets: [attributeTarget("attributes.exhaustion", "-1")],
         data: { duration: instant },
       }),
     ];

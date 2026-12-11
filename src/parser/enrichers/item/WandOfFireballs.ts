@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, consumptionPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WandOfFireballs extends DDBEnricherData {
   override get activity(): IDDBActivityData {
@@ -23,12 +23,7 @@ export default class WandOfFireballs extends DDBEnricherData {
             }),
           ],
         },
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: "@item.uses.max - @item.uses.spent",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "@item.uses.max - @item.uses.spent" }),
         range: rangePatch({ units: "ft", value: "150" }),
         target: targetPatch({
           type: "",

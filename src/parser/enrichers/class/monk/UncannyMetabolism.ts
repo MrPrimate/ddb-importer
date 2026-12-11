@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class UncannyMetabolism extends DDBEnricherData {
 
@@ -13,15 +14,7 @@ export default class UncannyMetabolism extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: `-@scale.${this.classIdentifier("Monk")}.focus`,
       additionalConsumptionTargets: [
-        {
-          type: "itemUses",
-          target: "",
-          value: "1",
-          scaling: {
-            mode: "",
-            formula: "",
-          },
-        },
+        itemUsesTarget(),
       ],
       data: {
         healing: DDBEnricherData.basicDamagePart({

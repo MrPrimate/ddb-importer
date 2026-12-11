@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { activityActivation, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityActivation, instantDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
 
 /**
  * Lash of the Spelldrinker (The Griffon's Saddlebag: Book Two, attunement by a spellcaster): a +1
@@ -58,7 +58,7 @@ export default class LashOfTheSpelldrinker extends DDBEnricherData {
       charges: "1",
     });
     foundry.utils.mergeObject(recover.overrides as object, {
-      additionalConsumptionTargets: [{ type: "spellSlots", target: "1", value: "-1", scaling: { mode: "level", formula: "" } }],
+      additionalConsumptionTargets: [spellSlotTarget("1", "-1", { scalingMode: "level" })],
       addConsumptionScalingMax: "3",
     });
     return [

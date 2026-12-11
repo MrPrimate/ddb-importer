@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, hitDiceTarget, rangePatch } from "../../data/ActivityShapes";
 
 /** Downcast: when an ally within 30 feet regains Hit Points, spend a Hit Die and add its roll to the healing. */
 export default class DivineSangromancy extends DDBEnricherData {
@@ -29,10 +29,7 @@ export default class DivineSangromancy extends DDBEnricherData {
           customFormula: `@consumed.hd`,
           types: ["healing"],
         }),
-        consumptionOverride: {
-          targets: [{ type: "hitDice", target: size.toLowerCase(), value: "1", scaling: { mode: "", formula: "" } }],
-          scaling: { allowed: false, max: "" },
-        },
+        consumptionOverride: activityConsumption({ targets: [hitDiceTarget(size.toLowerCase())] }),
       },
       overrides: {
         targetType: "ally",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, itemUsesTarget, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Elder Sequoia Scale Mail (The Griffon's Saddlebag: Book Two), for a druid: +1 AC (DDB's), and while
@@ -23,7 +23,7 @@ export default class ElderSequoiaScaleMail extends DDBEnricherData {
       activationCondition: "Use your Wild Shape (a bonus action under the 2024 rules) to become a tree 5 feet across and up to 40 feet tall, branches reaching 10 feet at least 5 feet up. The tree has hit points equal to 5 times your druid level (track them by hand); you can only use your actions to rustle your limbs, revert to your normal form, or use your Wild Shape again",
       overrideActivation: true,
       noConsumeTargets: true,
-      additionalConsumptionTargets: [{ type: "itemUses", target: "feat:wild-shape", value: "1", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [itemUsesTarget("1", "feat:wild-shape")],
       rangeSelf: true,
       targetType: "self",
       data: {

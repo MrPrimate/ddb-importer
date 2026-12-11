@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * Magus Fighting Style option. DDB's modifier already adds Intelligence to Concentration saves;
@@ -25,12 +26,7 @@ export default class MysticWarrior extends DDBEnricherData {
           types: ["temphp"],
           scalingMode: "none",
         }),
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: "6",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "6" }),
       },
     };
   }

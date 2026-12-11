@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, specialActivation, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, itemUsesTarget, specialActivation, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Fists of the Guiding Star (The Griffon's Saddlebag: Book Two): a bonus action and 1 Focus Point
@@ -25,7 +25,7 @@ export default class FistsOfTheGuidingStar extends DDBEnricherData {
       activationCondition: "Spend 1 Focus Point: motes of starlight guide a creature you can see",
       overrideActivation: true,
       noConsumeTargets: true,
-      additionalConsumptionTargets: [{ type: "itemUses", target: "feat:monks-focus", value: "1", scaling: { mode: "", formula: "" } }],
+      additionalConsumptionTargets: [itemUsesTarget("1", "feat:monks-focus")],
       noTemplate: true,
       data: {
         range: feetRange("30"),

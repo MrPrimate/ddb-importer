@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, itemUses } from "./_ItemActivities";
+import { itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Luck Blades (every weapon record, 2014 and 2024, and the generic parent): wish spends one of the
@@ -38,7 +39,7 @@ export default class LuckBlade extends DDBEnricherData {
       const targets = (activity.consumption?.targets ?? []).filter((target) => target.type !== "itemUses");
       foundry.utils.setProperty(activity, "consumption.targets", [
         ...targets,
-        { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        itemUsesTarget(),
       ]);
     }
   }

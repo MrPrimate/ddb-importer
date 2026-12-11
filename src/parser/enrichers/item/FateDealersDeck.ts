@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { feetRange, hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * Fate Dealer's Deck (The Book of Many Things), the root and its +1 to +3 records (the hint): DDB's
@@ -27,7 +27,7 @@ export default class FateDealersDeck extends DDBEnricherData {
       activationType: "action" as const,
       activationCondition: condition,
       noConsumeTargets: true,
-      additionalConsumptionTargets: [{ type: "hitDice", target: "largest", value: "1", scaling: { mode: "", formula: "" } }] as I5eConsumptionTarget[],
+      additionalConsumptionTargets: [hitDiceTarget("largest")] as I5eConsumptionTarget[],
       targetType: "creature",
       targetCount: "1",
     };

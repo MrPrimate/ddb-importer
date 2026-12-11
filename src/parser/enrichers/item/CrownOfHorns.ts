@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, instantDuration, selfRange } from "../data/ActivityShapes";
+import { actionActivation, activityUsesTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Crown of Horns (Forgotten Realms: Adventures in Faerûn), Myrkul's artifact. DDB's Cone of Undeath
@@ -61,7 +61,7 @@ export default class CrownOfHorns extends DDBEnricherData {
       const recovery = spell === "Teleport" ? [] : [{ period: "dawn", type: "recoverAll" }];
       activity.uses = { spent: activity.uses?.spent ?? 0, max: "1", recovery } as I5eActivity["uses"];
       foundry.utils.setProperty(activity, "consumption.targets", [
-        { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+        activityUsesTarget(),
       ]);
     }
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {

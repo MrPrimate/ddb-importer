@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { consumptionPatch, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * School of Necromancy: killing a creature with a spell of 1st level or higher heals twice the
@@ -18,12 +18,7 @@ export default class GrimHarvest extends DDBEnricherData {
       activationCondition: "Once per turn, you kill one or more creatures (not constructs or undead) with a spell of 1st level or higher",
       addItemConsume: true,
       data: {
-        consumption: {
-          scaling: {
-            allowed: true,
-            max: "9",
-          },
-        },
+        consumption: consumptionPatch({ scaling: "9" }),
         healing: GrimHarvest.healingPart(multiplier),
       },
     };

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Generic from "../Generic";
-import { limitedUses } from "../../data/ActivityShapes";
+import { consumptionPatch, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * 2024: three Replicate Magic Item options from DDB's actions. Drain Magic Item is once per long
@@ -36,18 +36,11 @@ export default class MagicItemTinker extends Generic {
           noConsumeTargets: true,
           addActivityConsume: true,
           additionalConsumptionTargets: [
-            {
-              type: "spellSlots",
-              target: "1",
-              value: "-1",
-              scaling: { mode: "level", formula: "" },
-            },
+            spellSlotTarget("1", "-1", { scalingMode: "level" }),
           ],
           data: {
             ...MagicItemTinker.oncePerLongRest(),
-            consumption: {
-              scaling: { allowed: true, max: "2" },
-            },
+            consumption: consumptionPatch({ scaling: "2" }),
           },
         },
       },

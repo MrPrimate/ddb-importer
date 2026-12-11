@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, spellSlotTarget, usesPatch } from "../../data/ActivityShapes";
 
 export default class EldritchCannon extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -85,21 +85,10 @@ export default class EldritchCannon extends DDBEnricherData {
             activity: {
               id: "summonEldriComp1",
             },
-            consumption: {
-              targets: [
-                {
-                  type: "spellSlots",
-                  value: "1",
-                  target: "1",
-                  scaling: { mode: "level", formula: "" },
-                },
-              ],
-              scaling: {
-                allowed: true,
-                max: "",
-              },
-              spellSlot: true,
-            },
+            consumption: activityConsumption({
+              targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+              scaling: true,
+            }),
             uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",

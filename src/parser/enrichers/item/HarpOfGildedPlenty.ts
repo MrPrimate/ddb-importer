@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activityActivation, durationPatch } from "../data/ActivityShapes";
+import { activityActivation, activityUsesTarget, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Harp of Gilded Plenty (Bigby Presents: Glory of the Giants), a sentient artifact: attuning takes a
@@ -58,7 +58,7 @@ export default class HarpOfGildedPlenty extends DDBEnricherData {
     for (const activity of Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {
       if (activity.type !== "cast" || !activity.name?.startsWith(HarpOfGildedPlenty.FEAST)) continue;
       activity.uses = { spent: activity.uses?.spent ?? 0, max: "1", recovery: [] } as I5eActivity["uses"];
-      foundry.utils.setProperty(activity, "consumption.targets", [{ type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } }]);
+      foundry.utils.setProperty(activity, "consumption.targets", [activityUsesTarget()]);
     }
     setItemCastCharges(this.data, [{ spell: HarpOfGildedPlenty.CALM, charges: 1, dc: 19 }]);
     setItemCastDetails(this.data, {

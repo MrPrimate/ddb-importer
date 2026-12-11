@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, limitedUses, spellSlotTarget, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Drake Companion (Drakewarden). The later Drakewarden benefits that are the drake's ride on the
@@ -75,21 +75,10 @@ export default class DrakeCompanion extends DDBEnricherData {
             activity: {
               id: "summonDrakeComp1",
             },
-            consumption: {
-              targets: [
-                {
-                  type: "spellSlots",
-                  value: "1",
-                  target: "1",
-                  scaling: { mode: "level", formula: "" },
-                },
-              ],
-              scaling: {
-                allowed: true,
-                max: "",
-              },
-              spellSlot: true,
-            },
+            consumption: activityConsumption({
+              targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
+              scaling: true,
+            }),
             uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity, itemFeature, itemHeal, itemUses } from "./_ItemActivities";
-import { actionActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, hitDiceTarget, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Bloodmage Dagger (The Griffon's Saddlebag: Book One): a +1 dagger (DDB's bonus) and spellcasting
@@ -28,7 +28,7 @@ export default class BloodmageDagger extends WeaponProperties {
       ...empower.overrides,
       addScalingMode: "amount",
       addConsumptionScalingMax: "4",
-      additionalConsumptionTargets: [{ type: "hitDice", target: "smallest", value: "1", scaling: { mode: "amount", formula: "" } }],
+      additionalConsumptionTargets: [hitDiceTarget("smallest", "1", { scalingMode: "amount" })],
     };
     const activities = [
       itemActivity(BloodmageDagger.CRIMSON, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {

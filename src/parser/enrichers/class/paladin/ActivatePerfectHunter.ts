@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, rangePatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class ActivatePerfectHunter extends DDBEnricherData {
 
@@ -28,22 +28,7 @@ export default class ActivatePerfectHunter extends DDBEnricherData {
           activationOverride: activityActivation({
             type: "none",
           }),
-          consumptionOverride: {
-            targets: [
-              {
-                type: "itemUses",
-                target: "",
-                value: "-1",
-                scaling: { mode: "", formula: "" },
-              },
-              {
-                type: "spellSlots",
-                value: "1",
-                target: "5",
-                scaling: { mode: "", formula: "" },
-              },
-            ],
-          },
+          consumptionOverride: activityConsumption({ targets: [itemUsesTarget("-1"), spellSlotTarget("5")] }),
         },
       },
     ];

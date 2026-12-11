@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, consumptionPatch } from "../../data/ActivityShapes";
 
 /**
  * Plague Doctor: DDB's Hurl Bad Medicine save stays; the dose's damaging effects get their own
@@ -23,7 +23,7 @@ export default class BadMedicine extends DDBEnricherData {
         activationOverride: activityActivation({ type: "special", value: 1, condition }),
       },
       overrides: scaling
-        ? { data: { consumption: { targets: [], scaling: { allowed: true, max: "9" } } } }
+        ? { data: { consumption: consumptionPatch({ targets: [], scaling: "9" }) } }
         : {},
     };
   }

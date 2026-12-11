@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemCast, itemProperty, setItemCastCharges, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activityConsumption, instantDuration, limitedUses, specialRange, spellSlotTarget } from "../data/ActivityShapes";
 
 /**
  * Demonomicon of Iggwilv, the 2014 (Tasha's Cauldron of Everything, "(Legacy)") and 2024 records,
@@ -43,13 +43,12 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
         ...cast.overrides,
         noConsumeTargets: false,
         data: {
-          consumption: {
-            spellSlot: true,
+          consumption: activityConsumption({
+            targets: [spellSlotTarget(`${slot}`)],
             // scaling lets dnd5e cast the spell at the cast's level (9); the slot target itself does not
             // scale, so the slot spent stays the spell's own level
-            scaling: { allowed: true, max: `${9 - slot}` },
-            targets: [{ type: "spellSlots", value: "1", target: `${slot}`, scaling: { mode: "", formula: "" } }],
-          },
+            scaling: `${9 - slot}`,
+          }),
           target: { override: true, prompt: true, ...target } as I5eActivityTarget,
         },
       },
