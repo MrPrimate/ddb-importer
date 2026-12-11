@@ -986,6 +986,19 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Instinctive Reflexes": "Ambusher",
     // Monstrous Compendium Vol. 3: Minecraft Creatures
     "Evasive Teleportation": "Teleport",
+    // Tal'Dorei Campaign Setting Reborn
+    "Brutal Critical": "Brutal Critical",
+    "Dawnmartyr's Grace": "Chosen Damage Type",
+    "Dawnmartyr's Rebuke": "Chosen Damage Type",
+    "Focused": "Concentration Advantage",
+    "Force Bolts": "Up To Targets",
+    // only the printed castings: other monsters' "Healing Word (1/Day)" casts the spell itself
+    "Healing Word (4th Level)": "Cast Healing",
+    "Healing Word (5th Level)": "Cast Healing",
+    "No Mercy": "Improved Critical",
+    "Shadow Smite": "Chosen Damage Type",
+    "Spirit Away": "Up To Targets",
+    "Supernatural Focus": "Concentration Advantage",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1184,6 +1197,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Form Resistance": MonsterEnrichers.Generic.FormResistance,
     "Vulnerability Aura": MonsterEnrichers.Generic.VulnerabilityAura,
     "Chosen Damage Type": MonsterEnrichers.Generic.ChosenDamageType,
+    "Brutal Critical": MonsterEnrichers.Generic.BrutalCritical,
+    "Cast Healing": MonsterEnrichers.Generic.CastHealing,
+    "Concentration Advantage": MonsterEnrichers.Generic.ConcentrationAdvantage,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};

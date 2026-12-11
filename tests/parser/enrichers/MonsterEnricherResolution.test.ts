@@ -107,11 +107,29 @@ describe("monster enricher resolution", () => {
     ["Eternal Vigil", "Ambusher"],
     ["Instinctive Reflexes", "Ambusher"],
     ["Evasive Teleportation", "Teleport"],
+    ["Brutal Critical", "Brutal Critical"],
+    ["Dawnmartyr's Grace (1/Long Rest)", "Chosen Damage Type"],
+    ["Dawnmartyr's Rebuke", "Chosen Damage Type"],
+    ["Shadow Smite (1/Turn)", "Chosen Damage Type"],
+    ["Focused", "Concentration Advantage"],
+    ["Supernatural Focus", "Concentration Advantage"],
+    ["Force Bolts (Recharge 5-6)", "Up To Targets"],
+    ["Spirit Away", "Up To Targets"],
+    ["No Mercy", "Improved Critical"],
+    ["Healing Word (4th Level)", "Cast Healing"],
+    ["Healing Word (5th Level)", "Cast Healing"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
     });
     expect(enricher._genericFeatureHint(name)).toBe(generic);
+  });
+
+  it("routes only the printed Healing Word castings, not one casting the spell", () => {
+    const enricher = new DDBMonsterFeatureEnricher({
+      activityGenerator: null as unknown as TActivityGenerator,
+    });
+    expect(enricher._genericFeatureHint("Healing Word (1/Day)")).not.toBe("Cast Healing");
   });
 
   function auraHint(text: string): string | null {

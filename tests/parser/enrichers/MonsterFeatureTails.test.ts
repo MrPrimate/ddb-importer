@@ -120,6 +120,14 @@ import ObscuringMist from "../../../src/parser/enrichers/monster/IrdaVeilKeeper/
 import EngulfingNightmare from "../../../src/parser/enrichers/monster/DreamEater/EngulfingNightmare";
 import HellishChains from "../../../src/parser/enrichers/monster/Severin/HellishChains";
 import IgniteEnemy from "../../../src/parser/enrichers/monster/Severin/IgniteEnemy";
+import BrambleShot from "../../../src/parser/enrichers/monster/Vexahlia/BrambleShot";
+import TouchOfLifeAndDeath from "../../../src/parser/enrichers/monster/ChampionOfRavens/TouchOfLifeAndDeath";
+import Wraithstorm from "../../../src/parser/enrichers/monster/WraithrootTree/Wraithstorm";
+import MagneticPulse from "../../../src/parser/enrichers/monster/CobaltGolem/MagneticPulse";
+import ConductiveBody from "../../../src/parser/enrichers/monster/CobaltGolem/ConductiveBody";
+import CastHealing from "../../../src/parser/enrichers/monster/Generic/CastHealing";
+import ConcentrationAdvantage from "../../../src/parser/enrichers/monster/Generic/ConcentrationAdvantage";
+import BrutalCritical from "../../../src/parser/enrichers/monster/Generic/BrutalCritical";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1473,6 +1481,8 @@ describe("Glory of the Giants and Shattered Obelisk monster enrichers", () => {
   it("reads types listed with the community that grants each", () => {
     const e = feature(ChosenDamageType, "Kin Strikes", "Its melee hits add 3 (1d6) damage of a type determined by its clan: cold (frost clan), or lightning (storm clan).");
     expect(e.activity?.damageParts?.[0]).toMatchObject({ number: 1, denomination: 6, types: ["cold", "lightning"] });
+    const textOrder = feature(ChosenDamageType, "Kin Strikes", "Its melee hits add 3 (1d6) damage of a type determined by its clan: thunder (sky clan), force (rock clan), or acid (bog clan).");
+    expect(textOrder.activity?.damageParts?.[0].types).toEqual(["thunder", "force", "acid"]);
   });
 
   it("leaves damage with a printed type to the parser", () => {
@@ -1635,5 +1645,85 @@ describe("Planescape and Minecraft monster enrichers", () => {
   it("reads the rod's save from the burst, not the snapping check", () => {
     const e = feature(BlazeRod, "Blaze Rod", "A creature can try to snap the rod, doing so with a successful DC 12 Strength check. The rod bursts in a 5-foot-radius sphere. Each creature there must make a DC 12 Dexterity saving throw, taking 3 (1d6) fire damage on a failed save, or half as much damage on a successful one.");
     expect(e.activity).toMatchObject({ activationType: "special", activationCondition: expect.stringContaining("DC 12 Strength check"), data: { save: { ability: ["dex"], dc: { formula: "12" } } } });
+  });
+});
+
+describe("Tal'Dorei monster enrichers", () => {
+  it("rolls the hit's extra damage apart from the restraining save", () => {
+    const e = feature(BrambleShot, "Bramble Shot (2/Short Rest)", "The test archer's shot sprouts thorns. The attack deals an extra 9 (2d8) piercing damage, and the target must succeed on a DC 14 Strength saving throw or be restrained.");
+    expect(e.activity).toEqual({ primaryOnly: true, removeDamageParts: true, activationType: "special", activationCondition: expect.stringContaining("hit") });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Bramble Damage", id: "ddbBrambleShotDm", type: "damage" }, build: { damageParts: [{ number: 2, denomination: 8, types: ["piercing"] }], allowCritical: true, activationOverride: { type: "special" } } }]);
+    expect(feature(BrambleShot, "Bramble Shot", "The target must succeed on a DC 14 Strength saving throw or be restrained.").activity).toBeNull();
+  });
+
+  it("names the touch's save Harm and adds a Heal spending the same use", () => {
+    const e = feature(TouchOfLifeAndDeath, "Touch of Life and Death", "The test knight touches a creature within 5 feet and either mends or wounds it, restoring 11 (2d10) hit points or dealing 11 (2d10) necrotic damage. An unwilling creature can avoid either with a successful DC 15 Dexterity saving throw.");
+    expect(e.activity).toEqual({ name: "Harm" });
+    const [heal] = e.additionalActivities;
+    expect(heal).toMatchObject({ init: { name: "Heal", id: "ddbTouchLifeHeal", type: "heal" }, build: { generateHealing: true, healingPart: { number: 2, denomination: 10, types: ["healing"] }, generateConsumption: true, activationOverride: { type: "action" }, rangeOverride: { value: "5", units: "ft" } }, overrides: { noeffect: true } });
+    expect(heal.build?.consumptionOverride?.targets).toMatchObject([{ type: "itemUses", value: "1" }]);
+    expect(heal.overrides?.noConsumeTargets).toBeUndefined();
+  });
+
+  it("adds the named vulnerability to the halved speed", () => {
+    const e = feature(Wraithstorm, "Wraithstorm (Recharge 5-6)", "Each creature within 20 feet of the test tree must succeed on a DC 13 Constitution saving throw or have its speed halved and gain vulnerability to slashing damage until the end of the test tree's next turn.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ name: "Wraithstorm: Frail", activityTypesMatch: ["save"], changes: [{ key: expect.stringContaining("movement") }, { key: "system.traits.dv.value", value: "slashing" }], options: { expiry: "sourceEnd" } }]);
+    expect(feature(Wraithstorm, "Wraithstorm", "Each creature must succeed on a DC 13 Constitution saving throw or have its speed halved.").effects).toEqual([]);
+  });
+
+  it("drops the parser's area for creatures chosen near the monster", () => {
+    const e = feature(UpToTargets, "Spirit Away", "The test skeleton and up to two creatures within 10 feet of it slip into the Ethereal Plane. An unwilling creature can resist with a DC 12 Charisma saving throw.");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "2", noTemplate: true, rangeValue: 10, rangeType: "ft" });
+  });
+
+  it("knocks the pulled creature prone on a failed save", () => {
+    const e = feature(MagneticPulse, "Magnetic Pulse (Recharge 6)", "Each creature in metal armor within 20 feet of the test golem must succeed on a DC 15 Strength saving throw or be pulled next to the test golem, then fall prone.");
+    expect(e.effects).toEqual([{ name: "Magnetic Pulse: Prone", statuses: ["Prone"], activityTypesMatch: ["save"] }]);
+    expect(feature(MagneticPulse, "Magnetic Pulse", "Each creature must succeed on a DC 15 Strength saving throw or be pulled next to the test golem.").effects).toEqual([]);
+  });
+
+  it("splits the charged retaliation from the extra weapon damage", () => {
+    const e = feature(ConductiveBody, "Conductive Body", "Lightning damage heals nothing and harms nothing on the test golem. Instead, its weapon attacks deal an extra 5 (1d10) lightning damage until the end of its next turn. Also until then, any creature that touches it or hits it with a melee attack while within 5 feet of it takes 9 (2d8) lightning damage.");
+    expect(e.activity).toMatchObject({ name: "Charged Retaliation", removeDamageParts: true, damageParts: [{ number: 2, denomination: 8, types: ["lightning"] }], noTemplate: true, targetType: "creature", targetCount: "1", activationType: "special" });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Charged Weapon Damage", id: "ddbConductiveWpn", type: "damage" }, build: { damageParts: [{ number: 1, denomination: 10, types: ["lightning"] }], allowCritical: true } }]);
+  });
+
+  it("heals the printed dice of a cast healing spell on one creature in range", () => {
+    const e = feature(CastHealing, "Healing Word (3rd Level)", "The test cleric casts healing word, restoring 9 (3d4 + 2) hit points to itself or another creature it can see within 30 feet of it.");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "1", noTemplate: true, rangeValue: 30, rangeType: "ft", data: { healing: { number: 3, denomination: 4, bonus: "2", types: ["healing"] }, consumption: { targets: [{ type: "spellSlots", value: "1", target: "3" }], scaling: { allowed: false } } } });
+    const unlevelled = feature(CastHealing, "Healing Word", "The test cleric casts healing word, restoring 9 (3d4 + 2) hit points to itself or another creature it can see within 30 feet of it.");
+    expect(unlevelled.activity?.data?.consumption).toBeUndefined();
+    const plain = feature(CastHealing, "Healing Word (1/Day)", "The test cleric casts healing word.");
+    expect(plain.type).toBeNull();
+    expect(plain.activity).toBeNull();
+  });
+
+  it("gives concentration saves Advantage", () => {
+    const e = feature(ConcentrationAdvantage, "Focused", "The test mage has advantage on Constitution saving throws made to maintain concentration on spells.");
+    expect(e.effects).toMatchObject([{ options: { transfer: true }, changes: [{ key: "system.attributes.concentration.roll.mode" }] }]);
+    expect(feature(ConcentrationAdvantage, "Focused", "The test mage has advantage on Wisdom saving throws.").effects).toEqual([]);
+  });
+
+  it("adds the extra critical dice to melee weapon criticals", () => {
+    const e = feature(BrutalCritical, "Brutal Critical", "When the test brute scores a critical hit, it rolls double weapon damage dice as usual, then rolls two additional weapon damage dice.");
+    expect(e.effects).toMatchObject([{ options: { transfer: true }, changes: [{ key: "flags.dnd5e.meleeCriticalDamageDice", value: "2", type: "add" }] }]);
+    expect(feature(BrutalCritical, "Brutal Critical", "The test brute rolls 1 additional weapon damage die.").effects[0].changes?.[0].value).toBe("1");
+    expect(feature(BrutalCritical, "Brutal Critical", "The test brute hits hard.").effects).toEqual([]);
+  });
+
+  it("offers both types of an either/or damage the monster picks", () => {
+    const reply = feature(ChosenDamageType, "Rebuke", "When a creature hits the test priest, it deals 3 (1d6) cold or thunder damage to it (its choice).");
+    expect(reply.activity?.damageParts?.[0]).toMatchObject({ number: 1, denomination: 6, types: ["cold", "thunder"] });
+    const textOrder = feature(ChosenDamageType, "Smite", "The test knight deals an extra 7 (2d6) radiant or necrotic damage (its choice).");
+    expect(textOrder.activity?.damageParts?.[0].types).toEqual(["radiant", "necrotic"]);
+    expect(reply.activity?.allowCritical).toBeUndefined();
+    const onHit = feature(ChosenDamageType, "Smite", "The test knight deals an extra 7 (2d6) radiant or necrotic damage (his choice) when he hits a target with a weapon attack.");
+    expect(onHit.activity).toMatchObject({ allowCritical: true });
+    const melee = feature(ChosenDamageType, "Kin Strikes", "Until the end of its turn, the test brute's melee attacks each deal an extra 3 (1d6) damage of a type determined by its clan: cold (frost clan), or fire (flame clan).");
+    expect(melee.activity).toMatchObject({ allowCritical: true });
+    const repeated = feature(ChosenDamageType, "Flare", "Each enemy takes 3 (1d6) acid damage or poison damage (its choice).");
+    expect(repeated.activity?.damageParts?.[0].types).toEqual(["acid", "poison"]);
   });
 });
