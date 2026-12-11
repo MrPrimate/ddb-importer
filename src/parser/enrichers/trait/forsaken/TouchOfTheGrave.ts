@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Forsaken (World of Warcraft): once per Long Rest, when dealing damage, add Proficiency Bonus d4s of
@@ -50,10 +51,10 @@ export default class TouchOfTheGrave extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "1",
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

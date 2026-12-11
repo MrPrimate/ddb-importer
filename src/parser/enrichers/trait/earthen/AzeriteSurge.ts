@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Earthen (World of Warcraft): replace an attack with a 15 ft Cone of Azerite energy, Proficiency
@@ -62,10 +63,10 @@ export default class AzeriteSurge extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "@prof",
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

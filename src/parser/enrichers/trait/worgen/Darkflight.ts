@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Worgen (World of Warcraft): a Bonus Action bestial form for 1 minute, Proficiency Bonus uses per
@@ -27,10 +27,10 @@ export default class Darkflight extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "@prof",
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, feetRange } from "../../data/ActivityShapes";
+import { durationPatch, feetRange, limitedUses } from "../../data/ActivityShapes";
 
 export default class FeyStep extends DDBEnricherData {
 
@@ -188,16 +188,11 @@ export default class FeyStep extends DDBEnricherData {
     const definition = this.ddbParser?.ddbDefinition;
     if (foundry.utils.getProperty(definition ?? {}, "limitedUse") || !(/once using this trait/i).test(definition?.description ?? "")) return null;
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          {
-            period: "sr",
-            type: "recoverAll",
-          },
-        ],
-      },
+        spent: null,
+        period: "sr",
+      }),
     };
   }
 

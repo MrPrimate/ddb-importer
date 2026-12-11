@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Mechagnome (World of Warcraft): add 1d4 to a D20 Test after rolling, Proficiency Bonus uses per
@@ -26,10 +26,10 @@ export default class BuiltForSuccess extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "@prof",
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

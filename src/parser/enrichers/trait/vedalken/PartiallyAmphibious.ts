@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class PartiallyAmphibious extends DDBEnricherData {
 
@@ -29,16 +30,11 @@ export default class PartiallyAmphibious extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          {
-            period: "lr",
-            type: "recoverAll",
-          },
-        ],
-      },
+        spent: null,
+        period: "lr",
+      }),
       data: {
         "flags.midiProperties.toggleEffect": true,
       },

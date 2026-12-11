@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Opteran: the larval form's String Shot restrains a creature within 15 feet (Dexterity save, DC 8 +
@@ -44,7 +44,7 @@ export default class Metamorphosis extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: null, max: "@prof", recovery: [{ period: "sr", type: "recoverAll" }] },
+      uses: limitedUses({ max: "@prof", spent: null, period: "sr" }),
     };
   }
 
