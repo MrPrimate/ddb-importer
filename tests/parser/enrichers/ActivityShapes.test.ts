@@ -6,7 +6,6 @@ import {
   activityRoll,
   activitySave,
   activityTarget,
-  activityUses,
   creatureTarget,
   feetRange,
   instantDuration,
@@ -102,12 +101,12 @@ describe("ActivityShapes rolls and uses", () => {
     expect(rollPatch({ name: "Check", visible: undefined })).toEqual({ name: "Check" });
   });
 
-  it("activityUses recovers only with a period", () => {
-    expect(activityUses({ max: "1" })).toEqual({ spent: 0, max: "1", recovery: [] });
-    expect(activityUses({ max: "3", period: "dawn" })).toEqual({
+  it("limitedUses recovers only with a period", () => {
+    expect(limitedUses({ max: "1" })).toEqual({ spent: 0, max: "1", recovery: [] });
+    expect(limitedUses({ max: "3", period: "dawn" })).toEqual({
       spent: 0, max: "3", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }],
     });
-    expect(activityUses({ max: "1d6", period: "lr", type: "formula", formula: "1d6", spent: 2 })).toEqual({
+    expect(limitedUses({ max: "1d6", period: "lr", type: "formula", formula: "1d6", spent: 2 })).toEqual({
       spent: 2, max: "1d6", recovery: [{ period: "lr", type: "formula", formula: "1d6" }],
     });
   });
@@ -121,7 +120,6 @@ describe("ActivityShapes rolls and uses", () => {
     });
     expect(limitedUses({ max: "3", autoDestroy: true })).toEqual({ spent: 0, max: "3", recovery: [], autoDestroy: true });
     expect(limitedUses({ max: "1", override: true })).toHaveProperty("override", true);
-    expect(activityUses).toBe(limitedUses);
   });
 
   it("limitedUses gives a recharge without a formula dnd5e's 6, and keeps a given one", () => {

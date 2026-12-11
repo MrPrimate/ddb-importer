@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, activityRange, activityRoll, activitySave, activityTarget, activityUses, creatureTarget, feetRange, instantDuration, selfRange, selfTarget, specialDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, activitySave, activityTarget, creatureTarget, feetRange, instantDuration, limitedUses, selfRange, selfTarget, specialDuration, specialRange } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -316,7 +316,7 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
   const activationType = options.activationType ?? "special";
   const data: Partial<I5eActivity> = {};
   if (options.period) {
-    data.uses = activityUses({ max: options.periodUses ?? "1", period: options.period });
+    data.uses = limitedUses({ max: options.periodUses ?? "1", period: options.period });
   }
   // without one the activity would take the item's parsed duration
   data.duration = options.duration ? activityDuration(options.duration) : instantDuration();
@@ -507,7 +507,7 @@ export function itemCast(
       ...(perPeriod
         ? {
           addActivityConsume: true,
-          data: { uses: activityUses({ max: "1", period: perPeriod }) },
+          data: { uses: limitedUses({ max: "1", period: perPeriod }) },
         }
         : {}),
     },
@@ -606,7 +606,7 @@ export function itemProperty(
     damage: { onSave: options.onSave ?? "none", includeBase: false, parts: options.damageParts ?? [] },
   }, options.data ?? {}, { inplace: false });
   if (options.uses) {
-    foundry.utils.setProperty(data, "uses", activityUses({ max: options.uses.max, period: options.uses.period }));
+    foundry.utils.setProperty(data, "uses", limitedUses({ max: options.uses.max, period: options.uses.period }));
   }
   return {
     init: { name, type, id: itemActivityId(name) },
@@ -668,7 +668,7 @@ export function itemCheck(
   // a check is instantaneous; without this it would take the item's parsed duration
   const data: Partial<I5eActivity> = { duration: instantDuration() };
   if (self) data.range = selfRange();
-  if (period) data.uses = activityUses({ max: "1", period });
+  if (period) data.uses = limitedUses({ max: "1", period });
   return {
     init: { name, type: DDBEnricherData.ACTIVITY_TYPES.CHECK, id: utils.namedIDStub(name, { prefix: "ddbItem" }) },
     build: {
@@ -1435,7 +1435,7 @@ export function escalatingCurseSave(
     data: { duration: instantDuration(), ...(data ?? {}) },
   });
   if (!itemCounter) {
-    foundry.utils.setProperty(save, "overrides.data.uses", activityUses({ max: escalatingCurseMax(step, base) }));
+    foundry.utils.setProperty(save, "overrides.data.uses", limitedUses({ max: escalatingCurseMax(step, base) }));
   }
   return {
     ...save,

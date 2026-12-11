@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityUses } from "../data/ActivityShapes";
+import { limitedUses } from "../data/ActivityShapes";
 import { itemActivity, itemUses } from "./_ItemActivities";
 
 /** A rolled starting quantity uses a fixed upper bound and records missing doses as expenditure. */
@@ -16,6 +16,6 @@ export function determineQuantity(name: string, formula: string): IDDBAdditional
     addItemConsume: true,
     itemConsumeValue: `@item.uses.max - @item.uses.spent - (${formula})`,
     addActivityConsume: true,
-    data: { uses: activityUses({ max: "1" }) },
+    data: { uses: limitedUses({ max: "1" }) },
   });
 }

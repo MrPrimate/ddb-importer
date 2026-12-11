@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import { logger, utils } from "../../../lib/_module";
 import DDBDescriptions from "../../lib/DDBDescriptions";
-import { activityRange, activityTarget, activityUses, instantDuration, selfTarget } from "../../enrichers/data/ActivityShapes";
+import { activityRange, activityTarget, instantDuration, limitedUses, selfTarget } from "../../enrichers/data/ActivityShapes";
 import DDBEnricherFactoryMixin from "../../enrichers/mixins/DDBEnricherFactoryMixin";
 import SystemHelpers from "../../../lib/SystemHelpers";
 import BehaviorHelper from "../../enrichers/effects/BehaviorHelper";
@@ -458,7 +458,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
         },
       ]);
       const period = this.enricher.activity.addSingleFreeRecoveryPeriod ?? "lr";
-      foundry.utils.setProperty(singleActivity, "uses", { ...activityUses({ max: "1", period }), override: true });
+      foundry.utils.setProperty(singleActivity, "uses", limitedUses({ max: "1", period, override: true }));
       foundry.utils.setProperty(this.data, `system.activities.${singleActivity._id}`, singleActivity);
     }
 

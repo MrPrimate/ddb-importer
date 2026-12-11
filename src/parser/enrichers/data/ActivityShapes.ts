@@ -135,9 +135,6 @@ export function limitedUses({
   };
 }
 
-/** `limitedUses` under its earlier, activity-only name. */
-export const activityUses = limitedUses;
-
 /**
  * Only the uses fields given, nothing defaulted, for a block that is merged over parsed uses or
  * deliberately leaves a field unset (no `spent`, so the parsed count is kept).
