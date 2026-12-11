@@ -999,6 +999,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Shadow Smite": "Chosen Damage Type",
     "Spirit Away": "Up To Targets",
     "Supernatural Focus": "Concentration Advantage",
+    // Monstrous Compendium Vol. 4: Eldraine Creatures and Adventure Atlas: The Mortuary
+    "Faerie Illumination": "Illumination",
+    "Near-Death Experience": "Teleport",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

@@ -128,6 +128,14 @@ import ConductiveBody from "../../../src/parser/enrichers/monster/CobaltGolem/Co
 import CastHealing from "../../../src/parser/enrichers/monster/Generic/CastHealing";
 import ConcentrationAdvantage from "../../../src/parser/enrichers/monster/Generic/ConcentrationAdvantage";
 import BrutalCritical from "../../../src/parser/enrichers/monster/Generic/BrutalCritical";
+import CrushingVine from "../../../src/parser/enrichers/monster/Treefolk/CrushingVine";
+import EntanglingGrowth from "../../../src/parser/enrichers/monster/TempestHart/EntanglingGrowth";
+import LullabyOfHonks from "../../../src/parser/enrichers/monster/GooseMother/LullabyOfHonks";
+import MalevolentFlare from "../../../src/parser/enrichers/monster/Witchkite/MalevolentFlare";
+import MindWrackingHowl from "../../../src/parser/enrichers/monster/Witchstalker/MindWrackingHowl";
+import MournfulKeening from "../../../src/parser/enrichers/monster/SpecterOfNight/MournfulKeening";
+import ShiningStrike from "../../../src/parser/enrichers/monster/FaeriePathlighter/ShiningStrike";
+import CapriciousStep from "../../../src/parser/enrichers/monster/HighFaeNoble/CapriciousStep";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1725,5 +1733,61 @@ describe("Tal'Dorei monster enrichers", () => {
     expect(melee.activity).toMatchObject({ allowCritical: true });
     const repeated = feature(ChosenDamageType, "Flare", "Each enemy takes 3 (1d6) acid damage or poison damage (its choice).");
     expect(repeated.activity?.damageParts?.[0].types).toEqual(["acid", "poison"]);
+  });
+});
+
+describe("Eldraine and Mortuary monster enrichers", () => {
+  it("grapples and restrains on a vine hit", () => {
+    const e = feature(CrushingVine, "Crushing Vine", "Hit: 9 (2d6 + 2) bludgeoning damage, and a struck creature has the grappled condition (escape DC 13). While grappled this way it also has the restrained condition.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ activityTypesMatch: ["attack"], statuses: ["Grappled", "Restrained"] }]);
+    expect(feature(CrushingVine, "Crushing Vine", "Hit: 9 (2d6 + 2) bludgeoning damage. If the target is a creature, it has the grappled condition (escape DC 13).").effects).toEqual([]);
+  });
+
+  it("grapples and restrains the attacker on a failed save", () => {
+    const e = feature(EntanglingGrowth, "Entangling Growth", "Vines lash the attacker, which makes a DC 12 Strength saving throw. On a failed save it is held: the grappled condition (escape DC 12), plus the restrained condition until no longer grappled.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ activityTypesMatch: ["save"], statuses: ["Grappled", "Restrained"], options: { durationSeconds: 60 } }]);
+  });
+
+  it("puts the failed save's creature to sleep for the stated hours", () => {
+    const e = feature(LullabyOfHonks, "Lullaby of Honks", "Each creature of the test goose's choice within 5 feet of it makes a DC 12 Constitution saving throw. On a failed save, a creature takes 3 (1d6) thunder damage and falls asleep. A creature asleep this way has the unconscious condition for 2 hours.");
+    expect(e.activity).toEqual({ targetType: "creature", targetChoice: true });
+    expect(e.effects).toMatchObject([{ name: "Magical Slumber", activityTypesMatch: ["save"], statuses: ["Unconscious"], daeSpecialDurations: ["isDamaged"], options: { expiry: null, durationSeconds: 7200 } }]);
+    expect(feature(LullabyOfHonks, "Lullaby of Honks", "Each creature within 5 feet of it makes a DC 12 Constitution saving throw.").activity).toBeNull();
+  });
+
+  it("rolls the optional psychic damage apart from the fire", () => {
+    const e = feature(MalevolentFlare, "Malevolent Flare", "The test kite spits flame at one creature it can see within 30 feet of itself. The target must make a DC 14 Dexterity saving throw. On a failed save, the target takes 9 (2d8) fire damage and suffers one of these effects: The target must use its reaction to attack another creature. The target takes 6 (1d12) psychic damage. A success halves the fire.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, damageParts: [{ number: 2, denomination: 8, types: ["fire"] }] });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Psychic Flare", id: "ddbMalevolentPsy", type: "damage" }, build: { damageParts: [{ number: 1, denomination: 12, types: ["psychic"] }], activationOverride: { type: "special" }, rangeOverride: { value: "30", units: "ft" } } }]);
+  });
+
+  it("gives Disadvantage on concentration saves until the end of the creature's next turn", () => {
+    const e = feature(MindWrackingHowl, "Mind-Wracking Howl", "A creature failing takes 7 (2d6) psychic damage, with disadvantage on Constitution saving throws to maintain concentration until the end of its next turn.");
+    expect(e.effects).toMatchObject([{ activityTypesMatch: ["save"], changes: [{ key: "system.attributes.concentration.roll.mode" }], options: { expiry: "targetEnd" } }]);
+  });
+
+  it("marks the creature for death: no healing, death save Disadvantage, attackers' Advantage", () => {
+    const e = feature(MournfulKeening, "Mournful Keening", "A failing creature is marked for death for a minute: it can't regain hit points, it has disadvantage on death saving throws, and attack rolls against it gain advantage.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{
+      name: "Marked for Death",
+      changes: [{ key: "system.traits.di.value", value: "healing" }, { key: "system.attributes.death.roll.mode" }],
+      ac5eChanges: [{ key: "flags.automated-conditions-5e.grants.attack.advantage" }],
+      midiChanges: [{ key: "flags.midi-qol.grants.advantage.attack.all" }],
+      options: { durationSeconds: 60 },
+    }]);
+  });
+
+  it("wreathes the target in light until the end of the attacker's next turn", () => {
+    const e = feature(ShiningStrike, "Shining Strike", "Hit: 4 (1d8) radiant damage, and the target must succeed on a DC 12 Dexterity saving throw or be wreathed in light until the end of the test sprite's next turn.");
+    expect(e.effects).toMatchObject([{ name: "Wreathed in Light", activityTypesMatch: ["save"], ac5eChanges: [{ key: "flags.automated-conditions-5e.grants.attack.advantage" }], options: { expiry: "sourceEnd" } }]);
+  });
+
+  it("turns invisible with the teleport", () => {
+    const e = feature(CapriciousStep, "Capricious Step", "Immediately after taking damage, the test fae magically has the invisible condition and teleports to an unoccupied space it can see within 20 feet of itself.");
+    expect(e.type).toBe("teleport");
+    expect(e.effects).toContainEqual(expect.objectContaining({ activityTypesMatch: ["teleport"], statuses: ["Invisible"], options: expect.objectContaining({ expiry: "sourceEnd" }) }));
   });
 });

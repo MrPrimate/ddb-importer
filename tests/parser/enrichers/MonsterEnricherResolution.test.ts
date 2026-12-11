@@ -118,6 +118,8 @@ describe("monster enricher resolution", () => {
     ["No Mercy", "Improved Critical"],
     ["Healing Word (4th Level)", "Cast Healing"],
     ["Healing Word (5th Level)", "Cast Healing"],
+    ["Faerie Illumination", "Illumination"],
+    ["Near-Death Experience", "Teleport"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
