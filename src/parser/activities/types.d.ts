@@ -51,6 +51,11 @@ global {
     // --- Duration / range / target ---
     durationOverride?: I5eActivityDuration | null;
     rangeOverride?: I5eActivityRange | null;
+    /**
+     * Replaces the activity's whole target and marks it `override: true` (feature and monster activities
+     * keep the block as given). On a spell activity a section left out is not taken from the spell, so a
+     * block without a template is a single-target follow-up that never asks for the spell's area.
+     */
     targetOverride?: I5eActivityTarget | null;
 
     // --- Save / spell / check ---
