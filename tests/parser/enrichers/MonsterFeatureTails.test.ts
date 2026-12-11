@@ -38,6 +38,21 @@ import StaffSpell from "../../../src/parser/enrichers/monster/Ringlerun/StaffSpe
 import Steel from "../../../src/parser/enrichers/monster/Strongheart/Steel";
 import EldritchEscape from "../../../src/parser/enrichers/monster/Skylla/EldritchEscape";
 import BrandingIron from "../../../src/parser/enrichers/monster/AgdonLongscarf/BrandingIron";
+import EndsInsideDamage from "../../../src/parser/enrichers/monster/Generic/EndsInsideDamage";
+import UpToTargets from "../../../src/parser/enrichers/monster/Generic/UpToTargets";
+import ExponentialLash from "../../../src/parser/enrichers/monster/QuandrixPledgemage/ExponentialLash";
+import WitherBurst from "../../../src/parser/enrichers/monster/WitherbloomPledgemage/WitherBurst";
+import VerdantTalisman from "../../../src/parser/enrichers/monster/WitherbloomPledgemage/VerdantTalisman";
+import CounselOfThePast from "../../../src/parser/enrichers/monster/SpiritStatueMascot/CounselOfThePast";
+import MageTracker from "../../../src/parser/enrichers/monster/MageHunter/MageTracker";
+import WeightOfHistory from "../../../src/parser/enrichers/monster/LoreholdProfessorOfChaos/WeightOfHistory";
+import SwampClaw from "../../../src/parser/enrichers/monster/Groff/SwampClaw";
+import Dilation from "../../../src/parser/enrichers/monster/QuandrixProfessorOfSubstance/Dilation";
+import Augment from "../../../src/parser/enrichers/monster/FractalMascot/Augment";
+import Diminish from "../../../src/parser/enrichers/monster/FractalMascot/Diminish";
+import DiminutionBreath from "../../../src/parser/enrichers/monster/TanazirQuandrix/DiminutionBreath";
+import Demotivate from "../../../src/parser/enrichers/monster/SilverquillPledgemage/Demotivate";
+import VociferousForm from "../../../src/parser/enrichers/monster/WitherbloomPledgemage/VociferousForm";
 import BloodLeechBloodDrain from "../../../src/parser/enrichers/monster/BloodLeech/BloodDrain";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -825,5 +840,133 @@ describe("Ravenloft and Witchlight monster enrichers", () => {
   it("brands the hit creature for a day", () => {
     const e = feature(BrandingIron, "Branding Iron", "Melee Weapon Attack: +5 to hit. Hit: 7 (2d6) fire damage, and the target is branded.");
     expect(e.effects).toMatchObject([{ activityTypesMatch: ["attack"], options: { durationSeconds: 86400 } }]);
+  });
+});
+
+describe("Strixhaven monster enrichers", () => {
+  it("moves the self damage for ending inside an object off the creatures' save", () => {
+    const e = feature(EndsInsideDamage, "Mist Step (Costs 2 Actions)", "The test drake becomes mist and moves through creatures. A creature it moves through must succeed on a DC 15 Constitution saving throw or be poisoned until the end of its next turn. If the test drake ends this move inside an object, it takes 5 (1d10) force damage and is shunted to the nearest unoccupied space.");
+    expect(e.activity).toEqual({ removeDamageParts: true, damageParts: [] });
+    const [self] = e.additionalActivities;
+    expect(self.init).toMatchObject({ name: "Ends Inside", type: "damage" });
+    expect(self.init?.id).toHaveLength(16);
+    expect(self.build).toMatchObject({
+      damageParts: [{ number: 1, denomination: 10, types: ["force"] }],
+      targetOverride: { affects: { type: "self" } },
+      rangeOverride: { units: "self" },
+    });
+  });
+
+  it("also reads ending a turn in another creature's space", () => {
+    const e = feature(EndsInsideDamage, "Rush", "If the test mage ends its turn in another creature's space, the test mage takes 5 (1d10) force damage and is pushed into the nearest unoccupied space.");
+    expect(e.additionalActivities).toHaveLength(1);
+  });
+
+  it("leaves a move with no self damage to the parser", () => {
+    const e = feature(EndsInsideDamage, "Shadow Slip", "When a creature attacks the test king, he becomes shadow and takes half damage.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+  });
+
+  it("reads the AC a reaction can increase", () => {
+    const e = feature(Parry, "Avoidant Translation (2/Day)", "When the test professor is hit by an attack roll, it can increase its AC by 3 against that attack. It can then teleport up to 30 feet.");
+    expect(e.benefit?.changes).toMatchObject([{ key: "system.attributes.ac.bonus", value: "3" }]);
+  });
+
+  it("takes a target count from \"up to two creatures\"", () => {
+    const e = feature(UpToTargets, "Lightning Flourish", "The test mage sends lightning at up to two creatures it can see within 60 feet of itself. Each target must make a DC 15 Dexterity saving throw.");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "2", rangeValue: 60 });
+  });
+
+  it("deals the lash's second damage to another creature near the target", () => {
+    const e = feature(ExponentialLash, "Exponential Lash", "Ranged Spell Attack: +4 to hit, range 40 ft. Hit: 4 (1d4 + 2) psychic damage, and the test mage can cause one creature it can see within 20 feet of the target to take 7 (2d4 + 2) psychic damage.");
+    expect(e.activity).toEqual({ removeDamageParts: true });
+    const [second] = e.additionalActivities;
+    expect(second.init?.id).toHaveLength(16);
+    expect(second.build).toMatchObject({
+      damageParts: [{ number: 2, denomination: 4, bonus: "2", types: ["psychic"] }],
+      rangeOverride: { units: "spec", special: "Within 20 feet of the target" },
+    });
+  });
+
+  it("poisons for a minute and rolls the burst's damage on the target's turns", () => {
+    const e = feature(WitherBurst, "Wither Burst", "A creature near the test mage rolls a DC 11 Constitution saving throw; on a failure it is poisoned for 1 minute. Each poisoned creature takes 2 (1d4) poison damage at the start of each of its turns.");
+    expect(e.split?.initial).toEqual([]);
+    expect(e.additionalActivities[0].build?.activationOverride?.type).toBe("turnStart");
+    expect(e.effects).toMatchObject([{ name: "Wither Burst: Poisoned", statuses: ["Poisoned"], activityTypesMatch: ["save"], options: { durationSeconds: 60 } }]);
+  });
+
+  it("bestows the talisman's temporary hit points and initiative dice by touch", () => {
+    const e = feature(VerdantTalisman, "Verdant Talisman", "At the end of a 10-minute ritual, the test mage touches one willing creature, which gains 10 temporary hit points and can add 1d6 to its initiative rolls. These benefits last for 1 hour.");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ activationType: "minute", activationValue: 10, rangeType: "touch", targetCount: "1" });
+    expect(e.effects).toMatchObject([{ options: { durationSeconds: 3600 }, changes: [{ key: "system.attributes.init.bonus", value: "1d6" }] }]);
+  });
+
+  it("adds a d4 to one ability check within 10 minutes", () => {
+    const e = feature(CounselOfThePast, "Counsel of the Past (2/Day)", "The test statue touches one creature.");
+    expect(e.effects).toMatchObject([{ options: { durationSeconds: 600 }, daeSpecialDurations: ["isCheck", "isSkill"], changes: [{ key: "system.rolls.ability.check.bonus", value: "1d4" }] }]);
+  });
+
+  it("marks a spellcaster failing the save for an hour", () => {
+    const e = feature(MageTracker, "Mage Tracker (Sentry Form Only)", "Each spellcaster within 120 feet must succeed on a DC 14 Wisdom saving throw or be marked by the test hunter for 1 hour.");
+    expect(e.effects).toMatchObject([{ name: "Mage Tracker: Marked", activityTypesMatch: ["save"], options: { durationSeconds: 3600 } }]);
+  });
+
+  it("restrains up to six chosen creatures with damage on their turns", () => {
+    const e = feature(WeightOfHistory, "Weight of History (Recharge 5-6)", "The test professor slows up to six creatures of its choice within 30 feet, which roll a DC 12 Wisdom saving throw or are restrained for 1 minute. At the start of each of its turns, the target takes 3 (1d6) force damage.");
+    expect(e.split?.initial).toEqual([]);
+    expect(e.activity).toMatchObject({ targetCount: "6", targetChoice: true, noTemplate: true, rangeValue: 30 });
+    expect(e.effects).toMatchObject([{ statuses: ["Restrained"], activityTypesMatch: ["save"], options: { durationSeconds: 60 } }]);
+  });
+
+  it("restrains an engulfed creature on the failed save", () => {
+    const e = feature(SwampClaw, "Swamp Claw", "Hit: 8 (1d6 + 5) slashing damage. The target must succeed on a DC 15 Strength saving throw or become engulfed by the test bog.");
+    expect(e.effects).toMatchObject([{ name: "Swamp Claw: Engulfed", statuses: ["Restrained"], activityTypesMatch: ["save"] }]);
+  });
+
+  it("offers the expanded and contracted forms", () => {
+    const e = feature(Dilation, "Dilation (Recharge 5-6)", "The test professor alters its form. Expand. It becomes Large and has advantage on attack rolls and on Strength checks and saves. Contract. It becomes Small. Its walking speed increases to 60 feet, and attack rolls against it have disadvantage.");
+    expect(e.effects.map((effect) => effect.name)).toEqual(["Dilation: Expand", "Dilation: Contract"]);
+    expect(e.activity).toMatchObject({ data: { midiProperties: { chooseEffects: true } } });
+    expect(e.effects[0].changes).toContainEqual(expect.objectContaining({ key: "system.traits.size", value: "lg" }));
+    expect(e.effects[1].changes).toContainEqual(expect.objectContaining({ key: "system.attributes.movement.walk", value: "60" }));
+    expect(e.effects[1].ac5eChanges).toMatchObject([{ key: "flags.automated-conditions-5e.grants.attack.disadvantage" }]);
+  });
+
+  it("grows the fractal to Medium and shrinks it to Tiny", () => {
+    const grow = feature(Augment, "Augment", "The test fractal grows.");
+    const shrink = feature(Diminish, "Diminish", "The test fractal shrinks.");
+    expect(grow.effects[0].changes).toContainEqual(expect.objectContaining({ key: "system.traits.size", value: "med" }));
+    expect(shrink.effects[0].changes).toContainEqual(expect.objectContaining({ key: "system.traits.size", value: "tiny" }));
+  });
+
+  it("weakens a creature's Strength rolls until the dragon's next turn", () => {
+    const e = feature(DiminutionBreath, "Diminution Breath (Recharge 5-6)", "On a failed save, a creature takes 45 (13d6) force damage and is weakened until the start of the test dragon's next turn.");
+    expect(e.effects[0]).toMatchObject({ activityTypesMatch: ["save"], options: { expiry: "sourceStart" } });
+    expect(e.effects[0].changes?.map((change) => change.key)).toEqual([
+      "system.abilities.str.attack.roll.mode", "system.abilities.str.check.roll.mode", "system.abilities.str.save.roll.mode",
+    ]);
+  });
+
+  it("adds the Wisdom modifier to AC for a minute in the vociferous form", () => {
+    const e = feature(VociferousForm, "Vociferous Form (1/Day)", "The test mage transforms for 1 minute.");
+    expect(e.activity).toEqual({ targetType: "self", noTemplate: true });
+    expect(e.effects[0]).toMatchObject({
+      options: { durationSeconds: 60 },
+      changes: [{ key: "system.attributes.ac.bonus", value: "@abilities.wis.mod" }],
+      ac5eChanges: [{ key: "flags.automated-conditions-5e.attack.advantage" }],
+    });
+  });
+
+  it("frightens with halved speed and no reactions", () => {
+    const e = feature(Demotivate, "Demotivate (2/Day)", "The target must succeed on a DC 13 Wisdom saving throw or become frightened of the test mage for 1 minute.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects[0]).toMatchObject({
+      statuses: ["Frightened"],
+      options: { durationSeconds: 60 },
+      changes: [{ key: "system.attributes.movement.multiplier", value: "0.5" }],
+      midiChanges: [{ key: "flags.midi-qol.noReaction" }],
+    });
   });
 });
