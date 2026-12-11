@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, noExtraAttackDamage, weaponRange } from "./_ItemActivities";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Eldritch Staff: a +1 quarterstaff with 10 charges. Eldritch Attack spends up to 3 charges on a
@@ -35,7 +35,7 @@ export default class EldritchStaff extends WeaponProperties {
         itemConsumeValue: "3",
         noConsumeTargets: false,
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: "When you take damage while holding the staff: teleport with your gear to an unoccupied space you can see" },
+        activationOverride: reactionActivation("When you take damage while holding the staff: teleport with your gear to an unoccupied space you can see"),
         rangeOverride: rangePatch({ units: "ft", value: "60" }),
       }),
     ];

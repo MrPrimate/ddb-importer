@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class TheEndIsNigh extends DDBEnricherData {
 
@@ -46,11 +46,9 @@ export default class TheEndIsNigh extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A Beast or Humanoid that fails the Constitution save gains an Exhaustion level, and at the end of
@@ -31,7 +31,11 @@ export default class Coldheart extends DDBEnricherData {
       slotFreeActivity({
         name: "Second Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "At the end of the target's next turn; a failure adds one more Exhaustion level by hand, then the spell ends" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the end of the target's next turn; a failure adds one more Exhaustion level by hand, then the spell ends",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

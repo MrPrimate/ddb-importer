@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * After the line's save the caster teleports to an unoccupied space within it, so the teleport
@@ -19,11 +19,11 @@ export default class RideTheRifts extends DDBEnricherData {
       slotFreeActivity({
         name: "Teleport",
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "As part of casting the spell, after the line's saving throws",
-        },
+        }),
         target: targetPatch({
           type: "self",
           count: "1",

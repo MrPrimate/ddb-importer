@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the worms' 2d6 with the initial 4d6. The cast is a Constitution save for 4d6 piercing
@@ -30,7 +31,11 @@ export default class WormsRepast extends DDBEnricherData {
       slotFreeActivity({
         name: "End of Turn Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The end of each of the target's turns while the worms remain" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The end of each of the target's turns while the worms remain",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

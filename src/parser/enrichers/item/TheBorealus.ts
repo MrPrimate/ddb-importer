@@ -8,7 +8,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * The Borealus (Humblewood Campaign Setting): fire resistance and cold immunity (DDB's modifiers),
@@ -26,7 +26,7 @@ export default class TheBorealus extends DDBEnricherData {
   static CANTRIPS = [{ spell: "Ray of Frost", atWill: true }];
 
   static PRISON_DETAILS = {
-    activation: { type: "action" as TActivationCost, value: 1, condition: "Glacial Prison: touch the staff to a surface; once every 3 days, restored by hand" },
+    activation: actionActivation("Glacial Prison: touch the staff to a surface; once every 3 days, restored by hand"),
     range: { value: "200", units: "ft" as TDistanceUnit },
     dc: 18,
     level: 6,

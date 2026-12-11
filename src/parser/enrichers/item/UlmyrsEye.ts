@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemFeature, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ulmyr's Eye (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: Guidance at will; 12
@@ -58,7 +58,7 @@ export default class UlmyrsEye extends DDBEnricherData {
         addConsumptionScalingMax: "9",
         data: { duration: instantDuration() },
       }, {
-        activationOverride: { type: "special", value: null, condition: "Adept tier, while holding the orb: expend charges equal to the level of one of your prepared spells to cast it without expending a spell slot" },
+        activationOverride: specialActivation("Adept tier, while holding the orb: expend charges equal to the level of one of your prepared spells to cast it without expending a spell slot"),
       }),
       itemCast("Phantasmal Killer", { dc: 14 }),
     ];
@@ -92,7 +92,7 @@ export default class UlmyrsEye extends DDBEnricherData {
         ignoreProperties: ["material"],
       },
       "Phantasmal Killer": {
-        activation: { type: "special", value: null, condition: "Master tier curse: when you roll Initiative (or in moments of extreme distress, at the GM's discretion), the orb casts it on you" },
+        activation: specialActivation("Master tier curse: when you roll Initiative (or in moments of extreme distress, at the GM's discretion), the orb casts it on you"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

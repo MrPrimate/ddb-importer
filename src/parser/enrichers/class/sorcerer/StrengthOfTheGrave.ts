@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activitySave } from "../../data/ActivityShapes";
 
 export default class StrengthOfTheGrave extends DDBEnricherData {
 
@@ -45,11 +45,10 @@ export default class StrengthOfTheGrave extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
             condition: "The Strength of the Grave save succeeded",
-          },
+          }),
         },
         overrides: {
           targetType: "self",

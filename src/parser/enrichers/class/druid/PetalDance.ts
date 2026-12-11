@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { bonusActivation, durationPatch, rangePatch, reactionActivation } from "../../data/ActivityShapes";
 
 export default class PetalDance extends DDBEnricherData {
 
@@ -37,11 +37,7 @@ export default class PetalDance extends DDBEnricherData {
           generateTarget: true,
           generateDamage: true,
           generateConsumption: false,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
           rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
@@ -67,11 +63,7 @@ export default class PetalDance extends DDBEnricherData {
           generateHealing: true,
           generateConsumption: false,
           chatFlavor: "The cloud dissipates once it has protected in this way.",
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "When you or a creature you can see takes damage",
-          },
+          activationOverride: reactionActivation("When you or a creature you can see takes damage"),
           rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@classes.${this.classIdentifier("Druid")}.levels + @abilities.wis.mod`,

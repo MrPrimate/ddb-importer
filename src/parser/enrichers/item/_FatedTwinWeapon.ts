@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemFeature, ownUseCasts } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { actionActivation, feetRange } from "../data/ActivityShapes";
 
 /**
  * Ardor and Zeal, twin artifact weapons in two printings: the Player Pack (150, 2014 rules) and the
@@ -29,7 +29,7 @@ export default abstract class FatedTwinWeapon extends DDBEnricherData {
       spell,
       period: "dawn" as const,
       ...(FatedTwinWeapon.SAVE_SPELLS.includes(spell) ? { dc: 18 } : {}),
-      activation: { type: "action" as const, value: 1, condition: `While ${this.weaponName} is on your person` },
+      activation: actionActivation(`While ${this.weaponName} is on your person`),
     }));
   }
 

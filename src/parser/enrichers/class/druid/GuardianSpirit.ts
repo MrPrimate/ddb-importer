@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class GuardianSpirit extends DDBEnricherData {
 
@@ -16,11 +17,10 @@ export default class GuardianSpirit extends DDBEnricherData {
           generateActivation: true,
           generateDamage: false,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@classes.${this.classIdentifier("Druid")}.levels / 2`,
             type: "tempHP",

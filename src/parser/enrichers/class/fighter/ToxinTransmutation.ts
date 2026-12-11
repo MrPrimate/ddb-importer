@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Living Crucible: a bonus action ends Poisoned on yourself, and once per long rest doing so grants
@@ -31,11 +32,11 @@ export default class ToxinTransmutation extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You end the Poisoned condition on yourself with Toxin Transmutation",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: `@classes.${this.classIdentifier("Fighter")}.levels`, types: ["temphp"] }),
         },
         overrides: {

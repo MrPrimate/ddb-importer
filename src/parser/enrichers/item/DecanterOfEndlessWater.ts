@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Decanter of Endless Water: the Geyser command word is a 30-foot line with a DC 13 Strength save; splash and fountain are utilities.
@@ -17,7 +17,7 @@ export default class DecanterOfEndlessWater extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUtility: true,
-          activationOverride: { type: "action", value: null, condition: "Produces 1 gallon of water" },
+          activationOverride: activityActivation({ type: "action", condition: "Produces 1 gallon of water" }),
           targetOverride: targetPatch({
             type: "object",
             count: "1",
@@ -40,7 +40,7 @@ export default class DecanterOfEndlessWater extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUtility: true,
-          activationOverride: { type: "action", value: null, condition: "Produces 5 gallons of water" },
+          activationOverride: activityActivation({ type: "action", condition: "Produces 5 gallons of water" }),
           targetOverride: targetPatch({
             type: "object",
             count: "1",
@@ -65,7 +65,10 @@ export default class DecanterOfEndlessWater extends DDBEnricherData {
           generateRange: true,
           generateDamage: true,
           saveOverride: activitySave({ ability: ["str"], dc: "13" }),
-          activationOverride: { type: "action", value: null, condition: "Produces 30 gallons in a 30-foot line" },
+          activationOverride: activityActivation({
+            type: "action",
+            condition: "Produces 30 gallons in a 30-foot line",
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["bludgeoning"] })],
           targetOverride: targetPatch({
             type: "creatureOrObject",

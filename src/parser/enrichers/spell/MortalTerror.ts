@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The Magus Class. The save only frightens; the Psychic die is extra damage whenever the caster
@@ -26,7 +26,7 @@ export default class MortalTerror extends DDBEnricherData {
       slotFreeActivity({
         name: "Terror Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: null, condition: "You deal damage to the frightened target with an attack or spell" },
+        activation: specialActivation("You deal damage to the frightened target with an attack or spell"),
         target: null,
         build: {
           generateTarget: true,
@@ -40,7 +40,7 @@ export default class MortalTerror extends DDBEnricherData {
       slotFreeActivity({
         name: "Hasty Movement",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: null, condition: "The frightened target willingly moves more than half its Speed in a turn" },
+        activation: specialActivation("The frightened target willingly moves more than half its Speed in a turn"),
         target: null,
         build: {
           generateTarget: true,

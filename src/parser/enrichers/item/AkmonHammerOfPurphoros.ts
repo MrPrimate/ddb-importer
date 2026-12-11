@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { actionActivation, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Akmon, Hammer of Purphoros (Mythic Odysseys of Theros): +3 and an extra 3d10 fire on a hit, fire
@@ -22,7 +22,7 @@ export default class AkmonHammerOfPurphoros extends DDBEnricherData {
     // and mending take longer
     setItemCastDetails(data, Object.fromEntries(AkmonHammerOfPurphoros.SPELLS.map((spell) => [
       spell,
-      { dc: 18, activation: { type: "action", value: 1, condition: "While the hammer is on your person" } },
+      { dc: 18, activation: actionActivation("While the hammer is on your person") },
     ])));
   }
 

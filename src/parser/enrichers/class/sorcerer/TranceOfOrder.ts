@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class TranceOfOrder extends DDBEnricherData {
 
@@ -32,11 +32,9 @@ export default class TranceOfOrder extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

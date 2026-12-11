@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, activityTarget, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast offers one effect per toast, and the chosen one is applied to each participant. DDB's
@@ -69,7 +69,11 @@ export default class FaerieToast extends DDBEnricherData {
           generateDuration: true,
           durationOverride: durationPatch({ units: "minute", value: "1", concentration: false }),
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "Nightmares: the first time a creature comes within 30 feet of a participant" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "Nightmares: the first time a creature comes within 30 feet of a participant",
+          }),
           saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateTarget: true,
           targetOverride: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
@@ -84,7 +88,11 @@ export default class FaerieToast extends DDBEnricherData {
           generateDuration: true,
           durationOverride: durationPatch({ units: "round", value: "10", concentration: false }),
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "Playfulness: for 10 rounds within the duration" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "Playfulness: for 10 rounds within the duration",
+          }),
           generateTarget: true,
           targetOverride: targetPatch({
             type: "creature",

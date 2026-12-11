@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the ranged spell attack. A Critical Hit covers the target in glittering light, granting
@@ -24,14 +24,14 @@ export default class Flare extends DDBEnricherData {
       slotFreeActivity({
         name: "Glittering Light",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The attack is a Critical Hit" },
+        activation: activityActivation({ type: "special", value: 1, condition: "The attack is a Critical Hit" }),
         build: { generateDamage: false },
         overrides: { data: { sort: 2 } },
       }),
       slotFreeActivity({
         name: "Falling Flare",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "action", value: 1, condition: "" },
+        activation: actionActivation(),
         target: targetPatch({
           type: "space",
           count: "1",

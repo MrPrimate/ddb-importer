@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { actionActivation, activityRoll } from "../data/ActivityShapes";
 
 /**
  * Staff of Contaminated Power (Dungeons of Drakkenheim): a +2 quarterstaff (DDB's) with 20 charges
@@ -45,7 +45,7 @@ export default class StaffOfContaminatedPower extends DDBEnricherData {
     setItemCastCharges(this.data, StaffOfContaminatedPower.CASTS);
     // the spell's own text gives the caster contamination, so a linked cast says the staff spares it
     setItemCastDetails(this.data, Object.fromEntries(StaffOfContaminatedPower.CASTS.map((cast) => [
-      cast.spell, { activation: { type: "action", value: 1, condition: StaffOfContaminatedPower.NO_CONTAMINATION } },
+      cast.spell, { activation: actionActivation(StaffOfContaminatedPower.NO_CONTAMINATION) },
     ])));
   }
 

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
-import { activityRange, durationPatch, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityRange, durationPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Azuredge (Waterdeep: Dragon Heist): a +3 battleaxe. Its extra 2d6 radiant against fiends and
@@ -34,7 +34,7 @@ export default class Azuredge extends DDBEnricherData {
         generateActivation: true,
         generateConsumption: false,
         includeBaseDamage: true,
-        activationOverride: { type: "action", value: 1, condition: "The axe flies back to your hand or space at the end of the turn" },
+        activationOverride: actionActivation("The axe flies back to your hand or space at the end of the turn"),
         noeffect: true,
       },
       overrides: {
@@ -82,7 +82,7 @@ export default class Azuredge extends DDBEnricherData {
           duration: durationPatch({ units: "spec", value: "", special: "Until you quench the glow" }),
         },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
       }),
     ];
   }

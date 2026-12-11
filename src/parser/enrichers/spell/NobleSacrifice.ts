@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The reaction restores the creature to 1 Hit Point (a heal of 1 from 0) and costs the caster half
@@ -36,7 +36,11 @@ export default class NobleSacrifice extends DDBEnricherData {
       slotFreeActivity({
         name: "Sacrifice",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "When the creature is restored, you lose half your current Hit Points; with Temporary Hit Points, take it from your Hit Points by hand" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "When the creature is restored, you lose half your current Hit Points; with Temporary Hit Points, take it from your Hit Points by hand",
+        }),
         target: SELF_TARGET,
         build: {
           noeffect: true,

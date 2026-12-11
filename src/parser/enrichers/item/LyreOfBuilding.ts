@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Lyre of Building (Tasha's Cauldron of Everything), as the official copy: mending at will, and
@@ -35,7 +35,7 @@ export default class LyreOfBuilding extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { limited: LyreOfBuilding.DAILY_SPELLS, unlimited: ["Mending"] });
     setItemCastDetails(this.data, Object.fromEntries(["Mending", ...LyreOfBuilding.DAILY_SPELLS]
-      .map((spell) => [spell, { activation: { type: "action", value: 1, condition: "" } }])));
+      .map((spell) => [spell, { activation: actionActivation() }])));
   }
 
 }

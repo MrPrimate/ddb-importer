@@ -10,7 +10,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { specialRange } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * The Blackstaff (Waterdeep: Dragon Heist) has the properties of a staff of power: its 20 charges
@@ -70,7 +70,7 @@ export default class Blackstaff extends StaffOfPower {
         addScalingFormula: "1",
         addConsumptionScalingMax: "@item.uses.max",
       }, {
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
       }),
       itemActivity("Drain Magic", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "When you hit a creature that uses spell slots with a melee attack: it expends its highest-level slot",
@@ -81,7 +81,7 @@ export default class Blackstaff extends StaffOfPower {
         targetCount: 1,
         data: { range: specialRange("The creature you hit") },
       }, {
-        activationOverride: { type: "bonus", value: 1, condition: "" },
+        activationOverride: bonusActivation(),
       }),
       this.#masterOfEnchantment(),
     ];
@@ -110,7 +110,7 @@ export default class Blackstaff extends StaffOfPower {
     setItemCastCharges(data, Blackstaff.CASTS);
     setItemCastDetails(data, {
       "Dispel Magic": {
-        activation: { type: "bonus", value: 1, condition: "Touch with the staff; an unwilling creature must be hit with a melee attack first" },
+        activation: bonusActivation("Touch with the staff; an unwilling creature must be hit with a melee attack first"),
         range: { value: "", units: "touch" },
       },
     });

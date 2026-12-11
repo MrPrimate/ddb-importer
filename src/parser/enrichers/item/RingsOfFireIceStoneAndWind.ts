@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Rings of Fire, Ice, Stone, and Wind (The Griffon's Saddlebag: Book One), and the four single rings:
@@ -32,7 +33,7 @@ export default class RingsOfFireIceStoneAndWind extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(Object.entries(RingsOfFireIceStoneAndWind.WALLS).map(([spell, wall]) => [spell, {
       dc: wall.dc,
-      activation: { type: "action", value: 1, condition: RingsOfFireIceStoneAndWind.condition(spell) },
+      activation: actionActivation(RingsOfFireIceStoneAndWind.condition(spell)),
       // the wall spells' own activities override their targets, so only the range reaches them
       range: { value: "", units: "self" },
     }])));

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Malleus Macabre (Grim Hollow Campaign Guide): +4 to damage rolls only (the weapon's damage bonus,
@@ -55,11 +55,7 @@ export default class MalleusMacabre extends DDBEnricherData {
 
   // Cloudkill from Kokela's Wrath is centered on the wielder, not placed at the spell's range
   static CLOUDKILL_DETAILS = {
-    activation: {
-      type: "special" as const,
-      value: null,
-      condition: "Only when Kokela's Wrath rolls 25 or lower after a Critical Hit: center the sphere on your own token",
-    },
+    activation: specialActivation("Only when Kokela's Wrath rolls 25 or lower after a Critical Hit: center the sphere on your own token"),
     spellbook: false,
     range: { value: "", units: "self" as TDistanceUnit },
     target: targetPatch({

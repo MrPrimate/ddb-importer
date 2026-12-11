@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility (DDB rolled the damage as the cast). The melee spell attack against a
@@ -36,7 +36,7 @@ export default class TentacleLash extends DDBEnricherData {
       slotFreeActivity({
         name: "Lash",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "As part of the casting, then as an action on each later turn" },
+        activation: actionActivation("As part of the casting, then as an action on each later turn"),
         build: {
           noeffect: true,
           generateAttack: true,
@@ -57,7 +57,11 @@ export default class TentacleLash extends DDBEnricherData {
       slotFreeActivity({
         name: "Lash Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The Lash hits a Huge or smaller creature; on a failure knock it Prone, shove it 5 feet or take one item it holds" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The Lash hits a Huge or smaller creature; on a failure knock it Prone, shove it 5 feet or take one item it holds",
+        }),
         build: {
           generateSave: true,
           saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
@@ -69,7 +73,11 @@ export default class TentacleLash extends DDBEnricherData {
       slotFreeActivity({
         name: "Knock Prone",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The target fails the Lash Save and you knock it Prone" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target fails the Lash Save and you knock it Prone",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 4 } },
       }),

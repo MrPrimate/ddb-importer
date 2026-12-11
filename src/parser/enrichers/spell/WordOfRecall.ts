@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Word of Recall: designating the sanctuary is a separate action from the teleport.
@@ -26,11 +27,10 @@ export default class WordOfRecall extends DDBEnricherData {
           noSpellslot: true,
           noeffect: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-            value: null,
             condition: "Cast at a temple or place dedicated to your deity to designate it",
-          },
+          }),
         },
       },
     ];

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation, bonusActivation } from "../data/ActivityShapes";
 
 const RANGE: I5eActivityRange = { override: true, value: "30", units: "ft" };
 
@@ -34,7 +35,7 @@ export default class CullingSickle extends DDBEnricherData {
       slotFreeActivity({
         name: "Sickle Strike",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "bonus", value: 1, condition: "On a later turn, while the spell lasts" },
+        activation: bonusActivation("On a later turn, while the spell lasts"),
         target: TARGET,
         build: {
           noeffect: true,
@@ -50,7 +51,11 @@ export default class CullingSickle extends DDBEnricherData {
       slotFreeActivity({
         name: "Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "The sickle hits: half the damage dealt (enter it as the situational bonus)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The sickle hits: half the damage dealt (enter it as the situational bonus)",
+        }),
         target: SELF_TARGET,
         build: {
           noeffect: true,

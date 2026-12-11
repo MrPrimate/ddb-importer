@@ -8,7 +8,7 @@ import {
   setItemCastDetails,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { activityDuration, limitedUses, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, limitedUses, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Wand of Gilding (The Griffon's Saddlebag: Book Two): Enhance Beauty (an action, a living target
@@ -63,11 +63,7 @@ export default class WandOfGilding extends DDBEnricherData {
           duration: activityDuration({ units: "hour", value: "1" }),
         },
       }, {
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "Touch the wand to a target no larger than 1 foot in any dimension: it looks and feels like gold, at its own weight. A DC 15 Intelligence (Investigation) check reveals the illusion",
-        },
+        activationOverride: actionActivation("Touch the wand to a target no larger than 1 foot in any dimension: it looks and feels like gold, at its own weight. A DC 15 Intelligence (Investigation) check reveals the illusion"),
         rangeOverride: touchRange(),
         targetOverride: targetPatch({
           type: "creatureOrObject",
@@ -118,7 +114,7 @@ export default class WandOfGilding extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, WandOfGilding.CASTS);
     setItemCastDetails(this.data, {
-      "Alter Self": { activation: { type: "action", value: 1, condition: "Change Appearance only" } },
+      "Alter Self": { activation: actionActivation("Change Appearance only") },
     });
   }
 

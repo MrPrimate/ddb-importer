@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityRoll, activitySave, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -29,9 +29,7 @@ export default class WildSurge extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           durationOverride: durationPatch({ units: "inst", value: "" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "enemy",
             count: "",
@@ -68,9 +66,7 @@ export default class WildSurge extends DDBEnricherData {
           generateActivation: true,
           generateRange: true,
           durationOverride: durationPatch({ units: "inst", value: "" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           healingPart: DDBEnricherData.basicDamagePart({
             number: 1,
             denomination: 12,
@@ -93,9 +89,7 @@ export default class WildSurge extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           durationOverride: durationPatch({ units: "inst", value: "" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "enemy",
             count: "",
@@ -133,9 +127,7 @@ export default class WildSurge extends DDBEnricherData {
             type: "self",
           }),
           durationOverride: durationPatch({ units: "spec", value: "" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           data: {
@@ -163,9 +155,7 @@ export default class WildSurge extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           durationOverride: durationPatch({ units: "inst", value: "" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",
@@ -194,9 +184,7 @@ export default class WildSurge extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           durationOverride: durationPatch({ units: "inst", value: "" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           targetType: "ally",
@@ -223,9 +211,7 @@ export default class WildSurge extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           durationOverride: durationPatch({ units: "inst", value: "" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "space",
             count: "",
@@ -248,9 +234,7 @@ export default class WildSurge extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           durationOverride: durationPatch({ units: "inst", value: "" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "enemy",
             count: "1",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 const DICE = ["1d4", "1d6", "1d8", "1d10", "1d12"];
 
@@ -28,7 +28,7 @@ export default class CurseOfAgony extends DDBEnricherData {
     return DICE.map((die) => (slotFreeActivity({
       name: `End of Turn Save (${die})`,
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-      activation: { type: "special", value: null, condition: "At the end of each of the cursed target's turns, at the current die" },
+      activation: specialActivation("At the end of each of the cursed target's turns, at the current die"),
       target: targetPatch({ type: "creature", count: "1", override: true }),
       build: {
         generateDamage: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the start-of-turn damage as the cast. The paw grapples with the caster's spellcasting
@@ -39,7 +39,11 @@ export default class MonkeysGrasp extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The start of each of the grappled creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of the grappled creature's turns",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -51,7 +55,7 @@ export default class MonkeysGrasp extends DDBEnricherData {
       slotFreeActivity({
         name: "Escape",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "The grappled creature tries to escape" },
+        activation: actionActivation("The grappled creature tries to escape"),
         build: {
           noeffect: true,
           generateCheck: true,

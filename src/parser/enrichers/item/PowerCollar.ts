@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { permanentDuration, targetPatch, touchRange } from "../data/ActivityShapes";
+import { bonusActivation, permanentDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Power Collar (The Griffon's Saddlebag: Book Two): an action puts it on a willing Medium or smaller
@@ -47,7 +47,7 @@ export default class PowerCollar extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Enlarge/Reduce": {
-        activation: { type: "bonus", value: 1, condition: "Speak the command word while you can see the bonded creature within 30 feet: it gains the Enlarge option only. Alternatively, when you drop to 0 hit points with it within 30 feet, it can use its reaction to gain the effect" },
+        activation: bonusActivation("Speak the command word while you can see the bonded creature within 30 feet: it gains the Enlarge option only. Alternatively, when you drop to 0 hit points with it within 30 feet, it can use its reaction to gain the effect"),
         range: { value: "30", units: "ft" },
         target: targetPatch({
           type: "creature",

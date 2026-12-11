@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mimir (Planescape: Adventures in the Multiverse): toss it as a bonus action and it floats near
@@ -13,7 +13,7 @@ export default class Mimir extends DDBEnricherData {
 
   static CASTS = [{
     spell: "Legend Lore",
-    activation: { type: "action" as const, value: 1, condition: "While the mimir floats; it speaks the lore aloud" },
+    activation: actionActivation("While the mimir floats; it speaks the lore aloud"),
   }];
 
   override get activity(): IDDBActivityData {

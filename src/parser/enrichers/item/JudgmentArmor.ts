@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Judgment Armor (World of Warcraft): while worn you are under the effects of Detect Evil and Good
@@ -36,7 +36,7 @@ export default class JudgmentArmor extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     const details = {
       ignoreProperties: ["concentration"],
-      activation: { type: "special" as const, value: null, condition: "While you wear the armor, you are under the spell's effects" },
+      activation: specialActivation("While you wear the armor, you are under the spell's effects"),
       duration: durationPatch({ units: "perm" as const, value: "", special: "While you wear the armor" }),
     };
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {

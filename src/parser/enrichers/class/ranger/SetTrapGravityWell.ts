@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Gravity Well (Magical)". "Create Magical Trap"
@@ -71,10 +71,7 @@ export default class SetTrapGravityWell extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           noSpellslot: true,
-          activationOverride: {
-            type: "special",
-            condition: "The trap is triggered; the well lasts until the end of your next turn",
-          },
+          activationOverride: specialActivation("The trap is triggered; the well lasts until the end of your next turn"),
           targetOverride: {
             override: true,
             affects: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfThorns extends DDBEnricherData {
 
@@ -75,7 +75,7 @@ export default class WallOfThorns extends DDBEnricherData {
       slotFreeActivity({
         name: "Save to Travel Through Wall",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", condition: "Enters the wall's area or ends its turn there" },
+        activation: activationPatch({ type: "special", condition: "Enters the wall's area or ends its turn there" }),
         target: targetPatch({
           type: "creature",
           template: {},

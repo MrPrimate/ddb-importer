@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The caster has Advantage on Charisma (Deception) checks. After failing one, they can deal the
@@ -20,7 +21,11 @@ export default class TrickstersBluff extends DDBEnricherData {
       slotFreeActivity({
         name: "Backlash",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "You fail a Charisma (Deception) check: the creature you failed to deceive" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "You fail a Charisma (Deception) check: the creature you failed to deceive",
+        }),
         build: {
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "psychic", scalingMode: "none", scalingNumber: null })],

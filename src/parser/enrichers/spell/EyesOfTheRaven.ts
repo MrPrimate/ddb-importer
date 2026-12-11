@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * The caster has Advantage on Intelligence checks and saves while the spell lasts. As a Magic
@@ -20,7 +21,7 @@ export default class EyesOfTheRaven extends DDBEnricherData {
       slotFreeActivity({
         name: "Truesight",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "action", value: 1, condition: "Magic action; the spell ends at the start of your next turn" },
+        activation: actionActivation("Magic action; the spell ends at the start of your next turn"),
         target: SELF_TARGET,
         build: { generateDamage: false, generateRange: true, rangeOverride: SELF_RANGE },
         overrides: { data: { sort: 2, flags: { ddbimporter: { joinConcentration: true } } } },

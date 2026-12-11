@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast sets the trap on a point (DDB dealt the damage at the cast). The first time a creature
@@ -42,7 +42,11 @@ export default class BlindAmbush extends DDBEnricherData {
       slotFreeActivity({
         name: "Maw Erupts",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The first time a creature moves 5 feet or more within the Square" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The first time a creature moves 5 feet or more within the Square",
+        }),
         target: targetPatch({
           type: "creature",
           choice: false,
@@ -60,7 +64,11 @@ export default class BlindAmbush extends DDBEnricherData {
       slotFreeActivity({
         name: "Knock Prone",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "One creature in the Square when the maw erupts" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "One creature in the Square when the maw erupts",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 3 } },
       }),

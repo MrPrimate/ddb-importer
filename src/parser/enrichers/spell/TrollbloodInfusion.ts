@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The touched creature regains 5 Hit Points at the start of each of its turns while it has at least
@@ -21,7 +22,11 @@ export default class TrollbloodInfusion extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Healing",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "At the start of each of the target's turns, if it has at least 1 Hit Point and took no Acid or Fire damage since its last turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of the target's turns, if it has at least 1 Hit Point and took no Acid or Fire damage since its last turn",
+        }),
         build: {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "5", type: "healing", scalingMode: "none", scalingNumber: null }),

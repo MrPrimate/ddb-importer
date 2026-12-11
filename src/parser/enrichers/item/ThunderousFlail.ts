@@ -9,7 +9,7 @@ import {
   setItemCastDetails,
   weaponStrike,
 } from "./_ItemActivities";
-import { activityRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Thunderous Flail (The Griffon's Saddlebag: Book One): 3 charges, 1d3 back at dawn (DDB's). While it
@@ -44,7 +44,7 @@ export default class ThunderousFlail extends WeaponProperties {
       }, {
         generateAttack: true,
         generateDamage: true,
-        activationOverride: { type: "action", value: 1, condition: "Release the ball mid-swing (long range 60 feet)" },
+        activationOverride: actionActivation("Release the ball mid-swing (long range 60 feet)"),
         rangeOverride: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
         targetOverride: targetPatch({
           type: "creature",
@@ -73,11 +73,7 @@ export default class ThunderousFlail extends WeaponProperties {
     setItemCastDetails(this.data, {
       Thunderwave: {
         dc: 15,
-        activation: {
-          type: "action",
-          value: 1,
-          condition: ThunderousFlail.THUNDERWAVE,
-        },
+        activation: actionActivation(ThunderousFlail.THUNDERWAVE),
       },
     });
   }

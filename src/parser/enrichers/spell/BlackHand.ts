@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A hit applies the spell's effect: the target has Disadvantage on attack rolls, Constitution checks
@@ -34,7 +34,11 @@ export default class BlackHand extends DDBEnricherData {
       slotFreeActivity({
         name: "Repeat Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "At the end of each of the target's turns; a success ends the spell on it" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the end of each of the target's turns; a success ends the spell on it",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

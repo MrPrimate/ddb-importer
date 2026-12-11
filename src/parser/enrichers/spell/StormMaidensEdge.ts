@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast imbues a weapon for the minute (DDB made it a spell attack). Each hit deals the
@@ -40,7 +40,7 @@ export default class StormMaidensEdge extends DDBEnricherData {
       slotFreeActivity({
         name: "Extra Lightning Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The imbued weapon hits" },
+        activation: activityActivation({ type: "special", value: 1, condition: "The imbued weapon hits" }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -51,7 +51,11 @@ export default class StormMaidensEdge extends DDBEnricherData {
       slotFreeActivity({
         name: "Storm Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature hit by the weapon; a failure pushes it 10 feet" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature hit by the weapon; a failure pushes it 10 feet",
+        }),
         build: {
           noeffect: true,
           generateSave: true,
@@ -63,7 +67,11 @@ export default class StormMaidensEdge extends DDBEnricherData {
       slotFreeActivity({
         name: "Failed by 5 or More",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The creature failed the Storm Save by 5 or more" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The creature failed the Storm Save by 5 or more",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 4 } },
       }),

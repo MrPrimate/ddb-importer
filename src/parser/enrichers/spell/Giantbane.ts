@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility (DDB made the extra damage the cast): the caster has Advantage on
@@ -30,7 +31,11 @@ export default class Giantbane extends DDBEnricherData {
       slotFreeActivity({
         name: "Extra Force Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Your attack hits a Large or larger creature" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Your attack hits a Large or larger creature",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

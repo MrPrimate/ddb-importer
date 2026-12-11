@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the save and damage on the cast. The cast infects the target, which makes a
@@ -40,7 +40,11 @@ export default class Infect extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The start of each of the infected creature's turns; three successes end the spell" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of the infected creature's turns; three successes end the spell",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Edible Book of Recipes (The Griffon's Saddlebag: Book One): a minute writing a simple recipe makes a
@@ -51,7 +51,7 @@ export default class EdibleBookOfRecipes extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Heroes' Feast": { activation: { type: "special", value: null, condition: EdibleBookOfRecipes.FEAST } },
+      "Heroes' Feast": { activation: specialActivation(EdibleBookOfRecipes.FEAST) },
     });
   }
 }

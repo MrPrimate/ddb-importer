@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 interface IMaledictionCurse {
   label: string;
@@ -120,11 +120,11 @@ export default class Malediction extends DDBEnricherData {
         generateRange: true,
         generateUtility: true,
         generateConsumption: false,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: form === "Reaction" ? "reaction" : "action",
           value: 1,
           condition: form === "Reaction" ? Malediction.REACTION_CONDITION : "",
-        },
+        }),
       },
       overrides: {
         targetType: "creature",
@@ -148,11 +148,7 @@ export default class Malediction extends DDBEnricherData {
         generateRange: true,
         generateActivation: true,
         generateConsumption: false,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "The cursed creature takes damage",
-        },
+        activationOverride: specialActivation("The cursed creature takes damage"),
         damageParts: [
           DDBEnricherData.basicDamagePart({
             number: 1,

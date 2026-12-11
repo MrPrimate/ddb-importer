@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { emanation, regionTrigger } from "../../data/RegionBuilders";
-import { durationPatch, limitedUses, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 export default class CrownOfHorns extends DDBEnricherData {
   // DDB lists the Horned King form under both "Crown of Horns" and its
@@ -70,11 +70,9 @@ export default class CrownOfHorns extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

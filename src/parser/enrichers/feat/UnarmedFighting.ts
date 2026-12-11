@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Unarmed Strike's alternative damage (1d6 + Strength, a d8 while holding no weapons or
@@ -39,7 +39,7 @@ export default class UnarmedFighting extends DDBEnricherData {
         init: { name: "Unarmed Strike (Holding a Weapon or Shield)", type: DDBEnricherData.ACTIVITY_TYPES.ATTACK },
         build: {
           generateActivation: true,
-          activationOverride: { type: "action", value: null, condition: "" },
+          activationOverride: activityActivation({ type: "action" }),
           generateConsumption: false,
           generateTarget: true,
           targetOverride: targetPatch({ type: "creature", count: "1" }),
@@ -52,7 +52,7 @@ export default class UnarmedFighting extends DDBEnricherData {
         init: { name: "Grapple Damage", type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE },
         build: {
           generateActivation: true,
-          activationOverride: { type: "turnStart", value: null, condition: "One creature Grappled by you" },
+          activationOverride: activityActivation({ type: "turnStart", condition: "One creature Grappled by you" }),
           generateConsumption: false,
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "bludgeoning" })],

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast conjures the bulb in a space within range (DDB made it a 20-point heal, the bulb's total).
@@ -40,7 +40,11 @@ export default class EmeraldBlossom extends DDBEnricherData {
       slotFreeActivity({
         name: "Blossom Healing",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "At the end of each of your turns; the bulb vanishes after restoring 20 Hit Points in all, 5 more per slot level above 3rd" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the end of each of your turns; the bulb vanishes after restoring 20 Hit Points in all, 5 more per slot level above 3rd",
+        }),
         target: targetPatch({
           type: "ally",
           choice: true,

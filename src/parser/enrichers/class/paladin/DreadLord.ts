@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class DreadLord extends DDBEnricherData {
 
@@ -40,10 +40,7 @@ export default class DreadLord extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, type: "psychic" }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Enemy frightened of the paladin starts its turn in the aura (skip unfrightened enemies)",
-          },
+          activationOverride: specialActivation("Enemy frightened of the paladin starts its turn in the aura (skip unfrightened enemies)"),
           targetOverride: targetPatch({
             type: "enemy",
             count: "1",

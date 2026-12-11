@@ -999,6 +999,27 @@ describe("DDBEnricherFactoryMixin._applyActivityDataOverride", () => {
       expect(activity.activation).toEqual({ type: "reaction", value: 1, condition: "", override: true });
     });
 
+    it("a condition alone on a spell activity owns the spell's activation with the condition", async () => {
+      const e = makeEnricher({
+        document: makeDocument({
+          type: "spell",
+          system: { description: { value: "", chat: "" }, activation: { type: "minute", value: 1, condition: "" } },
+        }),
+      });
+      const activity = makeActivity();
+      await e._applyActivityDataOverride(activity, { activationCondition: "Designated creatures do not set it off" });
+      expect(activity.activation).toEqual({
+        type: "minute", value: 1, condition: "Designated creatures do not set it off", override: true,
+      });
+    });
+
+    it("a condition alone on a spell activity that owns its activation keeps it", async () => {
+      const e = makeEnricher({ document: makeDocument({ type: "spell" }) });
+      const activity = makeActivity({ activation: { type: "bonus", value: 1, condition: "", override: true } });
+      await e._applyActivityDataOverride(activity, { activationCondition: "On a hit" });
+      expect(activity.activation).toEqual({ type: "bonus", value: 1, condition: "On a hit", override: true });
+    });
+
     it("applies activationValue and activationCondition without a type change", async () => {
       const e = makeEnricher();
       const activity = makeActivity();

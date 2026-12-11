@@ -1,5 +1,6 @@
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { finishOwnUseCasts, ownUseCasts } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Saint Vitruvio's Phylactery, a Seal of Drakkenheim and a Relic of Saint Vitruvio (Dungeons of
@@ -16,7 +17,7 @@ export default class SaintVitruviosPhylactery extends SealOfDrakkenheim {
   }
 
   static CASTS = ["Bless", "Death Ward", "Greater Restoration", "Prayer of Healing", "Revivify"]
-    .map((spell) => ({ spell, activation: { type: "action" as const, value: 1, condition: "" } }));
+    .map((spell) => ({ spell, activation: actionActivation() }));
 
   override get sealActivities(): IDDBAdditionalActivity[] {
     return [...ownUseCasts(this, SaintVitruviosPhylactery.CASTS)];

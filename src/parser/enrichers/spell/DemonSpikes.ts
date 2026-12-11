@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Demon Hunter): +2 AC for 1 minute, and a creature within 5 feet that hits the
@@ -33,11 +33,11 @@ export default class DemonSpikes extends DDBEnricherData {
           generateDamage: true,
           generateConsumption: false,
           noSpellslot: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "A creature within 5 feet hits you with a melee attack roll",
-          },
+          }),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dark Fathom Armor (The Griffon's Saddlebag: Book One): +1 AC (DDB's) and water breathing (by hand).
@@ -14,7 +14,7 @@ export default class DarkFathomArmor extends DDBEnricherData {
       "Evard's Black Tentacles": {
         dc: 15,
         ignoreProperties: ["concentration"],
-        activation: { type: "action", value: 1, condition: "While wearing the armor: a 15-foot square centered on you, which doesn't follow you. You are immune to it" },
+        activation: actionActivation("While wearing the armor: a 15-foot square centered on you, which doesn't follow you. You are immune to it"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "creature",

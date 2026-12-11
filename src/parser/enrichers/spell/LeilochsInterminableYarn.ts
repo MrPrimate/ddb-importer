@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * No save on the cast: creatures of the caster's choice in the sphere (not deafened, and able to be
@@ -27,7 +27,11 @@ export default class LeilochsInterminableYarn extends DDBEnricherData {
       slotFreeActivity({
         name: "Pull Away",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A listener chooses to pull away from the story" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A listener chooses to pull away from the story",
+        }),
         build: {
           generateSave: true,
           generateDamage: false,

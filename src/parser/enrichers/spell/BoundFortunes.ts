@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The bond marks the willing target. Either of the pair can use a Reaction (Reroll) to let the
@@ -31,14 +31,18 @@ export default class BoundFortunes extends DDBEnricherData {
       slotFreeActivity({
         name: "Reroll",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "reaction", value: 1, condition: "The bound creature within 60 feet makes an ability check, attack roll or saving throw; it rerolls and uses the new result" },
+        activation: reactionActivation("The bound creature within 60 feet makes an ability check, attack roll or saving throw; it rerolls and uses the new result"),
         build: { generateDamage: false },
         overrides: { data: { sort: 2 } },
       }),
       slotFreeActivity({
         name: "Fate's Price",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "After each Reroll: both bound creatures; restore the Hit Point maximums when the spell ends" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "After each Reroll: both bound creatures; restore the Hit Point maximums when the spell ends",
+        }),
         target: targetPatch({
           type: "creature",
           count: "2",

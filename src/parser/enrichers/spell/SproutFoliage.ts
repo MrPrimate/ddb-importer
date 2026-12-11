@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB built the cast as the thrown attack. The cast covers the caster in foliage (a marker effect
@@ -33,7 +33,7 @@ export default class SproutFoliage extends DDBEnricherData {
       slotFreeActivity({
         name: "Hurl",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "While covered in foliage" },
+        activation: actionActivation("While covered in foliage"),
         build: {
           noeffect: true,
           generateRange: true,

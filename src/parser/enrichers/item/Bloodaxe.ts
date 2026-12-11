@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Bloodaxe (Explorer's Guide to Wildemount): +2 (DDB's modifiers) and an extra 1d6 necrotic damage to
@@ -24,11 +24,7 @@ export default class Bloodaxe extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "When you reduce a creature that isn't a construct or undead to 0 hit points with an attack using the axe",
-        },
+        activationOverride: specialActivation("When you reduce a creature that isn't a construct or undead to 0 hit points with an attack using the axe"),
       }),
     ];
   }

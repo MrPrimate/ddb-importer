@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, feetRange, instantDuration, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ao Hai's Fang (The Griffon's Saddlebag: Book Two), a monk's +3 sword (DDB's bonus; proficiency and
@@ -43,16 +43,16 @@ export default class AoHaisFang extends DDBEnricherData {
           duration: activityDuration({ units: "minute", value: "1" }),
         },
       }, {
-        activationOverride: { type: "bonus", value: 1, condition: "Spend 4 focus points; ends early if you are knocked unconscious, or as a bonus action" },
+        activationOverride: bonusActivation("Spend 4 focus points; ends early if you are knocked unconscious, or as a bonus action"),
       }),
       // only the attuned wielder can rage
       itemActivity("Wrath Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, { requireMagic: true, data: this.weaponAttack }, {
         ...melee,
-        activationOverride: { type: "bonus", value: 1, condition: "Once on each of your turns while raging" },
+        activationOverride: bonusActivation("Once on each of your turns while raging"),
       }),
       itemActivity("Wrath Retaliation", DDBEnricherData.ACTIVITY_TYPES.ATTACK, { requireMagic: true, data: this.weaponAttack }, {
         ...melee,
-        activationOverride: { type: "reaction", value: 1, condition: "While raging, a creature within 5 feet hits or misses you with an attack: attack it immediately after" },
+        activationOverride: reactionActivation("While raging, a creature within 5 feet hits or misses you with an attack: attack it immediately after"),
       }),
     ];
   }

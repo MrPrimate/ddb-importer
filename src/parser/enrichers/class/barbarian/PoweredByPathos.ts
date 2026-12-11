@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../../data/RegionBuilders";
+import { reactionActivation } from "../../data/ActivityShapes";
 
 const JEALOUSY = "Jealousy: Spectral Assailants";
 const TERROR = "Terror: Terrify";
@@ -32,7 +33,7 @@ export default class PoweredByPathos extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const reaction = (trigger: IDDBAdditionalActivity): IDDBAdditionalActivity => ({
       ...trigger,
-      build: { ...trigger.build, activationOverride: { type: "reaction", value: 1, condition: trigger.build?.activationOverride?.condition ?? "" } },
+      build: { ...trigger.build, activationOverride: reactionActivation(trigger.build?.activationOverride?.condition ?? "") },
     });
     return [
       aura("Jealousy: Place Aura", JEALOUSY),

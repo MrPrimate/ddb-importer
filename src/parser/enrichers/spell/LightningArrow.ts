@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Lightning Arrow: DDB folds the 4d8 to the target and the 2d8 to creatures within 10 feet into one roll; they are separate saves.
@@ -26,11 +26,7 @@ export default class LightningArrow extends DDBEnricherData {
       slotFreeActivity({
         name: "Nearby Creatures",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
-          type: "special",
-          value: null,
-          condition: "Creatures within 10 feet of the target",
-        },
+        activation: specialActivation("Creatures within 10 feet of the target"),
         target: targetPatch({
           type: "creature",
           count: "",

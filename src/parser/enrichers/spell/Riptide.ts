@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB built the cast as an attack. It is a utility on one creature in at least 2 feet of water,
@@ -40,7 +40,11 @@ export default class Riptide extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The start of each of the target's turns; a failure drags it 30 feet in the chosen direction" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of the target's turns; a failure drags it 30 feet in the chosen direction",
+        }),
         build: {
           generateSave: true,
           saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),

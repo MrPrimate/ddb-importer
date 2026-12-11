@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 export default class HurlThroughHell extends DDBEnricherData {
 
@@ -56,11 +56,9 @@ export default class HurlThroughHell extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

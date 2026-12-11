@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mistral Mantle (Bigby Presents: Glory of the Giants): resistance to cold damage (DDB's). When you
@@ -14,7 +14,7 @@ export default class MistralMantle extends DDBEnricherData {
   static CASTS = [{
     spell: "Sleet Storm",
     dc: 14,
-    activation: { type: "action" as const, value: 1, condition: "The storm's area is not difficult terrain for you, and you can see through it" },
+    activation: actionActivation("The storm's area is not difficult terrain for you, and you can see through it"),
   }];
 
   override get effects(): IDDBEffectHint[] {

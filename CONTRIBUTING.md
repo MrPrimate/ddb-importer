@@ -314,13 +314,14 @@ When there is no DDB action to read the spent count from, build the uses with `l
 
 ### Activity data blocks: use the builders
 
-Do not write a duration, range, target, roll, save or uses block as an object literal.
+Do not write an activation, duration, range, target, roll, save or uses block as an object literal.
 Use the builders in `src/parser/enrichers/data/ActivityShapes.ts`, which return the shapes dnd5e stores.
 If dnd5e changes its activity data model, only that file changes, not every enricher.
 Older enrichers still contain some literal blocks, so do not copy one from a neighbour.
 
 | Block | Builders |
 |---|---|
+| activation | `actionActivation()`, `bonusActivation("After you hit")`, `reactionActivation("When you are hit")`, `specialActivation("While raging")`, `activityActivation({ type: "minute", value: 10 })`, `activationPatch({ ... })` |
 | duration | `instantDuration()`, `permanentDuration()`, `specialDuration("Until the grapple ends")`, `activityDuration({ units: "minute", value: "1" })`, `durationPatch({ ... })` |
 | range | `selfRange()`, `touchRange()`, `feetRange("30")`, `specialRange("The creature hit")`, `activityRange({ units: "ft", value: "20", special: "Long range 60 feet" })`, `rangePatch({ ... })` |
 | target | `selfTarget()`, `creatureTarget("2")`, `activityTarget({ type: "creature", template: { type: "radius", size: "10" } })`, `targetPatch({ ... })` |
@@ -331,7 +332,7 @@ Older enrichers still contain some literal blocks, so do not copy one from a nei
 Import them with a path relative to your file, for example `"../data/ActivityShapes"` from `item/` or `"../../data/ActivityShapes"` from `class/<class>/`.
 
 A full builder writes the whole block, with dnd5e's defaults filled in.
-For duration, range and target that includes `override: true`, which marks the block as the activity's own, so dnd5e does not replace it with a spell's own duration, range or target, or with a weapon's own range.
+For activation, duration, range and target that includes `override: true`, which marks the block as the activity's own, so dnd5e does not replace it with a spell's own casting time, duration, range or target, or with a weapon's own range.
 Blocks inside `data` are merged over what the parser already built.
 To change only some fields, use the `*Patch` builder, which writes only the fields you pass.
 For example, use `rangePatch({ value: "60" })` to keep a parsed `special`, or `savePatch({ ability: "con" })` to keep the parsed DC.

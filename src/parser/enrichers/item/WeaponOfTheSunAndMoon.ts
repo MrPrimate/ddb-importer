@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, setItemCastDetails, setItemCastUses, weaponRange } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Weapon of the Sun and Moon (every weapon of the family): its daytime Eclipse Power casts Darkness
@@ -46,7 +46,7 @@ export default class WeaponOfTheSunAndMoon extends DDBEnricherData {
     setItemCastUses(data, { limited: ["Daylight"], period: "dusk" });
     setItemCastDetails(data, {
       Darkness: {
-        activation: { type: "action", value: 1, condition: "During the day" },
+        activation: actionActivation("During the day"),
         target: targetPatch({
           type: "",
           count: "",
@@ -56,7 +56,7 @@ export default class WeaponOfTheSunAndMoon extends DDBEnricherData {
           prompt: true,
         }),
       },
-      Daylight: { activation: { type: "action", value: 1, condition: "During the night" } },
+      Daylight: { activation: actionActivation("During the night") },
     });
   }
 

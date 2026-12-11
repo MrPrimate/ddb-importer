@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
-import { activitySave, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A multi-property helm. The parser's single save is the closest match for the beams released
@@ -43,11 +43,7 @@ export default class HelmOfBrilliance extends DDBEnricherData {
     }
     // all four take an action, so the override only adds the condition
     setItemCastDetails(this.data, Object.fromEntries(Object.entries(HelmOfBrilliance.GEMS).map(([spell, gem]) => [spell, {
-      activation: {
-        type: "action" as const,
-        value: 1,
-        condition: `Destroys one of the helm's ${gem.dice}d10 ${gem.gem}s: spend the uses the roll falls short of ${gem.dice * 10}`,
-      },
+      activation: actionActivation(`Destroys one of the helm's ${gem.dice}d10 ${gem.gem}s: spend the uses the roll falls short of ${gem.dice * 10}`),
       dc: 18,
     }])));
   }

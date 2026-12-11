@@ -736,8 +736,18 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
         condition: overrideData.activationCondition ?? activity.activation?.condition ?? "",
         ...(inheritsActivation ? { override: true } : {}),
       };
-    } else if (overrideData.activationValue) {
-      foundry.utils.setProperty(activity, "activation.value", overrideData.activationValue);
+    } else {
+      const isSpell = foundry.utils.getProperty(this.data, "type") === "spell";
+      if ((overrideData.activationValue || overrideData.activationCondition) && isSpell && !activity.activation?.override) {
+        // a value or condition alone patches the casting time the spell shows (Alarm's "Designated
+        // creatures do not set off the alarm"), so the activity takes the spell's activation as its
+        // own first; a cast activity cannot see its spell here and is left as it is
+        const spellActivation = foundry.utils.getProperty(this.data, "system.activation") as I5eActivityActivation | undefined;
+        activity.activation = { ...activity.activation, ...spellActivation, override: true };
+      }
+      if (overrideData.activationValue) {
+        foundry.utils.setProperty(activity, "activation.value", overrideData.activationValue);
+      }
     }
     if (overrideData.activationCondition) {
       foundry.utils.setProperty(activity, "activation.condition", overrideData.activationCondition);

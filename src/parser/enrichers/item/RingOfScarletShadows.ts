@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SoulbinderItem from "./_SoulbinderItem";
 import { itemActivity, itemFeature, optinSkillAdvantage } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Scarlet Shadows, a Soulbinder's item (Flee, Mortals!): darkvision 60 feet (DDB's) and
@@ -31,7 +31,7 @@ export default class RingOfScarletShadows extends SoulbinderItem {
       generateAttack: true,
       generateDamage: true,
       attackData: { ability, type: "melee", classification: "weapon" },
-      activationOverride: { type: "action", value: 1, condition: "While the shadow blade is extended: attack as with a shortsword (the ring counts as proficient; clear that on the ring for a wearer not proficient with shortswords)" },
+      activationOverride: actionActivation("While the shadow blade is extended: attack as with a shortsword (the ring counts as proficient; clear that on the ring for a wearer not proficient with shortswords)"),
       rangeOverride: feetRange("5"),
       targetOverride: targetPatch({
         type: "creature",

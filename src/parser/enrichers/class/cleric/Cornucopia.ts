@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Harvest Domain: once per long rest, a short rest feast lets you share Cleric-level d4s of healing
@@ -40,7 +41,11 @@ export default class Cornucopia extends DDBEnricherData {
             scalingMode: "whole",
             scalingNumber: 1,
           }),
-          activationOverride: { type: "shortRest", value: 1, condition: "A creature who ate the food finishes the Short Rest" },
+          activationOverride: activityActivation({
+            type: "shortRest",
+            value: 1,
+            condition: "A creature who ate the food finishes the Short Rest",
+          }),
         },
         overrides: {
           targetType: "creature",

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieCastActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, reactionActivation } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = {
   override: true,
@@ -28,7 +28,7 @@ export default class ShroudBlood extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Invisible",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "reaction", value: 1, condition: "The shrouded creature loses the Invisible condition" },
+        activation: reactionActivation("The shrouded creature loses the Invisible condition"),
         target: { ...TARGET, affects: { ...TARGET.affects, special: "The shrouded creature" } },
         overrides: { data: { sort: 10, flags: { ddbimporter: { joinConcentration: true } } } },
       }),

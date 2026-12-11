@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class LunarPhenomenon extends DDBEnricherData {
 
@@ -39,11 +39,10 @@ export default class LunarPhenomenon extends DDBEnricherData {
           generateRange: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             number: 3,
             denomination: 8,
@@ -68,11 +67,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
           generateActivation: true,
           generateSave: true,
           generateDamage: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
           saveOverride: activitySave({
             ability: ["dex"],
             calculation: "spellcasting",
@@ -111,11 +106,10 @@ export default class LunarPhenomenon extends DDBEnricherData {
           generateTarget: false,
           generateRange: false,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
         },
       },
       {
@@ -128,11 +122,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateActivation: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
           targetOverride: targetPatch({
             type: "willing",
@@ -160,11 +150,9 @@ export default class LunarPhenomenon extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

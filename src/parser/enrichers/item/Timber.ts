@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Timber (The Griffon's Saddlebag: Book One): a handaxe whose bonus to attack and damage rolls equals its
@@ -43,7 +43,7 @@ export default class Timber extends WeaponProperties {
       noConsumeTargets: false,
       data: { duration: instantDuration() },
     }, {
-      activationOverride: { type: "special", value: null, condition },
+      activationOverride: specialActivation(condition),
     }));
     return [
       // a gain is a negative spend, which dnd5e adds to spent unclamped

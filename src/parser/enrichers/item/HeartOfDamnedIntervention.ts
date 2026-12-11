@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Heart of Damned Intervention (The Griffon's Saddlebag: Book Two): fire resistance and Infernal
@@ -111,11 +111,7 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
         } as Partial<I5eActivity>,
       }, {
         generateSummon: true,
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "While cursed, speak a devil's true name: a devil of challenge rating 6 or lower (the picker lists every fiend: choose a devil) appears in an unoccupied space you can see within 60 feet. It rolls its own initiative, and you can tell it what to do on its next turn (no action required); otherwise it attacks creatures in reach that attacked it. It returns to its plane after 1 hour or at 0 hit points",
-        },
+        activationOverride: actionActivation("While cursed, speak a devil's true name: a devil of challenge rating 6 or lower (the picker lists every fiend: choose a devil) appears in an unoccupied space you can see within 60 feet. It rolls its own initiative, and you can tell it what to do on its next turn (no action required); otherwise it attacks creatures in reach that attacked it. It returns to its plane after 1 hour or at 0 hit points"),
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * A failed Wisdom save charms the target, which must use its action to attack a creature the caster
@@ -15,7 +16,7 @@ export default class PuppetMaster extends DDBEnricherData {
       slotFreeActivity({
         name: "Maintain Control",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "bonus", value: 1, condition: "Each of your later turns, or the spell ends" },
+        activation: bonusActivation("Each of your later turns, or the spell ends"),
         target: SELF_TARGET,
         build: { noeffect: true },
       }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The curse has no initial save. Each time the target takes the Attack or Magic action it makes the
@@ -30,7 +30,11 @@ export default class IntrusiveDespair extends DDBEnricherData {
       slotFreeActivity({
         name: "Action Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The target takes the Attack or Magic action: a failure wastes the action" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target takes the Attack or Magic action: a failure wastes the action",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

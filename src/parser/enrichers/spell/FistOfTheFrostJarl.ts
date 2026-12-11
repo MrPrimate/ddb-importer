@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Fist of the Frost Jarl: cast with a level 7+ slot it ignores Resistance to Cold damage. dnd5e
@@ -37,7 +37,11 @@ export default class FistOfTheFrostJarl extends DDBEnricherData {
       slotFreeActivity({
         name: "Fist's Grip",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "A creature grappled by the fist ends its turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature grappled by the fist ends its turn",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -48,7 +52,11 @@ export default class FistOfTheFrostJarl extends DDBEnricherData {
       slotFreeActivity({
         name: "Seize",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "One Huge or smaller creature of your choice that failed the save" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "One Huge or smaller creature of your choice that failed the save",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 3 } },
       }),

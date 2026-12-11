@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemCast, itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Ephixis, Bow of Nylea (Mythic Odysseys of Theros): a +3 shortbow (DDB's modifier) that scores a
@@ -42,11 +42,7 @@ export default class EphixisBowOfNylea extends DDBEnricherData {
           generateConsumption: false,
           generateRange: true,
           includeBaseDamage: false,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "A beast or plant creature you can see; on a hit it takes no damage and gains the benefits of the awaken spell for 8 hours",
-          },
+          activationOverride: actionActivation("A beast or plant creature you can see; on a hit it takes no damage and gains the benefits of the awaken spell for 8 hours"),
           rangeOverride: feetRange("320"),
         },
         overrides: {
@@ -79,7 +75,7 @@ export default class EphixisBowOfNylea extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     const arrow = (season: string) => ({
-      activation: { type: "action" as const, value: 1, condition: `Fire the ${season} arrow at a space you can see, no attack roll required` },
+      activation: actionActivation(`Fire the ${season} arrow at a space you can see, no attack roll required`),
       range: { value: "320", units: "ft" as TDistanceUnit },
     });
     setItemCastUses(data, { limited: [EphixisBowOfNylea.WALL, EphixisBowOfNylea.STORM], period: "dusk" });

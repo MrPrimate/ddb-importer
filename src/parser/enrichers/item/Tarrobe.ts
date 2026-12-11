@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemUses, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityRoll } from "../data/ActivityShapes";
 
 /**
  * Tarrobe: the item parse reads the robe's 7 charges and its grease and mireball costs; create or
@@ -52,10 +52,14 @@ export default class Tarrobe extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      [Tarrobe.OIL_SPELL]: { activation: { type: "action", value: 1, condition: "Creates or destroys oil instead of water" } },
+      [Tarrobe.OIL_SPELL]: { activation: actionActivation("Creates or destroys oil instead of water") },
       // 2014 conjure elemental takes a minute, 2024 an action
       "Conjure Elemental": {
-        activation: { type: this.is2014 ? "minute" : "action", value: 1, condition: "A tar elemental only" },
+        activation: activityActivation({
+          type: this.is2014 ? "minute" : "action",
+          value: 1,
+          condition: "A tar elemental only",
+        }),
       },
     });
   }

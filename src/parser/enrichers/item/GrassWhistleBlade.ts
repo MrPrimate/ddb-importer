@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Grass Whistle Blade: on a melee hit the wielder can forgo the damage and spend a charge on a
@@ -58,11 +59,7 @@ export default class GrassWhistleBlade extends DDBEnricherData {
           generateRange: true,
           rangeOverride: this.melee,
           saveOverride: this.lullabySave,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "When you hit a creature with a melee attack roll, forgoing the attack's damage",
-          },
+          activationOverride: specialActivation("When you hit a creature with a melee attack roll, forgoing the attack's damage"),
           targetOverride: creature,
         },
         overrides: {
@@ -85,11 +82,7 @@ export default class GrassWhistleBlade extends DDBEnricherData {
           generateRange: true,
           rangeOverride: this.melee,
           saveOverride: this.lullabySave,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "At the end of the lulled target's next turn",
-          },
+          activationOverride: specialActivation("At the end of the lulled target's next turn"),
           targetOverride: creature,
         },
         overrides: {
@@ -110,11 +103,7 @@ export default class GrassWhistleBlade extends DDBEnricherData {
           generateRange: true,
           rangeOverride: this.melee,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["psychic"] })],
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "If the target succeeds on the second save",
-          },
+          activationOverride: specialActivation("If the target succeeds on the second save"),
           targetOverride: creature,
         },
         overrides: {

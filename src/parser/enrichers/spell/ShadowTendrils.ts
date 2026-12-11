@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB applies the restraint on a hit as well as on the failed save. The cast is the first melee
@@ -36,7 +36,7 @@ export default class ShadowTendrils extends DDBEnricherData {
       slotFreeActivity({
         name: "Tendril Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "On a later turn while you concentrate on the spell" },
+        activation: actionActivation("On a later turn while you concentrate on the spell"),
         build: {
           noeffect: true,
           generateAttack: true,
@@ -48,7 +48,7 @@ export default class ShadowTendrils extends DDBEnricherData {
       slotFreeActivity({
         name: "Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The tendrils' attack hits" },
+        activation: activityActivation({ type: "special", value: 1, condition: "The tendrils' attack hits" }),
         build: {
           generateSave: true,
           generateDamage: false,
@@ -61,7 +61,11 @@ export default class ShadowTendrils extends DDBEnricherData {
       slotFreeActivity({
         name: "Restrained Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "A creature starts its turn restrained by the tendrils" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature starts its turn restrained by the tendrils",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -71,7 +75,11 @@ export default class ShadowTendrils extends DDBEnricherData {
       slotFreeActivity({
         name: "Escape",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "special", value: 1, condition: "A restrained creature uses its action to free itself" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A restrained creature uses its action to free itself",
+        }),
         build: {
           noeffect: true,
           generateCheck: true,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class BalmOfTheSummerCourt extends DDBEnricherData {
 
@@ -44,11 +45,10 @@ export default class BalmOfTheSummerCourt extends DDBEnricherData {
           generateActivation: true,
           generateDamage: false,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: "@scaling",
             type: "tempHP",

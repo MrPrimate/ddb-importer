@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * "Cast" applies the cold immunity and fire resistance and places a 10-foot "radius" emanation
@@ -51,9 +51,9 @@ export default class InvestitureOfIce extends DDBEnricherData {
       slotFreeActivity({
         name: "Freezing Cone",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
+        activation: activationPatch({
           type: "action",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           template: { type: "cone", size: "15", units: "ft" },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, bonusActivation, targetPatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature within 5 feet of the worm" }, template: {} };
 
@@ -42,7 +42,7 @@ export default class EarthWorm extends DDBEnricherData {
       slotFreeActivity({
         name: "Bite",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "bonus", value: 1, condition: "While the spell lasts" },
+        activation: bonusActivation("While the spell lasts"),
         target: TARGET,
         build: {
           noeffect: true,
@@ -56,7 +56,11 @@ export default class EarthWorm extends DDBEnricherData {
       slotFreeActivity({
         name: "Swallow",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The Bite hits a Large or smaller creature" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The Bite hits a Large or smaller creature",
+        }),
         target: TARGET,
         build: {
           generateSave: true,
@@ -68,7 +72,11 @@ export default class EarthWorm extends DDBEnricherData {
       slotFreeActivity({
         name: "Swallowed Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "At the start of each of your turns, to each swallowed creature" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of your turns, to each swallowed creature",
+        }),
         target: { ...TARGET, affects: { ...TARGET.affects, special: "A swallowed creature" } },
         build: {
           noeffect: true,
@@ -80,7 +88,7 @@ export default class EarthWorm extends DDBEnricherData {
       slotFreeActivity({
         name: "Escape",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "A swallowed creature tries to escape; on a success it lands Prone within 10 feet of the worm" },
+        activation: actionActivation("A swallowed creature tries to escape; on a success it lands Prone within 10 feet of the worm"),
         target: { ...TARGET, affects: { ...TARGET.affects, special: "A swallowed creature" } },
         build: {
           noeffect: true,

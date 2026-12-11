@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each willing target (one more per slot level above 2nd) gets the Warding Sigil marker. Just
@@ -25,7 +25,11 @@ export default class Protection extends DDBEnricherData {
       slotFreeActivity({
         name: "Ward Triggers",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "Immediately before the target next takes damage other than psychic" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Immediately before the target next takes damage other than psychic",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 2, flags: { ddbimporter: { joinConcentration: true } } } },
       }),

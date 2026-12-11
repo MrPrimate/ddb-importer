@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, itemCast, itemCastId, itemFeature, itemProperty } from "./_ItemActivities";
-import { activityRange, activityTarget, durationPatch, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityRange, activityTarget, bonusActivation, durationPatch, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 interface IGorgetProperty {
   /** the character class (10th level) that unlocks the property */
@@ -184,11 +184,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
             name: "Raise Dead (Action)",
             slot: 5,
             ability: "wis",
-            activation: {
-              type: "action",
-              value: 1,
-              condition: "Once per 7 days (restore the use by hand): no material components, and the target returns to life with half its maximum hit points",
-            },
+            activation: actionActivation("Once per 7 days (restore the use by hand): no material components, and the target returns to life with half its maximum hit points"),
             // 7 days is no dnd5e recovery period, so the use comes back by hand
             overrides: { addActivityConsume: true },
             data: { uses: limitedUses({ max: "1" }) },
@@ -248,7 +244,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
             charges: "10",
           }), "feat:lay-on-hands", "10"),
           this.spendsPool(GorgetOfTheHolySoldier.cast("Remove Curse", {
-            activation: { type: "action", value: 1, condition: "Expend 15 hit points from your Lay on Hands pool to end a curse on a creature or object" },
+            activation: actionActivation("Expend 15 hit points from your Lay on Hands pool to end a curse on a creature or object"),
           }), "feat:lay-on-hands", "15"),
         ],
       },
@@ -269,7 +265,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
         changes: [helper.upgradeChange("30", 20, "system.traits.languages.communication.telepathy.value")],
         activities: [
           GorgetOfTheHolySoldier.cast("Invisibility", {
-            activation: { type: "bonus", value: 1, condition: "Targeting only yourself; once per short or long rest" },
+            activation: bonusActivation("Targeting only yourself; once per short or long rest"),
             overrides: { addActivityConsume: true },
             data: {
               uses: limitedUses({ max: "1", period: "sr" }),
@@ -292,7 +288,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
           this.spendsPool(GorgetOfTheHolySoldier.cast("Guiding Bolt", {
             name: "Guiding Bolt (Sorcery Points)",
             ability: "cha",
-            activation: { type: "action", value: 1, condition: "Spend 2 sorcery points; a target it hits makes the Luminous Soul save" },
+            activation: actionActivation("Spend 2 sorcery points; a target it hits makes the Luminous Soul save"),
           }), "feat:sorcery-points", "2"),
           itemProperty(GorgetOfTheHolySoldier.LUMINOUS_SOUL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
             save: { ability: ["con"], calculation: "cha" },

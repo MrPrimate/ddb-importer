@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class Haste extends DDBEnricherData {
 
@@ -17,10 +17,10 @@ export default class Haste extends DDBEnricherData {
       slotFreeActivity({
         name: "Apply Lethargy",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "When the spell ends",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

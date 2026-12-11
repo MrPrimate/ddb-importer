@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class HuntThePrey extends DDBEnricherData {
 
@@ -32,10 +32,10 @@ export default class HuntThePrey extends DDBEnricherData {
           generateRange: true,
           generateSave: false,
           generateTarget: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
             condition: "Teleport to an unoccupied space within 5 feet of the visible marked prey",
-          },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "60", special: "Destination must be within 5 feet of the visible marked prey." }),
           targetOverride: targetPatch({
             type: "self",

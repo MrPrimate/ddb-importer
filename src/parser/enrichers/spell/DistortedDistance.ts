@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The cast places the Sphere and spends the slot. Each creature in it can then be given one of the
@@ -26,7 +26,7 @@ export default class DistortedDistance extends DDBEnricherData {
       slotFreeActivity({
         name: "Dizzying Elongation",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: null, condition },
+        activation: specialActivation(condition),
         target: null,
         build: {
           generateSave: true,
@@ -46,7 +46,7 @@ export default class DistortedDistance extends DDBEnricherData {
       slotFreeActivity({
         name: "Shortened Space",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: null, condition },
+        activation: specialActivation(condition),
         target: null,
         build: {
           generateRange: true,

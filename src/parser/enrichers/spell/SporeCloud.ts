@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Constitution save against each other creature within 5 feet (an emanation around
@@ -31,7 +31,11 @@ export default class SporeCloud extends DDBEnricherData {
       slotFreeActivity({
         name: "Failed by 5 or More",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The creature failed the save by 5 or more" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The creature failed the save by 5 or more",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 2 } },
       }),

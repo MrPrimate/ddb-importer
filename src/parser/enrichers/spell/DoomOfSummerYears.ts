@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityActivation, activityRoll } from "../data/ActivityShapes";
 
 /**
  * The target saves on the cast and at the start of each of the caster's turns, losing 1d4 + 1 years
@@ -23,11 +23,11 @@ export default class DoomOfSummerYears extends DDBEnricherData {
       slotFreeActivity({
         name: "Years Lost",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "The target succeeds on its save (1 year on a failure); 1 level of exhaustion per 5 years lost",
-        },
+        }),
         build: {
           noeffect: true,
         },

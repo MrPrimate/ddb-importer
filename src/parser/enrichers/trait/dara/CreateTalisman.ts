@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Dara: an action makes a talisman (once per long rest, lasting an hour or until activated). Sun
@@ -14,7 +15,7 @@ export default class CreateTalisman extends DDBEnricherData {
         generateConsumption: false,
         generateTarget: true,
         generateActivation: true,
-        activationOverride: { type: activation, value: 1, condition },
+        activationOverride: activityActivation({ type: activation, value: 1, condition }),
         ...extra,
       },
       overrides: { targetType: "creature", noConsumeTargets: true, noTemplate: true },

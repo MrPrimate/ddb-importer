@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, rangePatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -38,7 +38,7 @@ export default class CallTheRabidBeast extends DDBEnricherData {
       slotFreeActivity({
         name: "Bite",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "bonus", value: 1, condition: "The transformed creature, while the spell lasts; another creature rolls with its own Strength and proficiency" },
+        activation: bonusActivation("The transformed creature, while the spell lasts; another creature rolls with its own Strength and proficiency"),
         target: TARGET,
         build: {
           noeffect: true,
@@ -54,7 +54,11 @@ export default class CallTheRabidBeast extends DDBEnricherData {
       slotFreeActivity({
         name: "Control Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "At the start of each of the transformed creature's turns; a failure loses control" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of the transformed creature's turns; a failure loses control",
+        }),
         target: TARGET,
         build: {
           noeffect: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemUses } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { bonusActivation, feetRange } from "../data/ActivityShapes";
 
 /**
  * Sanctum Amulet (Bigby Presents: Glory of the Giants): resistance to necrotic damage (DDB's) and
@@ -16,7 +16,7 @@ export default class SanctumAmulet extends DDBEnricherData {
   static CASTS = [{
     spell: "Spare the Dying",
     atWill: true,
-    activation: { type: "bonus" as const, value: 1, condition: "An action or a bonus action" },
+    activation: bonusActivation("An action or a bonus action"),
   }];
 
   override get activity(): IDDBActivityData {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Lineage from "../generic/Lineage";
+import { activityActivation } from "../../data/ActivityShapes";
 
 type TTrollLineage = "Amani Troll" | "Darkspear Troll" | "Zandalari Troll";
 
@@ -34,7 +35,11 @@ export default class TrollLineage extends Lineage {
         build: {
           generateActivation: true,
           generateConsumption: true,
-          activationOverride: { type: "special", value: 1, condition: "Whenever you spend Heroic Inspiration" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "Whenever you spend Heroic Inspiration",
+          }),
           consumptionOverride: {
             spellSlot: false,
             scaling: { allowed: false, max: "" },
@@ -49,7 +54,11 @@ export default class TrollLineage extends Lineage {
         build: {
           generateActivation: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "At the end of a turn in which you rolled a 1 on the d20 for a D20 Test" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "At the end of a turn in which you rolled a 1 on the d20 for a D20 Test",
+          }),
         },
       });
     }

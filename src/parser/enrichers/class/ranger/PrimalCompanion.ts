@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 interface IBeastBenefitsTier {
   profileId: string;
@@ -136,11 +136,7 @@ export default class PrimalCompanion extends DDBEnricherData {
         generateTarget: true,
         generateRange: true,
         generateDuration: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "After you summon your beast, enchant its Beast's Strike",
-        },
+        activationOverride: specialActivation("After you summon your beast, enchant its Beast's Strike"),
         targetOverride: targetPatch({ type: "object", count: "1", override: true }),
         rangeOverride: rangePatch({ units: "spec", value: null, special: "Your Primal Companion beast" }),
         durationOverride: durationPatch({ units: "perm", value: "", special: "Until the beast vanishes" }),
@@ -172,11 +168,7 @@ export default class PrimalCompanion extends DDBEnricherData {
       },
       build: {
         generateActivation: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "The first time each turn the beast hits a creature under your Hunter's Mark",
-        },
+        activationOverride: specialActivation("The first time each turn the beast hits a creature under your Hunter's Mark"),
         generateConsumption: false,
         generateDamage: true,
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, types: ["force"], scalingMode: "none", scalingNumber: null })],

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * Sacrificial Siphon: a Charisma save. The cursed target subtracts 1d4 from attack rolls and ability
@@ -34,11 +34,10 @@ export default class SacrificialSiphon extends DDBEnricherData {
     return slotFreeActivity({
       name,
       type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-      activation: {
+      activation: activityActivation({
         type: activationType,
         value: 1,
-        condition: "",
-      },
+      }),
       target: null,
       build: {
         generateDamage: false,

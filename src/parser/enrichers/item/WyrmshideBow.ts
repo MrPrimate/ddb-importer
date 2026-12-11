@@ -3,7 +3,7 @@ import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { dropAutoChanges, itemActivity, itemActivityId, itemHeal, itemUses, weaponDamageBonus } from "./_ItemActivities";
-import { activityDuration, durationPatch } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Wyrmshide Bow (The Griffon's Saddlebag: Book Two), the root and one record per dragon color: a
@@ -65,11 +65,7 @@ export default class WyrmshideBow extends WeaponProperties {
           duration: durationPatch({ units: "spec", value: "", special: "Until you lose all the cowl's temporary hit points" }),
         },
       }, {
-        activationOverride: {
-          type: "bonus",
-          value: 1,
-          condition: "Holding the bow, speak its command word: a cowl of the dragon's elemental energy forms around you. Use Cowl Temporary Hit Points too. When they are gone, use the activity again, choosing the same energy, to end the cowl",
-        },
+        activationOverride: bonusActivation("Holding the bow, speak its command word: a cowl of the dragon's elemental energy forms around you. Use Cowl Temporary Hit Points too. When they are gone, use the activity again, choosing the same energy, to end the cowl"),
       }),
       this.cowlHitPoints,
     ];

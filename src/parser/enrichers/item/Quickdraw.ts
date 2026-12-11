@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityActivation, instantDuration, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Quickdraw (The Griffon's Saddlebag: Book One): a wrist-worn hand crossbow fired by two rings, holding
@@ -34,7 +34,7 @@ export default class Quickdraw extends DDBEnricherData {
           // the crossbow's own range, normal and long
           generateRange: false,
           includeBaseDamage: true,
-          activationOverride: { type: "reaction", value: 1, condition: `At the start of your first turn of a combat. ${Quickdraw.CONDITION}` },
+          activationOverride: reactionActivation(`At the start of your first turn of a combat. ${Quickdraw.CONDITION}`),
           noeffect: true,
         },
         overrides: {
@@ -49,7 +49,7 @@ export default class Quickdraw extends DDBEnricherData {
         itemConsumeValue: "-@item.uses.spent",
         data: { duration: instantDuration() },
       }, {
-        activationOverride: { type: "minute", value: 1, condition: "" },
+        activationOverride: activityActivation({ type: "minute", value: 1 }),
       })),
     ];
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 export default class HungryJaws extends DDBEnricherData {
 
@@ -39,7 +40,7 @@ export default class HungryJaws extends DDBEnricherData {
         build: {
           generateActivation: true,
           generateHealing: true,
-          activationOverride: { type: "special", condition: "On a hit with Hungry Jaws" },
+          activationOverride: specialActivation("On a hit with Hungry Jaws"),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: "max(1, @abilities.con.mod)",
             types: ["temphp"],

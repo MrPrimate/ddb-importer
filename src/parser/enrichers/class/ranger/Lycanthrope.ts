@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { actionActivation, rangePatch } from "../../data/ActivityShapes";
 
 export default class Lycanthrope extends DDBEnricherData {
 
@@ -27,11 +27,7 @@ export default class Lycanthrope extends DDBEnricherData {
           generateDamage: true,
           generateConsumption: false,
           allowCritical: true,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: actionActivation(),
           rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
           attackOverride: {
             ability,

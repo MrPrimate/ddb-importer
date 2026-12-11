@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class CurlUp extends DDBEnricherData {
 
@@ -31,7 +32,7 @@ export default class CurlUp extends DDBEnricherData {
         },
         build: {
           generateActivation: true,
-          activationOverride: { type: "action", condition: "" },
+          activationOverride: activityActivation({ type: "action" }),
         },
       },
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityActivation, activityRoll } from "../data/ActivityShapes";
 
 /**
  * No save: each creature in the sphere with fewer hit points than the caster (and able to be
@@ -25,7 +25,11 @@ export default class LeilochsArduousShuffle extends DDBEnricherData {
       slotFreeActivity({
         name: "Stop Dancing",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "A dancer at the start of its turn takes 1d4 levels of exhaustion to end the spell on itself" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A dancer at the start of its turn takes 1d4 levels of exhaustion to end the spell on itself",
+        }),
         build: { noeffect: true },
         overrides: {
           data: {

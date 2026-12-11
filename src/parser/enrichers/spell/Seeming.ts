@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Seeming: the appearance change is the utility; unwilling targets get the Charisma save and observers can Study the illusion. The parser already builds the save and the Study check.
@@ -19,11 +20,10 @@ export default class Seeming extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-            value: null,
             condition: "Choose a new appearance for each willing target",
-          },
+          }),
         },
       },
     ];

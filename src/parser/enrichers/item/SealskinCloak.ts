@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Sealskin Cloak (Book of Ebon Tides): as an action, assume the form of a seal, with AC 12, a swimming
@@ -42,7 +42,7 @@ export default class SealskinCloak extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "While in seal form" },
+        activationOverride: actionActivation("While in seal form"),
         rangeOverride: feetRange("5"),
         targetOverride: targetPatch({
           type: "creature",

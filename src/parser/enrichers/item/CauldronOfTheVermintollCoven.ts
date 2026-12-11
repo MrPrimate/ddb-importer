@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivityId, itemFeature, itemHeal, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cauldron of the Vermintoll Coven (The Crooked Moon Part One), a relic: a Spellcasting Focus whose
@@ -155,7 +155,7 @@ export default class CauldronOfTheVermintollCoven extends CrookedMoonRelic {
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { limited: ["Conjure Animals"], period: "dusk" });
     setItemCastDetails(this.data, {
-      "Conjure Animals": { activation: { type: "action", value: 1, condition: "Spill liquid from the cauldron; the spirits take the form of grotesque insects or rats" } },
+      "Conjure Animals": { activation: actionActivation("Spill liquid from the cauldron; the spirits take the form of grotesque insects or rats") },
     });
   }
 

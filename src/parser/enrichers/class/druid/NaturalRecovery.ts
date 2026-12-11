@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class NaturalRecovery extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -39,7 +39,7 @@ export default class NaturalRecovery extends DDBEnricherData {
           generateUses: true,
           generateDDBMacro: true,
           // listed on the Short Rest chat card, as the slots are chosen when the rest ends
-          activationOverride: { type: "shortRest", value: null, condition: "" },
+          activationOverride: activityActivation({ type: "shortRest" }),
           usesOverride: this._getUsesWithSpent({
             type: "class",
             name: "Natural Recovery: Recover Spell Slots",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Shadowmourne (World of Warcraft): Chaos Bane, a Bonus Action with at least 12 Temporary Hit Points,
@@ -21,7 +21,7 @@ export default class Shadowmourne extends DDBEnricherData {
           generateSave: true,
           generateDamage: true,
           generateConsumption: false,
-          activationOverride: { type: "bonus", value: 1, condition: "You have at least 12 Temporary Hit Points; sacrifice them all" },
+          activationOverride: bonusActivation("You have at least 12 Temporary Hit Points; sacrifice them all"),
           targetOverride: targetPatch({
             type: "creature",
             choice: true,
@@ -43,7 +43,7 @@ export default class Shadowmourne extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "After Chaos Bane" },
+          activationOverride: activityActivation({ type: "special", value: 1, condition: "After Chaos Bane" }),
           targetOverride: targetPatch({ type: "self", override: true }),
         },
       },

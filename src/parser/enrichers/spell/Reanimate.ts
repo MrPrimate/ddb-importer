@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieHealActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = {
   override: true,
@@ -27,7 +28,11 @@ export default class Reanimate extends DDBEnricherData {
       slotFreeActivity({
         name: "Return to Life",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "Part of the casting: the creature returns to life" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Part of the casting: the creature returns to life",
+        }),
         target: TARGET,
         build: {
           noeffect: true,

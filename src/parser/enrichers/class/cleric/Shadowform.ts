@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Shadow Domain (World of Warcraft) and the WoW Priest's Shadow Specialization: a Bonus Action
@@ -37,11 +37,11 @@ export default class Shadowform extends DDBEnricherData {
           generateTarget: true,
           generateDamage: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You cast a spell with a spell slot that deals Psychic or Necrotic damage while in Shadowform",
-          },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["psychic", "necrotic"] }),
           ],

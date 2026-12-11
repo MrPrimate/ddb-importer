@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Umbrella (Obojima: Tales from the Tall Grass): when you take falling damage while wielding it, you
@@ -19,7 +19,7 @@ export default class Umbrella extends DDBEnricherData {
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: "When you take falling damage while wielding the umbrella" },
+        activationOverride: reactionActivation("When you take falling damage while wielding the umbrella"),
       }),
     ];
   }

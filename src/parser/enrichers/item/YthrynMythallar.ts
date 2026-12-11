@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ythryn Mythallar (Icewind Dale: Rime of the Frostmaiden): a 50-foot globe shedding bright light in
@@ -97,11 +97,11 @@ export default class YthrynMythallar extends DDBEnricherData {
           special: "",
           template: { count: "1", contiguous: false, type: "radius", size: "50", width: "", height: "", units: "mi" },
         }),
-        activation: {
+        activation: activityActivation({
           type: "minute",
           value: 10,
           condition: "Within 30 feet of the mythallar for the whole casting time, with the other attuned creatures' consent; you need not be outdoors, and the spell covers a 50-mile radius",
-        },
+        }),
       },
     });
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemHeal, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { activitySave, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activitySave, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Grieving Tree (Exploring Eberron), a Dhakaani torture device controlled while attuned and within
@@ -113,7 +113,7 @@ export default class GrievingTree extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
       "Speak with Dead": {
-        activation: { type: "action", value: 1, condition: "Answer for Their Crimes: the corpse of a creature imprisoned in the tree, compelled to speak truthfully" },
+        activation: actionActivation("Answer for Their Crimes: the corpse of a creature imprisoned in the tree, compelled to speak truthfully"),
         ignoreProperties: ["material"],
       },
     });

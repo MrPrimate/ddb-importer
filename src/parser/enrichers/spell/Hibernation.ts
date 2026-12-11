@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * The touch heals 1d6 and puts the creature into the healing sleep (Unconscious, 10 minutes per hit
@@ -36,7 +36,11 @@ export default class Hibernation extends DDBEnricherData {
       slotFreeActivity({
         name: "Unwilling Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "An unwilling target, at the touch and at the end of each of its turns; a success ends the spell on it" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "An unwilling target, at the touch and at the end of each of its turns; a success ends the spell on it",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

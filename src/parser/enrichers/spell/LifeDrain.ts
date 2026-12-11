@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The vortex's save and damage are DDB's. For each creature damaged, the caster picks another
@@ -21,7 +21,11 @@ export default class LifeDrain extends DDBEnricherData {
       slotFreeActivity({
         name: "Secondary Healing",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "Half the necrotic damage rolled, for each creature damaged (enter it as the situational bonus)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Half the necrotic damage rolled, for each creature damaged (enter it as the situational bonus)",
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

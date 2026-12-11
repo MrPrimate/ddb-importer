@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { bonusActivation } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityCreateHealingDraft extends DDBEnricherData {
 
@@ -23,11 +24,7 @@ export default class ChannelDivinityCreateHealingDraft extends DDBEnricherData {
           generateActivation: true,
           generateHealing: true,
           generateTarget: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `2d6 + @classes.${this.classIdentifier("Cleric")}.levels`,
             types: ["healing"],

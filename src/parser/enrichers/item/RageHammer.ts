@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
-import { limitedUses } from "../data/ActivityShapes";
+import { bonusActivation, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Rage Hammer (Northlands Worldbook), the "Rage Maul" and "Rage Warhammer" records and the "Rage
@@ -25,11 +25,7 @@ export default class RageHammer extends WeaponProperties {
         generateTarget: true,
         generateConsumption: false,
         includeBaseDamage: true,
-        activationOverride: {
-          type: "bonus",
-          value: 1,
-          condition: "As part of the Bonus Action you take to enter your Rage",
-        },
+        activationOverride: bonusActivation("As part of the Bonus Action you take to enter your Rage"),
       },
       overrides: {
         noeffect: true,

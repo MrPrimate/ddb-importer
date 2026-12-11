@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Mace of Disruption: fiends and undead hit by the mace are Frightened until the end of your next turn on a failed DC 15 Wisdom save.
@@ -18,7 +18,7 @@ export default class MaceOfDisruption extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           saveOverride: activitySave({ ability: ["wis"], dc: "15" }),
-          activationOverride: { type: "action", value: null, condition: "When you hit a Fiend or Undead" },
+          activationOverride: activityActivation({ type: "action", condition: "When you hit a Fiend or Undead" }),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

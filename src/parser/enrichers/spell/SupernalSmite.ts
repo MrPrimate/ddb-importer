@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast rolls the smite's damage on the hit, as the other smites, and it can crit. Broken
@@ -21,11 +22,11 @@ export default class SupernalSmite extends DDBEnricherData {
       slotFreeActivity({
         name: "Spell Check",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "For each spell of 4th level or higher on the target: DC 10 + that spell's level",
-        },
+        }),
         target: null,
         build: {
           generateCheck: true,

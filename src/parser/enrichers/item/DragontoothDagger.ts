@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Dragontooth Dagger: a +1 dagger dealing an extra 1d6 acid on a hit; against enemies of the Cult
@@ -26,7 +27,7 @@ export default class DragontoothDagger extends DDBEnricherData {
           generateRange: false,
           includeBaseDamage: true,
           damageParts: parts,
-          activationOverride: { type: "action", value: 1, condition: "Against an enemy of the Cult of the Dragon" },
+          activationOverride: actionActivation("Against an enemy of the Cult of the Dragon"),
           noeffect: true,
         },
         overrides: {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfTarget } from "../data/ActivityShapes";
+import { activityActivation, selfTarget } from "../data/ActivityShapes";
 import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
@@ -26,7 +26,11 @@ export default class WindSprint extends DDBEnricherData {
       slotFreeActivity({
         name: "Wind Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Your next melee weapon hit before the end of the turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Your next melee weapon hit before the end of the turn",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieCastActivities } from "./_HitDiceSpell";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 const AREA_CREATURES: I5eActivityTarget = { override: true, affects: { count: "", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -24,7 +24,7 @@ export default class RedRain extends DDBEnricherData {
       slotFreeActivity({
         name: "Beast and Plant Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "Each Beast and Plant in the rain" },
+        activation: activityActivation({ type: "special", value: 1, condition: "Each Beast and Plant in the rain" }),
         target: { ...AREA_CREATURES, affects: { ...AREA_CREATURES.affects, special: "Each Beast and Plant within 5 miles" } },
         build: {
           generateSave: true,
@@ -36,7 +36,11 @@ export default class RedRain extends DDBEnricherData {
       slotFreeActivity({
         name: "Exposure",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Every 10 minutes a creature is directly exposed to the rain" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Every 10 minutes a creature is directly exposed to the rain",
+        }),
         target: { ...AREA_CREATURES, affects: { ...AREA_CREATURES.affects, special: "Each creature directly exposed to the rain" } },
         build: {
           noeffect: true,

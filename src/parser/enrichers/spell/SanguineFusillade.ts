@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieDamageActivities } from "./_HitDiceSpell";
+import { activityActivation } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -25,7 +26,11 @@ export default class SanguineFusillade extends DDBEnricherData {
         spend: false,
         attack: true,
         attackData: { type: "ranged", classification: "spell" },
-        activation: { type: "special", value: 1, condition: "A dart bursts from the target: one attack per dart, at a creature within 60 feet of it" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A dart bursts from the target: one attack per dart, at a creature within 60 feet of it",
+        }),
         target: TARGET,
       }),
     ];

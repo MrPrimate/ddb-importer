@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Love's Embrace (the record, the greatsword and each scimitar): the weapon casts fire shield twice,
@@ -73,11 +74,7 @@ export default class LovesEmbrace extends DDBEnricherData {
     setItemCastCharges(this.data, [{ spell: "Fire Shield", charges: 1 }]);
     setItemCastDetails(this.data, {
       "Fire Shield": {
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "The greatsword and both scimitars share the two uses; an attuned creature can't cast it this way more than once each day",
-        },
+        activation: actionActivation("The greatsword and both scimitars share the two uses; an attuned creature can't cast it this way more than once each day"),
       },
     });
   }

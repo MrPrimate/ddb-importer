@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Mastix, Whip of Erebos (Mythic Odysseys of Theros): +3 (DDB's modifier) and an extra 2d8
@@ -44,7 +44,7 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
           generateConsumption: false,
           includeBaseDamage: true,
           damageParts: [MastixWhipOfErebos.necrotic()],
-          activationOverride: { type: "action", value: 1, condition: "An attack with the whip on your turn, its range increased to 300 feet" },
+          activationOverride: actionActivation("An attack with the whip on your turn, its range increased to 300 feet"),
           generateRange: true,
           rangeOverride: feetRange("300"),
         },
@@ -76,10 +76,10 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
     // a live munch ships the casts, spending pooled item uses
     setItemCastUses(data, { limited: [MastixWhipOfErebos.CIRCLE, MastixWhipOfErebos.DOMINATE], period: "dusk" });
     setItemCastDetails(data, {
-      [MastixWhipOfErebos.CIRCLE]: { dc: 18, activation: { type: "action", value: 1, condition: "While carrying the whip" } },
+      [MastixWhipOfErebos.CIRCLE]: { dc: 18, activation: actionActivation("While carrying the whip") },
       [MastixWhipOfErebos.DOMINATE]: {
         dc: 18,
-        activation: { type: "action", value: 1, condition: "While carrying the whip" },
+        activation: actionActivation("While carrying the whip"),
         target: targetPatch({
           type: "creature",
           count: "1",

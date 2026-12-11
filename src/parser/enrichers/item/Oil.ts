@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
-import { durationPatch, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 const BURNING = "Burning Oil Damage";
 
@@ -54,10 +54,7 @@ export default class Oil extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            condition: "Enters the burning oil or ends its turn there",
-          },
+          activationOverride: specialActivation("Enters the burning oil or ends its turn there"),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",
@@ -82,9 +79,9 @@ export default class Oil extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-          },
+          }),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

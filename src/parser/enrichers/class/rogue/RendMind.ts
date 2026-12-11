@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activitySave } from "../../data/ActivityShapes";
 
 export default class RendMind extends DDBEnricherData {
 
@@ -52,11 +52,9 @@ export default class RendMind extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

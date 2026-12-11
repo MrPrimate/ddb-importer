@@ -1,6 +1,7 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activationPatch } from "../data/ActivityShapes";
 
 /** One option of the spell: a self-enchantment profile and what it rides in while applied. */
 interface IAlterSelfOption {
@@ -99,10 +100,10 @@ export default class AlterSelf extends DDBEnricherData {
       slotFreeActivity({
         name: AlterSelf.NATURAL_WEAPONS_NAME,
         type: DDBEnricherData.ACTIVITY_TYPES.ENCHANT,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "While Natural Weapons is the active option",
-        },
+        }),
         target: null,
         build: {
           img: "icons/creatures/abilities/fang-tooth-blood-red.webp",

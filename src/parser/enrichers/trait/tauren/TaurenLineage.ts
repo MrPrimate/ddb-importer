@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Lineage from "../generic/Lineage";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 type TTaurenLineage = "Mulgore Tauren" | "Highmountain Tauren" | "Taunka";
 
@@ -68,11 +68,11 @@ export default class TaurenLineage extends Lineage {
           generateRange: true,
           generateSave: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "In place of one attack of the Attack action; not while Prone, flying, climbing or swimming",
-          },
+          }),
           targetOverride: targetPatch({
             type: "creature",
             choice: true,
@@ -92,11 +92,7 @@ export default class TaurenLineage extends Lineage {
         generateSave: true,
         generateDamage: true,
         generateConsumption: false,
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "Move up to your Speed through other creatures' spaces without provoking Opportunity Attacks",
-        },
+        activationOverride: actionActivation("Move up to your Speed through other creatures' spaces without provoking Opportunity Attacks"),
         targetOverride: targetPatch({ type: "creature", override: true }),
         saveOverride: { ability: ["str"], dc: saveDC },
         onSave: "none",

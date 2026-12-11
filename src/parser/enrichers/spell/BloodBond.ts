@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieHealActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: three Hit Point Dice are spent with the slot and rolled as the touched
@@ -26,7 +26,11 @@ export default class BloodBond extends DDBEnricherData {
       slotFreeActivity({
         name: "Bond Broken",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The bonded creature ends the spell early" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The bonded creature ends the spell early",
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { removeItemSpellCasts, setItemCastDetails, setItemCastUses, setThrownAttackMode, thrownDamageAttack } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Blade of Insults (Northlands Worldbook), each "Blade of Insults (<weapon>)" record and the root
@@ -33,11 +34,7 @@ export default class BladeOfInsults extends WeaponProperties {
     setItemCastUses(this.data, { unlimited: ["Vicious Mockery"] });
     setItemCastDetails(this.data, {
       "Vicious Mockery": {
-        activation: {
-          type: "bonus",
-          value: 1,
-          condition: "You dealt damage with this weapon on your turn: target the creature you damaged. You can also expend a use of your Bardic Inspiration as part of this Bonus Action, which otherwise works as normal",
-        },
+        activation: bonusActivation("You dealt damage with this weapon on your turn: target the creature you damaged. You can also expend a use of your Bardic Inspiration as part of this Bonus Action, which otherwise works as normal"),
       },
     });
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" }, template: {} };
 
@@ -72,7 +73,11 @@ export default class Perfection extends DDBEnricherData {
       slotFreeActivity({
         name: "Empyreus Strike",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Empyreus' blessing: the first target the blessed creature hits on its turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Empyreus' blessing: the first target the blessed creature hits on its turn",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -84,7 +89,11 @@ export default class Perfection extends DDBEnricherData {
       slotFreeActivity({
         name: "Miklas Healing",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "Miklas' blessing: the start of each of the blessed creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Miklas' blessing: the start of each of the blessed creature's turns",
+        }),
         target: TARGET,
         build: {
           noeffect: true,
@@ -97,7 +106,7 @@ export default class Perfection extends DDBEnricherData {
       slotFreeActivity({
         name: "Morael Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "Morael's blessing, when it is given" },
+        activation: activityActivation({ type: "special", value: 1, condition: "Morael's blessing, when it is given" }),
         target: TARGET,
         build: {
           noeffect: true,

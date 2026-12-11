@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Throne's Command weapons (The Book of Many Things), the root and every weapon (the " of Throne's
@@ -25,7 +26,7 @@ export default class ThronesCommand extends DDBEnricherData {
   /** The casts, DDB's item spells or the ones read from the description: their charges, a bonus action, DC 16. */
   static setCasts(data: { system?: { activities?: Record<string, I5eActivity> } }): void {
     setItemCastCharges(data, Object.entries(ThronesCommand.SPELLS).map(([spell, charges]) => ({ spell, charges, dc: 16 })));
-    const bonus = { activation: { type: "bonus", value: 1, condition: "" }, dc: 16 } as const;
+    const bonus = { activation: bonusActivation(), dc: 16 } as const;
     setItemCastDetails(data, Object.fromEntries(Object.keys(ThronesCommand.SPELLS).map((spell) => [spell, bonus])));
   }
 

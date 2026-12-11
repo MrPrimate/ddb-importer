@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Medusa feat, the "Powerful Petrification" DDB action. The Petrified
@@ -41,11 +41,7 @@ export default class StoneEyesPowerfulPetrification extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateDuration: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "You maintained Concentration on Powerful Petrification for the full minute",
-          },
+          activationOverride: specialActivation("You maintained Concentration on Powerful Petrification for the full minute"),
         },
         overrides: {
           targetType: "creature",

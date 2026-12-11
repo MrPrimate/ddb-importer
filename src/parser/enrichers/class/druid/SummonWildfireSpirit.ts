@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class SummonWildfireSpirit extends DDBEnricherData {
 
@@ -37,11 +37,10 @@ export default class SummonWildfireSpirit extends DDBEnricherData {
           generateActivation: true,
           generateDamage: true,
           generateSave: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           saveOverride: activitySave({
             ability: ["dex"],
             calculation: "spellcasting",

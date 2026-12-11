@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the light and speed effect and Vengeful
@@ -46,11 +46,11 @@ export default class BurningSpirit extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "At the end of each of your turns",
-          },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "max(2, 2 * @abilities.cha.mod)",
@@ -73,11 +73,9 @@ export default class BurningSpirit extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastId, itemFeature, itemHeal, itemUses, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 type TTea = "common" | "veryRare";
 
@@ -114,7 +114,7 @@ export default class OrosteadIcedTea extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     if (!this.teas.includes("veryRare")) return;
     setItemCastDetails(this.data, {
-      "Fireball": { activation: { type: "action", value: 1, condition: "A very rare sip rolls an 8 (or a 7 choosing it) and you have no expended spell slots: restore this use by hand, then cast it once within the next 8 hours" } },
+      "Fireball": { activation: actionActivation("A very rare sip rolls an 8 (or a 7 choosing it) and you have no expended spell slots: restore this use by hand, then cast it once within the next 8 hours") },
     });
     // one use, starting spent: only a sip makes it available (a re-import keeps the spent count)
     setItemCastManualUse(this.data, ["Fireball"]);

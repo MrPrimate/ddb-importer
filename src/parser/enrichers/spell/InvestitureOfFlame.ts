@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * "Cast" applies the fire immunity and cold resistance and places a 5-foot "radius" emanation that
@@ -47,10 +47,10 @@ export default class InvestitureOfFlame extends DDBEnricherData {
       slotFreeActivity({
         name: "Aura Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "Moves within 5 feet for the first time on a turn or ends its turn there",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",
@@ -71,9 +71,9 @@ export default class InvestitureOfFlame extends DDBEnricherData {
       slotFreeActivity({
         name: "Flame Line",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
+        activation: activationPatch({
           type: "action",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           template: { contiguous: false, type: "line", size: "15", width: "5", units: "ft" },

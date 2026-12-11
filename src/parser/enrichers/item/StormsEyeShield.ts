@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
+import { activityActivation, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Storm's Eye Shield: thunderwave as a reaction to hostile lightning damage, once per dawn (the
@@ -17,18 +18,14 @@ export default class StormsEyeShield extends DDBEnricherData {
     setItemCastManualUse(this.data, ["Augury"]);
     setItemCastDetails(this.data, {
       Thunderwave: {
-        activation: {
-          type: "reaction",
-          value: 1,
-          condition: "When you take lightning damage from a hostile source while holding the shield",
-        },
+        activation: reactionActivation("When you take lightning damage from a hostile source while holding the shield"),
       },
       Augury: {
-        activation: {
+        activation: activityActivation({
           type: "minute",
           value: 1,
           condition: "A ritual with the shield flat on the ground; restore the use after an hour in the presence of another thunderstorm",
-        },
+        }),
       },
     });
   }

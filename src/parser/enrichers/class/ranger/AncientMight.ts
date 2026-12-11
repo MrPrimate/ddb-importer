@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, limitedUses } from "../../data/ActivityShapes";
 
 export default class AncientMight extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -67,11 +67,9 @@ export default class AncientMight extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

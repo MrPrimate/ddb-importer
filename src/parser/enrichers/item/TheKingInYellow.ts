@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { attunementCheck, itemFeature, optinSkillAdvantage, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
+import { actionActivation, activityActivation } from "../data/ActivityShapes";
 
 /**
  * The King in Yellow (Cthulhu by Torchlight): attuned by a DC 15 Charisma (Performance) check, which
@@ -49,10 +50,14 @@ export default class TheKingInYellow extends DDBEnricherData {
     }
     setItemCastDetails(this.data, {
       "Contact Deity": {
-        activation: { type: "minute", value: 1, condition: "Cast with the book, you always contact Hastur" },
+        activation: activityActivation({
+          type: "minute",
+          value: 1,
+          condition: "Cast with the book, you always contact Hastur",
+        }),
       },
       "Call Deity": {
-        activation: { type: "action", value: 1, condition: "Only after a long rest's d20 (Call of Hastur) rolls a 1, before your next long rest: you summon Hastur" },
+        activation: actionActivation("Only after a long rest's d20 (Call of Hastur) rolls a 1, before your next long rest: you summon Hastur"),
       },
     });
     for (const activity of Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {

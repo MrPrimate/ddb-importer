@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, bonusActivation, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the exhaled line as the cast. The cast swallows the oil (a marker effect on the caster
@@ -35,7 +35,7 @@ export default class EmberBelly extends DDBEnricherData {
       slotFreeActivity({
         name: "Exhale",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "bonus", value: 1, condition: "Once before the spell ends; the spell then ends" },
+        activation: bonusActivation("Once before the spell ends; the spell then ends"),
         target: activityTarget({
           type: "creature",
           template: { type: "line", size: "30", width: "5" },

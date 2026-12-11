@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class InvocationLifedrinker extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -45,11 +46,11 @@ export default class InvocationLifedrinker extends DDBEnricherData {
           generateActivation: true,
           generateDamage: false,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "Once per turn when you hit a creature with your pact weapon",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@consumed.hd + (max(1,@abilities.con.mod))`,
             type: "healing",

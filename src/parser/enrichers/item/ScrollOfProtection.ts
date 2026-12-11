@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Reading the scroll spends it and surrounds the reader with a 5-foot barrier that moves with them
@@ -41,7 +41,10 @@ export default class ScrollOfProtection extends DDBEnricherData {
         init: { name: "Overcome Barrier", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
         build: {
           generateActivation: true,
-          activationOverride: { type: "action", value: null, condition: "A creature within 5 feet of the barrier" },
+          activationOverride: activityActivation({
+            type: "action",
+            condition: "A creature within 5 feet of the barrier",
+          }),
           generateConsumption: false,
           generateSave: true,
           saveOverride: activitySave({ ability: ["cha"], dc: "15" }),

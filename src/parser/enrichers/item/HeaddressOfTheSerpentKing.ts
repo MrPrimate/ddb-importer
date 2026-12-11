@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Headdress of the Serpent King (The Griffon's Saddlebag: Book Two): poison damage you take is
@@ -37,7 +38,7 @@ export default class HeaddressOfTheSerpentKing extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Animal Messenger": { activation: { type: "action", value: 1, condition: "Can only target snakes" } },
+      "Animal Messenger": { activation: actionActivation("Can only target snakes") },
     });
   }
 

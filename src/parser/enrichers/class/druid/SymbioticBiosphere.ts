@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, limitedUses, rangePatch, rollPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, limitedUses, rangePatch, reactionActivation, rollPatch } from "../../data/ActivityShapes";
 
 /**
  * Circle of the Hive. Releasing pheromones is a self-enchantment lasting a minute; while it is
@@ -58,11 +58,11 @@ export default class SymbioticBiosphere extends DDBEnricherData {
         generateDamage: true,
         generateSave: true,
         generateConsumption: false,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "special",
           value: 1,
           condition: "When you are targeted by a melee attack from a creature within 15 feet on its turn",
-        },
+        }),
         rangeOverride: rangePatch({ units: "ft", value: "15", special: "" }),
         saveOverride: activitySave({
           ability: ["con"],
@@ -104,11 +104,7 @@ export default class SymbioticBiosphere extends DDBEnricherData {
         generateUtility: true,
         generateActivation: true,
         generateConsumption: false,
-        activationOverride: {
-          type: "reaction",
-          value: 1,
-          condition: "When you take damage from a source you can see",
-        },
+        activationOverride: reactionActivation("When you take damage from a source you can see"),
       },
       overrides: {
         id: SymbioticBiosphere.PROTECT_ID,

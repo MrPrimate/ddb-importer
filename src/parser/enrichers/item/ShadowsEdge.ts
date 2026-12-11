@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Shadow's Edge (World of Warcraft: Icecrown Citadel): +3 (DDB's). Drain Soul: a creature it reduces
@@ -33,7 +33,7 @@ export default class ShadowsEdge extends DDBEnricherData {
     setItemCastUses(data, { limited: spells, period: "dawn" });
     setItemCastDetails(data, Object.fromEntries(spells.map((spell) => [
       spell,
-      { dc: 19, activation: { type: "bonus", value: 1, condition: ShadowsEdge.INFUSIONS[spell] } },
+      { dc: 19, activation: bonusActivation(ShadowsEdge.INFUSIONS[spell]) },
     ])));
   }
 

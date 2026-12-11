@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, reactionActivation } from "../data/ActivityShapes";
 
 /** The Magus Class cantrip: after a hit, a Reaction before the caster's next turn subtracts 1d4 from the target's next D20 Test. */
 export default class MisfortunateMissile extends DDBEnricherData {
@@ -17,7 +17,7 @@ export default class MisfortunateMissile extends DDBEnricherData {
           generateTarget: true,
           noSpellslot: true,
           generateRoll: true,
-          activationOverride: { type: "reaction", value: 1, condition: "Immediately after the target you hit makes a D20 Test, before the start of your next turn" },
+          activationOverride: reactionActivation("Immediately after the target you hit makes a D20 Test, before the start of your next turn"),
           rollOverride: activityRoll({ formula: "1d4", name: "Subtract from the roll" }),
         },
         overrides: {

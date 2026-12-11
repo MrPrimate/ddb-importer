@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { permanentDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, permanentDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Deathly Diadem (The Griffon's Saddlebag: Book Two): necrotic resistance (DDB's), always under the
@@ -61,7 +61,7 @@ export default class DeathlyDiadem extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: ["Speak with Dead"] });
     setItemCastDetails(this.data, {
       "Speak with Dead": {
-        activation: { type: "action", value: 1, condition: "You can ask the target only 1 question, answered \"yes\", \"no\" or \"maybe\"; a question that can't be answered this way ends the spell" },
+        activation: actionActivation("You can ask the target only 1 question, answered \"yes\", \"no\" or \"maybe\"; a question that can't be answered this way ends the spell"),
       },
     });
   }

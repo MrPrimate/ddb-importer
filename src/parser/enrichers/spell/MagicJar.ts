@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Magic Jar: the transfer into the container, the possession save, and the return are separate activities; the possessed creature is trapped and Incapacitated.
@@ -26,11 +27,10 @@ export default class MagicJar extends DDBEnricherData {
           noSpellslot: true,
           noeffect: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-            value: null,
             condition: "Your soul leaves your body for the container",
-          },
+          }),
         },
       },
       {
@@ -46,11 +46,10 @@ export default class MagicJar extends DDBEnricherData {
           noSpellslot: true,
           noeffect: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-            value: null,
             condition: "Return to the container or your own body",
-          },
+          }),
         },
       },
     ];

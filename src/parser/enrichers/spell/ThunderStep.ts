@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 export default class ThunderStep extends DDBEnricherData {
 
@@ -31,10 +31,7 @@ export default class ThunderStep extends DDBEnricherData {
           generateDuration: true,
           generateSave: false,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            condition: "As part of casting Thunder Step",
-          },
+          activationOverride: specialActivation("As part of casting Thunder Step"),
           targetOverride: targetPatch({
             type: "willing",
             count: "2",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, activitySave, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Oozekin. A choice feature with Cube, Puddle and Humanoid options; the parsed
@@ -41,11 +41,7 @@ export default class Reshapeable extends DDBEnricherData {
             ability: ["dex"],
             calculation: "str",
           }),
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: actionActivation(),
         },
         overrides: {
           noConsumeTargets: true,

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Broom of Flying: the rider gets the broom's 50-foot fly speed only while astride it. DDB ships
@@ -41,7 +41,10 @@ export default class BroomOfFlying extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUtility: true,
-          activationOverride: { type: "action", value: null, condition: "Command the broom to travel alone up to 1 mile" },
+          activationOverride: activityActivation({
+            type: "action",
+            condition: "Command the broom to travel alone up to 1 mile",
+          }),
         },
         overrides: {
           rangeSelf: true,

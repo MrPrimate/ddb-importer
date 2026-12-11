@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { weaponRange } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Staff of Striking: spend up to 3 charges on a hit for 1d6 force per charge. DDB's "Per Charge
@@ -30,7 +30,7 @@ export default class StaffOfStriking extends DDBEnricherData {
           generateRange: true,
           generateConsumption: true,
           includeBaseDamage: false,
-          activationOverride: { type: "special", value: null, condition: "When you hit with a melee attack using the staff" },
+          activationOverride: specialActivation("When you hit with a melee attack using the staff"),
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "(@scaling)d6", types: ["force"] })],
           targetOverride: targetPatch({ type: "creature", count: "1", choice: false, special: "" }),
           rangeOverride: { override: true, ...weaponRange(this), special: "" },

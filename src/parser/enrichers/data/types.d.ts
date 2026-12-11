@@ -219,6 +219,16 @@ global {
 
   type TActivityRangePatch = Partial<IActivityRangeShape>;
 
+  /** An activity's own activation; `value` defaults to null, `condition` to "", `override` to true. */
+  interface IActivityActivationShape {
+    type: TActivationCost;
+    value?: number | null;
+    condition?: string;
+    override?: boolean;
+  }
+
+  type TActivityActivationPatch = Partial<IActivityActivationShape>;
+
   /** A utility activity's roll; `name` defaults to "", `prompt` to false, `visible` to true. */
   interface IActivityRollShape {
     formula: string;

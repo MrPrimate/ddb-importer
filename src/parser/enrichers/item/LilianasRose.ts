@@ -7,7 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialDuration, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, instantDuration, limitedUses, specialDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Liliana's Rose (Tales from the Shadows), carried:
@@ -57,7 +57,7 @@ export default class LilianasRose extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "bonus", value: 1, condition: "Prick your finger on a thorn; the rose feeds on your blood" },
+        activationOverride: bonusActivation("Prick your finger on a thorn; the rose feeds on your blood"),
       }),
       ...[
         { name: "Shared Suffering: Heal", type: "healing" },
@@ -68,13 +68,11 @@ export default class LilianasRose extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: heal.type === "temphp"
+        activationOverride: actionActivation(
+          heal.type === "temphp"
             ? "After the prick, touch the rose to a creature; you can't heal the rose's damage until these temporary hit points are gone"
             : "After the prick, touch the rose to a creature",
-        },
+        ),
         rangeOverride: touchRange(),
         targetOverride: targetPatch({
           type: "creature",

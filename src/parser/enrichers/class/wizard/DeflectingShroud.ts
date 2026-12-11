@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 export default class DeflectingShroud extends DDBEnricherData {
 
@@ -20,10 +21,7 @@ export default class DeflectingShroud extends DDBEnricherData {
           generateRange: true,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
-            type: "special",
-            condition: "Use Arcane Deflection",
-          },
+          activationOverride: specialActivation("Use Arcane Deflection"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)`,

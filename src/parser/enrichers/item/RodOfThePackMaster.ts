@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityDuration, feetRange, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Rod of the Pack Master (Grim Hollow Campaign Guide): once per dawn a Magic action casts Polymorph
@@ -54,7 +54,7 @@ export default class RodOfThePackMaster extends DDBEnricherData {
           })),
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "action", value: 1, condition: "Cast Polymorph on any number of willing Humanoids you can see within 30 feet: each becomes a Black Bear or a Wolf and keeps its Intelligence, Wisdom, and Charisma scores. No Concentration. Select the tokens taking one form and transform them from the card; for the other form, use Pack Form again without spending its use. Revert each by hand after 24 hours or when you end it (a Magic action)" },
+        activationOverride: actionActivation("Cast Polymorph on any number of willing Humanoids you can see within 30 feet: each becomes a Black Bear or a Wolf and keeps its Intelligence, Wisdom, and Charisma scores. No Concentration. Select the tokens taking one form and transform them from the card; for the other form, use Pack Form again without spending its use. Revert each by hand after 24 hours or when you end it (a Magic action)"),
       }),
     ];
   }

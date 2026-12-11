@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activationPatch } from "../data/ActivityShapes";
 
 /**
  * The floating weapon is a summoned token under both rulesets (the dnd5e SRD pack ships the 2014
@@ -41,7 +42,7 @@ export default class SpiritualWeapon extends DDBEnricherData {
       slotFreeActivity({
         name: "Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "bonus", condition: "" },
+        activation: activationPatch({ type: "bonus", condition: "" }),
         target: null,
         build: {
           generateDamage: true,

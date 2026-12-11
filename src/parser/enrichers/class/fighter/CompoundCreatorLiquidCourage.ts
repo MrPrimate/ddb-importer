@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /** Living Crucible compound: Temporary Hit Points equal to twice your Fighter level plus your Constitution modifier, lost after a minute. */
 export default class CompoundCreatorLiquidCourage extends DDBEnricherData {
@@ -23,11 +24,11 @@ export default class CompoundCreatorLiquidCourage extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You consume Liquid Courage",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `2 * @classes.${this.classIdentifier("Fighter")}.levels + @abilities.con.mod`,
             types: ["temphp"],

@@ -7,7 +7,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Magnificent Pocket Vanity (The Griffon's Saddlebag: Book Two): makeup for 3 uses that never come
@@ -50,7 +50,7 @@ export default class MagnificentPocketVanity extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       [MagnificentPocketVanity.SPELL]: {
-        activation: { type: "action", value: 1, condition: MagnificentPocketVanity.CONDITION },
+        activation: actionActivation(MagnificentPocketVanity.CONDITION),
         range: { value: "", units: "touch" },
         target: targetPatch({
           type: "creature",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Prismatic Spray: the indigo and violet rays call for follow-up saves at the end of the target's turns; the parser already applies the Restrained and Blinded riders.
@@ -22,11 +22,7 @@ export default class PrismaticSpray extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "At the end of each of the Restrained target's turns; three successes end it, three failures petrify",
-          },
+          activationOverride: specialActivation("At the end of each of the Restrained target's turns; three successes end it, three failures petrify"),
           saveOverride: activitySave({
             ability: ["con"],
             calculation: "spellcasting",
@@ -54,11 +50,7 @@ export default class PrismaticSpray extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "At the end of the Blinded target's next turn; failure sends it to another plane",
-          },
+          activationOverride: specialActivation("At the end of the Blinded target's next turn; failure sends it to another plane"),
           saveOverride: activitySave({
             ability: ["wis"],
             calculation: "spellcasting",

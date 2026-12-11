@@ -1,6 +1,6 @@
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Draught of the Red Hunger (The Crooked Moon Part One): drinking (a Bonus Action) gives DDB's
@@ -24,12 +24,12 @@ export default class DraughtOfTheRedHunger extends CrookedMoonPotion {
       "Vampiric Touch": {
         level: 6,
         ignoreProperties: ["concentration"],
-        activation: { type: "bonus", value: 1, condition: "Make the first attack as you drink the potion, and repeat it on later turns of the minute" },
+        activation: bonusActivation("Make the first attack as you drink the potion, and repeat it on later turns of the minute"),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
       "Gaseous Form": {
         ignoreProperties: ["concentration"],
-        activation: { type: "action", value: 1, condition: "Heightened Potency only: during the minute while you aren't in sunlight; revert as a Magic action. The spell's effect keeps its own hour: remove it when the minute ends" },
+        activation: actionActivation("Heightened Potency only: during the minute while you aren't in sunlight; revert as a Magic action. The spell's effect keeps its own hour: remove it when the minute ends"),
         duration: durationPatch({ units: "spec", value: "", special: "Until the draught's minute ends" }),
         range: { value: "", units: "self" },
         target: targetPatch({

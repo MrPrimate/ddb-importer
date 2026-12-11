@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places DDB's 20-foot sphere, a fixed area, and
@@ -37,10 +37,10 @@ export default class StinkingCloud extends DDBEnricherData {
       slotFreeActivity({
         name: "Ongoing Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "Starts its turn in the cloud",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

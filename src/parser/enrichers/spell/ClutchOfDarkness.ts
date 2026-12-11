@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityActivation, activityRoll } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = {
   override: true,
@@ -39,7 +39,7 @@ export default class ClutchOfDarkness extends DDBEnricherData {
     return slotFreeActivity({
       name,
       type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-      activation: { type: "special", value: 1, condition },
+      activation: activityActivation({ type: "special", value: 1, condition }),
       target: TARGET,
       overrides: {
         data: {
@@ -56,7 +56,11 @@ export default class ClutchOfDarkness extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Roll",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The start of each of your turns: add the roll to the total" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of your turns: add the roll to the total",
+        }),
         target: TARGET,
         build: { noeffect: true },
         overrides: {

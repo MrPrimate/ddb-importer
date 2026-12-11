@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled by the cast itself. The area is forced to a "radius" template, an emanation
@@ -62,12 +62,12 @@ export default class SpiritGuardians extends DDBEnricherData {
       slotFreeActivity({
         name: "Save vs Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: this.is2014
             ? "Enters the area for the first time on a turn or starts its turn there"
             : "Enters the Emanation for the first time on a turn or ends its turn there",
-        },
+        }),
         // the region takes its dispositions from this save rather than from Cast, so this is
         // what keeps the caster's designated allies out of it
         target: targetPatch({

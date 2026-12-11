@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemFeature, usedUpItemUses } from "./_ItemActivities";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Two rolls in sequence: an ability check to bite through to the centre, and
@@ -59,10 +59,7 @@ export default class EverlastingSugarbomb extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateDamage: false,
-          activationOverride: {
-            type: "special",
-            condition: "After a successful check to bite through to the centre",
-          },
+          activationOverride: specialActivation("After a successful check to bite through to the centre"),
           saveOverride: activitySave({
             ability: ["con"],
             dc: "16",

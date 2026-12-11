@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * The Magus Class cantrip. DDB lists the Radiant and Psychic dice together, but the Psychic
@@ -26,7 +27,7 @@ export default class RighteousIncitement extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           partialDamageParts: [1],
-          activationOverride: { type: "special", value: null, condition: "The target failed the save and did not attack you before the end of its next turn" },
+          activationOverride: specialActivation("The target failed the save and did not attack you before the end of its next turn"),
         },
         overrides: {
           noeffect: true,

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import FabledItem from "./_FabledItem";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { rangePatch } from "../data/ActivityShapes";
+import { bonusActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Shadow Grimoire, a fabled sentient spellbook DDB ships as "(Base)", "(5th Level)" to "(17th
@@ -46,7 +46,7 @@ export default class ShadowGrimoire extends FabledItem {
     }
     if (this.level >= 13) {
       activities.push(itemActivity("Shadow Step", DDBEnricherData.ACTIVITY_TYPES.TELEPORT, {}, {
-        activationOverride: { type: "bonus", value: 1, condition: "The area you occupy is in dim light or darkness: emerge from another shadow" },
+        activationOverride: bonusActivation("The area you occupy is in dim light or darkness: emerge from another shadow"),
         rangeOverride: rangePatch({ units: "ft", value: "200" }),
       }));
     }

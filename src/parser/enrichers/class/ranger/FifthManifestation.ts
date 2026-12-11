@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class FifthManifestation extends DDBEnricherData {
 
@@ -37,11 +37,10 @@ export default class FifthManifestation extends DDBEnricherData {
           generateDamage: true,
           generateConsumption: false,
           chatFlavor: "Attacks are treated as if you had the maximum number of curse markers accumulated.",
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({

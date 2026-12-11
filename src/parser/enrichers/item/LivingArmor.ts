@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Living Armor (every armor record): +1 AC and necrotic, poison and psychic resistance (DDB's
@@ -19,11 +19,10 @@ export default class LivingArmor extends DDBEnricherData {
         ],
         data: { duration: instantDuration() },
       }, {
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "longRest",
-          value: null,
           condition: "Immediately after you finish a long rest: feed it half your remaining Hit Dice (round up), or take 1 level of exhaustion instead",
-        },
+        }),
       }),
     ];
   }

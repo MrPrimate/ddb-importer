@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class SpikeGrowth extends DDBEnricherData {
 
@@ -30,10 +30,10 @@ export default class SpikeGrowth extends DDBEnricherData {
       slotFreeActivity({
         name: "Movement Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "Moves 5 feet in the area (2d4 per 5 feet moved)",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, rangePatch } from "../data/ActivityShapes";
 
 /** The claw damage, stepping with the slot as described below. */
 const CLAW_DAMAGE = "(3 + min(2, floor((@item.level - 3) / 2)) + floor(@item.level / 9))d(10 - 2 * floor(@item.level / 9)) + @mod";
@@ -30,7 +30,7 @@ export default class ClawsOfTheBear extends DDBEnricherData {
       slotFreeActivity({
         name: "Claw",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "Any later attack with the claws while the spell lasts" },
+        activation: actionActivation("Any later attack with the claws while the spell lasts"),
         build: {
           generateAttack: true,
           generateDamage: true,

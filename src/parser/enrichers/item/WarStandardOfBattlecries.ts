@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, instantDuration, selfRange, specialActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * War Standard of Battlecries (The Griffon's Saddlebag: Book One): a Magic action extends it to 10 feet,
@@ -32,11 +32,7 @@ export default class WarStandardOfBattlecries extends DDBEnricherData {
       itemActivity(WarStandardOfBattlecries.RAISE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         data: { duration: specialDuration("While the standard is extended") } as Partial<I5eActivity>,
       }, {
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "Extend the standard to its full height, holding it aloft in one hand or planting it upright in an unoccupied space; retrieve a planted standard by entering its space (no action required)",
-        },
+        activationOverride: actionActivation("Extend the standard to its full height, holding it aloft in one hand or planting it upright in an unoccupied space; retrieve a planted standard by entering its space (no action required)"),
         rangeOverride: selfRange(),
       }),
       // a combatEnd effect applied out of combat expires on the next time advance: apply it before Initiative is rolled
@@ -45,11 +41,7 @@ export default class WarStandardOfBattlecries extends DDBEnricherData {
         noTemplate: false,
         data: { duration: specialDuration("Until the end of combat") } as Partial<I5eActivity>,
       }, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "At the start of combat while the standard is extended: after the combatants are in the tracker and before they roll Initiative, apply to you and your allies within 15 feet of the standard",
-        },
+        activationOverride: specialActivation("At the start of combat while the standard is extended: after the combatants are in the tracker and before they roll Initiative, apply to you and your allies within 15 feet of the standard"),
         rangeOverride: selfRange(),
         targetOverride: emanation,
       }),
@@ -61,11 +53,7 @@ export default class WarStandardOfBattlecries extends DDBEnricherData {
         itemConsumeValue: "1",
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }, {
-        activationOverride: {
-          type: "bonus",
-          value: 1,
-          condition: "Within 15 feet of the extended standard, shout the command word: take the Dash action. Allies within 15 feet of the standard can Dash as a Bonus Action on their next turn",
-        },
+        activationOverride: bonusActivation("Within 15 feet of the extended standard, shout the command word: take the Dash action. Allies within 15 feet of the standard can Dash as a Bonus Action on their next turn"),
         rangeOverride: selfRange(),
         targetOverride: { ...emanation, affects: { count: "", type: "ally", choice: false, special: "Your allies within 15 feet of the standard" } } as IDDBActivityBuild["targetOverride"],
       }),

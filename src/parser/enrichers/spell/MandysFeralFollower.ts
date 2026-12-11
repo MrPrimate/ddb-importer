@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast touches one Medium or smaller beast, plus one more per slot level above 4th, and is one
@@ -118,7 +119,11 @@ export default class MandysFeralFollower extends DDBEnricherData {
       slotFreeActivity({
         name: "Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "After the beast transforms, or the follower is placed" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "After the beast transforms, or the follower is placed",
+        }),
         target: MandysFeralFollower.AFTER_TARGET,
         build: {
           generateRange: true,

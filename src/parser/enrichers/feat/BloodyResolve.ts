@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Northlands Bloody Resolve. Inner Fire: taking damage gives +1 to saving throws until the end of
@@ -31,7 +32,11 @@ export default class BloodyResolve extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "You take damage while Bloodied" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "You take damage while Bloodied",
+          }),
         },
         overrides: { targetType: "self", rangeSelf: true },
       },

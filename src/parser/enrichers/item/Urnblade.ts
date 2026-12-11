@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Urnblade (The Griffon's Saddlebag: Book Two): a +1 scimitar of necrotic smoke (DDB's). Shadow Ally,
@@ -28,11 +28,7 @@ export default class Urnblade extends SRDSummonItem {
         ...summon,
         build: {
           ...summon.build,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "While holding the urn: your shadow becomes a shadow under your mental command. This shadow doesn't create a new shadow when a non-evil humanoid dies from its attacks. Use Shadow Ally: Empowered Blade while it exists",
-          },
+          activationOverride: actionActivation("While holding the urn: your shadow becomes a shadow under your mental command. This shadow doesn't create a new shadow when a non-evil humanoid dies from its attacks. Use Shadow Ally: Empowered Blade while it exists"),
         },
       })),
       itemActivity(Urnblade.EMPOWERED, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {

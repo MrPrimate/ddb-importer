@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mockingblade: after a hit on your turn, a bonus action and a charge cast vicious mockery at the
@@ -23,7 +23,7 @@ export default class Mockingblade extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: Mockingblade.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {
-      [Mockingblade.SPELL]: { activation: { type: "bonus", value: 1, condition: "After you hit a creature with the weapon on your turn" } },
+      [Mockingblade.SPELL]: { activation: bonusActivation("After you hit a creature with the weapon on your turn") },
     });
   }
 

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" }, template: {} };
 
@@ -35,7 +35,11 @@ export default class SealSpellcasting extends DDBEnricherData {
       slotFreeActivity({
         name: "Seal Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The sealed creature casts a spell; the spell then ends" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The sealed creature casts a spell; the spell then ends",
+        }),
         target: TARGET,
         build: {
           noeffect: true,
@@ -48,7 +52,11 @@ export default class SealSpellcasting extends DDBEnricherData {
       slotFreeActivity({
         name: "Successful Save Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The sealed creature succeeds on the save" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The sealed creature succeeds on the save",
+        }),
         target: TARGET,
         build: {
           noeffect: true,

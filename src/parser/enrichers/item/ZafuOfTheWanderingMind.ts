@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Zafu of the Wandering Mind (The Griffon's Saddlebag: Book One): settling into a meditation on the
@@ -43,7 +43,7 @@ export default class ZafuOfTheWanderingMind extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Arcane Eye": {
-        activation: { type: "action", value: 1, condition: ZafuOfTheWanderingMind.CONDITION },
+        activation: actionActivation(ZafuOfTheWanderingMind.CONDITION),
       },
     });
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast makes a willing creature translucent (the marker). At the start of each of its turns it
@@ -28,14 +28,22 @@ export default class Incorporeality extends DDBEnricherData {
       slotFreeActivity({
         name: "Become Incorporeal",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "At the start of each of the target's turns (no action required)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of the target's turns (no action required)",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 2, flags: { ddbimporter: { joinConcentration: true } } } },
       }),
       slotFreeActivity({
         name: "Shunted",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The target ends its turn inside an object: 1d10 for every 5 feet it is shunted" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target ends its turn inside an object: 1d10 for every 5 feet it is shunted",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

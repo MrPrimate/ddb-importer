@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Bigby Presents: Glory of the Giants Keenness of the Stone Giant. Darkvision is DDB's modifier.
@@ -49,7 +49,7 @@ export default class KeennessOfTheStoneGiant extends Generic {
             ability: ["str"],
             calculation: this.#ability,
           }),
-          activationOverride: { type: "special", value: null, condition: "Your Stone Throw hits" },
+          activationOverride: specialActivation("Your Stone Throw hits"),
           targetOverride: targetPatch({ type: "creature", count: "1" }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
         },

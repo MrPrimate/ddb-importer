@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activityRoll, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made the cast a Charisma save against the caster's DC, but the save is the caster's own,
@@ -36,11 +36,11 @@ export default class AwakenPortal extends DDBEnricherData {
       slotFreeActivity({
         name: "Long Rest Risk",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: {
+        activation: activityActivation({
           type: "longRest",
           value: 1,
           condition: "You finish a Long Rest with only one of a pair of portals awakened: make a Charisma save against the GM's DC (in the Abomination Vaults, 10 + the portal's dungeon level). On a failure, your spellcasting ability score is reduced by 1d4 until you finish a Long Rest; failing by 5 or more instead draws the entity through.",
-        },
+        }),
         target: SELF_TARGET,
         build: { noeffect: true, generateRange: true, rangeOverride: SELF_RANGE },
         overrides: {

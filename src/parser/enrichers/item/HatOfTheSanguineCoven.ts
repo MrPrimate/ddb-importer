@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemCast } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { feetRange, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Hat of the Sanguine Coven (The Griffon's Saddlebag: Book Two): chill touch at will (built here, as
@@ -38,12 +38,7 @@ export default class HatOfTheSanguineCoven extends DDBEnricherData {
         overrides: {
           ...deathCast.overrides,
           data: {
-            activation: {
-              type: "special",
-              value: null,
-              condition: "When you roll a death saving throw (no action required): target a creature within 30 feet that isn't behind total cover or heavily obscured. On a hit, add 5 to the saving throw",
-              override: true,
-            },
+            activation: specialActivation("When you roll a death saving throw (no action required): target a creature within 30 feet that isn't behind total cover or heavily obscured. On a hit, add 5 to the saving throw"),
             range: feetRange("30"),
           },
         },

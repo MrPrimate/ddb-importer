@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemCheck, setItemCastDetails } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { limitedUses, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Finder's Goggles: +1d4 on Wisdom (Insight) checks (DDB's modifier). Once per dawn, an action
@@ -38,7 +38,7 @@ export default class FindersGoggles extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {
       [FindersGoggles.SPELL]: {
-        activation: { type: "special", value: null, condition: "Part of a successful Read the Aura check, immediately after it, to find that creature" },
+        activation: specialActivation("Part of a successful Read the Aura check, immediately after it, to find that creature"),
       },
     });
     const activities = data.system?.activities ?? {};

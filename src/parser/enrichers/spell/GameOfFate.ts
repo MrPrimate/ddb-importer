@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB put the loser's damage on the Wisdom save, which only decides whether an unwilling creature is
@@ -25,7 +25,11 @@ export default class GameOfFate extends DDBEnricherData {
       slotFreeActivity({
         name: "Loser's Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The game ends, or the spell ends with no winner (both players take it)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The game ends, or the spell ends with no winner (both players take it)",
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

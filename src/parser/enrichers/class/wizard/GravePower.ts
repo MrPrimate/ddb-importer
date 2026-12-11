@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Necromancer (AU 2024) level 10. Grave Resilience lowers Exhaustion by one level whenever Arcane
@@ -41,7 +42,7 @@ export default class GravePower extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: { type: "special", value: null, condition: "When you use Arcane Recovery" },
+          activationOverride: specialActivation("When you use Arcane Recovery"),
           consumptionOverride: {
             scaling: { allowed: false, max: "" },
             targets: [

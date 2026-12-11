@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Steel (The Wild Beyond the Witchlight), a sentient +2 longsword (DDB's modifier): once per dawn,
@@ -19,7 +20,7 @@ export default class Steel extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: Steel.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {
-      [Steel.SPELL]: { activation: { type: "action", value: 1, condition: "Touch the target with the sword" } },
+      [Steel.SPELL]: { activation: actionActivation("Touch the target with the sword") },
     });
   }
 

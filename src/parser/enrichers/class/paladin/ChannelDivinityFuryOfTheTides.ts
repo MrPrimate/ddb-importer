@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Oath of the Open Sea Fury of the Tides: for a minute, once per turn a weapon hit can push the target
@@ -16,7 +17,11 @@ export default class ChannelDivinityFuryOfTheTides extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: { type: "special", value: 1, condition: "A creature you pushed 10 feet hits an obstacle or another creature" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "A creature you pushed 10 feet hits an obstacle or another creature",
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "@abilities.cha.mod", types: ["bludgeoning"] })],
         },
         overrides: { targetType: "creature", targetCount: 1, noConsumeTargets: true, noTemplate: true },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Miasma (Magical)". Split into two steps:
@@ -60,10 +60,7 @@ export default class SetTrapMiasma extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           noSpellslot: true,
-          activationOverride: {
-            type: "special",
-            condition: "The trap is triggered",
-          },
+          activationOverride: specialActivation("The trap is triggered"),
           targetOverride: {
             override: true,
             affects: {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class HolyNimbus extends DDBEnricherData {
 
@@ -27,10 +27,7 @@ export default class HolyNimbus extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: {
-            type: "special",
-            condition: "While the aura is active",
-          },
+          activationOverride: specialActivation("While the aura is active"),
           targetOverride: targetPatch({
             type: "enemy",
             template: { contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" },
@@ -60,11 +57,10 @@ export default class HolyNimbus extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           targetOverride: targetPatch({
             type: "enemy",
           }),
@@ -81,11 +77,9 @@ export default class HolyNimbus extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

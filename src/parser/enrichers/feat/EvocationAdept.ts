@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Arcana Unleashed general feat. Fueled Evocation rolls up to two unexpended Hit Dice and adds
@@ -70,7 +71,7 @@ export default class EvocationAdept extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: { type: "special", value: null, condition: EvocationAdept.ACTIVATION_CONDITION },
+          activationOverride: specialActivation(EvocationAdept.ACTIVATION_CONDITION),
           damageParts: [EvocationAdept.hitDiceDamage("largest")],
           consumptionOverride: {
             scaling: { allowed: true, max: "2" },

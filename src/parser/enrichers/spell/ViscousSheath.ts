@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieCastActivities, hitDieDamageActivities } from "./_HitDiceSpell";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, reactionActivation } from "../data/ActivityShapes";
 
 const ATTACKER: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "The attacker" }, template: {} };
 
@@ -28,13 +28,17 @@ export default class ViscousSheath extends DDBEnricherData {
         type: "necrotic",
         bonus: "@mod",
         spend: false,
-        activation: { type: "special", value: 1, condition: "A creature within 5 feet hits you with a melee attack roll" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature within 5 feet hits you with a melee attack roll",
+        }),
         target: ATTACKER,
       }),
       slotFreeActivity({
         name: "Entrap Weapon",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "reaction", value: 1, condition: "A creature hits you with a Melee weapon" },
+        activation: reactionActivation("A creature hits you with a Melee weapon"),
         target: ATTACKER,
         build: {
           generateSave: true,
@@ -46,7 +50,7 @@ export default class ViscousSheath extends DDBEnricherData {
       slotFreeActivity({
         name: "Free Weapon",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "The creature tries to free its stuck weapon" },
+        activation: actionActivation("The creature tries to free its stuck weapon"),
         target: ATTACKER,
         build: {
           noeffect: true,

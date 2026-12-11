@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 export default class ZoneOfTruth extends DDBEnricherData {
 
@@ -40,10 +40,7 @@ export default class ZoneOfTruth extends DDBEnricherData {
             ability: ["cha"],
             calculation: "spellcasting",
           }),
-          activationOverride: {
-            type: "special",
-            condition: "Enters the area or starts its turn there",
-          },
+          activationOverride: specialActivation("Enters the area or starts its turn there"),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

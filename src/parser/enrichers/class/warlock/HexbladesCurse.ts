@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Hexblade: a bonus action curses a creature for a minute. Attacks against it crit on 19-20 and
@@ -41,11 +41,11 @@ export default class HexbladesCurse extends DDBEnricherData {
           generateActivation: true,
           generateDamage: false,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "The cursed target dies",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `max(1, @classes.${this.classIdentifier("Warlock")}.levels + @abilities.cha.mod)`,
             types: ["healing"],

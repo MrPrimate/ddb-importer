@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Wavebender's Leiomano (The Griffon's Saddlebag: Book One): a +1 Glaive that casts control water once
@@ -13,7 +14,7 @@ export default class WavebendersLeiomano extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Control Water": {
-        activation: { type: "action", value: 1, condition: WavebendersLeiomano.CONDITION },
+        activation: actionActivation(WavebendersLeiomano.CONDITION),
       },
     });
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { actionActivation, activityActivation } from "../data/ActivityShapes";
 
 const RANGE: I5eActivityRange = { override: true, value: "5", units: "ft" };
 
@@ -39,7 +40,7 @@ export default class CausticGrip extends DDBEnricherData {
       slotFreeActivity({
         name: "Grip Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "On a later turn, while the spell lasts" },
+        activation: actionActivation("On a later turn, while the spell lasts"),
         target: TARGET,
         build: {
           generateRange: true,
@@ -59,7 +60,7 @@ export default class CausticGrip extends DDBEnricherData {
       slotFreeActivity({
         name: "Escape Check",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "The restrained creature tries to free itself" },
+        activation: actionActivation("The restrained creature tries to free itself"),
         build: {
           noeffect: true,
           generateCheck: true,
@@ -70,7 +71,11 @@ export default class CausticGrip extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn End Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "A creature ends its turn restrained by the grip" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature ends its turn restrained by the grip",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 export default class StealBlood extends DDBEnricherData {
 
@@ -25,11 +26,7 @@ export default class StealBlood extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Dealing Sneak Attack damage",
-          },
+          activationOverride: specialActivation("Dealing Sneak Attack damage"),
           consumptionOverride: {
             targets: [
               {

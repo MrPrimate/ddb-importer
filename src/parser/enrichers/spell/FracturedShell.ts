@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The bone plates deal the willing target 1 Piercing (the cast; DDB rolled the retaliation twice
@@ -29,7 +29,11 @@ export default class FracturedShell extends DDBEnricherData {
       slotFreeActivity({
         name: "Spiked Retaliation",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The first time each turn the target is hit with a melee attack roll: the attacker" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The first time each turn the target is hit with a melee attack roll: the attacker",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

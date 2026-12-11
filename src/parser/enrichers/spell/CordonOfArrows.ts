@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The ammunition is planted in the ground and the area is everything within 30 feet of it. The
@@ -61,10 +61,7 @@ export default class CordonOfArrows extends DDBEnricherData {
               ? DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "piercing", scalingMode: "none" })
               : DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "piercing", scalingMode: "none" }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Enters within 30 feet of the ammunition or ends its turn there (consumes one piece)",
-          },
+          activationOverride: specialActivation("Enters within 30 feet of the ammunition or ends its turn there (consumes one piece)"),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

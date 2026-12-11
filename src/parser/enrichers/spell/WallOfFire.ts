@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfFire extends DDBEnricherData {
 
@@ -73,7 +73,7 @@ export default class WallOfFire extends DDBEnricherData {
       slotFreeActivity({
         name: "Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", condition: "" },
+        activation: activationPatch({ type: "special", condition: "" }),
         target: targetPatch({
           type: "creature",
           template: {},

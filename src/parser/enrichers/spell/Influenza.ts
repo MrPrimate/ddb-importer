@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll, activitySave } from "../data/ActivityShapes";
+import { activityActivation, activityRoll, activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Dexterity save (3d6 poison, half on a success, Poisoned for the duration on a
@@ -24,7 +24,11 @@ export default class Influenza extends DDBEnricherData {
       slotFreeActivity({
         name: "Coughing Roll",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The start of each of a poisoned creature's turns; a coughing fit on 3 or lower, 1 higher per slot level above 3rd" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of a poisoned creature's turns; a coughing fit on 3 or lower, 1 higher per slot level above 3rd",
+        }),
         build: {
           generateRoll: true,
           rollOverride: activityRoll({ formula: "1d12", name: "Coughing Fit Check" }),
@@ -34,14 +38,18 @@ export default class Influenza extends DDBEnricherData {
       slotFreeActivity({
         name: "Coughing Fit",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The Coughing Roll is low enough" },
+        activation: activityActivation({ type: "special", value: 1, condition: "The Coughing Roll is low enough" }),
         build: { generateDamage: false },
         overrides: { data: { sort: 3, flags: { ddbimporter: { joinConcentration: true } } } },
       }),
       slotFreeActivity({
         name: "Spread",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "Each creature within 5 feet of a creature that has a coughing fit" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Each creature within 5 feet of a creature that has a coughing fit",
+        }),
         build: {
           generateSave: true,
           saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),

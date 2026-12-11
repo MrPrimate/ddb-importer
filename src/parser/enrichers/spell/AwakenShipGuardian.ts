@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast awakens the guardian in a Large or larger ship for 24 hours: the ship has Immunity to
@@ -41,7 +41,11 @@ export default class AwakenShipGuardian extends DDBEnricherData {
       slotFreeActivity({
         name: "Guardian's Wrath",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A Large or larger creature damages the ship" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A Large or larger creature damages the ship",
+        }),
         build: {
           noeffect: true,
           generateSave: true,
@@ -55,7 +59,7 @@ export default class AwakenShipGuardian extends DDBEnricherData {
       slotFreeActivity({
         name: "Ship Repair",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "bonus", value: 1, condition: "While on the ship, expend a spell slot of any level by hand: add three times its level as the situational bonus" },
+        activation: bonusActivation("While on the ship, expend a spell slot of any level by hand: add three times its level as the situational bonus"),
         build: {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@mod", type: "healing", scalingMode: "none", scalingNumber: null }),

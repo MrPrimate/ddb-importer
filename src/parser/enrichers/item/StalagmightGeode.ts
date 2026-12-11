@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { durationPatch, instantDuration, selfRange } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, selfRange, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Stalagmight Geode (The Griffon's Saddlebag: Book Two), a +1 greatclub (DDB's) whose crystals grow:
@@ -28,7 +28,7 @@ export default class StalagmightGeode extends DDBEnricherData {
           duration: durationPatch({ units: "spec", value: "", special: "Until the crystals explode" }),
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: "You hit a creature and roll the maximum on the weapon's damage die: pick the next die size. Use it again to remove the growth when the crystals explode" },
+        activationOverride: specialActivation("You hit a creature and roll the maximum on the weapon's damage die: pick the next die size. Use it again to remove the growth when the crystals explode"),
       }),
     ];
   }

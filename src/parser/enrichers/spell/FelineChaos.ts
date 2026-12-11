@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The printed spell names no area for "each target" (the DDB forums treat the wording as broken),
@@ -50,7 +50,11 @@ export default class FelineChaos extends DDBEnricherData {
       slotFreeActivity({
         name: "Start of Turn Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "An affected creature starts its turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "An affected creature starts its turn",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -63,7 +67,11 @@ export default class FelineChaos extends DDBEnricherData {
       slotFreeActivity({
         name: "Movement Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "An affected creature attempts to move" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "An affected creature attempts to move",
+        }),
         build: {
           generateSave: true,
           saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),

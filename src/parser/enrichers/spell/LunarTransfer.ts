@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityTarget, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activityTarget, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The save is DDB's, for an unwilling sleeper. The GM rolls on the transfer table; a mishap deals
@@ -28,7 +28,11 @@ export default class LunarTransfer extends DDBEnricherData {
       slotFreeActivity({
         name: "Mishap",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "A Mishap on the transfer table; the GM rolls on the table again" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A Mishap on the transfer table; the GM rolls on the table again",
+        }),
         target: targetPatch({
           type: "",
           count: "1",

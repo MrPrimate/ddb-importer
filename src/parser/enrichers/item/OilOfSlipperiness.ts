@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation, activityActivation } from "../data/ActivityShapes";
 
 /**
  * Oil of Slipperiness: one vial either coats a creature over 10 minutes, giving it freedom of
@@ -27,11 +28,15 @@ export default class OilOfSlipperiness extends DDBEnricherData {
     const duration = { value: "8", units: "hour" as const, special: "", concentration: false };
     setItemCastDetails(this.data, {
       "Freedom of Movement": {
-        activation: { type: "minute", value: 10, condition: "Coat one Medium or smaller creature (one more vial per size above Medium)" },
+        activation: activityActivation({
+          type: "minute",
+          value: 10,
+          condition: "Coat one Medium or smaller creature (one more vial per size above Medium)",
+        }),
         duration,
       },
       "Grease": {
-        activation: { type: "action", value: 1, condition: "Pour the oil on the ground, covering a 10-foot square" },
+        activation: actionActivation("Pour the oil on the ground, covering a 10-foot square"),
         duration,
       },
     });

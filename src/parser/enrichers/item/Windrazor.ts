@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemHeal, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Windrazor (The Griffon's Saddlebag: Book One): a +2 Longsword with the Finesse property. 10 charges,
@@ -63,8 +63,8 @@ export default class Windrazor extends WeaponProperties {
   override async cleanup(): Promise<void> {
     const condition = "A +5 spellcasting ability modifier";
     setItemCastDetails(this.data, {
-      Heroism: { dc: 17, activation: { type: "action", value: 1, condition: `${condition}: use Heroism: Temporary Hit Points in place of the spell's own` } },
-      "Wind Wall": { dc: 17, activation: { type: "action", value: 1, condition } },
+      Heroism: { dc: 17, activation: actionActivation(`${condition}: use Heroism: Temporary Hit Points in place of the spell's own`) },
+      "Wind Wall": { dc: 17, activation: actionActivation(condition) },
     });
   }
 }

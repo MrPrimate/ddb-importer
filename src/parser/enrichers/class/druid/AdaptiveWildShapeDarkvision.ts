@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class AdaptiveWildShapeDarkvision extends DDBEnricherData {
 
@@ -35,9 +35,7 @@ export default class AdaptiveWildShapeDarkvision extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "self",
           }),

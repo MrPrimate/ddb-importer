@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activitySave, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activitySave, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Black Crystal Tablet (Waterdeep: Dungeon of the Mad Mage): as an action, eyebite or gate (its
@@ -44,7 +44,7 @@ export default class BlackCrystalTablet extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastCharges(data, BlackCrystalTablet.SPELLS.map((spell) => ({ spell, charges: 1 })));
     setItemCastDetails(data, {
-      Gate: { activation: { type: "action", value: 1, condition: "The portal links only to the Far Realm" } },
+      Gate: { activation: actionActivation("The portal links only to the Far Realm") },
     });
   }
 

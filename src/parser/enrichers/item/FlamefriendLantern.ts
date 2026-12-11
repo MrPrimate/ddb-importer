@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Flamefriend Lantern (Tal'Dorei Campaign Setting Reborn): attuning needs a DC 10 Charisma check to bond
@@ -55,7 +55,7 @@ export default class FlamefriendLantern extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: "While the Fiery Retort benefit lasts: a creature hits you with a melee attack" },
+        activationOverride: specialActivation("While the Fiery Retort benefit lasts: a creature hits you with a melee attack"),
         rangeOverride: specialRange("The creature that hit you"),
         targetOverride: targetPatch({
           type: "creature",
@@ -76,7 +76,7 @@ export default class FlamefriendLantern extends DDBEnricherData {
       "Burning Hands": {
         dc: 15,
         level: 3,
-        activation: { type: "action", value: 1, condition: "Elemental Essence's third benefit, in place of the other two: one casting, within the hour" },
+        activation: actionActivation("Elemental Essence's third benefit, in place of the other two: one casting, within the hour"),
       },
     });
     for (const activity of Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {

@@ -4,7 +4,7 @@ import DDBDataUtils from "../../lib/DDBDataUtils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import GustOfWind from "../spell/GustOfWind";
 import Generic from "./Generic";
-import { activityDuration, activityRange, activitySave, activityTarget, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityRange, activitySave, activityTarget, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /** One enchantment profile of a Greater Mark's enchant activity. */
 interface IGreaterMarkProfile {
@@ -205,11 +205,7 @@ export default class _GreaterMarkOf extends Generic {
         generateActivation: true,
         generateTarget: true,
         generateConsumption: false,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: `Applied to ${enchantment.target} on import; apply to it by hand otherwise`,
-        },
+        activationOverride: specialActivation(`Applied to ${enchantment.target} on import; apply to it by hand otherwise`),
         targetOverride: targetPatch({ type: "object" }),
       },
       overrides: {
@@ -236,7 +232,7 @@ export default class _GreaterMarkOf extends Generic {
         generateActivation: true,
         generateSave: true,
         generateConsumption: false,
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
         saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
       },
       overrides: {
@@ -286,7 +282,7 @@ export default class _GreaterMarkOf extends Generic {
             generateRange: true,
             generateHealing: true,
             generateConsumption: true,
-            activationOverride: { type: "special", value: null, condition: "You cast Purify Food and Drink and modify it" },
+            activationOverride: specialActivation("You cast Purify Food and Drink and modify it"),
             targetOverride: targetPatch({
               type: "creature",
               choice: true,
@@ -305,7 +301,7 @@ export default class _GreaterMarkOf extends Generic {
             generateTarget: true,
             generateRange: true,
             generateConsumption: true,
-            activationOverride: { type: "special", value: null, condition: "You cast Comprehend Languages and modify it" },
+            activationOverride: specialActivation("You cast Comprehend Languages and modify it"),
             targetOverride: targetPatch({
               type: "ally",
               count: "3",

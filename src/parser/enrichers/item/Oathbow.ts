@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Oathbow: swearing an enemy marks it; attacks against it have advantage and deal an extra 3d6 piercing.
@@ -17,7 +17,7 @@ export default class Oathbow extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUtility: true,
-          activationOverride: { type: "special", value: null, condition: "When you make a ranged attack with this weapon, choose the target as your sworn enemy" },
+          activationOverride: specialActivation("When you make a ranged attack with this weapon, choose the target as your sworn enemy"),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

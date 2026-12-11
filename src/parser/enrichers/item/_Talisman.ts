@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityRange, activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 interface ITalismanConfig {
   damageType: string;
@@ -53,7 +53,7 @@ export default abstract class _Talisman extends DDBEnricherData {
       init: { name, type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE },
       build: {
         generateActivation: true,
-        activationOverride: { type: "special", value: null, condition: "Touching the talisman, and at the end of each turn holding or carrying it" },
+        activationOverride: specialActivation("Touching the talisman, and at the end of each turn holding or carrying it"),
         generateConsumption: false,
         generateDamage: true,
         damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 6, type: this.config.damageType })],

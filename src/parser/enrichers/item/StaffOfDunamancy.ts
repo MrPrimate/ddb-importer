@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Dunamancy (Explorer's Guide to Wildemount): 10 charges, 1d6 + 4 back at dawn (DDB's uses;
@@ -50,7 +50,7 @@ export default class StaffOfDunamancy extends DDBEnricherData {
     // "use an action to expend 2 or more of its charges to cast": fortune's favor takes a minute
     setItemCastDetails(data, Object.fromEntries(Object.keys(StaffOfDunamancy.SPELLS).map((spell) => [
       spell,
-      { activation: { type: "action", value: 1, condition: "While holding the staff" } },
+      { activation: actionActivation("While holding the staff") },
     ])));
   }
 

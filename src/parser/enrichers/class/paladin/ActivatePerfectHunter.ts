@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch } from "../../data/ActivityShapes";
 
 export default class ActivatePerfectHunter extends DDBEnricherData {
 
@@ -25,11 +25,9 @@ export default class ActivatePerfectHunter extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

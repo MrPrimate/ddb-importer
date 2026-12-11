@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, targetPatch } from "../data/ActivityShapes";
 
 export default class PrismaticWall extends DDBEnricherData {
 
@@ -47,7 +47,7 @@ export default class PrismaticWall extends DDBEnricherData {
       slotFreeActivity({
         name: "Blinding Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", condition: "Within 20ft" },
+        activation: activationPatch({ type: "special", condition: "Within 20ft" }),
         target: targetPatch({
           type: "creature",
           template: {},
@@ -61,7 +61,7 @@ export default class PrismaticWall extends DDBEnricherData {
       slotFreeActivity({
         name: "Damage Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", condition: "Moving through" },
+        activation: activationPatch({ type: "special", condition: "Moving through" }),
         target: targetPatch({
           type: "creature",
           template: {},

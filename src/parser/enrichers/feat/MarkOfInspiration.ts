@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Greater Aberrant Mark's Mark of Inspiration, DDB's action on the feat. As the official item, it
@@ -65,7 +65,7 @@ export default class MarkOfInspiration extends DDBEnricherData {
           generateRange: true,
           generateTarget: true,
           generateConsumption: true,
-          activationOverride: { type: "special", value: null, condition: MarkOfInspiration.CONDITION },
+          activationOverride: specialActivation(MarkOfInspiration.CONDITION),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
           targetOverride: MarkOfInspiration.TARGET,
           damageParts: MarkOfInspiration.damageParts,
@@ -80,11 +80,7 @@ export default class MarkOfInspiration extends DDBEnricherData {
           generateActivation: true,
           generateRange: true,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "After the Mark of Inspiration roll: add the number rolled as a situational bonus",
-          },
+          activationOverride: specialActivation("After the Mark of Inspiration roll: add the number rolled as a situational bonus"),
           rangeOverride: rangePatch({ units: "self" }),
           targetOverride: targetPatch({ type: "self" }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@abilities.con.mod", types: ["temphp"] }),

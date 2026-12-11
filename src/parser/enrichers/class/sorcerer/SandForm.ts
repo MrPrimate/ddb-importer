@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * Entering the form is a self-enchantment whose rider is the damage resistance reaction, so it
@@ -65,11 +65,7 @@ export default class SandForm extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           chatFlavor: "Until the end of that turn you have resistance to all damage, including against the triggering attack.",
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "When an attacker you can see hits you with an attack",
-          },
+          activationOverride: reactionActivation("When an attacker you can see hits you with an attack"),
         },
         overrides: {
           id: SandForm.RESISTANCE_ID,

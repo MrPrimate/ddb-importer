@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A 5-foot cube of air that damages a creature ending its turn within 5 feet of it, so the area is
@@ -37,10 +37,10 @@ export default class DustDevil extends DDBEnricherData {
       slotFreeActivity({
         name: "Ongoing Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "Ends its turn within 5 feet of the dust devil",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

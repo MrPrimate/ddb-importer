@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * A failed Constitution save deals 7d6 thunder and 7d6 necrotic (DDB scaled only the thunder; both
@@ -29,7 +29,11 @@ export default class Lungburst extends DDBEnricherData {
       slotFreeActivity({
         name: "Repeat Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The end of each of the suffocating creature's turns; a success ends the suffocation" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The end of each of the suffocating creature's turns; a success ends the suffocation",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

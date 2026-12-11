@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The orb's hit deals the radiant damage; the burst, hit or miss, is the separate Constitution save
@@ -38,7 +38,11 @@ export default class SearingOrb extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           noSpellslot: true,
-          activationOverride: { type: "special", value: 1, condition: "Hit or miss, the orb explodes around the target" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "Hit or miss, the orb explodes around the target",
+          }),
         },
         overrides: {
           // the id the parser's own save had, which imported copies already carry

@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, durationPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityRoll, bonusActivation, durationPatch, reactionActivation, usesPatch } from "../../data/ActivityShapes";
 
 /** One Physical Specimen benefit, chosen by its own self-enchant activity. */
 interface ISpecimenBenefit {
@@ -92,11 +92,7 @@ export default class PhysicalSpecimen extends DDBEnricherData {
             generateRange: false,
             generateTarget: false,
             generateRoll: true,
-            activationOverride: {
-              type: "reaction",
-              value: 1,
-              condition: "When you make a Strength (Athletics) or Dexterity (Acrobatics) check",
-            },
+            activationOverride: reactionActivation("When you make a Strength (Athletics) or Dexterity (Acrobatics) check"),
             rollOverride: activityRoll({ formula: "@abilities.cha.mod", name: "Ability Check Bonus" }),
           },
           overrides: {
@@ -147,11 +143,7 @@ export default class PhysicalSpecimen extends DDBEnricherData {
         generateConsumption: false,
         generateRange: false,
         generateDuration: true,
-        activationOverride: {
-          type: "bonus",
-          value: 1,
-          condition: "",
-        },
+        activationOverride: bonusActivation(),
         durationOverride: durationPatch({ units: "spec", value: "", special: "Until you finish a Long Rest" }),
       },
       overrides: {

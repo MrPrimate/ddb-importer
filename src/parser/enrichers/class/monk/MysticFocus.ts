@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation, specialActivation } from "../../data/ActivityShapes";
 
 const CONVERT_LEVELS = [1, 2, 3, 4];
 const RECOVER: { level: number; cost: number; monkLevel: number }[] = [
@@ -38,7 +39,7 @@ export default class MysticFocus extends DDBEnricherData {
         generateConsumption: true,
         generateTarget: true,
         generateActivation: true,
-        activationOverride: { type: "none", value: null, condition: "" },
+        activationOverride: activityActivation({ type: "none" }),
       },
       overrides: {
         targetType: "self",
@@ -59,7 +60,7 @@ export default class MysticFocus extends DDBEnricherData {
         generateConsumption: true,
         generateTarget: true,
         generateActivation: true,
-        activationOverride: { type: "special", value: null, condition: `Short Rest or Uncanny Metabolism; Monk level ${monkLevel}+` },
+        activationOverride: specialActivation(`Short Rest or Uncanny Metabolism; Monk level ${monkLevel}+`),
       },
       overrides: {
         targetType: "self",

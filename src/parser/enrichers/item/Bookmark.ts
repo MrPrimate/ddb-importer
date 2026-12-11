@@ -7,7 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { durationPatch, limitedUses } from "../data/ActivityShapes";
+import { bonusActivation, durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Bookmark (Tomb of Annihilation), Artus Cimber's +3 dagger: while it is drawn, a bonus action
@@ -33,7 +33,7 @@ export default class Bookmark extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     // the builder writes the activation condition into this object, so each activity needs its own
-    const bonus = () => ({ activationOverride: { type: "bonus" as const, value: 1, condition: "" } });
+    const bonus = () => ({ activationOverride: bonusActivation() });
     const shipped = shippedItemSpellNames(this);
     const casts = Object.entries(Bookmark.CASTS)
       .filter(([spell]) => !shipped.includes(spell))
@@ -76,10 +76,10 @@ export default class Bookmark extends DDBEnricherData {
     setItemCastUses(data, { limited: Object.keys(Bookmark.CASTS) });
     setItemCastDetails(data, {
       "Dimension Door": {
-        activation: { type: "bonus", value: 1, condition: "While the dagger is drawn" },
+        activation: bonusActivation("While the dagger is drawn"),
       },
       "Compulsion": {
-        activation: { type: "bonus", value: 1, condition: "While the dagger is drawn; it targets only spiders that are beasts" },
+        activation: bonusActivation("While the dagger is drawn; it targets only spiders that are beasts"),
         range: { value: "90", units: "ft" },
         dc: 15,
       },

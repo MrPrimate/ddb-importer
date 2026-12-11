@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { activityRoll, durationPatch, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, durationPatch, instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Daff's Wonderful Draught (Frontiers of Eberron: Quickstone): Drink (a Bonus Action, on you or a
@@ -51,7 +51,7 @@ export default class DaffsWonderfulDraught extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     const details = (condition: string) => ({
-      activation: { type: "special" as const, value: null, condition },
+      activation: specialActivation(condition),
       spellbook: false,
     });
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {

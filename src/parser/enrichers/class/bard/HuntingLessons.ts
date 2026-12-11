@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { activityRoll, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class HuntingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -39,7 +39,11 @@ export default class HuntingLessons extends DDBEnricherData<DDBClassFeatureEnric
           generateActivation: true,
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: travelersTrickDie(this.ddbEnricher.isClass2014("Bard")) })],
-          activationOverride: { type: "special", value: 1, condition: "You hit your quarry with a weapon attack" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "You hit your quarry with a weapon attack",
+          }),
         },
         overrides: { targetType: "creature", targetCount: 1, noTemplate: true },
       },

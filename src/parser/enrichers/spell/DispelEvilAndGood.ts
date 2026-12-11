@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Dispel Evil and Good: the ward on the caster is a self effect; Break Enchantment ends possession or charm by touch. The Dismissal save comes from the parser.
@@ -22,11 +23,10 @@ export default class DispelEvilAndGood extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-            value: null,
             condition: "While the spell lasts, celestials, elementals, fey, fiends and undead have disadvantage on attacks against you",
-          },
+          }),
         },
         overrides: {
           targetType: "self",
@@ -36,11 +36,10 @@ export default class DispelEvilAndGood extends DDBEnricherData {
       slotFreeActivity({
         name: "Break Enchantment",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: {
+        activation: activityActivation({
           type: "action",
-          value: null,
           condition: "Touch a creature that is charmed, frightened or possessed by such a creature",
-        },
+        }),
         target: null,
         build: {
           generateTarget: true,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Drawmij's Instant Summons: the cast inscribes the sapphire; a later action recalls the object.
@@ -26,11 +27,10 @@ export default class DrawmijsInstantSummons extends DDBEnricherData {
           noSpellslot: true,
           noeffect: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-            value: null,
             condition: "Crush the sapphire to transport the object to your hand",
-          },
+          }),
         },
       },
     ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's cone save (3d6 Force, half on a success, scaling as DDB has it). As a Magic action on
@@ -24,7 +24,7 @@ export default class EyeBeam extends DDBEnricherData {
           noConsumeTargets: true,
           data: {
             sort: 2,
-            activation: { type: "action", value: 1, condition: "Magic action on a later turn of the spell", override: true },
+            activation: actionActivation("Magic action on a later turn of the spell"),
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
           },
         },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSaveAdvantage, optinSkillAdvantage, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Night Messenger's Coat (Tales from the Shadows), worn:
@@ -41,7 +42,7 @@ export default class NightMessengersCoat extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: [NightMessengersCoat.SPELL] });
     setItemCastDetails(this.data, {
-      [NightMessengersCoat.SPELL]: { activation: { type: "action", value: 1, condition: NightMessengersCoat.CONDITION } },
+      [NightMessengersCoat.SPELL]: { activation: actionActivation(NightMessengersCoat.CONDITION) },
     });
   }
 }

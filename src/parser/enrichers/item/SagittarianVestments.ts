@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sagittarian Vestments (The Griffon's Saddlebag: Book Two), any medium or heavy armor, whose
@@ -82,11 +82,7 @@ export default class SagittarianVestments extends DDBEnricherData {
     if ("attunement" in this.data.system) foundry.utils.setProperty(this.data, "system.attunement", "optional");
     setItemCastDetails(this.data, {
       "Spiritual Weapon": {
-        activation: {
-          type: "bonus",
-          value: 1,
-          condition: "The weapon is a bow that shares your space and moves with you instead of moving on its own. Its attacks are ranged spell attacks with spectral arrows (range 30 feet) rather than melee ones; use +2 as your spellcasting ability modifier for its damage",
-        },
+        activation: bonusActivation("The weapon is a bow that shares your space and moves with you instead of moving on its own. Its attacks are ranged spell attacks with spectral arrows (range 30 feet) rather than melee ones; use +2 as your spellcasting ability modifier for its damage"),
         attack: 5,
       },
     });

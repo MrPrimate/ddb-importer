@@ -8,6 +8,7 @@ import {
   weaponDamageBonus,
   weaponDamageEnchantment,
 } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Whelm: a thrown warhammer (20/60 feet in 2014, 60/180 in 2024) that DDB ships without the Thrown
@@ -91,7 +92,7 @@ export default class Whelm extends DDBEnricherData {
           generateConsumption: false,
           includeBaseDamage: true,
           damageParts: parts,
-          activationOverride: { type: "action", value: 1, condition: `A ranged attack roll against ${text.versus}` },
+          activationOverride: actionActivation(`A ranged attack roll against ${text.versus}`),
           noeffect: true,
         },
         overrides: {

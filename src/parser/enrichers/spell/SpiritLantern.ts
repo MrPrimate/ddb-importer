@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses, rangePatch } from "../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The lantern holds up to spellcasting-modifier soul fragments. It starts empty: the cast sets
@@ -96,7 +96,7 @@ export default class SpiritLantern extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           noSpellslot: true,
-          activationOverride: { type: "special", value: null, condition: "When an enemy dies within the lantern's dim light" },
+          activationOverride: specialActivation("When an enemy dies within the lantern's dim light"),
         },
         overrides: {
           targetType: "self",

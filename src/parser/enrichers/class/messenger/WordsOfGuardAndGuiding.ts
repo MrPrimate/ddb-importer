@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { bonusActivation } from "../../data/ActivityShapes";
 
 /** Free League Messenger: a bonus action makes a Charisma check or takes the Help action (aiding an attack on a target up to 30 feet away). */
 export default class WordsOfGuardAndGuiding extends DDBEnricherData {
@@ -26,7 +27,7 @@ export default class WordsOfGuardAndGuiding extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateActivation: true,
-          activationOverride: { type: "bonus", value: 1, condition: "An ally attacking a creature within 30 feet of you can hear and understand you" },
+          activationOverride: bonusActivation("An ally attacking a creature within 30 feet of you can hear and understand you"),
         },
         overrides: { targetType: "ally", noConsumeTargets: true },
       },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { freeActivityWhenCast, itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Statuette of Augury (Phandelver and Below: The Shattered Obelisk): a non-evil creature grasping it
@@ -30,7 +31,7 @@ export default class StatuetteOfAugury extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: StatuetteOfAugury.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, { [StatuetteOfAugury.SPELL]: {
-      activation: { type: "action", value: 1, condition: "A non-evil creature grasping the statuette asks one question, answered telepathically; once per creature" },
+      activation: actionActivation("A non-evil creature grasping the statuette asks one question, answered telepathically; once per creature"),
     } });
     freeActivityWhenCast(this.data, StatuetteOfAugury.USE, StatuetteOfAugury.SPELL);
   }

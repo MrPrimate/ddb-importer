@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class LunarEmpowerment extends DDBEnricherData {
 
@@ -27,11 +27,10 @@ export default class LunarEmpowerment extends DDBEnricherData {
           generateTarget: false,
           generateRange: false,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
         },
         overrides: {
           data: {
@@ -59,11 +58,10 @@ export default class LunarEmpowerment extends DDBEnricherData {
           generateTarget: false,
           generateRange: false,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
         },
       },
       {
@@ -76,11 +74,10 @@ export default class LunarEmpowerment extends DDBEnricherData {
           generateTarget: false,
           generateRange: false,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
         },
       },
     ];

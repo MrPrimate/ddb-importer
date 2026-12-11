@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Tides of Chaos: one use per long rest either way, but the 2024 printing regains the use when
@@ -36,11 +37,7 @@ export default class TidesOfChaos extends DDBEnricherData {
           generateRange: true,
           generateConsumption: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "When you cast a Sorcerer spell with a spell slot while Tides of Chaos is expended; you then roll on the Wild Magic Surge table",
-          },
+          activationOverride: specialActivation("When you cast a Sorcerer spell with a spell slot while Tides of Chaos is expended; you then roll on the Wild Magic Surge table"),
         },
         overrides: {
           targetType: "self",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, activityTarget, durationPatch, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, bonusActivation, durationPatch, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Armor of the Northeastern Wind (The Griffon's Saddlebag: Book Two):
@@ -75,7 +75,7 @@ export default class NightstalkersArmorOfTheNortheasternWind extends DDBEnricher
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Gaseous Form": {
-        activation: { type: "bonus", value: 1, condition: "Speak the armor's command word: targeting only yourself, as a frigid cloud of fog that leaves illusory frost on what you touch" },
+        activation: bonusActivation("Speak the armor's command word: targeting only yourself, as a frigid cloud of fog that leaves illusory frost on what you touch"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

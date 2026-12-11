@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCast, itemCastSpellName, itemProperty, setItemCastDetails, setItemCastSpellSlot, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of Living Memories (one record per rarity; the plain record repeats the uncommon text).
@@ -114,15 +114,15 @@ export default class TomeOfLivingMemories extends DDBEnricherData {
       ? ". The disembodied voice of Slkvol the broodmother answers"
       : "";
     setItemCastDetails(this.data, Object.fromEntries(shrouded.map((spell) => [spell, {
-      activation: {
-        type: "minute" as const,
+      activation: activityActivation({
+        type: "minute",
         value: 10,
         condition: `Succeed on an Intelligence check (DC 10 + the spell's level); on a failure the spell is not cast and you take psychic damage equal to twice its level${answers}`,
-      },
+      }),
     }])));
     // the three spells all take an action, so the override only adds the condition
     setItemCastDetails(this.data, Object.fromEntries(TomeOfLivingMemories.KNOWING_TOME.map((spell) => [spell, {
-      activation: { type: "action" as const, value: 1, condition: "A wizard attuned to the tome, using it as a spellbook" },
+      activation: actionActivation("A wizard attuned to the tome, using it as a spellbook"),
     }])));
     setItemCastSpellSlot(this.data, TomeOfLivingMemories.PREPARED);
   }

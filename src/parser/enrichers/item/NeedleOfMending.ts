@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Needle of Mending (Explorer's Guide to Wildemount): a magic dagger (+1, DDB's) that a bonus action
@@ -12,7 +13,7 @@ export default class NeedleOfMending extends DDBEnricherData {
   // "you can use an action to cast the mending cantrip": the spell itself takes a minute
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
-      Mending: { activation: { type: "action", value: 1, condition: "While holding the needle" } },
+      Mending: { activation: actionActivation("While holding the needle") },
     });
   }
 

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { bonusActivation, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Salamander Flame Gauntlets (The Griffon's Saddlebag: Book Two): your unarmed strikes with your hands
@@ -67,11 +67,7 @@ export default class SalamanderFlameGauntlets extends DDBEnricherData {
     if (this.data.type === "equipment") foundry.utils.setProperty(this.data, "system.proficient", 1);
     setItemCastDetails(this.data, {
       "Flame Blade": {
-        activation: {
-          type: "bonus",
-          value: 1,
-          condition: "Use your spellcasting ability, or your choice of Strength or Dexterity, as the spell's ability",
-        },
+        activation: bonusActivation("Use your spellcasting ability, or your choice of Strength or Dexterity, as the spell's ability"),
         level: 4,
         ignoreProperties: ["concentration"],
       },

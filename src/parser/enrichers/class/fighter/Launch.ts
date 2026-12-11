@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class Launch extends DDBEnricherData {
 
@@ -28,11 +29,10 @@ export default class Launch extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({
             customFormula: `1@scale.${this.subclassIdentifier("Steel Hawk")}.launch.die`,
             types: DDBEnricherData.allDamageTypes(),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this a spell attack. A creature with Intelligence 4 or higher makes an Intelligence save
@@ -44,7 +44,11 @@ export default class HarrowingBallad extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The start of each of the Charmed creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of the Charmed creature's turns",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

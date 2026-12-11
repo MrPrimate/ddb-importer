@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the Wisdom save of the creatures the caster picks within 60 feet of the point: a failure
@@ -32,7 +32,11 @@ export default class FenrissHowl extends DDBEnricherData {
       slotFreeActivity({
         name: "Howl's Strength",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "While at least one creature is Frightened by the spell" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "While at least one creature is Frightened by the spell",
+        }),
         target: SELF_TARGET,
         build: { generateDamage: false, generateRange: true, rangeOverride: SELF_RANGE },
         overrides: { data: { sort: 2 } },
@@ -40,7 +44,11 @@ export default class FenrissHowl extends DDBEnricherData {
       slotFreeActivity({
         name: "Extra Necrotic Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Each of your attacks that hits a Frightened enemy" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Each of your attacks that hits a Frightened enemy",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

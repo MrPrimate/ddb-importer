@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the ranged spell attack for 4d8 Piercing (+1d8 per slot level above 2nd); DDB put the
@@ -30,7 +30,11 @@ export default class ArmCannon extends DDBEnricherData {
       slotFreeActivity({
         name: "Push Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The attack hits; a failure pushes the target 15 feet away (5 more per slot level above 2nd), Large or larger targets have Advantage" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The attack hits; a failure pushes the target 15 feet away (5 more per slot level above 2nd), Large or larger targets have Advantage",
+        }),
         build: {
           noeffect: true,
           generateSave: true,
@@ -42,7 +46,11 @@ export default class ArmCannon extends DDBEnricherData {
       slotFreeActivity({
         name: "Impaled",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The target was pushed into an obstacle" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target was pushed into an obstacle",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 3 } },
       }),

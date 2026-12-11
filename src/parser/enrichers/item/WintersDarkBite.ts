@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Winter's Dark Bite: a +1 greatsword (DDB's modifier) that works as a +3 greatsword against a
@@ -21,7 +21,7 @@ export default class WintersDarkBite extends DDBEnricherData {
           duration: durationPatch({ units: "spec", value: "", special: "While fighting a thessalhydra, or while in the Upside Down" }),
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: "Choose the bonus that applies; use it again to return to +1" },
+        activationOverride: specialActivation("Choose the bonus that applies; use it again to return to +1"),
       }),
     ];
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 import { finishOwnUseCasts, itemProperty } from "./_ItemActivities";
-import { durationPatch, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dissuader (Arcana Unleashed): a +1 quarterstaff (DDB's) whose three properties are each once per
@@ -14,7 +14,7 @@ import { durationPatch, instantDuration, limitedUses, targetPatch } from "../dat
 export default class Dissuader extends DDBEnricherData {
 
   static CASTS = [
-    { spell: "Calm Emotions", dc: 15, activation: { type: "action" as const, value: 1, condition: "" } },
+    { spell: "Calm Emotions", dc: 15, activation: actionActivation() },
   ];
 
   override get activity(): IDDBActivityData {

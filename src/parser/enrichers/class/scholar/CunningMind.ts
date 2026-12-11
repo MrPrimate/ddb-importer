@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { bonusActivation } from "../../data/ActivityShapes";
 
 /** Free League Scholar: in combat a bonus action each turn can make an Intelligence or Wisdom check, or take the Help action. */
 export default class CunningMind extends DDBEnricherData {
@@ -11,7 +12,7 @@ export default class CunningMind extends DDBEnricherData {
         generateTarget: true,
         generateActivation: true,
         generateCheck: true,
-        activationOverride: { type: "bonus", value: 1, condition: "" },
+        activationOverride: bonusActivation(),
         checkOverride: { associated: [], ability, dc: { calculation: "", formula: "" } },
       },
       overrides: { targetSelf: true, noConsumeTargets: true },
@@ -38,7 +39,7 @@ export default class CunningMind extends DDBEnricherData {
       CunningMind.check("Wisdom Check", "wis"),
       {
         init: { name: "Help", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
-        build: { generateConsumption: false, generateTarget: true, generateActivation: true, activationOverride: { type: "bonus", value: 1, condition: "" } },
+        build: { generateConsumption: false, generateTarget: true, generateActivation: true, activationOverride: bonusActivation() },
         overrides: { targetType: "ally", noConsumeTargets: true },
       },
     ];

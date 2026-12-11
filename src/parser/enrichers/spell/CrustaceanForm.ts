@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the claw as the cast. The cast surrounds the caster with the form: AC at least 20, a
@@ -34,7 +34,7 @@ export default class CrustaceanForm extends DDBEnricherData {
       slotFreeActivity({
         name: "Claw Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "bonus", value: 1, condition: "While in the crustacean form" },
+        activation: bonusActivation("While in the crustacean form"),
         build: {
           noeffect: true,
           generateRange: true,

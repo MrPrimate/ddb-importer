@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Robe of Eyes: darkvision and truesight to 120 feet while worn, and the Constitution saves against light and daylight spells.
@@ -18,7 +18,7 @@ export default class RobeOfEyes extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           saveOverride: activitySave({ ability: ["con"], dc: "11" }),
-          activationOverride: { type: "action", value: null, condition: "A Light spell cast within 5 feet" },
+          activationOverride: activityActivation({ type: "action", condition: "A Light spell cast within 5 feet" }),
           targetOverride: targetPatch({
             type: "self",
             count: "",
@@ -41,7 +41,7 @@ export default class RobeOfEyes extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           saveOverride: activitySave({ ability: ["con"], dc: "15" }),
-          activationOverride: { type: "action", value: null, condition: "A Daylight spell cast within 5 feet" },
+          activationOverride: activityActivation({ type: "action", condition: "A Daylight spell cast within 5 feet" }),
           targetOverride: targetPatch({
             type: "self",
             count: "",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class VitalityOfTheTree extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -36,11 +36,11 @@ export default class VitalityOfTheTree extends DDBEnricherData {
           generateActivation: true,
           generateRange: true,
           rangeOverride: rangePatch({ units: "ft", value: "10" }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "turnStart",
             value: 1,
             condition: "At the start of each of your turns (whilst raging)",
-          },
+          }),
           targetOverride: targetPatch({
             type: "ally",
             count: "1",

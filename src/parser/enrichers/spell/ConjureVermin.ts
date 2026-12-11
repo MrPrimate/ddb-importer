@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, specialRange } from "../data/ActivityShapes";
+import { activitySave, specialActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * Conjure Vermin (D&D Beyond Drops, December 2026), built as Conjure Animals 2024 is: a summon of a
@@ -52,11 +52,7 @@ export default class ConjureVermin extends DDBEnricherData {
       slotFreeActivity({
         name: "Swarm Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
-          type: "special",
-          value: null,
-          condition: "A creature enters the swarm's space or starts its turn within 5 feet of it, once per turn",
-        },
+        activation: specialActivation("A creature enters the swarm's space or starts its turn within 5 feet of it, once per turn"),
         build: {
           generateRange: true,
           rangeOverride: specialRange("Within 5 feet of the swarm"),

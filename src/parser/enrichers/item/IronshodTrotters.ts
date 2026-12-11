@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, limitedUses } from "../data/ActivityShapes";
 
 const RIDING_HORSE_2014 = "Riding Horse#16997";
 
@@ -41,11 +41,7 @@ export default class IronshodTrotters extends DDBEnricherData {
           }],
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "Click the boots together: bags you carry drape over you as saddlebags, and other gear melds into the form. It lasts 8 hours and ends early if you take damage, which you take in your normal form: revert by hand at either point",
-        },
+        activationOverride: actionActivation("Click the boots together: bags you carry drape over you as saddlebags, and other gear melds into the form. It lasts 8 hours and ends early if you take damage, which you take in your normal form: revert by hand at either point"),
       }),
     ];
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Ogramau's Graveyard (The Griffon's Saddlebag: Book Two, attunement by a cleric or wizard): while it
@@ -53,7 +53,7 @@ export default class OgramausGraveyard extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: ["Animate Dead"] });
     setItemCastDetails(this.data, {
       "Animate Dead": {
-        activation: { type: "action", value: 1, condition: "Holding the orb, speak its second command word: targeting a corpse stored in the orb, which appears in an unoccupied space within 15 feet. The undead turns to dust after 24 hours, at 0 hit points, or when you make another" },
+        activation: actionActivation("Holding the orb, speak its second command word: targeting a corpse stored in the orb, which appears in an unoccupied space within 15 feet. The undead turns to dust after 24 hours, at 0 hit points, or when you make another"),
         duration: durationPatch({ units: "hour", value: "24", special: "", concentration: false }),
       },
     });

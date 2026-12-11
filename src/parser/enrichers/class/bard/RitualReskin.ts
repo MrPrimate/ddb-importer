@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * College of Fleshweaving. A 10 minute ritual grants one of six hour-long
@@ -44,11 +44,7 @@ export default class RitualReskin extends DDBEnricherData {
             ability: ["con"],
             calculation: "spellcasting",
           }),
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "A creature ends its turn grappling you or grappled by you",
-          },
+          activationOverride: specialActivation("A creature ends its turn grappling you or grappled by you"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
@@ -74,11 +70,7 @@ export default class RitualReskin extends DDBEnricherData {
             customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
             types: ["temphp"],
           }),
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           noConsumeTargets: true,
@@ -95,11 +87,9 @@ export default class RitualReskin extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

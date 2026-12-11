@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityActivation, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Occultant Abacus (Acquisitions Incorporated), one record for every rank, each property with its
@@ -112,7 +112,11 @@ export default class OccultantAbacus extends DDBEnricherData {
     // the spell's own 1 minute casting time, with the abacus's prerequisite on the card
     setItemCastDetails(data, {
       [OccultantAbacus.AUGURY]: {
-        activation: { type: "minute", value: 1, condition: "Holding the abacus within 5 feet of a creature killed in the past 24 hours" },
+        activation: activityActivation({
+          type: "minute",
+          value: 1,
+          condition: "Holding the abacus within 5 feet of a creature killed in the past 24 hours",
+        }),
       },
     });
   }

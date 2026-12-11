@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, durationPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 export default class PartyAnimal extends DDBEnricherData {
 
@@ -36,11 +36,7 @@ export default class PartyAnimal extends DDBEnricherData {
           generateRange: false,
           generateRoll: true,
           generateTarget: false,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "On a hit with a Melee weapon or an Unarmed Strike, while in your aura",
-          },
+          activationOverride: specialActivation("On a hit with a Melee weapon or an Unarmed Strike, while in your aura"),
           rollOverride: activityRoll({ formula: "1d8", name: "Roll" }),
         },
         overrides: {
@@ -59,11 +55,7 @@ export default class PartyAnimal extends DDBEnricherData {
           generateTarget: true,
           generateUtility: true,
           chatFlavor: "Give Heroic Inspiration to one ally within the aura.",
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "At the start of each of your turns",
-          },
+          activationOverride: specialActivation("At the start of each of your turns"),
         },
         overrides: {
           useActivitySnippet: true,

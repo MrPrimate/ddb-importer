@@ -1,6 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Blade of Broken Mirrors, an Arm of the Betrayers (Explorer's Guide to Wildemount; Dormant,
@@ -55,7 +55,7 @@ export default class BladeOfBrokenMirrors extends WeaponProperties {
     setItemCastUses(data, { limited: BladeOfBrokenMirrors.SPELLS, period: "dawn" });
     setItemCastDetails(data, Object.fromEntries(BladeOfBrokenMirrors.SPELLS.map((spell) => [
       spell,
-      { dc: this.dc, activation: { type: "action", value: 1, condition: "While holding the dagger" } },
+      { dc: this.dc, activation: actionActivation("While holding the dagger") },
     ])));
   }
 

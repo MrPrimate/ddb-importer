@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, feetRange, instantDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Lava Crucible (Where Evil Lives): fire immunity and Draconic and Ignan (DDB's; DDB's +11 to every
@@ -58,7 +58,7 @@ export default class LavaCrucible extends DDBEnricherData {
       }, {
         generateAttack: true,
         generateDamage: true,
-        activationOverride: { type: "action", value: 1, condition: `${LavaCrucible.FILLED}: a creature or mundane object; the attack empties the bowl` },
+        activationOverride: actionActivation(`${LavaCrucible.FILLED}: a creature or mundane object; the attack empties the bowl`),
         rangeOverride: feetRange("5"),
         targetOverride: targetPatch({
           type: "creatureOrObject",
@@ -72,7 +72,11 @@ export default class LavaCrucible extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(LavaCrucible.CASTS.map((cast) => [cast.spell, {
-      activation: { type: cast.activationType, value: cast.activationValue, condition: cast.condition },
+      activation: activityActivation({
+        type: cast.activationType,
+        value: cast.activationValue,
+        condition: cast.condition,
+      }),
       dc: cast.dc,
     }])));
   }

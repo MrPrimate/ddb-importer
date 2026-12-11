@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { bonusActivation } from "../../data/ActivityShapes";
 
 /** Channel Divinity: Conjure Drink. Drinking a mug (a bonus action) grants temporary hit points equal to the paladin's Charisma modifier and Advantage on saving throws for a minute. */
 export default class ConjureDrink extends DDBEnricherData {
@@ -21,7 +22,7 @@ export default class ConjureDrink extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: { type: "bonus", value: 1, condition: "A creature drinks a conjured mug" },
+          activationOverride: bonusActivation("A creature drinks a conjured mug"),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "max(1, @abilities.cha.mod)", types: ["temphp"] }),
         },
         overrides: { targetType: "creature", targetCount: 1, noConsumeTargets: true, noTemplate: true },

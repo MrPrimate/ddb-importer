@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Chime of Exile (Vecna: Eve of Ruin): while holding it, cast banishment (DC 20) as an action once per
@@ -11,7 +12,7 @@ export default class ChimeOfExile extends DDBEnricherData {
   static CASTS = [{
     spell: "Banishment",
     dc: 20,
-    activation: { type: "action" as const, value: 1, condition: "A target with 50 hit points or fewer automatically fails its saving throw" },
+    activation: actionActivation("A target with 50 hit points or fewer automatically fails its saving throw"),
   }];
 
   override async cleanup(): Promise<void> {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Arcana Unleashed general feat. Life Manipulation rolls up to two unexpended Hit Dice when a
@@ -68,7 +69,7 @@ export default class NecromancyAdept extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: { type: "special", value: null, condition: NecromancyAdept.ACTIVATION_CONDITION },
+          activationOverride: specialActivation(NecromancyAdept.ACTIVATION_CONDITION),
           healingPart: NecromancyAdept.hitDiceHealing("largest"),
           consumptionOverride: {
             scaling: { allowed: true, max: "2" },

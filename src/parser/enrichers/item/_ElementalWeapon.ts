@@ -8,7 +8,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { durationPatch, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, durationPatch, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 interface IElementalCharges {
   max: string;
@@ -59,7 +59,7 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
         duration: instantDuration(),
       },
     }, {
-      activationOverride: { type: "hour", value: 1, condition: "" },
+      activationOverride: activityActivation({ type: "hour", value: 1 }),
     });
   }
 
@@ -99,7 +99,7 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
     setItemCastUses(data, { limited: [ElementalWeapon.DOMINATE] });
     setItemCastDetails(data, {
       [ElementalWeapon.DOMINATE]: {
-        activation: { type: "action", value: 1, condition: `The target is ${this.elementWithArticle} elemental` },
+        activation: actionActivation(`The target is ${this.elementWithArticle} elemental`),
         dc: 17,
       },
     });

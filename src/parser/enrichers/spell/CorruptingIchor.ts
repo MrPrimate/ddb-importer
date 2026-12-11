@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The hit is 2d8 necrotic. Until the target wipes the phlegm off with its action it takes 1d4
@@ -27,7 +28,11 @@ export default class CorruptingIchor extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The start of each of the target's turns, until it wipes off the phlegm" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of the target's turns, until it wipes off the phlegm",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

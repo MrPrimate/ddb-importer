@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The creature carrying the charmed object has Advantage on D20 Tests, and the caster has
@@ -31,7 +31,7 @@ export default class LuckyCharm extends DDBEnricherData {
       slotFreeActivity({
         name: "Luck Given",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "When you cast the spell" },
+        activation: activityActivation({ type: "special", value: 1, condition: "When you cast the spell" }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

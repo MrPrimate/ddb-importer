@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activationPatch, activityActivation } from "../../data/ActivityShapes";
 
 export default class PactOfTheChain extends DDBEnricherData {
 
@@ -12,10 +13,10 @@ export default class PactOfTheChain extends DDBEnricherData {
       name: "Summon",
       data: this.is2014
         ? {
-          activation: {
-            value: 1,
+          activation: activationPatch({
             type: "hour",
-          },
+            value: 1,
+          }),
         }
         : { },
     };
@@ -30,10 +31,10 @@ export default class PactOfTheChain extends DDBEnricherData {
         },
         build: this.is2014
           ? {
-            activationOverride: {
-              value: 1,
+            activationOverride: activityActivation({
               type: "hour",
-            },
+              value: 1,
+            }),
           }
           : {},
         overrides: {

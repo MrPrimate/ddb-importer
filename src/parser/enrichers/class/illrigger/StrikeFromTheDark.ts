@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Proficiency bonus d4s, one more d4 in dim light or darkness. Doomed to the Shadows (15th
@@ -41,11 +42,7 @@ export default class StrikeFromTheDark extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateDamage: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "The target is in dim light or darkness",
-          },
+          activationOverride: specialActivation("The target is in dim light or darkness"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: this.isDoomed ? "(@prof)d8 + 2d8" : "(@prof + 1)d4",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { limitedUses, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024) level 10. Two separate once-per-long-rest limits: the free Polymorph cast
@@ -40,7 +40,7 @@ export default class ShapeShifter extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: { type: "special", value: null, condition: "When you target yourself with Polymorph" },
+          activationOverride: specialActivation("When you target yourself with Polymorph"),
         },
         overrides: {
           targetType: "self",

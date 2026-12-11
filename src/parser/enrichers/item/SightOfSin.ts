@@ -1,6 +1,6 @@
 import { optinSkillAdvantage, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Sight of Sin (The Crooked Moon Part One): for 10 minutes the effect of Detect Magic (DDB's cast,
@@ -34,11 +34,11 @@ export default class SightOfSin extends CrookedMoonPotion {
     setItemCastDetails(this.data, {
       "Detect Magic": {
         ignoreProperties: ["concentration"],
-        activation: { type: "special", value: null, condition: "Part of drinking the potion" },
+        activation: specialActivation("Part of drinking the potion"),
         duration: durationPatch({ units: "minute", value: "10", special: "" }),
       },
       "See Invisibility": {
-        activation: { type: "special", value: null, condition: "Heightened Potency only: part of drinking the potion, for its 10 minutes" },
+        activation: specialActivation("Heightened Potency only: part of drinking the potion, for its 10 minutes"),
         duration: durationPatch({ units: "minute", value: "10", special: "" }),
       },
     });

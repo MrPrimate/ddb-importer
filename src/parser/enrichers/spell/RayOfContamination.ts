@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll, activityTarget } from "../data/ActivityShapes";
+import { activityActivation, activityRoll, activityTarget } from "../data/ActivityShapes";
 
 /**
  * Each slot level above 6th adds a target, not damage: DDB's extra-target scaling arrives on the
@@ -38,11 +38,11 @@ export default class RayOfContamination extends DDBEnricherData {
       slotFreeActivity({
         name: "Contamination Gained",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "A target fails its saving throw",
-        },
+        }),
         build: {
           noeffect: true,
         },

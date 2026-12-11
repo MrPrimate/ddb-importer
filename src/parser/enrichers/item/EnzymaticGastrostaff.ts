@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { durationPatch, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Enzymatic Gastrostaff (The Griffon's Saddlebag: Book Two): acid resistance while held and an extra
@@ -46,11 +46,7 @@ export default class EnzymaticGastrostaff extends WeaponProperties {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Enlarge/Reduce": {
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "Touch a Medium or smaller willing creature with the staff: Enlarge only, with no concentration. While enlarged it deals double damage to objects and structures and gains 1d6 + 4 temporary hit points at the start of each of its turns; it ends early at 0 hit points, and then the creature gains 1 level of Exhaustion",
-        },
+        activation: actionActivation("Touch a Medium or smaller willing creature with the staff: Enlarge only, with no concentration. While enlarged it deals double damage to objects and structures and gains 1d6 + 4 temporary hit points at the start of each of its turns; it ends early at 0 hit points, and then the creature gains 1 level of Exhaustion"),
         range: { value: "", units: "touch" },
         duration: durationPatch({ units: "minute", value: "1", special: "", concentration: false }),
         target: targetPatch({

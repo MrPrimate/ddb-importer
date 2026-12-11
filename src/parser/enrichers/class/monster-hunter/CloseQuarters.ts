@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 export default class CloseQuarters extends DDBEnricherData {
 
@@ -38,10 +39,7 @@ export default class CloseQuarters extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: {
-            type: "special",
-            condition: "Part of the Close Quarters reaction",
-          },
+          activationOverride: specialActivation("Part of the Close Quarters reaction"),
         },
         overrides: {
           targetType: "creature",

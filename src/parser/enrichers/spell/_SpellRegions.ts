@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { MOVEMENT_EVENTS } from "../data/RegionBuilders";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Builders for spells whose area keeps rolling after the cast. Two shapes, chosen by whether the
@@ -89,7 +89,7 @@ export function ongoingTrigger({
         ? { saveOverride: activitySave({ ability: [saveAbility], calculation: "spellcasting" }) }
         : {}),
       noSpellslot: true,
-      activationOverride: { type: "special", value: null, condition },
+      activationOverride: specialActivation(condition),
       targetOverride: targetPatch({ type: affects, count: "1", override: true }),
     },
     overrides: {
@@ -155,7 +155,11 @@ export function ongoingAttack({
       generateAttack: true,
       generateDamage: true,
       noSpellslot: true,
-      activationOverride: { type: activation, value: activation === "special" ? null : 1, condition },
+      activationOverride: activityActivation({
+        type: activation,
+        value: activation === "special" ? null : 1,
+        condition,
+      }),
       targetOverride: targetPatch({ type: affects, count: "1", override: true }),
     },
     overrides: {

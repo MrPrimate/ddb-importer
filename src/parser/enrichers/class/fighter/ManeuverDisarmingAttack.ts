@@ -1,5 +1,5 @@
 import Maneuver from "./Maneuver";
-import { activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activitySave } from "../../data/ActivityShapes";
 export default class ManeuverDisarmingAttack extends Maneuver {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -14,11 +14,10 @@ export default class ManeuverDisarmingAttack extends Maneuver {
           generateRange: true,
           generateConsumption: false,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
         },
         overrides: {
           data: {

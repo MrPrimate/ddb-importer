@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activityActivation, bonusActivation, rangePatch } from "../data/ActivityShapes";
 
 /** Blessing of Eir: Vitality Points (proficiency bonus per long rest) buy a 1d4 self heal or a 1d4 heal by touch, each a bonus action, or a stabilize while dying. */
 export default class BlessingOfEir extends DDBEnricherData {
@@ -30,14 +30,23 @@ export default class BlessingOfEir extends DDBEnricherData {
           generateActivation: true,
           generateHealing: true,
           generateRange: true,
-          activationOverride: { type: "bonus", value: 1, condition: "" },
+          activationOverride: bonusActivation(),
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["healing"] }),
         },
         overrides: { targetType: "creature", targetCount: 1, addItemConsume: true, data: { range: rangePatch({ units: "touch", override: true }) } },
       },
       {
         init: { name: "Stabilize", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
-        build: { generateConsumption: true, generateTarget: true, generateActivation: true, activationOverride: { type: "special", value: 1, condition: "You are Dying (no action required)" } },
+        build: {
+          generateConsumption: true,
+          generateTarget: true,
+          generateActivation: true,
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "You are Dying (no action required)",
+          }),
+        },
         overrides: { targetSelf: true, addItemConsume: true },
       },
     ];

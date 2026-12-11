@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class VitriolicSphere extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -37,7 +37,7 @@ export default class VitriolicSphere extends DDBEnricherData {
       slotFreeActivity({
         name: "Secondary Acid Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", condition: "End of next turn" },
+        activation: activationPatch({ type: "special", condition: "End of next turn" }),
         target: null,
         build: {
           generateDamage: true,

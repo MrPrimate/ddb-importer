@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Titanstone Knuckles, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened,
@@ -22,7 +22,7 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
     return [{
       spell: "Enlarge/Reduce",
       period: "lr" as const,
-      activation: { type: "action" as const, value: 1, condition: "On yourself, enlarge only" },
+      activation: actionActivation("On yourself, enlarge only"),
       duration: durationPatch({ units: "minute" as const, value: "10", special: "", concentration: true }),
       range: { value: "", units: "self" as const },
       target: targetPatch({

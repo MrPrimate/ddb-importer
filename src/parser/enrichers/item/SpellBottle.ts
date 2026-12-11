@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange } from "../data/ActivityShapes";
+import { feetRange, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Spell Bottle (Explorer's Guide to Wildemount): stores one spell of up to 5th level, cast from it by
@@ -30,7 +30,7 @@ export default class SpellBottle extends DDBEnricherData {
           generateCheck: true,
           generateConsumption: false,
           generateActivation: true,
-          activationOverride: { type: "special", value: null, condition: "Catching a spell of 4th level or higher: DC 10 + the spell's level" },
+          activationOverride: specialActivation("Catching a spell of 4th level or higher: DC 10 + the spell's level"),
           checkOverride: { ability: "int", associated: [], dc: { calculation: "", formula: "" } },
         },
         overrides: {

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivity, itemCastSpellName, itemFeature, itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { bonusActivation, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Nimbus, First Staff of the Thunderbirds (The Griffon's Saddlebag: Book Two), an artifact: a +1 magic
@@ -178,7 +178,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
     await super.cleanup();
     setItemCastUses(this.data, { unlimited: ["Shillelagh"] });
     setItemCastDetails(this.data, {
-      "Shillelagh": { activation: { type: "bonus", value: 1, condition: "Variant property (5th level), while holding the staff" } },
+      "Shillelagh": { activation: bonusActivation("Variant property (5th level), while holding the staff") },
       "Thunderwave": { level: 2 },
     });
     // the staff casts its charge spells as an action, whatever their own casting time

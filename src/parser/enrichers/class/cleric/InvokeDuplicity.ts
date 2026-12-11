@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { bonusActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class InvokeDuplicity extends DDBEnricherData {
 
@@ -41,11 +41,7 @@ export default class InvokeDuplicity extends DDBEnricherData {
           generateConsumption: false,
           generateRange: true,
           generateActivation: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
           rangeOverride: rangePatch({ units: "ft", value: "120" }),
         },
       },

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemCast, itemFeature, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Realmswarden Greataxe (The Griffon's Saddlebag: Book Two): a +3 greataxe dealing force damage instead
@@ -67,7 +67,11 @@ export default class RealmswardenGreataxe extends WeaponProperties {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       Symbol: {
-        activation: { type: "minute", value: 1, condition: "Trace the glyph on the axe: it moves with the axe and triggers only when you hit a creature with it, affecting only that creature, and ends once it has saved. Aberrations and Undead have Disadvantage on the save. One glyph at a time" },
+        activation: activityActivation({
+          type: "minute",
+          value: 1,
+          condition: "Trace the glyph on the axe: it moves with the axe and triggers only when you hit a creature with it, affecting only that creature, and ends once it has saved. Aberrations and Undead have Disadvantage on the save. One glyph at a time",
+        }),
         range: { value: "", units: "touch" },
       },
     });

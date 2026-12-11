@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSkillAdvantage, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation, activityActivation, bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Bloodscryer Oculus (The Griffon's Saddlebag: Book One): sight through visual obscurity and
@@ -28,9 +29,9 @@ export default class BloodscryerOculus extends DDBEnricherData {
 
   // each keeps its own casting time, which the override carrying the condition replaces
   static CASTS = [
-    { spell: "Hunter's Mark", activation: { type: "bonus" as const, value: 1, condition: `The level 3 version. ${this.CONDITION}` }, level: 3 },
-    { spell: "Locate Creature", activation: { type: "action" as const, value: 1, condition: this.CONDITION } },
-    { spell: "Scrying", activation: { type: "minute" as const, value: 10, condition: this.CONDITION } },
+    { spell: "Hunter's Mark", activation: bonusActivation(`The level 3 version. ${this.CONDITION}`), level: 3 },
+    { spell: "Locate Creature", activation: actionActivation(this.CONDITION) },
+    { spell: "Scrying", activation: activityActivation({ type: "minute", value: 10, condition: this.CONDITION }) },
   ];
 
   override async cleanup(): Promise<void> {

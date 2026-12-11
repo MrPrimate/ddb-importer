@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activationPatch, durationPatch, rangePatch, specialActivation } from "../data/ActivityShapes";
 
 export default class ConjureWoodlandBeings extends DDBEnricherData {
 
@@ -51,10 +51,7 @@ export default class ConjureWoodlandBeings extends DDBEnricherData {
           generateRange: true,
           noSpellslot: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            condition: "Enters or ends turn in emanation (1/turn only)",
-          },
+          activationOverride: specialActivation("Enters or ends turn in emanation (1/turn only)"),
           durationOverride: durationPatch({ units: "inst", concentration: false }),
           rangeOverride: rangePatch({ units: "ft", value: "10" }),
         },
@@ -78,7 +75,7 @@ export default class ConjureWoodlandBeings extends DDBEnricherData {
       slotFreeActivity({
         name: "Disengage",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "bonus", condition: "" },
+        activation: activationPatch({ type: "bonus", condition: "" }),
         target: null,
         build: {
           generateTarget: true,

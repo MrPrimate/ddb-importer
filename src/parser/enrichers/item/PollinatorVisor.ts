@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, optinSkillAdvantage, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Pollinator Visor (The Griffon's Saddlebag: Book Two): an action raises or lowers the mask (DDB's
@@ -57,7 +57,7 @@ export default class PollinatorVisor extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Animal Messenger": {
-        activation: { type: "action", value: 1, condition: "While wearing the mask over your eyes: targeting a Tiny insect or similar creature within range. A flying insect covers about 25 miles per 24 hours, other insects about 12 miles" },
+        activation: actionActivation("While wearing the mask over your eyes: targeting a Tiny insect or similar creature within range. A flying insect covers about 25 miles per 24 hours, other insects about 12 miles"),
       },
     });
   }

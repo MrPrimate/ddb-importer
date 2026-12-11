@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll, activitySave } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityRoll, activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the Intelligence save for 4d10 psychic (+1d10 per slot level above 3rd), half on a
@@ -31,7 +31,7 @@ export default class FirthersShadow extends DDBEnricherData {
       slotFreeActivity({
         name: "Ongoing Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "action", value: 1, condition: "A creature that failed the first save; a success ends the spell" },
+        activation: actionActivation("A creature that failed the first save; a success ends the spell"),
         build: {
           noeffect: true,
           generateSave: true,
@@ -47,7 +47,11 @@ export default class FirthersShadow extends DDBEnricherData {
       slotFreeActivity({
         name: "Thing Learnt",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The creature fails a save against the spell" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The creature fails a save against the spell",
+        }),
         target: null,
         build: {
           generateRoll: true,

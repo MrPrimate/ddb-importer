@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, activityTarget } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget } from "../data/ActivityShapes";
 
 /**
  * The curse lands without a save; the Charisma save comes each time the target makes an ability
@@ -32,7 +32,7 @@ export default class DoomOfPoorFortune extends DDBEnricherData {
     return slotFreeActivity({
       name,
       type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-      activation: { type: "special", value: 1, condition },
+      activation: activityActivation({ type: "special", value: 1, condition }),
       target: SELF_TARGET,
       build: {
         generateDamage: true,
@@ -49,11 +49,11 @@ export default class DoomOfPoorFortune extends DDBEnricherData {
       slotFreeActivity({
         name: "Charisma Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "Before the target's ability check (saving throw from a 2nd-level slot, attack roll from 4th); it fails on a failed save",
-        },
+        }),
         build: {
           generateSave: true,
           generateDamage: false,

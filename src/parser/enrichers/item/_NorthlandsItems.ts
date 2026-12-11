@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivityId } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A melee attack a worn item makes on its own ("make a melee weapon attack with the antlers. Add
@@ -39,7 +39,11 @@ export function wornMeleeAttack(
       generateTarget: true,
       includeBaseDamage: false,
       damageParts,
-      activationOverride: { type: activationType, value: activationType === "special" ? null : 1, condition },
+      activationOverride: activityActivation({
+        type: activationType,
+        value: activationType === "special" ? null : 1,
+        condition,
+      }),
       rangeOverride: feetRange(reach),
       targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
     },

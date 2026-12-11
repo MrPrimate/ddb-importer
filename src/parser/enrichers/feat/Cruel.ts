@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityActivation, activityRoll } from "../data/ActivityShapes";
 
 /**
  * Cruel: proficiency bonus d6 cruelty dice, one per turn. Spent for extra damage (the activity),
@@ -38,11 +38,11 @@ export default class Cruel extends DDBEnricherData {
           generateActivation: true,
           generateRoll: true,
           rollOverride: activityRoll({ formula: "1d6", name: "Cruelty Die" }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You make a Charisma (Intimidation) check (add the roll)",
-          },
+          }),
         },
         overrides: { addItemConsume: true },
       },
@@ -57,11 +57,11 @@ export default class Cruel extends DDBEnricherData {
           generateActivation: true,
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["temphp"] }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You score a critical hit (one cruelty die per turn)",
-          },
+          }),
         },
         overrides: { addItemConsume: true, targetType: "self", rangeSelf: true },
       },

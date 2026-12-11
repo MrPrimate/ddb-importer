@@ -1,5 +1,6 @@
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { finishOwnUseCasts } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Chancellor's Crest, a Seal of Drakkenheim (Dungeons of Drakkenheim): read all writing and speak
@@ -14,7 +15,7 @@ export default class ChancellorsCrest extends SealOfDrakkenheim {
 
   static CASTS = ["Detect Thoughts", "Sending", "Rary's Telepathic Bond"].map((spell) => ({
     spell,
-    activation: { type: "action" as const, value: 1, condition: ChancellorsCrest.ABILITY },
+    activation: actionActivation(ChancellorsCrest.ABILITY),
   }));
 
   override async cleanup(): Promise<void> {

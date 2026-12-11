@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class BloodBolt extends DDBEnricherData {
 
@@ -9,10 +9,10 @@ export default class BloodBolt extends DDBEnricherData {
       slotFreeActivity({
         name: "Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "On a hit",
-        },
+        }),
         target: targetPatch({
           type: "self",
           count: "1",

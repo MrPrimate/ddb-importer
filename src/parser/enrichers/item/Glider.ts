@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activitySave, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activitySave, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Glider (Obojima: Tales from the Tall Grass): held in both hands while falling, you descend 10 feet
@@ -48,7 +48,7 @@ export default class Glider extends DDBEnricherData {
       itemActivity(Glider.OPERATE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "action", value: 1, condition: "While gliding: change direction and avoid obstacles in your path" },
+        activationOverride: actionActivation("While gliding: change direction and avoid obstacles in your path"),
       }),
       itemActivity(Glider.LAND, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition: "When you land or let go: the next flight starts again at DC 10",

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activationPatch } from "../data/ActivityShapes";
 
 export default class Heroism extends DDBEnricherData {
 
@@ -19,7 +20,7 @@ export default class Heroism extends DDBEnricherData {
       slotFreeActivity({
         name: "Start of Turn Temp HP",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", condition: "Start of each creatures turn" },
+        activation: activationPatch({ type: "special", condition: "Start of each creatures turn" }),
         target: null,
         build: {
           generateHealing: true,

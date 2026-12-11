@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 type TPetSpecialization = "Cunning" | "Ferocity" | "Tenacity";
 
@@ -66,11 +66,7 @@ export default class PetSpecialization extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateDuration: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: tenacity ? "When your primal beast appears: apply the effect, then the healing" : "When your primal beast appears",
-          },
+          activationOverride: specialActivation(tenacity ? "When your primal beast appears: apply the effect, then the healing" : "When your primal beast appears"),
           targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),
           durationOverride: durationPatch({ units: "perm", value: "", special: "While the beast is within 60 feet of you" }),
@@ -89,7 +85,11 @@ export default class PetSpecialization extends DDBEnricherData {
           generateTarget: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "The Bloodied beast hits with Beast's Strike: you and the beast each regain" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "The Bloodied beast hits with Beast's Strike: you and the beast each regain",
+          }),
           targetOverride: targetPatch({ type: "creature", count: "2", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@abilities.wis.mod", types: ["healing"] }),
         },

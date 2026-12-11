@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemUses } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Luminous War Pick (Phandelver and Below: The Shattered Obelisk): a +1 war pick (DDB's). While
@@ -10,7 +11,7 @@ export default class LuminousWarPick extends DDBEnricherData {
 
   static CASTS = [{
     spell: "Daylight",
-    activation: { type: "bonus" as const, value: 1, condition: "While wielding the pick: the point you choose is on the war pick" },
+    activation: bonusActivation("While wielding the pick: the point you choose is on the war pick"),
   }];
 
   override async cleanup(): Promise<void> {

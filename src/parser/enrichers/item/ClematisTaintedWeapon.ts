@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The clematis toxin family: seven weapons plus the ammunition and the generic
@@ -67,10 +67,7 @@ export default class ClematisTaintedWeapon extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateDamage: false,
-          activationOverride: {
-            type: "special",
-            condition: "On a hit; the \"Restriction:\" attack rolls the poison damage",
-          },
+          activationOverride: specialActivation("On a hit; the \"Restriction:\" attack rolls the poison damage"),
           saveOverride: activitySave({
             ability: ["con"],
             dc: "16",

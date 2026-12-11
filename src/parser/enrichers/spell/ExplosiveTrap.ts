@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast sets the invisible trap at a point (DDB made the explosion the cast). The first time a
@@ -40,7 +40,11 @@ export default class ExplosiveTrap extends DDBEnricherData {
       slotFreeActivity({
         name: "Explosion",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The first time a creature comes within 5 feet of the trap; the spell then ends" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The first time a creature comes within 5 feet of the trap; the spell then ends",
+        }),
         target: targetPatch({
           type: "creature",
           choice: false,

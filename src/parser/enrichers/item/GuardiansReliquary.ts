@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Guardian's Reliquary (The Griffon's Saddlebag: Book Two): a prosthetic arm giving +3 to saving
@@ -53,11 +54,7 @@ export default class GuardiansReliquary extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastManualUse(this.data, GuardiansReliquary.SACRIFICE);
     setItemCastDetails(this.data, Object.fromEntries(GuardiansReliquary.SACRIFICE.map((spell) => [spell, {
-      activation: {
-        type: "action",
-        value: 1,
-        condition: "Final Sacrifice: cast either mass heal or true resurrection, once (then mark the other spell's use spent). The bones inside are destroyed and the prosthetic loses all its properties, remaining only a capable prosthetic that no longer requires attunement",
-      },
+      activation: actionActivation("Final Sacrifice: cast either mass heal or true resurrection, once (then mark the other spell's use spent). The bones inside are destroyed and the prosthetic loses all its properties, remaining only a capable prosthetic that no longer requires attunement"),
     }])));
   }
 

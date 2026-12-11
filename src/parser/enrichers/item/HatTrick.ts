@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Hat Trick (The Griffon's Saddlebag: Book One): 3 charges, 1 back at dawn (DDB's). A charge casts find
@@ -17,11 +17,11 @@ export default class HatTrick extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Find Familiar": {
-        activation: { type: "action", value: 1, condition: HatTrick.FAMILIAR },
+        activation: actionActivation(HatTrick.FAMILIAR),
         duration: durationPatch({ units: "minute", value: "1", special: "" }),
       },
       "Prestidigitation": {
-        activation: { type: "action", value: 1, condition: HatTrick.TRICK },
+        activation: actionActivation(HatTrick.TRICK),
       },
     });
     setItemCastUses(this.data, { unlimited: ["Prestidigitation"] });

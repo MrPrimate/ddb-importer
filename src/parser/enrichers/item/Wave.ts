@@ -11,7 +11,7 @@ import {
   shippedItemSpellNames,
   weaponRange,
 } from "./_ItemActivities";
-import { activityDuration, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Wave (2014) "functions as a trident of fish command" and can be used "as a cube of force by
@@ -57,11 +57,7 @@ export default class Wave extends DDBEnricherData {
         duration: activityDuration({ units: "minute", value: "1" }),
       },
     }, {
-      activationOverride: {
-        type: "action",
-        value: 1,
-        condition: `${condition}. The barrier lasts until the duration ends, you end it, or the cube's charges run out; if your movement brings it against a solid object that can't pass, you can't move closer`,
-      },
+      activationOverride: actionActivation(`${condition}. The barrier lasts until the duration ends, you end it, or the cube's charges run out; if your movement brings it against a solid object that can't pass, you can't move closer`),
       rangeOverride: selfRange(),
       targetOverride: targetPatch({
         type: "",
@@ -138,7 +134,7 @@ export default class Wave extends DDBEnricherData {
     setItemCastDetails(this.data, {
       [Wave.DOMINATE]: {
         dc: 15,
-        activation: { type: "action", value: 1, condition: "On a beast that has an innate swimming speed" },
+        activation: actionActivation("On a beast that has an innate swimming speed"),
       },
     });
   }

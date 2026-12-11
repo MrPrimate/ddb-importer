@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, specialActivation } from "../../data/ActivityShapes";
 
 export default class WitchingArrows extends DDBEnricherData {
 
@@ -37,10 +37,7 @@ export default class WitchingArrows extends DDBEnricherData {
           ability: [saveAbility],
           calculation: "spellcasting",
         }),
-        activationOverride: {
-          type: "special",
-          condition: "Once per turn, when you hit with a ranged attack using a Longbow or Shortbow",
-        },
+        activationOverride: specialActivation("Once per turn, when you hit with a ranged attack using a Longbow or Shortbow"),
       },
       overrides: {
         targetType: "creature",

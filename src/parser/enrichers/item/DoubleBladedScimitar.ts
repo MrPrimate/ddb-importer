@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { instantDuration } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Double-Bladed Scimitar (Wayfinder's Guide to Eberron): after attacking with it as part of the
@@ -26,7 +26,7 @@ export default class DoubleBladedScimitar extends DDBEnricherData {
         generateConsumption: false,
         includeBaseDamage: false,
         damageParts: parts,
-        activationOverride: { type: "bonus", value: 1, condition: "Immediately after attacking with it as part of the Attack action on your turn" },
+        activationOverride: bonusActivation("Immediately after attacking with it as part of the Attack action on your turn"),
         noeffect: true,
       },
       overrides: {

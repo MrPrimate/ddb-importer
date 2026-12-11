@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityTarget } from "../data/ActivityShapes";
+import { actionActivation, activityTarget } from "../data/ActivityShapes";
 
 /**
  * The cantrip has four uses. DDB built one healing activity over a 5-foot cube. The temporary hit
@@ -35,7 +35,7 @@ export default class MendPlants extends DDBEnricherData {
     return slotFreeActivity({
       name,
       type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-      activation: { type: "action", value: 1, condition: "" },
+      activation: actionActivation(),
       target,
       build: { generateDamage: false, generateHealing: false },
       overrides: { data: { sort, ...(behaviors.length > 0 ? { behaviors } : {}) } },

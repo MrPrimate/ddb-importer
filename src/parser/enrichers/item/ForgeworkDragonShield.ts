@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Forgework Dragon Shield (The Griffon's Saddlebag: Book Two): +1 AC on top of the shield's own
@@ -52,7 +52,7 @@ export default class ForgeworkDragonShield extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: "At the start of each of the ignited creature's turns, until a creature takes an action to douse the fire (midi-qol rolls this itself from the Ignited effect)" },
+        activationOverride: specialActivation("At the start of each of the ignited creature's turns, until a creature takes an action to douse the fire (midi-qol rolls this itself from the Ignited effect)"),
         rangeOverride: specialRange("The ignited creature"),
         targetOverride: targetPatch({
           type: "creature",

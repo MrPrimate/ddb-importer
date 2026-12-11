@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { durationPatch, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Faeflame Torch (The Griffon's Saddlebag: Book Two): a bonus action lights eerie blue flames, bright
@@ -79,11 +79,7 @@ export default class FaeflameTorch extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Faerie Fire": {
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "While holding the lit torch, speak the third command word: the flame erupts at a point within 60 feet, and each creature that fails the save also takes 3d6 fire damage (half on a success; roll Faerie Fire: Fire Damage). End it early as a bonus action; the flame then returns to the torch",
-        },
+        activation: actionActivation("While holding the lit torch, speak the third command word: the flame erupts at a point within 60 feet, and each creature that fails the save also takes 3d6 fire damage (half on a success; roll Faerie Fire: Fire Damage). End it early as a bonus action; the flame then returns to the torch"),
         duration: durationPatch({ units: "minute", value: "1", special: "", concentration: false }),
         target: targetPatch({
           type: "creature",

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { noExtraAttackDamage, unrestrictedDamageFormulas, weaponDamageBonus } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { bonusActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Edge of Dissolution: a bonus action and the command word make acid seep from the blade until the
@@ -33,11 +33,7 @@ export default class EdgeOfDissolution extends WeaponProperties {
           generateActivation: true,
           generateDamage: false,
           generateConsumption: false,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "Speak the command word; the acid drips until you speak it again or drop or sheathe the sword",
-          },
+          activationOverride: bonusActivation("Speak the command word; the acid drips until you speak it again or drop or sheathe the sword"),
         },
         overrides: {
           noConsumeTargets: true,

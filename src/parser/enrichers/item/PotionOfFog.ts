@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Potion of Fog (Obojima: Tales from the Tall Grass): drinking it pours Fog Cloud from your mouth,
@@ -17,7 +17,7 @@ export default class PotionOfFog extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Fog Cloud": {
-        activation: { type: "bonus", value: 1, condition: "Drink the potion: place the cloud on your own token so it is centred on you and moves with you; as an action you can expel the rest so it stays in that space for the rest of the hour (detach the area from your token)" },
+        activation: bonusActivation("Drink the potion: place the cloud on your own token so it is centred on you and moves with you; as an action you can expel the rest so it stays in that space for the rest of the hour (detach the area from your token)"),
         range: { value: "", units: "self" },
         ignoreProperties: ["concentration"],
         duration: durationPatch({ units: "hour", value: "1", special: "" }),

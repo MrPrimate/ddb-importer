@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { runesFor, type TRune } from "./_Runes";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Runeforging (Oath of the Ebon Blade, World of Warcraft Death Knight): on a Long Rest a rune goes on
@@ -48,7 +48,7 @@ export default class Runeforging extends DDBEnricherData {
         generateActivation: true,
         generateTarget: true,
         generateConsumption: false,
-        activationOverride: { type: "longRest", value: 1, condition: "" },
+        activationOverride: activityActivation({ type: "longRest", value: 1 }),
         targetOverride: targetPatch({ type: "self", override: true }),
       },
     };
@@ -67,11 +67,11 @@ export default class Runeforging extends DDBEnricherData {
           generateTarget: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You inscribe the rune, finish a Long Rest with it, or reduce an enemy to 0 Hit Points while wielding it",
-          },
+          }),
           targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@abilities.cha.mod + ${this.levels}`,
@@ -90,11 +90,11 @@ export default class Runeforging extends DDBEnricherData {
           generateActivation: true,
           generateDamage: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You hit with the Light property's extra attack while wielding the inscribed weapon",
-          },
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["cold"] })],
         },
       });
@@ -109,11 +109,11 @@ export default class Runeforging extends DDBEnricherData {
           generateActivation: true,
           generateDamage: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "The first creature you hit each turn with the inscribed Heavy weapon",
-          },
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "max(1, @abilities.cha.mod)", types: ["necrotic"] })],
         },
       });

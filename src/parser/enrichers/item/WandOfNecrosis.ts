@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastId, itemUses, setItemCastCharges } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Wand of Necrosis (The Griffon's Saddlebag: Book Two): 7 charges, 1d6 + 1 back at dawn. While held
@@ -38,7 +39,7 @@ export default class WandOfNecrosis extends DDBEnricherData {
       data: {
         ...cast.overrides?.data,
         ...(range ? { range } : {}),
-        activation: { type: "action", value: 1, condition, override: true },
+        activation: actionActivation(condition),
       },
     };
     return cast;

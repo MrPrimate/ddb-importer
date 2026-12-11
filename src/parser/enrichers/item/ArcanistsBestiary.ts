@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * AU 2024. Monster Primer is an Intelligence (Arcana) check made with the Study action.
@@ -39,11 +40,7 @@ export default class ArcanistsBestiary extends DDBEnricherData {
             ability: "int",
             dc: { calculation: "", formula: "" },
           },
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "Study action about an Aberration, Construct, Elemental, Fey or Monstrosity you can see; success reveals its Immunities, Resistances and Vulnerabilities",
-          },
+          activationOverride: actionActivation("Study action about an Aberration, Construct, Elemental, Fey or Monstrosity you can see; success reveals its Immunities, Resistances and Vulnerabilities"),
         },
         overrides: {
           noConsumeTargets: true,

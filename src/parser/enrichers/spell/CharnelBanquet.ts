@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast lays out the feast; each creature of the caster's choice that eats heals with the slot-free
@@ -26,11 +26,11 @@ export default class CharnelBanquet extends DDBEnricherData {
       slotFreeActivity({
         name: "Feast",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "A creature of your choice eats of the carrion; it also recovers Hit Dice, removes exhaustion and gains a short rest's benefits",
-        },
+        }),
         build: {
           generateHealing: true,
           noeffect: true,
@@ -40,11 +40,11 @@ export default class CharnelBanquet extends DDBEnricherData {
       slotFreeActivity({
         name: "End of the Feast",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "At the end of the duration, each creature that ate",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "",

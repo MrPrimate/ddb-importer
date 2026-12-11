@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastId, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Yellow Harbinger's Path (The Griffon's Saddlebag: Book Two), the root and one record per armor (the
@@ -32,12 +32,7 @@ export default class YellowHarbingersPath extends DDBEnricherData {
       ...cast.overrides,
       data: {
         ...cast.overrides?.data,
-        activation: {
-          type: "bonus",
-          value: 1,
-          condition: `There Is No Escape! While wearing the armor: ${charges} charge${charges > 1 ? "s" : ""}`,
-          override: true,
-        },
+        activation: bonusActivation(`There Is No Escape! While wearing the armor: ${charges} charge${charges > 1 ? "s" : ""}`),
       },
     };
     if (level) cast.build = { ...cast.build, spellOverride: { ...cast.build?.spellOverride, spellbook: false } };

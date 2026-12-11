@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 interface INaturesSanctuaryLand {
   origin: string;
@@ -90,11 +90,10 @@ export default class NaturesSanctuary extends DDBEnricherData {
           generateRange: true,
           generateConsumption: false,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-            value: null,
             condition: "Move the sanctuary up to 60 feet",
-          },
+          }),
         },
         overrides: {
           rangeType: "ft",

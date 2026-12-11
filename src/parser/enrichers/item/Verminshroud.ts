@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, itemActivity, itemCast, itemProperty, optinSkillAdvantage, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, bonusActivation, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Verminshroud, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -57,7 +57,7 @@ export default class Verminshroud extends DDBEnricherData {
               duration: instantDuration(),
             },
           }, {
-            activationOverride: { type: "bonus", value: 1, condition: "An unarmed strike with your razor-sharp teeth; you can also make it as part of the Attack action" },
+            activationOverride: bonusActivation("An unarmed strike with your razor-sharp teeth; you can also make it as part of the Attack action"),
             rangeOverride: feetRange("5"),
             targetOverride: targetPatch({
               type: "creature",
@@ -81,7 +81,7 @@ export default class Verminshroud extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {
       [Verminshroud.POLYMORPH]: {
-        activation: { type: "action", value: 1, condition: `On yourself only, transforming into ${this.forms} while retaining your Intelligence, Wisdom, and Charisma scores and the cloak's properties` },
+        activation: actionActivation(`On yourself only, transforming into ${this.forms} while retaining your Intelligence, Wisdom, and Charisma scores and the cloak's properties`),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

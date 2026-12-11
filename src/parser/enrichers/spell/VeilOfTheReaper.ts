@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * DDB made the caster Invisible for the whole minute. The cast applies a marker; at the end of a
@@ -20,7 +21,11 @@ export default class VeilOfTheReaper extends DDBEnricherData {
       slotFreeActivity({
         name: "Fade",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The end of a turn in which you hit a creature with an attack roll" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The end of a turn in which you hit a creature with an attack roll",
+        }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

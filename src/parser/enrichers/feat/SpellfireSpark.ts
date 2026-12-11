@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activationPatch } from "../data/ActivityShapes";
 
 export default class SpellfireSpark extends DDBEnricherData {
 
@@ -49,10 +50,10 @@ export default class SpellfireSpark extends DDBEnricherData {
             spell: {
               spellbook: true,
             },
-            activation: {
-              "type": "bonus",
-              "override": true,
-            },
+            activation: activationPatch({
+              type: "bonus",
+              override: true,
+            }),
           },
         },
       },

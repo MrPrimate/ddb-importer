@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Whisper Jar (Acquisitions Incorporated): playing a recording back is an action. Three properties
@@ -44,7 +45,7 @@ export default class WhisperJar extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastCharges(data, WhisperJar.SPELLS.map((spell) => ({ spell, charges: 1 })));
     // "as an action, you can cast that spell from the jar": Identify too
-    const action = { activation: { type: "action" as const, value: 1, condition: "" } };
+    const action = { activation: actionActivation() };
     setItemCastDetails(data, Object.fromEntries(WhisperJar.SPELLS.map((spell) => [spell, action])));
   }
 

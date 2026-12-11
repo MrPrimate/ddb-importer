@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Weird: the initial save deals the big psychic hit and frightens; the end-of-turn save deals the smaller hit on a failure or ends the spell for that creature. DDB folds both rolls into one activity.
@@ -26,11 +26,7 @@ export default class Weird extends DDBEnricherData {
       slotFreeActivity({
         name: "End of Turn Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
-          type: "special",
-          value: null,
-          condition: "At the end of each of the frightened creature's turns",
-        },
+        activation: specialActivation("At the end of each of the frightened creature's turns"),
         target: targetPatch({
           type: "creature",
           count: "1",

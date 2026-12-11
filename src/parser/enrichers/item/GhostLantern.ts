@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ghost Lantern (Tomb of Annihilation): while held, a bonus action has the spirit shed bright light
@@ -82,7 +82,7 @@ export default class GhostLantern extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
-      "Mage Hand": { activation: { type: "action", value: 1, condition: "While holding the lantern; the spirit returns when the spell ends" } },
+      "Mage Hand": { activation: actionActivation("While holding the lantern; the spirit returns when the spell ends") },
     });
   }
 

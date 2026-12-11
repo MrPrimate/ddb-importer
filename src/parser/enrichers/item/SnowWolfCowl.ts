@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { activityDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Snow Wolf Cowl (Heliana's Guide to Monster Hunting: Part 1): once a dawn, polymorph on yourself
@@ -53,11 +53,7 @@ export default class SnowWolfCowl extends DDBEnricherData {
           }],
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: `Polymorph on yourself without Concentration. In wolf form you speak Common, Giant and Winter Wolf, with ${stats}; end it early as a Bonus Action`,
-        },
+        activationOverride: actionActivation(`Polymorph on yourself without Concentration. In wolf form you speak Common, Giant and Winter Wolf, with ${stats}; end it early as a Bonus Action`),
       }),
     ];
   }

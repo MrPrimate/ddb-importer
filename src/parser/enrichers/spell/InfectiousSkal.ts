@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, bonusActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A creature that fails the Wisdom save is Charmed, Friendly and singing until the spell ends. As a
@@ -31,7 +31,7 @@ export default class InfectiousSkal extends DDBEnricherData {
       slotFreeActivity({
         name: "Spread the Song",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "bonus", value: 1, condition: "A new creature within 30 feet of you or another singer (two from a 3rd-level slot)" },
+        activation: bonusActivation("A new creature within 30 feet of you or another singer (two from a 3rd-level slot)"),
         target: targetPatch({
           type: "creature",
           count: "1 + min(1, @scaling.increase)",

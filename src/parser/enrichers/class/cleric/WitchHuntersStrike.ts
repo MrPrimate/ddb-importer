@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class WitchHuntersStrike extends DDBEnricherData {
 
@@ -42,11 +43,11 @@ export default class WitchHuntersStrike extends DDBEnricherData {
           generateActivation: true,
           generateDamage: true,
           generateTarget: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "When you hit a creature concentrating on a spell",
-          },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `(2 + min(floor(@classes.${this.classIdentifier("Cleric")}.levels / 14), 1))d8`,

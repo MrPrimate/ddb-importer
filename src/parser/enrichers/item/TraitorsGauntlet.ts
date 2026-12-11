@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { permanentDuration, specialDuration } from "../data/ActivityShapes";
+import { bonusActivation, permanentDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Traitor's Gauntlet (The Griffon's Saddlebag: Book Two): while worn, your unarmed strikes with your
@@ -46,7 +46,7 @@ export default class TraitorsGauntlet extends DDBEnricherData {
           restrictions: { type: "weapon", allowMagical: false, categories: ["simpleM", "martialM"] },
         },
       }, {
-        activationOverride: { type: "bonus", value: 1, condition: "" },
+        activationOverride: bonusActivation(),
       }),
     ];
   }

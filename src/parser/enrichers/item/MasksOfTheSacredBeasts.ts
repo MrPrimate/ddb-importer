@@ -11,7 +11,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
-import { activityTarget, durationPatch, instantDuration, permanentDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityTarget, durationPatch, instantDuration, permanentDuration, reactionActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 type TMask = "Crocodile" | "Hawk" | "Jackal" | "Lion" | "Mule";
 
@@ -247,7 +247,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
     setItemCastUses(this.data, { unlimited: ["Feather Fall"] });
     setItemCastDetails(this.data, {
       "Feather Fall": {
-        activation: { type: "reaction", value: 1, condition: "While wearing the hawk mask: targeting only yourself" },
+        activation: reactionActivation("While wearing the hawk mask: targeting only yourself"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

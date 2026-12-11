@@ -8,7 +8,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Kiss of the Changebringer, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -61,7 +61,7 @@ export default class KissOfTheChangebringer extends DDBEnricherData {
     setItemCastUses(this.data, { limited: [KissOfTheChangebringer.SPELL], period: "lr" });
     setItemCastDetails(this.data, {
       [KissOfTheChangebringer.SPELL]: {
-        activation: { type: "action", value: 1, condition: "On yourself only" },
+        activation: actionActivation("On yourself only"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

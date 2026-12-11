@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Storms (The Griffon's Saddlebag: Book Two): 3 charges, all back at dawn (DDB's). When a
@@ -32,13 +32,9 @@ export default class RodOfStorms extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Lightning Bolt": { activation: { type: "action", value: 1, condition: "While holding the rod" }, dc: 15 },
+      "Lightning Bolt": { activation: actionActivation("While holding the rod"), dc: 15 },
       "Call Lightning": {
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "While holding the rod, if call lightning is on your spell list. When a bolt you call down deals you lightning damage, the rod regains 1 expended charge (by hand)",
-        },
+        activation: actionActivation("While holding the rod, if call lightning is on your spell list. When a bolt you call down deals you lightning damage, the rod regains 1 expended charge (by hand)"),
         dc: 15,
       },
     });

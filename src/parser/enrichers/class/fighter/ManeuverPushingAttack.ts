@@ -1,5 +1,5 @@
 import Maneuver from "./Maneuver";
-import { activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activitySave } from "../../data/ActivityShapes";
 
 export default class ManeuverPushingAttack extends Maneuver {
 
@@ -15,11 +15,10 @@ export default class ManeuverPushingAttack extends Maneuver {
           generateRange: true,
           generateConsumption: false,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
         },
         overrides: {
           data: {

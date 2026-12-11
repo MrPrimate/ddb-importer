@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, activitySave, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activitySave, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Underworld Asphodel Regalia: the wearer casts animate dead from it a number of times equal to
@@ -75,7 +75,7 @@ export default class UnderworldAsphodelRegalia extends DDBEnricherData {
     setItemCastUses(this.data, { limited: ["Animate Dead"], unlimited: ["Sanctuary"], max: "@attributes.spell.mod", period: "dusk" });
     setItemCastDetails(this.data, {
       Sanctuary: {
-        activation: { type: "special", value: null, condition: "Always on while worn: on yourself, against undead only" },
+        activation: specialActivation("Always on while worn: on yourself, against undead only"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

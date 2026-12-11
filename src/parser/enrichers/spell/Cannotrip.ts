@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * While the spell lasts, each time the target tries to cast a spell of this spell's level or lower
@@ -22,7 +23,11 @@ export default class Cannotrip extends DDBEnricherData {
       slotFreeActivity({
         name: "Spellcasting Check",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "special", value: 1, condition: "The target tries to cast an inhibited spell; a failure wastes its action" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target tries to cast an inhibited spell; a failure wastes its action",
+        }),
         overrides: {
           data: {
             sort: 2,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow Boon of the Wilds, the "Apex Predator" DDB action: 25 Temporary Hit Points on
@@ -38,11 +39,7 @@ export default class ApexPredator extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "End of each of your turns in Hybrid Form, if you have no Temporary Hit Points",
-          },
+          activationOverride: specialActivation("End of each of your turns in Hybrid Form, if you have no Temporary Hit Points"),
           healingPart: DDBEnricherData.basicDamagePart({ number: null, denomination: null, bonus: "10", types: ["temphp"] }),
         },
         overrides: {

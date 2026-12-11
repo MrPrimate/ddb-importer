@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is the Magic action that turns the caster's mouth into a maw (no speech or Verbal
@@ -34,7 +34,7 @@ export default class HungryJawsOfFenris extends DDBEnricherData {
       slotFreeActivity({
         name: "Bite",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "" },
+        activation: actionActivation(),
         build: {
           generateAttack: true,
           generateDamage: true,
@@ -57,14 +57,22 @@ export default class HungryJawsOfFenris extends DDBEnricherData {
       slotFreeActivity({
         name: "Swallow",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "You bite a creature you already grapple and swallow it, ending the grapple; only one creature at a time" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "You bite a creature you already grapple and swallow it, ending the grapple; only one creature at a time",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 3, flags: { ddbimporter: { joinConcentration: true } } } },
       }),
       slotFreeActivity({
         name: "Swallowed Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "At the start of each of your turns, to the swallowed creature" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of your turns, to the swallowed creature",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

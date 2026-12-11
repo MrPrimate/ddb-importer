@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, optinSkillAdvantage, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Watchful Helm (Candlekeep Mysteries): +1 AC and +5 passive Perception (DDB's modifiers), Advantage
@@ -31,7 +32,7 @@ export default class WatchfulHelm extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: WatchfulHelm.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {
-      [WatchfulHelm.SPELL]: { activation: { type: "bonus", value: 1, condition: "" } },
+      [WatchfulHelm.SPELL]: { activation: bonusActivation() },
     });
   }
 

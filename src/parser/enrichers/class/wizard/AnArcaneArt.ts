@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Origami Mage: DDB's Create Origami Construct keeps the use. The constructs that roll something get
@@ -30,7 +30,7 @@ export default class AnArcaneArt extends DDBEnricherData {
         generateTarget: true,
         generateActivation: true,
         generateDamage: true,
-        activationOverride: { type: "special", value: 1, condition },
+        activationOverride: activityActivation({ type: "special", value: 1, condition }),
         damageParts: [part],
       },
       overrides: self
@@ -50,7 +50,11 @@ export default class AnArcaneArt extends DDBEnricherData {
           generateActivation: true,
           generateAttack: true,
           generateDamage: true,
-          activationOverride: { type: "special", value: 1, condition: "Once on each of your turns, you hit a target with a melee weapon attack (uses your weapon attack modifier)" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "Once on each of your turns, you hit a target with a melee weapon attack (uses your weapon attack modifier)",
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: AnArcaneArt.CAT_DIE, types: ["slashing"] })],
         },
         overrides: {
@@ -72,7 +76,11 @@ export default class AnArcaneArt extends DDBEnricherData {
           generateActivation: true,
           generateDamage: true,
           generateRange: true,
-          activationOverride: { type: "special", value: 1, condition: "A bound origami dragon is destroyed" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "A bound origami dragon is destroyed",
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["fire"] })],
         },
         overrides: {

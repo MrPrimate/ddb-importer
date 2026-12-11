@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Soul Coin: 3 charges, an action and a charge to Drain Life (1d10 temporary hit points) or Query
@@ -21,7 +21,7 @@ export default class SoulCoin extends DDBEnricherData {
       itemConsumeValue: "1",
       data: { duration: instantDuration() },
     }, {
-      activationOverride: { type: "action", value: 1, condition: "Siphon away some of the bound soul's essence" },
+      activationOverride: actionActivation("Siphon away some of the bound soul's essence"),
     });
     return [
       {

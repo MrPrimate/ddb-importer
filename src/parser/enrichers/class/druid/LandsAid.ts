@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class LandsAid extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -35,11 +35,10 @@ export default class LandsAid extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: "@scale.lands-aid.roll",
             types: ["healing"],

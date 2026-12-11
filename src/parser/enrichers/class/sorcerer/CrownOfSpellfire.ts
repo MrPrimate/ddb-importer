@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rollPatch } from "../../data/ActivityShapes";
+import { activityActivation, rollPatch } from "../../data/ActivityShapes";
 
 export default class CrownOfSpellfire extends DDBEnricherData {
 
@@ -106,11 +106,9 @@ export default class CrownOfSpellfire extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             scaling: { allowed: false, max: "" },
             targets: [

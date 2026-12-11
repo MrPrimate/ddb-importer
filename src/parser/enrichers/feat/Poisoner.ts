@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, targetPatch, usesPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, durationPatch, targetPatch, usesPatch } from "../data/ActivityShapes";
 
 export default class Poisoner extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -53,11 +53,7 @@ export default class Poisoner extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",
@@ -92,11 +88,10 @@ export default class Poisoner extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -124,11 +119,10 @@ export default class Poisoner extends DDBEnricherData {
             generateRange: false,
             generateActivation: true,
             generateDamage: true,
-            activationOverride: {
+            activationOverride: activityActivation({
               type: "special",
               value: 1,
-              condition: "",
-            },
+            }),
             damageParts: [
               DDBEnricherData.basicDamagePart({
                 number: 2,
@@ -154,11 +148,10 @@ export default class Poisoner extends DDBEnricherData {
             generateRange: false,
             generateActivation: true,
             generateDamage: true,
-            activationOverride: {
+            activationOverride: activityActivation({
               type: "special",
               value: 1,
-              condition: "",
-            },
+            }),
             damageParts: [
               DDBEnricherData.basicDamagePart({
                 number: 2,

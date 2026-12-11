@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll } from "../../data/ActivityShapes";
 
 /**
  * Magus level 5. After failing an ability check, add Intelligence plus the highest level of
@@ -39,7 +39,7 @@ export default class ArcaneAbility extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "none", value: null, condition: "Expend a spell slot" },
+          activationOverride: activityActivation({ type: "none", condition: "Expend a spell slot" }),
           consumptionOverride: {
             targets: [
               {

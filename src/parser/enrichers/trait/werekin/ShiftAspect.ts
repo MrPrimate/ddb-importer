@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Werekin: a bonus action transformation for a minute, once per long rest, choosing an aspect each
@@ -30,7 +30,11 @@ export default class ShiftAspect extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: { type: "special", value: 1, condition: "You transform choosing Bestial Strength" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "You transform choosing Bestial Strength",
+          }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "2 * @prof", types: ["temphp"] }),
         },
         overrides: { targetSelf: true, noConsumeTargets: true },
@@ -43,7 +47,7 @@ export default class ShiftAspect extends DDBEnricherData {
           generateActivation: true,
           generateSave: true,
           generateRange: true,
-          activationOverride: { type: "bonus", value: 1, condition: "When you choose Primal Savagery, and as a bonus action each turn while it lasts" },
+          activationOverride: bonusActivation("When you choose Primal Savagery, and as a bonus action each turn while it lasts"),
           saveOverride: activitySave({ ability: ["cha"], dc: "8 + @abilities.cha.mod + @prof" }),
         },
         overrides: {

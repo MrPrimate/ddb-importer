@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSkillAdvantage, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Clockwork Earwig (The Griffon's Saddlebag: Book Two): worn as an ear cuff it records and replays
@@ -21,7 +22,7 @@ export default class ClockworkEarwig extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Comprehend Languages": {
-        activation: { type: "action", value: 1, condition: "Speak the earwig's command word; the spell ends early if you remove the earwig" },
+        activation: actionActivation("Speak the earwig's command word; the spell ends early if you remove the earwig"),
       },
     });
   }

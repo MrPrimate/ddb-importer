@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, selfRange, specialDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, selfRange, specialActivation, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Sream's Stoppered Oasis (The Griffon's Saddlebag: Book Two): an action pours it out (DDB's use,
@@ -38,11 +38,7 @@ export default class SreamsStopperedOasis extends SRDSummonItem {
       ...summon,
       build: {
         ...summon.build,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "A creature sets off the oasis's alarm: one swarm for each creature, at most 3. The swarms are friendly to you and your companions but don't obey commands; roll their initiative as a group",
-        },
+        activationOverride: specialActivation("A creature sets off the oasis's alarm: one swarm for each creature, at most 3. The swarms are friendly to you and your companions but don't obey commands; roll their initiative as a group"),
       },
       overrides: {
         ...summon.overrides,

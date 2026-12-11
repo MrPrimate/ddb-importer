@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemHeal, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mask of Lethica Nightborne (The Crooked Moon Part One), a relic whose Wisdom and Charisma save
@@ -65,10 +65,10 @@ export default class MaskOfLethicaNightborne extends CrookedMoonRelic {
     setItemCastUses(this.data, { limited: ["Darkness"], period: "dusk", max: this.veryRare ? "4" : "2" });
     setItemCastUses(this.data, { limited: ["Modify Memory"], period: "dusk" });
     setItemCastDetails(this.data, {
-      "Darkness": { activation: { type: "action", value: 1, condition: "Creatures of your choice in its area have Resistance to Psychic damage" } },
+      "Darkness": { activation: actionActivation("Creatures of your choice in its area have Resistance to Psychic damage") },
       "Modify Memory": {
         dc: 19,
-        activation: { type: "action", value: 1, condition: "If the target voluntarily fails the save, you can choose a memory from any time in its lifespan" },
+        activation: actionActivation("If the target voluntarily fails the save, you can choose a memory from any time in its lifespan"),
       },
     });
   }

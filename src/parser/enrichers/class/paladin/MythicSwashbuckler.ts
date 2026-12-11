@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, bonusActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class MythicSwashbuckler extends DDBEnricherData {
 
@@ -36,7 +36,7 @@ export default class MythicSwashbuckler extends DDBEnricherData {
           generateTarget: true,
           generateUtility: true,
           generateConsumption: false,
-          activationOverride: { type: "bonus", value: 1, condition: "" },
+          activationOverride: bonusActivation(),
           rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
         },
         overrides: {
@@ -55,7 +55,7 @@ export default class MythicSwashbuckler extends DDBEnricherData {
           generateTarget: true,
           generateUtility: true,
           generateConsumption: false,
-          activationOverride: { type: "bonus", value: 1, condition: "" },
+          activationOverride: bonusActivation(),
           rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
         },
         overrides: {
@@ -75,11 +75,11 @@ export default class MythicSwashbuckler extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           chatFlavor: "Advantage on attack rolls against that creature.",
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "When you are within 5 feet of a creature and no other creature is within 5 feet of you",
-          },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
         },
         overrides: {

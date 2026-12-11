@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB put the tearing damage on the cast. The cast is the Constitution save that fuses the target's
@@ -16,7 +16,7 @@ export default class Zippit extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        activation: { type: "reaction", value: 1, condition: "A creature you can see within 60 feet vocalizes" },
+        activation: reactionActivation("A creature you can see within 60 feet vocalizes"),
         target: targetPatch({
           type: "creature",
           count: "1",
@@ -34,7 +34,11 @@ export default class Zippit extends DDBEnricherData {
       slotFreeActivity({
         name: "Tear Open Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The end of each of the silenced creature's turns; a success tears its mouth open" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The end of each of the silenced creature's turns; a success tears its mouth open",
+        }),
         build: {
           noeffect: true,
           generateSave: true,
@@ -46,7 +50,11 @@ export default class Zippit extends DDBEnricherData {
       slotFreeActivity({
         name: "Tear Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The creature tears its mouth open (a successful save) or cuts it open as an action" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The creature tears its mouth open (a successful save) or cuts it open as an action",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

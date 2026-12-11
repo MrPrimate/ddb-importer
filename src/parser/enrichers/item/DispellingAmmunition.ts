@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, specialActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * Dispelling Ammunition (Arcana Unleashed), the root and its arrow, bolt, needle and bullet records:
@@ -19,12 +19,7 @@ export default class DispellingAmmunition extends DDBEnricherData {
       // the official effect, and the piece's magic, go when the ammunition's magic is suppressed
       requireMagic: true,
       data: {
-        activation: {
-          type: "special",
-          value: null,
-          condition: "When a target takes damage from this ammunition: any ongoing spell of level 3 or lower on it ends, and the ammunition is no longer magical",
-          override: true,
-        },
+        activation: specialActivation("When a target takes damage from this ammunition: any ongoing spell of level 3 or lower on it ends, and the ammunition is no longer magical"),
         range: specialRange("The target the ammunition damaged"),
         duration: instantDuration(),
       },

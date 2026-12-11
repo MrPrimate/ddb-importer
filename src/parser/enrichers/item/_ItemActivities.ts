@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, activityRange, activityRoll, activitySave, activityTarget, creatureTarget, feetRange, instantDuration, limitedUses, selfRange, selfTarget, specialDuration, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityDuration, activityRange, activityRoll, activitySave, activityTarget, creatureTarget, feetRange, instantDuration, limitedUses, selfRange, selfTarget, specialActivation, specialDuration, specialRange } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -78,7 +78,7 @@ export function itemCantripAttack(
       generateTarget: true,
       includeBaseDamage: false,
       damageParts: parts,
-      activationOverride: { type: "action", value: 1, condition: "" },
+      activationOverride: actionActivation(),
       rangeOverride: feetRange(range),
       targetOverride: creatureTarget(),
     },
@@ -219,7 +219,7 @@ export function itemActivity(
       generateRange: true,
       generateDamage: false,
       generateConsumption: false,
-      activationOverride: { type: "special", value: null, condition: "" },
+      activationOverride: specialActivation(),
       rangeOverride: selfRange(),
       targetOverride: selfTarget(),
       ...build,
@@ -263,7 +263,7 @@ export function thrownDamageAttack(enricher: DDBEnricherData, extraTypes: string
   }, {
     generateAttack: true,
     generateDamage: true,
-    activationOverride: { type: "action", value: 1, condition: `Throw the weapon: ${dice[1]}d${dice[2]} damage in place of its usual die` },
+    activationOverride: actionActivation(`Throw the weapon: ${dice[1]}d${dice[2]} damage in place of its usual die`),
     // an attack with no range of its own takes the weapon's thrown ranges
     generateRange: false,
     targetOverride: creatureTarget(),
@@ -331,11 +331,11 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
     noeffect: !options.effects,
     data,
   }, {
-    activationOverride: {
+    activationOverride: activityActivation({
       type: activationType,
       value: activationType === "special" ? null : (options.activationValue ?? 1),
       condition: options.condition ?? "",
-    },
+    }),
     // a creature "you can see" with no stated distance is a special range, not the user's own space
     rangeOverride: options.range
       ? activityRange(options.range)
@@ -622,11 +622,11 @@ export function itemProperty(
       saveOverride: options.save
         ? activitySave({ ability: options.save.ability, dc: options.save.formula ?? "", calculation: options.save.calculation ?? "" })
         : undefined,
-      activationOverride: {
+      activationOverride: activityActivation({
         type: options.activationType ?? "special",
         value: (options.activationType ?? "special") === "special" ? null : 1,
         condition: options.condition ?? "",
-      },
+      }),
       targetOverride: target,
       rangeOverride: options.selfTarget
         ? selfRange()
@@ -677,7 +677,11 @@ export function itemCheck(
       generateConsumption: false,
       generateTarget: true,
       checkOverride: { ability, associated: skill ? [skill] : [], dc: { calculation: "", formula: dc } },
-      activationOverride: { type: activationType, value: activationType === "special" ? null : activationValue, condition },
+      activationOverride: activityActivation({
+        type: activationType,
+        value: activationType === "special" ? null : activationValue,
+        condition,
+      }),
       targetOverride: self ? activityTarget({ type: "self" }) : creatureTarget(),
     },
     overrides: {
@@ -1226,7 +1230,7 @@ export function weaponStrike(name: string, { parts, condition, requireMagic = fa
       generateRange: false,
       generateConsumption: false,
       includeBaseDamage: true,
-      activationOverride: { type: "action", value: 1, condition },
+      activationOverride: actionActivation(condition),
       noeffect: true,
     },
     overrides: {

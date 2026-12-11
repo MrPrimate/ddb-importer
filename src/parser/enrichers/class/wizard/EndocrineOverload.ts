@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, bonusActivation, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * School of Biomancy: crack a crafted Brutish or Swift capsule as a bonus action for a minute of
@@ -44,7 +44,7 @@ export default class EndocrineOverload extends DDBEnricherData {
     const activities: IDDBAdditionalActivity[] = [
       {
         init: { name: "Activate Capsule: Swift", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
-        build: { generateConsumption: true, generateTarget: true, generateActivation: true, activationOverride: { type: "bonus", value: 1, condition: "" } },
+        build: { generateConsumption: true, generateTarget: true, generateActivation: true, activationOverride: bonusActivation() },
         overrides: { targetSelf: true, addItemConsume: true },
       },
       {
@@ -55,7 +55,7 @@ export default class EndocrineOverload extends DDBEnricherData {
           generateActivation: true,
           generateAttack: true,
           generateDamage: true,
-          activationOverride: { type: "action", value: 1, condition: "While a Brutish capsule is active" },
+          activationOverride: actionActivation("While a Brutish capsule is active"),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, bonus: "@abilities.str.mod", types: ["bludgeoning", "piercing", "slashing"] })],
         },
         overrides: {
@@ -74,14 +74,23 @@ export default class EndocrineOverload extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: { type: "turnStart", value: 1, condition: "Start of each of your turns while a Brutish capsule is active" },
+          activationOverride: activityActivation({
+            type: "turnStart",
+            value: 1,
+            condition: "Start of each of your turns while a Brutish capsule is active",
+          }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "max(2, 2 * @abilities.int.mod)", types: ["temphp"] }),
         },
         overrides: { targetSelf: true, noConsumeTargets: true },
       },
       {
         init: { name: "Craft Capsule", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
-        build: { generateConsumption: true, generateTarget: true, generateActivation: true, activationOverride: { type: "hour", value: 1, condition: "Can be done during a rest" } },
+        build: {
+          generateConsumption: true,
+          generateTarget: true,
+          generateActivation: true,
+          activationOverride: activityActivation({ type: "hour", value: 1, condition: "Can be done during a rest" }),
+        },
         overrides: { targetSelf: true, addItemConsume: true, itemConsumeValue: "-1" },
       },
     ];

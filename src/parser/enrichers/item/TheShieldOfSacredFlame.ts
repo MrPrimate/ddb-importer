@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { reactionActivation } from "../data/ActivityShapes";
 
 /**
  * The Shield of Sacred Flame, a Relic of Saint Vitruvio (Dungeons of Drakkenheim): 3 charges
@@ -32,7 +33,7 @@ export default class TheShieldOfSacredFlame extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, TheShieldOfSacredFlame.CASTS);
     setItemCastDetails(this.data, {
-      Counterspell: { activation: { type: "reaction", value: 1, condition: TheShieldOfSacredFlame.TRIGGER } },
+      Counterspell: { activation: reactionActivation(TheShieldOfSacredFlame.TRIGGER) },
     });
   }
 

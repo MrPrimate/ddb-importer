@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Only a failed Dexterity save takes the 5d8 Fire damage (DDB halved it on a success), 1d8 more per
@@ -27,7 +28,11 @@ export default class MeltingCurse extends DDBEnricherData {
       slotFreeActivity({
         name: "Touch Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The creature tries to retrieve or touch the melted object while the spell lasts" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The creature tries to retrieve or touch the melted object while the spell lasts",
+        }),
         build: { noeffect: true, generateDamage: true, damageParts: MeltingCurse.damageParts() },
         overrides: { data: { sort: 2 } },
       }),

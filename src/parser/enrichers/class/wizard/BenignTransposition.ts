@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Conjurer (AU 2024): a native teleport on the Transposition Distance scale (30 ft, 60 ft at
@@ -53,7 +53,7 @@ export default class BenignTransposition extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "bonus", value: null, condition: "" },
+          activationOverride: activityActivation({ type: "bonus" }),
         },
         overrides: {
           addItemConsume: true,

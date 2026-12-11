@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /** Living Crucible compound: for a minute, regain Hit Points equal to your Proficiency Bonus at the start of each turn. */
 export default class CompoundCreatorFleshknitPhosphate extends DDBEnricherData {
@@ -23,11 +24,11 @@ export default class CompoundCreatorFleshknitPhosphate extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "turnStart",
             value: 1,
             condition: "While Fleshknit Phosphate lasts, if you have at least 1 Hit Point",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["healing"] }),
         },
         overrides: {

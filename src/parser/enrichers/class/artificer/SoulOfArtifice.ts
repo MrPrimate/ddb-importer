@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Soul of Artifice (2024): Cheat Death comes from the DDB action; Magical Guidance restores all
@@ -29,11 +30,10 @@ export default class SoulOfArtifice extends DDBEnricherData {
           generateRange: true,
           generateConsumption: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "shortRest",
-            value: null,
             condition: "Regain all expended uses of Flash of Genius",
-          },
+          }),
         },
         overrides: {
           targetType: "self",

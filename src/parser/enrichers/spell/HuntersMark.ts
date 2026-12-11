@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activationPatch } from "../data/ActivityShapes";
 
 export default class HuntersMark extends DDBEnricherData {
 
@@ -29,7 +30,7 @@ export default class HuntersMark extends DDBEnricherData {
       slotFreeActivity({
         name: "Bonus Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", condition: "When you hit creature with attack" },
+        activation: activationPatch({ type: "special", condition: "When you hit creature with attack" }),
         target: null,
         build: {
           allowCritical: true,

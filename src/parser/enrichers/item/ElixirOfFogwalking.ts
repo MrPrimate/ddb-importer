@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
+import { actionActivation, bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Elixir of Fogwalking (The Crooked Moon Part One): for 10 minutes (an hour with Heightened Potency,
@@ -82,9 +83,9 @@ export default class ElixirOfFogwalking extends CrookedMoonPotion {
     setItemCastDetails(this.data, {
       "Fog Cloud": {
         ignoreProperties: ["concentration"],
-        activation: { type: "action", value: 1, condition: "While the potion lasts (10 minutes, or 1 hour with Heightened Potency)" },
+        activation: actionActivation("While the potion lasts (10 minutes, or 1 hour with Heightened Potency)"),
       },
-      "Misty Step": { activation: { type: "bonus", value: 1, condition: "While the potion lasts (10 minutes, or 1 hour with Heightened Potency); the teleportation must begin or end in an area of fog" } },
+      "Misty Step": { activation: bonusActivation("While the potion lasts (10 minutes, or 1 hour with Heightened Potency); the teleportation must begin or end in an area of fog") },
     });
   }
 

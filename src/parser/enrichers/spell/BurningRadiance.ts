@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityTarget } from "../data/ActivityShapes";
+import { activityActivation, activityTarget } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the burn's 1d10 fire with the line's 10d8 radiant, so a save halves both. The burn is
@@ -31,11 +31,11 @@ export default class BurningRadiance extends DDBEnricherData {
       slotFreeActivity({
         name: "Burning Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "Start of a burning creature's turn, until someone takes an action to douse the fire",
-        },
+        }),
         build: {
           generateDamage: true,
           noeffect: true,

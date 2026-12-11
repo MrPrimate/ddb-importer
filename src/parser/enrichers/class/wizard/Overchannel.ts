@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import SystemHelpers from "../../../../lib/SystemHelpers";
-import { limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Overchannel follows the official Player's Handbook / SRD activities, a "First Use" utility that rolls
@@ -64,7 +64,7 @@ export default class Overchannel extends DDBEnricherData {
           generateRange: true,
           generateDamage: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: this.activationCondition },
+          activationOverride: activityActivation({ type: "special", value: 1, condition: this.activationCondition }),
           targetOverride: targetPatch({ type: "self", override: true }),
           rangeOverride: rangePatch({ units: "self" }),
           damageParts: [

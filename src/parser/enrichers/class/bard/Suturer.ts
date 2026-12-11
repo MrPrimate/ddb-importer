@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { actionActivation, activitySave, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * College of Fleshweaving. Three uses of a Bardic Inspiration die: temporary
@@ -45,11 +45,7 @@ export default class Suturer extends DDBEnricherData {
             ability: ["str"],
             calculation: "spellcasting",
           }),
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: actionActivation(),
         },
         overrides: {
           addItemConsume: true,
@@ -78,11 +74,7 @@ export default class Suturer extends DDBEnricherData {
               classification: "spell",
             },
           },
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: actionActivation(),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration.die`,
@@ -113,11 +105,7 @@ export default class Suturer extends DDBEnricherData {
             ability: ["con"],
             calculation: "spellcasting",
           }),
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Hit by Acupuncture",
-          },
+          activationOverride: specialActivation("Hit by Acupuncture"),
         },
         overrides: {
           noConsumeTargets: true,

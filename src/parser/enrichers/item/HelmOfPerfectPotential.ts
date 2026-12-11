@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { actionActivation, feetRange } from "../data/ActivityShapes";
 
 /**
  * Helm of Perfect Potential (Bigby Presents: Glory of the Giants), an artifact: Advantage on
@@ -45,7 +45,7 @@ export default class HelmOfPerfectPotential extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, HelmOfPerfectPotential.CASTS);
     // "As an action": conjure elemental and tsunami take a minute as spells
-    const action = { activation: { type: "action" as const, value: 1, condition: "" } };
+    const action = { activation: actionActivation() };
     setItemCastDetails(this.data, { "Conjure Elemental": action, "Tsunami": action });
   }
 

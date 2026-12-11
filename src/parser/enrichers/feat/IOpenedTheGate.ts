@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Cthulhu by Torchlight I Opened the Gate. Foul Arcana's Paralyzed half is its own activity, used
@@ -31,7 +32,7 @@ export default class IOpenedTheGate extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "special", value: null, condition: "After you cast the spell boosted by Foul Arcana" },
+          activationOverride: specialActivation("After you cast the spell boosted by Foul Arcana"),
         },
         overrides: {
           targetType: "self",

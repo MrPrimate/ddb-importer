@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
 import utils from "../../../lib/Utils";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Troll's Blood Elixir (World of Warcraft, every size): drinking heals a flat amount, and the same
@@ -60,13 +60,13 @@ export default class TrollsBloodElixir extends DDBEnricherData {
           generateHealing: true,
           generateConsumption: false,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: midi
               ? "When you drink the elixir; Midi-QOL heals you again at the start of each of your turns"
               : "When you drink the elixir, and at the start of each of your turns while it lasts, if you have at least 1 Hit Point",
-          },
+          }),
           targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: this.amount, types: ["healing"] }),
         },

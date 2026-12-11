@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Luba's Tarokka of Souls (Tasha's Cauldron of Everything), as the official copy: six divination
@@ -100,7 +100,7 @@ export default class LubasTarokkaOfSouls extends DDBEnricherData {
       ));
     }
     setItemCastUses(this.data, { limited: LubasTarokkaOfSouls.SPELLS });
-    setItemCastDetails(this.data, Object.fromEntries(LubasTarokkaOfSouls.SPELLS.map((spell) => [spell, { dc: 18, activation: { type: "action", value: 1, condition: "" } }])));
+    setItemCastDetails(this.data, Object.fromEntries(LubasTarokkaOfSouls.SPELLS.map((spell) => [spell, { dc: 18, activation: actionActivation() }])));
   }
 
 }

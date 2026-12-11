@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * A target that fails the save by 5 or more has disadvantage on its next attack roll before the end
@@ -15,7 +16,11 @@ export default class PinsNeedles extends DDBEnricherData {
       slotFreeActivity({
         name: "Lost Control",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The target failed the saving throw by 5 or more" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target failed the saving throw by 5 or more",
+        }),
         build: { generateDamage: false },
       }),
     ];

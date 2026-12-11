@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The willing target's Speed becomes 5 feet and it gains a 50-foot Swim Speed. Its Cold Resistance
@@ -26,7 +26,11 @@ export default class AspectOfTheNarwhal extends DDBEnricherData {
       slotFreeActivity({
         name: "Gore Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The target's gore attack hits: add its Strength modifier" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target's gore attack hits: add its Strength modifier",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

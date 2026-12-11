@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
-import { activityDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Kanabo (The Griffon's Saddlebag: Book One): a +1 greatclub. Hits against an Unconscious
@@ -55,7 +55,7 @@ export default class NightstalkersKanabo extends WeaponProperties {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       Invisibility: {
-        activation: { type: "bonus", value: 1, condition: "Targeting only yourself" },
+        activation: bonusActivation("Targeting only yourself"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",
@@ -65,7 +65,7 @@ export default class NightstalkersKanabo extends WeaponProperties {
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
         }),
       },
-      Sleep: { activation: { type: "bonus", value: 1, condition: "" } },
+      Sleep: { activation: bonusActivation() },
     });
   }
 }

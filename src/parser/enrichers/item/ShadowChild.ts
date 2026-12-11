@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Shadow Child (Obojima: Tales from the Tall Grass): an apparition of a young girl emerges from you,
@@ -23,7 +24,7 @@ export default class ShadowChild extends DDBEnricherData {
         ...cast,
         overrides: {
           ...cast.overrides,
-          data: { activation: { type: "bonus", value: 1, condition: ShadowChild.CONDITION, override: true } },
+          data: { activation: bonusActivation(ShadowChild.CONDITION) },
         },
       },
     ];

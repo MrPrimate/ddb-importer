@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, setItemCastDetails } from "./_ItemActivities";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Architect's Disdain (The Griffon's Saddlebag: Book One): a +2 adamantine war pick (DDB's bonus) whose
@@ -20,7 +21,7 @@ export default class ArchitectsDisdain extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Dispel Magic": { activation: { type: "special", value: null, condition: ArchitectsDisdain.CONDITION } },
+      "Dispel Magic": { activation: specialActivation(ArchitectsDisdain.CONDITION) },
     });
   }
 }

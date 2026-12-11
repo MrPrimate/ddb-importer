@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityTarget } from "../data/ActivityShapes";
+import { activityActivation, activityTarget } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the 4d6 force as the cast. The cast turns the caster (and one willing creature touched
@@ -34,7 +34,11 @@ export default class Slither extends DDBEnricherData {
       slotFreeActivity({
         name: "Squeezed Out",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Returning to normal form in a space too small: pushed to the nearest space within 50 feet, +1d6 per extra 10 feet" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Returning to normal form in a space too small: pushed to the nearest space within 50 feet, +1d6 per extra 10 feet",
+        }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

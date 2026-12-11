@@ -1,5 +1,5 @@
 import DDBEnricherData from "./DDBEnricherData";
-import { targetPatch } from "./ActivityShapes";
+import { activityActivation, specialActivation, targetPatch } from "./ActivityShapes";
 
 /**
  * Builders for any document that places a Region, whatever kind of enricher it belongs to: a
@@ -194,11 +194,10 @@ export function regionPlacer(name: string, placer: IRegionPlacer): IDDBAdditiona
       generateRange: true,
       generateDuration: Boolean(placer.duration),
       generateConsumption: false,
-      activationOverride: {
+      activationOverride: activityActivation({
         type: placer.activationType ?? "action",
-        value: null,
         condition: placer.activationCondition ?? "",
-      },
+      }),
       targetOverride: placerTarget(placer),
       rangeOverride: placerRange(placer),
       ...(placer.duration ? { durationOverride: { override: true, ...placer.duration } } : {}),
@@ -232,7 +231,7 @@ export function regionTrigger(name: string, trigger: IRegionTrigger): IDDBAdditi
       // effects it applies, which carry their own expiry or none at all
       generateDuration: true,
       durationOverride: { override: true, value: "", units: "inst" },
-      activationOverride: { type: "special", value: null, condition: trigger.condition },
+      activationOverride: specialActivation(trigger.condition),
       targetOverride: targetPatch({
         type: trigger.affects ?? "creature",
         count: "1",

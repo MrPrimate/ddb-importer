@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Brambleheart Quiver. DDB ships it as a container, but a container can hold no activities, so it
@@ -43,7 +43,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: { type: "special", value: null, condition: "Pick an arrow grown on the quiver (no action required)" },
+          activationOverride: specialActivation("Pick an arrow grown on the quiver (no action required)"),
         },
         overrides: {
           targetType: "self",
@@ -78,7 +78,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
           ],
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: "Part of the Thorn Command: centred on a point within 5 feet of the target" },
+        activationOverride: specialActivation("Part of the Thorn Command: centred on a point within 5 feet of the target"),
         rangeOverride: rangePatch({ units: "ft", value: "5" }),
         targetOverride: targetPatch({
           type: "",
@@ -94,7 +94,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
       }, {
         generateDamage: true,
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["piercing"] })],
-        activationOverride: { type: "special", value: null, condition: "Moves 5 feet in the thorn field (2d4 per 5 feet moved)" },
+        activationOverride: specialActivation("Moves 5 feet in the thorn field (2d4 per 5 feet moved)"),
         targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
       })),
     ];

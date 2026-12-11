@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Dragon Tamer Lance (The Griffon's Saddlebag: Book One): a +1 lance (DDB's bonus); you know Draconic
@@ -64,7 +64,7 @@ export default class DragonTamerLance extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Find Steed": { activation: { type: "action", value: 1, condition: DragonTamerLance.STEED_CONDITION } },
+      "Find Steed": { activation: actionActivation(DragonTamerLance.STEED_CONDITION) },
     });
   }
 }

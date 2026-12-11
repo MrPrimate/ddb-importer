@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails } from "./_ItemActivities";
-import { activitySave, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Direstone Runic Wand (The Griffon's Saddlebag: Book Two): 7 charges, regaining 1d6 + 1 at dawn.
@@ -83,18 +83,18 @@ export default class DirestoneRunicWand extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Arcane Lock": {
         dc: 15,
-        activation: { type: "action", value: 1, condition: "Locking a second object with the wand ends the spell on the first" },
+        activation: actionActivation("Locking a second object with the wand ends the spell on the first"),
       },
       "Shatter": { dc: 15 },
       "Burning Hands": { dc: 15 },
       "Heat Metal": { dc: 15 },
       "Stone Shape": {
         dc: 15,
-        activation: { type: "action", value: 1, condition: "This version can shape stone or natural metal, such as iron or silver" },
+        activation: actionActivation("This version can shape stone or natural metal, such as iron or silver"),
       },
       "Illusory Script": {
         dc: 15,
-        activation: { type: "minute", value: 1, condition: "Only on a stone or metal surface" },
+        activation: activityActivation({ type: "minute", value: 1, condition: "Only on a stone or metal surface" }),
       },
     });
   }

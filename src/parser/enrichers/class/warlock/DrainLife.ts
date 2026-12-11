@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 export default class DrainLife extends DDBEnricherData {
 
@@ -49,10 +49,7 @@ export default class DrainLife extends DDBEnricherData {
           generateRange: true,
           generateActivation: true,
           generateConsumption: true,
-          activationOverride: {
-            type: "special",
-            condition: "You hit a creature with Drain Life; you regain Hit Points equal to the damage dealt",
-          },
+          activationOverride: specialActivation("You hit a creature with Drain Life; you regain Hit Points equal to the damage dealt"),
         },
         overrides: {
           targetType: "creature",

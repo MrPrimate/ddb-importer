@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activationPatch } from "../data/ActivityShapes";
 
 export default class IrresistibleDance extends DDBEnricherData {
 
@@ -31,10 +32,10 @@ export default class IrresistibleDance extends DDBEnricherData {
         },
         overrides: {
           data: {
-            activation: {
-              override: this.is2014,
+            activation: activationPatch({
               type: "special",
-            },
+              override: this.is2014,
+            }),
           },
         },
       },

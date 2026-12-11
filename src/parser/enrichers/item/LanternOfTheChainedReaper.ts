@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { isRelicRoot, relicBonus, relicRootNote } from "./_CrookedMoonRelic";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Lantern of the Chained Reaper (The Crooked Moon Part One), a relic hooded lantern.
@@ -79,7 +80,7 @@ export default class LanternOfTheChainedReaper extends SRDSummonItem {
     setItemCastUses(this.data, { limited: ["Scorching Ray"], period: "dusk", max: "3", unlimited: ["Detect Magic"] });
     setItemCastDetails(this.data, {
       "Scorching Ray": { level: 5, attack: 11 },
-      "Detect Magic": { activation: { type: "action", value: 1, condition: "Ends early if you extinguish the light or stop holding the lantern" } },
+      "Detect Magic": { activation: actionActivation("Ends early if you extinguish the light or stop holding the lantern") },
     });
   }
 

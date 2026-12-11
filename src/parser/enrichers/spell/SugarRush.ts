@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each willing target (one more per slot level above 2nd) gets +15 feet of speed and +1 AC, and can
@@ -25,7 +25,11 @@ export default class SugarRush extends DDBEnricherData {
       slotFreeActivity({
         name: "Stomach Ache",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The spell ends, or the creature ends its turn without moving up to its walking speed" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The spell ends, or the creature ends its turn without moving up to its walking speed",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 2 } },
       }),

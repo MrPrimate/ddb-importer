@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class PowerOfTheWilds extends DDBEnricherData {
 
@@ -30,9 +30,7 @@ export default class PowerOfTheWilds extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "creature",
           }),
@@ -46,9 +44,7 @@ export default class PowerOfTheWilds extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "creature",
           }),

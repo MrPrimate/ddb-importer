@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Scorned Heart Breastplate (The Griffon's Saddlebag: Book Two): +1 AC for every two allies within 10
@@ -69,7 +70,7 @@ export default class ScornedHeartBreastplate extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Hellish Rebuke": {
-        activation: { type: "reaction", value: 1, condition: "" },
+        activation: reactionActivation(),
         dc: 15,
         level: 3,
       },

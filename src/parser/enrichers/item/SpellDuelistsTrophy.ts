@@ -6,7 +6,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spell Duelist's Trophy (Arcana Unleashed): Mage Hand at will, and Dispel Magic once per dawn as
@@ -37,7 +37,7 @@ export default class SpellDuelistsTrophy extends DDBEnricherData {
     setItemCastCharges(data, [{ spell: SpellDuelistsTrophy.DISPEL, charges: 1 }]);
     setItemCastDetails(data, {
       [SpellDuelistsTrophy.DISPEL]: {
-        activation: { type: "special", value: null, condition: "When you hit a creature with a melee spell attack, as part of that attack" },
+        activation: specialActivation("When you hit a creature with a melee spell attack, as part of that attack"),
         range: { value: "", units: "spec", special: "The creature hit by the triggering melee spell attack" },
         target: targetPatch({
           type: "creature",

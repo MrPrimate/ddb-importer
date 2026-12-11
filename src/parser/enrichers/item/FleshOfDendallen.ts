@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { activitySave, permanentDuration } from "../data/ActivityShapes";
+import { activitySave, bonusActivation, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Flesh of Dendallen (The Griffon's Saddlebag: Book One): 6 charges, 1d4 + 2 back at dusk (DDB's). A
@@ -72,6 +72,6 @@ export default class FleshOfDendallen extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    setItemCastDetails(this.data, { "False Life": { activation: { type: "bonus", value: 1, condition: FleshOfDendallen.CAST_CONDITION } } });
+    setItemCastDetails(this.data, { "False Life": { activation: bonusActivation(FleshOfDendallen.CAST_CONDITION) } });
   }
 }

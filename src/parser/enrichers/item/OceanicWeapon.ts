@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Oceanic Weapon (Tal'Dorei Campaign Setting Reborn), every weapon record ("Oceanic Dagger"): +1 (DDB's),
@@ -13,7 +14,7 @@ export default class OceanicWeapon extends DDBEnricherData {
 
   static CASTS = [{
     spell: "Water Breathing",
-    activation: { type: "action" as const, value: 1, condition: "While holding the weapon" },
+    activation: actionActivation("While holding the weapon"),
   }];
 
   /** The base firearm's enricher with water breathing on the cast's own dawn use. */

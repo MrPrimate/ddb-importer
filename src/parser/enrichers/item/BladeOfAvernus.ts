@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration } from "../data/ActivityShapes";
 
 /**
  * Blade of Avernus: a +3 longsword (DDB's modifier) that functions as a vorpal sword, so it
@@ -38,11 +38,7 @@ export default class BladeOfAvernus extends WeaponProperties {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {
       [BladeOfAvernus.RECALL]: {
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "Infernal Recall: creatures transported appear within 30 feet of the current ruler of Avernus, or in a sanctuary you designate if you rule Avernus",
-        },
+        activation: actionActivation("Infernal Recall: creatures transported appear within 30 feet of the current ruler of Avernus, or in a sanctuary you designate if you rule Avernus"),
       },
     });
   }

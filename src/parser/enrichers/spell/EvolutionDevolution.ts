@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 const ATTACK_TYPES = ["mwak", "rwak", "msak", "rsak"];
 
@@ -55,7 +55,7 @@ export default class EvolutionDevolution extends DDBEnricherData {
       slotFreeActivity({
         name: "Hardier",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition },
+        activation: activityActivation({ type: "special", value: 1, condition }),
         target: MAXIMUM_HP_TARGET,
         build: { generateHealing: true, healingPart: part("maximum") },
         overrides: { data: { sort: 2 } },
@@ -64,7 +64,11 @@ export default class EvolutionDevolution extends DDBEnricherData {
         name: "Frailer",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
         // dnd5e only brings current hit points down to the new maximum
-        activation: { type: "special", value: 1, condition: `${condition}; then set its current hit points to what they were minus the roll, and neither its maximum nor current hit points can fall below 1` },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: `${condition}; then set its current hit points to what they were minus the roll, and neither its maximum nor current hit points can fall below 1`,
+        }),
         target: MAXIMUM_HP_TARGET,
         build: { noeffect: true, generateDamage: true, damageParts: [part("maximum")] },
         overrides: { data: { sort: 3 } },

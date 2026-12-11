@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, limitedUses } from "../../data/ActivityShapes";
+import { activitySave, limitedUses, specialActivation } from "../../data/ActivityShapes";
 
 export default class PowerOfShadow extends DDBEnricherData {
 
@@ -41,7 +41,7 @@ export default class PowerOfShadow extends DDBEnricherData {
         },
         build: {
           generateActivation: true,
-          activationOverride: { type: "special", value: null, condition: "After succeeding on the Strength of the Grave save" },
+          activationOverride: specialActivation("After succeeding on the Strength of the Grave save"),
           generateConsumption: true,
           generateTarget: true,
           generateRange: true,

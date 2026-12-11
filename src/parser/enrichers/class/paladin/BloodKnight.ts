@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the transformation's effect and its Crimson
@@ -46,11 +46,7 @@ export default class BloodKnight extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "A creature within your Aura of Protection becomes Bloodied by an enemy",
-          },
+          activationOverride: specialActivation("A creature within your Aura of Protection becomes Bloodied by an enemy"),
           targetOverride: targetPatch({
             type: "self",
             count: "1",
@@ -72,11 +68,7 @@ export default class BloodKnight extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "You hit a creature with a melee attack roll using a weapon or Unarmed Strike",
-          },
+          activationOverride: specialActivation("You hit a creature with a melee attack roll using a weapon or Unarmed Strike"),
           targetOverride: targetPatch({
             type: "enemy",
             count: "",
@@ -105,11 +97,9 @@ export default class BloodKnight extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

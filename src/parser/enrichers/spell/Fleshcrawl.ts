@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the Constitution save for 8d10 Necrotic, half on a success. On a failure the target's
@@ -16,7 +16,11 @@ export default class Fleshcrawl extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         sort: 2,
-        activation: { type: "special", value: 1, condition: "When the target fails its saving throw", override: true },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "When the target fails its saving throw",
+        }),
         flags: { ddbimporter: { joinConcentration: true } },
       },
     };

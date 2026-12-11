@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, activityTarget, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, durationPatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Creating the bubble around a Large or smaller creature or object (one more bubble per slot level
@@ -54,11 +54,7 @@ export default class PolychromaticBubble extends DDBEnricherData {
             ability: ["wis"],
             calculation: "spellcasting",
           }),
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "A creature inside at the start of its turn, or outside when it targets the bubble with an attack",
-          },
+          activationOverride: specialActivation("A creature inside at the start of its turn, or outside when it targets the bubble with an attack"),
         },
         overrides: {
           noConsumeTargets: true,

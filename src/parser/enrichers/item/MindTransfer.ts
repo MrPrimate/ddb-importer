@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, specialActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Mind Transfer (Obojima: Tales from the Tall Grass): the first creature to touch you after you
@@ -36,7 +36,7 @@ export default class MindTransfer extends DDBEnricherData {
           duration: activityDuration({ units: "hour", value: "1" }),
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "special", value: null, condition: "The first creature touches you after you drink Mind Transfer" },
+        activationOverride: specialActivation("The first creature touches you after you drink Mind Transfer"),
       }),
     ];
   }

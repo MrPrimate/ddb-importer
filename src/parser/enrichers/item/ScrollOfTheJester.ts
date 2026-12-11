@@ -11,7 +11,7 @@ import {
   removeItemCasts,
   removeItemSpellListEntries,
 } from "./_ItemActivities";
-import { activityDuration, feetRange, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Scroll of the Jester: reading it ("Cast", an action) spends the scroll and is a self-enchantment
@@ -108,7 +108,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
         duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       },
     }, {
-      activationOverride: { type: "action", value: 1, condition: "" },
+      activationOverride: actionActivation(),
     });
   }
 
@@ -132,11 +132,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
       build: {
         generateSummon: true,
         generateActivation: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "When the jesters appear: each appears in a random unoccupied space within 30 feet of you, and disappears if it takes damage or is more than 120 feet from you",
-        },
+        activationOverride: specialActivation("When the jesters appear: each appears in a random unoccupied space within 30 feet of you, and disappears if it takes damage or is more than 120 feet from you"),
       },
       overrides: {
         noTemplate: true,
@@ -185,12 +181,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
       overrides: {
         ...cast.overrides,
         data: {
-          activation: {
-            type: "action",
-            value: 1,
-            condition: `Expend ${jesters} jester${jesters === 1 ? "" : "s"}; the spell can originate from you or from a jester you can see`,
-            override: true,
-          },
+          activation: actionActivation(`Expend ${jesters} jester${jesters === 1 ? "" : "s"}; the spell can originate from you or from a jester you can see`),
         },
       },
     };

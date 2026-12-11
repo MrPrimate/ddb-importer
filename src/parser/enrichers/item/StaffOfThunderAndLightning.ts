@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, bonusActivation, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Staff of Thunder and Lightning: the five properties as their own saves and damage rolls, each
@@ -31,7 +31,7 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
       generateRange: true,
       generateDamage: true,
       saveOverride: activitySave({ ability: ["dex"], dc: "17" }),
-      activationOverride: { type: "action", value: 1, condition: activationCondition },
+      activationOverride: actionActivation(activationCondition),
       damageParts: [DDBEnricherData.basicDamagePart({ number: 9, denomination: 6, types: ["lightning"] })],
       onSave: "half",
       targetOverride: targetPatch({
@@ -53,7 +53,7 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
       generateRange: true,
       generateDamage: true,
       saveOverride: activitySave({ ability: ["con"], dc: "17" }),
-      activationOverride: { type: "action", value: 1, condition: activationCondition },
+      activationOverride: actionActivation(activationCondition),
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["thunder"] })],
       onSave: "half",
       targetOverride: targetPatch({
@@ -120,11 +120,7 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
           generateDamage: true,
           generateUses: true,
           saveOverride: activitySave({ ability: ["con"], dc: "17" }),
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "Immediately after you hit with a melee attack using the staff",
-          },
+          activationOverride: bonusActivation("Immediately after you hit with a melee attack using the staff"),
           // the Lightning damage is not part of the save, only the Stunned rider is
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["lightning"] })],
           onSave: "full",
@@ -165,7 +161,7 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
           generateRange: true,
           generateUses: true,
           saveOverride: activitySave({ ability: ["con"], dc: "17" }),
-          activationOverride: { type: "special", value: null, condition: StaffOfThunderAndLightning.ON_HIT },
+          activationOverride: specialActivation(StaffOfThunderAndLightning.ON_HIT),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",
@@ -193,7 +189,7 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUses: true,
-          activationOverride: { type: "special", value: null, condition: StaffOfThunderAndLightning.ON_HIT },
+          activationOverride: specialActivation(StaffOfThunderAndLightning.ON_HIT),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["lightning"] })],
           targetOverride: targetPatch({
             type: "creature",

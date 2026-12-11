@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import FloweringBlossomRod from "./FloweringBlossomRod";
 import { itemActivity } from "./_ItemActivities";
-import { activityTarget, selfRange } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, selfRange } from "../data/ActivityShapes";
 
 /**
  * AU rod, the Somniferous stage: the Flowering rod's casts, plus a once-per-dawn puff of sleep
@@ -35,7 +35,7 @@ export default class SomniferousBlossomRod extends FloweringBlossomRod {
     const rejuvenate = FloweringBlossomRod.rejuvenatePlants();
     return [
       itemActivity("Rejuvenate Plants", DDBEnricherData.ACTIVITY_TYPES.UTILITY, rejuvenate, {
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
       }),
     ];
   }

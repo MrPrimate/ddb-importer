@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Blessed Reliquary (Grim Hollow Campaign Guide): Advantage on saving throws caused by Undead (AC5e
@@ -27,7 +27,7 @@ export default class BlessedReliquary extends DDBEnricherData {
         visibility: { identifier: classIdentifier, level: { min: level, max: null } },
       },
     }, {
-      activationOverride: { type: "special", value: null, condition: "Use your Channel Divinity one additional time: regain one use (an approximation of one more use in the pool)" },
+      activationOverride: specialActivation("Use your Channel Divinity one additional time: regain one use (an approximation of one more use in the pool)"),
     });
   }
 

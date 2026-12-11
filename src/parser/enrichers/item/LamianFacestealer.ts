@@ -8,7 +8,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Lamian Facestealer (The Griffon's Saddlebag: Book Two): a +1 dagger with 3 charges, 1d3 back at
@@ -77,7 +77,7 @@ export default class LamianFacestealer extends DDBEnricherData {
     // otherwise the check would take the thrown dagger's range
     if (check) foundry.utils.setProperty(check, "range", { value: null, units: "spec", special: "A creature inspecting you", override: true });
     setItemCastDetails(this.data, {
-      [LamianFacestealer.SPELL]: { activation: { type: "special", value: null, condition: LamianFacestealer.CAST_CONDITION } },
+      [LamianFacestealer.SPELL]: { activation: specialActivation(LamianFacestealer.CAST_CONDITION) },
     });
   }
 }

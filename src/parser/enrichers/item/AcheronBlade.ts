@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Acheron Blade (Explorer's Guide to Wildemount), one record per sword: +1 (DDB's modifiers) and
@@ -34,7 +34,7 @@ export default class AcheronBlade extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "While holding the sword" },
+        activationOverride: actionActivation("While holding the sword"),
       }),
       itemFeature(AcheronBlade.STRIKE, {
         condition: "When you hit a creature with an attack using this weapon; a creature immune to the frightened condition ignores it",

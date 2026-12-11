@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { limitedUses, specialActivation } from "../../data/ActivityShapes";
 
 /** One benefit the stone can carry: a self-enchantment profile and the actor effect it rides in. */
 interface IStoneBenefit {
@@ -151,11 +151,7 @@ export default class TransmutersStone extends DDBEnricherData {
         build: {
           generateConsumption: false,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "When you create your Transmuter's Stone",
-          },
+          activationOverride: specialActivation("When you create your Transmuter's Stone"),
         },
         overrides: {
           id: TransmutersStone.SECOND_ACTIVITY_ID,

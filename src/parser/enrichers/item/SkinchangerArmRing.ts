@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import FabledItem from "./_FabledItem";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemCast, itemUses, shippedItemSpellNames } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Skinchanger Arm Ring, a fabled ring DDB ships as one record per level ("(Lv. 13)") plus an
@@ -37,14 +37,14 @@ export default class SkinchangerArmRing extends FabledItem {
     const activities: IDDBAdditionalActivity[] = [];
     if (this.level >= 5) {
       activities.push(HoardItem.oncePerDawn(itemActivity(SkinchangerArmRing.WINGS, DDBEnricherData.ACTIVITY_TYPES.UTILITY, { noeffect: false }, {
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
         generateDuration: true,
         durationOverride: durationPatch({ units: "hour", value: "1", override: true }),
       })));
     }
     if (this.level >= 13) {
       const endurance = itemActivity(SkinchangerArmRing.BEAR, DDBEnricherData.ACTIVITY_TYPES.HEAL, { noeffect: false }, {
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
         generateHealing: true,
         healingPart: DDBEnricherData.basicDamagePart({ bonus: "2 * @details.level", types: ["temphp"] }),
       });

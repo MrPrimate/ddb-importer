@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /** One effect of a curse: the initial effect of either save result, or a stage. */
 interface ICurseEffect {
@@ -87,7 +87,11 @@ export default abstract class GrimHollowCurse extends DDBEnricherData {
       slotFreeActivity({
         name: "Successful Save Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The target succeeds on the saving throw" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target succeeds on the saving throw",
+        }),
         target: TARGET,
         build: { noeffect: this.successEffects.length === 0, generateDamage: true, damageParts: [this.successDamage] },
         overrides: { data: { sort: 2, ...(this.successEffects.length > 1 ? { midiProperties: { chooseEffects: true } } : {}) } },
@@ -96,7 +100,11 @@ export default abstract class GrimHollowCurse extends DDBEnricherData {
         ? [slotFreeActivity({
           name: "Turn Start Damage",
           type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-          activation: { type: "special", value: 1, condition: "At the start of each of the target's turns for 1 minute after a successful save" },
+          activation: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "At the start of each of the target's turns for 1 minute after a successful save",
+          }),
           target: TARGET,
           build: { noeffect: true, generateDamage: true, damageParts: [turnDamage] },
           overrides: { data: { sort: 3 } },
@@ -105,7 +113,11 @@ export default abstract class GrimHollowCurse extends DDBEnricherData {
       slotFreeActivity({
         name: "Curse Advances",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: `The curse advances a stage. Stage 1: ${this.trigger}` },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: `The curse advances a stage. Stage 1: ${this.trigger}`,
+        }),
         target: TARGET,
         overrides: { data: { sort: 4, midiProperties: { chooseEffects: true } } },
       }),

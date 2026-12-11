@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cube of Teleportation (The Griffon's Saddlebag: Book Two): 3 charges regaining 1d3 at dawn. Holding
@@ -49,7 +49,11 @@ export default class CubeOfTeleportation extends DDBEnricherData {
     setItemCastCharges(this.data, [{ spell: "Teleportation Circle", charges: 1 }]);
     setItemCastDetails(this.data, {
       "Teleportation Circle": {
-        activation: { type: "minute", value: 1, condition: "Hold a recorded face down on the ground and focus on it for 1 minute, as if concentrating on a spell: the circle forms below it using that face's sigil" },
+        activation: activityActivation({
+          type: "minute",
+          value: 1,
+          condition: "Hold a recorded face down on the ground and focus on it for 1 minute, as if concentrating on a spell: the circle forms below it using that face's sigil",
+        }),
       },
     });
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { specialRange, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Frost Giant Fork (The Griffon's Saddlebag: Book One): a +1 trident (DDB's bonus). Right after a melee
@@ -32,7 +32,7 @@ export default class FrostGiantFork extends WeaponProperties {
       }, {
         generateAttack: true,
         generateDamage: true,
-        activationOverride: { type: "bonus", value: 1, condition: "Immediately after you hit a creature with a melee attack roll using the trident: bite the same target" },
+        activationOverride: bonusActivation("Immediately after you hit a creature with a melee attack roll using the trident: bite the same target"),
         rangeOverride: specialRange("The creature you hit"),
         targetOverride: targetPatch({
           type: "creature",

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility for the minute (DDB made the extra damage the cast and the extra
@@ -31,7 +32,7 @@ export default class EntropicEmbrace extends DDBEnricherData {
       slotFreeActivity({
         name: "Touch of the Void Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition },
+        activation: activityActivation({ type: "special", value: 1, condition }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -42,7 +43,7 @@ export default class EntropicEmbrace extends DDBEnricherData {
       slotFreeActivity({
         name: "Touch of the Void Healing",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition },
+        activation: activityActivation({ type: "special", value: 1, condition }),
         build: {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "healing", scalingMode: "whole", scalingNumber: 1 }),

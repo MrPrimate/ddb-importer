@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, bonusActivation, instantDuration, limitedUses, reactionActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Rakdos Riteknife (Guildmasters' Guide to Ravnica): a +1 dagger that traps the soul of each
@@ -53,7 +53,7 @@ export default class RakdosRiteknife extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "bonus", value: 1, condition: "" },
+        activationOverride: bonusActivation(),
       }),
       itemActivity("Annihilation", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationCondition: "Immediately after you hit a creature with the dagger and deal damage, with five souls held; only a target with fewer than 75 hit points makes the save. If it dies, mark this property's use spent (it then can't be used until a long rest)",
@@ -71,7 +71,7 @@ export default class RakdosRiteknife extends DDBEnricherData {
           uses: limitedUses({ max: "1", period: "lr" }),
         },
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: "" },
+        activationOverride: reactionActivation(),
       }),
     ];
   }

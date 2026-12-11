@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Steam Harpoon (The Griffon's Saddlebag: Book Two), a +1 spear (DDB's). Once on each of your turns
@@ -27,7 +27,7 @@ export default class SteamHarpoon extends DDBEnricherData {
         generateActivation: true,
         generateConsumption: false,
         includeBaseDamage: true,
-        activationOverride: { type: "action", value: 1, condition: "Once on each of your turns, in place of one attack with the spear: the head is fired on its chain and reels back after the attack" },
+        activationOverride: actionActivation("Once on each of your turns, in place of one attack with the spear: the head is fired on its chain and reels back after the attack"),
         noeffect: true,
       },
       overrides: {

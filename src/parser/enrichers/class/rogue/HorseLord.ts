@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class HorseLord extends DDBEnricherData {
 
@@ -25,11 +25,10 @@ export default class HorseLord extends DDBEnricherData {
           generateRange: false,
           generateConsumption: false,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "minute",
             value: 1,
-            condition: "",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@classes.${this.classIdentifier("Rogue")}.levels * 2`,
             types: ["temphp"],

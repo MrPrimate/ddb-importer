@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Prismatic Spray's shape, as the official dnd5e copy builds it: one Constitution save whose 20d6
@@ -35,11 +35,7 @@ export default class OctarineSpray extends DDBEnricherData {
     return slotFreeActivity({
       name,
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-      activation: {
-        type: "special",
-        value: null,
-        condition,
-      },
+      activation: specialActivation(condition),
       target: targetPatch({
         type: "creature",
         count: "1",

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast deals 1d6 Necrotic to the caster (it can't be reduced or prevented) and starts the
@@ -30,7 +31,11 @@ export default class BloodSacrifice extends DDBEnricherData {
       slotFreeActivity({
         name: "Extra Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "You cast a spell that deals damage: one target of it, of the spell's damage type" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "You cast a spell that deals damage: one target of it, of the spell's damage type",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

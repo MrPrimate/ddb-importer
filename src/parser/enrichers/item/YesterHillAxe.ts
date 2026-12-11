@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Curse of Strahd. The axe's restricted-attack variants parse as four wordy
@@ -34,11 +35,7 @@ export default class YesterHillAxe extends DDBEnricherData {
           generateActivation: true,
           noeffect: true,
           allowCritical: false,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "You grasp the axe",
-          },
+          activationOverride: specialActivation("You grasp the axe"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               bonus: "1",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfIce extends DDBEnricherData {
 
@@ -60,7 +60,7 @@ export default class WallOfIce extends DDBEnricherData {
       slotFreeActivity({
         name: "Frigid Air Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", condition: "Moving through/starting in Frigid Air" },
+        activation: activationPatch({ type: "special", condition: "Moving through/starting in Frigid Air" }),
         target: targetPatch({
           type: "creature",
           template: {},

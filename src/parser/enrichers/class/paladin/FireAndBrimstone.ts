@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../../data/RegionBuilders";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch } from "../../data/ActivityShapes";
 
 const PUNISH = "Punish the Wicked";
 
@@ -56,7 +56,7 @@ export default class FireAndBrimstone extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: { type: "none", value: null, condition: "" },
+          activationOverride: activityActivation({ type: "none" }),
           consumptionOverride: {
             targets: [
               { type: "itemUses", target: "", value: "-1", scaling: { mode: "", formula: "" } },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * The cast is DDB's attack; a hit frightens until the start of the caster's next turn (DDB's
@@ -26,7 +27,7 @@ export default class VoidStrike extends DDBEnricherData {
       slotFreeActivity({
         name: "Repeat Bolt",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "On each of your later turns while the spell lasts" },
+        activation: actionActivation("On each of your later turns while the spell lasts"),
         build: {
           generateAttack: true,
           generateDamage: true,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /** The Magus Class cantrip: the same Psychic dice again the first time the target fails a D20 Test before the end of its next turn. */
 export default class HatefulHaunting extends DDBEnricherData {
@@ -16,7 +17,7 @@ export default class HatefulHaunting extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           partialDamageParts: [0],
-          activationOverride: { type: "special", value: null, condition: "The target first fails a D20 Test before the end of its next turn" },
+          activationOverride: specialActivation("The target first fails a D20 Test before the end of its next turn"),
         },
         overrides: {
           noeffect: true,

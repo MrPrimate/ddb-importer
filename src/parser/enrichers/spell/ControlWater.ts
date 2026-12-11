@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Control Water: the whirlpool option is the only one with a save and damage; the flood, part and redirect options share one utility.
@@ -23,11 +23,10 @@ export default class ControlWater extends DDBEnricherData {
       slotFreeActivity({
         name: "Flood, Part, or Redirect",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: {
+        activation: activityActivation({
           type: "action",
-          value: null,
           condition: "Choose one effect on each of your turns while concentrating",
-        },
+        }),
         target: null,
         build: {
           generateTarget: true,

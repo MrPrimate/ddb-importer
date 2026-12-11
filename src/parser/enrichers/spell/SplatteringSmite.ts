@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieCastActivities, hitDieHealActivities } from "./_HitDiceSpell";
 import { SELF_TARGET } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: five Hit Point Dice are spent with the slot, one cast per die size, and
@@ -20,7 +21,11 @@ export default class SplatteringSmite extends DDBEnricherData {
         name: "Regain Hit Points",
         count: 5,
         spend: false,
-        activation: { type: "special", value: 1, condition: "Once on each of your turns, you hit a creature with a Melee weapon or Unarmed Strike" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Once on each of your turns, you hit a creature with a Melee weapon or Unarmed Strike",
+        }),
         target: SELF_TARGET,
       }),
     ];

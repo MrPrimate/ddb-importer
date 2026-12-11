@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { actionActivation } from "../../data/ActivityShapes";
 
 export default class CreateMagnificentFeast extends DDBEnricherData {
 
@@ -31,11 +32,7 @@ export default class CreateMagnificentFeast extends DDBEnricherData {
           generateActivation: true,
           generateHealing: true,
           generateTarget: true,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: actionActivation(),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `2d4 + @classes.${this.classIdentifier("Cleric")}.levels`,
             types: ["healing"],

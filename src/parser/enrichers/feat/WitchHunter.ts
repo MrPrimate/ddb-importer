@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow Witch Hunter. Dodge Spells is DDB's action (see DodgeSpells). Keep Your Enemies Close
@@ -32,11 +32,7 @@ export default class WitchHunter extends DDBEnricherData {
         build: {
           generateActivation: true,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "You hit a creature that can cast spells with a melee weapon or Unarmed Strike attack",
-          },
+          activationOverride: specialActivation("You hit a creature that can cast spells with a melee weapon or Unarmed Strike attack"),
         },
         overrides: {
           targetType: "creature",

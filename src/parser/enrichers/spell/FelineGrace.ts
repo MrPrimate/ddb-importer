@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * The caster's effect gives immunity to Prone while not Incapacitated and Advantage on Dexterity
@@ -27,7 +27,7 @@ export default class FelineGrace extends DDBEnricherData {
       slotFreeActivity({
         name: "Fall Reaction",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "reaction", value: 1, condition: "You fall while the spell lasts" },
+        activation: reactionActivation("You fall while the spell lasts"),
         target: SELF_TARGET,
         build: {
           noeffect: true,

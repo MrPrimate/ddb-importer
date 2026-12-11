@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * A failed Charisma save frightens the target of the caster for the 10 minutes. It repeats the save
@@ -19,7 +19,11 @@ export default class DarkDementing extends DDBEnricherData {
       slotFreeActivity({
         name: "Repeat Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "Each time the frightened target takes damage; a success ends the effect" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Each time the frightened target takes damage; a success ends the effect",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

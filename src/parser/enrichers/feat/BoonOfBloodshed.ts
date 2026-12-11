@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 export default class BoonOfBloodshed extends DDBEnricherData {
 
@@ -21,7 +22,7 @@ export default class BoonOfBloodshed extends DDBEnricherData {
         init: { name: "Power from Pain", type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE },
         build: {
           generateActivation: true,
-          activationOverride: { type: "special", value: null, condition: "Once per turn, when you make an attack roll while Bloodied" },
+          activationOverride: specialActivation("Once per turn, when you make an attack roll while Bloodied"),
           generateConsumption: false,
           generateDamage: true,
           // the extra damage takes the attack's own type

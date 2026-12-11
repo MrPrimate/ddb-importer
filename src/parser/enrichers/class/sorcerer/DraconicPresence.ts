@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 const SAVE_ACTIVITIES = [
   { label: "Awe", status: "Charmed", id: "ddbDracPresAweSv" },
@@ -80,10 +80,7 @@ export default class DraconicPresence extends DDBEnricherData {
             ability: ["wis"],
             calculation: "spellcasting",
           }),
-          activationOverride: {
-            type: "special",
-            condition: "Hostile creature starts its turn in the aura",
-          },
+          activationOverride: specialActivation("Hostile creature starts its turn in the aura"),
           targetOverride: targetPatch({
             type: "enemy",
             count: "1",

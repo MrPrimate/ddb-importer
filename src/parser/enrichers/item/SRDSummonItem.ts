@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { findSRDItemSummon, srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { activityRange, durationPatch, rangePatch, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityRange, durationPatch, rangePatch, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Magic items that put a creature or an object on the map: figurines, bags of tricks, horns,
@@ -190,7 +190,7 @@ export default class SRDSummonItem extends DDBEnricherData {
     const cast = this.entry?.atWillCast;
     if (!cast) return;
     setItemCastUses(this.data, { unlimited: [cast.spell] });
-    setItemCastDetails(this.data, { [cast.spell]: { activation: { type: "action", value: 1, condition: cast.condition } } });
+    setItemCastDetails(this.data, { [cast.spell]: { activation: actionActivation(cast.condition) } });
   }
 
   /** The entry's utility that turns the creature back into the item. */
@@ -215,11 +215,11 @@ export default class SRDSummonItem extends DDBEnricherData {
         build: {
           generateSummon: true,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: entry.activationType ?? "action",
             value: entry.activationValue ?? 1,
             condition: entry.activationCondition ?? "",
-          },
+          }),
         },
         overrides: {
           noTemplate: true,

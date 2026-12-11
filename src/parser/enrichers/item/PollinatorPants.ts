@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { feetRange, instantDuration, permanentDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, permanentDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Pollinator Pants (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dawn (DDB's). A charge
@@ -107,7 +107,7 @@ export default class PollinatorPants extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Speak with Plants": {
-        activation: { type: "action", value: 1, condition: "Affects only plants within range that have at least one flower; you speak through gestures and dance-like steps instead of your voice" },
+        activation: actionActivation("Affects only plants within range that have at least one flower; you speak through gestures and dance-like steps instead of your voice"),
       },
     });
   }

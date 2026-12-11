@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Leonora's Throne of Indolence (Valda's Spire of Secrets: Player Pack): a Magic action and the
@@ -78,7 +78,7 @@ export default class LeonorasThroneOfIndolence extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: ["Unseen Servant"] });
     setItemCastDetails(this.data, {
       "Unseen Servant": {
-        activation: { type: "action", value: 1, condition: "Speak the throne's second command word. The servant can also conjure a spectral trumpet to announce your arrival" },
+        activation: actionActivation("Speak the throne's second command word. The servant can also conjure a spectral trumpet to announce your arrival"),
       },
     });
   }

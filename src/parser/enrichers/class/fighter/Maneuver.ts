@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, limitedUses } from "../../data/ActivityShapes";
 
 export default class Maneuver extends DDBEnricherData {
   // get addAutoAdditionalActivities() {
@@ -18,11 +18,10 @@ export default class Maneuver extends DDBEnricherData {
         generateRange: true,
         generateConsumption: false,
         generateActivation: true,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "special",
           value: 1,
-          condition: "",
-        },
+        }),
       },
       overrides: {
         targetType: "creature",

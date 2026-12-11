@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch } from "../../data/ActivityShapes";
+import { specialActivation, usesPatch } from "../../data/ActivityShapes";
 
 export default class UnwaveringMark extends DDBEnricherData {
 
@@ -24,9 +24,7 @@ export default class UnwaveringMark extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           data: {

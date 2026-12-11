@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the Temporary Hit Points as a second 2d8. They equal the necrotic damage dealt: the
@@ -24,7 +25,11 @@ export default class UmbralTendril extends DDBEnricherData {
       slotFreeActivity({
         name: "Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "The tendril hits: equal to the damage dealt (enter it as the situational bonus)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The tendril hits: equal to the damage dealt (enter it as the situational bonus)",
+        }),
         target: SELF_TARGET,
         build: {
           noeffect: true,

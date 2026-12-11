@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * A reaction to an attack about to hit, cast in one of two modes. Accelerate adds 2d6 damage of the
@@ -42,7 +42,7 @@ export default class AccelerateDecelerate extends DDBEnricherData {
         init: { name: "Decelerate", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
         build: {
           generateActivation: true,
-          activationOverride: { type: "reaction", value: 1, condition: "An attack is about to strike a creature within range" },
+          activationOverride: reactionActivation("An attack is about to strike a creature within range"),
           generateTarget: true,
           targetOverride: AccelerateDecelerate.TARGET,
           generateRoll: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this an Intelligence save with damage on the cast. There is no save: the target is
@@ -39,7 +39,7 @@ export default class BanishToTheSpaceBetweenWorlds extends DDBEnricherData {
       slotFreeActivity({
         name: "Escape Check",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "The banished creature tries to escape; a success ends the spell" },
+        activation: actionActivation("The banished creature tries to escape; a success ends the spell"),
         build: {
           noeffect: true,
           generateCheck: true,
@@ -50,7 +50,11 @@ export default class BanishToTheSpaceBetweenWorlds extends DDBEnricherData {
       slotFreeActivity({
         name: "Failed Escape Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The banished creature fails its Escape Check" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The banished creature fails its Escape Check",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

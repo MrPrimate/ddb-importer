@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, finishOwnUseCasts, itemFeature } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Cloak of the Raven (Book of Ebon Tides): Advantage on Perception checks (DDB's modifier). In dim
@@ -14,7 +15,7 @@ export default class CloakOfTheRaven extends DDBEnricherData {
 
   static CASTS = [{
     spell: "Daylight",
-    activation: { type: "action" as TActivationCost, value: 1, condition: "In dim light or sunlight, cast as a readied action; you can then carry the light into darkness" },
+    activation: actionActivation("In dim light or sunlight, cast as a readied action; you can then carry the light into darkness"),
   }];
 
   override get stopDefaultActivity(): boolean {

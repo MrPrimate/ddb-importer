@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRange, activityRoll, activitySave, feetRange, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, activitySave, feetRange, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -34,7 +34,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         generateTarget: true,
         includeBaseDamage: false,
         damageParts: parts,
-        activationOverride: { type: "special", value: null, condition },
+        activationOverride: specialActivation(condition),
         // measured from where the die came to rest, not from the thrower
         rangeOverride: specialRange(range),
         targetOverride: targetPatch({ type: "creature", count: "1", override: true }),

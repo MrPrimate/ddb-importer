@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, itemProperty, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Silken Spite, an Arm of the Betrayers (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -71,7 +71,7 @@ export default class SilkenSpite extends WeaponProperties {
     setItemCastUses(data, { limited: SilkenSpite.SPELLS, period: "dawn" });
     setItemCastDetails(data, Object.fromEntries(SilkenSpite.SPELLS.map((spell) => [
       spell,
-      { dc: this.stage >= 2 ? 17 : 15, activation: { type: "action", value: 1, condition: "While holding the rapier" } },
+      { dc: this.stage >= 2 ? 17 : 15, activation: actionActivation("While holding the rapier") },
     ])));
   }
 

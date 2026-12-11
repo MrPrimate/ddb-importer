@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast dresses a willing creature (DDB made it a Wisdom save). Elegant Flair (a Charisma D20 Test
@@ -34,7 +34,11 @@ export default class MandysMarvelousDress extends DDBEnricherData {
       slotFreeActivity({
         name: "Glamorous Ward",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature that can see the wearer attacks it; a failure misses, a success makes it immune until the spell ends" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature that can see the wearer attacks it; a failure misses, a success makes it immune until the spell ends",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

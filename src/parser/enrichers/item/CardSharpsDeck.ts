@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Card Sharp's Deck (The Book of Many Things): Deadly Deal, an action: a ranged spell attack with
@@ -36,7 +36,7 @@ export default class CardSharpsDeck extends DDBEnricherData {
   /** The cast, DDB's item spell or the one read from the description: once per dawn at 3rd level, DC 15. */
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { limited: [CardSharpsDeck.SPELL] });
-    setItemCastDetails(this.data, { [CardSharpsDeck.SPELL]: { dc: 15, level: 3, activation: { type: "action", value: 1, condition: "Shuffle the deck" } } });
+    setItemCastDetails(this.data, { [CardSharpsDeck.SPELL]: { dc: 15, level: 3, activation: actionActivation("Shuffle the deck") } });
   }
 
   /** A trinket's proficiency (0) would drop the proficiency bonus from Deadly Deal's spell attack. */

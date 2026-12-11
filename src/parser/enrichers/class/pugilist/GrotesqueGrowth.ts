@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch } from "../../data/ActivityShapes";
 
 export default class GrotesqueGrowth extends DDBEnricherData {
 
@@ -37,11 +37,9 @@ export default class GrotesqueGrowth extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           chatFlavor: "You must take a level of Exhaustion (no action required by you) to restore your use of Grotesque Growth.",
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

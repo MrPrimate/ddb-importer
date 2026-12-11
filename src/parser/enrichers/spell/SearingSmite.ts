@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, specialActivation } from "../data/ActivityShapes";
 
 export default class SearingSmite extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -54,7 +54,7 @@ export default class SearingSmite extends DDBEnricherData {
           ],
           noeffect: true,
           noSpellslot: true,
-          activationOverride: { type: "special", condition: "Start of the creatures turn" },
+          activationOverride: specialActivation("Start of the creatures turn"),
         },
         overrides: {
           data: {

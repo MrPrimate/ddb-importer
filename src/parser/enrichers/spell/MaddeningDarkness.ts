@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class MaddeningDarkness extends DDBEnricherData {
 
@@ -27,10 +27,10 @@ export default class MaddeningDarkness extends DDBEnricherData {
       slotFreeActivity({
         name: "Ongoing Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "Starts its turn in the sphere",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

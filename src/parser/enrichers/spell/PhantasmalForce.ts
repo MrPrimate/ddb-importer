@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Phantasmal Force: the save creates the phantasm; its damage lands on the believer each turn and a creature can Study it to see through it. DDB folds the damage into the save roll.
@@ -19,11 +19,7 @@ export default class PhantasmalForce extends DDBEnricherData {
       slotFreeActivity({
         name: "Phantasm Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: {
-          type: "special",
-          value: null,
-          condition: "Once per turn while the target believes the phantasm is real",
-        },
+        activation: specialActivation("Once per turn while the target believes the phantasm is real"),
         target: targetPatch({
           type: "creature",
           count: "1",
@@ -46,11 +42,7 @@ export default class PhantasmalForce extends DDBEnricherData {
       slotFreeActivity({
         name: "Study",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: {
-          type: "special",
-          value: null,
-          condition: "A creature takes the Study action to examine the illusion",
-        },
+        activation: specialActivation("A creature takes the Study action to examine the illusion"),
         target: targetPatch({
           type: "creature",
           count: "1",

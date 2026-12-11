@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class EventHorizon extends DDBEnricherData {
 
@@ -50,10 +50,7 @@ export default class EventHorizon extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, type: "force" }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Hostile creature starts its turn in the sphere",
-          },
+          activationOverride: specialActivation("Hostile creature starts its turn in the sphere"),
           targetOverride: targetPatch({
             type: "enemy",
             count: "1",

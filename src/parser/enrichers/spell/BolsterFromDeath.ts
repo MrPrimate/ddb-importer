@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Bolster from Death (D&D Beyond Drops, December 2026). Casting grants the caster 15 Temporary Hit
@@ -40,7 +41,7 @@ export default class BolsterFromDeath extends DDBEnricherData {
       slotFreeActivity({
         name: "Bolstered Attacks",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: null, condition: "Once per round, when you hit a creature with an attack roll" },
+        activation: specialActivation("Once per round, when you hit a creature with an attack roll"),
         build: {
           generateDamage: true,
           allowCritical: true,

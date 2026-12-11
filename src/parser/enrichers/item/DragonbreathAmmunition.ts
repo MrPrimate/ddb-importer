@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * Dragonbreath Ammunition (The Griffon's Saddlebag: Book Two): when you take the Attack action and
@@ -39,11 +39,7 @@ export default class DragonbreathAmmunition extends DDBEnricherData {
         duration: instantDuration(),
       },
     }, {
-      activationOverride: {
-        type: "special",
-        value: null,
-        condition: `When you take the Attack action and make a ranged weapon attack, fire the ${metal.toLowerCase()} ammunition at a point you can see within range instead: it explodes, destroying it, into a ${size}-foot ${shape === "line" ? "5-foot-wide line" : "cone"} in the direction it was fired`,
-      },
+      activationOverride: specialActivation(`When you take the Attack action and make a ranged weapon attack, fire the ${metal.toLowerCase()} ammunition at a point you can see within range instead: it explodes, destroying it, into a ${size}-foot ${shape === "line" ? "5-foot-wide line" : "cone"} in the direction it was fired`),
       rangeOverride: specialRange("A point within the weapon's range"),
       targetOverride: {
         override: true,

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, specialActivation } from "../../data/ActivityShapes";
 
 export default class QuiveringPalm extends DDBEnricherData {
 
@@ -54,11 +54,7 @@ export default class QuiveringPalm extends DDBEnricherData {
           generateRange: true,
           generateConsumption: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "When you hit a creature with an Unarmed Strike; the vibrations last until the end of your next Long Rest",
-          },
+          activationOverride: specialActivation("When you hit a creature with an Unarmed Strike; the vibrations last until the end of your next Long Rest"),
         },
         overrides: {
           targetType: "creature",

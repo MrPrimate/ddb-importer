@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodHunter from "./_BloodHunter";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Shared behaviour for the Blood Hunter's Blood Curses.
@@ -39,11 +40,7 @@ export default class _BloodCurse extends _BloodHunter {
         generateActivation: true,
         generateTarget: true,
         generateDamage: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: _BloodCurse.AMPLIFY_CONDITION,
-        },
+        activationOverride: specialActivation(_BloodCurse.AMPLIFY_CONDITION),
         damageParts: [
           DDBEnricherData.basicDamagePart({
             customFormula: _BloodCurse.DIE,

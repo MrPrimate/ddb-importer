@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * Taking the form is a self-enchantment whose riders are the form's effect and Umbral Retaliation,
@@ -45,11 +45,7 @@ export default class UmbralForm extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "A creature you can see hits you with a melee attack",
-          },
+          activationOverride: reactionActivation("A creature you can see hits you with a melee attack"),
         },
         overrides: {
           id: UmbralForm.RETALIATION_ID,

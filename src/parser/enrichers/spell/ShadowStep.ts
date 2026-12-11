@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { selfRange } from "../data/ActivityShapes";
+import { activityActivation, selfRange } from "../data/ActivityShapes";
 
 /**
  * The cast opens the spell for the minute; each step is a slot-free teleport of up to 60 feet from
@@ -29,7 +29,11 @@ export default class ShadowStep extends DDBEnricherData {
       slotFreeActivity({
         name: "Shadow Step",
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
-        activation: { type: "special", value: 1, condition: "Starting your turn in dim light or darkness, to dim light or darkness; uses your movement for the turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Starting your turn in dim light or darkness, to dim light or darkness; uses your movement for the turn",
+        }),
         target: { ...SELF_TARGET, affects: { count: "1", type: "self" } },
         build: {
           noeffect: true,

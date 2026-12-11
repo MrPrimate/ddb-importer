@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieCastActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll, activitySave } from "../data/ActivityShapes";
+import { activityActivation, activityRoll, activitySave, bonusActivation } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -23,7 +23,7 @@ export default class CreepingDeath extends DDBEnricherData {
       slotFreeActivity({
         name: "Bonus Action Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "bonus", value: 1, condition: "While the spell lasts" },
+        activation: bonusActivation("While the spell lasts"),
         target: TARGET,
         build: {
           noeffect: true,
@@ -36,7 +36,11 @@ export default class CreepingDeath extends DDBEnricherData {
       slotFreeActivity({
         name: "Threshold Increase",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "After the Bonus Action save: add the roll on a failure, half on a success" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "After the Bonus Action save: add the roll on a failure, half on a success",
+        }),
         target: TARGET,
         build: {
           noeffect: true,

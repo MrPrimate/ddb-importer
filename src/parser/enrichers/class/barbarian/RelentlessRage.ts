@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, limitedUses } from "../../data/ActivityShapes";
 
 export default class RelentlessRage extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -34,11 +34,10 @@ export default class RelentlessRage extends DDBEnricherData {
           generateActivation: true,
           generateDamage: false,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
-            condition: "",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: this.is2014 ? "1" : `@classes.${this.classIdentifier("Barbarian")}.levels * 2`,
             type: "healing",

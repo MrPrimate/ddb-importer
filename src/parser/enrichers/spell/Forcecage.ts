@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Forcecage: the cage and the solid box are the two shapes; the parser keeps the Charisma save for teleporting out.
@@ -22,11 +22,10 @@ export default class Forcecage extends DDBEnricherData {
           noConcentration: true,
           noeffect: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-            value: null,
             condition: "20-foot cube of bars",
-          },
+          }),
           targetOverride: targetPatch({
             type: "creature",
             count: "",
@@ -50,11 +49,10 @@ export default class Forcecage extends DDBEnricherData {
           noConcentration: true,
           noeffect: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-            value: null,
             condition: "10-foot cube of solid force",
-          },
+          }),
           targetOverride: targetPatch({
             type: "creature",
             count: "",

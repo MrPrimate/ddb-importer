@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Wickerbone Behemoth: a bonus action and a Wild Shape use turn you into a behemoth for 10 minutes
@@ -46,7 +46,11 @@ export default class WickerboneBehemoth extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: { type: "special", value: 1, condition: "A creature damages you with an attack (each creature of your choice within 5 feet)" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "A creature damages you with an attack (each creature of your choice within 5 feet)",
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: `(1 + min(1, floor(@classes.${this.classIdentifier("Druid")}.levels / 10)))d4`, types: ["piercing"] })],
         },
         overrides: { id: WickerboneBehemoth.SPLINTER_ID, targetType: "creature", noConsumeTargets: true, noTemplate: true },

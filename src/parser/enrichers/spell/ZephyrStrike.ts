@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activationPatch } from "../data/ActivityShapes";
 
 /**
  * The bonus-action cast puts the caster in the wind for the minute (no opportunity attacks from
@@ -27,7 +28,7 @@ export default class ZephyrStrike extends DDBEnricherData {
       slotFreeActivity({
         name: "Wind Strike",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", condition: "Once: the weapon attack you gave advantage hits" },
+        activation: activationPatch({ type: "special", condition: "Once: the weapon attack you gave advantage hits" }),
         target: null,
         build: {
           generateDamage: true,
@@ -42,7 +43,10 @@ export default class ZephyrStrike extends DDBEnricherData {
       slotFreeActivity({
         name: "Zephyr Speed",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", condition: "Once: after the weapon attack you gave advantage, hit or miss" },
+        activation: activationPatch({
+          type: "special",
+          condition: "Once: after the weapon attack you gave advantage, hit or miss",
+        }),
         target: null,
         build: {
           generateTarget: true,

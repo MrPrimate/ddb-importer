@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Up to four creatures on the ground make the Dexterity save: a failure takes 3d10 Piercing and is
@@ -37,7 +37,11 @@ export default class OsseousImpalement extends DDBEnricherData {
       slotFreeActivity({
         name: "Impaled Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "At the start of each of an impaled creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of an impaled creature's turns",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -48,7 +52,7 @@ export default class OsseousImpalement extends DDBEnricherData {
       slotFreeActivity({
         name: "Break Free",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "An impaled creature; a success breaks the spike and frees it" },
+        activation: actionActivation("An impaled creature; a success breaks the spike and frees it"),
         build: {
           noeffect: true,
           generateCheck: true,

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class VascularCorruptionAura extends DDBEnricherData {
 
@@ -47,10 +47,7 @@ export default class VascularCorruptionAura extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "necrotic" }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Hostile creature with blood enters the aura or starts its turn there (skip bloodless creatures)",
-          },
+          activationOverride: specialActivation("Hostile creature with blood enters the aura or starts its turn there (skip bloodless creatures)"),
           targetOverride: targetPatch({
             type: "enemy",
             count: "1",

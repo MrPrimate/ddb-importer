@@ -1,6 +1,6 @@
 import { logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, selfRange, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, activitySave, durationPatch, rangePatch, selfRange, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 interface IBitingMenaceTier {
   /** Fixed rider activity id, named by the enchantment profile of the same tier. */
@@ -118,7 +118,7 @@ export default class VerminCompanions extends DDBEnricherData {
         generateRange: true,
         generateTarget: true,
         generateDuration: true,
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
         durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         ...(wildShape
           ? {}
@@ -181,11 +181,7 @@ export default class VerminCompanions extends DDBEnricherData {
         generateTarget: true,
         generateRange: true,
         generateDuration: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "After you summon your swarm familiar, enchant its Bites",
-        },
+        activationOverride: specialActivation("After you summon your swarm familiar, enchant its Bites"),
         targetOverride: targetPatch({ type: "object", count: "1", override: true }),
         rangeOverride: rangePatch({ units: "spec", value: null, special: "Your swarm familiar" }),
         durationOverride: durationPatch({ units: "perm", value: "", special: "Until the familiar disappears" }),
@@ -214,7 +210,7 @@ export default class VerminCompanions extends DDBEnricherData {
       },
       build: {
         generateActivation: true,
-        activationOverride: { type: "special", value: null, condition },
+        activationOverride: specialActivation(condition),
         generateConsumption: false,
         generateDamage: true,
         damageParts,
@@ -250,11 +246,7 @@ export default class VerminCompanions extends DDBEnricherData {
       },
       build: {
         generateActivation: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "While the swarm is not Incapacitated and its Speed is above 0",
-        },
+        activationOverride: specialActivation("While the swarm is not Incapacitated and its Speed is above 0"),
         generateConsumption: false,
         generateDuration: true,
         durationOverride: durationPatch({ units: "perm", value: "", special: "" }),

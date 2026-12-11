@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Amulet of the Planes: the DC 15 Intelligence (Arcana) check to plane shift. The plane shift cast
@@ -24,7 +25,7 @@ export default class AmuletOfThePlanes extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Plane Shift": {
-        activation: { type: "special", value: null, condition: "After a successful DC 15 check with the amulet" },
+        activation: specialActivation("After a successful DC 15 check with the amulet"),
       },
     });
   }

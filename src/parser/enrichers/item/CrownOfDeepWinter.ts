@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Crown of Deep Winter (The Griffon's Saddlebag: Book One): Resistance to cold damage (DDB's). Once per
@@ -32,7 +32,7 @@ export default class CrownOfDeepWinter extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Fire Shield": { activation: { type: "action", value: 1, condition: "The chill shield only" } },
+      "Fire Shield": { activation: actionActivation("The chill shield only") },
     });
   }
 }

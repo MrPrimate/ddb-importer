@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Shadow Domain (World of Warcraft) and the WoW Priest's Shadow Specialization: when a creature
@@ -44,11 +44,11 @@ export default class DevouringPlague extends DDBEnricherData {
           generateTarget: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "Equal to the Necrotic damage dealt (enter it as the situational bonus)",
-          },
+          }),
           targetOverride: targetPatch({
             type: "self",
             override: true,

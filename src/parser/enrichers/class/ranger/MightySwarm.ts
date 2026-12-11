@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Mighty Swarm (Swarmkeeper, 2014). The Gathered Swarm damage increase is handled by that
@@ -41,11 +41,7 @@ export default class MightySwarm extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "After your Gathered Swarm moves you",
-          },
+          activationOverride: specialActivation("After your Gathered Swarm moves you"),
         },
         overrides: {
           targetType: "self",

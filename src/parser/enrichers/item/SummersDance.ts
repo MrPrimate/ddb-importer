@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Summer's Dance (Tal'Dorei Campaign Setting Reborn): a +1 scimitar (DDB's) with 3 charges, regaining 1
@@ -13,7 +14,7 @@ export default class SummersDance extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: SummersDance.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {
-      [SummersDance.SPELL]: { activation: { type: "bonus", value: 1, condition: "While wielding the scimitar" } },
+      [SummersDance.SPELL]: { activation: bonusActivation("While wielding the scimitar") },
     });
   }
 

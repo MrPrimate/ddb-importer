@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Charisma save (4d10 Psychic, half on a success): a failure is Incapacitated until
@@ -30,7 +30,11 @@ export default class SkaldicScolding extends DDBEnricherData {
       slotFreeActivity({
         name: "Failed by 5 or More",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The creature failed the save by 5 or more" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The creature failed the save by 5 or more",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 2 } },
       }),

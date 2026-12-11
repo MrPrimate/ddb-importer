@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Eternal Slayer (The Griffon's Saddlebag: Book Two), every sword record and the root: +2 and an extra
@@ -44,7 +45,7 @@ export default class EternalSlayer extends WeaponProperties {
           generateConsumption: false,
           includeBaseDamage: true,
           damageParts: parts,
-          activationOverride: { type: "action", value: 1, condition: "Attacking an aberration or fiend: the extra fire and slashing damage is doubled" },
+          activationOverride: actionActivation("Attacking an aberration or fiend: the extra fire and slashing damage is doubled"),
           noeffect: true,
         },
         overrides: {

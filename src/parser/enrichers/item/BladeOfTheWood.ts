@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Blade of the Wood and its sword records (Humblewood Campaign Setting): +1 (DDB's), 2 charges
@@ -21,7 +22,7 @@ export default class BladeOfTheWood extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Spike Growth": {
         range: { value: "", units: "self" },
-        activation: { type: "action", value: 1, condition: BladeOfTheWood.CONDITION },
+        activation: actionActivation(BladeOfTheWood.CONDITION),
       },
     });
   }

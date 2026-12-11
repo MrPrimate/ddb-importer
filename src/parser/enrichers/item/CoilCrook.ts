@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { objectFormTransform, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Coil Crook (The Griffon's Saddlebag: Book One): a bonus action and command word loosen the staff
@@ -34,7 +35,7 @@ export default class CoilCrook extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Rope Trick": { activation: { type: "action", value: 1, condition: "While holding the staff, which is the spell's rope" } },
+      "Rope Trick": { activation: actionActivation("While holding the staff, which is the spell's rope") },
     });
   }
 }

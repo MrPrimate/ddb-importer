@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, itemProperty, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Pyxis of Pandemonium (Mythic Odysseys of Theros). Touching it for a minute grants a short rest's
@@ -97,7 +97,7 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
       spell,
       {
         dc: 17,
-        activation: { type: "special", value: null, condition: `The vessel casts it, calamity ${condition}` },
+        activation: specialActivation(`The vessel casts it, calamity ${condition}`),
         ...(PyxisOfPandemonium.AROUND_VESSEL.includes(spell)
           ? { range: { value: "", units: "self" as TDistanceUnit }, target: around }
           : spell === "Insect Plague" ? swarm : { range: { value: "120", units: "ft" as TDistanceUnit } }),

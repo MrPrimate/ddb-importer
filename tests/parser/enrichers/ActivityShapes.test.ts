@@ -1,21 +1,27 @@
 import { describe, expect, it } from "vitest";
 import {
+  actionActivation,
+  activationPatch,
+  activityActivation,
   activityDuration,
   durationPatch,
   activityRange,
   activityRoll,
   activitySave,
   activityTarget,
+  bonusActivation,
   creatureTarget,
   feetRange,
   instantDuration,
   limitedUses,
   permanentDuration,
   rangePatch,
+  reactionActivation,
   rollPatch,
   savePatch,
   selfRange,
   selfTarget,
+  specialActivation,
   specialDuration,
   specialRange,
   targetPatch,
@@ -60,6 +66,41 @@ describe("ActivityShapes durations", () => {
 
   it("activityDuration can leave the block to a spell's own duration", () => {
     expect(activityDuration({ units: "hour", value: "1", override: false })).toHaveProperty("override", false);
+  });
+});
+
+describe("ActivityShapes activations", () => {
+  it("activityActivation defaults value to null and condition to empty, and owns the block", () => {
+    expect(activityActivation({ type: "minute", value: 10 })).toEqual({
+      type: "minute", value: 10, condition: "", override: true,
+    });
+    expect(activityActivation({ type: "bonus", condition: "While raging", override: false })).toEqual({
+      type: "bonus", value: null, condition: "While raging", override: false,
+    });
+  });
+
+  it("the action, bonus and reaction shorthands cost one", () => {
+    expect(actionActivation()).toEqual({ type: "action", value: 1, condition: "", override: true });
+    expect(bonusActivation("After you attack")).toEqual({
+      type: "bonus", value: 1, condition: "After you attack", override: true,
+    });
+    expect(reactionActivation("When you are hit")).toEqual({
+      type: "reaction", value: 1, condition: "When you are hit", override: true,
+    });
+  });
+
+  it("specialActivation has no cost", () => {
+    expect(specialActivation("When you hit a creature")).toEqual({
+      type: "special", value: null, condition: "When you hit a creature", override: true,
+    });
+    expect(specialActivation()).toEqual({ type: "special", value: null, condition: "", override: true });
+  });
+
+  it("activationPatch writes only the fields given", () => {
+    expect(activationPatch({ type: "special", condition: "Start of each turn" })).toEqual({
+      type: "special", condition: "Start of each turn",
+    });
+    expect(activationPatch({ override: true, value: undefined })).toEqual({ override: true });
   });
 });
 

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast gives the target the Help action's benefit until the start of the caster's next turn;
@@ -24,7 +25,11 @@ export default class ResilientFriendship extends DDBEnricherData {
       slotFreeActivity({
         name: "Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "The helped creature succeeds by the start of your next turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The helped creature succeeds by the start of your next turn",
+        }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * A creature that fails the Strength save is Restrained until the spell ends (DDB gave the condition
@@ -22,7 +23,7 @@ export default class Overgrow extends DDBEnricherData {
       slotFreeActivity({
         name: "Wrest Free",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "A creature tries to wrest an entangled object out of the vines" },
+        activation: actionActivation("A creature tries to wrest an entangled object out of the vines"),
         build: {
           noeffect: true,
           generateCheck: true,

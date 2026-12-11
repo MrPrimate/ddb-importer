@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast grants a 60 ft flying speed and, under AC5e, Advantage on the initial save against an
@@ -27,11 +27,7 @@ export default class FreedomOfTheWinds extends DDBEnricherData {
       slotFreeActivity({
         name: "Teleport",
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
-        activation: {
-          type: "reaction",
-          value: 1,
-          condition: "You are targeted by a spell or attack; the spell then ends",
-        },
+        activation: reactionActivation("You are targeted by a spell or attack; the spell then ends"),
         target: targetPatch({
           type: "self",
           count: "1",

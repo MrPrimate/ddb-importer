@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast turns the caster invisible for the hour rather than rolling the first attack's damage.
@@ -28,11 +29,11 @@ export default class AmbushPrey extends DDBEnricherData {
       slotFreeActivity({
         name: "Extra Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "Your first attack while invisible against a target unaware of you; the attack ends the spell",
-        },
+        }),
         build: {
           generateDamage: true,
           allowCritical: true,

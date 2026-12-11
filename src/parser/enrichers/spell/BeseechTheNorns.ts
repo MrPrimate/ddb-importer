@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Beseech the Norns: one activity per Norn (Uror returns a creature to life at 1 HP, Verthandi
@@ -66,10 +66,7 @@ export default class BeseechTheNorns extends DDBEnricherData {
         build: {
           noSpellslot: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            condition: "Casting the spell again before finishing a Long Rest",
-          },
+          activationOverride: specialActivation("Casting the spell again before finishing a Long Rest"),
         },
         overrides: {
           noConsumeTargets: true,

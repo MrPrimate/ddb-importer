@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Northlands Lightning Mastery, the "Thor's Fury" DDB action: after dealing Lightning damage with a
@@ -31,7 +32,7 @@ export default class ThorsFury extends DDBEnricherData {
         generateConsumption: true,
         generateTarget: true,
         generateActivation: true,
-        activationOverride: { type: "special", value: 1, condition },
+        activationOverride: activityActivation({ type: "special", value: 1, condition }),
       },
       overrides: { targetType: "creature", addItemConsume: true },
     };

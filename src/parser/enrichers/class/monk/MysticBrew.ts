@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, limitedUses, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Mystic Brew (Warrior of Mystic Brews, World of Warcraft; the WoW Monk's Brewmaster): a magical
@@ -79,7 +79,7 @@ export default class MysticBrew extends DDBEnricherData {
         generateActivation: true,
         generateTarget: true,
         generateConsumption: false,
-        activationOverride: { type: "special", value: 1, condition: "You drink the beverage" },
+        activationOverride: activityActivation({ type: "special", value: 1, condition: "You drink the beverage" }),
         targetOverride: targetPatch({ type: "self", override: true }),
       },
     };
@@ -96,7 +96,11 @@ export default class MysticBrew extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "You create a magical beverage" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "You create a magical beverage",
+          }),
           targetOverride: targetPatch({ type: "self", override: true }),
         },
         overrides: {
@@ -112,7 +116,7 @@ export default class MysticBrew extends DDBEnricherData {
           generateDamage: true,
           generateSave: true,
           generateConsumption: false,
-          activationOverride: { type: "action", value: 1, condition: "" },
+          activationOverride: actionActivation(),
           targetOverride: targetPatch({
             type: "creature",
             template: { contiguous: false, type: "cone", size: "30", units: "ft" },
@@ -129,7 +133,11 @@ export default class MysticBrew extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "You drink the beverage; choose two damage types" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "You drink the beverage; choose two damage types",
+          }),
           targetOverride: targetPatch({ type: "self", override: true }),
         },
         overrides: {
@@ -144,7 +152,7 @@ export default class MysticBrew extends DDBEnricherData {
           generateTarget: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "You regain Hit Points" },
+          activationOverride: activityActivation({ type: "special", value: 1, condition: "You regain Hit Points" }),
           targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: `1${this.#die}.die`, types: ["healing"] }),
         },

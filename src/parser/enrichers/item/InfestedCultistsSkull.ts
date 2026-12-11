@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import {
   itemCantripAttack, itemText, itemUses, removeItemCasts, removeItemSpellListEntries, setItemCastCharges, setItemCastDetails,
 } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Infested Cultist's Skull: 7 petals, 1d4 regrown at dawn, and the skull crumbles when the last is
@@ -62,7 +63,7 @@ export default class InfestedCultistsSkull extends DDBEnricherData {
   // the necrotic attack replaces the guiding bolt cast
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: "Blight", charges: 1, dc: 16 }]);
-    setItemCastDetails(this.data, { Blight: { activation: { type: "action", value: 1, condition: InfestedCultistsSkull.LAST_PETAL } } });
+    setItemCastDetails(this.data, { Blight: { activation: actionActivation(InfestedCultistsSkull.LAST_PETAL) } });
     const attack = Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})
       .find((activity) => activity.type === "attack" && activity.name === InfestedCultistsSkull.GUIDING_BOLT);
     if (attack) foundry.utils.setProperty(attack, "activation.condition", InfestedCultistsSkull.LAST_PETAL);

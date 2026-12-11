@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, bonusActivation, durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Dolorous Tolling is the primary save: a 30 ft emanation, Wisdom save or 3d10 psychic plus a
@@ -98,11 +98,7 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
           generateTarget: true,
           generateDuration: true,
           generateUses: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "Create a doll (Animated Armor stat block) from a 5-foot Cube of wood, clay or stone within 10 feet",
-          },
+          activationOverride: bonusActivation("Create a doll (Animated Armor stat block) from a 5-foot Cube of wood, clay or stone within 10 feet"),
           durationOverride: durationPatch({ units: "minute", value: "10", special: "" }),
           usesOverride: limitedUses({
             max: "1",
@@ -132,11 +128,7 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
           generateUses: true,
           includeBaseDamage: false,
           onSave: "half",
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "Bloodied creatures only; a creature that fails by 5 or more drops to 0 Hit Points",
-          },
+          activationOverride: actionActivation("Bloodied creatures only; a creature that fails by 5 or more drops to 0 Hit Points"),
           saveOverride: activitySave({
             ability: ["con"],
             dc: "19",

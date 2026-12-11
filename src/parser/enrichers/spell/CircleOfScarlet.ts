@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieDamageActivities } from "./_HitDiceSpell";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: four Hit Point Dice are spent with the slot, and each creature in the
@@ -20,7 +21,11 @@ export default class CircleOfScarlet extends DDBEnricherData {
       slotFreeActivity({
         name: "Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "Creatures fail the saving throw against the spell" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Creatures fail the saving throw against the spell",
+        }),
         target: SELF_TARGET,
         build: {
           noeffect: true,

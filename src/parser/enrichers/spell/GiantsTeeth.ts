@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /** The crushing damage, stepping with the slot as described below. */
 const CRUSH_DAMAGE = "(2 + floor((@item.level - 3) / 2) + floor(@item.level / 7))d(10 - 2 * floor(@item.level / 7))";
@@ -33,7 +34,11 @@ export default class GiantsTeeth extends DDBEnricherData {
       slotFreeActivity({
         name: "Crushing Teeth",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "At the start of each of the target's turns while it is Grappled by the teeth" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of the target's turns while it is Grappled by the teeth",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

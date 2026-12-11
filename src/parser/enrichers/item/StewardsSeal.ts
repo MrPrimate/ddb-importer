@@ -1,5 +1,6 @@
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { finishOwnUseCasts } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Steward's Seal, a Seal of Drakkenheim (Dungeons of Drakkenheim): mage hand, prestidigitation,
@@ -20,7 +21,7 @@ export default class StewardsSeal extends SealOfDrakkenheim {
   static CASTS = [
     ...StewardsSeal.AT_WILL.map((spell) => ({ spell, atWill: true })),
     ...StewardsSeal.DAWN.map((spell) => ({ spell })),
-  ].map((cast) => ({ ...cast, activation: { type: "action" as const, value: 1, condition: StewardsSeal.ABILITY } }));
+  ].map((cast) => ({ ...cast, activation: actionActivation(StewardsSeal.ABILITY) }));
 
   override async cleanup(): Promise<void> {
     finishOwnUseCasts(this, StewardsSeal.CASTS);

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityActivation, limitedUses } from "../data/ActivityShapes";
 
 export default class OrbOfSorcery extends DDBEnricherData {
 
@@ -25,7 +25,7 @@ export default class OrbOfSorcery extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: { type: "none", value: null, condition: "Use with Sorcerous Reservoir" },
+          activationOverride: activityActivation({ type: "none", condition: "Use with Sorcerous Reservoir" }),
         },
         overrides: {
           targetType: "self",

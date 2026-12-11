@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, permanentDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, permanentDuration, specialActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * Pharazorthok Sprout (Grim Hollow Campaign Guide): a Magic action plants it in your space, and
@@ -42,11 +42,7 @@ export default class PharazorthokSprout extends SRDSummonItem {
       ...summon,
       build: {
         ...summon.build,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "The sprout is left in the ground for 1 minute: it uproots itself and becomes a Roper that is Hostile to you and your allies (the sprout is gone: delete it once the Roper is placed)",
-        },
+        activationOverride: specialActivation("The sprout is left in the ground for 1 minute: it uproots itself and becomes a Roper that is Hostile to you and your allies (the sprout is gone: delete it once the Roper is placed)"),
       },
       overrides: {
         ...summon.overrides,

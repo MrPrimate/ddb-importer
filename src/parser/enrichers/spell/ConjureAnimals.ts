@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 export default class ConjureAnimals extends DDBEnricherData {
 
@@ -49,11 +49,7 @@ export default class ConjureAnimals extends DDBEnricherData {
       slotFreeActivity({
         name: "Pack Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: {
-          type: "special",
-          value: null,
-          condition: "A creature within 10 feet of the pack",
-        },
+        activation: specialActivation("A creature within 10 feet of the pack"),
         target: targetPatch({
           type: "creature",
           count: "1",

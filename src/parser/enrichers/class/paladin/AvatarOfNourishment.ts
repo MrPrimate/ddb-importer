@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * Becoming the avatar is a self-enchantment whose riders are its Restoration, Temp HP and
@@ -71,11 +71,11 @@ export default class AvatarOfNourishment extends DDBEnricherData {
           generateTarget: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "At the start of each of your turns",
-          },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: "max(@abilities.cha.mod, 1)",
@@ -99,11 +99,11 @@ export default class AvatarOfNourishment extends DDBEnricherData {
           generateTarget: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "At the start of each of your turns",
-          },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: "max(@abilities.cha.mod, 1)",
@@ -128,11 +128,7 @@ export default class AvatarOfNourishment extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           chatFlavor: "Grant the creature resistance to that damage.",
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "When a creature within 30 feet of you takes damage",
-          },
+          activationOverride: reactionActivation("When a creature within 30 feet of you takes damage"),
           rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
         },
         overrides: {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * A failed Dexterity save deals 2d8 Fire and 2d8 Necrotic or Radiant (chosen at the cast; DDB had
@@ -31,7 +32,11 @@ export default class ConsumingPyre extends DDBEnricherData {
       slotFreeActivity({
         name: "Lingering Flames",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The start of each of the burning creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of the burning creature's turns",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

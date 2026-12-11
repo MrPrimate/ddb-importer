@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, weaponRange } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Delerium-Forged weapons (Dungeons of Drakkenheim): +2 and a spellcasting focus (DDB's). Attacking
@@ -28,7 +29,7 @@ export default class DeleriumForgedWeapon extends WeaponProperties {
         generateRange: false,
         generateTarget: false,
         attackData: { ability: "spellcasting" },
-        activationOverride: { type: "action", value: 1, condition: "Use your spellcasting ability modifier for the attack and damage rolls" },
+        activationOverride: actionActivation("Use your spellcasting ability modifier for the attack and damage rolls"),
       }),
       itemProperty("Contaminating Critical", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], formula: "15" },

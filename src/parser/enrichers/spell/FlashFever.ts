@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation, reactionActivation } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" }, template: {} };
 
@@ -36,7 +37,11 @@ export default class FlashFever extends DDBEnricherData {
       slotFreeActivity({
         name: "Fever Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "At the start of each of the target's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of the target's turns",
+        }),
         target: TARGET,
         build: { noeffect: true, generateDamage: true, damageParts: [FlashFever.feverDamage()] },
         overrides: { data: { sort: 2 } },
@@ -44,7 +49,7 @@ export default class FlashFever extends DDBEnricherData {
       slotFreeActivity({
         name: "Fever Reaction",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "reaction", value: 1, condition: "At the start of the target's turn" },
+        activation: reactionActivation("At the start of the target's turn"),
         target: TARGET,
         build: {
           noeffect: true,
@@ -57,7 +62,11 @@ export default class FlashFever extends DDBEnricherData {
       slotFreeActivity({
         name: "Fever Breaks",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The target fails three of the saves; the spell then ends" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target fails three of the saves; the spell then ends",
+        }),
         target: TARGET,
         build: {
           noeffect: true,

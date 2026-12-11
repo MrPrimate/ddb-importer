@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activitySave } from "../../data/ActivityShapes";
 
 /**
  * Trapper: the augment chosen after a long rest retaliates when a nearby creature hits you in melee,
@@ -16,7 +16,7 @@ export default class BoobyTrap extends DDBEnricherData {
         generateTarget: true,
         generateActivation: true,
         generateDamage: true,
-        activationOverride: { type: "special", value: 1, condition },
+        activationOverride: activityActivation({ type: "special", value: 1, condition }),
         damageParts: [DDBEnricherData.basicDamagePart({ number, denomination, types: [damageType] })],
       },
       overrides: { targetType: "creature", noConsumeTargets: true, noTemplate: true },
@@ -33,7 +33,7 @@ export default class BoobyTrap extends DDBEnricherData {
         generateSave: true,
         generateDamage: true,
         generateRange: true,
-        activationOverride: { type: "special", value: 1, condition },
+        activationOverride: activityActivation({ type: "special", value: 1, condition }),
         damageParts: [DDBEnricherData.basicDamagePart({ number, denomination, types: [damageType] })],
       },
       overrides: {

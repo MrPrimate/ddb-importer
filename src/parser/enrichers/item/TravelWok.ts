@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import FryingPan from "./FryingPan";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Travel Wok (Obojima: Tales from the Tall Grass): a +1 Frying Pan dealing an extra 1d4 Fire damage
@@ -27,11 +27,7 @@ export default class TravelWok extends FryingPan {
           duration: activityDuration({ units: "hour", value: "1" }),
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "Each creature that eats food cooked in the wok within an hour of cooking; the temporary hit points last 1 hour",
-        },
+        activationOverride: specialActivation("Each creature that eats food cooked in the wok within an hour of cooking; the temporary hit points last 1 hour"),
       }),
     ];
   }

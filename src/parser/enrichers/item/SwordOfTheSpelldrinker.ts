@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import { reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Sword of the Spelldrinker (The Griffon's Saddlebag: Book One): a +3 longsword with 2 charges, 1d2 back
@@ -26,11 +27,7 @@ export default class SwordOfTheSpelldrinker extends WeaponProperties {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       Counterspell: {
-        activation: {
-          type: "reaction",
-          value: 1,
-          condition: SwordOfTheSpelldrinker.COUNTER,
-        },
+        activation: reactionActivation(SwordOfTheSpelldrinker.COUNTER),
       },
     });
   }

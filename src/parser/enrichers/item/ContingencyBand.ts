@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Contingency Band (The Griffon's Saddlebag: Book Two): the ring holds up to 3 consumed healing
@@ -49,7 +49,7 @@ export default class ContingencyBand extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: `Immediately after you take damage while wearing the ring: speak its command word and gain the healing of a stored potion of ${grade.toLowerCase()}` },
+        activationOverride: reactionActivation(`Immediately after you take damage while wearing the ring: speak its command word and gain the healing of a stored potion of ${grade.toLowerCase()}`),
       });
       // the name stub alone gives Superior and Supreme the same id
       return { ...release, init: { ...release.init!, id: utils.namedIDStub(grade, { prefix: "ddbBand" }) } };

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityActivation, activityRoll } from "../data/ActivityShapes";
 
 /** The table rolls target nothing, so they place no copy of the spell's area. */
 const NO_TARGET: I5eActivityTarget = { override: true, affects: {}, template: {} };
@@ -27,7 +27,11 @@ export default class WeaveEntanglement extends DDBEnricherData {
       slotFreeActivity({
         name: "Spellcasting Check",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "special", value: 1, condition: "A creature in the area tries to cast a spell of 1st level or higher" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature in the area tries to cast a spell of 1st level or higher",
+        }),
         overrides: {
           data: {
             sort: 2,
@@ -47,7 +51,7 @@ export default class WeaveEntanglement extends DDBEnricherData {
       slotFreeActivity({
         name: "Wild Weave",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The Spellcasting Check fails" },
+        activation: activityActivation({ type: "special", value: 1, condition: "The Spellcasting Check fails" }),
         target: NO_TARGET,
         build: {
           generateRoll: true,
@@ -58,7 +62,11 @@ export default class WeaveEntanglement extends DDBEnricherData {
       slotFreeActivity({
         name: "Effect Ends Roll",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "At initiative count 20 of each round, for each ongoing additional effect" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At initiative count 20 of each round, for each ongoing additional effect",
+        }),
         target: NO_TARGET,
         build: {
           generateRoll: true,

@@ -3,7 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { fabledLevel } from "./_FabledItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The Grave Blade, a fabled longsword DDB ships as one record per level ("(Lv. 9)") plus an
@@ -41,11 +41,7 @@ export default class TheGraveBlade extends WeaponProperties {
     const activities: IDDBAdditionalActivity[] = [];
     if (this.level >= 5) {
       activities.push(HoardItem.oncePerDawn(HoardItem.withDuration(itemActivity("Refuse to Fall", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {}, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "You are reduced to 0 hit points but not killed outright: drop to 1 hit point instead. If a creature dealt the damage, you have advantage on attack rolls against it for 1 minute",
-        },
+        activationOverride: specialActivation("You are reduced to 0 hit points but not killed outright: drop to 1 hit point instead. If a creature dealt the damage, you have advantage on attack rolls against it for 1 minute"),
       }))));
     }
     if (this.level >= 13) {
@@ -56,11 +52,7 @@ export default class TheGraveBlade extends WeaponProperties {
     }
     if (this.level >= 17) {
       activities.push(HoardItem.oncePerDawn(HoardItem.withDuration(itemActivity("Compel Death", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {}, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "You hit a creature that has 50 hit points or fewer: compel it to die",
-        },
+        activationOverride: specialActivation("You hit a creature that has 50 hit points or fewer: compel it to die"),
       }))));
     }
     return activities;

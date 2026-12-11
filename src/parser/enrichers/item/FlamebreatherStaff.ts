@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Flamebreather Staff (The Griffon's Saddlebag: Book Two): an extra 1d4 fire on a hit (DDB's). Once per
@@ -22,7 +23,7 @@ export default class FlamebreatherStaff extends WeaponProperties {
     setItemCastDetails(this.data, {
       [FlamebreatherStaff.SPELL]: {
         dc: 13,
-        activation: { type: "action", value: 1, condition: "While holding the staff, speak its command word: a gout of flame from its end" },
+        activation: actionActivation("While holding the staff, speak its command word: a gout of flame from its end"),
       },
     });
   }

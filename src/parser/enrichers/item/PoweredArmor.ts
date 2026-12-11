@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRoll, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, bonusActivation, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Powered Armor (Lost Laboratory of Kwalish): +1 AC, Strength 18 and Advantage on death saves
@@ -49,7 +49,7 @@ export default class PoweredArmor extends DDBEnricherData {
       ...overrides,
       activationCondition: `One energy cell charge, or 5 hit points instead${overrides.activationCondition ? `; ${overrides.activationCondition}` : ""}`,
     }, {
-      activationOverride: { type: "bonus", value: 1, condition: "" },
+      activationOverride: bonusActivation(),
       ...build,
     });
   }

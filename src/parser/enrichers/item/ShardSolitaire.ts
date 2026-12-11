@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemProperty, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration } from "../data/ActivityShapes";
 
 interface IShardSpell {
   spell: string;
@@ -91,7 +91,7 @@ export default class ShardSolitaire extends DDBEnricherData {
     setItemCastCharges(this.data, ShardSolitaire.ALL_SPELLS.map(({ spell, charges }) => ({ spell, charges, dc: 16 })));
     setItemCastDetails(this.data, Object.fromEntries(ShardSolitaire.ALL_SPELLS.map(({ spell, note }) => [spell, {
       dc: 16,
-      activation: { type: "action", value: 1, condition: note ?? "" },
+      activation: actionActivation(note ?? ""),
     }])));
   }
 

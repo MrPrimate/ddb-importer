@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch } from "../data/ActivityShapes";
+import { activitySave, bonusActivation, durationPatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Axe of the Galloping Headsman: +1 Rare, +2 Very Rare, +3 Legendary, each tier adding properties.
@@ -108,11 +108,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             generateActivation: true,
             generateConsumption: false,
             generateTarget: true,
-            activationOverride: {
-              type: "special",
-              value: null,
-              condition: "When you hit a creature with the axe (no action required)",
-            },
+            activationOverride: specialActivation("When you hit a creature with the axe (no action required)"),
             targetOverride: this.creatureTarget,
           },
           overrides: {
@@ -136,11 +132,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             generateConsumption: false,
             generateTarget: true,
             saveOverride: activitySave({ ability: ["cha"], dc: `${16 + this.bonus}` }),
-            activationOverride: {
-              type: "bonus",
-              value: 1,
-              condition: "Hold the blade to a creature's neck; on a failure you learn something it feels guilty about. Immune for 24 hours after.",
-            },
+            activationOverride: bonusActivation("Hold the blade to a creature's neck; on a failure you learn something it feels guilty about. Immune for 24 hours after."),
             targetOverride: this.creatureTarget,
           },
           overrides: {
@@ -166,11 +158,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             generateConsumption: false,
             generateTarget: true,
             saveOverride: activitySave({ ability: ["str"], dc: "19" }),
-            activationOverride: {
-              type: "bonus",
-              value: 1,
-              condition: "Once during your turn, immediately after you hit a creature with the axe",
-            },
+            activationOverride: bonusActivation("Once during your turn, immediately after you hit a creature with the axe"),
             targetOverride: this.creatureTarget,
           },
           overrides: {
@@ -189,11 +177,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             generateConsumption: false,
             generateTarget: true,
             damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["fire"] })],
-            activationOverride: {
-              type: "special",
-              value: null,
-              condition: "On a Critical Hit with the axe",
-            },
+            activationOverride: specialActivation("On a Critical Hit with the axe"),
             targetOverride: this.creatureTarget,
           },
           overrides: {
@@ -214,11 +198,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             generateConsumption: false,
             generateTarget: true,
             saveOverride: activitySave({ ability: ["con"], dc: "10" }),
-            activationOverride: {
-              type: "special",
-              value: null,
-              condition: "The Critical Hit left the creature with 20 or fewer Hit Points; on a failure it dies",
-            },
+            activationOverride: specialActivation("The Critical Hit left the creature with 20 or fewer Hit Points; on a failure it dies"),
             targetOverride: this.creatureTarget,
           },
           overrides: {

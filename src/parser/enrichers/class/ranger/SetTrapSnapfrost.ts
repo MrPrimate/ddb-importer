@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Snapfrost (Magical)". Same split as Miasma:
@@ -58,10 +58,7 @@ export default class SetTrapSnapfrost extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           noSpellslot: true,
-          activationOverride: {
-            type: "special",
-            condition: "The trap is triggered",
-          },
+          activationOverride: specialActivation("The trap is triggered"),
           targetOverride: {
             override: true,
             affects: {

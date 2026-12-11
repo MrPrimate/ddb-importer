@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Helm of Devil Command: 3 charges, 1 to cast dominate monster (save DC 21) on a devil; the spell
@@ -24,7 +25,7 @@ export default class HelmOfDevilCommand extends DDBEnricherData {
     setItemCastDetails(data, {
       [HelmOfDevilCommand.SPELL]: {
         dc: 21,
-        activation: { type: "action", value: 1, condition: "Devils only: against any other creature the spell fails and the charge is wasted" },
+        activation: actionActivation("Devils only: against any other creature the spell fails and the charge is wasted"),
       },
     });
   }

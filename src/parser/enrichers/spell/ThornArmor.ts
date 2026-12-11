@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast grants the 3d6 Temporary Hit Points (DDB scaled them by "2d6 + 2" per slot level; the spell
@@ -25,7 +25,11 @@ export default class ThornArmor extends DDBEnricherData {
       slotFreeActivity({
         name: "Retaliation",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "A creature hits the target with a melee attack roll while the spell lasts" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature hits the target with a melee attack roll while the spell lasts",
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

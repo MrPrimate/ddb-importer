@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activitySave } from "../../data/ActivityShapes";
 
 export default class HagsVisageParalyzingGaze extends DDBEnricherData {
 
@@ -33,7 +33,11 @@ export default class HagsVisageParalyzingGaze extends DDBEnricherData {
           generateActivation: true,
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: `@classes.${this.classIdentifier("Warlock")}.levels`, types: ["necrotic"] })],
-          activationOverride: { type: "special", value: 1, condition: "The creature succeeds on its save" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "The creature succeeds on its save",
+          }),
         },
       },
     ];

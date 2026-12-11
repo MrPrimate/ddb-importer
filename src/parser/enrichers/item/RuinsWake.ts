@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, unrestrictedDamageParts } from "./_ItemActivities";
-import { feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses, reactionActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ruin's Wake, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -58,7 +58,7 @@ export default class RuinsWake extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: "You are hit by a melee attack: attack the attacker with Advantage" },
+        activationOverride: reactionActivation("You are hit by a melee attack: attack the attacker with Advantage"),
         rangeOverride: feetRange("5"),
         targetOverride: targetPatch({
           type: "creature",
@@ -87,7 +87,7 @@ export default class RuinsWake extends DDBEnricherData {
               duration: instantDuration(),
             },
           }, {
-            activationOverride: { type: "special", value: null, condition: "You reduce a creature to 0 hit points with an attack from the spear: add the damage you dealt as a situational bonus" },
+            activationOverride: specialActivation("You reduce a creature to 0 hit points with an attack from the spear: add the damage you dealt as a situational bonus"),
           }),
         ]
         : []),

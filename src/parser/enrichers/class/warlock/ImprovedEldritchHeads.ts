@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * The Many: spend an eldritch head (Eldritch Heads' uses) for 2d6 + Charisma Temporary Hit Points as a
@@ -14,7 +15,7 @@ export default class ImprovedEldritchHeads extends DDBEnricherData {
         generateConsumption: true,
         generateTarget: true,
         generateActivation: true,
-        activationOverride: { type: "special", value: 1, condition },
+        activationOverride: activityActivation({ type: "special", value: 1, condition }),
       },
       overrides: { targetSelf: true, addItemConsume: true, itemConsumeTargetName: "eldritch-heads" },
     };

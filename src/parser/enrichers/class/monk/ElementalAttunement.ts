@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class ElementalAttunement extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -81,10 +81,7 @@ export default class ElementalAttunement extends DDBEnricherData {
               ability: ["str"],
               calculation: "wis",
             }),
-            activationOverride: {
-              type: "special",
-              condition: "You deal Elemental Strike damage",
-            },
+            activationOverride: specialActivation("You deal Elemental Strike damage"),
           },
           overrides: {
             id: "ddbElementStriSa",

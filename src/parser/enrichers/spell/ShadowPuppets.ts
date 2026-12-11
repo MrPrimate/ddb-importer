@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * The cast animates the target's shadow (a marker effect for the concentration). Its attack is a
@@ -63,7 +63,7 @@ export default class ShadowPuppets extends DDBEnricherData {
       slotFreeActivity({
         name: "Save vs Incapacitation",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The shadow's attack hits" },
+        activation: activityActivation({ type: "special", value: 1, condition: "The shadow's attack hits" }),
         target: ShadowPuppets.TARGET,
         build: {
           generateSave: true,

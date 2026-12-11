@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import NorthlandsHoney from "./_NorthlandsHoney";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Honey of the Hive Warden (Northlands Worldbook): Resistance to Poison for 1 hour, and once in that
@@ -27,7 +28,7 @@ export default class HoneyOfTheHiveWarden extends NorthlandsHoney {
   override get castDetails(): NorthlandsHoney["castDetails"] {
     return {
       dc: 15,
-      activation: { type: "action", value: 1, condition: "Once while the honey lasts. The swarm is bees that deal Poison damage instead of Piercing damage" },
+      activation: actionActivation("Once while the honey lasts. The swarm is bees that deal Poison damage instead of Piercing damage"),
     };
   }
 

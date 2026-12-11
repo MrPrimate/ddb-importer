@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activationPatch } from "../../data/ActivityShapes";
 
 export default class BeastsOfIllOmen extends DDBEnricherData {
 
@@ -14,9 +15,9 @@ export default class BeastsOfIllOmen extends DDBEnricherData {
       itemConsumeTargetName: "Sorcery Points",
       itemConsumeValue: 3,
       data: {
-        activation: {
+        activation: activationPatch({
           override: true,
-        },
+        }),
         spell: {
           spellbook: true,
           properties: ["material"],
@@ -31,11 +32,11 @@ export default class BeastsOfIllOmen extends DDBEnricherData {
         duplicate: true,
         overrides: {
           data: {
-            activation: {
-              override: true,
+            activation: activationPatch({
               type: "minute",
               value: 1,
-            },
+              override: true,
+            }),
             spell: {
               spellbook: true,
               properties: ["concentration", "material"],

@@ -1,6 +1,6 @@
 import SRDSummonItem from "./SRDSummonItem";
 import { setItemCastDetails } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { actionActivation, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Eaglereign (The Griffon's Saddlebag: Book One): an hour focusing on the glove summons a giant eagle
@@ -35,7 +35,7 @@ export default class Eaglereign extends SRDSummonItem {
       ]);
     }
     setItemCastDetails(this.data, {
-      "Find Familiar": { activation: { type: "action", value: 1, condition: Eaglereign.FAMILIAR_CONDITION } },
+      "Find Familiar": { activation: actionActivation(Eaglereign.FAMILIAR_CONDITION) },
     });
   }
 }

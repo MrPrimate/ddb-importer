@@ -1,6 +1,6 @@
 import { DDBCompendiumFolders, DDBItemImporter, utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, rollPatch } from "../../data/ActivityShapes";
+import { bonusActivation, limitedUses, rollPatch } from "../../data/ActivityShapes";
 
 interface IElixirDetail {
   roll: string;
@@ -293,11 +293,7 @@ export default class ExperimentalElixir extends DDBEnricherData {
           generateConsumption: true,
           consumeItem: true,
           noeffect: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
         },
         overrides: {
           noTemplate: true,

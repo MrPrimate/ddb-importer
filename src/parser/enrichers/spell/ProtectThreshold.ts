@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast wards a portal for 10 minutes (DDB made the guardian's save the cast). A creature trying
@@ -39,7 +39,11 @@ export default class ProtectThreshold extends DDBEnricherData {
       slotFreeActivity({
         name: "Eldritch Guardian",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature attempts to pass through the warded portal" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature attempts to pass through the warded portal",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

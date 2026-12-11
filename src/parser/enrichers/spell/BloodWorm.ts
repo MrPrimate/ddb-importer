@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this a Constitution save with damage on the cast. There is no save on the cast: the
@@ -40,7 +40,11 @@ export default class BloodWorm extends DDBEnricherData {
       slotFreeActivity({
         name: "Parasite Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Once per turn, a creature hits the infected target with a weapon attack" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Once per turn, a creature hits the infected target with a weapon attack",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -54,7 +58,11 @@ export default class BloodWorm extends DDBEnricherData {
       slotFreeActivity({
         name: "Attacker Healing",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "The attacker regains the Parasite Damage dealt (enter it as the situational bonus)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The attacker regains the Parasite Damage dealt (enter it as the situational bonus)",
+        }),
         build: {
           noeffect: true,
           generateHealing: true,

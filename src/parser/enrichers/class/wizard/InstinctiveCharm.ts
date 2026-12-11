@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Enchanter (AU 2024) level 10: the DDB reaction save is kept as built, and the once-per-long-rest
@@ -26,7 +27,7 @@ export default class InstinctiveCharm extends Generic {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: { type: "special", value: null, condition: "After casting an Enchantment spell with a spell slot" },
+          activationOverride: specialActivation("After casting an Enchantment spell with a spell slot"),
         },
         overrides: {
           targetType: "self",

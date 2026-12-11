@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Heavy Golem Armor (The Griffon's Saddlebag: Book Two): Strength 19 (DDB's effect) and Medium size
@@ -39,7 +39,7 @@ export default class HeavyGolemArmor extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       Haste: {
-        activation: { type: "bonus", value: 1, condition: "Speak the command word: the armor moves more rapidly" },
+        activation: bonusActivation("Speak the command word: the armor moves more rapidly"),
         ignoreProperties: ["concentration"],
         range: { value: "", units: "self" },
         target: targetPatch({

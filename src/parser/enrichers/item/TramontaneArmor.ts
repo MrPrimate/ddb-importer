@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The nine AU Tramontane armours share one enricher; the +1 AC modifier is DDB's. Activating the
@@ -54,7 +54,7 @@ export default class TramontaneArmor extends DDBEnricherData {
           generateConsumption: false,
           // either skill escapes a grapple, each with its own ability
           checkOverride: { ability: "", associated: ["ath", "acr"], dc: { calculation: "", formula: "15" } },
-          activationOverride: { type: "action", value: 1, condition: "A creature Grappled by the tendrils" },
+          activationOverride: actionActivation("A creature Grappled by the tendrils"),
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst" }),
         },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, reactionActivation, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Demon Hunter (World of Warcraft: the Ranger option and the WoW Demon Hunter): the soul fragment pool
@@ -37,11 +37,11 @@ export default class SoulFragments extends DDBEnricherData {
           generateSave: true,
           generateDamage: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "Once on each of your turns, in place of one attack of the Attack action",
-          },
+          }),
           targetOverride: targetPatch({
             type: "creature",
             template: { contiguous: false, type: "radius", size: "10", units: "ft" },
@@ -65,7 +65,11 @@ export default class SoulFragments extends DDBEnricherData {
           generateTarget: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "When a creature fails its save against Soul Cleave" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "When a creature fails its save against Soul Cleave",
+          }),
           targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@abilities.wis.mod", types: ["healing"] }),
         },
@@ -81,7 +85,7 @@ export default class SoulFragments extends DDBEnricherData {
             template: { contiguous: false, type: "", size: "", units: "" },
             override: true,
           }),
-          activationOverride: { type: "reaction", value: 1, condition: "When an enemy you can see within 30 feet of you dies" },
+          activationOverride: reactionActivation("When an enemy you can see within 30 feet of you dies"),
         },
         overrides: {
           addItemConsume: true,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { attunementCheck, dropAutoChanges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Seven Cryptical Books of Hsan (Cthulhu by Torchlight): attuned by a DC 20 Intelligence (Religion)
@@ -43,7 +44,7 @@ export default class SevenCrypticalBooksOfHsan extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Gate": {
-        activation: { type: "action", value: 1, condition: "The gate opens to the next location the books describe: the second when cast again there, and from the seventh back to where you first used it" },
+        activation: actionActivation("The gate opens to the next location the books describe: the second when cast again there, and from the seventh back to where you first used it"),
       },
     });
     for (const activity of Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {

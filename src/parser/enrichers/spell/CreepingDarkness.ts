@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, activityTarget, savePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, savePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The mass fills up to three 10-foot cubes of difficult terrain. Nothing is rolled as it appears:
@@ -40,7 +40,11 @@ export default class CreepingDarkness extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature in the area at the start of its turn, or one the darkness moves into" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature in the area at the start of its turn, or one the darkness moves into",
+        }),
         target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: {}, override: true }),
         build: {
           generateSave: true,
@@ -56,7 +60,11 @@ export default class CreepingDarkness extends DDBEnricherData {
       slotFreeActivity({
         name: "Escape",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "special", value: 1, condition: "A restrained creature uses its action to free itself" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A restrained creature uses its action to free itself",
+        }),
         build: {
           noeffect: true,
           generateCheck: true,

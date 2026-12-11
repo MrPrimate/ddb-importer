@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The reaction's Wisdom save lets the caster pick Fumble (a dropped object, text) or Prat Fall
@@ -24,7 +24,11 @@ export default class Blunder extends DDBEnricherData {
       slotFreeActivity({
         name: "Prat Fall",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The attacker failed the save and you choose Prat Fall rather than Fumble" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The attacker failed the save and you choose Prat Fall rather than Fumble",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 2 } },
       }),

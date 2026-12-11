@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastSpellName, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Sage's Signet (The Book of Many Things), the root and its six signets (the hint): augury as an
@@ -47,7 +48,7 @@ export default class SagesSignet extends DDBEnricherData {
     const all = Object.values(SagesSignet.SIGNETS).flat();
     setItemCastUses(this.data, { limited: [SagesSignet.AUGURY, ...all] });
     // the ring casts augury as an action, not the spell's minute
-    setItemCastDetails(this.data, { [SagesSignet.AUGURY]: { activation: { type: "action", value: 1, condition: "While wearing the ring" } } });
+    setItemCastDetails(this.data, { [SagesSignet.AUGURY]: { activation: actionActivation("While wearing the ring") } });
     for (const activity of Object.values(this.data.system?.activities ?? {}) as I5eActivity[]) {
       if (activity.type === "cast" && all.includes(itemCastSpellName(activity))) foundry.utils.setProperty(activity, "spell.ability", "int");
     }

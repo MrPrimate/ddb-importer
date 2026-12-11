@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Thorn of Kren: +2 to attack and damage rolls with unarmed strikes and natural melee weapons
@@ -38,7 +38,7 @@ export default class TheThornOfKren extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "action", value: 1, condition: "Or as a Bonus Action on each of your turns" },
+          activationOverride: actionActivation("Or as a Bonus Action on each of your turns"),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

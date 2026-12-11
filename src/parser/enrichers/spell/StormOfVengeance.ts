@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The storm's later rounds happen on the caster's later turns while concentration holds, so each
@@ -45,7 +45,7 @@ export default class StormOfVengeance extends DDBEnricherData {
           onSave: "half",
         } : {}),
         generateActivation: true,
-        activationOverride: { type: "special", value: null, condition },
+        activationOverride: specialActivation(condition),
         noeffect: true,
       },
     };

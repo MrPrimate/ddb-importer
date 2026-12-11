@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Spelleater Tome (Heliana's Guide to Monster Hunting: Part 1): DDB's 8 charges (1d4 + 4 at dawn) and
@@ -50,11 +50,7 @@ export default class SpelleaterTome extends DDBEnricherData {
         addConsumptionScalingMax: this.rare ? "5" : "2",
         data: { duration: instantDuration() },
       }, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: `While holding the book, cast a spell stored in it (${challenge}), spending charges equal to its level (1 for a cantrip)`,
-        },
+        activationOverride: specialActivation(`While holding the book, cast a spell stored in it (${challenge}), spending charges equal to its level (1 for a cantrip)`),
       }),
     ];
     if (this.rare) {

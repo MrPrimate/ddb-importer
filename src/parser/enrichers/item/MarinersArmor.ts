@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Mariner's Armor, every armor record: a swim speed equal to walking speed while worn (DDB's
@@ -27,7 +27,7 @@ export default class MarinersArmor extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "special", value: null, condition: "You start your turn underwater with 0 Hit Points" },
+          activationOverride: specialActivation("You start your turn underwater with 0 Hit Points"),
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["healing"] }),
           targetOverride: targetPatch({ type: "self", count: "", choice: false, special: "" }),
         },

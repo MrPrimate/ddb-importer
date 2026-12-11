@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, ongoingTrigger } from "./_SpellRegions";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. The 15-foot emanation follows the caster and rolls its
@@ -35,7 +36,7 @@ export default class Lifesink extends DDBEnricherData {
       slotFreeActivity({
         name: "Regain Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: null, condition: "Start of your turn: add 1 for each creature in the emanation" },
+        activation: specialActivation("Start of your turn: add 1 for each creature in the emanation"),
         target: SELF_TARGET,
         build: {
           generateHealing: true,

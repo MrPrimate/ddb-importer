@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class PowerSurge extends DDBEnricherData {
 
@@ -73,11 +74,11 @@ export default class PowerSurge extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "Once per turn",
-          },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)`,

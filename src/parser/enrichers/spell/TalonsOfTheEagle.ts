@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility with Advantage on Dexterity checks and saves (DDB made the talon
@@ -31,7 +31,7 @@ export default class TalonsOfTheEagle extends DDBEnricherData {
       slotFreeActivity({
         name: "Talon Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "Magic action: move up to your Speed, then attack" },
+        activation: actionActivation("Magic action: move up to your Speed, then attack"),
         build: {
           generateAttack: true,
           generateDamage: true,

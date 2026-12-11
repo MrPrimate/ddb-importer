@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Orlassk's Reach: dominate monster on an Aberration once per dawn (the item's use), and a touch
@@ -31,11 +31,7 @@ export default class OrlassksReach extends DDBEnricherData {
           }),
         },
       }, {
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "Question the stones in the area about the past day; talk with an earth elemental or Petrified creature there",
-        },
+        activationOverride: actionActivation("Question the stones in the area about the past day; talk with an earth elemental or Petrified creature there"),
         generateTarget: false,
       }),
     ];
@@ -45,7 +41,7 @@ export default class OrlassksReach extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: ["Flesh to Stone"] });
     setItemCastDetails(this.data, {
       "Flesh to Stone": {
-        activation: { type: "special", value: null, condition: "Any creature you touch with the stone fingertips, whether you will it or not" },
+        activation: specialActivation("Any creature you touch with the stone fingertips, whether you will it or not"),
         range: { value: "", units: "touch" },
         duration: durationPatch({ units: "minute", value: "1", special: "You can't end it early", concentration: false }),
         // dnd5e 6.0 keeps a cast spell's concentration under a duration override
@@ -53,7 +49,7 @@ export default class OrlassksReach extends DDBEnricherData {
         dc: 18,
       },
       "Dominate Monster": {
-        activation: { type: "action", value: 1, condition: "An Aberration only" },
+        activation: actionActivation("An Aberration only"),
         dc: 18,
       },
     });

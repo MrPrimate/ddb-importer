@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Whirling Weapons (The Griffon's Saddlebag: Book Two), every weapon record (the name hint) and the
@@ -35,11 +35,7 @@ export default class WhirlingWeapons extends WeaponProperties {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: {
-          type: "bonus",
-          value: 1,
-          condition: "When you take the Attack action and attack with this weapon held in one hand: another attack with it. With a different whirling weapon in each hand, attack once with each. With the Two-Weapon Fighting fighting style, add your ability modifier to the damage as a situational bonus when it is positive (a negative one is already included)",
-        },
+        activationOverride: bonusActivation("When you take the Attack action and attack with this weapon held in one hand: another attack with it. With a different whirling weapon in each hand, attack once with each. With the Two-Weapon Fighting fighting style, add your ability modifier to the damage as a situational bonus when it is positive (a negative one is already included)"),
         // the weapon's own reach or thrown range
         generateRange: false,
         targetOverride: targetPatch({

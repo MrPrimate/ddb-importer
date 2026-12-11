@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, limitedUses, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Enchantment Breaker (The Griffon's Saddlebag: Book One): when a spell restores your Hit Points, a
@@ -40,11 +40,7 @@ export default class EnchantmentBreaker extends DDBEnricherData {
           roll: activityRoll({ formula: "1d4", name: "Days Until Reuse" }),
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: {
-          type: "reaction",
-          value: 1,
-          condition: "You fail a save against an Enchantment spell: you and your allies within 10 feet the spell targeted reroll the save. The use returns after the rolled number of days (by hand)",
-        },
+        activationOverride: reactionActivation("You fail a save against an Enchantment spell: you and your allies within 10 feet the spell targeted reroll the save. The use returns after the rolled number of days (by hand)"),
         targetOverride: targetPatch({
           type: "ally",
           count: "",

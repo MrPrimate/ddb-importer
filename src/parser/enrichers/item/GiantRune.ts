@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * The giant rune items whose properties include a spell (Orb of the Stein Rune, Pennant of the Vind
@@ -143,7 +143,7 @@ export default class GiantRune extends DDBEnricherData {
       .filter((activity) => activity.type === "cast")
       .map((activity) => itemCastSpellName(activity));
     setItemCastUses(this.data, { limited: casts, period: "sr" });
-    const bonus = { activation: { type: "bonus" as const, value: 1, condition: "" } };
+    const bonus = { activation: bonusActivation() };
     setItemCastDetails(this.data, { "Meld into Stone": bonus, "Levitate": bonus });
   }
 

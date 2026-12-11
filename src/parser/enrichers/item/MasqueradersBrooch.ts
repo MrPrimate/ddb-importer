@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, selfRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Masquerader's Brooch (Arcana Unleashed: Deadfall): Illusory Fashion, a Bonus Action illusion over
@@ -30,7 +30,7 @@ export default class MasqueradersBrooch extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: [MasqueradersBrooch.SPELL] });
     setItemCastDetails(this.data, {
       [MasqueradersBrooch.SPELL]: {
-        activation: { type: "action", value: 1, condition: "While wearing or holding the brooch: the Change Appearance option only" },
+        activation: actionActivation("While wearing or holding the brooch: the Change Appearance option only"),
         ignoreProperties: ["concentration"],
         // the 2014 SRD spell names its effect "Changed Appearance"
         profiles: ["Change Appearance", "Changed Appearance"],

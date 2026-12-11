@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, specialActivation } from "../data/ActivityShapes";
 
 /**
  * A cursed graft with two unrelated Constitution saves: one when you attune,
@@ -45,10 +45,7 @@ export default class MuscleGraft extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateDamage: false,
-          activationOverride: {
-            type: "special",
-            condition: "At the end of each week while the curse lasts",
-          },
+          activationOverride: specialActivation("At the end of each week while the curse lasts"),
           saveOverride: activitySave({
             ability: ["con"],
             dc: "10",

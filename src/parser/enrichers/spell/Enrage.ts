@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { actionActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the Charisma save (DDB also made a spell attack): a humanoid that fails is Enraged,
@@ -34,7 +34,7 @@ export default class Enrage extends DDBEnricherData {
       slotFreeActivity({
         name: "Force Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "action", value: 1, condition: "" },
+        activation: actionActivation(),
         target: {
           override: true,
           affects: { count: "@item.level - 2", type: "creature", choice: false, special: "Enraged creatures; each uses its reaction to make one melee weapon attack against a random creature within its reach" },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, activityRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Constantori's Portrait (Keys from the Golden Vault), a sentient painting: while attuned you can
@@ -45,7 +45,7 @@ export default class ConstantorisPortrait extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: ConstantorisPortrait.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {
-      [ConstantorisPortrait.SPELL]: { activation: { type: "special", value: null, condition: "The guarding painting casts it (3 missiles) when a creature it identifies as its enemy starts its turn in a space it can see, targeting that creature" } },
+      [ConstantorisPortrait.SPELL]: { activation: specialActivation("The guarding painting casts it (3 missiles) when a creature it identifies as its enemy starts its turn in a space it can see, targeting that creature") },
     });
   }
 

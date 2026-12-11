@@ -1,5 +1,6 @@
 import { finishOwnUseCasts, itemFeature, ownUseCasts } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Cloak of Splendor (Book of Ebon Tides): once per day each, gripping its edges casts sunbeam (it ends
@@ -12,7 +13,7 @@ export default class CloakOfSplendor extends DDBEnricherData {
   static CASTS = [{
     spell: "Sunbeam",
     period: "day" as TLimitedUsePeriod,
-    activation: { type: "action" as TActivationCost, value: 1, condition: "Grip the cloak's edges; letting go ends the spell" },
+    activation: actionActivation("Grip the cloak's edges; letting go ends the spell"),
   }];
 
   override get stopDefaultActivity(): boolean {

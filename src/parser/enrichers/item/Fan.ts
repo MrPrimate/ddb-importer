@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Fan (Obojima: Tales from the Tall Grass): when you're hit by a ranged weapon attack, your Reaction
@@ -19,7 +19,7 @@ export default class Fan extends DDBEnricherData {
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: "When you're hit by a ranged weapon attack while wielding the fan" },
+        activationOverride: reactionActivation("When you're hit by a ranged weapon attack while wielding the fan"),
       }),
     ];
   }

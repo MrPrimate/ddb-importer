@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Pathfinder's Pebble (Humblewood Tales): DDB's pathfinding utility stands. Commune with Nature, once
@@ -12,7 +13,7 @@ export default class PathfindersPebble extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {
       "Commune with Nature": {
-        activation: { type: "action", value: 1, condition: "While holding the pebble, focus your mind on your surroundings" },
+        activation: actionActivation("While holding the pebble, focus your mind on your surroundings"),
       },
     });
     for (const activity of Object.values(data.system?.activities ?? {})) {

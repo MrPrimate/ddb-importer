@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast is DDB's ranged spell attack. On a hit, each other creature within 5 feet of the target
@@ -35,7 +35,11 @@ export default class ConjureCannonball extends DDBEnricherData {
       slotFreeActivity({
         name: "Explosion Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The cannonball hits: half the target's damage (enter it as the situational bonus)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The cannonball hits: half the target's damage (enter it as the situational bonus)",
+        }),
         target: targetPatch({
           type: "creature",
           count: "",

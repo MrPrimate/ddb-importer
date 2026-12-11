@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemActivity } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { actionActivation, activityRoll } from "../data/ActivityShapes";
 
 /**
  * Purging Rod (Dungeons of Drakkenheim): once per day, holding it, an action casts purge
@@ -9,7 +9,7 @@ import { activityRoll } from "../data/ActivityShapes";
  */
 export default class PurgingRod extends DDBEnricherData {
 
-  static CASTS = [{ spell: "Purge Contamination", period: "day" as const, activation: { type: "action" as const, value: 1, condition: "While holding the rod" } }];
+  static CASTS = [{ spell: "Purge Contamination", period: "day" as const, activation: actionActivation("While holding the rod") }];
 
   override get stopDefaultActivity(): boolean {
     return true;

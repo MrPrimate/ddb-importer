@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, savePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, savePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the ammunition's hit as the cast. The cast imbues one to three pieces of ammunition (a
@@ -40,7 +40,11 @@ export default class MushroomBallista extends DDBEnricherData {
       slotFreeActivity({
         name: "Mushroom Hit",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "A ranged weapon attack with the ammunition hits" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A ranged weapon attack with the ammunition hits",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -53,7 +57,11 @@ export default class MushroomBallista extends DDBEnricherData {
       slotFreeActivity({
         name: "Push Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "After the poison damage; a failure pushes the creature back the damage taken (to the nearest 5 feet, up to 15)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "After the poison damage; a failure pushes the creature back the damage taken (to the nearest 5 feet, up to 15)",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

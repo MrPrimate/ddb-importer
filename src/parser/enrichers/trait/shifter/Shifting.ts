@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { bonusActivation, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Shifting is a self enchantment: using "Shift" picks a shifter type, and that type's enchantment
@@ -113,10 +113,7 @@ export default class Shifting extends DDBEnricherData {
               type: "piercing",
             }),
           ],
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-          },
+          activationOverride: bonusActivation(),
         },
         overrides: {
           id: "ddblongtoothatta",

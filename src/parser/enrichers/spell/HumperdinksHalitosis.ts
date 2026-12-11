@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the cone's Constitution save for 3d4 acid, half on a success (DDB rolled the lingering
@@ -30,7 +30,11 @@ export default class HumperdinksHalitosis extends DDBEnricherData {
       slotFreeActivity({
         name: "Lingering Fumes",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature ends its turn in the fumes, until the end of your next turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature ends its turn in the fumes, until the end of your next turn",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

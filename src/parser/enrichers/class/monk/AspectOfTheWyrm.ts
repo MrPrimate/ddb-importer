@@ -1,5 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { activityActivation } from "../../data/ActivityShapes";
 
 
 export default class AspectOfTheWyrm extends DDBEnricherData<DDBClassFeatureEnricher> {
@@ -46,11 +47,9 @@ export default class AspectOfTheWyrm extends DDBEnricherData<DDBClassFeatureEnri
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch, usesPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch, usesPatch } from "../data/ActivityShapes";
 
 export default class DelayedBlastFireball extends DDBEnricherData {
 
@@ -36,9 +36,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           generateDuration: true,
           noSpellslot: true,
           durationOverride: durationPatch({ units: "inst", concentration: false }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           targetType: "creature",
@@ -64,9 +62,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           generateActivation: true,
           noSpellslot: true,
           durationOverride: durationPatch({ units: "inst", concentration: false }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           addItemConsume: true,
@@ -92,9 +88,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           generateDuration: true,
           noSpellslot: true,
           durationOverride: durationPatch({ units: "inst", concentration: false }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           data: {

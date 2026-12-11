@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, selfRange, specialActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Gi of Shifting Seasons (The Griffon's Saddlebag: Book Two): the gi takes on one season at a time,
@@ -60,7 +60,7 @@ export default class GiOfShiftingSeasons extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: "When the gi changes to Spring" },
+        activationOverride: specialActivation("When the gi changes to Spring"),
       }),
     ];
   }

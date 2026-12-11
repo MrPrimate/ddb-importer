@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Ring of the Arcane Berserker (The Griffon's Saddlebag: Book Two), for a barbarian: chill touch at
@@ -45,7 +46,7 @@ export default class RingOfTheArcaneBerserker extends DDBEnricherData {
     // a cantrip from an item is cast at will
     setItemCastUses(this.data, { unlimited: ["Chill Touch"] });
     setItemCastDetails(this.data, {
-      "Chill Touch": { activation: { type: "action", value: 1, condition: "While wearing the ring" }, attack: 5 },
+      "Chill Touch": { activation: actionActivation("While wearing the ring"), attack: 5 },
     });
   }
 

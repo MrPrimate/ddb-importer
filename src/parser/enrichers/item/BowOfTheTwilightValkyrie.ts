@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Bow of the Twilight Valkyrie (The Griffon's Saddlebag: Book Two), every bow and crossbow record:
@@ -29,7 +30,7 @@ export default class BowOfTheTwilightValkyrie extends WeaponProperties {
       generateAttack: true,
       generateRange: false,
       generateTarget: false,
-      activationOverride: { type: "action", value: 1, condition: "Once on each of your turns, as part of the Attack action: a -5 penalty to the attack roll" },
+      activationOverride: actionActivation("Once on each of your turns, as part of the Attack action: a -5 penalty to the attack roll"),
     });
   }
 

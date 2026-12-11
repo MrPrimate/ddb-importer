@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility: +15 feet of walking speed for the duration. The melee spell attack
@@ -35,7 +35,7 @@ export default class Feverskin extends DDBEnricherData {
       slotFreeActivity({
         name: "Burning Touch",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "As part of the casting, then as an action on each later turn" },
+        activation: actionActivation("As part of the casting, then as an action on each later turn"),
         build: {
           noeffect: true,
           generateAttack: true,
@@ -56,7 +56,7 @@ export default class Feverskin extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "turnStart", value: 1, condition: "" },
+        activation: activityActivation({ type: "turnStart", value: 1 }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

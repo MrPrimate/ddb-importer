@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodHunter from "./_BloodHunter";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Blood Hunter capstone. DDB ships no action for this feature, so all three
@@ -50,11 +50,7 @@ export default class SanguineMastery extends _BloodHunter {
           generateActivation: true,
           noeffect: true,
           allowCritical: false,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: SanguineMastery.REROLL_CONDITION,
-          },
+          activationOverride: specialActivation(SanguineMastery.REROLL_CONDITION),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: _BloodHunter.DIE,
@@ -79,11 +75,7 @@ export default class SanguineMastery extends _BloodHunter {
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "When you score a critical hit with a weapon for which you have an active crimson rite",
-          },
+          activationOverride: specialActivation("When you score a critical hit with a weapon for which you have an active crimson rite"),
         },
         overrides: {
           targetType: "self",

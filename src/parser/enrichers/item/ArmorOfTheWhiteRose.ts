@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Armor of the White Rose (Book of Ebon Tides), every armor record: DDB's immunities and
@@ -31,7 +31,7 @@ export default class ArmorOfTheWhiteRose extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: `When the soul-devouring strike hits. ${ArmorOfTheWhiteRose.OVERFLOW}` },
+        activationOverride: specialActivation(`When the soul-devouring strike hits. ${ArmorOfTheWhiteRose.OVERFLOW}`),
       }),
     ];
   }

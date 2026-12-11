@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Otiluke's Freezing Sphere: the globe can freeze a body of water, trapping swimmers in the ice for a minute.
@@ -21,11 +21,7 @@ export default class OtilukesFreezingSphere extends DDBEnricherData {
           noSpellslot: true,
           noeffect: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "If the globe strikes a body of water, it freezes a 30-foot square to a depth of 6 inches",
-          },
+          activationOverride: specialActivation("If the globe strikes a body of water, it freezes a 30-foot square to a depth of 6 inches"),
           targetOverride: targetPatch({
             type: "creature",
             count: "",

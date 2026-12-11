@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { usesPatch } from "../data/ActivityShapes";
+import { activityActivation, usesPatch } from "../data/ActivityShapes";
 
 export default class Goodberry extends DDBEnricherData {
 
@@ -35,7 +35,7 @@ export default class Goodberry extends DDBEnricherData {
             customFormula: "1",
             types: ["healing"],
           }),
-          activationOverride: { type: "bonus", condition: "" },
+          activationOverride: activityActivation({ type: "bonus" }),
         },
         overrides: {
           targetType: "creature",

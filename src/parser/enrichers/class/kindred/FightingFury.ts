@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { bonusActivation, durationPatch } from "../../data/ActivityShapes";
 
 export default class FightingFury extends DDBEnricherData {
 
@@ -36,11 +36,7 @@ export default class FightingFury extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           chatFlavor: "Take the Dash or Dodge action as a Bonus Action.",
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
         },
         overrides: {
           useActivitySnippet: true,

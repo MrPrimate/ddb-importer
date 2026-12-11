@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Devourer Guild: the mutation list a consumed monster portion grants. Only the mutations that roll
@@ -18,7 +19,7 @@ export default class Mutations extends DDBEnricherData {
         generateActivation: true,
         generateDamage: true,
         damageParts: [DDBEnricherData.basicDamagePart({ number, denomination, types })],
-        activationOverride: { type: "special", value: 1, condition },
+        activationOverride: activityActivation({ type: "special", value: 1, condition }),
       },
     };
   }

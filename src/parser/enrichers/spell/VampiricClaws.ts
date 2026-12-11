@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled a claw and the Temporary Hit Points as the cast, the heal with a duration that would
@@ -33,7 +33,7 @@ export default class VampiricClaws extends DDBEnricherData {
       slotFreeActivity({
         name: "Claw",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "An Unarmed Strike while the spell lasts" },
+        activation: actionActivation("An Unarmed Strike while the spell lasts"),
         build: {
           noeffect: true,
           generateRange: true,
@@ -48,7 +48,11 @@ export default class VampiricClaws extends DDBEnricherData {
       slotFreeActivity({
         name: "Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "Your Unarmed Strike deals damage; they are lost when the spell ends" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Your Unarmed Strike deals damage; they are lost when the spell ends",
+        }),
         target: SELF_TARGET,
         build: {
           noeffect: true,

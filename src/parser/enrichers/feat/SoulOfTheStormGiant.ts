@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 export default class SoulOfTheStormGiant extends DDBEnricherData {
 
@@ -82,10 +82,7 @@ export default class SoulOfTheStormGiant extends DDBEnricherData {
           ability: ["str"],
           calculation: ability,
         }),
-        activationOverride: {
-          type: "special",
-          condition: "Starts its turn in the aura",
-        },
+        activationOverride: specialActivation("Starts its turn in the aura"),
         targetOverride: targetPatch({
           type: "creature",
           count: "1",

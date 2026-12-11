@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { removeItemSpellCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Rumbling Hammer (Northlands Worldbook), the "Rumbling Maul" and "Rumbling Warhammer" records and
@@ -22,11 +23,7 @@ export default class RumblingHammer extends WeaponProperties {
     setItemCastUses(this.data, { unlimited: ["Thunderclap"] });
     setItemCastDetails(this.data, {
       Thunderclap: {
-        activation: {
-          type: "special",
-          value: null,
-          condition: "Immediately after you score a Critical Hit with the hammer. Your allies have Immunity to this casting's damage",
-        },
+        activation: specialActivation("Immediately after you score a Critical Hit with the hammer. Your allies have Immunity to this casting's damage"),
       },
     });
   }

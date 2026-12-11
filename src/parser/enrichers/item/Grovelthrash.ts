@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemCast, itemProperty, optinSkillAdvantage, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Grovelthrash, an Arm of the Betrayers (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -74,7 +74,7 @@ export default class Grovelthrash extends WeaponProperties {
     setItemCastUses(data, { limited: Grovelthrash.SPELLS, period: "dawn" });
     setItemCastDetails(data, Object.fromEntries(Grovelthrash.SPELLS.map((spell) => [
       spell,
-      { dc: 17, activation: { type: "action", value: 1, condition: "Using the warhammer" } },
+      { dc: 17, activation: actionActivation("Using the warhammer") },
     ])));
   }
 

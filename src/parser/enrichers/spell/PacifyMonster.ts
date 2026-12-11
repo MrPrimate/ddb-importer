@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * A pacified creature can't attack, cast a spell that affects an enemy, or deal
@@ -39,7 +39,11 @@ export default class PacifyMonster extends DDBEnricherData {
       slotFreeActivity({
         name: "Repeat Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The end of each of the pacified creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The end of each of the pacified creature's turns",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

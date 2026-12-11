@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { reactionActivation } from "../data/ActivityShapes";
 
 /**
  * The cast records the caster's location (a marker until the end of their next turn). Teleport Back
@@ -20,7 +21,7 @@ export default class Recall extends DDBEnricherData {
       slotFreeActivity({
         name: "Teleport Back",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "reaction", value: 1, condition: "An attack roll, a creature casting a spell, or a creature moving within 5 feet of you" },
+        activation: reactionActivation("An attack roll, a creature casting a spell, or a creature moving within 5 feet of you"),
         target: SELF_TARGET,
         build: {
           generateRange: true,

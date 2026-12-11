@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { activityRange } from "../data/ActivityShapes";
+import { activityRange, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Two-Birds Sling (Mythic Odysseys of Theros): a +1 sling (DDB's modifier). When a ranged attack
@@ -22,11 +22,7 @@ export default class TwoBirdsSling extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           includeBaseDamage: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "When a ranged attack with this sling hits: a second target within 10 feet of the first, with the same ammunition (not spent again)",
-          },
+          activationOverride: specialActivation("When a ranged attack with this sling hits: a second target within 10 feet of the first, with the same ammunition (not spent again)"),
           noeffect: true,
         },
         overrides: {

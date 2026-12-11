@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The reaction redirects a spell of 5th level or lower outright; against a higher-level spell the
@@ -20,11 +21,11 @@ export default class MagicMirror extends DDBEnricherData {
       slotFreeActivity({
         name: "Redirect Check (6th Level or Higher)",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "The triggering spell is 6th level or higher (DC 10 + its level)",
-        },
+        }),
         target: null,
         overrides: {
           data: {

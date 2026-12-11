@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { runesFor, type TRune } from "./_Runes";
-import { activitySave, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, reactionActivation, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Runic Mastery (Oath of the Ebon Blade, World of Warcraft Death Knight): once per Long Rest, the
@@ -41,11 +41,7 @@ export default class RunicMastery extends DDBEnricherData {
             generateActivation: true,
             generateTarget: true,
             generateConsumption: false,
-            activationOverride: {
-              type: "reaction",
-              value: 1,
-              condition: `A creature hits another creature you can see within 10 feet of you; reduce its damage by your levels`,
-            },
+            activationOverride: reactionActivation(`A creature hits another creature you can see within 10 feet of you; reduce its damage by your levels`),
             targetOverride: targetPatch({ type: "ally", count: "1", override: true }),
           },
           overrides,
@@ -57,7 +53,11 @@ export default class RunicMastery extends DDBEnricherData {
             generateTarget: true,
             generateDamage: true,
             generateConsumption: false,
-            activationOverride: { type: "special", value: 1, condition: "After the Blood reaction" },
+            activationOverride: activityActivation({
+              type: "special",
+              value: 1,
+              condition: "After the Blood reaction",
+            }),
             targetOverride: targetPatch({ type: "self", override: true }),
             damageParts: [DDBEnricherData.basicDamagePart({ customFormula: this.levels, types: [] })],
           },
@@ -73,7 +73,11 @@ export default class RunicMastery extends DDBEnricherData {
             generateDamage: true,
             generateSave: true,
             generateConsumption: false,
-            activationOverride: { type: "special", value: 1, condition: "Replace one attack of the Attack action" },
+            activationOverride: activityActivation({
+              type: "special",
+              value: 1,
+              condition: "Replace one attack of the Attack action",
+            }),
             targetOverride: targetPatch({
               type: "creature",
               template: { contiguous: false, type: "cone", size: "30", units: "ft" },
@@ -94,7 +98,7 @@ export default class RunicMastery extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "You cast Summon Undead" },
+          activationOverride: activityActivation({ type: "special", value: 1, condition: "You cast Summon Undead" }),
           targetOverride: targetPatch({ type: "self", override: true }),
         },
         overrides,

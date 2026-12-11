@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Talyard the Great's Wand of Power (The Griffon's Saddlebag: Book One): 3 charges, 1d3 back at dusk,
@@ -24,7 +24,7 @@ export default class TalyardTheGreatsWandOfPower extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    const drunk = { activation: { type: "action" as const, value: 1, condition: TalyardTheGreatsWandOfPower.DRUNK } };
+    const drunk = { activation: actionActivation(TalyardTheGreatsWandOfPower.DRUNK) };
     setItemCastDetails(this.data, {
       "Heroism": { activation: { ...drunk.activation, condition: `${drunk.activation.condition}: use Heroism: Temporary Hit Points in place of the spell's own` } },
       "Lesser Restoration": drunk,

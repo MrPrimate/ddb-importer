@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Potion of Animal Friendship. 2014: drinking it lets you cast animal friendship (save DC 13) at
@@ -23,7 +23,7 @@ export default class PotionOfAnimalFriendship extends DDBEnricherData {
     setItemCastCharges(this.data, [{ spell: PotionOfAnimalFriendship.SPELL, charges: 1, dc: 13 }]);
     setItemCastDetails(this.data, {
       [PotionOfAnimalFriendship.SPELL]: {
-        activation: { type: "action", value: 1, condition: "" },
+        activation: actionActivation(),
         duration: durationPatch({ units: "hour", value: "1", special: "", concentration: false }),
       },
     });

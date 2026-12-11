@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost } from "./_ItemActivities";
-import { activitySave, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spreading the bag rolls nothing: it places a 5-foot square whose region fires the
@@ -54,12 +54,11 @@ export default class Caltrops extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           saveOverride: activitySave({ ability: ["dex"], dc: "15" }),
-          activationOverride: {
-            type: "special",
-            condition: this.is2014
+          activationOverride: specialActivation(
+            this.is2014
               ? "Enters the area (not needed when moving through at half speed)"
               : "Enters the area for the first time on a turn",
-          },
+          ),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

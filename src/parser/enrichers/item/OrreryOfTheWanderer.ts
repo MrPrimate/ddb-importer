@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Orrery of the Wanderer (Acquisitions Incorporated), an artifact: +1 AC while it is within 30 feet
@@ -26,7 +27,7 @@ export default class OrreryOfTheWanderer extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastCharges(data, OrreryOfTheWanderer.CASTS);
     // "you can use an action and expend 1 or more charges": the 1-minute spells too
-    const action = { activation: { type: "action" as const, value: 1, condition: "" } };
+    const action = { activation: actionActivation() };
     setItemCastDetails(data, Object.fromEntries(OrreryOfTheWanderer.CASTS.map(({ spell }) => [spell, action])));
   }
 

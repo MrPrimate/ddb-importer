@@ -1,6 +1,6 @@
 import SRDSummonItem from "./SRDSummonItem";
 import { optinSkillAdvantage, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Sir Varion's Mantle (The Griffon's Saddlebag: Book Two): 10 minutes cast find steed from it, the
@@ -23,11 +23,11 @@ export default class SirVarionsMantle extends SRDSummonItem {
       ...summon,
       build: {
         ...summon.build,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "minute",
           value: 10,
           condition: "Cast find steed from the mantle: the steed is a giant toad, a celestial, fey or fiend (your choice), with the spell's telepathic bond, Intelligence of at least 6 and a language of your choice (by hand). When it drops to 0 hit points, wait 2 days before calling it again",
-        },
+        }),
       },
       overrides: {
         ...summon.overrides,

@@ -1,5 +1,6 @@
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Marotte of the Lord of Fools (The Crooked Moon Part One), a relic rod: a Spellcasting Focus whose
@@ -70,13 +71,13 @@ export default class MarotteOfTheLordOfFools extends CrookedMoonRelic {
     setItemCastDetails(this.data, {
       "Tasha's Hideous Laughter": {
         dc: this.dc,
-        activation: { type: "action", value: 1, condition: "Regain the use early when you roll a 1 on the d20 for a D20 Test" },
+        activation: actionActivation("Regain the use early when you roll a 1 on the d20 for a D20 Test"),
       },
       "Mass Suggestion": {
         dc: 19,
-        activation: { type: "action", value: 1, condition: "Ends on a creature behind Total Cover or more than 120 feet away; a creature affected by your Hideous Laughter automatically fails the save" },
+        activation: actionActivation("Ends on a creature behind Total Cover or more than 120 feet away; a creature affected by your Hideous Laughter automatically fails the save"),
       },
-      "False Life": { activation: { type: "action", value: 1, condition: "Your clothing and armor look like a fool's motley for the spell's duration" } },
+      "False Life": { activation: actionActivation("Your clothing and armor look like a fool's motley for the spell's duration") },
     });
   }
 

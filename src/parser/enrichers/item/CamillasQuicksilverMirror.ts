@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityDuration, activitySave, feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activitySave, feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Camilla's Quicksilver Mirror (The Griffon's Saddlebag: Book Two): while attuned, an action forces
@@ -72,7 +72,7 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
         noeffect: false,
         data: { duration: specialDuration("Until dispelled") },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "Look into the mirror: your reflection becomes a stored one, which is then lost, and your appearance changes as the alter self spell's Change Appearance option. Doesn't count against the mirror's uses" },
+        activationOverride: actionActivation("Look into the mirror: your reflection becomes a stored one, which is then lost, and your appearance changes as the alter self spell's Change Appearance option. Doesn't count against the mirror's uses"),
       }),
     ];
   }

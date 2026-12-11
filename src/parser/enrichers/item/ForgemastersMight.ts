@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { litWeaponEnchantment, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Forgemaster's Might (The Griffon's Saddlebag: Book One, the maul and warhammer records): a +2 hammer
@@ -18,9 +18,9 @@ export default class ForgemastersMight extends WeaponProperties {
   static LIGHT = "Light the Forge";
 
   static CASTS: { spell: string; atWill?: boolean; activation: Omit<I5eActivityActivation, "override"> }[] = [
-    { spell: "Creation", activation: { type: "action", value: 1, condition: "As a level 6 spell. Its conjured materials can be raw materials for fabricate, though they keep their limited duration" } },
-    { spell: "Fabricate", activation: { type: "action", value: 1, condition: "Instead of the spell's normal casting time" } },
-    { spell: "Mending", atWill: true, activation: { type: "action", value: 1, condition: "While attuned to the hammer: repairing metal, the break or tear can be up to 5 feet in any dimension" } },
+    { spell: "Creation", activation: actionActivation("As a level 6 spell. Its conjured materials can be raw materials for fabricate, though they keep their limited duration") },
+    { spell: "Fabricate", activation: actionActivation("Instead of the spell's normal casting time") },
+    { spell: "Mending", atWill: true, activation: actionActivation("While attuned to the hammer: repairing metal, the break or tear can be up to 5 feet in any dimension") },
   ];
 
   get isWeapon(): boolean {

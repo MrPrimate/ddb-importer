@@ -1,6 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 interface IBladeBreakerManeuver {
   cost: number;
@@ -49,7 +49,11 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
         generateTarget: true,
         generateDamage: true,
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6 })],
-        activationOverride: { type: "special", value: 1, condition: "You hit with a weapon attack" },
+        activationOverride: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "You hit with a weapon attack",
+        }),
       },
       overrides: cost > 0
         ? { addItemConsume: true, itemConsumeTargetName: "maneuver-points", itemConsumeValue: cost }
@@ -96,11 +100,11 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
           build: {
             generateConsumption: true,
             generateTarget: true,
-            activationOverride: {
+            activationOverride: activityActivation({
               type: "special",
               value: 1,
               condition: "The triggering damage was from an attack: reduce all its damage until the start of your next turn",
-            },
+            }),
           },
           overrides: { targetSelf: true, addItemConsume: true, itemConsumeTargetName: "maneuver-points", itemConsumeValue: 3 },
         }],

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Wreath of the Prism, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened,
@@ -36,11 +36,7 @@ export default class WreathOfThePrism extends DDBEnricherData {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
       [WreathOfThePrism.SPELL]: {
         dc: [13, 15, 17][this.stage],
-        activation: {
-          type: "special",
-          value: null,
-          condition: `When you hit or grapple a beast, dragon, or monstrosity of challenge rating ${cr} or lower. Charming a second creature ends the first spell; a creature that succeeds is immune to the wreath for 24 hours`,
-        },
+        activation: specialActivation(`When you hit or grapple a beast, dragon, or monstrosity of challenge rating ${cr} or lower. Charming a second creature ends the first spell; a creature that succeeds is immune to the wreath for 24 hours`),
       },
     });
   }

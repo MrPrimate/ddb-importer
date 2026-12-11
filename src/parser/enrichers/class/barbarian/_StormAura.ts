@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default abstract class _StormAura extends DDBEnricherData {
 
@@ -17,10 +17,7 @@ export default abstract class _StormAura extends DDBEnricherData {
         build: {
           generateActivation: true,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            condition: "While raging",
-          },
+          activationOverride: specialActivation("While raging"),
           targetOverride: targetPatch({
             type: "ally",
             template: { contiguous: false, type: "radius", size: "10", units: "ft" },

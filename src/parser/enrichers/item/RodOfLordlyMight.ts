@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Rod of Lordly Might: a +3 magic mace, the three weapon buttons as attacks, and the Drain Life,
@@ -49,7 +49,7 @@ export default class RodOfLordlyMight extends DDBEnricherData {
         generateConsumption: false,
         generateTarget: true,
         generateRange: true,
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
         targetOverride: targetPatch({
           type: "creature",
           count: "1",
@@ -149,7 +149,7 @@ export default class RodOfLordlyMight extends DDBEnricherData {
           generateUses: true,
           includeBaseDamage: false,
           saveOverride: activitySave({ ability: ["con"], dc: "17" }),
-          activationOverride: { type: "special", value: null, condition: RodOfLordlyMight.ON_HIT },
+          activationOverride: specialActivation(RodOfLordlyMight.ON_HIT),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["necrotic"] })],
           onSave: "none",
           targetOverride: targetPatch({
@@ -225,7 +225,7 @@ export default class RodOfLordlyMight extends DDBEnricherData {
           generateUses: true,
           // 2014 calls for a Strength save, the 2024 reprint a Constitution save
           saveOverride: activitySave({ ability: [this.is2014 ? "str" : "con"], dc: "17" }),
-          activationOverride: { type: "special", value: null, condition: RodOfLordlyMight.ON_HIT },
+          activationOverride: specialActivation(RodOfLordlyMight.ON_HIT),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",
@@ -254,7 +254,7 @@ export default class RodOfLordlyMight extends DDBEnricherData {
           generateRange: true,
           generateUses: true,
           saveOverride: activitySave({ ability: ["wis"], dc: "17" }),
-          activationOverride: { type: "action", value: 1, condition: "While holding the rod" },
+          activationOverride: actionActivation("While holding the rod"),
           targetOverride: targetPatch({
             type: "creature",
             count: "",

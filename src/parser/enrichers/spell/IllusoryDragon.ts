@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Casting summons the importer-built Illusory Dragon actor (see the IllusoryDragon
@@ -132,7 +132,7 @@ export default class IllusoryDragon extends DDBEnricherData {
             ability: "int",
             dc: { calculation: "spellcasting", formula: "" },
           },
-          activationOverride: { type: "action", value: 1, condition: "A creature examines the dragon; success reveals the illusion" },
+          activationOverride: actionActivation("A creature examines the dragon; success reveals the illusion"),
         },
         overrides: {
           removeSpellSlotConsume: true,

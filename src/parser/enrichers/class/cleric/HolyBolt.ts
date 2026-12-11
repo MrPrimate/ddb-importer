@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Holy Bolt (Discipline Domain, World of Warcraft; the WoW Priest's Discipline Specialization): a
@@ -54,7 +54,7 @@ export default class HolyBolt extends DDBEnricherData {
           generateRange: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "When Holy Bolt hits" },
+          activationOverride: activityActivation({ type: "special", value: 1, condition: "When Holy Bolt hits" }),
           targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, bonus: "@abilities.wis.mod", types: ["healing"] }),
@@ -69,7 +69,11 @@ export default class HolyBolt extends DDBEnricherData {
           generateActivation: true,
           generateRange: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "When you use Holy Bolt, before the attack roll" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "When you use Holy Bolt, before the attack roll",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
         },
       },
@@ -83,11 +87,11 @@ export default class HolyBolt extends DDBEnricherData {
           generateDamage: true,
           generateConsumption: true,
           includeBaseDamage: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "As part of Holy Bolt's Bonus Action: one extra bolt per level of the spell slot spent, each its own attack roll",
-          },
+          }),
           targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
           attackOverride: {

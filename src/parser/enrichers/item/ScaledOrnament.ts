@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity } from "./_ItemActivities";
+import { reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Scaled Ornament (Fizban's). The stage modifiers come through the parser: +1 AC and the charmed
@@ -28,11 +29,7 @@ export default class ScaledOrnament extends HoardItem {
     if (this.stage < 2) return [];
     return [
       HoardItem.oncePerDawn(itemActivity("Absorb Breath", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {}, {
-        activationOverride: {
-          type: "reaction",
-          value: 1,
-          condition: "You would take damage of the type dealt by the breath of the dragon whose hoard woke the ornament: take none and regain that many hit points",
-        },
+        activationOverride: reactionActivation("You would take damage of the type dealt by the breath of the dragon whose hoard woke the ornament: take none and regain that many hit points"),
       })),
     ];
   }

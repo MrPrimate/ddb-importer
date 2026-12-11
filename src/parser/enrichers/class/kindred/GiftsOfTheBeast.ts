@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { actionActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Kindred (Gifts of the Beast): a bonus action and 1 Blood Point grow claws for a minute; Unarmed
@@ -45,7 +45,7 @@ export default class GiftsOfTheBeast extends DDBEnricherData {
           generateActivation: true,
           generateAttack: true,
           generateDamage: true,
-          activationOverride: { type: "action", value: 1, condition: "While Feral Weapons is active" },
+          activationOverride: actionActivation("While Feral Weapons is active"),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "@mod", types: ["slashing"] })],
         },
         overrides: {

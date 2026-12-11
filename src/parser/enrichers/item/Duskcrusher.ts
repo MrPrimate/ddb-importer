@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Duskcrusher (Explorer's Guide to Wildemount): a bonus action summons a radiant warhammer head that
@@ -36,7 +36,7 @@ export default class Duskcrusher extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastUses(data, { limited: [Duskcrusher.SPELL], period: "dawn" });
     setItemCastDetails(data, {
-      [Duskcrusher.SPELL]: { dc: 15, activation: { type: "action", value: 1, condition: "While holding the weapon with its radiant head active" } },
+      [Duskcrusher.SPELL]: { dc: 15, activation: actionActivation("While holding the weapon with its radiant head active") },
     });
   }
 

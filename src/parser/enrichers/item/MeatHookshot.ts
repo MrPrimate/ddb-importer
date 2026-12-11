@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Meat Hookshot: Untransformed it is a Sickle (with Finesse) and a one-handed Blunderbuss on a
@@ -78,11 +78,7 @@ export default class MeatHookshot extends TrickWeapon {
         generateConsumption: false,
         generateTarget: true,
         generateRange: true,
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "Untransformed: also as a Bonus Action when you take the Attack action with the Sickle, ignoring the Barrel property",
-        },
+        activationOverride: actionActivation("Untransformed: also as a Bonus Action when you take the Attack action with the Sickle, ignoring the Barrel property"),
         targetOverride: targetPatch({
           type: "creature",
           count: "1",
@@ -118,7 +114,7 @@ export default class MeatHookshot extends TrickWeapon {
         generateConsumption: false,
         generateTarget: true,
         generateRange: true,
-        activationOverride: { type: "action", value: 1, condition: "Utilize action" },
+        activationOverride: actionActivation("Utilize action"),
         targetOverride: targetPatch({
           type: "creature",
           count: "1",

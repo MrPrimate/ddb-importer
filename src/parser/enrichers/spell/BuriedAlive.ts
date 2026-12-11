@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { actionActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB made this a utility with no save. A failed Strength save buries the target (Restrained and
@@ -32,7 +32,7 @@ export default class BuriedAlive extends DDBEnricherData {
       slotFreeActivity({
         name: "Dig Out",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "The buried creature digs 5 feet closer to the surface (all the way on a success by 5 or more)" },
+        activation: actionActivation("The buried creature digs 5 feet closer to the surface (all the way on a success by 5 or more)"),
         build: {
           noeffect: true,
           generateCheck: true,

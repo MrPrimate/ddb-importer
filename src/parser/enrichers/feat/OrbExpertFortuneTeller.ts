@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Orb Expert, the "Fortune Teller" DDB action. The prescience die is rolled
@@ -39,11 +39,7 @@ export default class OrbExpertFortuneTeller extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Before the attack roll or saving throw of a spell you cast using an Orb as a Spellcasting Focus: add the prescience roll to the spell attack, or subtract it from one target's save",
-          },
+          activationOverride: specialActivation("Before the attack roll or saving throw of a spell you cast using an Orb as a Spellcasting Focus: add the prescience roll to the spell attack, or subtract it from one target's save"),
         },
         overrides: {
           targetType: "self",

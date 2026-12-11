@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import {
   itemFeature, itemProperty, optinSkillAdvantage, setItemCastCharges, setItemCastDetails, setItemCastUses,
 } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -100,8 +100,8 @@ export default class BookOfVileDarknessVariant extends DDBEnricherData {
     setItemCastCharges(this.data, [{ spell: BookOfVileDarknessVariant.CIRCLE, charges: 1 }]);
     setItemCastUses(this.data, { limited: [BookOfVileDarknessVariant.DOMINATE] });
     setItemCastDetails(this.data, {
-      [BookOfVileDarknessVariant.CIRCLE]: { dc: 20, activation: { type: "action", value: 1, condition: "While attuned; then roll the Circle of Death Recharge" } },
-      [BookOfVileDarknessVariant.DOMINATE]: { dc: 18, activation: { type: "action", value: 1, condition: "While attuned and holding the book: an evil target only" } },
+      [BookOfVileDarknessVariant.CIRCLE]: { dc: 20, activation: actionActivation("While attuned; then roll the Circle of Death Recharge") },
+      [BookOfVileDarknessVariant.DOMINATE]: { dc: 18, activation: actionActivation("While attuned and holding the book: an evil target only") },
     });
   }
 

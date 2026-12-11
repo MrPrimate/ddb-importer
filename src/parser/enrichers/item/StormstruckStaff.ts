@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, litWeaponEnchantment, weaponStrike } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Stormstruck Staff (The Griffon's Saddlebag: Book One): a +1 quarterstaff with DDB's extra 1 Lightning on
@@ -29,11 +29,7 @@ export default class StormstruckStaff extends WeaponProperties {
           duration: durationPatch({ units: "minute", value: "1", special: "" }),
         },
       }, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "The staff, or you while holding it, takes Lightning damage from another source, or the staff is under shillelagh",
-        },
+        activationOverride: specialActivation("The staff, or you while holding it, takes Lightning damage from another source, or the staff is under shillelagh"),
       }),
     ];
   }

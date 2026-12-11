@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Tinkertop Boltblaster 1000 (Tal'Dorei Campaign Setting Reborn): a +1 hand crossbow (DDB's). Rolling a
@@ -23,7 +23,7 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: "You roll a 20 on an attack roll with this weapon: after resolving the critical hit" },
+        activationOverride: specialActivation("You roll a 20 on an attack roll with this weapon: after resolving the critical hit"),
         rangeOverride: { override: true, value: `${range?.value ?? 30}`, long: range?.long ?? 120, units: "ft", special: "" },
         targetOverride: targetPatch({
           type: "creature",

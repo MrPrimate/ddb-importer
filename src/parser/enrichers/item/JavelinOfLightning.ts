@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { activitySave, instantDuration, limitedUses, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, limitedUses, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 export default class JavelinOfLightning extends DDBEnricherData {
 
@@ -58,11 +58,7 @@ export default class JavelinOfLightning extends DDBEnricherData {
     }, {
       generateAttack: true,
       generateDamage: true,
-      activationOverride: {
-        type: "special",
-        value: null,
-        condition: "Only as part of Lightning Bolt, after its use is spent: the ranged weapon attack against the bolt's target, whose hit adds 4d6 lightning damage",
-      },
+      activationOverride: specialActivation("Only as part of Lightning Bolt, after its use is spent: the ranged weapon attack against the bolt's target, whose hit adds 4d6 lightning damage"),
       // an attack with no range of its own takes the weapon's thrown ranges
       generateRange: false,
       targetOverride: targetPatch({

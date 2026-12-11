@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The caster attacks with their own weapon, so the spell carries what happens on a hit: Dark Aura
@@ -31,7 +32,7 @@ export default class VengefulBlade extends DDBEnricherData {
           generateTarget: true,
           targetOverride: VengefulBlade.TARGET,
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "The weapon attack hits" },
+          activationOverride: activityActivation({ type: "special", value: 1, condition: "The weapon attack hits" }),
         },
         overrides: {
           data: { sort: 1 },
@@ -56,7 +57,7 @@ export default class VengefulBlade extends DDBEnricherData {
           generateTarget: true,
           targetOverride: VengefulBlade.TARGET,
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "The weapon attack hits" },
+          activationOverride: activityActivation({ type: "special", value: 1, condition: "The weapon attack hits" }),
         },
         overrides: {
           allowCritical: true,
@@ -83,7 +84,11 @@ export default class VengefulBlade extends DDBEnricherData {
           generateTarget: true,
           targetOverride: VengefulBlade.TARGET,
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "The target makes an attack or casts a spell" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "The target makes an attack or casts a spell",
+          }),
         },
         overrides: {
           data: {

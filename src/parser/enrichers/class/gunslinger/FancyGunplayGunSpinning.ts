@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, specialActivation } from "../../data/ActivityShapes";
 
 export default class FancyGunplayGunSpinning extends DDBEnricherData {
 
@@ -33,11 +33,7 @@ export default class FancyGunplayGunSpinning extends DDBEnricherData {
           generateRange: false,
           generateRoll: true,
           generateTarget: false,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Once per turn, when you make a Sleight of Hand check using a ranged weapon",
-          },
+          activationOverride: specialActivation("Once per turn, when you make a Sleight of Hand check using a ranged weapon"),
           rollOverride: activityRoll({ formula: "1d20 + @skills.slt.total + 1@scale.gunslinger.risk.die", name: "Sleight of Hand Check + Risk Die" }),
         },
       },

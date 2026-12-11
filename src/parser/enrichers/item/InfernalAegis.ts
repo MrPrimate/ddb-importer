@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, reactionActivation, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 const ABLAZE = "While the shield is ablaze";
 
@@ -58,10 +58,10 @@ export default class InfernalAegis extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Fire Shield": { activation: { type: "action", value: 1, condition: `${ABLAZE}. Warm shield only` } },
+      "Fire Shield": { activation: actionActivation(`${ABLAZE}. Warm shield only`) },
       "Hellish Rebuke": {
         dc: 16,
-        activation: { type: "reaction", value: 1, condition: `${ABLAZE}: you take damage from a creature you can see within 60 feet` },
+        activation: reactionActivation(`${ABLAZE}: you take damage from a creature you can see within 60 feet`),
       },
     });
   }

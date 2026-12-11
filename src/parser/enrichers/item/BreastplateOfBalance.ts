@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { bonusActivation, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Breastplate of Balance (The Book of Many Things): 4 charges (1d4 at dawn, DDB's). Equalize, a
@@ -28,7 +28,7 @@ export default class BreastplateOfBalance extends DDBEnricherData {
   /** Expunge Imbalance, DDB's item spell or the one read from the description: 2 charges, a bonus action. */
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: BreastplateOfBalance.SPELL, charges: 2 }]);
-    setItemCastDetails(this.data, { [BreastplateOfBalance.SPELL]: { activation: { type: "bonus", value: 1, condition: "Expunge Imbalance, while wearing the armor" } } });
+    setItemCastDetails(this.data, { [BreastplateOfBalance.SPELL]: { activation: bonusActivation("Expunge Imbalance, while wearing the armor") } });
   }
 
 }

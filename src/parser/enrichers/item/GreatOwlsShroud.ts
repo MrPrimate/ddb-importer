@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Great Owl's Shroud (The Griffon's Saddlebag: Book Two): 10 charges, all back at dawn (DDB's). When
@@ -66,7 +66,7 @@ export default class GreatOwlsShroud extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       [GreatOwlsShroud.SPELL]: {
-        activation: { type: "reaction", value: 1, condition: GreatOwlsShroud.CONDITION },
+        activation: reactionActivation(GreatOwlsShroud.CONDITION),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

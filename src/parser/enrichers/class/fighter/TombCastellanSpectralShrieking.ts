@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * Barrow Guard Spectral Shrieking: a creature Grappled by Soul Reaper takes Psychic damage equal to
@@ -40,7 +41,7 @@ export default class TombCastellanSpectralShrieking extends DDBEnricherData {
           generateActivation: true,
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.subclassIdentifier("Barrow Guard")}.death-knight`, types: ["psychic"] })],
-          activationOverride: { type: "reaction", value: 1, condition: "Spectral Shrieking damages a creature" },
+          activationOverride: reactionActivation("Spectral Shrieking damages a creature"),
         },
         overrides: {
           targetType: "creature",

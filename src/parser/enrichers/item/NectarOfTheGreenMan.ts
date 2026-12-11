@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Nectar of the Green Man (The Crooked Moon Part One): DDB's Commune with Nature cast, five facts
@@ -55,7 +55,7 @@ export default class NectarOfTheGreenMan extends CrookedMoonPotion {
     setItemCastUses(this.data, { unlimited: ["Commune with Nature"] });
     setItemCastDetails(this.data, {
       "Commune with Nature": {
-        activation: { type: "special", value: null, condition: "Part of drinking the potion; learn all five facts with Heightened Potency" },
+        activation: specialActivation("Part of drinking the potion; learn all five facts with Heightened Potency"),
       },
     });
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemUses, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of the Vineyard (The Griffon's Saddlebag: Book Two), a quarterstaff for a cleric, druid, monk
@@ -42,7 +42,7 @@ export default class StaffOfTheVineyard extends DDBEnricherData {
     }
     setItemCastDetails(this.data, {
       Entangle: {
-        activation: { type: "action", value: 1, condition: "While holding the staff: grapevines sprout. A restrained creature that fails its Strength check to free itself is drunk (poisoned) until the end of its next turn" },
+        activation: actionActivation("While holding the staff: grapevines sprout. A restrained creature that fails its Strength check to free itself is drunk (poisoned) until the end of its next turn"),
         dc: 13,
       },
     });

@@ -3,7 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { fabledLevel } from "./_FabledItem";
 import { itemActivity, itemCast, itemProperty, shippedItemSpellNames, weaponRange } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Storrbani, a fabled longsword DDB ships as one record per level from 5th ("(Lv. 9)") plus an
@@ -43,7 +43,7 @@ export default class Storrbani extends WeaponProperties {
   rune(name: string, condition: string, noeffect = true): IDDBAdditionalActivity {
     // each rune lasts until the end of your next turn
     return HoardItem.withDuration(itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.UTILITY, { noeffect }, {
-      activationOverride: { type: "bonus", value: 1, condition },
+      activationOverride: bonusActivation(condition),
     }), "round", "1");
   }
 

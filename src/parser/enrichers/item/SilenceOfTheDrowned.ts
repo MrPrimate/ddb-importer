@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData } from "../data/RegionBuilders";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Drinking the potion rolls nothing: it places a 20-foot emanation on the drinker for 10 minutes
@@ -38,7 +38,10 @@ export default class SilenceOfTheDrowned extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           saveOverride: activitySave({ ability: ["dex"], dc: "13" }),
-          activationOverride: { type: "bonus", value: null, condition: "Heightened Potency, while the potion lasts" },
+          activationOverride: activityActivation({
+            type: "bonus",
+            condition: "Heightened Potency, while the potion lasts",
+          }),
           targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           rangeOverride: rangePatch({ units: "ft", value: "30", override: true }),
         },

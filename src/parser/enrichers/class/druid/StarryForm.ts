@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, bonusActivation, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class StarryForm extends DDBEnricherData {
   // the options are modelled on this feature, so DDB's options are not built as documents
@@ -85,11 +85,7 @@ export default class StarryForm extends DDBEnricherData {
             count: "1",
           }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
         },
         overrides: {
           id: utils.namedIDStub("Archer", { prefix: "form", postfix: "" }),
@@ -115,11 +111,7 @@ export default class StarryForm extends DDBEnricherData {
             count: "1",
           }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
         },
         overrides: {
           id: utils.namedIDStub("Chalice", { prefix: "form", postfix: "" }),
@@ -136,11 +128,11 @@ export default class StarryForm extends DDBEnricherData {
             count: "1",
           }),
           rangeOverride: rangePatch({ units: "self" }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "turnStart",
             value: 1,
             condition: "Start of each turn",
-          },
+          }),
         },
         overrides: {
           noTemplate: true,

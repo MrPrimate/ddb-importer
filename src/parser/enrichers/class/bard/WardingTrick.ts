@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class WardingTrick extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -48,7 +48,11 @@ export default class WardingTrick extends DDBEnricherData<DDBClassFeatureEnriche
             customFormula: travelersTrickDie(this.ddbEnricher.isClass2014("Bard")),
             types: ["radiant"],
           })],
-          activationOverride: { type: "special", value: 1, condition: "A creature damages the ally while the ward's Temporary Hit Points remain" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "A creature damages the ally while the ward's Temporary Hit Points remain",
+          }),
         },
         overrides: {
           targetType: "creature",

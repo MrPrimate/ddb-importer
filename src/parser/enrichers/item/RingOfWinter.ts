@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Ring of Winter (Tomb of Annihilation), a sentient artifact: 12 charges, all back at dawn.
@@ -76,7 +76,7 @@ export default class RingOfWinter extends DDBEnricherData {
         }),
       },
     }, {
-      activationOverride: { type: "action", value: 1, condition: "" },
+      activationOverride: actionActivation(),
     });
   }
 
@@ -90,7 +90,7 @@ export default class RingOfWinter extends DDBEnricherData {
         activationCondition: "The temperature in the area returns to normal at 10 degrees per minute",
         data: { duration: instantDuration() },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
       }),
       ...casts,
       this.#create("Create Ice Object", 2, "An inanimate object with no moving parts that fits in a 10-foot cube, as dense and durable as metal or stone, in an unoccupied space"),

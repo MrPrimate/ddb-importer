@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * At the start of each of the caster's turns the touched vehicle (with at least 1 Hit Point) regains
@@ -13,7 +13,11 @@ export default class RegenerativeHull extends DDBEnricherData {
       slotFreeActivity({
         name: "Hull Regeneration",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "At the start of each of your turns, if the vehicle has at least 1 Hit Point" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of your turns, if the vehicle has at least 1 Hit Point",
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

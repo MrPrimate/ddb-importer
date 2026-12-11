@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Hallucinatory Terrain: the 150-foot cube illusion plus the Study check a creature makes to see through it.
@@ -36,11 +36,7 @@ export default class HallucinatoryTerrain extends DDBEnricherData {
             associated: ["inv"],
             dc: { calculation: "spellcasting", formula: "" },
           },
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "A creature takes the Study action to examine the illusion",
-          },
+          activationOverride: specialActivation("A creature takes the Study action to examine the illusion"),
           rangeOverride: rangePatch({ units: "any" }),
           targetOverride: targetPatch({
             type: "creature",

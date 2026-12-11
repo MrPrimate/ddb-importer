@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Silverwind, the Cleansing Breeze (The Griffon's Saddlebag: Book Two), an artifact +1 finesse
@@ -113,12 +113,12 @@ export default class SilverwindTheCleansingBreeze extends DDBEnricherData {
     setItemSpellListAtWill(this, [...SilverwindTheCleansingBreeze.CANTRIPS, "Disguise Self"]);
     const variant = "Variant property, while holding the sword";
     setItemCastDetails(this.data, {
-      "Dancing Lights": { activation: { type: "action", value: 1, condition: variant }, dc: 13 },
-      "Druidcraft": { activation: { type: "action", value: 1, condition: variant }, dc: 13 },
-      "Minor Illusion": { activation: { type: "action", value: 1, condition: variant }, dc: 13 },
-      "True Strike": { activation: { type: "bonus", value: 1, condition: `${variant}, from 5th level` } },
+      "Dancing Lights": { activation: actionActivation(variant), dc: 13 },
+      "Druidcraft": { activation: actionActivation(variant), dc: 13 },
+      "Minor Illusion": { activation: actionActivation(variant), dc: 13 },
+      "True Strike": { activation: bonusActivation(`${variant}, from 5th level`) },
       "Disguise Self": {
-        activation: { type: "action", value: 1, condition: "Variant property (14th level, Fey Ancestry or the fey creature type), while the sword is on your person. The spell ends if you drop the sword" },
+        activation: actionActivation("Variant property (14th level, Fey Ancestry or the fey creature type), while the sword is on your person. The spell ends if you drop the sword"),
         dc: 16,
       },
     });

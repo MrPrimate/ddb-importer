@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, targetPatch } from "../data/ActivityShapes";
 
 /** The spirits a quiver can hold, with the slot-free activity a hit (or for Hawk, a target) gets. */
 const SPIRITS: { name: string; text: string }[] = [
@@ -51,7 +51,11 @@ export default class TotemArrows extends DDBEnricherData {
     return slotFreeActivity({
       name,
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-      activation: { type: "special", value: 1, condition: `A creature is hit by ammunition from the quiver while it holds the ${name.split(" ")[0]} spirit` },
+      activation: activityActivation({
+        type: "special",
+        value: 1,
+        condition: `A creature is hit by ammunition from the quiver while it holds the ${name.split(" ")[0]} spirit`,
+      }),
       build: {
         generateSave: true,
         saveOverride: activitySave({ ability: [ability], calculation: "spellcasting" }),
@@ -66,7 +70,7 @@ export default class TotemArrows extends DDBEnricherData {
     return slotFreeActivity({
       name,
       type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-      activation: { type: "special", value: 1, condition },
+      activation: activityActivation({ type: "special", value: 1, condition }),
       build: {
         noeffect: true,
         generateDamage: true,
@@ -82,7 +86,7 @@ export default class TotemArrows extends DDBEnricherData {
       slotFreeActivity({
         name: "Change Spirit",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "bonus", value: 1, condition: "" },
+        activation: bonusActivation(),
         target: SELF_TARGET,
         build: { generateDamage: false },
         overrides: { data: { sort: 2, midiProperties: { chooseEffects: true }, flags: { ddbimporter: { joinConcentration: true } } } },
@@ -94,7 +98,11 @@ export default class TotemArrows extends DDBEnricherData {
       slotFreeActivity({
         name: "Elk Knock Prone",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The target fails the Elk Save and you knock it Prone rather than shove it" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target fails the Elk Save and you knock it Prone rather than shove it",
+        }),
         build: { generateDamage: false },
         overrides: { data: { sort: 5 } },
       }),

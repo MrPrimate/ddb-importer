@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activitySave, activityTarget, durationPatch, feetRange, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, activityTarget, durationPatch, feetRange, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Gnomengarde Grenade: a bonus action arms it, an action hurls it up to 120 feet, and it explodes
@@ -23,7 +23,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
   /** The explosion's activation, range and area, shared by both saves. */
   static get explosion(): Partial<I5eActivity> {
     return {
-      activation: { type: "action", value: 1, condition: GnomengardeGrenade.CONDITION, override: true },
+      activation: actionActivation(GnomengardeGrenade.CONDITION),
       range: feetRange("120"),
       target: activityTarget({
         type: "creature",
@@ -81,7 +81,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
           // share their activation, range and target objects, so a data merge would retime the
           // fire save too.
           generateActivation: true,
-          activationOverride: { type: "special", value: null, condition: "The same explosion: each creature that made the Fire Damage save" },
+          activationOverride: specialActivation("The same explosion: each creature that made the Fire Damage save"),
           generateRange: true,
           rangeOverride: specialRange(""),
           generateTarget: true,

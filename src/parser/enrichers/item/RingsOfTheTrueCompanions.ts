@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Rings of the True Companions (The Griffon's Saddlebag: Book Two): when another creature you can see
@@ -59,7 +59,7 @@ export default class RingsOfTheTrueCompanions extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Cure Wounds": {
-        activation: { type: "action", value: 1, condition: "Your spellcasting modifier for the spell is +3: adjust the healing by hand if yours differs. Range 30 feet on another wearer of the rings; with more attuned wearers, a bonus action once a turn (2), 60 feet and a slot one level higher per extra charge up to 4th level (3). The attuned rings share one pool: set its maximum to 3 plus 2 per attuned wearer after the first (up to 9) and its dawn recovery to 1d3 plus 2 per such wearer, and spend charges from one ring's pool by hand" },
+        activation: actionActivation("Your spellcasting modifier for the spell is +3: adjust the healing by hand if yours differs. Range 30 feet on another wearer of the rings; with more attuned wearers, a bonus action once a turn (2), 60 feet and a slot one level higher per extra charge up to 4th level (3). The attuned rings share one pool: set its maximum to 3 plus 2 per attuned wearer after the first (up to 9) and its dawn recovery to 1d3 plus 2 per such wearer, and spend charges from one ring's pool by hand"),
       },
     });
     // 3 attuned wearers: one extra charge per level above 1st, up to 4th

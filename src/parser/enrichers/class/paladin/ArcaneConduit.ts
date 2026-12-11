@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Oath of the Spelldrinker: a minute-long 30-foot field. Melee attackers take Force damage equal to
@@ -57,7 +57,7 @@ export default class ArcaneConduit extends DDBEnricherData {
         generateHealing: heal,
         damageParts: heal ? undefined : [part],
         healingPart: heal ? part : undefined,
-        activationOverride: { type: "special", value: 1, condition },
+        activationOverride: activityActivation({ type: "special", value: 1, condition }),
       },
       overrides: { targetType: "creature", noTemplate: true, noConsumeTargets: true },
     });

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
 import { wornMeleeAttack } from "./_NorthlandsItems";
-import { activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration } from "../data/ActivityShapes";
 
 /**
  * Antlered Headband of Chernobog (Northlands Worldbook).
@@ -69,7 +69,7 @@ export default class AntleredHeadbandOfChernobog extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Dominate Monster": {
-        activation: { type: "action", value: 1, condition: "You can target Undead with this casting, even those that ordinarily have Immunity to it" },
+        activation: actionActivation("You can target Undead with this casting, even those that ordinarily have Immunity to it"),
       },
     });
   }

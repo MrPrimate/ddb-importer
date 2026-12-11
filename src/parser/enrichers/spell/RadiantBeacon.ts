@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The pillar's save and damage are DDB's; a failure blinds until the start of the caster's next
@@ -20,7 +21,7 @@ export default class RadiantBeacon extends DDBEnricherData {
       slotFreeActivity({
         name: "Pillar of Light",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "As part of casting Radiant Beacon" },
+        activation: activityActivation({ type: "special", value: 1, condition: "As part of casting Radiant Beacon" }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

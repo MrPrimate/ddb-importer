@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
-import { durationPatch } from "../../data/ActivityShapes";
+import { bonusActivation, durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The Sanguine Knight's two Invoke Hell options. Both spend the shared Invoke Hell use.
@@ -26,11 +26,7 @@ export default class InvokeHellSanguineKnight extends _Illrigger {
           generateRange: true,
           generateTarget: true,
           generateHealing: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "Divide the hit points between yourself and creatures within 30 feet",
-          },
+          activationOverride: bonusActivation("Divide the hit points between yourself and creatures within 30 feet"),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `5 * ${_Illrigger.ILLRIGGER_LEVEL}`,
             types: ["healing"],
@@ -54,11 +50,7 @@ export default class InvokeHellSanguineKnight extends _Illrigger {
           generateRange: true,
           generateTarget: true,
           generateDuration: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "No action required",
-          },
+          activationOverride: specialActivation("No action required"),
           durationOverride: durationPatch({ units: "minute", value: "1" }),
         },
         overrides: {

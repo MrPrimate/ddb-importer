@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast places the sphere of dim light. An ally in the light takes a Bonus Action to absorb it
@@ -30,7 +30,7 @@ export default class HarvestMoonglow extends DDBEnricherData {
       slotFreeActivity({
         name: "Absorb Light",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "bonus", value: 1, condition: "Taken by an ally within the light" },
+        activation: bonusActivation("Taken by an ally within the light"),
         target: targetPatch({
           type: "ally",
           count: "1",

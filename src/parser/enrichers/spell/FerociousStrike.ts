@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * The caster makes one weapon attack with the weapon itself; on a hit this cantrip's damage is the
@@ -16,7 +17,7 @@ export default class FerociousStrike extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: DDBEnricherData.allDamageTypes(), scalingMode: "whole", scalingNumber: 1 }),
       ],
       data: {
-        activation: { type: "action", value: 1, condition: "Make one weapon attack; this damage is added if it hits, of the weapon's damage type", override: true },
+        activation: actionActivation("Make one weapon attack; this damage is added if it hits, of the weapon's damage type"),
       },
     };
   }

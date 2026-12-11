@@ -9,6 +9,7 @@ import {
   setItemCastUses,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Book of Ebon Tides (Book of Ebon Tides): 15 charges regaining 2d6 + 3 before dawn. Its spells cast
@@ -94,7 +95,7 @@ export default class BookOfEbonTides extends DDBEnricherData {
     // a free cast DDB ships comes with the item-spell path's charge cost
     setItemCastUses(this.data, { unlimited: BookOfEbonTides.CASTS.filter((cast) => cast.charges === 0).map((cast) => cast.spell) });
     // "you can use an action to expend 1 or more of its charges to cast": not the spells' own times
-    setItemCastDetails(this.data, Object.fromEntries(BookOfEbonTides.CASTS.map((cast) => [cast.spell, { activation: { type: "action", value: 1, condition: "" } }])));
+    setItemCastDetails(this.data, Object.fromEntries(BookOfEbonTides.CASTS.map((cast) => [cast.spell, { activation: actionActivation() }])));
   }
 
   override get override(): IDDBOverrideData {

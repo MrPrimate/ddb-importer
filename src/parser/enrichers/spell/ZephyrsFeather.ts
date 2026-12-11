@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { bonusActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Four feathers orbit the caster. Cast is the first feather's ranged spell attack (1d8 Force, +1d8
@@ -22,7 +22,7 @@ export default class ZephyrsFeather extends DDBEnricherData {
       slotFreeActivity({
         name: "Feather",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "bonus", value: 1, condition: "On a later turn, expend one of the remaining feathers" },
+        activation: bonusActivation("On a later turn, expend one of the remaining feathers"),
         build: {
           generateAttack: true,
           generateDamage: true,

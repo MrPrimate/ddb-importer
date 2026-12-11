@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Taking the form is a self-enchantment whose riders are the form's effect and Elderwood Sap, so
@@ -44,11 +44,11 @@ export default class WoodWose extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "When you hit a creature with an attack roll",
-          },
+          }),
         },
         overrides: {
           id: WoodWose.SAP_ID,

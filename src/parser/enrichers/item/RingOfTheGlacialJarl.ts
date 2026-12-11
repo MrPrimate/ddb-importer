@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
 import JarlpactRing from "./_JarlpactRing";
-import { activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of the Glacial Jarl (Northlands Worldbook): your melee weapon attacks deal an extra 1d6 Cold
@@ -56,7 +56,7 @@ export default class RingOfTheGlacialJarl extends JarlpactRing {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Ice Storm": {
-        activation: { type: "action", value: 1, condition: "You are immune to the damage of this casting and ignore its Difficult Terrain" },
+        activation: actionActivation("You are immune to the damage of this casting and ignore its Difficult Terrain"),
       },
     });
   }

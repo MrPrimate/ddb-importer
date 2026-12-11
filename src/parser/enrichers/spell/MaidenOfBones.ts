@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * A failed Strength save traps the creature in a bone maiden: Restrained and Incapacitated with
@@ -23,7 +24,11 @@ export default class MaidenOfBones extends DDBEnricherData {
       slotFreeActivity({
         name: "Bone Spikes",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "At the start of each of the trapped creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of the trapped creature's turns",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

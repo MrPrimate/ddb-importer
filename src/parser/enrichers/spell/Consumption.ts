@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieDamageActivities } from "./_HitDiceSpell";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: one Hit Point Die is spent with the slot and rolled as Necrotic damage to
@@ -24,7 +25,11 @@ export default class Consumption extends DDBEnricherData {
         spend: false,
         save: "con",
         onSave: "none",
-        activation: { type: "special", value: 1, condition: "At the end of each of the target's turns; a success ends the spell" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the end of each of the target's turns; a success ends the spell",
+        }),
       }),
     ];
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck } from "./_ItemActivities";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Energy Bow: the transport and ladder utilities; the parser builds the restraint save.
@@ -26,7 +26,7 @@ export default class EnergyBow extends DDBEnricherData {
         },
       }, {
         generateSave: true,
-        activationOverride: { type: "special", value: null, condition: "The arrow of restraint hits a creature" },
+        activationOverride: specialActivation("The arrow of restraint hits a creature"),
         targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
       }),
       itemCheck("Escape Check", {
@@ -67,7 +67,10 @@ export default class EnergyBow extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUtility: true,
-          activationOverride: { type: "action", value: null, condition: "Teleport the target to an unoccupied space within 10 feet of the point where the arrow lands" },
+          activationOverride: activityActivation({
+            type: "action",
+            condition: "Teleport the target to an unoccupied space within 10 feet of the point where the arrow lands",
+          }),
           targetOverride: targetPatch({
             type: "creatureOrObject",
             count: "1",
@@ -91,7 +94,7 @@ export default class EnergyBow extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUtility: true,
-          activationOverride: { type: "action", value: null, condition: "" },
+          activationOverride: activityActivation({ type: "action" }),
           targetOverride: targetPatch({
             type: "object",
             count: "",

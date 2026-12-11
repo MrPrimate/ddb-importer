@@ -1,5 +1,5 @@
 import _Warlord from "./_Warlord";
-import { limitedUses } from "../../data/ActivityShapes";
+import { limitedUses, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Paragon's Presence level 11. Once per turn, when an ally within 30 feet takes or deals damage,
@@ -54,11 +54,7 @@ export default class InspiredWarrior extends _Warlord {
         build: {
           generateConsumption: false,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Once per turn, an ally within 30 feet takes or deals damage",
-          },
+          activationOverride: specialActivation("Once per turn, an ally within 30 feet takes or deals damage"),
         },
         overrides: {
           targetType: "self",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escapeCheck, regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Release the Kraken opens a 15-foot-radius gate for 1 minute, once per dawn, and the ground in
@@ -36,7 +36,7 @@ export default class DavyJonessKey extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: null, condition: "One attack per tentacle when the gate opens, or as an action while a tentacle remains" },
+          activationOverride: specialActivation("One attack per tentacle when the gate opens, or as an action while a tentacle remains"),
           targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           rangeOverride: rangePatch({ units: "ft", value: "30", override: true }),
           damageParts: [

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Foul Interchange keeps DDB's action with the interdict DC; the condition it moves is chosen at
@@ -37,11 +38,7 @@ export default class SutekhsInterdiction extends _Illrigger {
           generateRange: true,
           generateTarget: true,
           generateHealing: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "When a creature you can see within 30 feet regains hit points (no action required)",
-          },
+          activationOverride: specialActivation("When a creature you can see within 30 feet regains hit points (no action required)"),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: _Illrigger.ILLRIGGER_LEVEL,
             types: ["healing"],
@@ -65,11 +62,7 @@ export default class SutekhsInterdiction extends _Illrigger {
           generateActivation: true,
           generateTarget: true,
           generateDamage: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Whenever an ally takes damage from an interdicted creature",
-          },
+          activationOverride: specialActivation("Whenever an ally takes damage from an interdicted creature"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@prof",

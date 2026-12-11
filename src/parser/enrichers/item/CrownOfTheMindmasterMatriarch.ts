@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Crown of the Mindmaster Matriarch (The Griffon's Saddlebag: Book Two), for a wizard: casts
@@ -37,7 +38,7 @@ export default class CrownOfTheMindmasterMatriarch extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: ["Rary's Telepathic Bond", "Telepathic Bond"], limited: ["Dominate Person"] });
     setItemCastDetails(this.data, {
       "Dominate Person": {
-        activation: { type: "action", value: 1, condition: "With your spell save DC. A target linked to you by your telepathic bond has Disadvantage on the save; on a failed save, you have Advantage on Charisma checks to interact with it for 24 hours after the spell ends, until you or an ally damages it" },
+        activation: actionActivation("With your spell save DC. A target linked to you by your telepathic bond has Disadvantage on the save; on a failed save, you have Advantage on Charisma checks to interact with it for 24 hours after the spell ends, until you or an ally damages it"),
       },
     });
   }

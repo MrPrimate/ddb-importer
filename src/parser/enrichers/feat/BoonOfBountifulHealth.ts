@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Heroes of Faerûn Boon of Bountiful Health. Augmented Health adds 5 to Temporary Hit Points you
@@ -49,7 +49,7 @@ export default class BoonOfBountifulHealth extends DDBEnricherData {
         generateRange: true,
         generateHealing: true,
         generateConsumption: true,
-        activationOverride: { type: "special", value: null, condition: `You spend d${die} Hit Point Dice to regain Hit Points` },
+        activationOverride: specialActivation(`You spend d${die} Hit Point Dice to regain Hit Points`),
         targetOverride: targetPatch({ type: "self" }),
         rangeOverride: rangePatch({ units: "self" }),
         healingPart: DDBEnricherData.basicDamagePart({ customFormula: `@scaling * (${die} + @abilities.con.mod)`, types: ["healing"] }),

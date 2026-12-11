@@ -1,7 +1,7 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 type TJewelStage = "dormant" | "awakened" | "exalted";
 
@@ -67,10 +67,7 @@ export default class JewelOfThreePrayers extends DDBEnricherData {
           generateRange: false,
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-            condition: "",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "ally",
             template: { contiguous: false, type: "radius", size: "30", units: "ft" },

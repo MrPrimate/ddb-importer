@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, limitedUses } from "../../data/ActivityShapes";
+import { bonusActivation, durationPatch, limitedUses, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Baleful Interdict is the Illrigger's seal pool (Baleful Interdict Seals
@@ -42,11 +42,7 @@ export default class BalefulInterdict extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateUtility: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
         },
         overrides: {
           noConsumeTargets: true,
@@ -65,11 +61,7 @@ export default class BalefulInterdict extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateDamage: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Burn any number of seals on the target; roll once per seal burned",
-          },
+          activationOverride: specialActivation("Burn any number of seals on the target; roll once per seal burned"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@scale.illrigger.seal-damage",
@@ -93,11 +85,7 @@ export default class BalefulInterdict extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateDamage: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Burn any number of seals on the target; roll once per seal burned",
-          },
+          activationOverride: specialActivation("Burn any number of seals on the target; roll once per seal burned"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@scale.illrigger.seal-damage",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation, bonusActivation } from "../../data/ActivityShapes";
 
 /**
  * College of Cuisine: eating a treat (an action or bonus action, or a reaction when it was
@@ -22,7 +23,7 @@ export default class PetitFours extends DDBEnricherData {
         generateConsumption: false,
         generateTarget: true,
         generateActivation: true,
-        activationOverride: { type: "bonus", value: 1, condition: "Eat a treat (an action, a bonus action, or a reaction when teleported to you)" },
+        activationOverride: bonusActivation("Eat a treat (an action, a bonus action, or a reaction when teleported to you)"),
         ...extra,
       },
       overrides: { targetSelf: true, noConsumeTargets: true },
@@ -44,7 +45,11 @@ export default class PetitFours extends DDBEnricherData {
         generateDamage: true,
         generateTarget: true,
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration`, types: ["acid"] })],
-        activationOverride: { type: "special", value: 1, condition: "A creature that ate a Sour treat hits with a weapon attack" },
+        activationOverride: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature that ate a Sour treat hits with a weapon attack",
+        }),
       }),
     ];
   }

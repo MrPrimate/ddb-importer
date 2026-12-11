@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Weapon of Spite (The Griffon's Saddlebag: Book One), the "Varies" root and each weapon record
@@ -38,11 +39,7 @@ export default class WeaponOfSpite extends WeaponProperties {
         generateRange: false,
         generateConsumption: false,
         includeBaseDamage: true,
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "Against a creature that dealt damage to you since the end of your last turn: the weapon's bonus is +2 instead of +1",
-        },
+        activationOverride: actionActivation("Against a creature that dealt damage to you since the end of your last turn: the weapon's bonus is +2 instead of +1"),
         noeffect: true,
       },
       overrides: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Daoud's Wondrous Lanthorn (Quests from the Infinite Staircase): it always sheds bright light for 60
@@ -48,11 +48,7 @@ export default class DaoudsWondrousLanthorn extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: spells });
     setItemCastDetails(this.data, Object.fromEntries(spells.map((spell) => [spell, {
       dc: 20,
-      activation: {
-        type: "action" as const,
-        value: 1,
-        condition: `${DaoudsWondrousLanthorn.LENSES[spell]} (deduct it by hand); the target or point of origin must be in the lantern's bright light`,
-      },
+      activation: actionActivation(`${DaoudsWondrousLanthorn.LENSES[spell]} (deduct it by hand); the target or point of origin must be in the lantern's bright light`),
     }])));
   }
 

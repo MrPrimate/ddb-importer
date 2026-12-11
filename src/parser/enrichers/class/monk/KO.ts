@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Warrior of the Street level 17: once per turn on an Unarmed Strike hit, three Martial Arts dice
@@ -60,11 +61,7 @@ export default class KO extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "No action required",
-          },
+          activationOverride: specialActivation("No action required"),
         },
         overrides: {
           targetType: "self",

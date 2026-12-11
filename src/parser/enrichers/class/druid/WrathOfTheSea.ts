@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class WrathOfTheSea extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -38,9 +38,9 @@ export default class WrathOfTheSea extends DDBEnricherData {
         },
         build: {
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-          },
+          }),
           generateTarget: true,
           targetOverride: targetPatch({
             type: "self",

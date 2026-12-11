@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow Thrown Weapon Master. DDB has no actions for the feat's two Bonus Actions, so
@@ -33,11 +34,7 @@ export default class ThrownWeaponMaster extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateRange: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "Retrieve and stow or wield every Simple Thrown weapon within 5 feet; needs a free hand",
-          },
+          activationOverride: bonusActivation("Retrieve and stow or wield every Simple Thrown weapon within 5 feet; needs a free hand"),
         },
         overrides: {
           targetType: "self",

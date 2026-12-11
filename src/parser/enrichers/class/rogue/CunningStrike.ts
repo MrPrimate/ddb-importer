@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class CunningStrike extends DDBEnricherData {
 
@@ -39,10 +39,7 @@ export default class CunningStrike extends DDBEnricherData {
           generateTarget: true,
           generateRange: false,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-            condition: "Dealing Sneak Attack damage",
-          },
+          activationOverride: specialActivation("Dealing Sneak Attack damage"),
           saveOverride: activitySave({
             ability: ["dex"],
             calculation: "dex",
@@ -69,10 +66,7 @@ export default class CunningStrike extends DDBEnricherData {
           generateRange: false,
           noeffect: true,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-            condition: "Dealing Sneak Attack damage",
-          },
+          activationOverride: specialActivation("Dealing Sneak Attack damage"),
         },
         overrides: {
           targetType: "self",

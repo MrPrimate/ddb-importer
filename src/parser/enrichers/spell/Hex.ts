@@ -2,6 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activationPatch } from "../data/ActivityShapes";
 
 export default class Hex extends DDBEnricherData {
 
@@ -24,7 +25,7 @@ export default class Hex extends DDBEnricherData {
       slotFreeActivity({
         name: "Hex Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", condition: "When you hit creature with attack" },
+        activation: activationPatch({ type: "special", condition: "When you hit creature with attack" }),
         target: null,
         build: {
           allowCritical: true,

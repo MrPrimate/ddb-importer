@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The dirge's aura is a 30-foot emanation; when it starts, and at the start of each of the caster's
@@ -31,7 +31,11 @@ export default class MurmursOfDoom extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Dirge",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "At the start of each of your turns, one creature in the aura" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of your turns, one creature in the aura",
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

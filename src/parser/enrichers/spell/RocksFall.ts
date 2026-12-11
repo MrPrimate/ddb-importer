@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * A failed Dexterity save (10d8 Bludgeoning, half on a success) buries the creature: Prone and
@@ -20,7 +21,7 @@ export default class RocksFall extends DDBEnricherData {
       slotFreeActivity({
         name: "Dig Free",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "A buried creature; a success frees it" },
+        activation: actionActivation("A buried creature; a success frees it"),
         build: {
           noeffect: true,
           generateCheck: true,

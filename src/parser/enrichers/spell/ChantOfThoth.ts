@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityActivation, limitedUses } from "../data/ActivityShapes";
 
 /**
  * The chant lasts 8 hours on the caster (a marker). Its benefit, used the first time an
@@ -26,7 +26,11 @@ export default class ChantOfThoth extends DDBEnricherData {
       slotFreeActivity({
         name: "Use Benefit",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "You fail an Intelligence check while the chant lasts: succeed if the DC is lower than your spell save DC, otherwise +2 to the check" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "You fail an Intelligence check while the chant lasts: succeed if the DC is lower than your spell save DC, otherwise +2 to the check",
+        }),
         target: SELF_TARGET,
         build: {
           noeffect: true,

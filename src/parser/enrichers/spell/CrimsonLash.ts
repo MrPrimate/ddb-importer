@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { HIT_DIE_SIZES, hitDieCastActivities } from "./_HitDiceSpell";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, rangePatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -31,7 +31,7 @@ export default class CrimsonLash extends DDBEnricherData {
       ...HIT_DIE_SIZES.map((die, index) => slotFreeActivity({
         name: `Lash Attack (d${die})`,
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "Part of the Attack action, while the spell lasts" },
+        activation: actionActivation("Part of the Attack action, while the spell lasts"),
         target: TARGET,
         build: {
           noeffect: true,
@@ -49,7 +49,11 @@ export default class CrimsonLash extends DDBEnricherData {
       slotFreeActivity({
         name: "Hit Point Maximum Reduction",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "A creature takes damage from the lash" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature takes damage from the lash",
+        }),
         target: TARGET,
         build: {
           noeffect: true,

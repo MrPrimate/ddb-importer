@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Form of the Beast: a 10-minute transformation that lasts 1 hour from warlock level 6. The span
@@ -81,9 +81,9 @@ export default class FormOfTheBeast extends DDBEnricherData {
           generateActivation: true,
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst" }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-          },
+          }),
         },
         overrides: {
           targetType: "creature",
@@ -126,9 +126,9 @@ export default class FormOfTheBeast extends DDBEnricherData {
           generateActivation: true,
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst" }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-          },
+          }),
         },
         overrides: {
           targetType: "creature",

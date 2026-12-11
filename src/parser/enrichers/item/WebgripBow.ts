@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Webgrip Bow (The Griffon's Saddlebag: Book Two), every bow record (the name hints) and the
@@ -44,11 +44,7 @@ export default class WebgripBow extends SRDSummonItem {
       ...summon,
       build: {
         ...summon.build,
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "Holding the bow, speak its command word: two swarms of insects (spiders) or one giant spider appear in unoccupied spaces you can see within 10 feet, friendly to you and your companions. They roll initiative as a group, obey your verbal commands (no action required) and otherwise only defend themselves. A creature disappears at 0 hit points; end them early as a bonus action",
-        } as I5eActivityActivation,
+        activationOverride: actionActivation("Holding the bow, speak its command word: two swarms of insects (spiders) or one giant spider appear in unoccupied spaces you can see within 10 feet, friendly to you and your companions. They roll initiative as a group, obey your verbal commands (no action required) and otherwise only defend themselves. A creature disappears at 0 hit points; end them early as a bonus action"),
       },
       overrides: {
         ...summon.overrides,

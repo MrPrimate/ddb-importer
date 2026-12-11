@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * The caster's hand detaches and becomes a Spider, summoned as a "Creeping Hand" actor built from
@@ -44,11 +45,7 @@ export default class CreepingTouch extends DDBEnricherData {
       slotFreeActivity({
         name: "Spider Slain",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: {
-          type: "special",
-          value: null,
-          condition: "The spider is killed or prevented from returning to you",
-        },
+        activation: specialActivation("The spider is killed or prevented from returning to you"),
         target: SELF_TARGET,
         build: {
           generateDamage: true,

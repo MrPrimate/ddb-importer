@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 export default class FormOfTheBeastWeapons extends DDBEnricherData {
 
@@ -73,11 +73,10 @@ export default class FormOfTheBeastWeapons extends DDBEnricherData {
               generateActivation: true,
               generateDamage: false,
               generateHealing: true,
-              activationOverride: {
+              activationOverride: activityActivation({
                 type: "special",
                 value: 1,
-                condition: "",
-              },
+              }),
               healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@prof", type: "healing" }),
             },
             overrides: {

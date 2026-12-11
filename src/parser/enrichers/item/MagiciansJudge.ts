@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Magician's Judge (Tal'Dorei Campaign Setting Reborn): a greatsword that casts dispel magic once per
@@ -10,11 +11,7 @@ export default class MagiciansJudge extends DDBEnricherData {
 
   static CASTS = [{
     spell: "Dispel Magic",
-    activation: {
-      type: "action" as const,
-      value: 1,
-      condition: "Or as part of an attack that hits, against its target; a check uses +3 or your spellcasting ability modifier, whichever is higher",
-    },
+    activation: actionActivation("Or as part of an attack that hits, against its target; a check uses +3 or your spellcasting ability modifier, whichever is higher"),
   }];
 
   override async cleanup(): Promise<void> {

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Voyager Staff (Guildmasters' Guide to Ravnica): a +1 quarterstaff giving +1 to spell attacks
@@ -29,7 +30,7 @@ export default class VoyagerStaff extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastCharges(data, VoyagerStaff.CASTS);
     // "you can use an action to expend charges": Misty Step is a bonus action as a spell
-    const action = { activation: { type: "action" as const, value: 1, condition: "" } };
+    const action = { activation: actionActivation() };
     setItemCastDetails(data, Object.fromEntries(VoyagerStaff.CASTS.map(({ spell }) => [spell, action])));
   }
 

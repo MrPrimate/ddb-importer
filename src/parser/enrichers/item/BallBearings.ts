@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost, bundleSize, itemFeature } from "./_ItemActivities";
-import { activitySave, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spilling the bag rolls nothing: it places a 10-foot square whose region fires the
@@ -62,12 +62,11 @@ export default class BallBearings extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           saveOverride: activitySave({ ability: ["dex"], dc: "10" }),
-          activationOverride: {
-            type: "special",
-            condition: this.is2014
+          activationOverride: specialActivation(
+            this.is2014
               ? "Enters the area (not needed when moving through at half speed)"
               : "Enters the area for the first time on a turn",
-          },
+          ),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

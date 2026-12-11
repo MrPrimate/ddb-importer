@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, reactionActivation, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are Revenging Strike, Unslakeable Bloodlust and
@@ -69,11 +69,7 @@ export default class DreadHand extends DDBEnricherData {
           generateRange: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "When you are hit by a melee attack by a creature within reach",
-          },
+          activationOverride: reactionActivation("When you are hit by a melee attack by a creature within reach"),
           rangeOverride: rangePatch({ units: "ft", value: 5, special: "" }),
           attackOverride: {
             ability: "str",
@@ -105,11 +101,7 @@ export default class DreadHand extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           chatFlavor: "Roll the Unarmed Strike's damage dice twice and use either roll.",
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "When you hit a target with an Unarmed Strike",
-          },
+          activationOverride: specialActivation("When you hit a target with an Unarmed Strike"),
         },
         overrides: {
           id: DreadHand.BLOODLUST_ID,
@@ -127,11 +119,7 @@ export default class DreadHand extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           chatFlavor: "Once per turn, reroll the missed attack and use the new result.",
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "The first time you miss with an Unarmed Strike each turn",
-          },
+          activationOverride: specialActivation("The first time you miss with an Unarmed Strike each turn"),
         },
         overrides: {
           id: DreadHand.WHIRLWIND_ID,

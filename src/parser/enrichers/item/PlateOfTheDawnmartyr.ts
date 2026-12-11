@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemActivity, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Plate of the Dawnmartyr, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -60,7 +60,7 @@ export default class PlateOfTheDawnmartyr extends DDBEnricherData {
           duration: inst,
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: `${condition}: you regain 1 hit point and are lifted to your feet` },
+        activationOverride: specialActivation(`${condition}: you regain 1 hit point and are lifted to your feet`),
       }),
       itemActivity("Healing Flame Burst", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         noTemplate: false,
@@ -69,7 +69,7 @@ export default class PlateOfTheDawnmartyr extends DDBEnricherData {
           duration: inst,
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: `${condition}: each enemy within 10 feet takes the damage (fire or radiant, your choice); only with a Healing Flame use` },
+        activationOverride: specialActivation(`${condition}: each enemy within 10 feet takes the damage (fire or radiant, your choice); only with a Healing Flame use`),
         targetOverride: targetPatch({
           type: "enemy",
           count: "",

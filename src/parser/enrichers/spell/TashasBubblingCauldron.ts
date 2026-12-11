@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import ItemRarity from "../../../lib/ItemRarity";
+import { activityActivation } from "../data/ActivityShapes";
 
 export default class TashasBubblingCauldron extends DDBEnricherData {
 
@@ -57,7 +58,7 @@ export default class TashasBubblingCauldron extends DDBEnricherData {
           noSpellslot: true,
           generateAttack: false,
           noeffect: true,
-          activationOverride: { type: "bonus", condition: "" },
+          activationOverride: activityActivation({ type: "bonus" }),
         },
       },
     ];

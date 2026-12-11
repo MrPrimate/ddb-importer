@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Moonstone Bracers (The Griffon's Saddlebag: Book Two): immunity to the moonbeam spell's damage and
@@ -42,7 +42,7 @@ export default class MoonstoneBracers extends DDBEnricherData {
           }],
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "action", value: 1, condition: "While wearing the bracers in dim light or darkness: cast polymorph on yourself, transforming into a wolf. You keep your Intelligence, Wisdom, and Charisma scores" },
+        activationOverride: actionActivation("While wearing the bracers in dim light or darkness: cast polymorph on yourself, transforming into a wolf. You keep your Intelligence, Wisdom, and Charisma scores"),
       }),
     ];
   }

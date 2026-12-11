@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { bonusActivation } from "../../data/ActivityShapes";
 
 export default class LiveFastBeAGoodLookingCorpse extends DDBEnricherData {
 
@@ -33,11 +34,7 @@ export default class LiveFastBeAGoodLookingCorpse extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: true,
           chatFlavor: "The additional action lasts for a number of turns equal to your Proficiency Bonus.",
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: bonusActivation(),
           // DDB's turn counter: the feature's proficiency-bonus uses tick down one per turn
           consumptionOverride: {
             targets: [

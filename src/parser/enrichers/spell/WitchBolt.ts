@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activationPatch } from "../data/ActivityShapes";
 
 export default class WitchBolt extends DDBEnricherData {
 
@@ -15,10 +16,10 @@ export default class WitchBolt extends DDBEnricherData {
       slotFreeActivity({
         name: "Ongoing Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: {
-          value: 1,
+        activation: activationPatch({
           type: this.is2014 ? "action" : "bonus",
-        },
+          value: 1,
+        }),
         target: {
           override: true,
           template: {

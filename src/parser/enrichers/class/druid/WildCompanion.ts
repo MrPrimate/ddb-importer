@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { actionActivation } from "../../data/ActivityShapes";
 
 /**
  * Wild Companion casts Find Familiar for a use of Wild Shape; the 2024 feature also accepts a
@@ -46,11 +47,7 @@ export default class WildCompanion extends DDBEnricherData {
           generateSummon: true,
           generateActivation: true,
           generateConsumption: true,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: actionActivation(),
           consumptionOverride: {
             targets: [
               {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses } from "../data/ActivityShapes";
+import { activitySave, limitedUses, specialActivation } from "../data/ActivityShapes";
 
 interface IRequiemVariant {
   /** the addiction save is "DC <base> + 1 per question asked" */
@@ -76,11 +76,7 @@ export default class Requiem extends DDBEnricherData {
           generateConsumption: false,
           generateDamage: false,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "At the end of each week while addicted",
-          },
+          activationOverride: specialActivation("At the end of each week while addicted"),
           saveOverride: activitySave({
             ability: ["con"],
             dc: `${this.variant.weeklyDc}`,

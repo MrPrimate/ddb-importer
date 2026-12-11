@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Vertebrae Sword (Obojima: Tales from the Tall Grass): when you hit a creature with it, you can use
@@ -28,11 +28,7 @@ export default class VertebraeSword extends DDBEnricherData {
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     }, {
-      activationOverride: {
-        type: "bonus",
-        value: 1,
-        condition: "After you hit a creature with the sword; once all 5 uses are spent it can't be used as a weapon",
-      },
+      activationOverride: bonusActivation("After you hit a creature with the sword; once all 5 uses are spent it can't be used as a weapon"),
     });
   }
 

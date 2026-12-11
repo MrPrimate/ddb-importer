@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * The Magus Class. Cast as part of a weapon or Unarmed Strike attack: a hit ensorcels the target
@@ -35,7 +36,7 @@ export default class EnsorcelledStrike extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           noSpellslot: true,
-          activationOverride: { type: "special", value: null, condition: "The attack hits and the spell used a level 2+ slot" },
+          activationOverride: specialActivation("The attack hits and the spell used a level 2+ slot"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "(@item.level - 1)d6",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class BoonOfTheBrightSun extends DDBEnricherData {
 
@@ -33,7 +33,7 @@ export default class BoonOfTheBrightSun extends DDBEnricherData {
         init: { name: "Fortifying Light", type: DDBEnricherData.ACTIVITY_TYPES.HEAL },
         build: {
           generateActivation: true,
-          activationOverride: { type: "turnStart", value: null, condition: "While Daylight Presence is active" },
+          activationOverride: activityActivation({ type: "turnStart", condition: "While Daylight Presence is active" }),
           generateConsumption: false,
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "10", types: ["temphp"] }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * AU 2024 (with a DMAU reprint). After a failed concentration save, roll up to two unexpended Hit
@@ -50,7 +51,7 @@ export default class RingOfDedicatedFocus extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           generateRoll: true,
-          activationOverride: { type: "special", value: null, condition: RingOfDedicatedFocus.ACTIVATION_CONDITION },
+          activationOverride: specialActivation(RingOfDedicatedFocus.ACTIVATION_CONDITION),
           rollOverride: RingOfDedicatedFocus.saveBonusRoll("largest"),
           consumptionOverride: {
             scaling: { allowed: true, max: "2" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the 3d6 on the cast and made three effects, two of them the same Blinded. A creature
@@ -29,7 +30,11 @@ export default class WeaveTheElderSign extends DDBEnricherData {
       slotFreeActivity({
         name: "Stupor Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The spell ends for a stunned creature" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The spell ends for a stunned creature",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

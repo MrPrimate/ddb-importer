@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityTarget, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each slot level above 2nd adds a target, not damage: DDB's extra-target scaling arrives on the
@@ -41,11 +41,7 @@ export default class WarpBolt extends DDBEnricherData {
       slotFreeActivity({
         name: "New Bolt",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "On a later turn while the spell lasts",
-        },
+        activation: actionActivation("On a later turn while the spell lasts"),
         target: targetPatch({
           type: "creature",
           count: "@item.level - 1",

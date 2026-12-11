@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 export default class ExitStrategy extends DDBEnricherData {
 
@@ -41,11 +42,7 @@ export default class ExitStrategy extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "No action required",
-          },
+          activationOverride: specialActivation("No action required"),
         },
         overrides: {
           addItemConsume: true,

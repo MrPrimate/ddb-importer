@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Champion's Greatbow (The Griffon's Saddlebag: Book Two): Strength 13 to wield; a d10 damage die
@@ -35,7 +36,7 @@ export default class ChampionsGreatbow extends WeaponProperties {
         generateAttack: true,
         generateRange: false,
         generateTarget: false,
-        activationOverride: { type: "action", value: 1, condition: "Once on each of your turns, a ranged attack firing a javelin or spear instead of an arrow, at half the bow's normal and long ranges; a hit adds your Strength modifier as piercing damage. Don't spend an arrow: clear the Ammunition field in the roll dialog (it is remembered for this attack)" },
+        activationOverride: actionActivation("Once on each of your turns, a ranged attack firing a javelin or spear instead of an arrow, at half the bow's normal and long ranges; a hit adds your Strength modifier as piercing damage. Don't spend an arrow: clear the Ammunition field in the roll dialog (it is remembered for this attack)"),
       }),
     ];
   }

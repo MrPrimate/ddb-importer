@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Oath of the Holy (World of Warcraft) level 20: a 1/LR Bonus Action imbuing the Aura of Protection
@@ -36,11 +36,11 @@ export default class HolyDeliverance extends DDBEnricherData {
           generateTarget: true,
           generateHealing: true,
           generateConsumption: false,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "turnStart",
             value: 1,
             condition: "An ally starts its turn Bloodied in your Aura of Protection",
-          },
+          }),
           targetOverride: targetPatch({
             type: "ally",
             count: "1",
@@ -62,11 +62,9 @@ export default class HolyDeliverance extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

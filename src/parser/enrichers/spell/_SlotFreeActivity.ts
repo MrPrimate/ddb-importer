@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch } from "../data/ActivityShapes";
 
 /**
  * A follow-up activity on a leveled spell that is used while the spell lasts without spending a
@@ -58,7 +58,7 @@ export function repeatSave(ability: string, condition: string, name = "Repeat Sa
   return slotFreeActivity({
     name,
     type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-    activation: { type: "special", value: 1, condition },
+    activation: activityActivation({ type: "special", value: 1, condition }),
     build: {
       noeffect: true,
       generateSave: true,

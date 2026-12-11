@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class WarBond extends DDBEnricherData {
 
@@ -40,10 +40,10 @@ export default class WarBond extends DDBEnricherData {
           generateActivation: true,
           generateRange: true,
           generateConsumption: true,
-          activationOverride: {
-            value: 1,
+          activationOverride: activityActivation({
             type: "hour",
-          },
+            value: 1,
+          }),
           rangeOverride: rangePatch({ units: "self" }),
           consumptionOverride: {
             targets: [
@@ -72,10 +72,10 @@ export default class WarBond extends DDBEnricherData {
           generateActivation: true,
           generateRange: true,
           generateConsumption: true,
-          activationOverride: {
-            value: 1,
+          activationOverride: activityActivation({
             type: "hour",
-          },
+            value: 1,
+          }),
           rangeOverride: rangePatch({ units: "self" }),
           consumptionOverride: {
             targets: [

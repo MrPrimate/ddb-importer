@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 type TRagingElement = "Icefury" | "Lava Burst" | "Lightning Bolt";
 
@@ -64,7 +64,7 @@ export default class RagingElements extends DDBEnricherData {
       generateTarget: true,
       generateRange: true,
       generateDamage: true,
-      activationOverride: { type: "bonus", value: 1, condition: "While your Rage is active" },
+      activationOverride: bonusActivation("While your Rage is active"),
       targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
       rangeOverride: rangePatch({ units: "ft", value: "30" }),
       damageParts,
@@ -102,11 +102,11 @@ export default class RagingElements extends DDBEnricherData {
         generateActivation: true,
         generateDamage: true,
         generateConsumption: false,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "special",
           value: 1,
           condition: `The next time the target takes ${rider.trigger} damage before the end of your next turn`,
-        },
+        }),
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: rider.number, denomination: rider.denomination, types: [rider.type] }),
         ],
@@ -126,7 +126,11 @@ export default class RagingElements extends DDBEnricherData {
           generateSave: true,
           generateDamage: true,
           generateConsumption: false,
-          activationOverride: { type: "special", value: 1, condition: "After Lightning Bolt, whatever the save" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "After Lightning Bolt, whatever the save",
+          }),
           targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
           onSave: "half",
@@ -147,11 +151,11 @@ export default class RagingElements extends DDBEnricherData {
         generateActivation: true,
         generateTarget: true,
         generateConsumption: false,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "special",
           value: 1,
           condition: lava ? "After Lava Burst, whatever the save" : "After Icefury, hit or miss",
-        },
+        }),
         targetOverride: lava
           ? {
             override: true,

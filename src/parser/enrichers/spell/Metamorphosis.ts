@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Demon Hunter): a 1 minute demonic form with one chosen benefit. Each benefit is
@@ -60,11 +60,11 @@ export default class Metamorphosis extends DDBEnricherData {
           generateDamage: true,
           generateConsumption: false,
           noSpellslot: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You hit with a melee weapon attack while in the Havoc form",
-          },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["fire"] }),
           ],
@@ -81,11 +81,11 @@ export default class Metamorphosis extends DDBEnricherData {
           generateHealing: true,
           generateConsumption: false,
           noSpellslot: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "You take the Vengeance form",
-          },
+          }),
           targetOverride: targetPatch({
             type: "self",
             override: true,

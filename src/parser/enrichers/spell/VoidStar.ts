@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The hit deals 6d12 necrotic. Hit or miss, the target takes 3d12 more at the end of its next turn
@@ -40,7 +40,11 @@ export default class VoidStar extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           noeffect: true,
-          activationOverride: { type: "special", value: 1, condition: "At the end of the target's next turn, hit or miss" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "At the end of the target's next turn, hit or miss",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 3, denomination: 12, type: "necrotic", scalingMode: "whole", scalingNumber: 1 }),
           ],
@@ -57,11 +61,11 @@ export default class VoidStar extends DDBEnricherData {
           generateHealing: true,
           generateConsumption: false,
           noSpellslot: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "Equal to the Later Damage dealt (enter it as the situational bonus)",
-          },
+          }),
           targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"], scalingMode: "none" }),
         },

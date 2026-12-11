@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { reactionActivation } from "../../data/ActivityShapes";
 
 export default class CauterizingFlames extends DDBEnricherData {
 
@@ -35,11 +36,7 @@ export default class CauterizingFlames extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: reactionActivation(),
         },
         overrides: {
           addItemConsume: true,

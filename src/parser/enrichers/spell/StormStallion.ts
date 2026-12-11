@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, activityTarget } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget } from "../data/ActivityShapes";
 
 /**
  * DDB built the charge as a melee spell attack beside a save. Each creature in the stallion's
@@ -42,7 +42,11 @@ export default class StormStallion extends DDBEnricherData {
       slotFreeActivity({
         name: "Carry Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A Medium or smaller creature where the stallion appears; it can choose to fail" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A Medium or smaller creature where the stallion appears; it can choose to fail",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

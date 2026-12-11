@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * The cast is DDB's melee spell attack; each later turn's bite is a slot-free bonus action attack
@@ -32,7 +33,7 @@ export default class KrailsMaggot extends DDBEnricherData {
       slotFreeActivity({
         name: "Repeat Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "bonus", value: 1, condition: "On each of your later turns while the spell lasts" },
+        activation: bonusActivation("On each of your later turns while the spell lasts"),
         build: {
           noeffect: true,
           generateAttack: true,

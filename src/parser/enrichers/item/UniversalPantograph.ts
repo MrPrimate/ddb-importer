@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Universal Pantograph: Arcana Unleashed item, once Clone has been cast the clone
@@ -13,11 +14,11 @@ export default class UniversalPantograph extends DDBEnricherData {
     setItemCastDetails(this.data, {
       Clone: {
         // the spell's own hour-long casting time, which the condition has to restate
-        activation: {
+        activation: activityActivation({
           type: "hour",
           value: 1,
           condition: "A creature inside the closed pantograph, sprinkled with diamond dust worth at least 100 GP, which the spell consumes",
-        },
+        }),
       },
     });
   }

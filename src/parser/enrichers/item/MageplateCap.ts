@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, targetPatch } from "../data/ActivityShapes";
 
 const SELF_ONLY = "Targeting only yourself. Your base AC becomes 15 plus your Dexterity modifier instead of the AC the spell normally provides";
 
@@ -28,7 +28,7 @@ export default class MageplateCap extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Mage Armor": {
-        activation: { type: "action", value: 1, condition: SELF_ONLY },
+        activation: actionActivation(SELF_ONLY),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

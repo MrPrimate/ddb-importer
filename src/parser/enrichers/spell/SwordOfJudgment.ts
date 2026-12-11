@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast designates the 20-foot Sphere (DDB made the sword's save the cast). Whenever a creature in
@@ -31,7 +31,11 @@ export default class SwordOfJudgment extends DDBEnricherData {
       slotFreeActivity({
         name: "Falling Sword",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature in the Sphere attacks or casts a spell; once per turn, before the attack or spell" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature in the Sphere attacks or casts a spell; once per turn, before the attack or spell",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

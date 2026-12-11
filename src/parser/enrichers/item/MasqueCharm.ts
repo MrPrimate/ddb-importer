@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemCast, itemCastSpellName, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activationPatch, activityDuration } from "../data/ActivityShapes";
 
 /**
  * Masque Charm (Strixhaven: A Curriculum of Chaos): disguise self as an action (DC 13 to discern the
@@ -35,11 +35,7 @@ export default class MasqueCharm extends DDBEnricherData {
       [MasqueCharm.SPELL]: {
         // the DC of the check to discern the disguise
         dc: 13,
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "DC 13 to discern the disguise; removing the charm ends it",
-        },
+        activation: actionActivation("DC 13 to discern the disguise; removing the charm ends it"),
       },
     });
     // the 6-hour casting, sharing the sunset use, from whichever cast (built or shipped) exists
@@ -52,7 +48,9 @@ export default class MasqueCharm extends DDBEnricherData {
       name: `${MasqueCharm.SPELL} (6 Hours)`,
       sort: (cast.sort ?? 0) + 1,
       duration: activityDuration({ units: "hour", value: "6" }),
-      activation: { condition: "DC 13 to discern the disguise; the charm becomes nonmagical when it ends; removing the charm ends it" },
+      activation: activationPatch({
+        condition: "DC 13 to discern the disguise; the charm becomes nonmagical when it ends; removing the charm ends it",
+      }),
       // cast from the charm's labelled activity, not a second identical spellbook entry
       spell: { spellbook: false },
     }) as I5eActivity;

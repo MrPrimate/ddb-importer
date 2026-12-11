@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Indorius's Crown (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: Advantage on
@@ -122,11 +123,7 @@ export default class IndoriussCrown extends DDBEnricherData {
     setItemCastUses(data, { limited: IndoriussCrown.MASTER_SPELLS, period: "lr" });
     // one Long Rest use shared between the two spells, which separate activity uses can't express
     const shared = {
-      activation: {
-        type: "action" as const,
-        value: 1,
-        condition: "Master tier: once you cast Dominate Monster or Power Word Stun from the crown, neither can be cast again until you finish a Long Rest (spend the other spell's use by hand)",
-      },
+      activation: actionActivation("Master tier: once you cast Dominate Monster or Power Word Stun from the crown, neither can be cast again until you finish a Long Rest (spend the other spell's use by hand)"),
     };
     setItemCastDetails(data, Object.fromEntries(IndoriussCrown.MASTER_SPELLS.map((spell) => [spell, shared])));
   }

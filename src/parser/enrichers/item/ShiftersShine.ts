@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
 import { recordRarity } from "./_RarityTier";
-import { durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Shifter's Shine (The Griffon's Saddlebag: Book Two), a common or uncommon potion: drinking it makes
@@ -53,7 +53,7 @@ export default class ShiftersShine extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Alter Self": {
-        activation: { type: "action", value: 1, condition: "Drink the potion: the effect ends after 1 hour or when you end it as a bonus action" },
+        activation: actionActivation("Drink the potion: the effect ends after 1 hour or when you end it as a bonus action"),
         duration: durationPatch({ units: "hour", value: "1" }),
         ignoreProperties: ["concentration"],
       },

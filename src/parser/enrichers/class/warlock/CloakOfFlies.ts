@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class CloakOfFlies extends DDBEnricherData {
 
@@ -42,10 +42,7 @@ export default class CloakOfFlies extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ customFormula: "max(0, @abilities.cha.mod)", type: "poison" }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Starts its turn in the aura",
-          },
+          activationOverride: specialActivation("Starts its turn in the aura"),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

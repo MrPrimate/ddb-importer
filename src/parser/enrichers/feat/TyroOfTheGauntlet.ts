@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Heroes of Faerun Tyro of the Gauntlet. Stand as One is DDB's reaction. Vigilant: taking the
@@ -27,7 +27,7 @@ export default class TyroOfTheGauntlet extends Generic {
           generateActivation: true,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "special", value: null, condition: "When you take the Ready action" },
+          activationOverride: specialActivation("When you take the Ready action"),
         },
         overrides: {
           targetType: "self",

@@ -8,6 +8,7 @@ import SpellDataUtils from "../../spells/SpellDataUtils";
 import type DDBSummonsManager from "../../companions/DDBSummonsManager";
 import AdvancementBuilder from "../../advancements/AdvancementBuilder";
 import { AutoEffects, BehaviorHelper, ChangeHelper, SRDEffects } from "../effects/_module";
+import { activityActivation } from "./ActivityShapes";
 
 export interface IDDBBasicDamage {
   number?: number | null;
@@ -600,7 +601,7 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
         generateConsumption: false,
         generateDDBMacro: true,
         noeffect: true,
-        activationOverride: { type: "special", value: 1, condition },
+        activationOverride: activityActivation({ type: "special", value: 1, condition }),
         ddbMacroOverride: {
           name: "Maximum Damage",
           function: "ddb.generic.maximumDamage",

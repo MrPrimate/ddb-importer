@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class HealingSpirit extends DDBEnricherData {
 
@@ -34,10 +34,10 @@ export default class HealingSpirit extends DDBEnricherData {
       slotFreeActivity({
         name: "Ongoing Heal",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: {
+        activation: activationPatch({
           type: "special",
           condition: "Moves into the spirit's space for the first time on a turn or starts its turn there (1 + spellcasting modifier uses)",
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "1",

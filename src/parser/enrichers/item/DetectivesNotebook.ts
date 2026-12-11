@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, optinSkillAdvantage, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Detective's Notebook (The Griffon's Saddlebag: Book Two): +1 to Investigation and Insight checks
@@ -47,7 +47,7 @@ export default class DetectivesNotebook extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, DetectivesNotebook.SPELLS.map((spell) => ({ spell, charges: 1, dc: 13 })));
     const condition = "After the day's use you can still cast before the next dawn (untick the consumption): first roll d100 against a cumulative 20 percent per extra cast; on a failure the book tears apart, is destroyed and the spell fails";
-    setItemCastDetails(this.data, Object.fromEntries(DetectivesNotebook.SPELLS.map((spell) => [spell, { activation: { type: "action", value: 1, condition } }])));
+    setItemCastDetails(this.data, Object.fromEntries(DetectivesNotebook.SPELLS.map((spell) => [spell, { activation: actionActivation(condition) }])));
   }
 
   override get override(): IDDBOverrideData {

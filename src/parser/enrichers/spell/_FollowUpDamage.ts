@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, specialActivation } from "../data/ActivityShapes";
 
 /**
  * A slot-free follow-up activity for a spell whose DDB damage list holds both the initial damage and
@@ -26,7 +26,7 @@ export function followUpDamage({ name, parts, condition, save = null, onSave = "
   return slotFreeActivity({
     name,
     type: save ? DDBEnricherData.ACTIVITY_TYPES.SAVE : DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-    activation: { type: "special", value: null, condition },
+    activation: specialActivation(condition),
     target: targetOverride,
     build: {
       generateDamage: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, reactionActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 interface IPaintedStone {
   /** what the stone does, for its effect */
@@ -138,7 +138,7 @@ export default class PaintedStones extends DDBEnricherData {
               duration: instantDuration(),
             },
           }, {
-            activationOverride: { type: "reaction", value: 1, condition: "While the umber stone's effect lasts; the spike hits automatically" },
+            activationOverride: reactionActivation("While the umber stone's effect lasts; the spike hits automatically"),
             rangeOverride: feetRange("60"),
             targetOverride: targetPatch({
               type: "creature",
@@ -157,7 +157,7 @@ export default class PaintedStones extends DDBEnricherData {
               duration: instantDuration(),
             },
           }, {
-            activationOverride: { type: "special", value: null, condition: "When you choose Bear's Endurance as one of the mustard stone's two benefits" },
+            activationOverride: specialActivation("When you choose Bear's Endurance as one of the mustard stone's two benefits"),
           }),
         ];
       case "Bone":
@@ -168,7 +168,7 @@ export default class PaintedStones extends DDBEnricherData {
               duration: instantDuration(),
             },
           }, {
-            activationOverride: { type: "special", value: null, condition: "While the bone stone's effect lasts, each time you damage a creature with a weapon or spell attack" },
+            activationOverride: specialActivation("While the bone stone's effect lasts, each time you damage a creature with a weapon or spell attack"),
           }),
         ];
       default:

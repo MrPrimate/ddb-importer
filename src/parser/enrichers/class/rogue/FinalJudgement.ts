@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, usesPatch } from "../../data/ActivityShapes";
+import { rangePatch, specialActivation, usesPatch } from "../../data/ActivityShapes";
 
 export default class FinalJudgement extends DDBEnricherData {
 
@@ -33,11 +33,7 @@ export default class FinalJudgement extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Expend 3 Divine Points (no action required)",
-          },
+          activationOverride: specialActivation("Expend 3 Divine Points (no action required)"),
           consumptionOverride: {
             targets: [
               {

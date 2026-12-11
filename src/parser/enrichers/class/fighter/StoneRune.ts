@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class StoneRune extends DDBEnricherData {
 
@@ -35,10 +35,7 @@ export default class StoneRune extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            condition: "Places the 30-foot aura the rune watches",
-          },
+          activationOverride: specialActivation("Places the 30-foot aura the rune watches"),
           targetOverride: targetPatch({
             type: "creature",
             template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { freeActivityWhenCast, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Tablet of Reawakening (Legendary Magic Items): as an action, cast true resurrection (an hour's
@@ -24,7 +25,7 @@ export default class TabletOfReawakening extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: TabletOfReawakening.SPELL, charges: 1 }]);
     // the spell takes an hour to cast; the tablet casts it as an action
-    setItemCastDetails(this.data, { [TabletOfReawakening.SPELL]: { activation: { type: "action", value: 1, condition: "The tablet turns to dust" } } });
+    setItemCastDetails(this.data, { [TabletOfReawakening.SPELL]: { activation: actionActivation("The tablet turns to dust") } });
     freeActivityWhenCast(this.data, TabletOfReawakening.USE, TabletOfReawakening.SPELL);
   }
 

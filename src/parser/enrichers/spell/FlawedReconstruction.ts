@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * DDB's heal is right (3d6, 2d6 more per slot level above 1st). The imperfect mending lowers the
@@ -20,7 +21,11 @@ export default class FlawedReconstruction extends DDBEnricherData {
       slotFreeActivity({
         name: "Imperfect Mending",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "With the healing: the target's Hit Point maximum is reduced, to a minimum of 1" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "With the healing: the target's Hit Point maximum is reduced, to a minimum of 1",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

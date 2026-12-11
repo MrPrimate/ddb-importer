@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Obscuring (Explorer's Guide to Wildemount): 3 charges, 1d3 back at dawn (DDB's uses). An
@@ -19,7 +19,7 @@ export default class RingOfObscuring extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {
       [RingOfObscuring.SPELL]: {
-        activation: { type: "action", value: 1, condition: "" },
+        activation: actionActivation(),
         range: { value: "", units: "self" },
         ignoreProperties: ["concentration"],
         duration: durationPatch({ units: "minute", value: "1", special: "" }),

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { actionActivation, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class BlackMagic extends DDBEnricherData {
 
@@ -33,11 +33,7 @@ export default class BlackMagic extends DDBEnricherData {
           generateConsumption: false,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "You are in an area of dim light or darkness",
-          },
+          activationOverride: actionActivation("You are in an area of dim light or darkness"),
           targetOverride: targetPatch({
             type: "self",
             count: "",

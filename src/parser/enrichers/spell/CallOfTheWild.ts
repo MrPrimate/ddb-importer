@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Beasts that fail the Wisdom save are Charmed for the duration and follow the caster's commands;
@@ -20,7 +21,7 @@ export default class CallOfTheWild extends DDBEnricherData {
       slotFreeActivity({
         name: "Issue Command",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "action", value: 1, condition: "On a later turn, to the Beasts that failed the save" },
+        activation: actionActivation("On a later turn, to the Beasts that failed the save"),
         target: SELF_TARGET,
         build: { noeffect: true },
         overrides: { data: { sort: 2 } },

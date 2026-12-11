@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Inscrutable Staff, a Seal of Drakkenheim (Dungeons of Drakkenheim): a +2 quarterstaff giving +2
@@ -57,7 +57,7 @@ export default class InscrutableStaff extends SealOfDrakkenheim {
     setItemCastCharges(this.data, InscrutableStaff.CASTS.filter((cast) => cast.charges > 0));
     setItemCastUses(this.data, { unlimited: InscrutableStaff.CASTS.filter((cast) => cast.charges === 0).map((cast) => cast.spell) });
     // every spell takes the staff's action, Misty Step's bonus action included
-    setItemCastDetails(this.data, Object.fromEntries(InscrutableStaff.CASTS.map((cast) => [cast.spell, { activation: { type: "action", value: 1, condition: "" } }])));
+    setItemCastDetails(this.data, Object.fromEntries(InscrutableStaff.CASTS.map((cast) => [cast.spell, { activation: actionActivation() }])));
   }
 
   override get override(): IDDBOverrideData {

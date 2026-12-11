@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast raises the barrier on the caster until their next turn. Each melee hit then uses the
@@ -52,10 +52,7 @@ export default class SpinyShield extends DDBEnricherData {
             type: "creature",
             count: "1",
           }),
-          activationOverride: {
-            type: "special",
-            condition: "When hit by a melee attack, reduce the damage by this roll and deal it to the attacker",
-          },
+          activationOverride: specialActivation("When hit by a melee attack, reduce the damage by this roll and deal it to the attacker"),
         },
         overrides: {
           noTemplate: true,

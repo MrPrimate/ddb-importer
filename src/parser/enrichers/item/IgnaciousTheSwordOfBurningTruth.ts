@@ -9,7 +9,7 @@ import {
   shippedItemSpellNames,
   weaponDamageBonus,
 } from "./_ItemActivities";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ignacious, the Sword of Burning Truth, a sentient Relic of Saint Vitruvio (Dungeons of
@@ -59,7 +59,7 @@ export default class IgnaciousTheSwordOfBurningTruth extends WeaponProperties {
     setItemCastDetails(this.data, {
       [IgnaciousTheSwordOfBurningTruth.SPELL]: {
         dc: 20,
-        activation: { type: "special", value: null, condition: IgnaciousTheSwordOfBurningTruth.DRAWN },
+        activation: specialActivation(IgnaciousTheSwordOfBurningTruth.DRAWN),
         ignoreProperties: ["concentration"],
         // the zone moves with the blade, so it follows the wielder rather than being placed
         range: { value: "", units: "self" },

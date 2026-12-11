@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the eruption as the cast. The cast draws the bones (a self utility), and each Small or
@@ -48,7 +48,11 @@ export default class BoneCage extends DDBEnricherData {
     const corpses = BoneCage.CORPSES.map(([size, number, denomination, bonus], i) => slotFreeActivity({
       name: `${size} Corpse`,
       type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-      activation: { type: "special", value: 1, condition: `Each ${size} corpse within range when you cast the spell` },
+      activation: activityActivation({
+        type: "special",
+        value: 1,
+        condition: `Each ${size} corpse within range when you cast the spell`,
+      }),
       target: SELF_TARGET,
       build: {
         generateRange: true,
@@ -68,7 +72,7 @@ export default class BoneCage extends DDBEnricherData {
       slotFreeActivity({
         name: "Erupt",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "action", value: 1, condition: "On a later turn; expends all your remaining temporary hit points" },
+        activation: actionActivation("On a later turn; expends all your remaining temporary hit points"),
         target: activityTarget({
           type: "creature",
           special: "Each other creature within range",

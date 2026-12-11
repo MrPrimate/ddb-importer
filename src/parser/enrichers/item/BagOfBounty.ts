@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Bag of Bounty (Wayfinder's Guide to Eberron): with the Mark of Hospitality, an action casts create
@@ -40,7 +41,7 @@ export default class BagOfBounty extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastCharges(data, [{ spell: BagOfBounty.SPELL, charges: 1 }]);
     setItemCastDetails(data, {
-      [BagOfBounty.SPELL]: { activation: { type: "action", value: 1, condition: "Requires the Mark of Hospitality" } },
+      [BagOfBounty.SPELL]: { activation: actionActivation("Requires the Mark of Hospitality") },
     });
   }
 

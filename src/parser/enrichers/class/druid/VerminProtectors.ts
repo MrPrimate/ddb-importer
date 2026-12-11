@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityDuration, activitySave, activityTarget, durationPatch, limitedUses, rangePatch, selfRange, targetPatch } from "../../data/ActivityShapes";
+import { activityDuration, activitySave, activityTarget, bonusActivation, durationPatch, limitedUses, rangePatch, selfRange, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Vermin Protectors (Circle of Vermin, D&D Beyond Drops December 2026). A Bonus Action manifests a
@@ -55,7 +55,7 @@ export default class VerminProtectors extends DDBEnricherData {
         },
         build: {
           generateActivation: true,
-          activationOverride: { type: "bonus", value: 1, condition: "While Vermin Protectors is active: take the Disengage and Dash actions" },
+          activationOverride: bonusActivation("While Vermin Protectors is active: take the Disengage and Dash actions"),
           generateConsumption: false,
           generateTarget: true,
           targetOverride: targetPatch({ type: "self", count: "", override: true }),
@@ -74,11 +74,7 @@ export default class VerminProtectors extends DDBEnricherData {
         },
         build: {
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "While Vermin Protectors is active, you hit a creature with an attack roll or your swarm familiar deals damage with Biting Menace",
-          },
+          activationOverride: specialActivation("While Vermin Protectors is active, you hit a creature with an attack roll or your swarm familiar deals damage with Biting Menace"),
           generateConsumption: false,
           generateSave: true,
           saveOverride: activitySave({ ability: ["con"], calculation: "wis" }),
@@ -105,7 +101,7 @@ export default class VerminProtectors extends DDBEnricherData {
         },
         build: {
           generateActivation: true,
-          activationOverride: { type: "special", value: null, condition: "While Vermin Protectors has no use left (no action required)" },
+          activationOverride: specialActivation("While Vermin Protectors has no use left (no action required)"),
           generateConsumption: true,
           generateTarget: true,
           targetOverride: targetPatch({ type: "self", count: "", override: true }),

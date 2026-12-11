@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Shadow Stalker: the Shadow Mote pool (rogue level per long rest) fuels Shadow Scout, Shadow Swap and
@@ -25,7 +26,11 @@ export default class ShadowMotes extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "You reduce a Hostile creature to 0 Hit Points" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "You reduce a Hostile creature to 0 Hit Points",
+          }),
         },
         overrides: { targetSelf: true, addItemConsume: true, itemConsumeValue: "-1" },
       },

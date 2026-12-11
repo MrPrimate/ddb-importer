@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the indoor 1d12 and the outdoor 2d12 together. The cast is the indoor door's save
@@ -51,7 +51,11 @@ export default class StormDoor extends DDBEnricherData {
       slotFreeActivity({
         name: "Teleport",
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
-        activation: { type: "special", value: 1, condition: "With each storm door: to an unoccupied space you can see" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "With each storm door: to an unoccupied space you can see",
+        }),
         target: { ...SELF_TARGET, affects: { count: "1", type: "self" } },
         build: {
           noeffect: true,
@@ -62,7 +66,11 @@ export default class StormDoor extends DDBEnricherData {
       slotFreeActivity({
         name: "Outdoor Teleport",
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
-        activation: { type: "special", value: 1, condition: "With each storm door outdoors, once the storm develops within 1 minute" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "With each storm door outdoors, once the storm develops within 1 minute",
+        }),
         target: { ...SELF_TARGET, affects: { count: "1", type: "self" } },
         build: {
           noeffect: true,

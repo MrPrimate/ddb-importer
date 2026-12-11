@@ -1,15 +1,50 @@
 /**
- * Builders for the dnd5e activity data blocks enrichers write by hand: duration, range, roll,
- * uses, save and target. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
+ * roll, uses, save and target. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
- * Duration, range and target default to `override: true`. dnd5e's `_setOverride` lays a spell's
- * own duration, range and target (and a weapon's range) over any activity block without it, so a
- * block an enricher writes is the activity's own unless the caller passes `override: false`.
+ * Activation, duration, range and target default to `override: true`. dnd5e's `_setOverride` lays
+ * a spell's own activation, duration, range and target (and a weapon's range, and a cast spell's
+ * blocks on a cast activity) over any activity block without it, so a block an enricher writes is
+ * the activity's own unless the caller passes `override: false`.
  *
  * Imports nothing: it sits in DDBEnricherData's leaf-only import closure.
  */
+
+export function activityActivation({
+  type, value = null, condition = "", override = true,
+}: IActivityActivationShape): I5eActivityActivation {
+  return { type, value, condition, override };
+}
+
+/**
+ * Only the activation fields given, nothing defaulted, for a block in `overrides.data`, which is
+ * merged over the parsed activation: the fields left out keep their parsed values.
+ */
+export function activationPatch(fields: TActivityActivationPatch): I5eActivityActivation {
+  return definedFields({ ...fields });
+}
+
+/** One action, the activity's own. */
+export function actionActivation(condition = ""): I5eActivityActivation {
+  return activityActivation({ type: "action", value: 1, condition });
+}
+
+/** One bonus action, the activity's own. */
+export function bonusActivation(condition = ""): I5eActivityActivation {
+  return activityActivation({ type: "bonus", value: 1, condition });
+}
+
+/** One reaction, the activity's own; `condition` is its trigger. */
+export function reactionActivation(condition = ""): I5eActivityActivation {
+  return activityActivation({ type: "reaction", value: 1, condition });
+}
+
+/** A special activation described by `condition` ("While raging", "When you hit a creature"). */
+export function specialActivation(condition = ""): I5eActivityActivation {
+  return activityActivation({ type: "special", condition });
+}
 
 /** The empty template dnd5e stores on a target with no area. */
 export function emptyTargetTemplate(): NonNullable<I5eSystemTargetData["template"]> {

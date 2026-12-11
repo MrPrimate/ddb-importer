@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Can'trip tangles the Weave around the target until the start of the caster's next turn. Each
@@ -17,7 +18,11 @@ export default class Cantrip extends DDBEnricherData {
       slotFreeActivity({
         name: "Spellcasting Check",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "special", value: 1, condition: "The target tries to cast an inhibited spell; a failure wastes its action" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target tries to cast an inhibited spell; a failure wastes its action",
+        }),
         overrides: {
           data: { description: { chatFlavor: "The target makes an ability check with its own spellcasting ability against your spell save DC; on a failure it wastes its action." } },
         },

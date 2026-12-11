@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityTarget } from "../data/ActivityShapes";
+import { actionActivation, activityTarget } from "../data/ActivityShapes";
 
 /**
  * A failed save incapacitates the target with a speed of 0 that its speed increases can't lift.
@@ -28,7 +28,7 @@ export default class MaddeningWhispers extends DDBEnricherData {
       slotFreeActivity({
         name: "Continue Whispering",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "action", value: 1, condition: "On each later turn, or the spell ends" },
+        activation: actionActivation("On each later turn, or the spell ends"),
         build: { noeffect: true },
       }),
     ];

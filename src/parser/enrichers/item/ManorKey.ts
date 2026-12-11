@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Manor Key: a creature with the Mark of Hospitality takes a Magic action to cast Mordenkainen's
@@ -15,7 +16,7 @@ export default class ManorKey extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Mordenkainen's Magnificent Mansion": {
-        activation: { type: "action", value: 1, condition: "A creature with the Mark of Hospitality" },
+        activation: actionActivation("A creature with the Mark of Hospitality"),
       },
     });
   }

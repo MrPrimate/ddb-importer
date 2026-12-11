@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB's area data gives the cylinder a 10 ft radius; the text's is 15 ft (10 ft tall), set on the
@@ -37,11 +37,11 @@ export default class FreedomOfTheWaves extends DDBEnricherData {
       slotFreeActivity({
         name: "Vanish into the Deluge",
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "As part of casting the spell, if you are within its area",
-        },
+        }),
         target: targetPatch({
           type: "self",
           count: "1",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dump Beans is the primary save: a 10 ft sphere of 5d4 damage (fire in 2014, force in 2024),
@@ -77,12 +77,8 @@ export default class BagOfBeans extends DDBEnricherData {
           generateTarget: true,
           generateConsumption: false,
           generateDamage: false,
-          activationOverride: {
-            // the SRD leaves this blank; "none" is our nearest legal value and reads the same
-            type: "none",
-            value: null,
-            condition: "Upon discovering the bag",
-          },
+          // the SRD leaves the activation blank; "none" is our nearest legal value and reads the same
+          activationOverride: activityActivation({ type: "none", condition: "Upon discovering the bag" }),
         },
         overrides: {
           noTemplate: true,
@@ -119,11 +115,7 @@ export default class BagOfBeans extends DDBEnricherData {
           generateTarget: true,
           generateConsumption: false,
           generateDamage: false,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Object interaction",
-          },
+          activationOverride: specialActivation("Object interaction"),
         },
         overrides: {
           noTemplate: true,

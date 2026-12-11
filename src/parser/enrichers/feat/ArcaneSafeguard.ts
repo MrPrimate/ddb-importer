@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * AU origin feat: Resistance can be cast as a Bonus Action a proficiency-bonus number of times per
@@ -48,7 +48,7 @@ export default class ArcaneSafeguard extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           // a rider on the Help action, which spends the action itself
-          activationOverride: { type: "special", value: null, condition: "When you take the Help action to assist with an ally's ability check" },
+          activationOverride: specialActivation("When you take the Help action to assist with an ally's ability check"),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["temphp"] }),
         },
         overrides: {

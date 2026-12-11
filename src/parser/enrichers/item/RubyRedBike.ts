@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Ruby Red Bike (Obojima: Tales from the Tall Grass): a bicycle with a walking speed of 70 feet. After
@@ -25,7 +26,7 @@ export default class RubyRedBike extends DDBEnricherData {
         ...cast,
         overrides: {
           ...cast.overrides,
-          data: { activation: { type: "action", value: 1, condition: RubyRedBike.CONDITION, override: true } },
+          data: { activation: actionActivation(RubyRedBike.CONDITION) },
         },
       },
     ];

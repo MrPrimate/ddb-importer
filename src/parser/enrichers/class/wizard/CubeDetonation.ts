@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Materializer Minor Creation: a detonated Cube makes creatures within 10 feet save (Dexterity, spell
@@ -46,7 +46,11 @@ export default class CubeDetonation extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: "Expend a level 1+ spell slot (no action required)" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "Expend a level 1+ spell slot (no action required)",
+          }),
         },
         overrides: {
           targetSelf: true,

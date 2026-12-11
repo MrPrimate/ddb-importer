@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, bonusActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast imbues a siege weapon (DDB made the extra damage the cast): each of its hits deals the
@@ -34,7 +34,7 @@ export default class FierySiege extends DDBEnricherData {
       slotFreeActivity({
         name: "Extra Fire Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The imbued siege weapon hits" },
+        activation: activityActivation({ type: "special", value: 1, condition: "The imbued siege weapon hits" }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -45,7 +45,7 @@ export default class FierySiege extends DDBEnricherData {
       slotFreeActivity({
         name: "Transfer",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "bonus", value: 1, condition: "Touch a different siege weapon" },
+        activation: bonusActivation("Touch a different siege weapon"),
         target: targetPatch({
           type: "object",
           count: "1",

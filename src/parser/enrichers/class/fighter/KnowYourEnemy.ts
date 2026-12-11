@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Know Your Enemy. The 2024 printing is a bonus action with one use per long rest that can be
@@ -42,11 +43,7 @@ export default class KnowYourEnemy extends DDBEnricherData {
           generateRange: true,
           generateConsumption: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Expend one Superiority Die to regain the expended use",
-          },
+          activationOverride: specialActivation("Expend one Superiority Die to regain the expended use"),
         },
         overrides: {
           targetType: "self",

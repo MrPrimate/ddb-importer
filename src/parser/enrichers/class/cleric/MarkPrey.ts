@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Hunt Domain. Marking is a bonus action that applies a tracking effect; the
@@ -34,11 +35,7 @@ export default class MarkPrey extends DDBEnricherData {
           generateActivation: true,
           noeffect: true,
           allowCritical: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "You hit the marked creature",
-          },
+          activationOverride: specialActivation("You hit the marked creature"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Hunt Domain")}.mark-prey-damage`,

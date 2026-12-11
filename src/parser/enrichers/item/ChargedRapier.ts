@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { activityTarget, selfRange } from "../data/ActivityShapes";
+import { activityTarget, bonusActivation, selfRange } from "../data/ActivityShapes";
 
 /**
  * Charged Rapier (The Griffon's Saddlebag: Book Two), +1 with DDB's extra 1d4 lightning on every
@@ -34,11 +34,7 @@ export default class ChargedRapier extends WeaponProperties {
         generateAttack: true,
         generateRange: false,
         generateTarget: false,
-        activationOverride: {
-          type: "bonus",
-          value: 1,
-          condition: "If you are proficient with the rapier, after moving at least 20 feet in a straight line on your turn: become a bolt of lightning and reappear in an unoccupied space you can see up to 20 feet further along the line. One roll against each creature in the line",
-        },
+        activationOverride: bonusActivation("If you are proficient with the rapier, after moving at least 20 feet in a straight line on your turn: become a bolt of lightning and reappear in an unoccupied space you can see up to 20 feet further along the line. One roll against each creature in the line"),
       }),
     ];
   }

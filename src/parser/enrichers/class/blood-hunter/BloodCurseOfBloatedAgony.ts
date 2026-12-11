@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodCurse from "./_BloodCurse";
+import { specialActivation } from "../../data/ActivityShapes";
 
 export default class BloodCurseOfBloatedAgony extends _BloodCurse {
 
@@ -44,11 +45,7 @@ export default class BloodCurseOfBloatedAgony extends _BloodCurse {
           generateActivation: true,
           generateTarget: true,
           generateDamage: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "The cursed creature makes more than one attack during its turn",
-          },
+          activationOverride: specialActivation("The cursed creature makes more than one attack during its turn"),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,

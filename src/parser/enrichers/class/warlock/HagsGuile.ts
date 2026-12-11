@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * The Coven: a Reaction imposes Disadvantage on a creature studying your illusion, and the first
@@ -49,11 +50,7 @@ export default class HagsGuile extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "A creature takes a Study action to examine an illusion you created",
-          },
+          activationOverride: reactionActivation("A creature takes a Study action to examine an illusion you created"),
         },
       },
     ];

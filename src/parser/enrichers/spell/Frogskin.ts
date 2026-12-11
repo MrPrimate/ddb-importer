@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility applying Slimy (advantage against being grappled or restrained and
@@ -37,7 +37,7 @@ export default class Frogskin extends DDBEnricherData {
       slotFreeActivity({
         name: "Frog Touch",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "As part of the casting, then as an action on each later turn" },
+        activation: actionActivation("As part of the casting, then as an action on each later turn"),
         build: {
           generateAttack: true,
           generateDamage: true,
@@ -57,7 +57,11 @@ export default class Frogskin extends DDBEnricherData {
       slotFreeActivity({
         name: "Slime Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The start of each turn of a creature grappling you or that you are grappling" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each turn of a creature grappling you or that you are grappling",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

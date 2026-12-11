@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Gauntlets of Flaming Fury: a bonus action wreathes one or two melee weapons in your grasp in
@@ -33,11 +33,7 @@ export default class GauntletsOfFlamingFury extends DDBEnricherData {
           duration: durationPatch({ units: "spec", value: "", special: "Until you sheathe or let go of either weapon" }),
         },
       }, {
-        activationOverride: {
-          type: "bonus",
-          value: 1,
-          condition: "While wearing both gauntlets: apply to one or two melee weapons in your grasp; remove when you sheathe or let go of either",
-        },
+        activationOverride: bonusActivation("While wearing both gauntlets: apply to one or two melee weapons in your grasp; remove when you sheathe or let go of either"),
       }),
     ];
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Steel Defender (Battle Smith). Improved Defender's benefits to the defender belong to the defender,
@@ -73,7 +73,7 @@ export default class SteelDefender extends DDBEnricherData {
         generateTarget: true,
         generateActivation: true,
         generateUtility: true,
-        activationOverride: { type: "action", value: 1, condition: "The defender died within the last hour" },
+        activationOverride: actionActivation("The defender died within the last hour"),
       },
       overrides: {
         targetType: "creature",
@@ -103,11 +103,7 @@ export default class SteelDefender extends DDBEnricherData {
         generateTarget: true,
         generateRange: true,
         generateDuration: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "After you create your Steel Defender, enchant its Deflect Attack",
-        },
+        activationOverride: specialActivation("After you create your Steel Defender, enchant its Deflect Attack"),
         targetOverride: targetPatch({ type: "object", count: "1", override: true }),
         rangeOverride: rangePatch({ units: "spec", value: null, special: "Your Steel Defender" }),
         durationOverride: durationPatch({ units: "perm", value: "", special: "Until the defender perishes" }),
@@ -137,11 +133,7 @@ export default class SteelDefender extends DDBEnricherData {
       },
       build: {
         generateActivation: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "When the defender uses Deflect Attack, the attacker takes the damage",
-        },
+        activationOverride: specialActivation("When the defender uses Deflect Attack, the attacker takes the damage"),
         generateConsumption: false,
         generateDamage: true,
         damageParts: [

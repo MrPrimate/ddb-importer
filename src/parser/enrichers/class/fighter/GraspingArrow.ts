@@ -1,5 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import ArcaneShotOption from "./ArcaneShotOption";
+import { actionActivation } from "../../data/ActivityShapes";
 
 export default class GraspingArrow extends ArcaneShotOption {
 
@@ -63,7 +64,7 @@ export default class GraspingArrow extends ArcaneShotOption {
             generateActivation: true,
             generateTarget: false,
             generateRange: false,
-            activationOverride: { type: "action", value: 1, condition: "The target or any creature that can reach it" },
+            activationOverride: actionActivation("The target or any creature that can reach it"),
             checkOverride: {
               "associated": [
                 "ath",

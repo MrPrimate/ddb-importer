@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB halves the 1d6 thunder on a save, but the cast's damage falls only on a success: a creature
@@ -29,7 +29,11 @@ export default class LeilochsIrritatingKazoo extends DDBEnricherData {
       slotFreeActivity({
         name: "Success Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Each creature that succeeds on its initial save" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Each creature that succeeds on its initial save",
+        }),
         target: LeilochsIrritatingKazoo.DAMAGE_TARGET,
         build: {
           noeffect: true,
@@ -40,7 +44,11 @@ export default class LeilochsIrritatingKazoo extends DDBEnricherData {
       slotFreeActivity({
         name: "Droning Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "At the start of each of your turns, each creature that failed its save and has not yet ended the effect" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of your turns, each creature that failed its save and has not yet ended the effect",
+        }),
         target: LeilochsIrritatingKazoo.DAMAGE_TARGET,
         build: {
           noeffect: true,
@@ -51,7 +59,11 @@ export default class LeilochsIrritatingKazoo extends DDBEnricherData {
       slotFreeActivity({
         name: "Repeat Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "At the end of each of an affected creature's turns; a success ends the effect" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the end of each of an affected creature's turns; a success ends the effect",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

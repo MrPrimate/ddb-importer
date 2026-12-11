@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class AuraOfConquest extends DDBEnricherData {
 
@@ -55,10 +55,7 @@ export default class AuraOfConquest extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: {
-            type: "special",
-            condition: "While the aura is active",
-          },
+          activationOverride: specialActivation("While the aura is active"),
           targetOverride: targetPatch({
             type: "enemy",
             template: { contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Oath of Conquest")}.aura-of-conquest`, units: "ft" },

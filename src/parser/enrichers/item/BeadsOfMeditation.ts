@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Beads of Meditation (The Griffon's Saddlebag: Book Two): at will, an action ends one effect
@@ -22,7 +22,7 @@ export default class BeadsOfMeditation extends DDBEnricherData {
         visibility: { identifier: classIdentifier, level: { min: level, max: null } },
       },
     }, {
-      activationOverride: { type: "action", value: 1, condition: "Hold onto the beads to channel your spirituality; once per dawn" },
+      activationOverride: actionActivation("Hold onto the beads to channel your spirituality; once per dawn"),
     });
   }
 

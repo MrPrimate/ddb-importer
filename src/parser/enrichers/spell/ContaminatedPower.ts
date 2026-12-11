@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast applies the benefits to the caster for the spell's minute. The extra damage is 1d12 per
@@ -28,11 +29,11 @@ export default class ContaminatedPower extends DDBEnricherData {
       slotFreeActivity({
         name: "Extra Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: {
+        activation: activityActivation({
           type: "special",
           value: 1,
           condition: "Once per turn when you deal damage with a spell: 1d12 for each contamination level you have gained",
-        },
+        }),
         build: {
           generateDamage: true,
           noeffect: true,

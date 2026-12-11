@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _Illrigger from "../class/illrigger/_Illrigger";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialActivation } from "../data/ActivityShapes";
 
 /**
  * True Name (The Illrigger Revised), every weapon record, attuned by an illrigger: on an 18-20
@@ -72,11 +72,7 @@ export default class TrueName extends DDBEnricherData {
           ..._Illrigger.boonVisibility(1),
         },
       }, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "When you reduce an enemy to 0 hit points (no action required): regain two seals and gain these temporary hit points",
-        },
+        activationOverride: specialActivation("When you reduce an enemy to 0 hit points (no action required): regain two seals and gain these temporary hit points"),
       }));
     }
     return result;

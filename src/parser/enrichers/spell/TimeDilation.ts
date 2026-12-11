@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Evoker): the target reduces the damage it takes by 4d8, then loses 1d8 Hit
@@ -28,7 +28,7 @@ export default class TimeDilation extends DDBEnricherData {
       slotFreeActivity({
         name: "Delayed Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: null, condition: "Once, to set the total Hit Points the target will lose" },
+        activation: specialActivation("Once, to set the total Hit Points the target will lose"),
         target: null,
         build: {
           generateRoll: true,
@@ -38,7 +38,7 @@ export default class TimeDilation extends DDBEnricherData {
       slotFreeActivity({
         name: "End of Turn Loss",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: null, condition: "At the end of each of the target's turns, until the total is lost" },
+        activation: specialActivation("At the end of each of the target's turns, until the total is lost"),
         target: null,
         build: {
           generateRoll: true,

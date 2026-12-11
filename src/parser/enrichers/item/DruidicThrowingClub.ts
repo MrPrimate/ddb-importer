@@ -1,6 +1,7 @@
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Druidic Throwing Club (The Griffon's Saddlebag: Book One): a +1 club (DDB's bonus) with the Thrown
@@ -21,7 +22,7 @@ export default class DruidicThrowingClub extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Shillelagh": { activation: { type: "bonus", value: 1, condition: "While attuned to the club. The spell doesn't end when the club is thrown" } },
+      "Shillelagh": { activation: bonusActivation("While attuned to the club. The spell doesn't end when the club is thrown") },
     });
     // a cantrip you know, so its components apply, as a cast the importer builds ignores them
     for (const activity of Object.values(this.data.system?.activities ?? {}) as I5eActivity[]) {

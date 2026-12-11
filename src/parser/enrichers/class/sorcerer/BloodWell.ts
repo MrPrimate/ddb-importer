@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Crimson Dynasty: spend the Blood Well to add 1d8 to the damage or healing one target receives. It
@@ -37,7 +38,11 @@ export default class BloodWell extends DDBEnricherData {
           generateActivation: true,
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["healing"] }),
-          activationOverride: { type: "special", value: 1, condition: "You restore Hit Points to a creature" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "You restore Hit Points to a creature",
+          }),
         },
         overrides: {
           targetType: "creature",

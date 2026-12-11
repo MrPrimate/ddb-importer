@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * A hit drains the target until the end of its next turn: no reactions (midi's noReaction flag or
@@ -16,7 +17,7 @@ export default class Endoleech extends DDBEnricherData {
       slotFreeActivity({
         name: "Bolstered Metabolism",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The attack hits" },
+        activation: activityActivation({ type: "special", value: 1, condition: "The attack hits" }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

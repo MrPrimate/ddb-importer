@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Iggwilv's Horn (Descent into the Lost Caverns of Tsojcanth): blow it as an action to cast arms of
@@ -11,7 +12,7 @@ export default class IggwilvsHorn extends DDBEnricherData {
   static CASTS = ["Arms of Hadar", "Fog Cloud", "Gust of Wind", "Web"].map((spell) => ({
     spell,
     dc: 13,
-    activation: { type: "action" as const, value: 1, condition: "Blow the horn" },
+    activation: actionActivation("Blow the horn"),
   }));
 
   override async cleanup(): Promise<void> {

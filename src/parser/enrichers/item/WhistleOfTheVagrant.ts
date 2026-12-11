@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Whistle of the Vagrant (The Crooked Moon Part One), a relic whose saving throw bonus and (from
@@ -79,7 +79,7 @@ export default class WhistleOfTheVagrant extends CrookedMoonRelic {
     setItemCastUses(this.data, { limited: ["Ghastly Charge"], period: "dusk", max: "2" });
     setItemCastDetails(this.data, {
       "Gentle Repose": {
-        activation: { type: "action", value: 1, condition: "Blow the whistle: every dead body within 30 feet of you" },
+        activation: actionActivation("Blow the whistle: every dead body within 30 feet of you"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "object",
@@ -91,10 +91,10 @@ export default class WhistleOfTheVagrant extends CrookedMoonRelic {
       },
       "Banishment": {
         dc: this.dc,
-        activation: { type: "action", value: 1, condition: "Blow the whistle: an Undead creature, sent to a harmless train-like demiplane; one with Legendary Actions automatically succeeds. Held for the full duration, it arrives in an appropriate afterlife" },
+        activation: actionActivation("Blow the whistle: an Undead creature, sent to a harmless train-like demiplane; one with Legendary Actions automatically succeeds. Held for the full duration, it arrives in an appropriate afterlife"),
       },
       "Fog Cloud": { ignoreProperties: ["concentration"] },
-      "Ghastly Charge": { activation: { type: "action", value: 1, condition: "It takes the form of a ghost train" } },
+      "Ghastly Charge": { activation: actionActivation("It takes the form of a ghost train") },
     });
   }
 

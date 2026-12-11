@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Mistwalker Armor (The Griffon's Saddlebag: Book Two): once per dawn an action casts fog cloud at 2nd
@@ -20,7 +21,7 @@ export default class MistwalkerArmor extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Fog Cloud": { level: 2, activation: { type: "action", value: 1, condition: "While wearing the armor" } },
+      "Fog Cloud": { level: 2, activation: actionActivation("While wearing the armor") },
     });
   }
 

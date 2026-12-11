@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave } from "../data/ActivityShapes";
 
 /**
  * An answered challenge gives the caster +2 AC through a slot-free self activity (Challenge
@@ -23,7 +23,11 @@ export default class InfernalChallenge extends DDBEnricherData {
       slotFreeActivity({
         name: "Move Away Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The target tries to move away from you for the first time on a turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target tries to move away from you for the first time on a turn",
+        }),
         build: {
           generateSave: true,
           generateDamage: false,
@@ -33,7 +37,11 @@ export default class InfernalChallenge extends DDBEnricherData {
       slotFreeActivity({
         name: "Challenge Answered",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The target fails its save and answers your challenge" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The target fails its save and answers your challenge",
+        }),
         target: SELF_TARGET,
         build: {
           generateDamage: false,

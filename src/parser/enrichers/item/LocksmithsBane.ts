@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { specialActivation } from "../data/ActivityShapes";
 
 const NATURAL_ONE = "You roll a 1 on a Dexterity (Sleight of Hand) check to pick a lock with the lock pick: it casts knock on the lock, then turns to dust. If you change that roll, it becomes nonmagical instead and casts nothing";
 
@@ -30,6 +31,6 @@ export default class LocksmithsBane extends DDBEnricherData {
   }
 
   override async cleanup(): Promise<void> {
-    setItemCastDetails(this.data, { Knock: { activation: { type: "special", value: null, condition: NATURAL_ONE } } });
+    setItemCastDetails(this.data, { Knock: { activation: specialActivation(NATURAL_ONE) } });
   }
 }

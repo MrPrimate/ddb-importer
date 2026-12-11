@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /** "Cantrips": True Strike adds 1d6 of the weapon's type, plus half your barbarian level while raging. */
 export default class CantripTrueStrike extends DDBEnricherData {
@@ -32,7 +33,11 @@ export default class CantripTrueStrike extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: { type: "special", value: 1, condition: "Once on each of your turns, you hit with a Strength-based attack while raging" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "Once on each of your turns, you hit with a Strength-based attack while raging",
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: `floor(@classes.${this.classIdentifier("Barbarian")}.levels / 2)`, types: ["bludgeoning", "piercing", "slashing"] })],
         },
         overrides: { targetType: "creature", noConsumeTargets: true, noTemplate: true },

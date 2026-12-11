@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { setItemCastDetails } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Eclipse Spear (The Griffon's Saddlebag: Book Two): in moonlight it sheds bright light 15 feet and
@@ -46,7 +47,7 @@ export default class EclipseSpear extends WeaponProperties {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Branding Smite": {
-        activation: { type: "bonus", value: 1, condition: "While holding the spear" },
+        activation: bonusActivation("While holding the spear"),
       },
     });
   }

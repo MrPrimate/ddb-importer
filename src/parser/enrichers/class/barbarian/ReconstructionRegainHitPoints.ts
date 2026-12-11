@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Path of the Experiment Reconstruction serum: on activation and at the start of each turn, spend a
@@ -24,11 +25,11 @@ export default class ReconstructionRegainHitPoints extends DDBEnricherData {
         generateRange: false,
         generateActivation: true,
         generateHealing: true,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "special",
           value: 1,
           condition: "When the serum activates, and at the start of each of your turns (not after taking Acid or Fire damage)",
-        },
+        }),
         healingPart: DDBEnricherData.basicDamagePart({
           customFormula: `max(1, @consumed.hd + @abilities.con.mod)`,
           types: ["healing"],

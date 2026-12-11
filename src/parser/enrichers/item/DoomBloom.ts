@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Doom Bloom (The Griffon's Saddlebag: Book Two): an action inhales its pollen to duplicate scrying
@@ -41,7 +41,7 @@ export default class DoomBloom extends DDBEnricherData {
     setItemCastCharges(this.data, [{ spell: "Scrying", charges: 1, dc: 15 }]);
     setItemCastDetails(this.data, {
       Scrying: {
-        activation: { type: "action", value: 1, condition: "Inhale the pollen and name a creature or location on your plane: if the target fails its save, the flower explodes and is destroyed" },
+        activation: actionActivation("Inhale the pollen and name a creature or location on your plane: if the target fails its save, the flower explodes and is destroyed"),
       },
     });
   }

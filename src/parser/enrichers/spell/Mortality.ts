@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieDamageActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = {
   override: true,
@@ -34,7 +35,11 @@ export default class Mortality extends DDBEnricherData {
       slotFreeActivity({
         name: "Mortal Wound",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "Each time the mortal creature takes damage" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Each time the mortal creature takes damage",
+        }),
         target: TARGET,
         build: {
           noeffect: true,

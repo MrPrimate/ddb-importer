@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, specialActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * Cinder Coat, in the Player Pack (150, 2014 rules) and the Campaign Guide (208, 2024 rules): the AC
@@ -28,7 +28,7 @@ export default class CinderCoat extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        activation: { type: "special", value: null, condition, override: true },
+        activation: specialActivation(condition),
         // the creature you hit
         range: specialRange(""),
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["fire"] })] },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Chi-Balancing Tea (The Griffon's Saddlebag: Book Two), a potion: drinking it cures short-term
@@ -31,7 +31,7 @@ export default class ChiBalancingTea extends DDBEnricherData {
           visibility: { identifier: DDBEnricherData.classIdentifier("Monk"), level: { min: 2, max: null } },
         },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "Drink the tea: cures short-term madness, ends Charmed and Frightened, and you regain 1d4 + 1 expended focus (ki) points" },
+        activationOverride: actionActivation("Drink the tea: cures short-term madness, ends Charmed and Frightened, and you regain 1d4 + 1 expended focus (ki) points"),
       }),
     ];
   }

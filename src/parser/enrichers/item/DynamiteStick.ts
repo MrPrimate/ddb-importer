@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
-import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 // the 2014 text's longer fuse ("usually 1 to 6 rounds") otherwise parses as the explosion's duration
 const INSTANT: I5eActivityDuration = instantDuration();
@@ -41,13 +41,11 @@ export default class DynamiteStick extends DDBEnricherData {
         generateTarget: true,
         generateRange: true,
         saveOverride: activitySave({ ability: ["dex"], dc: "12" }),
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: this.is2014
+        activationOverride: actionActivation(
+          this.is2014
             ? "Sticks bundled together: the scaling value plus one"
             : "Sticks bound together beforehand (1 minute): the scaling value plus one",
-        },
+        ),
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: [type] })],
         targetOverride: targetPatch({
           type: "creature",

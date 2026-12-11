@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Circlet of the Huntsman's Third Eye (The Griffon's Saddlebag: Book One): Advantage on Wisdom
@@ -74,7 +74,7 @@ export default class CircletOfTheHuntsmansThirdEye extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Hunter's Mark": { activation: { type: "bonus", value: 1, condition: CircletOfTheHuntsmansThirdEye.CAST_CONDITION } },
+      "Hunter's Mark": { activation: bonusActivation(CircletOfTheHuntsmansThirdEye.CAST_CONDITION) },
     });
   }
 }

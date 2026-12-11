@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class BondOfShelter extends DDBEnricherData {
 
@@ -47,10 +47,7 @@ export default class BondOfShelter extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 5, denomination: 10, type: "bludgeoning" }),
           ],
-          activationOverride: {
-            type: "special",
-            condition: "Enters the cylinder for the first time on a turn or starts its turn there",
-          },
+          activationOverride: specialActivation("Enters the cylinder for the first time on a turn or starts its turn there"),
           targetOverride: targetPatch({
             type: "enemy",
             count: "1",

@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024 and 2014 School of Transmutation): the DDB action that consumes the stone
@@ -46,7 +46,7 @@ export default class MasterTransmuter extends Generic {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: false,
-          activationOverride: { type: "action", value: 1, condition: "Consume the Transmuter's Stone; no spell slot or material components" },
+          activationOverride: actionActivation("Consume the Transmuter's Stone; no spell slot or material components"),
         },
         overrides: {
           addSpellUuid: "Raise Dead",
@@ -67,7 +67,7 @@ export default class MasterTransmuter extends Generic {
           generateActivation: true,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "action", value: 1, condition: "Consume the Transmuter's Stone (scaling: half the target's HP maximum)" },
+          activationOverride: actionActivation("Consume the Transmuter's Stone (scaling: half the target's HP maximum)"),
           healingPart: Generic.basicDamagePart({ customFormula: "@scaling", types: ["healing"], scalingMode: "none" }),
         },
         overrides: {
@@ -90,7 +90,10 @@ export default class MasterTransmuter extends Generic {
         generateActivation: true,
         generateConsumption: true,
         generateTarget: true,
-        activationOverride: { type: "none", value: null, condition: "Expend a level 7+ spell slot as part of the Magic action to keep the stone" },
+        activationOverride: activityActivation({
+          type: "none",
+          condition: "Expend a level 7+ spell slot as part of the Magic action to keep the stone",
+        }),
       },
       overrides: {
         targetType: "self",

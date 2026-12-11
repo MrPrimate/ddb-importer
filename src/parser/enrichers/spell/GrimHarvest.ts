@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, activityTarget, feetRange } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, feetRange } from "../data/ActivityShapes";
 
 /**
  * The cast is the dying target's Constitution save, failing which it dies (DDB applied the
@@ -36,7 +36,7 @@ export default class GrimHarvest extends DDBEnricherData {
       slotFreeActivity({
         name: "Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: GrimHarvest.NEXT_SPELL },
+        activation: activityActivation({ type: "special", value: 1, condition: GrimHarvest.NEXT_SPELL }),
         target: SELF_TARGET,
         build: {
           noeffect: true,
@@ -49,12 +49,20 @@ export default class GrimHarvest extends DDBEnricherData {
       slotFreeActivity({
         name: "Clumsiness",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: `${GrimHarvest.NEXT_SPELL}: the target is hindered for 1 minute` },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: `${GrimHarvest.NEXT_SPELL}: the target is hindered for 1 minute`,
+        }),
       }),
       slotFreeActivity({
         name: "Fatiguing",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: `${GrimHarvest.NEXT_SPELL}: 1d4 levels of exhaustion on a failure, 1 on a success` },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: `${GrimHarvest.NEXT_SPELL}: 1d4 levels of exhaustion on a failure, 1 on a success`,
+        }),
         build: {
           noeffect: true,
           generateSave: true,
@@ -65,7 +73,11 @@ export default class GrimHarvest extends DDBEnricherData {
       slotFreeActivity({
         name: "Weakness",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: `${GrimHarvest.NEXT_SPELL}: the target's melee damage is weakened for 1 minute` },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: `${GrimHarvest.NEXT_SPELL}: the target's melee damage is weakened for 1 minute`,
+        }),
       }),
     ];
   }

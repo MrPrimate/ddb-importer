@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
-import { activityRange } from "../data/ActivityShapes";
+import { actionActivation, activityRange } from "../data/ActivityShapes";
 
 /**
  * Growing the claws is a self-enchantment (see _SelfEnchantSpell). Its profile carries the Claw
@@ -36,7 +36,7 @@ export default class ClawsOfDarkness extends DDBEnricherData {
       slotFreeActivity({
         name: "Claw Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "While the claws last" },
+        activation: actionActivation("While the claws last"),
         build: {
           noeffect: true,
           generateRange: true,

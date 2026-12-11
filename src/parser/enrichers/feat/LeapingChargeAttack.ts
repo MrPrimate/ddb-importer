@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Northlands Mounted Leap, the "Leaping Charge Attack" DDB action: once on each of your turns, a
@@ -33,7 +34,11 @@ export default class LeapingChargeAttack extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          activationOverride: { type: "special", value: 1, condition: `${LeapingChargeAttack.TRIGGER}: a target no more than one size larger than you` },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: `${LeapingChargeAttack.TRIGGER}: a target no more than one size larger than you`,
+          }),
         },
         overrides: { targetType: "creature" },
       },

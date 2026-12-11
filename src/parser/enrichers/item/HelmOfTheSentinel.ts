@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails } from "./_ItemActivities";
-import { specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Helm of the Sentinel (Exploring Eberron): DDB's 3 charges (all back at dawn) stand. Counterspell
@@ -70,7 +70,7 @@ export default class HelmOfTheSentinel extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {
       "Protection from Energy": {
-        activation: { type: "action", value: 1, condition: "Cast on yourself" },
+        activation: actionActivation("Cast on yourself"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",
@@ -81,7 +81,7 @@ export default class HelmOfTheSentinel extends DDBEnricherData {
         }),
       },
       "Shield of Faith": {
-        activation: { type: "bonus", value: 1, condition: "Cast on yourself" },
+        activation: bonusActivation("Cast on yourself"),
         range: { value: "", units: "self" },
         target: targetPatch({
           type: "self",

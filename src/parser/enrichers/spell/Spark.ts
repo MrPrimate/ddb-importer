@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Each spark is a ranged spell attack for 1d8 lightning (two sparks at character level 5, three at
@@ -21,7 +22,7 @@ export default class Spark extends DDBEnricherData {
       slotFreeActivity({
         name: "Critical Hit",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "A spark's attack is a Critical Hit" },
+        activation: activityActivation({ type: "special", value: 1, condition: "A spark's attack is a Critical Hit" }),
         build: { generateDamage: false },
         overrides: { data: { sort: 2 } },
       }),

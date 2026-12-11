@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Spirit Caller: a bonus action raises a 10-foot aura on the sorcerer or a
@@ -62,10 +62,7 @@ export default class SpiritAura extends DDBEnricherData {
             ability: ["wis"],
             calculation: "spellcasting",
           }),
-          activationOverride: {
-            type: "special",
-            condition: "An enemy enters the aura or starts its turn there",
-          },
+          activationOverride: specialActivation("An enemy enters the aura or starts its turn there"),
           targetOverride: targetPatch({
             type: "enemy",
             count: "1",
@@ -87,10 +84,7 @@ export default class SpiritAura extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            condition: "An ally enters the aura or starts its turn there",
-          },
+          activationOverride: specialActivation("An ally enters the aura or starts its turn there"),
           targetOverride: targetPatch({
             type: "ally",
             count: "1",
@@ -114,11 +108,9 @@ export default class SpiritAura extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

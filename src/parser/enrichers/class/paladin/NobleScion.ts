@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, limitedUses } from "../../data/ActivityShapes";
 
 export default class NobleScion extends DDBEnricherData {
 
@@ -52,11 +52,9 @@ export default class NobleScion extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             scaling: { allowed: true, max: "5" },
             targets: [

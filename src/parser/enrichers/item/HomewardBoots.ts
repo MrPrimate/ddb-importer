@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Homeward Boots: the first command word draws a permanent teleportation circle under you, the
@@ -20,11 +21,7 @@ export default class HomewardBoots extends DDBEnricherData {
     setItemCastManualUse(this.data, ["Teleportation Circle"]);
     setItemCastDetails(this.data, {
       "Teleportation Circle": {
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "The second command word: teleport to the circle the first command word drew; restore the use once 1d3 days have passed",
-        },
+        activation: actionActivation("The second command word: teleport to the circle the first command word drew; restore the use once 1d3 days have passed"),
       },
     });
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activationPatch } from "../../data/ActivityShapes";
 
 export default class CircleOfMortality extends DDBEnricherData {
 
@@ -11,9 +12,9 @@ export default class CircleOfMortality extends DDBEnricherData {
       addSpellUuid: "Spare the Dying",
       activationType: "bonus",
       data: {
-        activation: {
+        activation: activationPatch({
           override: true,
-        },
+        }),
         spell: {
           spellbook: true,
         },

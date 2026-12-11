@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The touched item (one more per slot level above 4th) gains one property by its type, applied to
@@ -41,7 +41,11 @@ export default class Mechamagic extends DDBEnricherData {
       slotFreeActivity({
         name: "Armour Temporary Hit Points",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "At the start of each of the armour wearer's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of the armour wearer's turns",
+        }),
         build: {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "temphp", scalingMode: "none", scalingNumber: null }),

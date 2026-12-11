@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Eight kinds of ammunition, each with its own rider, and none of them reachable by
@@ -54,7 +54,7 @@ export default class QuiverOfElementalChaos extends DDBEnricherData {
         generateConsumption: false,
         includeBaseDamage: false,
         damageParts: [DDBEnricherData.basicDamagePart({ number, denomination, type })],
-        activationOverride: { type: "special", value: null, condition },
+        activationOverride: specialActivation(condition),
       },
       overrides: { noTemplate: true, targetType: "creature" },
     };
@@ -79,7 +79,7 @@ export default class QuiverOfElementalChaos extends DDBEnricherData {
         damageParts: damage ? [damage] : [],
         onSave: "none",
         saveOverride: QuiverOfElementalChaos.saveDC(ability),
-        activationOverride: { type: "special", value: null, condition },
+        activationOverride: specialActivation(condition),
       },
       overrides: {
         noTemplate: !template,

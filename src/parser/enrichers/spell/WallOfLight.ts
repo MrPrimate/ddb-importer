@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfLight extends DDBEnricherData {
 
@@ -32,7 +32,7 @@ export default class WallOfLight extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn End Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", condition: "Ends turn in Light" },
+        activation: activationPatch({ type: "special", condition: "Ends turn in Light" }),
         target: targetPatch({
           type: "creature",
           template: {},
@@ -47,7 +47,7 @@ export default class WallOfLight extends DDBEnricherData {
       slotFreeActivity({
         name: "Beam of Radiance Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "Hit or miss, the wall's length drops by 10 feet; at 0 feet the spell ends" },
+        activation: actionActivation("Hit or miss, the wall's length drops by 10 feet; at 0 feet the spell ends"),
         target: targetPatch({
           type: "creature",
           template: {},

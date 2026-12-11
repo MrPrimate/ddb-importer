@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, activityTarget, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, activityTarget, rangePatch } from "../data/ActivityShapes";
 
 export default class PhoenixRocketSword extends DDBEnricherData {
 
@@ -27,11 +27,7 @@ export default class PhoenixRocketSword extends DDBEnricherData {
           generateRange: true,
           includeBaseDamage: false,
           onSave: "half",
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "Speak the command word and expend 1 to 5 charges",
-          },
+          activationOverride: actionActivation("Speak the command word and expend 1 to 5 charges"),
           saveOverride: activitySave({
             ability: ["dex"],
             dc: "16",
@@ -64,11 +60,7 @@ export default class PhoenixRocketSword extends DDBEnricherData {
           generateRange: true,
           includeBaseDamage: false,
           onSave: "none",
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "Pushed 20 feet per charge expended (you can choose to fail); the bludgeoning damage applies if you strike something, and a struck creature makes the same save",
-          },
+          activationOverride: actionActivation("Pushed 20 feet per charge expended (you can choose to fail); the bludgeoning damage applies if you strike something, and a struck creature makes the same save"),
           saveOverride: {
             ability: ["str"],
             dc: {

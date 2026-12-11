@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../../data/RegionBuilders";
+import { reactionActivation } from "../../data/ActivityShapes";
 
 const GUARDIAN_PULL = "Guardian: Pull";
 
@@ -52,7 +53,7 @@ export default class PerfectedArmor extends DDBEnricherData {
       }),
       {
         ...pull,
-        build: { ...pull.build, activationOverride: { type: "reaction", value: 1, condition: pull.build?.activationOverride?.condition ?? "" } },
+        build: { ...pull.build, activationOverride: reactionActivation(pull.build?.activationOverride?.condition ?? "") },
         // the 2014 pool is spent by the feature's own activity; 2024 spends it on the pull
         overrides: { ...pull.overrides, ...(this.is2014 ? {} : { noConsumeTargets: false, addItemConsume: true }) },
       },

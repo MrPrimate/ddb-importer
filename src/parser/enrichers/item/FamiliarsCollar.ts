@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Familiar's Collar (Obojima: Tales from the Tall Grass): while a friendly beast wears it, you can
@@ -20,7 +21,7 @@ export default class FamiliarsCollar extends DDBEnricherData {
         overrides: {
           ...cast.overrides,
           // the spell's own casting time (an action), with the collar's limit on its target
-          data: { activation: { type: "action", value: 1, condition: "Only the friendly beast wearing the collar", override: true } },
+          data: { activation: actionActivation("Only the friendly beast wearing the collar") },
         },
       },
     ];

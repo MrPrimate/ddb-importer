@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * AU 2024: recover up to two expended slots of level 2 or lower (level 3 with a level 6 or 7 slot,
@@ -25,7 +26,7 @@ export default class MordenkainensLucubration extends DDBEnricherData {
         generateConsumption: true,
         generateTarget: true,
         noSpellslot: true,
-        activationOverride: { type: "special", value: null, condition },
+        activationOverride: specialActivation(condition),
         consumptionOverride: {
           scaling: { allowed: false, max: "" },
           targets: [

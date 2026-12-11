@@ -1,5 +1,6 @@
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Night Owl's Half-Moon Spectacles (The Griffon's Saddlebag: Book Two): an action casts comprehend
@@ -26,7 +27,7 @@ export default class NightOwlsHalfMoonSpectacles extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: ["Comprehend Languages"] });
     setItemCastDetails(this.data, {
-      "Comprehend Languages": { activation: { type: "action", value: 1, condition: "While wearing the glasses. The spell ends early if you remove them" } },
+      "Comprehend Languages": { activation: actionActivation("While wearing the glasses. The spell ends early if you remove them") },
     });
   }
 

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Mace of the Priest (The Griffon's Saddlebag: Book Two, attunement by a cleric): DDB's +1 mace with
@@ -59,9 +59,9 @@ export default class MaceOfThePriest extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Cure Wounds": { level: 3, activation: { type: "action", value: 1, condition: "While holding the weapon" } },
-      "Dispel Magic": { activation: { type: "action", value: 1, condition: "While holding the weapon" } },
-      "Heal": { activation: { type: "action", value: 1, condition: MaceOfThePriest.HEAL_CONDITION } },
+      "Cure Wounds": { level: 3, activation: actionActivation("While holding the weapon") },
+      "Dispel Magic": { activation: actionActivation("While holding the weapon") },
+      "Heal": { activation: actionActivation(MaceOfThePriest.HEAL_CONDITION) },
     });
     for (const activity of Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})) {
       // heal spends no charge: the weapon is destroyed instead

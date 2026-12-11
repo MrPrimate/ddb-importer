@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, weaponRange } from "./_ItemActivities";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * Whisper, a staged artifact dagger (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -25,11 +26,7 @@ export default class Whisper extends DDBEnricherData {
     if (this.stage < 2) return [];
     return [
       itemActivity(Whisper.SHADOW, DDBEnricherData.ACTIVITY_TYPES.TELEPORT, {}, {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "As part of a ranged attack with the dagger: on a hit, appear in an unoccupied space within 5 feet of the target; on a miss, where the dagger lands (typically within 1d6 x 5 feet of the target)",
-        },
+        activationOverride: specialActivation("As part of a ranged attack with the dagger: on a hit, appear in an unoccupied space within 5 feet of the target; on a miss, where the dagger lands (typically within 1d6 x 5 feet of the target)"),
         rangeOverride: weaponRange(this),
       }),
     ];

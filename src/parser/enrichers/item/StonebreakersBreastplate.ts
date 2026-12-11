@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Stonebreaker's Breastplate (Bigby Presents: Glory of the Giants): resistance to bludgeoning,
@@ -12,7 +13,7 @@ export default class StonebreakersBreastplate extends DDBEnricherData {
   static CASTS = [{
     spell: "Wall of Stone",
     dc: 14,
-    activation: { type: "action" as const, value: 1, condition: "You have Advantage on saving throws to maintain concentration on this casting" },
+    activation: actionActivation("You have Advantage on saving throws to maintain concentration on this casting"),
   }];
 
   override async cleanup(): Promise<void> {

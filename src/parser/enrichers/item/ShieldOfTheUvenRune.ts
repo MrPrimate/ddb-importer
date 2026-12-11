@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { activityActivation, durationPatch, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Shield of the Uven Rune (Waterdeep: Dungeon of the Mad Mage): while holding it, immunity to cold
@@ -45,7 +45,7 @@ export default class ShieldOfTheUvenRune extends DDBEnricherData {
         activationCondition: "Trace the rune on a nonmagical weapon within 5 feet: the shield is destroyed and the weapon becomes a +1 weapon (+3 against a creature type you choose)",
         data: { duration: instantDuration() },
       }, {
-        activationOverride: { type: "hour", value: 8, condition: "" },
+        activationOverride: activityActivation({ type: "hour", value: 8 }),
       }),
     ];
   }

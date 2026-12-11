@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this a damage roll with no save. Each target makes a Constitution save: 3d8 Necrotic and
@@ -46,7 +46,11 @@ export default class CreepingRot extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The start of each of the Poisoned creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of the Poisoned creature's turns",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { actionActivation, activityActivation } from "../data/ActivityShapes";
 
 /**
  * DDB rolled both damage parts on the save and scaled the 8d6 by "1d6 + 3". The save deals 8d6 Force
@@ -30,7 +31,11 @@ export default class PhantomPanther extends DDBEnricherData {
       slotFreeActivity({
         name: "Start of Turn Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The restrained target starts its turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The restrained target starts its turn",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -43,7 +48,7 @@ export default class PhantomPanther extends DDBEnricherData {
       slotFreeActivity({
         name: "Escape Check",
         type: DDBEnricherData.ACTIVITY_TYPES.CHECK,
-        activation: { type: "action", value: 1, condition: "The target, or a creature within its reach, tries to end the spell" },
+        activation: actionActivation("The target, or a creature within its reach, tries to end the spell"),
         build: {
           noeffect: true,
           generateCheck: true,

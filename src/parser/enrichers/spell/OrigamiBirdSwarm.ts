@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * There is no attack roll. A target within 30 feet takes 8d6 slashing (+2d6 per slot level above
@@ -35,7 +36,11 @@ export default class OrigamiBirdSwarm extends DDBEnricherData {
       slotFreeActivity({
         name: "Swarm Arrives",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The start of your turn when the swarm reaches a farther target; 1d6 per bird left" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of your turn when the swarm reaches a farther target; 1d6 per bird left",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

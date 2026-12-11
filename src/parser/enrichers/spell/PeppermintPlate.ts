@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility: +1 AC for the duration. A creature that hits the caster with a melee
@@ -33,7 +34,11 @@ export default class PeppermintPlate extends DDBEnricherData {
       slotFreeActivity({
         name: "Hot Icing",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "A creature hits you with a melee attack, no more than once per turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature hits you with a melee attack, no more than once per turn",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

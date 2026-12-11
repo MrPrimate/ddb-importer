@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityTarget } from "../data/ActivityShapes";
+import { activityActivation, activityTarget } from "../data/ActivityShapes";
 
 /**
  * Two targets, four with a 9th-level slot. A failed save compels a target to attack the other, a
@@ -30,7 +30,11 @@ export default class DoomOfFalseFriends extends DDBEnricherData {
       slotFreeActivity({
         name: "Backlash",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "Once all the spell's targets succeed on their saves" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Once all the spell's targets succeed on their saves",
+        }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

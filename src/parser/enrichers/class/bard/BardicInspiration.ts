@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll } from "../../data/ActivityShapes";
 
 export default class BardicInspiration extends DDBEnricherData {
 
@@ -42,11 +42,10 @@ export default class BardicInspiration extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "encounter",
-            value: null,
             condition: "When you roll Initiative with fewer than two uses of Bardic Inspiration",
-          },
+          }),
         },
         overrides: {
           addItemConsume: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemFeature, ownUseCasts } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Clockwork Faefly (The Griffon's Saddlebag: Book One): two taps (a bonus action) set it hovering 5
@@ -13,12 +13,12 @@ import { specialDuration } from "../data/ActivityShapes";
 export default class ClockworkFaefly extends DDBEnricherData {
 
   static CASTS = [
-    { spell: "Light", atWill: true, activation: { type: "action" as const, value: 1, condition: "Within 60 feet of the faefly: it emits the light" } },
+    { spell: "Light", atWill: true, activation: actionActivation("Within 60 feet of the faefly: it emits the light") },
     {
       spell: "Faerie Fire",
       dc: 13,
       ignoreProperties: ["concentration"],
-      activation: { type: "action" as const, value: 1, condition: "Within 60 feet of the faefly: a 20-foot cube originating from it. It ends early if the faefly drops to 0 Hit Points" },
+      activation: actionActivation("Within 60 feet of the faefly: a 20-foot cube originating from it. It ends early if the faefly drops to 0 Hit Points"),
     },
   ];
 

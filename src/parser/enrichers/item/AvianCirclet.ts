@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, limitedUses, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, limitedUses, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Avian Circlet (The Griffon's Saddlebag: Book One): casts animal messenger and speak with animals
@@ -40,7 +40,7 @@ export default class AvianCirclet extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, Object.fromEntries(AvianCirclet.SPELLS.map((spell) => [spell, {
-      activation: { type: "action" as const, value: 1, condition: AvianCirclet.CAST_CONDITION },
+      activation: actionActivation(AvianCirclet.CAST_CONDITION),
     }])));
   }
 }

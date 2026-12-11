@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialActivation } from "../data/ActivityShapes";
 
 /**
  * 2014: 5d12 necrotic or 5d12 temp HP for Undead; AU 2024: 3d10 + 25 necrotic or 3d10 temp HP.
@@ -71,11 +72,7 @@ export default class NegativeEnergyFlood extends DDBEnricherData {
         build: {
           generateSummon: true,
           generateActivation: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "At the start of your next turn, a creature killed by the necrotic damage rises as a Zombie",
-          },
+          activationOverride: specialActivation("At the start of your next turn, a creature killed by the necrotic damage rises as a Zombie"),
         },
         overrides: {
           noTemplate: true,

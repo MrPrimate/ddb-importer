@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotLevels } from "./_SelfEnchantSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast lowers the caster's hit point maximum for the day: by 3, plus the slot level for a 2nd
@@ -28,7 +28,7 @@ export default class BladeOfBloodAndBone extends DDBEnricherData {
       slotFreeActivity({
         name: "Blade Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "While the blade is drawn" },
+        activation: actionActivation("While the blade is drawn"),
         build: {
           generateAttack: true,
           generateDamage: true,

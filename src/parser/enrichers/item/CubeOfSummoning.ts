@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Cube of Summoning (2024 Dungeon Master's Guide): once per dawn, winding it casts one of six summon
@@ -30,7 +31,7 @@ export default class CubeOfSummoning extends DDBEnricherData {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastCharges(data, CubeOfSummoning.SPELLS.map((spell) => ({ spell, charges: 1, dc: 17 })));
     setItemCastDetails(data, Object.fromEntries(CubeOfSummoning.SPELLS.map((spell) => [spell, {
-      activation: { type: "action", value: 1, condition: "Roll 1d6 for the spell: 1 Aberration, 2 Beast, 3 Construct, 4 Dragon, 5 Elemental, 6 Fey" },
+      activation: actionActivation("Roll 1d6 for the spell: 1 Aberration, 2 Beast, 3 Construct, 4 Dragon, 5 Elemental, 6 Fey"),
       level: 5,
       ignoreProperties: ["concentration"],
       attack: 9,

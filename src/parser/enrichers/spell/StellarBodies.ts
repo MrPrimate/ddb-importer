@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, specialActivation } from "../data/ActivityShapes";
 
 export default class StellarBodies extends DDBEnricherData {
 
@@ -30,7 +30,7 @@ export default class StellarBodies extends DDBEnricherData {
           generateTarget: true,
           noSpellslot: true,
           saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
-          activationOverride: { type: "special", condition: "Hit by a Star Attack" },
+          activationOverride: specialActivation("Hit by a Star Attack"),
         },
         overrides: {
           targetType: "creature",
@@ -57,7 +57,7 @@ export default class StellarBodies extends DDBEnricherData {
               types: ["radiant"],
             }),
           ],
-          activationOverride: { type: "special", condition: "A creature within 5 feet hits you with a melee attack (1d8 per orbiting star)" },
+          activationOverride: specialActivation("A creature within 5 feet hits you with a melee attack (1d8 per orbiting star)"),
         },
         overrides: {
           targetType: "creature",

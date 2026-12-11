@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieDamageActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: six Hit Point Dice are spent with the slot, and a hit with the ranged
@@ -26,13 +27,13 @@ export default class Heartseeker extends DDBEnricherData {
     return slotFreeActivity({
       name: "Heart Save",
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-      activation: {
+      activation: activityActivation({
         type: "special",
         value: 1,
         condition: this.is2014
           ? "At the start of each of the target's turns while the arrow is lodged"
           : "At the end of each of the target's turns while the arrow is lodged",
-      },
+      }),
       target: null,
       build: {
         generateSave: true,
@@ -53,11 +54,11 @@ export default class Heartseeker extends DDBEnricherData {
     return slotFreeActivity({
       name: "Spell Ends Damage",
       type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-      activation: {
+      activation: activityActivation({
         type: "special",
         value: 1,
         condition: "The target succeeds on its end-of-turn save; the spell then ends",
-      },
+      }),
       target: null,
       build: {
         generateDamage: true,

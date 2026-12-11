@@ -1,5 +1,6 @@
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Midwife Shears (The Crooked Moon Part One).
@@ -33,7 +34,7 @@ export default class MidwifeShears extends DDBEnricherData {
     setItemCastUses(this.data, { limited: ["Dispel Magic", "Remove Curse"], period: "dusk" });
     setItemCastDetails(this.data, {
       "Dispel Magic": {
-        activation: { type: "action", value: 1, condition: "Use a +4 bonus for the ability check to end a spell of level 4 or higher" },
+        activation: actionActivation("Use a +4 bonus for the ability check to end a spell of level 4 or higher"),
       },
     });
   }

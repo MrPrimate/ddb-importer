@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Conjurer (AU 2024) level 14: a Conjuration spirit spell summons two creatures with halved hit
@@ -42,7 +43,7 @@ export default class SplinteredSummons extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: true,
           generateTarget: true,
-          activationOverride: { type: "none", value: null, condition: "" },
+          activationOverride: activityActivation({ type: "none" }),
         },
         overrides: {
           targetType: "self",

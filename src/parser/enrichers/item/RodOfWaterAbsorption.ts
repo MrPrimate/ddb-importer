@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Water Absorption (The Griffon's Saddlebag: Book Two): holds up to 40 gallons, absorbing up to
@@ -41,11 +41,7 @@ export default class RodOfWaterAbsorption extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Create or Destroy Water": {
-        activation: {
-          type: "action",
-          value: 1,
-          condition: "Speak the second command word: Create Water only (not the spell's destroy options), at up to 4th level. Each gallon created comes from the rod's water, and rain uses 10 gallons per slot level (by hand)",
-        },
+        activation: actionActivation("Speak the second command word: Create Water only (not the spell's destroy options), at up to 4th level. Each gallon created comes from the rod's water, and rain uses 10 gallons per slot level (by hand)"),
       },
     });
     // cast at 1st to 4th level: the scaling picks the level

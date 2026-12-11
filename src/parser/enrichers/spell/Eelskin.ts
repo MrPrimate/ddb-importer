@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a touch utility applying Eelskin to a willing creature: its Unarmed Strikes and
@@ -35,7 +35,11 @@ export default class Eelskin extends DDBEnricherData {
       slotFreeActivity({
         name: "Discharge",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The first time the creature hits with an Unarmed Strike or a natural weapon on its turn" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The first time the creature hits with an Unarmed Strike or a natural weapon on its turn",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

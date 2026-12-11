@@ -6,6 +6,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Hecate's Dagger (Book of Ebon Tides): a +3 dagger (DDB's bonus). Once per day it casts geas on a
@@ -37,7 +38,13 @@ export default class HecatesDagger extends DDBEnricherData {
     // a cast brings its own consumption: put geas on its own daily use
     setItemCastUses(this.data, { limited: [HecatesDagger.GEAS], period: "day" });
     setItemCastDetails(this.data, {
-      [HecatesDagger.GEAS]: { activation: { type: "minute", value: 1, condition: "Only on a cleric, paladin, or devout follower of Hecate" } },
+      [HecatesDagger.GEAS]: {
+        activation: activityActivation({
+          type: "minute",
+          value: 1,
+          condition: "Only on a cleric, paladin, or devout follower of Hecate",
+        }),
+      },
     });
   }
 

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -52,9 +52,9 @@ export default class ArmorModel extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           // the model is swapped when you finish a Short or Long Rest
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "shortRest",
-          },
+          }),
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
           durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
@@ -93,9 +93,9 @@ export default class ArmorModel extends DDBEnricherData {
           generateActivation: true,
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst" }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-          },
+          }),
         },
         overrides: {
           id: "ddbThunderGauntl",
@@ -168,9 +168,9 @@ export default class ArmorModel extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "reaction",
-          },
+          }),
         },
         overrides: {
           activationCondition: "A creature ends it's turn within 30 feet of you",
@@ -217,9 +217,9 @@ export default class ArmorModel extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           // the model is swapped when you finish a Short or Long Rest
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "shortRest",
-          },
+          }),
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
           durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
@@ -258,9 +258,9 @@ export default class ArmorModel extends DDBEnricherData {
           generateActivation: true,
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst" }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-          },
+          }),
         },
         overrides: {
           id: "ddbInfiltratLigh",
@@ -309,9 +309,7 @@ export default class ArmorModel extends DDBEnricherData {
           generateActivation: true,
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           id: "ddbLightingExtra",
@@ -352,9 +350,9 @@ export default class ArmorModel extends DDBEnricherData {
           generateTarget: true,
           generateRange: false,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-          },
+          }),
         },
         overrides: {
           id: "ddbInfiltratoFly",
@@ -395,9 +393,9 @@ export default class ArmorModel extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           // the model is swapped when you finish a Short or Long Rest
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "shortRest",
-          },
+          }),
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
           durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
@@ -437,9 +435,7 @@ export default class ArmorModel extends DDBEnricherData {
           generateActivation: true,
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst" }),
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
         },
         overrides: {
           id: "ddbForceDemolish",
@@ -473,9 +469,9 @@ export default class ArmorModel extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-          },
+          }),
           targetOverride: targetPatch({
             type: "object",
           }),
@@ -512,9 +508,9 @@ export default class ArmorModel extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-          },
+          }),
           targetOverride: targetPatch({
             type: "object",
           }),

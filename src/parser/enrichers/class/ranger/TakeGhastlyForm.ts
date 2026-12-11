@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class TakeGhastlyForm extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -40,10 +40,10 @@ export default class TakeGhastlyForm extends DDBEnricherData {
             ability: ["wis"],
             calculation: "spellcasting",
           }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "turnStart",
             condition: "When you transform or start your turn while transformed",
-          },
+          }),
         },
         overrides: {
           id: "ddbUnnervingAura",

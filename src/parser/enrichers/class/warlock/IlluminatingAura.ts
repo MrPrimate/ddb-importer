@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { activityRoll, durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, durationPatch, reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * Lantern Patron: a bonus action lights the lantern (20 ft bright, 20 ft dim) for a minute, once per
@@ -47,7 +47,7 @@ export default class IlluminatingAura extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateRoll: true,
-          activationOverride: { type: "reaction", value: 1, condition: "A creature in the lantern's bright light makes a saving throw" },
+          activationOverride: reactionActivation("A creature in the lantern's bright light makes a saving throw"),
           rollOverride: activityRoll({ formula: "max(1, @abilities.cha.mod)", name: "Save Bonus" }),
         },
         overrides: { id: IlluminatingAura.HELPFUL_ID, targetType: "creature", targetCount: 1, noConsumeTargets: true, noTemplate: true },
@@ -59,7 +59,11 @@ export default class IlluminatingAura extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateDamage: true,
-          activationOverride: { type: "special", value: 1, condition: "An enemy in the lantern's dim light fails a saving throw" },
+          activationOverride: activityActivation({
+            type: "special",
+            value: 1,
+            condition: "An enemy in the lantern's dim light fails a saving throw",
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: `ceil(@classes.${this.classIdentifier("Warlock")}.levels / 2)`, types: ["radiant"] })],
         },
         overrides: { id: IlluminatingAura.HARMFUL_ID, targetType: "creature", noConsumeTargets: true, noTemplate: true },

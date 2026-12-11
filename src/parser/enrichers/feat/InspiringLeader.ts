@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class InspiringLeader extends DDBEnricherData {
 
@@ -79,7 +79,11 @@ export default class InspiringLeader extends DDBEnricherData {
         ...this._temporaryHitPoints({
           name,
           ability,
-          activation: { type: "shortRest", value: 1, condition: "After you finish a Short or Long Rest" },
+          activation: activityActivation({
+            type: "shortRest",
+            value: 1,
+            condition: "After you finish a Short or Long Rest",
+          }),
         }),
         overrides: { id },
       },
@@ -92,11 +96,11 @@ export default class InspiringLeader extends DDBEnricherData {
     return this._temporaryHitPoints({
       name: "Inspiring Speech",
       ability: "cha",
-      activation: {
+      activation: activityActivation({
         type: "minute",
         value: 10,
         condition: "A creature can't gain these temporary hit points again until it finishes a Short or Long Rest",
-      },
+      }),
     });
   }
 

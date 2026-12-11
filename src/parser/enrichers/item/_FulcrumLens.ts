@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A Fulcrum Lens's Infuse property (Abomination Vaults): a Magic action melee attack with the lens's
@@ -17,11 +17,7 @@ export function fulcrumInfuseAttack(name: string, bonus: string): IDDBAdditional
       duration: instantDuration(),
     } as Partial<I5eActivity>,
   }, {
-    activationOverride: {
-      type: "action",
-      value: 1,
-      condition: "Present the lens in your hand: on a hit the splinter of Nhimbaloth's essence possesses the target, which becomes attuned to the lens in your place and can't end that Attunement (a possession effect, so Protection from Evil and Good or Dispel Evil and Good stops or ends it)",
-    },
+    activationOverride: actionActivation("Present the lens in your hand: on a hit the splinter of Nhimbaloth's essence possesses the target, which becomes attuned to the lens in your place and can't end that Attunement (a possession effect, so Protection from Evil and Good or Dispel Evil and Good stops or ends it)"),
     rangeOverride: feetRange("5"),
     targetOverride: targetPatch({
       type: "creature",

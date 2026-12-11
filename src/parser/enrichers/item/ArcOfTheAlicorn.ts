@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemActivity, itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Arc of the Alicorn (The Griffon's Saddlebag: Book Two): a longbow with a d10 damage die. Its 4
@@ -36,7 +36,7 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "bonus", value: 1, condition: "Fire an arrow of pure light at a creature you can see" },
+        activationOverride: bonusActivation("Fire an arrow of pure light at a creature you can see"),
         rangeOverride: feetRange("60"),
         targetOverride: targetPatch({
           type: "creature",
@@ -61,7 +61,7 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
         generateAttack: true,
         generateRange: false,
         generateTarget: false,
-        activationOverride: { type: "action", value: 1, condition: "A ranged attack with the bow whose arrow becomes a spectral pegasus. Against a prone target, it has Advantage instead of Disadvantage" },
+        activationOverride: actionActivation("A ranged attack with the bow whose arrow becomes a spectral pegasus. Against a prone target, it has Advantage instead of Disadvantage"),
       }),
       itemProperty(ArcOfTheAlicorn.TRAMPLE_PRONE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], formula: "16" },

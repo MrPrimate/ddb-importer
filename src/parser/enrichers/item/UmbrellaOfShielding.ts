@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Umbrella from "./Umbrella";
 import { itemActivity } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { reactionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Umbrella of Shielding (Obojima: Tales from the Tall Grass): a +1 Umbrella, so it keeps Break Fall.
@@ -21,7 +21,7 @@ export default class UmbrellaOfShielding extends Umbrella {
           duration: specialDuration("Against the triggering attack"),
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: "When you are targeted by a ranged weapon attack while wielding the umbrella; remove the bonus once that attack is resolved" },
+        activationOverride: reactionActivation("When you are targeted by a ranged weapon attack while wielding the umbrella; remove the bonus once that attack is resolved"),
       }),
     ];
   }

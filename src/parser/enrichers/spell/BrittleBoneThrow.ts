@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activityActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the ranged spell attack for 1d8 Piercing. DDB rolled the redirected shard's 1d4 with it:
@@ -25,7 +25,11 @@ export default class BrittleBoneThrow extends DDBEnricherData {
       slotFreeActivity({
         name: "Redirected Shard",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "special", value: 1, condition: "The attack misses: another creature within 15 feet of the original target" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The attack misses: another creature within 15 feet of the original target",
+        }),
         build: {
           generateAttack: true,
           generateDamage: true,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation, bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Scepter of Faith (The Griffon's Saddlebag: Book Two), a rod for a cleric: a bonus action casts
@@ -28,13 +29,13 @@ export default class ScepterOfFaith extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
       "Shield of Faith": {
-        activation: { type: "bonus", value: 1, condition: "A creature other than you" },
+        activation: bonusActivation("A creature other than you"),
       },
       "Guardian of Faith": {
-        activation: { type: "action", value: 1, condition: "" },
+        activation: actionActivation(),
       },
       "Find the Path": {
-        activation: { type: "action", value: 1, condition: "Only to find the route to a temple or other holy site" },
+        activation: actionActivation("Only to find the route to a temple or other holy site"),
       },
     });
   }

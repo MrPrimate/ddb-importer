@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Crown of Horns (Forgotten Realms: Adventures in Faerûn), Myrkul's artifact. DDB's Cone of Undeath
@@ -65,8 +65,8 @@ export default class CrownOfHorns extends DDBEnricherData {
       ]);
     }
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
-      "Power Word Kill": { activation: { type: "action", value: 1, condition: "While wearing the crown; a Humanoid killed rises as a Wraith at the start of your next turn" } },
-      "Teleport": { activation: { type: "action", value: 1, condition: "While wearing the crown; not again until 7 days have passed (restore the use by hand)" } },
+      "Power Word Kill": { activation: actionActivation("While wearing the crown; a Humanoid killed rises as a Wraith at the start of your next turn") },
+      "Teleport": { activation: actionActivation("While wearing the crown; not again until 7 days have passed (restore the use by hand)") },
     });
   }
 }

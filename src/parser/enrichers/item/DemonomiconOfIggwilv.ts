@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemCast, itemProperty, setItemCastCharges, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Demonomicon of Iggwilv, the 2014 (Tasha's Cauldron of Everything, "(Legacy)") and 2024 records,
@@ -134,7 +134,7 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
     setItemCastDetails(this.data, Object.fromEntries(DemonomiconOfIggwilv.SPELLS
       .map(([spell]) => [spell, {
         dc: 20,
-        activation: { type: "action", value: 1, condition: spell === "Plane Shift" ? "To layers of the Abyss only" : "" },
+        activation: actionActivation(spell === "Plane Shift" ? "To layers of the Abyss only" : ""),
       }])));
   }
 

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Shock and Ore (Frontiers of Eberron: Quickstone), a pair of war picks attuned as one: while
@@ -43,7 +43,7 @@ export default class ShockAndOre extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
       "Earth Tremor": {
-        activation: { type: "reaction", value: 1, condition: "You hit a target with a melee attack using Ore: the tremor is centred on the target" },
+        activation: reactionActivation("You hit a target with a melee attack using Ore: the tremor is centred on the target"),
         range: { value: "", units: "spec", special: "Centred on the creature hit" },
         target: targetPatch({
           type: "creature",

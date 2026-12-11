@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieDamageActivities } from "./_HitDiceSpell";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: four Hit Point Dice are spent with the slot, and a hit with the melee
@@ -33,7 +33,11 @@ export default class DarkSacrament extends DDBEnricherData {
       slotFreeActivity({
         name: "Dark Blessing",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The spell's damage reduces the creature to 0 Hit Points: choose one blessing" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The spell's damage reduces the creature to 0 Hit Points: choose one blessing",
+        }),
         target: SELF_TARGET,
         build: { generateRange: true, rangeOverride: SELF_RANGE },
         overrides: { data: { sort: 10, midiProperties: { chooseEffects: true } } },

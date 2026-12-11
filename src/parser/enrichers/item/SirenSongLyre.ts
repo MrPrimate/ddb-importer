@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Siren Song Lyre (Mythic Odysseys of Theros): an action playing it casts animal friendship,
@@ -19,7 +20,7 @@ export default class SirenSongLyre extends DDBEnricherData {
     setItemCastUses(data, { limited: SirenSongLyre.SPELLS, period: "dawn" });
     setItemCastDetails(data, Object.fromEntries(SirenSongLyre.SPELLS.map((spell) => [
       spell,
-      { dc: 13, activation: { type: "action", value: 1, condition: "Play the lyre" } },
+      { dc: 13, activation: actionActivation("Play the lyre") },
     ])));
   }
 

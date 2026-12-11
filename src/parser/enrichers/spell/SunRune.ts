@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast etches the rune into a stone (DDB made the blast the cast). Once while the spell lasts,
@@ -34,7 +34,7 @@ export default class SunRune extends DDBEnricherData {
       slotFreeActivity({
         name: "Rune Triggers",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "action", value: 1, condition: "The creature holding the stone throws it; once while the spell lasts" },
+        activation: actionActivation("The creature holding the stone throws it; once while the spell lasts"),
         target: targetPatch({
           type: "creature",
           choice: false,

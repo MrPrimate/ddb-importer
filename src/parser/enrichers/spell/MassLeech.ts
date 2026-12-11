@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Constitution save against each creature of the caster's choice within 20 feet
@@ -31,7 +31,11 @@ export default class MassLeech extends DDBEnricherData {
       slotFreeActivity({
         name: "Leech",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "special", value: 1, condition: "Half the total necrotic damage dealt to Small or larger creatures: enter it as the situational bonus" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "Half the total necrotic damage dealt to Small or larger creatures: enter it as the situational bonus",
+        }),
         target: SELF_TARGET,
         build: {
           generateRange: true,

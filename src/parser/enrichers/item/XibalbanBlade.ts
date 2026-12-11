@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { finishOwnUseCasts, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Xibalban Blade (The Griffon's Saddlebag: Book Two): a +1 longsword (DDB's bonus) dealing an extra
@@ -16,11 +16,7 @@ export default class XibalbanBlade extends WeaponProperties {
   static CASTS: Parameters<typeof finishOwnUseCasts>[1] = [{
     spell: "Conjure Elemental",
     period: "dawn",
-    activation: {
-      type: "action",
-      value: 1,
-      condition: "Only if the sword has dealt its extra necrotic damage in the past hour: hold it aloft and speak its command word to summon a blood elemental: choose the water elemental, which also resists necrotic damage and is neutral evil",
-    },
+    activation: actionActivation("Only if the sword has dealt its extra necrotic damage in the past hour: hold it aloft and speak its command word to summon a blood elemental: choose the water elemental, which also resists necrotic damage and is neutral evil"),
   }];
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

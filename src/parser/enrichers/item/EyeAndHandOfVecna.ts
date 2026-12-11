@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activitySave, instantDuration, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, instantDuration, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The Eye and Hand of Vecna together. The parser's single save merged the hand's Icy Touch dice
@@ -51,7 +51,7 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
         { type: "activityUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
       ]);
     }
-    setItemCastDetails(data, { Wish: { activation: { type: "action", value: 1, condition: wishCondition } } });
+    setItemCastDetails(data, { Wish: { activation: actionActivation(wishCondition) } });
   }
 
   /**

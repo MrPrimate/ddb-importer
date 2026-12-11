@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Earring of Message (Critical Role: Call of the Netherdeep): 5 charges, 1d4 + 1 back at dawn (DDB's
@@ -23,7 +24,7 @@ export default class EarringOfMessage extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, [{ spell: EarringOfMessage.SPELL, charges: 1 }]);
     setItemCastDetails(this.data, {
-      [EarringOfMessage.SPELL]: { activation: { type: "action", value: 1, condition: "While wearing the earring" } },
+      [EarringOfMessage.SPELL]: { activation: actionActivation("While wearing the earring") },
     });
   }
 

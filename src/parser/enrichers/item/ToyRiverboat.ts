@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escalatingCurseMax, escalatingCurseSave, itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Toy Riverboat (The Crooked Moon Part One).
@@ -90,7 +91,7 @@ export default class ToyRiverboat extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: ["Arcane Eye"] });
     setItemCastDetails(this.data, {
-      "Arcane Eye": { activation: { type: "action", value: 1, condition: "Release the riverboat onto water: it is the spell's sensor and only moves on water" } },
+      "Arcane Eye": { activation: actionActivation("Release the riverboat onto water: it is the spell's sensor and only moves on water") },
     });
   }
 

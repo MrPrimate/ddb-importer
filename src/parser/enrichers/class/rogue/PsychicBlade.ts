@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { bonusActivation } from "../../data/ActivityShapes";
 
 export default class PsychicBlade extends DDBEnricherData {
 
@@ -84,10 +85,7 @@ export default class PsychicBlade extends DDBEnricherData {
               bonus: "@mod",
             }),
           ],
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-          },
+          activationOverride: bonusActivation(),
         },
       },
     ];

@@ -1,6 +1,7 @@
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { isRelicRoot, relicBonus, relicRootNote } from "./_CrookedMoonRelic";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Cane of Phillip Druskenvald (The Crooked Moon Part One), a relic rod: a Spellcasting Focus whose
@@ -59,7 +60,7 @@ export default class CaneOfPhillipDruskenvald extends SRDSummonItem {
     setItemCastDetails(this.data, {
       "Dominate Person": {
         dc: this.dc,
-        activation: { type: "action", value: 1, condition: "The use is spent once a creature is Charmed by the spell; restore it by hand if none was" },
+        activation: actionActivation("The use is spent once a creature is Charmed by the spell; restore it by hand if none was"),
       },
     });
     const call = Object.values((this.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {})

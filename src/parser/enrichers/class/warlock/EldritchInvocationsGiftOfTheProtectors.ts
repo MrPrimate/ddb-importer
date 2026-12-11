@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { actionActivation } from "../../data/ActivityShapes";
 
 /**
  * Gift of the Protectors: the Book of Shadows page holds up to max(1, Cha) names, so the item
@@ -36,11 +37,7 @@ export default class EldritchInvocationsGiftOfTheProtectors extends DDBEnricherD
           generateRange: true,
           generateConsumption: true,
           generateUtility: true,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "A creature touches the page and writes its name",
-          },
+          activationOverride: actionActivation("A creature touches the page and writes its name"),
         },
         overrides: {
           targetType: "creature",
@@ -60,11 +57,7 @@ export default class EldritchInvocationsGiftOfTheProtectors extends DDBEnricherD
           generateRange: true,
           generateConsumption: true,
           generateUtility: true,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: actionActivation(),
         },
         overrides: {
           rangeSelf: true,

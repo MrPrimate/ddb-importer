@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodCurse from "./_BloodCurse";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * Order of the Mutant, 15th level. The base curse has no initial save - it
@@ -42,11 +43,10 @@ export default class BloodCurseOfCorrosion extends _BloodCurse {
           generateRange: true,
           generateDamage: true,
           generateEffects: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-            value: null,
             condition: _BloodCurse.AMPLIFY_CONDITION,
-          },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 4,

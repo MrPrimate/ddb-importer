@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The transformation toggle itself. DDB's matching action ships no limitedUse, so the once per
@@ -109,9 +109,9 @@ export default class HybridTransformation extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           damageParts,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "action",
-          },
+          }),
         },
         overrides: {
           noConsumeTargets: true,
@@ -137,10 +137,10 @@ export default class HybridTransformation extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           damageParts,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
             condition: "After you take the Attack action to make an unarmed strike",
-          },
+          }),
         },
         overrides: {
           id: ids.bonus,
@@ -204,10 +204,10 @@ export default class HybridTransformation extends DDBEnricherData {
             ability: ["wis"],
             dc: "8",
           }),
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "turnStart",
             condition: "You start your turn with fewer hit points than half your hit point maximum",
-          },
+          }),
         },
         overrides: {
           id: HybridTransformation.BLOODLUST_ID,

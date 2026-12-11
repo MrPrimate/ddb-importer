@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024) level 3: Alter Self is always prepared and can be cast once per Long Rest
@@ -52,7 +52,10 @@ export default class WondrousAlteration extends DDBEnricherData {
         build: {
           generateActivation: true,
           generateTarget: true,
-          activationOverride: { type: "bonus", value: null, condition: "While underwater under Alter Self's Aquatic Adaptation" },
+          activationOverride: activityActivation({
+            type: "bonus",
+            condition: "While underwater under Alter Self's Aquatic Adaptation",
+          }),
         },
         overrides: {
           targetType: "self",
@@ -68,7 +71,7 @@ export default class WondrousAlteration extends DDBEnricherData {
         build: {
           generateActivation: true,
           generateTarget: true,
-          activationOverride: { type: "special", value: null, condition: "A hit with Alter Self's Natural Weapons" },
+          activationOverride: specialActivation("A hit with Alter Self's Natural Weapons"),
         },
         overrides: {
           targetType: "self",

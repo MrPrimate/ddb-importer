@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Light Sling (The Griffon's Saddlebag: Book Two): an action and the command word hurl a ball of light
@@ -36,7 +36,7 @@ export default class LightSling extends DDBEnricherData {
       }, {
         generateAttack: true,
         generateRange: false,
-        activationOverride: { type: "action", value: 1, condition: "Speak the command word and hurl a ball of light at a point or target you can see (no ammunition: leave the ammunition choice empty): on a hit it deals no damage and sticks. An unwilling creature, or an object one wears or carries, first makes the Unwilling Target save, and the light applies only on a failure. Another ball, or a creature within reach using its action to snuff it out, ends it" },
+        activationOverride: actionActivation("Speak the command word and hurl a ball of light at a point or target you can see (no ammunition: leave the ammunition choice empty): on a hit it deals no damage and sticks. An unwilling creature, or an object one wears or carries, first makes the Unwilling Target save, and the light applies only on a failure. Another ball, or a creature within reach using its action to snuff it out, ends it"),
       }),
       itemProperty(LightSling.UNWILLING, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], formula: "10" },

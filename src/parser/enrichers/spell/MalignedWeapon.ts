@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, activityTarget } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, bonusActivation } from "../data/ActivityShapes";
 
 /**
  * The cast enchants the touched weapon: it becomes magical (an already magic weapon can be chosen)
@@ -44,7 +44,7 @@ export default class MalignedWeapon extends DDBEnricherData {
       slotFreeActivity({
         name: "Dark Burst",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "bonus", value: 1, condition: "While holding the weapon; ends the spell" },
+        activation: bonusActivation("While holding the weapon; ends the spell"),
         target: activityTarget({
           type: "creature",
           choice: true,
@@ -66,7 +66,11 @@ export default class MalignedWeapon extends DDBEnricherData {
       slotFreeActivity({
         name: "Repeat Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The end of each of the frightened creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The end of each of the frightened creature's turns",
+        }),
         build: {
           noeffect: true,
           generateSave: true,

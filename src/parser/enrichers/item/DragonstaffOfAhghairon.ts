@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activityRange } from "../data/ActivityShapes";
+import { actionActivation, activityRange } from "../data/ActivityShapes";
 
 /**
  * Dragonstaff of Ahghairon (Waterdeep: Dragon Heist): 10 charges (1d10 back at dawn, which DDB's
@@ -56,7 +56,7 @@ export default class DragonstaffOfAhghairon extends DDBEnricherData {
     setItemCastCharges(data, [{ spell: DragonstaffOfAhghairon.SPELL, charges: 1 }]);
     setItemCastDetails(data, {
       [DragonstaffOfAhghairon.SPELL]: {
-        activation: { type: "action", value: 1, condition: "While holding the staff; a dragon target has Disadvantage on the save" },
+        activation: actionActivation("While holding the staff; a dragon target has Disadvantage on the save"),
       },
     });
   }

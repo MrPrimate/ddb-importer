@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { actionActivation } from "../../data/ActivityShapes";
 
 /**
  * Packleader's Presence level 3. Manipulate Earth and a chosen Druid cantrip stay in the spellbook;
@@ -30,7 +31,7 @@ export default class NaturesGift extends _Warlord {
         hint.overrideActivation = true;
         hint.data = {
           ...hint.data,
-          activation: { type: "action", value: 1, condition: "", override: true },
+          activation: actionActivation(),
         };
       }
       return {

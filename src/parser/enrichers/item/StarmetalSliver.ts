@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Starmetal Sliver (The Griffon's Saddlebag: Book Two), a dagger: an action tosses it into orbit
@@ -35,7 +35,7 @@ export default class StarmetalSliver extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           includeBaseDamage: true,
-          activationOverride: { type: "bonus", value: 1, condition: `${orbit} and you take the Attack action: the dagger attacks a target within 10 feet of you, then returns to orbit` },
+          activationOverride: bonusActivation(`${orbit} and you take the Attack action: the dagger attacks a target within 10 feet of you, then returns to orbit`),
           noeffect: true,
         },
         overrides: {

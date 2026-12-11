@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * Northlands Ice Mastery, the "Fimbulwinter's Grasp" DDB action: after dealing Cold damage with a
@@ -36,7 +37,7 @@ export default class FimbulwintersGrasp extends DDBEnricherData {
         generateConsumption: true,
         generateTarget: true,
         generateActivation: true,
-        activationOverride: { type: "special", value: 1, condition: FimbulwintersGrasp.TRIGGER },
+        activationOverride: activityActivation({ type: "special", value: 1, condition: FimbulwintersGrasp.TRIGGER }),
       },
       overrides: { targetType: "creature", addItemConsume: true },
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class SpiritOfTheValkyrie extends DDBEnricherData {
 
@@ -24,10 +24,7 @@ export default class SpiritOfTheValkyrie extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          activationOverride: {
-            type: "special",
-            condition: "While the aura is active",
-          },
+          activationOverride: specialActivation("While the aura is active"),
           targetOverride: targetPatch({
             type: "enemy",
             template: { contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" },
@@ -56,11 +53,7 @@ export default class SpiritOfTheValkyrie extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           onSave: "full",
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "An enemy starts its turn within your Aura of Protection",
-          },
+          activationOverride: specialActivation("An enemy starts its turn within your Aura of Protection"),
           targetOverride: targetPatch({
             type: "enemy",
             count: "1",
@@ -91,11 +84,9 @@ export default class SpiritOfTheValkyrie extends DDBEnricherData {
           generateActivation: true,
           generateUtility: true,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "none",
-            value: null,
-            condition: "",
-          },
+          }),
           consumptionOverride: {
             targets: [
               {

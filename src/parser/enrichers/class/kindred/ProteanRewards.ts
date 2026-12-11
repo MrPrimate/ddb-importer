@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, reactionActivation } from "../../data/ActivityShapes";
 
 export default class ProteanRewards extends DDBEnricherData {
 
@@ -38,11 +38,7 @@ export default class ProteanRewards extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: false,
           chatFlavor: "Your Gifts of Survival Damage Reduction is doubled while Flesh of Marble lasts.",
-          activationOverride: {
-            type: "reaction",
-            value: 1,
-            condition: "",
-          },
+          activationOverride: reactionActivation(),
         },
         overrides: {
           useActivitySnippet: true,

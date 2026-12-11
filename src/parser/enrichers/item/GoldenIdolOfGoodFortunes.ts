@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Golden Idol of Good Fortunes (Arcana Unleashed, and the "(DMLS)" play-along reprint): augury and
@@ -13,8 +13,8 @@ export default class GoldenIdolOfGoodFortunes extends DDBEnricherData {
 
   static CASTS = [
     // the spell's 1-minute casting time
-    { spell: "Augury", activation: { type: "minute" as const, value: 1, condition: "" } },
-    { spell: "Globe of Invulnerability", activation: { type: "action" as const, value: 1, condition: "While holding the idol" } },
+    { spell: "Augury", activation: activityActivation({ type: "minute", value: 1 }) },
+    { spell: "Globe of Invulnerability", activation: actionActivation("While holding the idol") },
   ];
 
   override get activity(): IDDBActivityData {

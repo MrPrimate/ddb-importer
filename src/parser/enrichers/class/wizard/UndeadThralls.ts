@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Necromancer (AU 2024) level 6: Animate Dead is always prepared and can be cast once per Long
@@ -51,11 +52,7 @@ export default class UndeadThralls extends DDBEnricherData {
         build: {
           generateActivation: true,
           generateTarget: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Applied to Animate Dead on import; apply to other spells that create or summon Undead by hand",
-          },
+          activationOverride: specialActivation("Applied to Animate Dead on import; apply to other spells that create or summon Undead by hand"),
         },
         overrides: {
           targetType: "self",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch } from "../../data/ActivityShapes";
 
 /** Harvest Domain Bountiful Harvest, Reaping: before the end of your next turn, each target's first damage to a creature adds your proficiency bonus as Necrotic. */
 export default class ReapingBountifulHarvest extends DDBEnricherData {
@@ -35,11 +35,11 @@ export default class ReapingBountifulHarvest extends DDBEnricherData {
           generateActivation: true,
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["necrotic"] })],
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "A Reaping target first damages a creature before the end of your next turn",
-          },
+          }),
         },
       },
     ];

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityActivation } from "../data/ActivityShapes";
 
 export default class SpeedyRecovery extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -20,9 +21,9 @@ export default class SpeedyRecovery extends DDBEnricherData {
           generateActivation: true,
           generateDamage: false,
           generateHealing: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@consumed.hd`,
             type: "healing",

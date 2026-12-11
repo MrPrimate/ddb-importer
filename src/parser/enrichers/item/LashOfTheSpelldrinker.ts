@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Lash of the Spelldrinker (The Griffon's Saddlebag: Book Two, attunement by a spellcaster): a +1
@@ -48,7 +48,7 @@ export default class LashOfTheSpelldrinker extends DDBEnricherData {
       generateRange: false,
       generateTarget: false,
       ...(spellcasting ? { attackData: { ability: "spellcasting" } } : {}),
-      activationOverride: { type: activationType, value: 1, condition },
+      activationOverride: activityActivation({ type: activationType, value: 1, condition }),
     });
   }
 

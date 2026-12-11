@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, bonusActivation, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
 
@@ -58,11 +58,7 @@ export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          activationOverride: {
-            type: "bonus",
-            value: 1,
-            condition: "Take the Disengage action; audible within 120 feet",
-          },
+          activationOverride: bonusActivation("Take the Disengage action; audible within 120 feet"),
         },
         overrides: {
           targetType: "self",
@@ -82,11 +78,7 @@ export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
           generateConsumption: false,
           generateDamage: false,
           generateTarget: true,
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "A creature you have Charmed; the banjo holds one creature for up to 24 hours",
-          },
+          activationOverride: actionActivation("A creature you have Charmed; the banjo holds one creature for up to 24 hours"),
           saveOverride: activitySave({
             ability: ["cha"],
             dc: "19",

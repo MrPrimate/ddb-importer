@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class MantleOfMajesty extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -57,11 +58,9 @@ export default class MantleOfMajesty extends DDBEnricherData {
             generateTarget: true,
             generateActivation: true,
             generateUtility: true,
-            activationOverride: {
+            activationOverride: activityActivation({
               type: "none",
-              value: null,
-              condition: "",
-            },
+            }),
             consumptionOverride: {
               scaling: { allowed: true, max: "7" },
               targets: [

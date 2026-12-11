@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
 import { itemActivityId } from "./_ItemActivities";
-import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ichthyosis Mutagen (Abomination Vaults): for 1 minute after drinking it your AC can't be less than
@@ -46,13 +46,13 @@ export default class IchthyosisMutagen extends DDBEnricherData {
           generateHealing: true,
           generateConsumption: false,
           noeffect: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: midi
               ? "Midi-QOL heals you at the start of each of your turns while the mutagen lasts"
               : "At the start of each of your turns while the mutagen lasts",
-          },
+          }),
           targetOverride: targetPatch({ type: "self", override: true }),
           rangeOverride: selfRange(),
           healingPart: DDBEnricherData.basicDamagePart({ bonus: "2", types: ["healing"] }),

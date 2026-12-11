@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Sylvan Circle level 14. A Bonus Action manifests a 15 foot Emanation for a minute, once per Long
@@ -52,7 +52,7 @@ export default class FontOfLife extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateHealing: true,
-          activationOverride: { type: "special", value: null, condition: "Start of each of your turns while the Emanation lasts" },
+          activationOverride: specialActivation("Start of each of your turns while the Emanation lasts"),
           healingPart: DDBEnricherData.basicDamagePart({
             number: 1,
             denomination: 8,

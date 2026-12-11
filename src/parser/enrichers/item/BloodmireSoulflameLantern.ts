@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, optinSkillAdvantage } from "./_ItemActivities";
-import { activityTarget, feetRange, instantDuration, limitedUses, permanentDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, feetRange, instantDuration, limitedUses, permanentDuration, reactionActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Bloodmire Soulflame Lantern (The Griffon's Saddlebag: Book Two): once attuned it sheds bright
@@ -46,7 +46,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "reaction", value: 1, condition: "When you are reduced to 0 hit points but not killed outright: spend one Hit Die (your largest; pick another by hand), then the curse takes another if you have any (use Feed the Flame). Can't be used again for 1d12 hours" },
+        activationOverride: reactionActivation("When you are reduced to 0 hit points but not killed outright: spend one Hit Die (your largest; pick another by hand), then the curse takes another if you have any (use Feed the Flame). Can't be used again for 1d12 hours"),
       }),
       itemActivity("Feed the Flame", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noConsumeTargets: false,
@@ -55,7 +55,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "The curse: open the door and hold your hand over the flame, or whenever you gain or spend Hit Dice (no action), sacrifice one Hit Die (pick another by hand). Unfed for 24 hours, you die" },
+        activationOverride: actionActivation("The curse: open the door and hold your hand over the flame, or whenever you gain or spend Hit Dice (no action), sacrifice one Hit Die (pick another by hand). Unfed for 24 hours, you die"),
       }),
       itemActivity("Soulflame Vigor", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
@@ -63,7 +63,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "special", value: null, condition: "When a creature within the lantern's light (including you) reduces a living target to 0 hit points" },
+        activationOverride: specialActivation("When a creature within the lantern's light (including you) reduces a living target to 0 hit points"),
         rangeOverride: feetRange("60"),
         targetOverride: targetPatch({
           type: "creature",

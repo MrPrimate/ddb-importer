@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Wand of Dowsing (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dawn, an action and 1
@@ -20,7 +21,7 @@ export default class WandOfDowsing extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastCharges(this.data, WandOfDowsing.CASTS);
     setItemCastDetails(this.data, {
-      "Locate Object": { activation: { type: "action", value: 1, condition: "While holding the wand; the range is 10 miles to detect water" } },
+      "Locate Object": { activation: actionActivation("While holding the wand; the range is 10 miles to detect water") },
     });
   }
 

@@ -3,7 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty, itemUses, textDC } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { actionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Terrorasque, one record per rarity and weapon (Rare: +1, 5 charges, 1d4 + 1 at dawn, DC 15, four
@@ -64,7 +64,7 @@ export default class Terrorasque extends WeaponProperties {
         generateActivation: true,
         generateConsumption: false,
         includeBaseDamage: parts === null,
-        activationOverride: { type: "action", value: 1, condition },
+        activationOverride: actionActivation(condition),
         noeffect,
       },
       overrides: {

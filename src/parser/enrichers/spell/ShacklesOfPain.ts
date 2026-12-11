@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the target's Charisma save (DDB had Constitution): a failure links it to the willing
@@ -32,7 +32,11 @@ export default class ShacklesOfPain extends DDBEnricherData {
       slotFreeActivity({
         name: "Linked Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The source takes damage: half of it, entered as the situational bonus" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The source takes damage: half of it, entered as the situational bonus",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

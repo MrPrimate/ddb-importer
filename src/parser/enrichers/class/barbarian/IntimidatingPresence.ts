@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class IntimidatingPresence extends DDBEnricherData {
 
@@ -39,11 +39,7 @@ export default class IntimidatingPresence extends DDBEnricherData {
           generateRange: false,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "",
-          },
+          activationOverride: specialActivation(),
           consumptionOverride: {
             targets: [
               {

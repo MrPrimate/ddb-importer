@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { area } from "../../data/RegionBuilders";
 import _Illrigger from "./_Illrigger";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 interface IHellstorm {
   label: string;
@@ -125,11 +125,7 @@ export default class MasterOfHell extends _Illrigger {
         generateTarget: true,
         generateSave: true,
         generateDamage: true,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "At the end of each of a burning creature's turns; a success ends Burning",
-        },
+        activationOverride: specialActivation("At the end of each of a burning creature's turns; a success ends Burning"),
         saveOverride: {
           ability: ["dex"],
           dc: _Illrigger.INTERDICT_DC,

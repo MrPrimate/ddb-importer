@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { actionActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit Sheath (The Griffon's Saddlebag: Book Two), a +1 scimitar (DDB's) for a creature with Wisdom
@@ -22,7 +22,7 @@ export default class SpiritSheath extends DDBEnricherData {
         generateActivation: true,
         generateConsumption: false,
         includeBaseDamage: true,
-        activationOverride: { type: "action", value: 1, condition: "Use your Wisdom modifier for both the attack and damage rolls" },
+        activationOverride: actionActivation("Use your Wisdom modifier for both the attack and damage rolls"),
         noeffect: true,
       },
       overrides: {

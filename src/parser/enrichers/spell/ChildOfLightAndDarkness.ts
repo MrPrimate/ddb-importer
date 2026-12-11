@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET } from "./_SlotFreeActivity";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast and the slot-free roll at the end of each turn roll the d20 that picks the form (1-10
@@ -54,13 +54,17 @@ export default class ChildOfLightAndDarkness extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       ChildOfLightAndDarkness.slotFree("Form Roll", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
-        activationOverride: { type: "special", value: 1, condition: "At the end of each of your turns" },
+        activationOverride: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the end of each of your turns",
+        }),
         targetOverride: SELF_TARGET,
         rangeOverride: SELF_RANGE,
       }, { roll: ChildOfLightAndDarkness.FORM_ROLL, midiProperties: { chooseEffects: true } }),
       ChildOfLightAndDarkness.slotFree("Light Form: Teleport", DDBEnricherData.ACTIVITY_TYPES.TELEPORT, {
         noeffect: true,
-        activationOverride: { type: "bonus", value: 1, condition: "Light form, once per turn: to a space you can see within your light" },
+        activationOverride: bonusActivation("Light form, once per turn: to a space you can see within your light"),
         targetOverride: targetPatch({ type: "self", count: "1", template: {}, override: true }),
         rangeOverride: rangePatch({ units: "ft", value: "120", special: "" }),
       }),
@@ -69,7 +73,7 @@ export default class ChildOfLightAndDarkness extends DDBEnricherData {
         generateSave: true,
         generateDamage: false,
         saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
-        activationOverride: { type: "bonus", value: 1, condition: "Darkness form, once per turn: on a failed save, pull or push up to 20 feet" },
+        activationOverride: bonusActivation("Darkness form, once per turn: on a failed save, pull or push up to 20 feet"),
         targetOverride: targetPatch({
           type: "creature",
           count: "3",

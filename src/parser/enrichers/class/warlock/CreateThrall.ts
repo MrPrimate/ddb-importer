@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Great Old One Create Thrall (2024). Summon Aberration cast through this feature needs no
@@ -75,10 +75,7 @@ export default class CreateThrall extends DDBEnricherData {
             generateTarget: true,
             generateActivation: true,
             generateDamage: true,
-            activationOverride: {
-              type: "special",
-              condition: "1/turn. Thrall hits creature under your hex",
-            },
+            activationOverride: specialActivation("1/turn. Thrall hits creature under your hex"),
             targetOverride: targetPatch({
               type: "creature",
             }),
@@ -104,9 +101,7 @@ export default class CreateThrall extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateHealing: true,
-          activationOverride: {
-            type: "special",
-          },
+          activationOverride: specialActivation(),
           targetOverride: targetPatch({
             type: "creature",
           }),

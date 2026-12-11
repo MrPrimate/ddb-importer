@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration } from "../data/ActivityShapes";
 
 /**
  * Ferguson's Talons (The Pugilist Class): DDB's +2, Darkvision 60 feet and 9 charges. Feline Form is
@@ -39,7 +39,7 @@ export default class FergusonsTalons extends DDBEnricherData {
           }],
         } as Partial<I5eActivity>,
       }, {
-        activationOverride: { type: "action", value: 1, condition: "While holding the weapon, cast Polymorph from it targeting only yourself: the only form you can take is a Cat" },
+        activationOverride: actionActivation("While holding the weapon, cast Polymorph from it targeting only yourself: the only form you can take is a Cat"),
       }),
       itemFeature("Nine Lives", {
         condition: "While holding the weapon, you fail a Death Saving Throw: succeed on it instead (no action required). The weapon loses this property when it has no charges",

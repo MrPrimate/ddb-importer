@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
 import { restrictedAttacksSpendShot } from "./_RestrictedAttacks";
-import { activitySave, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Exandria firearms (Critical Role: Tal'Dorei's unofficial firearm rules): DDB gives each a
@@ -60,7 +60,7 @@ export default class ExandriaFirearm extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "-@item.uses.spent",
       }, {
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
       }),
     ];
     if (this.misfire > 0) {
@@ -96,7 +96,7 @@ export default class ExandriaFirearm extends DDBEnricherData {
       }, {
         generateDamage: true,
         damageParts: parts,
-        activationOverride: { type: "special", value: null, condition: "" },
+        activationOverride: specialActivation(),
       }));
     }
     return activities;

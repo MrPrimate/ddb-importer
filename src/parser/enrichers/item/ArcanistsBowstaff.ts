@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { setItemCastDetails, weaponStrike } from "./_ItemActivities";
+import { bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Arcanist's Bowstaff (The Griffon's Saddlebag: Book One, attunement by a creature with Intelligence
@@ -84,7 +85,7 @@ export default class ArcanistsBowstaff extends WeaponProperties {
 
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data, {
-      "Magic Missile": { activation: { type: "bonus", value: 1, condition: "Immediately after you make an attack roll with the staff as part of the Attack action. The darts fire from the bow or the staff" } },
+      "Magic Missile": { activation: bonusActivation("Immediately after you make an attack roll with the staff as part of the Attack action. The darts fire from the bow or the staff") },
     });
     // dnd5e reads an attack's allowed types from its source data, so an empty type follows the item
     // into Bow Form instead of staying melee

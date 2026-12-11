@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Generic from "../Generic";
+import { activityActivation } from "../../data/ActivityShapes";
 
 export default class BulwarkOfForce extends Generic {
 
@@ -21,7 +22,7 @@ export default class BulwarkOfForce extends Generic {
           generateTarget: true,
           generateActivation: true,
           generateUtility: true,
-          activationOverride: { type: "none", value: null, condition: "" },
+          activationOverride: activityActivation({ type: "none" }),
           consumptionOverride: {
             targets: [
               { type: "itemUses", target: "", value: -1, scaling: { mode: "", formula: "" } },

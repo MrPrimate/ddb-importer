@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityActivation, limitedUses, specialActivation } from "../data/ActivityShapes";
 
 export default class SoulCage extends DDBEnricherData {
 
@@ -42,7 +42,7 @@ export default class SoulCage extends DDBEnricherData {
           generateConsumption: true,
           noSpellslot: true,
           noeffect: true,
-          activationOverride: { type: "special", condition: "No action required" },
+          activationOverride: specialActivation("No action required"),
         },
         overrides: {
           addItemConsume: true,
@@ -58,7 +58,7 @@ export default class SoulCage extends DDBEnricherData {
           generateConsumption: true,
           noSpellslot: true,
           noeffect: true,
-          activationOverride: { type: "bonus", condition: "" },
+          activationOverride: activityActivation({ type: "bonus" }),
         },
         overrides: {
           addItemConsume: true,
@@ -76,7 +76,7 @@ export default class SoulCage extends DDBEnricherData {
           generateConsumption: true,
           noSpellslot: true,
           noeffect: true,
-          activationOverride: { type: "action", condition: "" },
+          activationOverride: activityActivation({ type: "action" }),
         },
         overrides: {
           addItemConsume: true,

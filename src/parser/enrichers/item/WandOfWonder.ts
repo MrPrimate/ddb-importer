@@ -12,7 +12,7 @@ import {
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, activityRoll, feetRange, instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, instantDuration, specialActivation, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Wand of Wonder: "Use Wand" spends the charge (an action, a target or point within 120 feet) and
@@ -108,7 +108,7 @@ export default class WandOfWonder extends SRDSummonItem {
         duration: { value: "", units: "inst", special: "", ...duration, override: true },
       },
     }, {
-      activationOverride: { type: "special", value: null, condition },
+      activationOverride: specialActivation(condition),
       rangeOverride: feetRange("120"),
       targetOverride: {
         override: true,
@@ -131,7 +131,7 @@ export default class WandOfWonder extends SRDSummonItem {
         generateActivation: true,
         generateRange: true,
         generateConsumption: false,
-        activationOverride: { type: "special", value: null, condition },
+        activationOverride: specialActivation(condition),
         rangeOverride: feetRange("120"),
       },
       overrides: {
@@ -326,7 +326,7 @@ export default class WandOfWonder extends SRDSummonItem {
       // the 2024 table fixes the form; the 2014 one leaves it to the spell
       "Polymorph": {
         ...result,
-        activation: { type: "special", value: null, condition: "A Use Wand result. Targets the creature closest to the point. Roll 1d4 for its new form: 1 a Black Bear, 2 a Giant Wasp, 3-4 a Frog" },
+        activation: specialActivation("A Use Wand result. Targets the creature closest to the point. Roll 1d4 for its new form: 1 a Black Bear, 2 a Giant Wasp, 3-4 a Frog"),
       },
     });
   }

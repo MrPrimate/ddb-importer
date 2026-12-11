@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, specialDuration, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityDuration, feetRange, instantDuration, specialDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Dwarven Boozehound's Backpack (The Griffon's Saddlebag: Book Two): an 8-gallon tank of magical ale
@@ -75,11 +75,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
         itemConsumeValue: "1",
         data: { duration: instantDuration() },
       }, {
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "With a free hand, point the hose at an object you can see that isn't worn or carried and weighs no more than 300 pounds: 1 gallon of ale knocks it over or pushes it up to 15 feet away from you",
-        },
+        activationOverride: actionActivation("With a free hand, point the hose at an object you can see that isn't worn or carried and weighs no more than 300 pounds: 1 gallon of ale knocks it over or pushes it up to 15 feet away from you"),
         rangeOverride: feetRange("30"),
         targetOverride: targetPatch({
           type: "object",
@@ -99,17 +95,17 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
         addConsumptionScalingMax: "4",
         data: { duration: specialDuration("Until the next dawn") },
       }, {
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "minute",
           value: 10,
           condition: "Adjust the tank's knobs to make up to four elixirs, 1 gallon of ale each; 1 minute if you are a dwarf or proficient with brewer's supplies. An elixir not drunk by the next dawn becomes a nonmagical, strongly alcoholic drink",
-        },
+        }),
       }),
       itemActivity(DwarvenBoozehoundsBackpack.DRINK, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,
         data: { duration: activityDuration({ units: "hour", value: "8" }) },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "A creature that isn't a dwarf drinks one of the elixirs" },
+        activationOverride: actionActivation("A creature that isn't a dwarf drinks one of the elixirs"),
         rangeOverride: touchRange(),
         targetOverride: targetPatch({
           type: "creature",
@@ -125,7 +121,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           duration: instantDuration(),
         },
       }, {
-        activationOverride: { type: "action", value: 1, condition: "A dwarf drinks one of the elixirs: 10 temporary hit points instead" },
+        activationOverride: actionActivation("A dwarf drinks one of the elixirs: 10 temporary hit points instead"),
         rangeOverride: touchRange(),
         targetOverride: targetPatch({
           type: "creature",

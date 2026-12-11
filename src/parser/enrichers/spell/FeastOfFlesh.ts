@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A failed save sets the compulsion as a tracker (DDB applied Poisoned at once). The target saves
@@ -27,11 +27,11 @@ export default class FeastOfFlesh extends DDBEnricherData {
           generateDuration: true,
           durationOverride: durationPatch({ units: "hour", value: "1", concentration: false }),
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "special",
             value: 1,
             condition: "End of each of the target's turns, or when it takes damage (with Advantage); a success ends the spell",
-          },
+          }),
           saveOverride: activitySave({ ability: ["cha"], calculation: "spellcasting" }),
           generateTarget: true,
           targetOverride: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),

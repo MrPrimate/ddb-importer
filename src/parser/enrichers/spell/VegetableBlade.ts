@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB built the cast as the blade's attack. The cast grows the fronds (a utility). Blade Attack is
@@ -31,7 +31,7 @@ export default class VegetableBlade extends DDBEnricherData {
       slotFreeActivity({
         name: "Blade Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
-        activation: { type: "action", value: 1, condition: "While wielding the vegetable blade" },
+        activation: actionActivation("While wielding the vegetable blade"),
         build: {
           noeffect: true,
           generateRange: true,
@@ -48,7 +48,7 @@ export default class VegetableBlade extends DDBEnricherData {
       slotFreeActivity({
         name: "Bite",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
-        activation: { type: "bonus", value: 1, condition: "On a later turn; the blade's die shrinks one size" },
+        activation: bonusActivation("On a later turn; the blade's die shrinks one size"),
         build: {
           generateRange: true,
           rangeOverride: rangePatch({ units: "ft", value: "5", override: true }),

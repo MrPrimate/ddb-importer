@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * The Constitution save is DDB's. Floating applies when the damage taken equals or exceeds the
@@ -13,7 +14,11 @@ export default class Bloat extends DDBEnricherData {
       slotFreeActivity({
         name: "Floating",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "special", value: 1, condition: "The spell's damage equals or exceeds the target's Constitution score" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The spell's damage equals or exceeds the target's Constitution score",
+        }),
         overrides: { data: { sort: 2 } },
       }),
     ];

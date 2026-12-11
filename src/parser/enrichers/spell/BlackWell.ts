@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the 6d8 on a Strength save with both conditions as the cast. The cast only places the
@@ -42,7 +42,11 @@ export default class BlackWell extends DDBEnricherData {
       slotFreeActivity({
         name: "Pull Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature other than you starts its turn within 90 feet of the well; pulled 50 feet toward it on a failure (+5 feet per slot level above 6th)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature other than you starts its turn within 90 feet of the well; pulled 50 feet toward it on a failure (+5 feet per slot level above 6th)",
+        }),
         target: BlackWell.ANY_TARGET,
         build: {
           noeffect: true,
@@ -54,7 +58,11 @@ export default class BlackWell extends DDBEnricherData {
       slotFreeActivity({
         name: "Enter Well",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature is pulled into the well (again after leaving it)" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature is pulled into the well (again after leaving it)",
+        }),
         target: BlackWell.ANY_TARGET,
         build: {
           generateSave: true,
@@ -72,7 +80,11 @@ export default class BlackWell extends DDBEnricherData {
       slotFreeActivity({
         name: "Inside Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "A creature starts its turn inside the well" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "A creature starts its turn inside the well",
+        }),
         target: BlackWell.ANY_TARGET,
         build: {
           generateSave: true,

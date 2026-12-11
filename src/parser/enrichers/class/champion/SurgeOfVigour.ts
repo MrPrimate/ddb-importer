@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { bonusActivation } from "../../data/ActivityShapes";
 
 /** Free League Champion: once per short or long rest, a bonus action either heals 1d8 + Champion level + Constitution modifier or takes the Attack, Dash, Disengage or Dodge action. */
 export default class SurgeOfVigour extends DDBEnricherData {
@@ -32,7 +33,7 @@ export default class SurgeOfVigour extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           generateActivation: true,
-          activationOverride: { type: "bonus", value: 1, condition: "Take the Attack, Dash, Disengage, or Dodge action" },
+          activationOverride: bonusActivation("Take the Attack, Dash, Disengage, or Dodge action"),
         },
         overrides: { targetSelf: true, addItemConsume: true },
       },

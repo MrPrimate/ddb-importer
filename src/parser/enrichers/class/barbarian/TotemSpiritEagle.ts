@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class TotemSpiritEagle extends DDBEnricherData {
 
@@ -30,9 +30,9 @@ export default class TotemSpiritEagle extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "bonus",
-          },
+          }),
           targetOverride: targetPatch({
             type: "self",
           }),

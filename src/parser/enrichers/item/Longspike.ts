@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation } from "../data/ActivityShapes";
 
 /**
  * Longspike (Heliana's Guide to Monster Hunting: Part 2), every record. DDB's +2 magic bonus (Very
@@ -65,7 +65,7 @@ export default class Longspike extends WeaponProperties {
         }
         setItemCastDetails(enricher.data, {
           "Fungal Infection": {
-            activation: { type: "bonus", value: 1, condition: "Hyphal Parasite: when you hit a creature with this weapon" },
+            activation: bonusActivation("Hyphal Parasite: when you hit a creature with this weapon"),
             ignoreProperties: ["concentration"],
           },
         });

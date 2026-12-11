@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Horn of Blasting: the 30-foot cone with Deafened on a failed save, plus the explosion damage when the horn fails.
@@ -39,7 +39,7 @@ export default class HornOfBlasting extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "special", value: null, condition: "Nonmagical objects in the cone that aren't being worn or carried" },
+          activationOverride: specialActivation("Nonmagical objects in the cone that aren't being worn or carried"),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 8, types: ["thunder"] })],
           targetOverride: targetPatch({
             type: "object",
@@ -64,7 +64,7 @@ export default class HornOfBlasting extends DDBEnricherData {
         generateActivation: true,
         generateTarget: true,
         generateRange: true,
-        activationOverride: { type: "special", value: null, condition: "On a 20 percent chance each use, the horn explodes and deals this to the user" },
+        activationOverride: specialActivation("On a 20 percent chance each use, the horn explodes and deals this to the user"),
         damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["force"] })],
         targetOverride: targetPatch({
           type: "self",

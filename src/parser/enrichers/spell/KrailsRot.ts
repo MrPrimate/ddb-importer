@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityActivation } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the 3d8 necrotic on the cast, halved on a save. The save is made once and deals
@@ -21,7 +22,11 @@ export default class KrailsRot extends DDBEnricherData {
       slotFreeActivity({
         name: "Rot Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "At the start of each of the target's turns while the spell lasts" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "At the start of each of the target's turns while the spell lasts",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

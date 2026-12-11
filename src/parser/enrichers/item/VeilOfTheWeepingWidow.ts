@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Veil of the Weeping Widow (The Crooked Moon Part One), a relic whose Wisdom check and save bonus
@@ -84,7 +84,7 @@ export default class VeilOfTheWeepingWidow extends CrookedMoonRelic {
       "Detect Thoughts": { dc: this.dc },
       "Modify Memory": {
         dc: this.dc,
-        activation: { type: "action", value: 1, condition: "On a failed save you can implant a parasite: you know the distance and direction to the target, and can cast Divination and Enchantment spells on it as if in range and sight. Greater Restoration or Heal ends it" },
+        activation: actionActivation("On a failed save you can implant a parasite: you know the distance and direction to the target, and can cast Divination and Enchantment spells on it as if in range and sight. Greater Restoration or Heal ends it"),
       },
     });
   }

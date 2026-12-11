@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * The lash is a Constitution save: a failure takes 4d4 fire (+2d4 per slot level above 1st) and
@@ -32,7 +32,11 @@ export default class HellsLash extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn Start Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
-        activation: { type: "special", value: 1, condition: "The start of each of the tethered creature's turns" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The start of each of the tethered creature's turns",
+        }),
         build: {
           noeffect: true,
           generateDamage: true,
@@ -44,7 +48,11 @@ export default class HellsLash extends DDBEnricherData {
       slotFreeActivity({
         name: "Turn End Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
-        activation: { type: "special", value: 1, condition: "The end of each of the tethered creature's turns; a success ends the spell" },
+        activation: activityActivation({
+          type: "special",
+          value: 1,
+          condition: "The end of each of the tethered creature's turns; a success ends the spell",
+        }),
         build: {
           noeffect: true,
           generateSave: true,
@@ -55,7 +63,7 @@ export default class HellsLash extends DDBEnricherData {
       slotFreeActivity({
         name: "Burn Seal",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
-        activation: { type: "reaction", value: 1, condition: "The tethered target is interdicted" },
+        activation: reactionActivation("The tethered target is interdicted"),
         build: {
           generateDamage: false,
         },

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import DDBDescriptions from "../../lib/DDBDescriptions";
 import * as DDBTemplateStrings from "../../lib/DDBTemplateStrings";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * How a familiar summon is paid for:
@@ -52,11 +52,11 @@ export default class _FamiliarFeat extends DDBEnricherData {
         generateSummon: true,
         generateActivation: true,
         generateConsumption: false,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: ritual ? "minute" : "hour",
           value: ritual ? 70 : 1,
           condition: ritual ? "Cast as a Ritual" : "",
-        },
+        }),
       },
       overrides: {
         noTemplate: true,
@@ -163,10 +163,7 @@ export default class _FamiliarFeat extends DDBEnricherData {
         generateTarget: true,
         generateActivation: true,
         generateConsumption: false,
-        activationOverride: {
-          type: "special",
-          condition: "Enchant your Find Familiar spell",
-        },
+        activationOverride: specialActivation("Enchant your Find Familiar spell"),
         targetOverride: targetPatch({
           type: "object",
         }),

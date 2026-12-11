@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hook of the Tall Man (The Crooked Moon Part One), a relic war pick whose +1 to +3 is DDB's magic
@@ -124,7 +124,7 @@ export default class HookOfTheTallMan extends CrookedMoonRelic {
     setItemCastUses(this.data, { limited: ["Misty Step"], period: "initiative", max: "2" });
     setItemCastDetails(this.data, {
       "Misty Step": {
-        activation: { type: "bonus", value: 1, condition: "You then have Advantage on your next Dexterity (Stealth) check made before the end of your next turn" },
+        activation: bonusActivation("You then have Advantage on your next Dexterity (Stealth) check made before the end of your next turn"),
       },
     });
   }

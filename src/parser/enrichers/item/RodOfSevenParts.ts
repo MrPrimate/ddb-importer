@@ -9,6 +9,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Rod of Seven Parts (Vecna: Eve of Ruin), the whole rod and each "(First Piece)" record. A piece casts
@@ -47,7 +48,7 @@ export default class RodOfSevenParts extends DDBEnricherData {
     return [{
       spell,
       ...(RodOfSevenParts.DC[spell] ? { dc: RodOfSevenParts.DC[spell] } : {}),
-      activation: { type: "action", value: 1, condition: "While holding this piece of the broken rod" },
+      activation: actionActivation("While holding this piece of the broken rod"),
     }];
   }
 
@@ -74,7 +75,7 @@ export default class RodOfSevenParts extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: ["Detect Evil and Good"] });
     setItemCastDetails(this.data, Object.fromEntries([...this.rodSpells, "Detect Evil and Good"].map((spell) => [
       spell,
-      { activation: { type: "action" as const, value: 1, condition: "While holding the assembled rod" } },
+      { activation: actionActivation("While holding the assembled rod") },
     ])));
   }
 

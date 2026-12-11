@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Plant Growth: the overgrowth option covers a 100-foot radius; the enrichment option is an 8-hour casting with no area.
@@ -32,11 +32,10 @@ export default class PlantGrowth extends DDBEnricherData {
           noSpellslot: true,
           noeffect: true,
           generateUtility: true,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "hour",
-            value: null,
             condition: "Cast over 8 hours to enrich the land within half a mile for a year",
-          },
+          }),
         },
         overrides: {
           noTemplate: true,

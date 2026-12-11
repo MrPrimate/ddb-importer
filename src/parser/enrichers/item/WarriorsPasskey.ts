@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { actionActivation } from "../data/ActivityShapes";
 
 /**
  * Warrior's Passkey (The Book of Many Things): a key that casts knock as an action while in its
@@ -80,7 +81,7 @@ export default class WarriorsPasskey extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: [WarriorsPasskey.SPELL] });
     setItemCastDetails(this.data, {
       [WarriorsPasskey.SPELL]: {
-        activation: { type: "action", value: 1, condition: "While holding the key in its key form" },
+        activation: actionActivation("While holding the key in its key form"),
       },
     });
     WarriorsPasskey.hideKnockById(this.data);
