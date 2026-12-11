@@ -56,6 +56,14 @@ describe("monster enricher resolution", () => {
     ["Desiccating Breath", "Desiccating Breath"],
     ["Disorienting Breath", "Disorienting Breath"],
     ["Magic Shield", "Parry"],
+    ["Brain Burn", "Up To Targets"],
+    ["Glyph of Shielding", "Parry"],
+    ["Void Eyes", "Up To Targets"],
+    ["Blinding Rot", "Up To Targets"],
+    ["Protective Shield", "Protection"],
+    ["Spectral Dagger", "Spectral Dagger"],
+    ["Whispers of Compulsion", "Up To Targets"],
+    ["Cultists of Orcus", "Cult Benefits"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

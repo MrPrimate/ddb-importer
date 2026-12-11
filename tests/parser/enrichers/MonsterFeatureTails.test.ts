@@ -64,6 +64,15 @@ import ArmorOfStorms from "../../../src/parser/enrichers/monster/AncientDragonTu
 import ChromaticFlames from "../../../src/parser/enrichers/monster/AspectOfTiamat/ChromaticFlames";
 import InhabitObject from "../../../src/parser/enrichers/monster/DraconicShard/InhabitObject";
 import PutridAura from "../../../src/parser/enrichers/monster/AnimatedBreath/PutridAura";
+import SpectralDagger from "../../../src/parser/enrichers/monster/Generic/SpectralDagger";
+import CultBenefits from "../../../src/parser/enrichers/monster/Generic/CultBenefits";
+import Protection from "../../../src/parser/enrichers/monster/Generic/Protection";
+import MoonWeaversVeil from "../../../src/parser/enrichers/monster/AlyxianTheAbsolved/MoonWeaversVeil";
+import AlyxianFlare from "../../../src/parser/enrichers/monster/AlyxianTheCallous/Flare";
+import VirulentSorrow from "../../../src/parser/enrichers/monster/SwarmOfSorrowfish/VirulentSorrow";
+import BrassCrossbow from "../../../src/parser/enrichers/monster/Orthon/BrassCrossbow";
+import SculptedExplosion from "../../../src/parser/enrichers/monster/EvokerWizard/SculptedExplosion";
+import RetractFilament from "../../../src/parser/enrichers/monster/CaveFisher/RetractFilament";
 import BloodLeechBloodDrain from "../../../src/parser/enrichers/monster/BloodLeech/BloodDrain";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -1081,5 +1090,99 @@ describe("Fizban's Treasury of Dragons monster enrichers", () => {
     expect(bearer.init?.id).toHaveLength(16);
     expect(bearer.build?.targetOverride).toMatchObject({ affects: { type: "creature" } });
     expect(bearer.overrides?.noeffect).toBe(false);
+  });
+});
+
+describe("Call of the Netherdeep and Monsters of the Multiverse monster enrichers", () => {
+  it("makes a conjured spectral weapon a flat melee spell attack, and its later attacks free", () => {
+    const e = feature(SpectralDagger, "Spectral Dagger (Recharges after a Short or Long Rest)", "The test mage conjures a ghostly blade within 30 feet of a spot. It can make a melee spell attack (+6 to hit against one creature within 5 feet of the blade. On a hit, the target takes 7 (1d8 + 3) force damage. Later, as a bonus action, it can move the blade and attack again.");
+    expect(e.type).toBe("attack");
+    expect(e.activity).toMatchObject({ flatAttack: "6", removeDamageParts: true, rangeValue: 30, data: { attack: { ability: "", type: { value: "melee", classification: "spell" } } } });
+    expect(e.activity?.damageParts).toMatchObject([{ number: 1, denomination: 8, bonus: "3", types: ["force"] }]);
+    const [later] = e.additionalActivities;
+    expect(later.init).toMatchObject({ type: "attack" });
+    expect(later.init?.id).toHaveLength(16);
+    expect(later.build?.attackOverride).toMatchObject({ bonus: "6", flat: true, type: { classification: "spell" } });
+    expect(later.build?.generateConsumption).toBe(false);
+    expect(later.build?.rangeOverride).toMatchObject({ units: "any" });
+  });
+
+  it("leaves a cult sidebar a description-only utility", () => {
+    const e = feature(CultBenefits, "Cultists of the Test Lord", "Cultists can gain this trait. Burst. When it dies, each creature within 10 feet of it takes 5 fire damage.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ activationType: "special", removeDamageParts: true, noTemplate: true, noeffect: true, rangeSelf: true, overrideTarget: true, data: { target: { affects: { type: "" } } } });
+    expect(e.clearAutoEffects).toBe(true);
+  });
+
+  it("reads \"one or two creatures\" as a choice of up to two targets", () => {
+    const e = feature(UpToTargets, "Test Rot", "The test fiend targets one or two creatures that it can see within 40 feet of it. Each target must succeed on a DC 12 Wisdom saving throw or take 9 (2d8) necrotic damage.");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "2", rangeValue: 40 });
+  });
+
+  it("reads an AC bonus given to another creature", () => {
+    const e = feature(Protection, "Protective Shield (3/Day)", "When the test mage or an ally within 10 feet of it is hit by an attack roll, the mage gives the target a +3 bonus to its AC until the start of the mage's next turn.");
+    expect(e.effects).toMatchObject([{ changes: [{ key: "system.attributes.ac.bonus", value: "3" }], options: { expiry: "sourceStart" } }]);
+  });
+
+  it("turns its legendary veil into invisibility until the end of its next turn", () => {
+    const e = feature(MoonWeaversVeil, "Moon Weaver's Veil (Costs 2 Actions)", "The test hero becomes invisible until the end of his next turn, along with his gear.");
+    expect(e.activity).toMatchObject({ targetSelf: true });
+    expect(e.effects).toMatchObject([{ statuses: ["Invisible"], options: { expiry: "targetEnd" } }]);
+  });
+
+  it("places the flare's damage in a radius on its target", () => {
+    const e = feature(AlyxianFlare, "Flare (Costs 2 Actions)", "The test hero picks one creature within 30 feet. A burst deals 7 (2d6) radiant damage to it and creatures within 15 feet of it.");
+    expect(e.activity).toMatchObject({ overrideTemplate: true, data: { target: { template: { type: "radius", size: "15" }, affects: { count: "" } } } });
+  });
+
+  it("adds disadvantage on attacks to the sorrow's slowed, reactionless effect", () => {
+    const e = feature(VirulentSorrow, "Virulent Sorrow", "When the test swarm takes damage, each creature within 5 feet of it must make a DC 11 Wisdom saving throw. On a failure it has disadvantage on its attack rolls, it can't take reactions, and its speed is halved until the end of its next turn.");
+    expect(e.clearAutoEffects).toBe(true);
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ activityTypesMatch: ["save"], options: { expiry: "targetEnd" } });
+    expect(effect.changes?.map((change) => change.key)).toEqual(["system.rolls.attack.mode", "system.attributes.movement.multiplier"]);
+    expect(effect.midiChanges).toHaveLength(1);
+    expect(effect.ac5eChanges).toHaveLength(1);
+  });
+
+  it("keeps the crossbow's riders off its hit and gives each its own damage and condition", () => {
+    const e = feature(BrassCrossbow, "Brass Crossbow", "Hit: 9 (2d6 + 2) force damage, plus a rider the orthon picks. Blindness. The target takes 3 (1d6) radiant damage. Then it and anyone within 10 feet of it save (DC 12 Dexterity) or stay blinded until the end of the orthon's next turn. Entanglement. Webs leave the target restrained for 1 hour unless it passes a DC 12 Dexterity save. Paralysis. The target takes 7 (2d6) lightning damage, and a failed DC 12 Constitution save leaves it paralyzed for 1 minute.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true });
+    expect(e.effects).toMatchObject([
+      { name: "Status: Blinded", activityMatch: "Blindness", options: { expiry: "sourceEnd" } },
+      { statuses: ["Restrained"], activityMatch: "Entanglement", options: { durationSeconds: 3600 } },
+      { statuses: ["Paralyzed"], activityMatch: "Paralysis", options: { durationSeconds: 60 } },
+    ]);
+    const [blindness] = e.additionalActivities;
+    expect(blindness.init).toMatchObject({ name: "Blindness Damage", type: "damage" });
+    expect(blindness.init?.id).toHaveLength(16);
+    expect(blindness.build?.damageParts).toMatchObject([{ number: 1, denomination: 6, types: ["radiant"] }]);
+    expect(blindness.build?.targetOverride).toMatchObject({ affects: { type: "creature", count: "1" }, template: { type: "" } });
+  });
+
+  it("moves the blindness damage off the area save and keeps the paralysis damage whatever the save", async () => {
+    const e = feature(BrassCrossbow, "Brass Crossbow", "Hit: 9 (2d6 + 2) force damage, plus a rider the orthon picks. Blindness. The target takes 3 (1d6) radiant damage. Then it and anyone within 10 feet of it save (DC 12 Dexterity) or stay blinded until the end of the orthon's next turn. Paralysis. The target takes 7 (2d6) lightning damage, and a failed DC 12 Constitution save leaves it paralyzed for 1 minute.");
+    e.document = {
+      system: {
+        activities: {
+          blind: { type: "save", name: "Blindness", damage: { onSave: "half", parts: [{ number: 1 }] } },
+          para: { type: "save", name: "Paralysis", damage: { onSave: "half", parts: [{ number: 2 }] } },
+        },
+      },
+      effects: [],
+    };
+    await e.cleanup();
+    expect(e.document.system.activities.blind.damage.parts).toEqual([]);
+    expect(e.document.system.activities.para.damage).toMatchObject({ onSave: "full", parts: [{ number: 2 }] });
+  });
+
+  it("gives the explosion its listed damage types to choose from", () => {
+    const e = feature(SculptedExplosion, "Sculpted Explosion (Recharge 4-6)", "The test mage releases a burst of a particular damage type: acid, fire, or poison. Each creature in a 10-foot-radius sphere takes 13 (3d8) damage of the chosen type on a failed save.");
+    expect(e.activity?.damageParts).toMatchObject([{ number: 3, denomination: 8, types: ["acid", "fire", "poison"] }]);
+  });
+
+  it("aims the filament's save at the one grappled creature", () => {
+    const e = feature(RetractFilament, "Retract Filament", "One creature grappled by the test fisher's filament makes a DC 11 Strength saving throw or is pulled within 5 feet of it.");
+    expect(e.activity).toMatchObject({ noTemplate: true, targetType: "creature", targetCount: "1", rangeType: "spec", rangeValue: null, rangeSpecial: "The creature grappled by the filament" });
   });
 });

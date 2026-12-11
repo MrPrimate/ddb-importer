@@ -944,9 +944,20 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Desiccating Breath": "Desiccating Breath",
     "Disorienting Breath": "Disorienting Breath",
     "Magic Shield": "Parry",
+    // Critical Role: Call of the Netherdeep
+    "Brain Burn": "Up To Targets",
+    "Glyph of Shielding": "Parry",
+    "Void Eyes": "Up To Targets",
+    // Mordenkainen Presents: Monsters of the Multiverse
+    "Blinding Rot": "Up To Targets",
+    "Protective Shield": "Protection",
+    "Spectral Dagger": "Spectral Dagger",
+    "Whispers of Compulsion": "Up To Targets",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
+    // a demon lord's or archdevil's sidebar of traits its cultists can gain
+    "Cultists of ": "Cult Benefits",
     "Keen ": "Keen Senses",
     "Legendary Resistance": "Legendary Resistance",
     "Pack Tactics": "Pack Tactics",
@@ -1133,6 +1144,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Arcane Spear": MonsterEnrichers.Generic.ArcaneSpear,
     "Desiccating Breath": MonsterEnrichers.Generic.DesiccatingBreath,
     "Disorienting Breath": MonsterEnrichers.Generic.DisorientingBreath,
+    "Spectral Dagger": MonsterEnrichers.Generic.SpectralDagger,
+    "Cult Benefits": MonsterEnrichers.Generic.CultBenefits,
     "Self Resistance": MonsterEnrichers.Generic.SelfResistance,
     "Grant Resistance": MonsterEnrichers.Generic.GrantResistance,
     "Form Resistance": MonsterEnrichers.Generic.FormResistance,
