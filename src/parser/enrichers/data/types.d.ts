@@ -229,16 +229,36 @@ global {
 
   type TActivityRollPatch = Partial<IActivityRollShape>;
 
+  /** A recovery entry; `type` defaults to "recoverAll", `formula` to "". */
+  interface IUsesRecoveryShape {
+    period: TLimitedUsePeriod;
+    type?: "recoverAll" | "loseAll" | "formula";
+    formula?: string;
+  }
+
   /**
-   * An activity's own limited uses. With a `period` they recover on it (`recoverAll` unless
-   * `type` says otherwise); without one they never recover.
+   * Limited uses, an activity's or the item's own. With a `period` they recover on it
+   * (`recoverAll` unless `type` says otherwise), with `recovery` on each entry; with neither they
+   * never recover. `spent` defaults to 0.
    */
-  interface IActivityUsesShape {
+  interface ILimitedUsesShape {
     max: string;
-    spent?: number;
+    spent?: number | null;
     period?: TLimitedUsePeriod;
     type?: "recoverAll" | "loseAll" | "formula";
     formula?: string;
+    recovery?: IUsesRecoveryShape[];
+    autoDestroy?: boolean;
+    override?: boolean;
+  }
+
+  /** The stored uses fields, any of them, written as given. */
+  interface ILimitedUsesPatch {
+    spent?: number | null;
+    max?: string;
+    recovery?: Partial<IUsesRecoveryShape>[];
+    autoDestroy?: boolean;
+    override?: boolean;
   }
 
   /** A save; a fixed `dc` formula, a `calculation` ("spellcasting", an ability key), or both. */

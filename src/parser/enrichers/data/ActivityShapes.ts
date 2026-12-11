@@ -106,14 +106,40 @@ export function activityRoll({
   return { prompt, visible, formula, name };
 }
 
-export function activityUses({
-  max, spent = 0, period, type = "recoverAll", formula = "",
-}: IActivityUsesShape): I5eSystemLimitedUses {
+/** One recovery entry, `recoverAll` unless `type` says otherwise. */
+function usesRecovery({ period, type = "recoverAll", formula = "" }: IUsesRecoveryShape): I5eSystemLimitedUsesRecovery {
+  return { period, type, formula };
+}
+
+/**
+ * Limited uses, for an activity or for the item itself (`override.uses`, `system.uses`): dnd5e
+ * stores both in the same shape. They recover on `period` (one entry), or on each `recovery` entry;
+ * with neither they never recover. `autoDestroy` is a consumable's, `override` an activity's.
+ */
+export function limitedUses(shape: ILimitedUsesShape & { autoDestroy: boolean }): I5eConsumableUses;
+export function limitedUses(shape: ILimitedUsesShape): I5eSystemLimitedUses;
+export function limitedUses({
+  max, spent = 0, period, type, formula, recovery, autoDestroy, override,
+}: ILimitedUsesShape): I5eSystemLimitedUses | I5eConsumableUses {
+  const entries = recovery ?? (period ? [{ period, type, formula }] : []);
   return {
     spent,
     max,
-    recovery: period ? [{ period, type, formula }] : [],
+    recovery: entries.map(usesRecovery),
+    ...(autoDestroy === undefined ? {} : { autoDestroy }),
+    ...(override === undefined ? {} : { override }),
   };
+}
+
+/** `limitedUses` under its earlier, activity-only name. */
+export const activityUses = limitedUses;
+
+/**
+ * Only the uses fields given, nothing defaulted, for a block that is merged over parsed uses or
+ * deliberately leaves a field unset (no `spent`, so the parsed count is kept).
+ */
+export function usesPatch(fields: ILimitedUsesPatch): I5eSystemLimitedUses {
+  return definedFields({ ...fields }) as I5eSystemLimitedUses;
 }
 
 export function activitySave(shape: TActivitySaveShape): I5eActivitySave {

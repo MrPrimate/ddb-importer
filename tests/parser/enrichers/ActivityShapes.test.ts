@@ -10,6 +10,7 @@ import {
   creatureTarget,
   feetRange,
   instantDuration,
+  limitedUses,
   permanentDuration,
   rangePatch,
   rollPatch,
@@ -18,6 +19,7 @@ import {
   specialDuration,
   specialRange,
   touchRange,
+  usesPatch,
 } from "../../../src/parser/enrichers/data/ActivityShapes";
 
 // The shapes below are the literal blocks enrichers write by hand today, so swapping a literal for
@@ -106,6 +108,25 @@ describe("ActivityShapes rolls and uses", () => {
     expect(activityUses({ max: "1d6", period: "lr", type: "formula", formula: "1d6", spent: 2 })).toEqual({
       spent: 2, max: "1d6", recovery: [{ period: "lr", type: "formula", formula: "1d6" }],
     });
+  });
+
+  it("limitedUses takes a recovery list, a consumable's autoDestroy and an activity's override", () => {
+    expect(limitedUses({ max: "1", spent: null, recovery: [{ period: "dawn" }, { period: "lr", type: "loseAll" }] })).toEqual({
+      spent: null, max: "1", recovery: [
+        { period: "dawn", type: "recoverAll", formula: "" },
+        { period: "lr", type: "loseAll", formula: "" },
+      ],
+    });
+    expect(limitedUses({ max: "3", autoDestroy: true })).toEqual({ spent: 0, max: "3", recovery: [], autoDestroy: true });
+    expect(limitedUses({ max: "1", override: true })).toHaveProperty("override", true);
+    expect(activityUses).toBe(limitedUses);
+  });
+
+  it("usesPatch writes only the fields given", () => {
+    expect(usesPatch({ max: "2", recovery: [{ period: "sr", type: "recoverAll" }] })).toEqual({
+      max: "2", recovery: [{ period: "sr", type: "recoverAll" }],
+    });
+    expect(usesPatch({ autoDestroy: false, spent: undefined })).toEqual({ autoDestroy: false });
   });
 });
 
