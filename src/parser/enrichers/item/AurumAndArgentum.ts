@@ -21,7 +21,7 @@ export default class AurumAndArgentum extends WeaponProperties {
       data: { duration: instantDuration() },
     });
     // it follows only the second hit on one target; midi would otherwise roll it on every hit
-    foundry.utils.setProperty(strike, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(strike, "overrides.midiOtherActivityCompatible", false);
     foundry.utils.setProperty(strike, "overrides.allowCritical", true);
     return [strike];
   }

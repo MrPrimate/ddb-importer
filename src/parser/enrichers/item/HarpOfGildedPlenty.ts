@@ -27,7 +27,7 @@ export default class HarpOfGildedPlenty extends DDBEnricherData {
     // made before attuning, so not hidden on an unattuned harp as its magic is
     const unattuned = (check: IDDBAdditionalActivity): IDDBAdditionalActivity => ({
       ...check,
-      overrides: { ...check.overrides, data: { ...check.overrides?.data, visibility: { requireMagic: false } as I5eActivity["visibility"] } },
+      overrides: { ...check.overrides, requireMagic: false },
     });
     return [
       unattuned(itemCheck("Attune: Performance", { ability: "cha", skill: "prf", dc: "15", activationType: "special", condition: attune, self: true })),

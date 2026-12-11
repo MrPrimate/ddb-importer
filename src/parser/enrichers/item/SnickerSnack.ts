@@ -17,7 +17,8 @@ export default class SnickerSnack extends VorpalSword {
         overrides: {
           name: "Attack (Charisma)",
           // only while attuned, as the text says; dnd5e hides it until then
-          data: { attack: { ability: "cha" }, visibility: { requireMagic: true } },
+          requireMagic: true,
+          data: { attack: { ability: "cha" } },
         },
       },
     ];

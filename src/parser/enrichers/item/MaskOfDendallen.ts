@@ -34,13 +34,13 @@ export default class MaskOfDendallen extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
+      requireMagic: false,
       data: {
         damage: {
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 10, type: "psychic" })],
         },
         duration: specialDuration("Until a Remove Curse spell or similar magic"),
-        visibility: { requireMagic: false },
       } as Partial<I5eActivity>,
     };
   }
@@ -59,7 +59,7 @@ export default class MaskOfDendallen extends DDBEnricherData {
         roll: { formula: "1d6", name: "Change to Your Voice" },
       }),
     ];
-    curse.forEach((activity) => foundry.utils.setProperty(activity, "overrides.data.visibility.requireMagic", false));
+    curse.forEach((activity) => foundry.utils.setProperty(activity, "overrides.requireMagic", false));
     return [...curse];
   }
 

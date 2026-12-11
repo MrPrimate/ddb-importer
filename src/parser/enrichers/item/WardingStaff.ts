@@ -49,7 +49,7 @@ export default class WardingStaff extends DDBEnricherData {
     ];
     // neither follows a staff attack; midi would otherwise run the orb's bond on every hit
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     return activities;
   }

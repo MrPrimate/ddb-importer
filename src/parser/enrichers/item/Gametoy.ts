@@ -12,9 +12,7 @@ export default class Gametoy extends DDBEnricherData {
     return {
       name: "Swap Cartridge",
       activationCondition: "While holding the Gametoy: remove, insert or swap a cartridge",
-      data: {
-        visibility: { requireMagic: false },
-      } as Partial<I5eActivity>,
+      requireMagic: false,
     };
   }
 

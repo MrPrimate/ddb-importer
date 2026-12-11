@@ -75,14 +75,15 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
       activationCondition: denomination === 6
         ? "In place of an attack with the staff: a gust of magical wind. With Storm's Might active, use the d8 (d10 from 17th level) version"
         : "In place of an attack with the staff, with the Storm's Might variant property active: a gust of magical wind",
+      // attacks are exempt from the default attunement gate
+      requireMagic: true,
       data: {
         attack: { ability: "wis", type: { value: "ranged", classification: "spell" } },
         // dnd5e adds the staff's bonus to the attack roll, but to damage only on a base damage part
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, bonus: "@mod + @item.magicalBonus", types: ["bludgeoning"] })] },
         range: feetRange("30"),
         duration: instantDuration(),
-        // attacks are exempt from the default attunement gate
-        visibility: { requireMagic: true, ...(level ? { level } : {}) },
+        ...(level ? { visibility: { level } } : {}),
       } as Partial<I5eActivity>,
       targetType: "creature",
       targetCount: "1",

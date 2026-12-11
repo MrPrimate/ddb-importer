@@ -75,7 +75,7 @@ export default class WyrmshideBow extends WeaponProperties {
     ];
     // neither follows a bow hit; midi would otherwise grant the temporary hit points on each one
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     return activities;
   }

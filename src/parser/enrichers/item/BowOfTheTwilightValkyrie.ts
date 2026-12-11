@@ -19,11 +19,11 @@ export default class BowOfTheTwilightValkyrie extends WeaponProperties {
   static channel(name: string, damageType: string): IDDBAdditionalActivity {
     return itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
       noeffect: false,
+      // channeling is the bow's magic, unlike its plain attack
+      requireMagic: true,
       data: {
         attack: { bonus: "-5" },
         damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: [damageType] })] },
-        // channeling is the bow's magic, unlike its plain attack
-        visibility: { requireMagic: true },
       } as Partial<I5eActivity>,
     }, {
       generateAttack: true,

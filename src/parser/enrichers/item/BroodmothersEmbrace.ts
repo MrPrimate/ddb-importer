@@ -54,9 +54,9 @@ export default class BroodmothersEmbrace extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       noeffect: true,
+      requireMagic: true,
       data: {
         attack: { ability: "none", type: { value: "melee", classification: "spell" } },
-        visibility: { requireMagic: true },
         range: feetRange(reach),
         duration: instantDuration(),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 8, types: ["bludgeoning"] })] },

@@ -580,6 +580,10 @@ interface IItemPropertyOptions {
   /** the activity's own limited uses: max per recovery period */
   uses?: { max: string; period: TLimitedUsePeriod };
   noeffect?: boolean;
+  /** hide the property until attuned, or with false show it unattuned (IDDBActivityData.requireMagic) */
+  requireMagic?: boolean;
+  /** false keeps midi-qol from running the property after each attack hit */
+  midiOtherActivityCompatible?: boolean;
   data?: Partial<I5eActivity>;
 }
 
@@ -637,6 +641,10 @@ export function itemProperty(
         ? { addScalingMode: "amount", addScalingFormula: "1", addConsumptionScalingMax: options.scalingMax }
         : {}),
       noeffect: options.noeffect ?? false,
+      ...(options.requireMagic === undefined ? {} : { requireMagic: options.requireMagic }),
+      ...(options.midiOtherActivityCompatible === undefined
+        ? {}
+        : { midiOtherActivityCompatible: options.midiOtherActivityCompatible }),
       data,
     },
   };

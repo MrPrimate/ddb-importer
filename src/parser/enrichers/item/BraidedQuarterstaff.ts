@@ -29,7 +29,7 @@ export default class BraidedQuarterstaff extends WeaponProperties {
     // the check is the restrained creature's, not a target within the staff's reach
     foundry.utils.setProperty(escape, "overrides.data.range", { value: null, units: "spec", special: "The creature the rope holds", override: true });
     // midi would otherwise offer the escape check on every staff hit
-    foundry.utils.setProperty(escape, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(escape, "overrides.midiOtherActivityCompatible", false);
     return [this.rope.activity, escape];
   }
 

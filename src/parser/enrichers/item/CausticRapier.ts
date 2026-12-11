@@ -16,7 +16,7 @@ export default class CausticRapier extends DDBEnricherData {
         condition: "When you roll a 19 or 20 on your attack roll with this weapon",
         range: { value: null, units: "spec", special: "The creature hit" },
         noeffect: true,
-        data: { visibility: { requireMagic: true } } as Partial<I5eActivity>,
+        requireMagic: true,
       }),
     ];
   }

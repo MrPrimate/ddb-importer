@@ -29,11 +29,11 @@ export default class SpiritSheath extends DDBEnricherData {
         noConsumeTargets: true,
         noeffect: true,
         allowCritical: true,
+        requireMagic: true,
         data: {
           attack: { ability: "wis", type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: true, parts: [] },
           duration: instantDuration(),
-          visibility: { requireMagic: true },
         },
       },
     }];

@@ -36,7 +36,8 @@ export default class BookOfVileDarknessVariant extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       // made as the creature attunes, so usable before the book is attuned
-      data: { duration: INSTANT, visibility: { requireMagic: false } },
+      requireMagic: false,
+      data: { duration: INSTANT },
     };
   }
 
@@ -48,7 +49,8 @@ export default class BookOfVileDarknessVariant extends DDBEnricherData {
         selfTarget: true,
         condition: "When you attune: on a failure the book's spirit enters your body and you become an NPC under the DM's control until it is banished",
         noeffect: true,
-        data: { duration: INSTANT, visibility: { requireMagic: false } },
+        requireMagic: false,
+        data: { duration: INSTANT },
       }),
       itemFeature("Circle of Death Recharge", {
         condition: "After casting circle of death from the book: on a 6 the property can be used again (restore the book's use), otherwise not until the next dawn",

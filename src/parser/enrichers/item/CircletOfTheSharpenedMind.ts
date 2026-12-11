@@ -17,6 +17,7 @@ export default class CircletOfTheSharpenedMind extends DDBEnricherData {
   static swordAttack(name: string, activationType: TActivationCost, condition: string): IDDBAdditionalActivity {
     return itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
       noeffect: true,
+      requireMagic: true,
       data: {
         attack: { ability: "int", bonus: "", flat: false, type: { value: "melee", classification: "spell" } },
         damage: {
@@ -26,7 +27,6 @@ export default class CircletOfTheSharpenedMind extends DDBEnricherData {
         range: feetRange("10"),
         duration: instantDuration(),
         target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
-        visibility: { requireMagic: true },
       } as Partial<I5eActivity>,
     }, {
       generateAttack: true,

@@ -21,7 +21,7 @@ export default class AppraisersEye extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       primaryOnly: true,
-      data: { visibility: { requireMagic: false } },
+      requireMagic: false,
     };
   }
 
@@ -38,7 +38,7 @@ export default class AppraisersEye extends DDBEnricherData {
     const component = itemFeature("Legend Lore Component", {
       condition: "Use the eye as legend lore's material component: a cumulative 10 percent chance it is consumed (attuned, the chance isn't cumulative, and it only loses this property)",
     });
-    foundry.utils.setProperty(component, "overrides.data.visibility.requireMagic", false);
+    foundry.utils.setProperty(component, "overrides.requireMagic", false);
     return [component];
   }
 

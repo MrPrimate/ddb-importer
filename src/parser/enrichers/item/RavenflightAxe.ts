@@ -17,18 +17,19 @@ export default class RavenflightAxe extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "slashing" })],
         range: { value: null, units: "spec", special: "The creature you hit" },
         noeffect: true,
-        data: { duration: instantDuration(), visibility: { requireMagic: true } } as Partial<I5eActivity>,
+        requireMagic: true,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemActivity("Swarm Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         noConsumeTargets: false,
         addItemConsume: true,
         allowCritical: true,
         noTemplate: false,
+        requireMagic: true,
         data: {
           attack: { type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: true, parts: [] },
           duration: instantDuration(),
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

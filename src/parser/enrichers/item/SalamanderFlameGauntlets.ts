@@ -24,13 +24,13 @@ export default class SalamanderFlameGauntlets extends DDBEnricherData {
         overrideActivation: true,
         targetType: "creature",
         targetCount: "1",
+        // attacks stay visible unattuned by default (a magic weapon still swings); this one is the gauntlets' magic
+        requireMagic: true,
         data: {
           attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
           range: feetRange("30"),
           duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })] },
-          // attacks stay visible unattuned by default (a magic weapon still swings); this one is the gauntlets' magic
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

@@ -24,10 +24,10 @@ export default class Wavecutter extends WeaponProperties {
         template: { type: "cone", size: "30" },
         range: { value: null, units: "self" },
         charges: "1",
+        // the wave takes the place of an attack, so midi must not roll it with one
+        midiOtherActivityCompatible: false,
         data: {
           damage: { critical: { allow: false } },
-          // the wave takes the place of an attack, so midi must not roll it with one
-          midiProperties: { otherActivityCompatible: false },
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

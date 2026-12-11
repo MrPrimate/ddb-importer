@@ -28,9 +28,9 @@ export default class ShroudOfEnding extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
+      // made as the creature attunes, so usable before the item is attuned
+      requireMagic: false,
       data: {
-        // made as the creature attunes, so usable before the item is attuned
-        visibility: { requireMagic: false },
         uses: limitedUses({ max: "" }),
         duration: activityDuration({ units: "hour", value: "1" }),
       },

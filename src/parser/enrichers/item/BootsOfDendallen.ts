@@ -33,9 +33,9 @@ export default class BootsOfDendallen extends DDBEnricherData {
       noConsumeTargets: true,
       targetType: "self",
       rangeSelf: true,
+      // the curse strikes on donning, before any attunement
+      requireMagic: false,
       data: {
-        // the curse strikes on donning, before any attunement
-        visibility: { requireMagic: false },
         duration: instantDuration(),
         damage: {
           onSave: "none",
@@ -53,7 +53,7 @@ export default class BootsOfDendallen extends DDBEnricherData {
         selfTarget: true,
         noeffect: true,
         // the curse binds before attunement, so tearing the boots off can come first
-        data: { visibility: { requireMagic: false } },
+        requireMagic: false,
       }),
     ];
   }

@@ -49,7 +49,7 @@ export default class HagStitchedTrollArmor extends DDBEnricherData {
       addScalingFormula: "1",
       addConsumptionScalingMax: "@item.uses.value",
       // the charges drain whenever the armor is worn, attuned or not
-      data: { ...(drain.overrides?.data ?? {}), visibility: { requireMagic: false } as I5eActivity["visibility"] },
+      requireMagic: false,
     };
     return [drain];
   }

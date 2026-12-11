@@ -38,7 +38,7 @@ export default class GhostSightBow extends DDBEnricherData {
     });
     // midi runs an item's other activity on every attack hit, which would put the wielder's
     // Ghost Sight on the creature shot
-    foundry.utils.setProperty(sight, "overrides.data.midiProperties.otherActivityCompatible", false);
+    foundry.utils.setProperty(sight, "overrides.midiOtherActivityCompatible", false);
     return [
       itemProperty(GhostSightBow.SHOT, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: damage?.diceCount ?? 1, denomination: damage?.diceValue ?? 8, bonus, types: ["force"] })],
@@ -47,10 +47,10 @@ export default class GhostSightBow extends DDBEnricherData {
         noeffect: true,
         // the bow's normal and long range, which an overridden activity range would hide; attacks
         // are not hidden while unattuned by default, so the spectral arrow asks for it
+        requireMagic: true,
         data: {
           attack: { ability: "", type: { value: "ranged", classification: "weapon" } },
           range: rangePatch({ override: false }),
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }),
       sight,

@@ -33,10 +33,10 @@ export default class RingOfTheSkyHunter extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       noeffect: true,
+      // attacks skip the default attunement gate, but this one is all magic
+      requireMagic: true,
       data: {
         attack: { ability: "none", type: { value: "ranged", classification: "weapon" } },
-        // attacks skip the default attunement gate, but this one is all magic
-        visibility: { requireMagic: true },
         range: feetRange("60"),
         duration: instantDuration(),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["piercing"], scalingNumber: 2 })] },

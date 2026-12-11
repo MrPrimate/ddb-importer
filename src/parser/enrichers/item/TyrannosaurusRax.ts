@@ -38,7 +38,7 @@ export default class TyrannosaurusRax extends DDBEnricherData {
       effects: true,
     });
     // midi would otherwise start a rampage after every hit with the axe
-    foundry.utils.setProperty(rampage, "overrides.data.midiProperties.otherActivityCompatible", false);
+    foundry.utils.setProperty(rampage, "overrides.midiOtherActivityCompatible", false);
     return [rampage];
   }
 

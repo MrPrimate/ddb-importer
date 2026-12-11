@@ -35,9 +35,9 @@ export default class Snuff extends WeaponProperties {
           noTemplate: true,
           targetType: "self",
           allowMagical: true,
+          requireMagic: true,
           data: {
             enchant: { self: true },
-            visibility: { requireMagic: true },
           },
         },
       },

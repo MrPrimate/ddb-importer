@@ -26,21 +26,20 @@ export default class ShadowsteelWeapon extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.isWeapon) return [];
     // the effects end on their own, so the "for hours" DDB reads from the text is not the activity's
-    const data = {
-      visibility: { requireMagic: true },
-      duration: instantDuration(),
-    } as Partial<I5eActivity>;
+    const data: Partial<I5eActivity> = { duration: instantDuration() };
     return [
       itemProperty(ShadowsteelWeapon.AGONY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], formula: "14" },
         condition: "A creature hit by the blade: Stunned until the end of its next turn on a failed save",
         range: { value: null, units: "spec", special: "The creature hit" },
+        requireMagic: true,
         data,
       }),
       itemProperty(ShadowsteelWeapon.BACKLASH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], formula: "14" },
         condition: "You roll a natural 1 on your first attack roll of a turn with the blade: you are Stunned until the end of your next turn on a failed save",
         selfTarget: true,
+        requireMagic: true,
         data,
       }),
     ];

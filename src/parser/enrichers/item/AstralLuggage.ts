@@ -51,8 +51,7 @@ export default class AstralLuggage extends DDBEnricherData {
         }),
       ],
     });
-    foundry.utils.setProperty(placer, "data.visibility.requireMagic", false);
-    return placer;
+    return { ...placer, requireMagic: false };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -69,7 +68,7 @@ export default class AstralLuggage extends DDBEnricherData {
       // the 2014 spell's escape is a Strength or Dexterity check, here Athletics or Acrobatics
       escapeCheck(this.dc),
     ].map((activity) => {
-      foundry.utils.setProperty(activity, "overrides.data.visibility.requireMagic", false);
+      foundry.utils.setProperty(activity, "overrides.requireMagic", false);
       return activity;
     });
     if (!rarityAtLeast(this.recordName, "very rare", "uncommon")) return tentacles;
@@ -89,7 +88,7 @@ export default class AstralLuggage extends DDBEnricherData {
         duration: { value: "", units: "spec", special: "Until the end of your next turn" },
       }),
     ].map((activity) => {
-      foundry.utils.setProperty(activity, "overrides.data.visibility.requireMagic", false);
+      foundry.utils.setProperty(activity, "overrides.requireMagic", false);
       return activity;
     });
   }

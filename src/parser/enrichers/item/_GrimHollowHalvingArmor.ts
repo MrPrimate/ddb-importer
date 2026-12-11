@@ -28,9 +28,9 @@ export default abstract class GrimHollowHalvingArmor extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       noConsumeTargets: true,
+      requireMagic: true,
       data: {
         duration: instantDuration(),
-        visibility: { requireMagic: true },
       },
     };
   }

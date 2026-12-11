@@ -32,12 +32,12 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
       itemConsumeValue: "1",
       noTemplate: true,
       targetType: "creature",
+      requireMagic: true,
       data: {
         range: feetRange("30"),
         target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         save: { ability: ["wis"], dc: { calculation: "", formula: "16" } },
         duration: activityDuration({ units: "minute", value: "1" }),
-        visibility: { requireMagic: true },
       },
     };
   }
@@ -51,14 +51,15 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
         range: { value: "30", units: "ft" },
         charges: "1",
         noeffect: true,
-        data: { visibility: { requireMagic: true } },
+        requireMagic: true,
       }),
       itemProperty(CamillasQuicksilverMirror.GAZE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], formula: "16" },
         condition: "You look at your reflection while holding the mirror and aren't attuned to it. Repeat the save at the start of each of your turns or when you take damage (with Advantage if you can't see the mirror); on a success you are immune for 24 hours",
         selfTarget: true,
         // the gaze is the unattuned holder's, so it must not hide until attunement
-        data: { duration: specialDuration("Until a repeated save succeeds"), visibility: { requireMagic: false } as I5eActivity["visibility"] },
+        requireMagic: false,
+        data: { duration: specialDuration("Until a repeated save succeeds") },
       }),
       itemActivity(CamillasQuicksilverMirror.REFLECT, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noeffect: false,

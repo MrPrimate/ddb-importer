@@ -4,12 +4,12 @@ import { instantDuration, selfRange } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
-// the curse outlives attunement ("until you are targeted by a remove curse spell")
-const CURSE_VISIBILITY = { requireMagic: false } as I5eActivity["visibility"];
-
-/** A curse activity stays on the sheet after attunement ends. */
+/**
+ * A curse activity stays on the sheet after attunement ends: the curse outlives attunement ("until
+ * you are targeted by a remove curse spell").
+ */
 function cursed(activity: IDDBAdditionalActivity): IDDBAdditionalActivity {
-  return { ...activity, overrides: { ...activity.overrides, data: { ...activity.overrides?.data, visibility: CURSE_VISIBILITY } } };
+  return { ...activity, overrides: { ...activity.overrides, requireMagic: false } };
 }
 
 interface IXeluanEffect {
@@ -37,6 +37,8 @@ export default class ShardOfXeluan extends DDBEnricherData {
       activationCondition: "Misfortune 3: you and each creature within 10 feet of you",
       noConsumeTargets: true,
       removeDamageParts: true,
+      // the curse outlives attunement
+      requireMagic: false,
       data: {
         target: {
           override: true,
@@ -45,7 +47,6 @@ export default class ShardOfXeluan extends DDBEnricherData {
         },
         range: selfRange(),
         duration: INSTANT,
-        visibility: CURSE_VISIBILITY,
       },
     };
   }

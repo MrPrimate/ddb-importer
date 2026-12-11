@@ -23,9 +23,9 @@ export default class SacrificialBrand extends DDBEnricherData {
       activationCondition: "The canvas envisions the rune while the carver applies the tool; it can be done as part of a Short Rest. Burning the flesh removes a Drawn or Tattooed carving; a Scarified one can't be removed",
       overrideActivation: true,
       noConsumeTargets: true,
+      // carving the brand is how it is attuned, so it can't wait for attunement
+      requireMagic: false,
       data: {
-        // carving the brand is how it is attuned, so it can't wait for attunement
-        visibility: { requireMagic: false },
         range: touchRange(),
         duration: permanentDuration(),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "The canvas" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },

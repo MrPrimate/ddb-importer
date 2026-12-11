@@ -23,9 +23,9 @@ export default class CouatlHeraldsFang extends WeaponProperties {
       onSave: "full",
       condition: "You roll a 20 on the d20 for an attack roll with the blade: the extra damage lands either way",
       range: { value: null, units: "spec", special: "The target you hit" },
+      midiOtherActivityCompatible: false,
       data: {
         duration: specialDuration("Until it takes damage or is shaken out of its stupor"),
-        midiProperties: { otherActivityCompatible: false },
       },
     })];
   }

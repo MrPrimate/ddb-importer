@@ -20,14 +20,14 @@ export default class BowOfFour extends DDBEnricherData {
     return {
       name: `Arrow of ${element}`,
       activationCondition: `Summon an arrow of ${element.toLowerCase()} ${summon} and fire it within 1 minute, before it dissolves (choose no ammunition)`,
+      // the arrows exist only through the bow's magic
+      requireMagic: true,
       data: {
         damage: {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: this.is2014 ? 2 : 4, denomination: 8, types: [damageType] })],
         },
         duration: instantDuration(),
-        // the arrows exist only through the bow's magic
-        visibility: { requireMagic: true },
       },
     };
   }

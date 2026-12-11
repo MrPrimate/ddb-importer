@@ -17,7 +17,7 @@ export default class BattleTax extends WeaponProperties {
     foundry.utils.setProperty(strike, "overrides.addActivityConsume", true);
     foundry.utils.setProperty(strike, "overrides.data.uses", { spent: 0, max: "1", recovery: [] });
     // only a natural 20 earns the gold; midi would otherwise spend the use on every hit
-    foundry.utils.setProperty(strike, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(strike, "overrides.midiOtherActivityCompatible", false);
     return [strike];
   }
 

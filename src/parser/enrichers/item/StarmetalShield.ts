@@ -15,9 +15,9 @@ export default class StarmetalShield extends DDBEnricherData {
   static shootingStar(ability: string, label: string): IDDBAdditionalActivity {
     return itemActivity(`Shooting Star (${label})`, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
       noeffect: true,
+      // the factory leaves attacks visible unattuned, but this throw is the shield's magic
+      requireMagic: true,
       data: {
-        // the factory leaves attacks visible unattuned, but this throw is the shield's magic
-        visibility: { requireMagic: true },
         attack: { ability, bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: "ranged", classification: "weapon" } },
         damage: {
           includeBase: false,

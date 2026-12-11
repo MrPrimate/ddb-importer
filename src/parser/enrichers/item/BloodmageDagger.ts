@@ -36,12 +36,12 @@ export default class BloodmageDagger extends WeaponProperties {
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "1",
+        // the importer leaves attacks visible unattuned; this one is the dagger's magic
+        requireMagic: true,
         data: {
           attack: { ability: "spellcasting", bonus: "", flat: false, type: { value: "melee", classification: "spell" } },
           damage: { includeBase: false, parts: necrotic },
           duration: instantDuration(),
-          // the importer leaves attacks visible unattuned; this one is the dagger's magic
-          visibility: { requireMagic: true },
         },
       }, {
         generateAttack: true,
@@ -63,7 +63,7 @@ export default class BloodmageDagger extends WeaponProperties {
     ];
     // none follows a dagger hit; midi would otherwise roll them on every one
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     return activities;
   }

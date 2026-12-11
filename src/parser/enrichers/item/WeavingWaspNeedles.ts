@@ -48,7 +48,7 @@ export default class WeavingWaspNeedles extends DDBEnricherData {
     ];
     // none follows a needle attack; midi would otherwise run one on every hit
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     return activities;
   }

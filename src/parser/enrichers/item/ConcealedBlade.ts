@@ -23,12 +23,12 @@ export default class ConcealedBlade extends DDBEnricherData {
       noTemplate: true,
       activationType: "special",
       activationCondition: "When you roll Initiative: opposed by others' Wisdom (Perception) checks. You have Advantage on your first attack in the first round against an enemy that failed",
+      // midi would otherwise run this check against the target of every Strike hit
+      midiOtherActivityCompatible: false,
       data: {
         range: selfRange(),
         check: { ability: "dex", associated: ["dec"], dc: { calculation: "", formula: "" } },
         duration: instantDuration(),
-        // midi would otherwise run this check against the target of every Strike hit
-        midiProperties: { otherActivityCompatible: false },
       },
     };
   }

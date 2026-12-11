@@ -27,11 +27,11 @@ export default class RiffsDimensionalRipper extends WeaponProperties {
       itemActivity("Tear Strike", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         activationType: "special",
         activationCondition: "Immediately after the Planar Tear, against the creature you slipped past: on a hit it also can't take reactions until the end of your turn",
+        requireMagic: true,
         data: {
           attack: { type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"] })] },
           duration: instantDuration(),
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
         targetType: "creature",
         targetCount: "1",

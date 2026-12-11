@@ -34,7 +34,7 @@ export default class HarkonsBite extends DDBEnricherData {
     // usable before attunement, which dnd5e otherwise requires of an attunement item's activities
     return [{
       ...wear,
-      overrides: { ...wear.overrides, data: { ...wear.overrides?.data, visibility: { requireMagic: false } } },
+      overrides: { ...wear.overrides, requireMagic: false },
     }];
   }
 
@@ -78,10 +78,10 @@ export default class HarkonsBite extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       noConsumeTargets: true,
+      // the curse reaches an unattuned wearer too (2014), and the official copy does not hide it
+      requireMagic: false,
       data: {
         duration: instantDuration(),
-        // the curse reaches an unattuned wearer too (2014), and the official copy does not hide it
-        visibility: { requireMagic: false },
         transform: { customize: true, mode: "", preset: "" },
         settings: {
           preset: "",

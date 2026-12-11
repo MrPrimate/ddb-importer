@@ -32,9 +32,9 @@ export default class FleshOfDendallen extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       overrideTarget: true,
+      // made as the shirt is first put on, before it can be attuned
+      requireMagic: false,
       data: {
-        // made as the shirt is first put on, before it can be attuned
-        visibility: { requireMagic: false },
         save: { ability: ["str"], dc: { calculation: "", formula: "20" } },
         damage: { onSave: "none", parts: [] },
         duration: permanentDuration(),
@@ -54,7 +54,7 @@ export default class FleshOfDendallen extends DDBEnricherData {
         selfTarget: true,
         noeffect: true,
         // the curse comes with first wearing it, not with attunement
-        data: { visibility: { requireMagic: false } },
+        requireMagic: false,
       }),
     ];
   }

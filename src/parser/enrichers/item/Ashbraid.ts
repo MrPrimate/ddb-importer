@@ -26,8 +26,8 @@ export default class Ashbraid extends WeaponProperties {
       itemProperty(Ashbraid.SEAR, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "You hit a creature with the axe: it has Vulnerability to Fire damage until the start of your next turn (a creature with Resistance to Fire loses it instead; no effect on Immunity)",
         range: { value: null, units: "spec", special: "The creature hit" },
+        requireMagic: true,
         data: {
-          visibility: { requireMagic: true },
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

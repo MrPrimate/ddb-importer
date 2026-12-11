@@ -28,10 +28,10 @@ export default class SaltingStick extends DDBEnricherData {
         range: { value: null, units: "self" },
         charges: "1",
         noeffect: true,
+        // the stick works only for someone attuned to it
+        requireMagic: true,
         data: {
           duration: instantDuration(),
-          // the stick works only for someone attuned to it
-          visibility: { requireMagic: true },
         },
       }),
       lastChargeCheck("After spending the last charge; on a 1, the stick crumbles into salt and is destroyed (delete it manually)"),

@@ -33,7 +33,7 @@ export default class InstrumentOfTheBards extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       noConsumeTargets: true,
-      data: { visibility: { requireMagic: false } },
+      requireMagic: false,
     };
   }
 

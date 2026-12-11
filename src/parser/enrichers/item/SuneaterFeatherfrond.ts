@@ -30,12 +30,12 @@ export default class SuneaterFeatherfrond extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
+      // dnd5e derives the attunement gate from requireMagic on a required-attunement item
+      requireMagic: true,
       data: {
         enchant: { self: true },
         restrictions: { type: "equipment", allowMagical: true },
         duration: specialDuration("Until you snuff it out as a bonus action"),
-        // dnd5e derives the attunement gate from requireMagic on a required-attunement item
-        visibility: { requireMagic: true },
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       } as Partial<I5eActivity>,
     };

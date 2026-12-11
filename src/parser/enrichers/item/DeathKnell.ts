@@ -21,9 +21,9 @@ export default class DeathKnell extends WeaponProperties {
       template: { count: "", contiguous: false, type: "radius", size: "15", width: "", height: "", units: "ft" },
       range: { value: null, units: "spec", special: "Centered on the creature you dropped" },
       noeffect: true,
+      midiOtherActivityCompatible: false,
       data: {
         duration: instantDuration(),
-        midiProperties: { otherActivityCompatible: false },
       },
     });
     // only enemies roll the save; the missing-hit-points test is by hand

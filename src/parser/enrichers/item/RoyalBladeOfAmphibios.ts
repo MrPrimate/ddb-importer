@@ -25,13 +25,13 @@ export default class RoyalBladeOfAmphibios extends WeaponProperties {
       itemActivity("Tongue Lash", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         activationType: "action",
         activationCondition: "After the Frog Tongue this turn: the rapier's reach is 10 feet longer and it deals slashing damage. A hit forces the Tongue Pull save",
+        requireMagic: true,
         data: {
           attack: { type: { value: "melee", classification: "weapon" } },
           // the rapier's own die and +2 as slashing; dnd5e adds the magic bonus to damage only on a base part
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod + 2", types: ["slashing"] })] },
           range: feetRange("15"),
           duration: instantDuration(),
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
         targetType: "creature",
         targetCount: "1",

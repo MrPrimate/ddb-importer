@@ -39,6 +39,8 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
       itemConsumeValue: "1",
       noeffect: true,
       allowCritical: true,
+      // the factory leaves attacks visible unattuned, as weapon swings; this is the tank's magic
+      requireMagic: true,
       data: {
         attack: { ability: "", bonus: "7", flat: true, type: { value: "ranged", classification: "spell" } },
         damage: {
@@ -48,8 +50,6 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
         range: feetRange("30"),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: instantDuration(),
-        // the factory leaves attacks visible unattuned, as weapon swings; this is the tank's magic
-        visibility: { requireMagic: true },
       } as Partial<I5eActivity>,
     };
   }

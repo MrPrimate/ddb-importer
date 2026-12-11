@@ -44,6 +44,8 @@ export default class PhasingWeapon extends WeaponProperties {
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "1",
+        // attacks are exempt from the default attunement gate
+        requireMagic: true,
         data: {
           attack: { type: { value: "ranged", classification: "weapon" } },
           damage: {
@@ -56,8 +58,6 @@ export default class PhasingWeapon extends WeaponProperties {
           // ammunition has no range for the attack to inherit
           ...(this.isRoot ? { range: { value: range, long: String(this.normalRange * 4), units: "ft", special: "", override: true } } : {}),
           duration: instantDuration(),
-          // attacks are exempt from the default attunement gate
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
         targetType: "creature",
         targetCount: "1",

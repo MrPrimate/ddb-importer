@@ -52,7 +52,7 @@ export default class FeatheredHelm extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     // the other helms keep DDB's parsed charge use, hidden until attuned like the casts
-    if (this.feather !== "Luma") return { data: { visibility: { requireMagic: true } } };
+    if (this.feather !== "Luma") return { requireMagic: true };
     return FeatheredHelm.lumaActivity();
   }
 

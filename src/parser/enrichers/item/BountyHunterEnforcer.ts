@@ -48,7 +48,7 @@ export default class BountyHunterEnforcer extends WeaponProperties {
     ];
     // the net follows only a chosen hit; midi would otherwise deploy it on every one
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     // "Prime Net" and "Primed Net" truncate to the same 16-character id
     const primed = activities.find((activity) => activity.init?.name === BountyHunterEnforcer.PRIMED);

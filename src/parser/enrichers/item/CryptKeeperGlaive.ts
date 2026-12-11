@@ -30,9 +30,9 @@ export default class CryptKeeperGlaive extends DDBEnricherData {
         condition: "The next time you hit with a melee attack using the glaive while it glows from Grim Harvest (within 1 minute): enter the temporary hit points gained as the situational bonus",
         range: { value: null, units: "spec", special: "The target you hit" },
         noeffect: true,
+        midiOtherActivityCompatible: false,
         data: {
           duration: instantDuration(),
-          midiProperties: { otherActivityCompatible: false },
         },
       }),
       DDBEnricherData.maximumDamageActivity({

@@ -34,14 +34,14 @@ export default class OrnersVenomousCrossbow extends WeaponProperties {
         noConsumeTargets: false,
         addItemConsume: true,
         itemConsumeValue: "1",
+        // attacks are exempt from the default attunement gate; the charges are the attuned wielder's
+        requireMagic: true,
         data: {
           attack: { type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["poison"] })] },
           duration: instantDuration(),
           // not overridden: dnd5e takes the crossbow's own range
           range: activityRange({ units: "", override: false }),
-          // attacks are exempt from the default attunement gate; the charges are the attuned wielder's
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
         targetType: "creature",
         targetCount: "1",

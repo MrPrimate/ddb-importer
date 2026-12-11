@@ -18,10 +18,10 @@ export default class AmbitiousMedicsBox extends DDBEnricherData {
       // a character import has no parsed pool, so the parse adds no use to spend
       addItemConsume: true,
       primaryOnly: true,
+      // the box works without attunement
+      requireMagic: false,
       data: {
         duration: instantDuration(),
-        // the box works without attunement
-        visibility: { requireMagic: false },
       },
     };
   }
@@ -34,7 +34,7 @@ export default class AmbitiousMedicsBox extends DDBEnricherData {
       targetCreature: true,
       condition: "The sun side opens from dawn until dusk: stabilize a creature that has 0 hit points without a Medicine check",
     });
-    foundry.utils.setProperty(kit, "overrides.data.visibility.requireMagic", false);
+    foundry.utils.setProperty(kit, "overrides.requireMagic", false);
     return [kit];
   }
 

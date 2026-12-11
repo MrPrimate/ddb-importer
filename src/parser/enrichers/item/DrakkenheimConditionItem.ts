@@ -275,10 +275,10 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
         condition: trigger.condition,
         range: { value: null, units: "spec", special: trigger.range === "self" ? "" : trigger.range.special },
         noeffect: !trigger.effect,
+        // midi runs an item's other activity on every attack hit; Daze needs a Critical Hit
+        midiOtherActivityCompatible: false,
         data: {
           duration: instantDuration(),
-          // midi runs an item's other activity on every attack hit; Daze needs a Critical Hit
-          midiProperties: { otherActivityCompatible: false },
         },
       }),
     ];

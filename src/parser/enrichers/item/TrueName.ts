@@ -122,7 +122,7 @@ export default class TrueName extends DDBEnricherData {
       override get additionalActivities(): IDDBAdditionalActivity[] {
         // Reload and Burst Fire are the mundane firearm's, so they stay usable unattuned like its attack
         const firearm = (super.additionalActivities ?? []).map((activity) =>
-          foundry.utils.mergeObject(activity, { overrides: { data: { visibility: { requireMagic: false } } } }, { inplace: false }),
+          foundry.utils.mergeObject(activity, { overrides: { requireMagic: false } }, { inplace: false }),
         );
         return [...firearm, ...TrueName.trueNameActivities(this)];
       }

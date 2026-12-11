@@ -43,7 +43,7 @@ export default class FlamefriendLantern extends DDBEnricherData {
     });
     return [
       // made before attuning, so not hidden on an unattuned lantern as its magic is
-      { ...bond, overrides: { ...bond.overrides, data: { ...bond.overrides?.data, visibility: { requireMagic: false } as I5eActivity["visibility"] } } },
+      { ...bond, overrides: { ...bond.overrides, requireMagic: false } },
       itemFeature(FlamefriendLantern.GLOW, {
         condition: "Ask the spirit to glow (no action): bright light in a radius of your choice up to 60 feet, and dim light as far again",
         duration: { value: "", units: "spec", special: "Until you ask it to stop" },

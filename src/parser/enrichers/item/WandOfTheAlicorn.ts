@@ -107,6 +107,7 @@ export default class WandOfTheAlicorn extends SRDSummonItem {
       }),
       itemActivity(WandOfTheAlicorn.FLAME, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         noConsumeTargets: true,
+        requireMagic: true,
         data: {
           save: { ability: ["dex"], dc: { calculation: "", formula: "17" } },
           damage: {
@@ -114,7 +115,6 @@ export default class WandOfTheAlicorn extends SRDSummonItem {
             parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["radiant"] })],
           },
           duration: instantDuration(),
-          visibility: { requireMagic: true },
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "A creature you can see; it gains no benefit from cover" },

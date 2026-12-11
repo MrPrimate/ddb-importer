@@ -19,8 +19,6 @@ export default class AoHaisFang extends DDBEnricherData {
       attack: { ability: "", bonus: "", flat: false, type: { value: "melee", classification: "weapon" } },
       damage: { includeBase: true, parts: [] },
       duration: instantDuration(),
-      // only the attuned wielder can rage
-      visibility: { requireMagic: true },
     } as Partial<I5eActivity>;
   }
 
@@ -41,11 +39,12 @@ export default class AoHaisFang extends DDBEnricherData {
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "Spend 4 focus points; ends early if you are knocked unconscious, or as a bonus action" },
       }),
-      itemActivity("Wrath Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, { data: this.weaponAttack }, {
+      // only the attuned wielder can rage
+      itemActivity("Wrath Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, { requireMagic: true, data: this.weaponAttack }, {
         ...melee,
         activationOverride: { type: "bonus", value: 1, condition: "Once on each of your turns while raging" },
       }),
-      itemActivity("Wrath Retaliation", DDBEnricherData.ACTIVITY_TYPES.ATTACK, { data: this.weaponAttack }, {
+      itemActivity("Wrath Retaliation", DDBEnricherData.ACTIVITY_TYPES.ATTACK, { requireMagic: true, data: this.weaponAttack }, {
         ...melee,
         activationOverride: { type: "reaction", value: 1, condition: "While raging, a creature within 5 feet hits or misses you with an attack: attack it immediately after" },
       }),

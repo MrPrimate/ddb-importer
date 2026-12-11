@@ -78,7 +78,7 @@ export default class WebgripBow extends SRDSummonItem {
     ];
     // neither follows every bow hit; midi would otherwise run the web on each one
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     return activities;
   }

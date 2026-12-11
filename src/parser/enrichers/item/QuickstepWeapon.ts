@@ -16,7 +16,7 @@ export default class QuickstepWeapon extends DDBEnricherData {
       condition: "When a creature you can see targets you with an attack: move to an unoccupied space within 5 feet without provoking opportunity attacks; if that puts you out of the attacker's reach, the attack has Disadvantage",
       range: { value: "5", units: "ft" },
     });
-    foundry.utils.setProperty(step, "overrides.data.visibility.requireMagic", true);
+    foundry.utils.setProperty(step, "overrides.requireMagic", true);
     return [step];
   }
 

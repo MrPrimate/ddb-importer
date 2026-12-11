@@ -17,9 +17,9 @@ export default class MindblastingCap extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
+      requireMagic: true,
       data: {
         damage: { onSave: "half" },
-        visibility: { requireMagic: true },
       },
     };
   }

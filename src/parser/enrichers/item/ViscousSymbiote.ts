@@ -69,9 +69,9 @@ export default class ViscousSymbiote extends DDBEnricherData {
           condition: "You are the target of a melee attack by an attacker you can see within 10 feet: attack it immediately after its attack concludes",
           range: { value: "10", units: "ft" },
           noeffect: true,
+          requireMagic: true,
           data: {
             attack: { ability: "none", bonus: "9", flat: true, type: { value: "melee", classification: "weapon" } },
-            visibility: { requireMagic: true },
             duration: instantDuration(),
           } as Partial<I5eActivity>,
         }),

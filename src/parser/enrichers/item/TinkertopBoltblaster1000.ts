@@ -15,12 +15,12 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
     const range = ((this.ddbParser as DDBItem | undefined)?.data?.system as { range?: { value?: number | null; long?: number | null } } | undefined)?.range;
     return [
       itemActivity("Second Bolt", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+        // a property of the attuned crossbow; attacks are otherwise left usable unattuned
+        requireMagic: true,
         data: {
           attack: { ability: "", bonus: "", flat: false, type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: true, parts: [] },
           duration: instantDuration(),
-          // a property of the attuned crossbow; attacks are otherwise left usable unattuned
-          visibility: { requireMagic: true } as I5eActivity["visibility"],
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "You roll a 20 on an attack roll with this weapon: after resolving the critical hit" },

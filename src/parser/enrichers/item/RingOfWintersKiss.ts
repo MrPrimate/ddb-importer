@@ -16,6 +16,8 @@ export default class RingOfWintersKiss extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemActivity("Winter's Kiss", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+        // the factory's attunement gate skips attacks; this one exists only through the ring
+        requireMagic: true,
         data: {
           attack: { ability: "none", bonus: "7", flat: true, type: { value: "ranged", classification: "spell" } },
           damage: {
@@ -23,8 +25,6 @@ export default class RingOfWintersKiss extends DDBEnricherData {
             parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["cold"] })],
           },
           duration: instantDuration(),
-          // the factory's attunement gate skips attacks; this one exists only through the ring
-          visibility: { requireMagic: true },
         },
       }, {
         activationOverride: { type: "special", value: null, condition: "On your turn after you took cold damage: the target takes the same cold damage (add it as a situational bonus)" },

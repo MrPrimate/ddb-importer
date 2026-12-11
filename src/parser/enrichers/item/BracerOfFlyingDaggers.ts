@@ -33,11 +33,11 @@ export default class BracerOfFlyingDaggers extends DDBEnricherData {
       allowCritical: true,
       removeDamageParts: true,
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["piercing"] })],
+      requireMagic: true,
       data: {
         attack: { ability: "dex", type: { value: "ranged", classification: "weapon" } },
         damage: { includeBase: false },
         range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
-        visibility: { requireMagic: true },
         duration: instantDuration(),
       },
     };

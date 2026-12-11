@@ -16,7 +16,7 @@ export default class BattlementBow extends WeaponProperties {
       duration: { value: "", units: "spec", special: "Until the start of your next turn" },
     });
     // it follows only some hits; midi would otherwise run it on every one
-    foundry.utils.setProperty(barrier, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(barrier, "overrides.midiOtherActivityCompatible", false);
     return [barrier];
   }
 

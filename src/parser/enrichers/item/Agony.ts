@@ -49,8 +49,8 @@ export default class Agony extends DDBEnricherData {
       // DDB's unsuffixed record has no restricted attack for the marked creature
       ...(this.isUnstaged
         ? [itemActivity(Agony.MARKED, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+          requireMagic: true,
           data: {
-            visibility: { requireMagic: true } as I5eActivity["visibility"],
             attack: { ability: "", bonus: "", flat: false, type: { value: "melee", classification: "weapon" } },
             damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "piercing" })] },
             duration: inst,
@@ -63,9 +63,9 @@ export default class Agony extends DDBEnricherData {
         : []),
       ...(this.stage >= 1
         ? [itemActivity("Follow-Up Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+          // a property of the attuned flail; attacks are otherwise left usable unattuned
+          requireMagic: true,
           data: {
-            // a property of the attuned flail; attacks are otherwise left usable unattuned
-            visibility: { requireMagic: true } as I5eActivity["visibility"],
             attack: { ability: "", bonus: "", flat: false, type: { value: "melee", classification: "weapon" } },
             damage: { includeBase: true, parts: [] },
             duration: inst,

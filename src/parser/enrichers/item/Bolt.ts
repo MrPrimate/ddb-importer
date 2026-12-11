@@ -24,7 +24,7 @@ export default class Bolt extends WeaponProperties {
     // blank: no cap on the tens, however much damage the creature took
     foundry.utils.setProperty(rod, "overrides.addConsumptionScalingMax", "");
     // it follows other creatures' damage, never a hit of the crossbow
-    foundry.utils.setProperty(rod, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(rod, "overrides.midiOtherActivityCompatible", false);
     return [rod];
   }
 

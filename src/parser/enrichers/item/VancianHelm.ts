@@ -25,9 +25,9 @@ export default class VancianHelm extends DDBEnricherData {
       noConsumeTargets: true,
       noeffect: true,
       // any creature can store a spell, and an overload happens whether or not you are attuned
+      requireMagic: false,
       data: {
         duration: instantDuration(),
-        visibility: { requireMagic: false },
       } as Partial<I5eActivity>,
     };
   }
@@ -43,7 +43,8 @@ export default class VancianHelm extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["psychic"] })],
         selfTarget: true,
         noeffect: true,
-        data: { duration: instantDuration(), visibility: { requireMagic: false } },
+        requireMagic: false,
+        data: { duration: instantDuration() },
       }),
     ];
   }

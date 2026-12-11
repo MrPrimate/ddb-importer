@@ -29,8 +29,8 @@ export default class Stormhook extends WeaponProperties {
       itemProperty(Stormhook.HOOK, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "You hit a creature with a ranged attack made with the weapon: it is pulled 10 feet closer to you, and a Fly Speed it has is 0 until the start of its next turn",
         range: { value: null, units: "spec", special: "The creature hit" },
+        requireMagic: true,
         data: {
-          visibility: { requireMagic: true },
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

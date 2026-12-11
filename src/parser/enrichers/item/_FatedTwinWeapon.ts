@@ -50,11 +50,11 @@ export default abstract class FatedTwinWeapon extends DDBEnricherData {
             ? `While ${this.weaponName} hovers and you can see it: it flies up to 50 feet and makes one attack (or returns to your hand instead)`
             : `While ${this.weaponName} hovers: it flies up to 50 feet and attacks one creature within 5 feet of it, with your attack roll and ability modifier (or you grasp it instead, if it is within reach)`,
           overrideActivation: true,
+          // the hovering attack exists only through the weapon's magic
+          requireMagic: true,
           data: {
             // the weapon flies up to 50 feet before it attacks
             range: feetRange("55"),
-            // the hovering attack exists only through the weapon's magic
-            visibility: { requireMagic: true },
           },
         },
       },

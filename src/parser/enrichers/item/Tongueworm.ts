@@ -36,9 +36,9 @@ export default class Tongueworm extends DDBEnricherData {
         condition: "An Unarmed Strike with the worm, using Strength or Dexterity (set the attack's ability to Strength if you prefer it). On a hit, the target makes the Worm Venom save",
         range: { value: "5", units: "ft" },
         noeffect: true,
+        requireMagic: true,
         data: {
           attack: { ability: "dex", bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: "melee", classification: "unarmed" } },
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }),
       itemProperty(Tongueworm.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {

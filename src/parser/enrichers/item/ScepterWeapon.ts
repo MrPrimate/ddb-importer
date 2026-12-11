@@ -39,7 +39,7 @@ export default class ScepterWeapon extends DDBEnricherData {
     ];
     // "a foe or object"
     foundry.utils.setProperty(features[1], "build.targetOverride.affects.type", "creatureOrObject");
-    for (const feature of features) foundry.utils.setProperty(feature, "overrides.data.visibility.requireMagic", true);
+    for (const feature of features) foundry.utils.setProperty(feature, "overrides.requireMagic", true);
     return features;
   }
 

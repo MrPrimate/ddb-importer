@@ -26,9 +26,9 @@ export default class CrateringQuarterstaff extends WeaponProperties {
       template: { count: "", contiguous: false, type: "cone", size: "10", width: "", height: "", units: "ft" },
       range: { value: null, units: "self" },
       noeffect: true,
+      midiOtherActivityCompatible: false,
       data: {
         duration: instantDuration(),
-        midiProperties: { otherActivityCompatible: false },
       },
     })];
   }

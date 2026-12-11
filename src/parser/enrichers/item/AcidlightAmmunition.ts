@@ -44,10 +44,10 @@ export default class AcidlightAmmunition extends DDBEnricherData {
         condition: "At the start of each of its turns while the ammunition stays lit in it (midi-qol rolls this from the effect)",
         range: { value: null, units: "spec", special: "The creature the ammunition is lodged in" },
         noeffect: true,
+        // the OverTime rolls the burn; midi would otherwise roll it on every hit too
+        midiOtherActivityCompatible: false,
         data: {
           duration: instantDuration(),
-          // the OverTime rolls the burn; midi would otherwise roll it on every hit too
-          midiProperties: { otherActivityCompatible: false },
         },
       }),
     ];

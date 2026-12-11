@@ -18,10 +18,10 @@ export default class RingOfScarletShadows extends SoulbinderItem {
   /** The blade's attack with one of a shortsword's two abilities. */
   static bladeAttack(ability: "str" | "dex", label: string): IDDBAdditionalActivity {
     return itemActivity(`${RingOfScarletShadows.BLADE} (${label})`, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+      // the blade exists only through the ring's magic; dnd5e leaves attacks visible without it
+      requireMagic: true,
       data: {
         duration: instantDuration(),
-        // the blade exists only through the ring's magic; dnd5e leaves attacks visible without it
-        visibility: { requireMagic: true },
         damage: {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", types: ["necrotic"] })],

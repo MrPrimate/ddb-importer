@@ -126,15 +126,7 @@ export default class RodOfLordlyMight extends DDBEnricherData {
    * `requireMagic` is the switch that hides the activity until the rod is attuned.
    */
   static requireAttunement(activity: IDDBAdditionalActivity): IDDBAdditionalActivity {
-    const overrides = activity.overrides ?? {};
-    const data = overrides.data ?? {};
-    return {
-      ...activity,
-      overrides: {
-        ...overrides,
-        data: { ...data, visibility: { ...(data.visibility ?? {}), requireMagic: true } },
-      },
-    };
+    return { ...activity, overrides: { ...activity.overrides, requireMagic: true } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

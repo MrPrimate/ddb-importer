@@ -20,9 +20,9 @@ export default class MuscleGraft extends DDBEnricherData {
       targetType: "self",
       activationType: "special",
       activationCondition: "When you become attuned to the graft",
+      // made as the creature attunes, so usable before the item is attuned
+      requireMagic: false,
       data: {
-        // made as the creature attunes, so usable before the item is attuned
-        visibility: { requireMagic: false },
         save: {
           ability: ["con"],
           dc: {

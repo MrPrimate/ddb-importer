@@ -33,12 +33,12 @@ export default class WrapsOfTheRestless extends DDBEnricherData {
     return [
       itemActivity("Lash Out", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         allowCritical: true,
+        // the wraps' own attack, not a weapon attack, so it needs attunement like the rest
+        requireMagic: true,
         data: {
           attack: { ability: "none", bonus: "7", flat: true, type: { value: "melee", classification: "spell" } },
           damage: { includeBase: false, parts: lash },
           duration: instantDuration(),
-          // the wraps' own attack, not a weapon attack, so it needs attunement like the rest
-          visibility: { requireMagic: true } as I5eActivity["visibility"],
         },
       }, {
         generateAttack: true,

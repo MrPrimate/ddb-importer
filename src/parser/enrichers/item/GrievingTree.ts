@@ -65,11 +65,11 @@ export default class GrievingTree extends DDBEnricherData {
       range: { value: null, units: "spec", special: "The rescuer and the prisoner" },
       noeffect: true,
       // any creature can try to free a prisoner, attuned or not
-      data: { visibility: { requireMagic: false } } as Partial<I5eActivity>,
+      requireMagic: false,
     });
     // the rescuer rolls, attuned to the tree or not
     const freeCheck = itemCheck("Free a Prisoner", { ability: "str", skill: "ath", dc: "20", condition: "Target the rescuer before using this. A creature within 5 feet of a prisoner tries to pull it free: on a success the prisoner is freed; either way both take 3d6 piercing (Freeing Wounds)" });
-    foundry.utils.setProperty(freeCheck, "overrides.data.visibility.requireMagic", false);
+    foundry.utils.setProperty(freeCheck, "overrides.requireMagic", false);
     foundry.utils.setProperty(freeCheck, "overrides.data.range", { value: null, units: "spec", special: "The rescuer, a creature within 5 feet of a prisoner", override: true });
     // dnd5e rolls a check card's button for the tokens targeted at use (else the selected ones)
     foundry.utils.setProperty(freeCheck, "build.targetOverride.affects.special", "The rescuer: target them when using this, or select their token on the card");
@@ -86,10 +86,10 @@ export default class GrievingTree extends DDBEnricherData {
         condition: "An imprisoned creature drops to 0 hit points but is still alive, while the tree's pool has hit points: subtract the amount healed from the pool",
         template: "creature",
         range: { value: null, units: "spec", special: "A prisoner of the tree" },
+        // the tree heals its prisoners whether or not anyone is attuned to it
+        requireMagic: false,
         data: {
           duration: instantDuration(),
-          // the tree heals its prisoners whether or not anyone is attuned to it
-          visibility: { requireMagic: false },
         } as Partial<I5eActivity>,
       }),
       freeCheck,

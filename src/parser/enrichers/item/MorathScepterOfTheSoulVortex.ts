@@ -38,11 +38,11 @@ export default class MorathScepterOfTheSoulVortex extends DDBEnricherData {
       // the parse already read the 3d8 from the text; one part, typed necrotic
       removeDamageParts: true,
       damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["necrotic"] })],
+      // the rod's magic, not a weapon attack, so an unattuned holder has no skull
+      requireMagic: true,
       data: {
         attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
         duration: instantDuration(),
-        // the rod's magic, not a weapon attack, so an unattuned holder has no skull
-        visibility: { requireMagic: true },
       },
     };
   }

@@ -51,10 +51,10 @@ export default class OvergrownBarkshield extends DDBEnricherData {
       condition: "While attuned, animate one of the shield's vines. On a hit, a Large or smaller creature, or an object under 500 pounds, is pulled up to 10 feet closer to you",
       range: { value: "30", units: "ft" },
       noeffect: true,
+      requireMagic: true,
       data: {
         attack: { ability: "none", bonus: this.tier({ uncommon: "5", rare: "8", "very rare": "10" }), flat: true, type: { value: "melee", classification: "weapon" } },
         duration: instantDuration(),
-        visibility: { requireMagic: true },
       } as Partial<I5eActivity>,
     });
     return [vines];

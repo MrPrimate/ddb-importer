@@ -64,9 +64,9 @@ export default class ShardCrown extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "1",
         noConsumeTargets: false,
+        requireMagic: true,
         data: {
           attack: { ability: "none", type: { value: "ranged", classification: "spell" } },
-          visibility: { requireMagic: true },
           range: feetRange("90"),
           duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["piercing"] })] },

@@ -26,13 +26,13 @@ export default class GreatOwlsShroud extends DDBEnricherData {
       noTemplate: true,
       targetType: "creature",
       targetCount: "1",
+      // the default attunement gate skips attacks, which an unattuned magic weapon can still make
+      requireMagic: true,
       data: {
         attack: { ability: "none", bonus: "5", flat: true, type: { value: "ranged", classification: "spell" } },
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "3", types: ["force"] })] },
         range: feetRange("120"),
         duration: instantDuration(),
-        // the default attunement gate skips attacks, which an unattuned magic weapon can still make
-        visibility: { requireMagic: true },
       },
     };
   }

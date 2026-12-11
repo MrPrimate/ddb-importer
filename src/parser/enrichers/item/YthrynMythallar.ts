@@ -23,9 +23,9 @@ export default class YthrynMythallar extends DDBEnricherData {
       noTemplate: true,
       targetType: "creature",
       targetCount: 1,
+      // a hazard of the globe itself, usable from an unattuned stand-in
+      requireMagic: false,
       data: {
-        // a hazard of the globe itself, usable from an unattuned stand-in
-        visibility: { requireMagic: false },
         damage: { onSave: "half" },
         duration: instantDuration(),
       },

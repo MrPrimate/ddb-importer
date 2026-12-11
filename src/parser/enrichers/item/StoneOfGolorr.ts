@@ -27,11 +27,11 @@ export default class StoneOfGolorr extends DDBEnricherData {
       noTemplate: true,
       targetType: "self",
       rangeSelf: true,
+      // the save comes as the attunement ends, so it stays visible on an unattuned stone
+      requireMagic: false,
       data: {
         save: { ability: ["wis"], dc: { calculation: "", formula: "16" } },
         duration: instantDuration(),
-        // the save comes as the attunement ends, so it stays visible on an unattuned stone
-        visibility: { requireMagic: false },
       },
     };
   }

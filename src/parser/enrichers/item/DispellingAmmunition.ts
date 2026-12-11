@@ -16,6 +16,8 @@ export default class DispellingAmmunition extends DDBEnricherData {
       targetCount: 1,
       noTemplate: true,
       noConsumeTargets: true,
+      // the official effect, and the piece's magic, go when the ammunition's magic is suppressed
+      requireMagic: true,
       data: {
         activation: {
           type: "special",
@@ -25,8 +27,6 @@ export default class DispellingAmmunition extends DDBEnricherData {
         },
         range: specialRange("The target the ammunition damaged"),
         duration: instantDuration(),
-        // the official effect, and the piece's magic, go when the ammunition's magic is suppressed
-        visibility: { requireMagic: true },
       },
     };
   }

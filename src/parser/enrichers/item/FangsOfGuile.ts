@@ -32,10 +32,10 @@ export default class FangsOfGuile extends DDBEnricherData {
       targetType: "creature",
       targetCount: 1,
       noTemplate: true,
+      // attacks skip the default attunement gate, but this one is all magic
+      requireMagic: true,
       data: {
         attack: { ability: "none", type: { value: "melee", classification: "weapon" } },
-        // attacks skip the default attunement gate, but this one is all magic
-        visibility: { requireMagic: true },
         range: feetRange("5"),
         duration: instantDuration(),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["piercing"], scalingNumber: 3 })] },

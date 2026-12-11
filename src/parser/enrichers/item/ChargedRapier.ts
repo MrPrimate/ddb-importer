@@ -16,6 +16,7 @@ export default class ChargedRapier extends WeaponProperties {
     return [
       itemActivity("Electric Charge", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         noeffect: true,
+        requireMagic: true,
         data: {
           // the item's own d20 + 9, not the wielder's attack bonus
           attack: { ability: "", bonus: "9", flat: true, type: { value: "melee", classification: "weapon" } },
@@ -29,7 +30,6 @@ export default class ChargedRapier extends WeaponProperties {
             affects: { count: "", type: "creature", choice: false, special: "" },
             template: { count: "", contiguous: false, type: "line", size: "20", width: "5", height: "", units: "ft" },
           },
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

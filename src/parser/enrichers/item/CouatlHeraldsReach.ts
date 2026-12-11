@@ -37,16 +37,16 @@ export default class CouatlHeraldsReach extends WeaponProperties {
       condition: "The pinned creature, or a creature within 5 feet of it, frees it on a success",
     });
     foundry.utils.setProperty(escape, "overrides.data.range", { value: null, units: "spec", special: "The pinned creature", override: true });
-    foundry.utils.setProperty(escape, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(escape, "overrides.midiOtherActivityCompatible", false);
     return [
       shot,
       itemProperty(CouatlHeraldsReach.PIN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], formula: "15" },
         condition: "Pinning Shot hits: on a failure the chosen limb is pinned to the target's body or an adjacent surface",
         range: { value: null, units: "spec", special: "The creature you hit" },
+        midiOtherActivityCompatible: false,
         data: {
           duration: activityDuration({ units: "minute", value: "1" }),
-          midiProperties: { otherActivityCompatible: false },
         },
       }),
       escape,

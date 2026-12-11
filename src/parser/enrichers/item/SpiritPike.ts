@@ -22,8 +22,8 @@ export default class SpiritPike extends WeaponProperties {
       itemActivity(SpiritPike.SPECTRAL, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         activationType: "bonus",
         activationCondition: "While the pike is spiritual weapon's spectral weapon: its attack. Add the spell's 1d8 Force per slot level above 2 as the situational bonus",
+        requireMagic: true,
         data: {
-          visibility: { requireMagic: true },
           attack: { ability: "spellcasting", type: { value: "melee", classification: "spell" } },
           damage: {
             includeBase: false,

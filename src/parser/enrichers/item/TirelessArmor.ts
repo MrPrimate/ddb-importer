@@ -22,7 +22,7 @@ export default class TirelessArmor extends DDBEnricherData {
     foundry.utils.setProperty(negate, "overrides.additionalConsumptionTargets", [
       { type: "attribute", target: "attributes.exhaustion", value: "1", scaling: { mode: "", formula: "" } },
     ]);
-    foundry.utils.setProperty(negate, "overrides.data.visibility", { requireMagic: true });
+    foundry.utils.setProperty(negate, "overrides.requireMagic", true);
     return [negate];
   }
 

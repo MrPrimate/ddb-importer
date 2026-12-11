@@ -21,6 +21,7 @@ export default class BeardCannon extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       noTemplate: true,
+      requireMagic: true,
       data: {
         // a flat bonus: the item is not a weapon, so dnd5e has no ability or proficiency for it
         attack: { ability: "", bonus: "@abilities.dex.mod + @prof", flat: true, type: { value: "ranged", classification: "weapon" } },
@@ -28,7 +29,6 @@ export default class BeardCannon extends DDBEnricherData {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["bludgeoning"] })],
         },
-        visibility: { requireMagic: true },
         range: activityRange({ units: "ft", value: "15", special: "Long range 30 feet" }),
         target: {
           override: true,

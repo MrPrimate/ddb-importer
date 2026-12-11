@@ -36,10 +36,10 @@ export default class Tearulai extends SwordOfSharpness {
     const parts = [DDBEnricherData.basicDamagePart({ customFormula: "20", types: ["psychic"] })];
     return itemActivity("Evil Attunement", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       activationCondition: "An evil creature that tries to attune to the sword",
+      requireMagic: false,
       data: {
         damage: { includeBase: false, parts },
         duration: instantDuration(),
-        visibility: { requireMagic: false },
       },
     }, {
       generateDamage: true,

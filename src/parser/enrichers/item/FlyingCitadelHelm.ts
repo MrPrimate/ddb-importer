@@ -19,12 +19,12 @@ export default class FlyingCitadelHelm extends DDBEnricherData {
       noConsumeTargets: true,
       targetType: "creature",
       noTemplate: true,
+      // the destroyed helm's crash happens whoever is attuned
+      requireMagic: false,
       data: {
         range: feetRange("120"),
         duration: instantDuration(),
         damage: { onSave: "half" },
-        // the destroyed helm's crash happens whoever is attuned
-        visibility: { requireMagic: false } as I5eActivity["visibility"],
       },
     };
   }

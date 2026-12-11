@@ -52,12 +52,12 @@ export default class GrimHollowAdvancedAmmunition extends DDBEnricherData {
       activationType: "special",
       activationCondition: `You hit a ${rider.creatures} with the ammunition`,
       targetType: "creature",
+      // only some creature types qualify, which midi cannot check, so it must not fire the rider
+      // on every hit with the ammunition
+      midiOtherActivityCompatible: false,
       data: {
         range: specialRange("The creature hit"),
         duration: specialDuration("Until the end of its next turn"),
-        // only some creature types qualify, which midi cannot check, so it must not fire the rider
-        // on every hit with the ammunition
-        midiProperties: { otherActivityCompatible: false },
       },
     };
   }

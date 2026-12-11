@@ -21,11 +21,11 @@ export default class ThrowingScarab extends DDBEnricherData {
       // the long range, so a range check does not refuse a throw past 20 feet
       range: ranged ? { value: "60", units: "ft" } : { value: "5", units: "ft" },
       noeffect: true,
+      requireMagic: true,
       data: {
         // a trinket's attack has no weapon proficiency of its own, and dnd5e picks Strength for a melee
         // attack and Dexterity for a ranged one; the shard is a finesse weapon, so Dexterity
         attack: { ability: "dex", bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: ranged ? "ranged" : "melee", classification: "weapon" } },
-        visibility: { requireMagic: true },
       } as Partial<I5eActivity>,
     });
   }

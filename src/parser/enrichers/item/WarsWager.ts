@@ -18,7 +18,7 @@ export default class WarsWager extends WeaponProperties {
       roll: { formula: "1d20", name: "Wager" },
     });
     // both are the wielder's choice after a hit, never midi's automatic follow-up to the attack
-    foundry.utils.setProperty(wager, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(wager, "overrides.midiOtherActivityCompatible", false);
     return [
       wager,
       itemProperty(WarsWager.RICOCHET, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
@@ -28,7 +28,8 @@ export default class WarsWager extends WeaponProperties {
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, bonus: "@abilities.str.mod + 1", types: ["slashing"] }),
         ],
         noeffect: true,
-        data: { damage: { critical: { allow: true } }, midiProperties: { otherActivityCompatible: false } } as Partial<I5eActivity>,
+        midiOtherActivityCompatible: false,
+        data: { damage: { critical: { allow: true } } } as Partial<I5eActivity>,
       }),
     ];
   }

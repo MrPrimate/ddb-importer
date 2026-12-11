@@ -22,7 +22,7 @@ export default class AxeBeakTomahawk extends WeaponProperties {
       data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     // it follows only some hits; midi would otherwise roll it on every one
-    foundry.utils.setProperty(ground, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(ground, "overrides.midiOtherActivityCompatible", false);
     return [ground];
   }
 

@@ -53,7 +53,8 @@ export default class ThunderousFlail extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["lightning"] })],
         range: { value: null, units: "spec", special: "The target hit" },
         noeffect: true,
-        data: { visibility: { requireMagic: true }, duration: instantDuration() } as Partial<I5eActivity>,
+        requireMagic: true,
+        data: { duration: instantDuration() } as Partial<I5eActivity>,
       })),
       offMidiHitPath(itemFeature("Recall the Ball", {
         activationType: "bonus",

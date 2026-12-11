@@ -61,7 +61,8 @@ export default class InstrumentOfRosesAndThorns extends DDBEnricherData {
         selfTarget: true,
         noeffect: true,
         // the attunement default would hide it from the only creatures it applies to
-        data: { ...instant, visibility: { requireMagic: false } },
+        requireMagic: false,
+        data: instant,
       }),
     ];
   }

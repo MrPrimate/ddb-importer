@@ -46,10 +46,10 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
         itemConsumeValue: "1",
         noConsumeTargets: false,
         noeffect: true,
+        // the factory's attunement gate skips attacks; the charge is the bow's magic
+        requireMagic: true,
         data: {
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["force"] })] },
-          // the factory's attunement gate skips attacks; the charge is the bow's magic
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

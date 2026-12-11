@@ -24,7 +24,7 @@ export default class MyceliaweaveArmor extends DDBEnricherData {
       effects: true,
     });
     // used once attunement has ended, which the attunement default would hide it from
-    foundry.utils.setProperty(withdrawal, "overrides.data.visibility.requireMagic", false);
+    foundry.utils.setProperty(withdrawal, "overrides.requireMagic", false);
     return [
       // the amount is half of what the healing restored, which only the roll that healed you knows
       itemHeal(MyceliaweaveArmor.BLOOM, DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["temphp"] }), {

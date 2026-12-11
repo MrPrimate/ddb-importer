@@ -23,6 +23,7 @@ export default class BandolierOfTheElements extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       noTemplate: true,
+      requireMagic: true,
       data: {
         // a flat bonus: the item is not a weapon, so dnd5e has no ability or proficiency for it
         attack: { ability: "", bonus: "@abilities.dex.mod + @prof", flat: true, type: { value: "ranged", classification: "weapon" } },
@@ -33,7 +34,6 @@ export default class BandolierOfTheElements extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["acid", "cold", "fire", "lightning", "poison", "thunder"] }),
           ],
         },
-        visibility: { requireMagic: true },
         range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
         target: {
           override: true,

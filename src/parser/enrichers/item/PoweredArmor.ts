@@ -71,14 +71,14 @@ export default class PoweredArmor extends DDBEnricherData {
       }),
       this.#power("Arm Laser", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         allowCritical: true,
+        // dnd5e leaves attacks visible without requireMagic; the armor's powers need attunement
+        requireMagic: true,
         data: {
           attack: { ability: "none", bonus: "8", flat: true, type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: false, parts: laser },
           range: feetRange("120"),
           target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: {} },
           duration: instantDuration(),
-          // dnd5e leaves attacks visible without requireMagic; the armor's powers need attunement
-          visibility: { requireMagic: true },
         },
       }, {
         generateAttack: true,

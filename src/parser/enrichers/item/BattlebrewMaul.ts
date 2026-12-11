@@ -32,7 +32,7 @@ export default class BattlebrewMaul extends WeaponProperties {
     ];
     // neither follows every hit; midi would otherwise roll them on each one
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     foundry.utils.setProperty(activities[0], "overrides.allowCritical", true);
     return activities;

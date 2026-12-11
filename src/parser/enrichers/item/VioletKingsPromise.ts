@@ -39,7 +39,8 @@ export default class VioletKingsPromise extends DDBEnricherData {
         charges: "2",
         noeffect: false,
         // midi would otherwise offer the decree after a rapier attack
-        data: { ...instant, midiProperties: { otherActivityCompatible: false } } as Partial<I5eActivity>,
+        midiOtherActivityCompatible: false,
+        data: instant,
       },
     );
     // one die per level of the healing spell, at no extra charge: the charge target does not scale
@@ -72,7 +73,8 @@ export default class VioletKingsPromise extends DDBEnricherData {
         targetCount: "2",
         range: { value: null, units: "spec", special: "The spell's target and a creature within 10 feet of it" },
         charges: "2",
-        data: { ...instant, damage: { critical: { allow: false } }, midiProperties: { otherActivityCompatible: false } } as Partial<I5eActivity>,
+        midiOtherActivityCompatible: false,
+        data: { ...instant, damage: { critical: { allow: false } } } as Partial<I5eActivity>,
       }),
       overrule,
     ];

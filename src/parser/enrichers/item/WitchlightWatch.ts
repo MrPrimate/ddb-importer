@@ -46,7 +46,7 @@ export default class WitchlightWatch extends DDBEnricherData {
       condition: "The open watch glows with a faint golden light; remove the effect when you close it",
       effects: true,
     });
-    return { ...open, overrides: { ...open.overrides, data: { ...open.overrides?.data, visibility: { requireMagic: false } } } };
+    return { ...open, overrides: { ...open.overrides, requireMagic: false } };
   }
 
   override get effects(): IDDBEffectHint[] {

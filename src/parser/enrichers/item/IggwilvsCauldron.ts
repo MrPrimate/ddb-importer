@@ -44,9 +44,9 @@ export default class IggwilvsCauldron extends SRDSummonItem {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
+      // made as the creature attunes, so usable before the item is attuned
+      requireMagic: false,
       data: {
-        // made as the creature attunes, so usable before the item is attuned
-        visibility: { requireMagic: false },
         duration: permanentDuration(),
         save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
         damage: { onSave: "none", parts: [] },

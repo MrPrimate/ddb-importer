@@ -147,7 +147,7 @@ describe("small partner books item pass, first set (2026-12-06)", () => {
     expect(keys(blade)).toEqual(["name={} (Blade Charm)", "system.properties=mgc", "system.attunement=required", "system.magicalBonus=2"]);
     expect(blade.effects[0].changes.at(-1).type).toBe("upgrade");
     // the charm needs no attunement of its own, so it can be attached
-    expect(blade.activity.data.visibility).toEqual({ requireMagic: false });
+    expect(blade.activity.requireMagic).toBe(false);
     expect(blade.override).toEqual({ data: { "system.attunement": "" } });
     const bolt = charm("Lightning Bolt Weapon Charm").effects[0].changes;
     expect(bolt.map((change: any) => change.key)).toEqual(expect.arrayContaining(["system.damage.base.types", "activities[attack].damage.parts"]));
@@ -185,7 +185,7 @@ describe("small partner books item pass, first set (2026-12-06)", () => {
   });
 
   it("lets the carving and Reaper's Ammunition be used before attunement and spends the ammunition's use", () => {
-    expect(named(ItemEnrichers.SacrificialBrand, "Drawn Sacrificial Brand", 249).activity.data.visibility).toEqual({ requireMagic: false });
+    expect(named(ItemEnrichers.SacrificialBrand, "Drawn Sacrificial Brand", 249).activity.requireMagic).toBe(false);
     const reaper = named(ItemEnrichers.ReapersAmmunition, "Reaper's Ammunition", 281);
     expect(reaper.override.uses).toMatchObject({ max: "1" });
     expect(reaper.activity).toMatchObject({ addItemConsume: true, itemConsumeValue: "1" });
@@ -576,7 +576,7 @@ describe("small partner books item pass, third set (2026-12-06)", () => {
       .toMatchObject({ expiry: "targetEnd" });
     // attacks skip the default attunement gate
     for (const [Enricher, name] of [[ItemEnrichers.FangsOfGuile, "Fangs of Guile"], [ItemEnrichers.RingOfTheSkyHunter, "Ring of the Sky Hunter"]] as const) {
-      expect(named(Enricher, name, 158).activity.data.visibility).toEqual({ requireMagic: true });
+      expect(named(Enricher, name, 158).activity.requireMagic).toBe(true);
     }
   });
 
@@ -859,10 +859,10 @@ describe("small partner books item pass, fifth set (2026-12-06)", () => {
   });
 
   it("keeps the first review's fixes: wind rip's ability, attunement gates and the tier dice", () => {
-    const bokken = (name: string) => named(ItemEnrichers.BonzesBokkenWindRipper, name, 224, {}, "weapon").additionalActivities[0].overrides.data;
-    expect(bokken("Bonze's Bokken, Wind Ripper Rapier (Rare)").attack.ability).toBe("dex");
-    expect(bokken("Bonze's Bokken, Wind Ripper Greatsword (Rare)").attack.ability).toBe("str");
-    expect(bokken("Bonze's Bokken, Wind Ripper Greatsword (Rare)").visibility.requireMagic).toBe(true);
+    const bokken = (name: string) => named(ItemEnrichers.BonzesBokkenWindRipper, name, 224, {}, "weapon").additionalActivities[0].overrides;
+    expect(bokken("Bonze's Bokken, Wind Ripper Rapier (Rare)").data.attack.ability).toBe("dex");
+    expect(bokken("Bonze's Bokken, Wind Ripper Greatsword (Rare)").data.attack.ability).toBe("str");
+    expect(bokken("Bonze's Bokken, Wind Ripper Greatsword (Rare)").requireMagic).toBe(true);
     const vines = named(ItemEnrichers.OvergrownBarkshield, "Overgrown Barkshield (Rare)", 224).additionalActivities[0];
     expect(hintRequireMagic(vines)).toBe(true);
     const tentacles = named(ItemEnrichers.ViscousSymbiote, "Viscous Symbiote (Legendary)", 224).additionalActivities[2];
@@ -1405,7 +1405,7 @@ describe("small partner books item pass, ninth set (2026-12-06)", () => {
     expect(damage("Arrow, Ranging")).toBeUndefined();
     const blessed = gh(ItemEnrichers.GrimHollowAdvancedAmmunition, "Arrow, Blessed");
     expect(blessed.activity.name).toBe("Blessed Ammunition: Hit");
-    expect(blessed.activity.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(blessed.activity.midiOtherActivityCompatible).toBe(false);
     expect(blessed.effects.map((hint: any) => [hint.name, hint.options.expiry])).toEqual([
       ["Blessed Ammunition: Slowed", "targetEnd"], ["Blessed Ammunition: No Reactions", "targetStart"],
     ]);
@@ -1584,7 +1584,7 @@ describe("small partner books item pass, ninth set (2026-12-06)", () => {
     expect(concealed.effects[0].ac5eChanges[0].value).toContain("optin");
     expect(names(concealed)).toEqual(["Concealed Blade Strike"]);
     expect(concealed.additionalActivities[0].overrides.data.attack.bonus).toBe("@attributes.prof - @item.prof.flat");
-    expect(concealed.activity.data.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(concealed.activity.midiOtherActivityCompatible).toBe(false);
   });
 
   it("gates the attuned-only dice of the crimson blades and the giant femur club", async () => {
@@ -1641,7 +1641,7 @@ describe("small partner books item pass, ninth set (2026-12-06)", () => {
     expect(manual.effects[2].options.disabled).toBe(true);
     expect(mod(ItemEnrichers.ManualOfOccultAnatomy, "Manual of Occult Anatomy").effects).toEqual([]);
     const armor = mod(ItemEnrichers.InexhaustibleArmor, "Inexhaustible Chain Mail", "armor");
-    expect([armor.type, armor.activity.activationType, armor.activity.data.visibility.requireMagic]).toEqual(["heal", "special", true]);
+    expect([armor.type, armor.activity.activationType, armor.activity.requireMagic]).toEqual(["heal", "special", true]);
     expect(mod(ItemEnrichers.ScrollOfSpellPower, "Scroll of Spell Power", "scroll").activity.addItemConsume).toBe(true);
     expect(names(mod(ItemEnrichers.ScythedArmBlades, "Scythed Arm Blades", "weapon"))).toEqual(["Nick (Paired Blades)"]);
     const stew = mod(ItemEnrichers.DrakkenheimConditionItem, "Everhot Stew Pot");
@@ -2340,7 +2340,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 2 (2026-12-07)", (
     expect(ob(ItemEnrichers.InvisibleTonic, "Invisible Tonic").activity).toMatchObject({ targetType: "object", targetCount: "1", data: { duration: { units: "perm" } } });
     expect(ob(ItemEnrichers.IllusionInABottle, "Illusion in a Bottle").activity.data.target.template).toMatchObject({ type: "cube", size: "20" });
     const gametoy = ob(ItemEnrichers.Gametoy, "Gametoy");
-    expect(gametoy.activity.data.visibility).toEqual({ requireMagic: false });
+    expect(gametoy.activity.requireMagic).toBe(false);
     const gametoyData = { system: {} as Record<string, any> };
     gametoy.override.func({ enricher: { data: gametoyData } });
     expect(gametoyData.system.attunement).toBe("required");

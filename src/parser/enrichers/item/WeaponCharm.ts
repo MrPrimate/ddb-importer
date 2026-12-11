@@ -43,9 +43,9 @@ export default class WeaponCharm extends DDBEnricherData {
       activationCondition: "Attach the charm to a weapon, usually on its pommel; the same action removes it (delete the enchantment). The weapon becomes magical and requires attunement, and an already magic weapon must be attuned again (unattune it), before the charm's benefits apply. A weapon can have only one charm. On a firearm, whose damage is on its attack rather than the weapon, the Blade's damage bonus and the Flame or Lightning Bolt damage type are by hand",
       overrideActivation: true,
       noConsumeTargets: true,
+      // the charm itself needs no attunement: the weapon it is attached to does
+      requireMagic: false,
       data: {
-        // the charm itself needs no attunement: the weapon it is attached to does
-        visibility: { requireMagic: false },
         restrictions: { type: "weapon", allowMagical: true },
         range: touchRange(),
         duration: permanentDuration(),

@@ -51,9 +51,9 @@ export default class SpikedShield extends DDBEnricherData {
           rangeType: "ft",
           rangeValue: 5,
           noConsumeTargets: true,
+          // an attack is exempt from the attunement gate other enricher activities get
+          requireMagic: true,
           data: {
-            // an attack is exempt from the attunement gate other enricher activities get
-            visibility: { requireMagic: true },
             attack: { ability: "str", type: { value: "melee", classification: "weapon" } },
             damage: {
               includeBase: false,

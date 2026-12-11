@@ -79,12 +79,12 @@ export default class RedQueensBurden extends WeaponProperties {
       itemActivity("Pillar Strike", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         activationType: "reaction",
         activationCondition: "While an unyielding pillar: a creature within 10 feet of you makes an attack against you or another target. A hit forces the Pillar Hold save",
+        requireMagic: true,
         data: {
           attack: { type: { value: "melee", classification: "weapon" } },
           // the fire comes from the damage enchantment, as on every glaive attack
           damage: { includeBase: true, parts: [] },
           duration: instantDuration(),
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
         targetType: "creature",
         targetCount: "1",

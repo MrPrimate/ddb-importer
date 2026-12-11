@@ -55,7 +55,7 @@ export default class WindAndWhirl extends WeaponProperties {
     }
     // none follows a scimitar hit; midi would otherwise run one on each
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     return activities;
   }

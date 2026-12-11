@@ -18,10 +18,10 @@ export default class LocketOfTheStolenHeart extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
+      // the curse outlasts the attunement
+      requireMagic: false,
       data: {
         duration: instantDuration(),
-        // the curse outlasts the attunement
-        visibility: { requireMagic: false },
       },
     };
   }

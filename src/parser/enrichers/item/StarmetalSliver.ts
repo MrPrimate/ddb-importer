@@ -21,7 +21,7 @@ export default class StarmetalSliver extends DDBEnricherData {
       condition: `${orbit}, you are hit by a ranged weapon attack: the damage is reduced, and at 0 the missile stops and falls at your feet`,
       roll: { formula: "1d10 + 4", name: "Damage Reduction" },
     });
-    foundry.utils.setProperty(ward, "overrides.data.visibility.requireMagic", true);
+    foundry.utils.setProperty(ward, "overrides.requireMagic", true);
     return [
       itemFeature("Toss into Orbit", {
         activationType: "action",
@@ -42,12 +42,12 @@ export default class StarmetalSliver extends DDBEnricherData {
           noConsumeTargets: true,
           noeffect: true,
           allowCritical: true,
+          requireMagic: true,
           data: {
             attack: { type: { value: "melee", classification: "weapon" } },
             damage: { includeBase: true, parts: [] },
             range: { override: true, value: "10", long: null, units: "ft", special: "" },
             duration: instantDuration(),
-            visibility: { requireMagic: true },
           },
         },
       },

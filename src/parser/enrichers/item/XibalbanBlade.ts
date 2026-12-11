@@ -32,7 +32,7 @@ export default class XibalbanBlade extends WeaponProperties {
       data: { duration: instantDuration() },
     });
     // it follows only some hits; midi would otherwise roll it against constructs, plants and undead
-    foundry.utils.setProperty(drinker, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(drinker, "overrides.midiOtherActivityCompatible", false);
     foundry.utils.setProperty(drinker, "overrides.allowCritical", true);
     return [drinker];
   }

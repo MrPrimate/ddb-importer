@@ -45,6 +45,8 @@ export default class LavaCrucible extends DDBEnricherData {
         condition: "While holding the crucible: speak the command word to fill it with lava, harmless to you; another bonus action and the command word empty it harmlessly",
       }),
       itemActivity("Lava Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+        // the attack is the crucible's magic; dnd5e leaves attacks visible without attunement
+        requireMagic: true,
         data: {
           attack: { ability: "none", bonus: "11", flat: true, type: { value: "melee", classification: "weapon" } },
           damage: {
@@ -52,8 +54,6 @@ export default class LavaCrucible extends DDBEnricherData {
             parts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 10, types: ["fire"] })],
           },
           duration: instantDuration(),
-          // the attack is the crucible's magic; dnd5e leaves attacks visible without attunement
-          visibility: { requireMagic: true },
         },
       }, {
         generateAttack: true,

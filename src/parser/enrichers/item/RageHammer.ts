@@ -34,9 +34,9 @@ export default class RageHammer extends WeaponProperties {
       overrides: {
         noeffect: true,
         addActivityConsume: true,
+        requireMagic: true,
         data: {
           uses: limitedUses({ max: "1", period: "sr" }),
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       },
     }];

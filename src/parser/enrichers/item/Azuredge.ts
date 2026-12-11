@@ -43,13 +43,13 @@ export default class Azuredge extends DDBEnricherData {
         itemConsumeValue: "1",
         noeffect: true,
         allowCritical: true,
+        // the charges only work for the attuned wielder
+        requireMagic: true,
         data: {
           attack: { type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: true, parts: [] },
           range: activityRange({ units: "ft", value: "60", special: "Long range 180 feet" }),
           duration: instantDuration(),
-          // the charges only work for the attuned wielder
-          visibility: { requireMagic: true },
         },
       },
     };

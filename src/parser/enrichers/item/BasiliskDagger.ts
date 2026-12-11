@@ -22,7 +22,7 @@ export default class BasiliskDagger extends WeaponProperties {
       data: { duration: specialDuration("Until the end of your next turn") },
     });
     // it follows only a natural 20; midi would otherwise roll it on every hit
-    foundry.utils.setProperty(strike, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(strike, "overrides.midiOtherActivityCompatible", false);
     return [strike];
   }
 

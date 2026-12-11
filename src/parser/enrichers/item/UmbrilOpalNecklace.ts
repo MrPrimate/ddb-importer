@@ -9,7 +9,7 @@ export default class UmbrilOpalNecklace extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     // an effects-only enricher skips the factory's attunement visibility on the parsed utility
-    return { data: { visibility: { requireMagic: true } } };
+    return { requireMagic: true };
   }
 
   override get effects(): IDDBEffectHint[] {

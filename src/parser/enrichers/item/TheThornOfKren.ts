@@ -19,7 +19,7 @@ export default class TheThornOfKren extends DDBEnricherData {
     const dc = foundry.utils.getProperty(this.ddbEnricher.originalActivity ?? {}, "save.dc.formula");
     if (String(dc) !== "18") return null;
     return {
-      data: { visibility: { requireMagic: false } },
+      requireMagic: false,
     };
   }
 

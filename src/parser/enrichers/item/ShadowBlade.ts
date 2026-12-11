@@ -19,7 +19,7 @@ export default class ShadowBlade extends WeaponProperties {
       condition: "You miss with a melee attack made with the blade: reroll the attack roll and use the new result",
       charges: "1",
     });
-    foundry.utils.setProperty(elusive, "overrides.data.visibility", { requireMagic: true });
+    foundry.utils.setProperty(elusive, "overrides.requireMagic", true);
     return [elusive];
   }
 

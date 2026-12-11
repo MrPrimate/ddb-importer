@@ -33,7 +33,7 @@ export default class BowOfMindThievery extends WeaponProperties {
     ];
     // neither follows every hit; midi would otherwise roll the save on each one
     for (const activity of activities) {
-      foundry.utils.setProperty(activity, "overrides.data.midiProperties", { otherActivityCompatible: false });
+      foundry.utils.setProperty(activity, "overrides.midiOtherActivityCompatible", false);
     }
     return activities;
   }

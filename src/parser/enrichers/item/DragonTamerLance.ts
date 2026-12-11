@@ -35,9 +35,9 @@ export default class DragonTamerLance extends WeaponProperties {
         save: { ability: ["wis"], formula: "17" },
         condition: "A Dragon you hit with Draconic Charge",
         range: { value: null, units: "spec", special: "The Dragon you hit" },
+        midiOtherActivityCompatible: false,
         data: {
           duration: instantDuration(),
-          midiProperties: { otherActivityCompatible: false },
         },
       }),
     ];

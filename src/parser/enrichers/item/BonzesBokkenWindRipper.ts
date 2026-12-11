@@ -51,9 +51,9 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
         condition: `Replace an attack of your Attack action with the sword: 30 feet, or 60 with Disadvantage. On a critical hit against a creature, it is Deafened until the end of its next turn; the wind rip can be heard 100 feet away${this.windRipAbility === "dex" ? ". A finesse sword: set the attack's ability to Strength if you use Strength with the sword" : ""}`,
         range: { value: "60", units: "ft", special: "" },
         noeffect: true,
+        requireMagic: true,
         data: {
           attack: { ability: this.windRipAbility, type: { value: "ranged", classification: "spell" } },
-          visibility: { requireMagic: true },
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

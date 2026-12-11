@@ -16,6 +16,7 @@ export default class FrostGiantFork extends WeaponProperties {
     return [
       itemActivity("Giant Bite", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         activationType: "bonus",
+        requireMagic: true,
         data: {
           attack: {
             ability: "",
@@ -23,7 +24,6 @@ export default class FrostGiantFork extends WeaponProperties {
             flat: true,
             type: { value: "melee", classification: "weapon" },
           },
-          visibility: { requireMagic: true },
           damage: {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@abilities.str.mod", type: "piercing" })],

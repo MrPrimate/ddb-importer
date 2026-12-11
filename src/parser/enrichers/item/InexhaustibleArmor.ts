@@ -23,11 +23,11 @@ export default class InexhaustibleArmor extends DDBEnricherData {
       overrideActivation: true,
       targetType: "self",
       noTemplate: true,
+      requireMagic: true,
       data: {
         range: selfRange(),
         duration: instantDuration(),
         healing: DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "healing" }),
-        visibility: { requireMagic: true } as I5eActivity["visibility"],
       },
     };
   }

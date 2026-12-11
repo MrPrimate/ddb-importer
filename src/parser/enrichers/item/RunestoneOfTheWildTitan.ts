@@ -56,10 +56,10 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
     if (this.veryRare) {
       activities.push(
         itemActivity(RunestoneOfTheWildTitan.THROW, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+          // DDB's parse makes no attack, so the importer's attuned-only rule doesn't reach this one
+          requireMagic: true,
           data: {
             attack: { ability: "str", bonus: "", flat: false, type: { value: "ranged", classification: "weapon" } },
-            // DDB's parse makes no attack, so the importer's attuned-only rule doesn't reach this one
-            visibility: { requireMagic: true },
             damage: {
               includeBase: false,
               parts: [DDBEnricherData.basicDamagePart({ number: this.legendary ? 3 : 2, denomination: 10, bonus: "@mod", types: ["bludgeoning"] })],

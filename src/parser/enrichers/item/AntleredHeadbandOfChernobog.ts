@@ -37,8 +37,8 @@ export default class AntleredHeadbandOfChernobog extends DDBEnricherData {
         save: { ability: ["cha"], formula: "15" },
         condition: "You moved at least 15 feet in a straight line before dealing damage to the creature with the antlers",
         range: { value: null, units: "spec", special: "The creature you damaged" },
+        requireMagic: true,
         data: {
-          visibility: { requireMagic: true },
           duration: activityDuration({ units: "minute", value: "1" }),
         } as Partial<I5eActivity>,
       }),

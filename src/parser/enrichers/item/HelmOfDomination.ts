@@ -18,9 +18,9 @@ export default class HelmOfDomination extends DDBEnricherData {
       activationCondition: "When you attune to the helm: a success deals the damage, a failure gives the Lich King your body",
       targetType: "self",
       noConsumeTargets: true,
+      // made as the creature attunes, so usable before the item is attuned
+      requireMagic: false,
       data: {
-        // made as the creature attunes, so usable before the item is attuned
-        visibility: { requireMagic: false },
         save: { ability: ["cha"], dc: { calculation: "", formula: "18" } },
         damage: {
           onSave: "full",

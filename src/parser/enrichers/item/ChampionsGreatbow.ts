@@ -23,13 +23,13 @@ export default class ChampionsGreatbow extends WeaponProperties {
     return [
       itemActivity("Fire a Javelin or Spear", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         noeffect: true,
+        requireMagic: true,
         data: {
           damage: {
             includeBase: true,
             parts: [DDBEnricherData.basicDamagePart({ customFormula: "@abilities.str.mod", types: ["piercing"] })],
           },
           range: { value: range.value, units: "ft", special: `Long range ${range.long} feet`, override: true },
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

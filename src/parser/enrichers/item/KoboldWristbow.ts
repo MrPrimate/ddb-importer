@@ -22,10 +22,10 @@ export default class KoboldWristbow extends DDBEnricherData {
       activationCondition: KoboldWristbow.RELOAD_CONDITION,
       addItemConsume: true,
       itemConsumeValue: "-@item.uses.spent",
+      // loading needs a free hand, not the attunement the default visibility would require
+      requireMagic: false,
       data: {
         duration: instantDuration(),
-        // loading needs a free hand, not the attunement the default visibility would require
-        visibility: { requireMagic: false },
       } as Partial<I5eActivity>,
     });
     return [
@@ -39,7 +39,7 @@ export default class KoboldWristbow extends DDBEnricherData {
           overrideActivation: true,
           addItemConsume: true,
           // the mental command is the attuned property; the plain shot is not
-          data: { visibility: { requireMagic: true } } as Partial<I5eActivity>,
+          requireMagic: true,
         },
       },
       reload("Reload (Action)", "action"),

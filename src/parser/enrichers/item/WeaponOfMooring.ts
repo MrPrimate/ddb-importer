@@ -22,7 +22,7 @@ export default class WeaponOfMooring extends WeaponProperties {
       effects: true,
     });
     // it follows only some hits; midi would otherwise apply it on every one
-    foundry.utils.setProperty(moor, "overrides.data.midiProperties", { otherActivityCompatible: false });
+    foundry.utils.setProperty(moor, "overrides.midiOtherActivityCompatible", false);
     return [moor];
   }
 

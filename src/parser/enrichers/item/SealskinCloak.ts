@@ -32,6 +32,7 @@ export default class SealskinCloak extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemActivity("Seal Bite", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
+        requireMagic: true,
         data: {
           attack: { ability: "str", type: { value: "melee", classification: "weapon" } },
           damage: {
@@ -39,7 +40,6 @@ export default class SealskinCloak extends DDBEnricherData {
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod", types: ["piercing"] })],
           },
           duration: instantDuration(),
-          visibility: { requireMagic: true },
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "While in seal form" },

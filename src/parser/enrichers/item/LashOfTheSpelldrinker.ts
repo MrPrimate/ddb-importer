@@ -41,7 +41,8 @@ export default class LashOfTheSpelldrinker extends DDBEnricherData {
   static attack(name: string, activationType: TActivationCost, condition: string, spellcasting: boolean): IDDBAdditionalActivity {
     return itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
       // the factory leaves attacks visible unattuned, as weapon swings; these are the whip's magic
-      data: { damage: { includeBase: true, parts: [] }, visibility: { requireMagic: true } },
+      requireMagic: true,
+      data: { damage: { includeBase: true, parts: [] } },
     }, {
       generateAttack: true,
       generateRange: false,

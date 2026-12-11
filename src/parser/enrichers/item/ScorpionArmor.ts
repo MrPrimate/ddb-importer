@@ -28,11 +28,11 @@ export default class ScorpionArmor extends DDBEnricherData {
       damageParts: [
         DDBEnricherData.basicDamagePart({ number: 10, denomination: 10, bonus: "45", types: ["poison"] }),
       ],
+      // the first donning, which the curse punishes, comes before attunement
+      requireMagic: false,
       data: {
         save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
         damage: { onSave: "half" },
-        // the first donning, which the curse punishes, comes before attunement
-        visibility: { requireMagic: false },
         duration: instantDuration(),
         target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
       },

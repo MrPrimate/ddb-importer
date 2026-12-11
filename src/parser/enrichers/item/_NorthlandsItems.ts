@@ -26,7 +26,6 @@ export function wornMeleeAttack(
     attack: { ability, bonus: ACTOR_PROF_ATTACK_BONUS, flat: false, type: { value: "melee", classification: "weapon" } },
     damage: { includeBase: false, parts: damageParts },
     duration: instantDuration(),
-    visibility: { requireMagic: true },
   };
   if (period) data.uses = { spent: 0, max: "1", recovery: [{ period, type: "recoverAll", formula: "" }] };
   return {
@@ -51,6 +50,7 @@ export function wornMeleeAttack(
       ...(charges ? { itemConsumeValue: charges } : {}),
       allowCritical: true,
       noeffect: true,
+      requireMagic: true,
       data,
     },
   };

@@ -64,7 +64,7 @@ export default class SundersludgeNet extends DDBEnricherData {
     ];
     // only the acid needs attunement: throwing the net and escaping it work on any net
     for (const activity of activities.slice(0, 2)) {
-      foundry.utils.setProperty(activity, "overrides.data.visibility.requireMagic", false);
+      foundry.utils.setProperty(activity, "overrides.requireMagic", false);
     }
     return activities;
   }

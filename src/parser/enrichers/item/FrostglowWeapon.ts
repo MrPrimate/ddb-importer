@@ -35,9 +35,9 @@ export default class FrostglowWeapon extends DDBEnricherData {
         template: { type: "radius", size: "30" },
         range: { value: null, units: "self" },
         charges: "1",
+        requireMagic: true,
         data: {
           duration: activityDuration({ units: "round", value: "1" }),
-          visibility: { requireMagic: true },
         },
       }),
     ];

@@ -51,7 +51,8 @@ export default class EternalSlayer extends WeaponProperties {
           noConsumeTargets: true,
           noeffect: true,
           // the factory leaves attacks visible unattuned, as weapon swings; this one is the sword's magic
-          data: { damage: { includeBase: true, parts }, visibility: { requireMagic: true } } as Partial<I5eActivity>,
+          requireMagic: true,
+          data: { damage: { includeBase: true, parts } } as Partial<I5eActivity>,
         },
       },
       wooden,

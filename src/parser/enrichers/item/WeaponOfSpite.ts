@@ -48,9 +48,9 @@ export default class WeaponOfSpite extends WeaponProperties {
       overrides: {
         noConsumeTargets: true,
         noeffect: true,
+        // the importer leaves attacks visible unattuned; this one is the weapon's magic
+        requireMagic: true,
         data: {
-          // the importer leaves attacks visible unattuned; this one is the weapon's magic
-          visibility: { requireMagic: true },
           attack: { bonus: "1" },
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ bonus: "1" })] },
         },

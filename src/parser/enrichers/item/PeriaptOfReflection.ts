@@ -39,7 +39,7 @@ export default class PeriaptOfReflection extends DDBEnricherData {
       data: { duration: instantDuration() },
     });
     // the curse persists even if you aren't wearing (or attuned to) the necklace
-    foundry.utils.setProperty(curse, "overrides.data.visibility.requireMagic", false);
+    foundry.utils.setProperty(curse, "overrides.requireMagic", false);
     return [curse];
   }
 

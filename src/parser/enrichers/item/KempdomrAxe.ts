@@ -31,8 +31,8 @@ export default class KempdomrAxe extends WeaponProperties {
       range: { value: null, units: "spec", special: "The creature hit" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 8, type: "force" })],
       charges: "1",
+      requireMagic: true,
       data: {
-        visibility: { requireMagic: true },
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     });

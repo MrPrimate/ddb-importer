@@ -31,12 +31,12 @@ export default class MementoOfTheShapeless extends WeaponProperties {
       itemActivity("Pseuperpod", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         noConsumeTargets: false,
         addActivityConsume: true,
+        requireMagic: true,
         data: {
           // includeBase false skips dnd5e's magic bonus, so the part carries the weapon's +2
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 8, bonus: "2", type: "bludgeoning" })] },
           range: feetRange("30"),
           uses: limitedUses({ max: "1" }),
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

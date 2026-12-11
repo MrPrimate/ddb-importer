@@ -32,7 +32,6 @@ export default class PrismaticSteel extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const attuned = { visibility: { requireMagic: true } };
     if (this.isWeapon) {
       const banish = itemFeature("Bifrost Banishment", {
         condition: "You hit a creature that is outside its home plane with a melee attack: it is banished to its home plane for 1 round, or indefinitely on a Critical Hit (though it can leave of its own accord)",
@@ -44,7 +43,7 @@ export default class PrismaticSteel extends DDBEnricherData {
         activationType: "bonus",
         condition: "While attuned: the weapon flies to your empty hand, even from another plane of existence",
       });
-      foundry.utils.setProperty(summon, "overrides.data.visibility", attuned.visibility);
+      foundry.utils.setProperty(summon, "overrides.requireMagic", true);
       return [banish, summon, ...thrownDamageAttack(this)];
     }
     if (this.isArmor) {
@@ -53,7 +52,7 @@ export default class PrismaticSteel extends DDBEnricherData {
         condition: "While attuned: teleport the armor onto or off of your body, even from another plane of existence; taken off, it appears in an adjacent space",
         period: "dawn",
       });
-      foundry.utils.setProperty(teleport, "overrides.data.visibility", attuned.visibility);
+      foundry.utils.setProperty(teleport, "overrides.requireMagic", true);
       return [teleport];
     }
     return [];

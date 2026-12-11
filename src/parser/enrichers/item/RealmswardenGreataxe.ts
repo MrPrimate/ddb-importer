@@ -21,12 +21,12 @@ export default class RealmswardenGreataxe extends WeaponProperties {
       itemActivity("Realmswarden Strike", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         activationType: "action",
         activationCondition: "An attack with the axe against an aberration or Undead",
+        // the axe's magic: the plain attack stays usable unattuned
+        requireMagic: true,
         data: {
           attack: { type: { value: "melee", classification: "weapon" } },
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: ["radiant"] })] },
           duration: instantDuration(),
-          // the axe's magic: the plain attack stays usable unattuned
-          visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
         targetType: "creature",
         targetCount: "1",

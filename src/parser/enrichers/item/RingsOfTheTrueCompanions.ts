@@ -22,10 +22,10 @@ export default class RingsOfTheTrueCompanions extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       addActivityConsume: true,
+      // the text grants it to unattuned wearers
+      requireMagic: false,
       data: {
         uses: limitedUses({ max: "1", period: "dawn" }),
-        // the text grants it to unattuned wearers
-        visibility: { requireMagic: false },
         range: specialRange("A creature you can see"),
         target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "A creature wearing one of the rings" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
         duration: instantDuration(),
