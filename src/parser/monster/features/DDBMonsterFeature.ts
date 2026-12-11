@@ -243,9 +243,11 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
 
   /**
    * Targets a text chooses ("targets one humanoid", "touches one willing creature", "touches another
-   * creature", "chooses one humanoid", "targets up to three creatures", the 2024 "DC 13, one
-   * Humanoid"): the most it can pick, and whether they are creatures. "One or more" is a choice
-   * with no maximum, so its count stays open.
+   * creature", "chooses one humanoid", "targets up to three creatures", "while targeting up to five
+   * creatures", the 2024 "DC 13, one Humanoid"): the most it can pick, and whether they are
+   * creatures. "One or more" is a choice with no maximum, so its count stays open. "Targeting" counts
+   * only before "up to": "targeting one to three creatures" (Gauth) is a range of counts, and
+   * "each ray targeting one creature" is one per ray.
    */
   static chosenTargets(text: string): { count: string; creature: boolean } | null {
     const words = DICTIONARY.numbers.filter((entry) => !entry.natural.includes(" ") && entry.natural !== "a");
@@ -254,7 +256,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // creature"
     const creatureTypes = Object.keys(CONFIG.DND5E?.creatureTypes ?? {});
     const nouns = ["creature", "target", "humanoid", "ally", "enemy", ...creatureTypes];
-    const candidates = [...text.matchAll(new RegExp(`\\b(targets|can target|touches|chooses|DC \\d+,) (?:up to )?(${word}|another)(?: or (${word}|more))?\\b((?: [\\w-]+){1,5})`, "gi"))]
+    const candidates = [...text.matchAll(new RegExp(`\\b(targets|can target|touches|chooses|targeting(?= up to )|DC \\d+,) (?:up to )?(${word}|another)(?: or (${word}|more))?\\b((?: [\\w-]+){1,5})`, "gi"))]
       .map((match) => {
         const most = (match[3] ?? match[2]).toLowerCase();
         const count = most === "another" ? 1 : words.find((entry) => entry.natural === most)?.num;

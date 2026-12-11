@@ -503,6 +503,11 @@ describe("DDBMonsterFeature.prototype.getTarget", () => {
     expect(DDBMonsterFeature.chosenTargets("The test priest touches another creature, which regains 8 hit points, then targets one object within 30 feet of it.")).toEqual({ count: "1", creature: true });
   });
 
+  it("reads 'targeting up to N creatures' as a chosen count, but not 'targeting one to three'", () => {
+    expect(DDBMonsterFeature.chosenTargets("The test bard recites a verse while targeting up to four creatures within 30 feet of it that it can see.")).toEqual({ count: "4", creature: true });
+    expect(DDBMonsterFeature.chosenTargets("The test eye shoots two rays at random, targeting one to three creatures it can see within 60 feet of it.")).toBeNull();
+  });
+
   it("lets a counted choice outweigh 'another' in a trigger", () => {
     expect(DDBMonsterFeature.chosenTargets("When an enemy targets another creature, the test guardian chooses two creatures within 30 feet.")?.count).toBe("2");
   });
