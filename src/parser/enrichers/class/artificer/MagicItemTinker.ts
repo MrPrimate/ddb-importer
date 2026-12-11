@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Generic from "../Generic";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * 2024: three Replicate Magic Item options from DDB's actions. Drain Magic Item is once per long
@@ -10,11 +11,10 @@ export default class MagicItemTinker extends Generic {
 
   static oncePerLongRest(): IDDBActivityData["data"] {
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        period: "lr",
+      }),
     };
   }
 
@@ -63,11 +63,10 @@ export default class MagicItemTinker extends Generic {
   override get override(): IDDBOverrideData | null {
     if (this.is2014) return null;
     return {
-      uses: {
+      uses: limitedUses({
         max: "",
         spent: null,
-        recovery: [],
-      },
+      }),
     };
   }
 

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 export default class HuntersPrey extends DDBEnricherData {
 
@@ -51,13 +51,11 @@ export default class HuntersPrey extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          { period: "sr", type: "recoverAll", formula: undefined },
-        ],
-      },
+        spent: null,
+        period: "sr",
+      }),
       retainOriginalConsumption: true,
       retainUseSpent: true,
       descriptionSuffix: `

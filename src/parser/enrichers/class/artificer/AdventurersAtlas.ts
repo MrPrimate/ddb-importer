@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class AdventurersAtlas extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -162,11 +162,10 @@ export default class AdventurersAtlas extends DDBEnricherData {
             spell: {
               spellbook: true,
             },
-            uses: {
+            uses: limitedUses({
               max: "1",
-              spent: 0,
-              recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-            },
+              period: "lr",
+            }),
           },
         },
       },
@@ -270,11 +269,10 @@ export default class AdventurersAtlas extends DDBEnricherData {
             spell: {
               spellbook: true,
             },
-            uses: {
+            uses: limitedUses({
               max: "1",
-              spent: 0,
-              recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-            },
+              period: "lr",
+            }),
           },
         },
       },

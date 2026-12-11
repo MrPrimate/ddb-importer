@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Shadow Domain (World of Warcraft) and the WoW Priest's Shadow Specialization: a 1/SR Reaction to
@@ -23,12 +24,12 @@ export default class Dispersion extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "1",
         recovery: [
           { period: "sr", type: "recoverAll", formula: "" },
         ],
-      },
+      }),
     };
   }
 

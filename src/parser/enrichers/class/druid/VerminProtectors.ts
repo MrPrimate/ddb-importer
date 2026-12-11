@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityDuration, durationPatch, rangePatch, selfRange } from "../../data/ActivityShapes";
+import { activityDuration, durationPatch, limitedUses, rangePatch, selfRange } from "../../data/ActivityShapes";
 
 /**
  * Vermin Protectors (Circle of Vermin, D&D Beyond Drops December 2026). A Bonus Action manifests a
@@ -134,11 +134,11 @@ export default class VerminProtectors extends DDBEnricherData {
   // reads the mule, whose spent use must not reach the compendium
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: this.ddbParser.isMuncher ? 0 : this._getSpentValue("class", "Manifest Vermin Protectors") ?? 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-      },
+        spent: this.ddbParser.isMuncher ? 0 : this._getSpentValue("class", "Manifest Vermin Protectors") ?? 0,
+        period: "lr",
+      }),
     };
   }
 

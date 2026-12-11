@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class GeniesVessel extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -37,7 +38,7 @@ export default class GeniesVessel extends DDBEnricherData {
    */
   override get override(): IDDBOverrideData | null {
     if (!this.ddbParser.originalName.includes("Wrath")) return null;
-    return { uses: { spent: null, max: "1", recovery: [{ period: "turnStart", type: "recoverAll" }] } };
+    return { uses: limitedUses({ max: "1", spent: null, period: "turnStart" }) };
   }
 
   override get effects(): IDDBEffectHint[] {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class UnwaveringMark extends DDBEnricherData {
 
@@ -63,9 +64,9 @@ export default class UnwaveringMark extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: {
+          uses: usesPatch({
             max: "max(1, @abilities.str.mod)",
-          },
+          }),
         },
       },
     };

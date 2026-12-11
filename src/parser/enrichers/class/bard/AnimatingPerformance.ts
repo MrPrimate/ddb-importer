@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses, usesPatch } from "../../data/ActivityShapes";
 
 export default class AnimatingPerformance extends DDBEnricherData {
 
@@ -14,14 +15,12 @@ export default class AnimatingPerformance extends DDBEnricherData {
       activationType: "action",
       addActivityConsume: true,
       data: {
-        uses: {
-          spent: null,
+        uses: limitedUses({
           max: "1",
+          spent: null,
+          period: "lr",
           override: true,
-          recovery: [
-            { period: "lr", type: "recoverAll", formula: undefined },
-          ],
-        },
+        }),
         creatureSizes: ["med", "lg"],
       },
     };
@@ -57,7 +56,7 @@ export default class AnimatingPerformance extends DDBEnricherData {
               },
               spellSlot: true,
             },
-            uses: { spent: null, max: "" },
+            uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",
             },

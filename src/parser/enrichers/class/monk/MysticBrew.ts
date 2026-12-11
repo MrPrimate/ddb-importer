@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Mystic Brew (Warrior of Mystic Brews, World of Warcraft; the WoW Monk's Brewmaster): a magical
@@ -150,14 +151,10 @@ export default class MysticBrew extends DDBEnricherData {
         overrides: {
           addActivityConsume: true,
           data: {
-            uses: {
-              spent: 0,
+            uses: limitedUses({
               max: `@abilities.wis.mod + floor(@classes.${this.classIdentifier("Monk")}.levels / 2)`,
-              recovery: [
-                { period: "sr", type: "recoverAll", formula: "" },
-                { period: "lr", type: "recoverAll", formula: "" },
-              ],
-            },
+              recovery: [{ period: "sr" }, { period: "lr" }],
+            }),
           },
         },
       },

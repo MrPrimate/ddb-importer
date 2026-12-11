@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Dreadlord's Presence level 7. Leadership Dice (up to the per-turn limit) cast Frighten at a level
@@ -35,11 +36,10 @@ export default class SupernaturalDread extends _Warlord {
           addActivityConsume: true,
           data: {
             ...fear.data,
-            uses: {
-              spent: 0,
+            uses: limitedUses({
               max: "1",
-              recovery: [{ period: "lr", type: "recoverAll" }],
-            },
+              period: "lr",
+            }),
           },
         },
       },

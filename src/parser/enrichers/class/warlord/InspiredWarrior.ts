@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Paragon's Presence level 11. Once per turn, when an ally within 30 feet takes or deals damage,
@@ -81,11 +82,12 @@ export default class InspiredWarrior extends _Warlord {
     const cha = this.charismaModifier;
     const cap = cha === null ? null : Math.max(1, cha);
     return {
-      uses: {
+      uses: limitedUses({
         max: cap === null ? "max(1, @abilities.cha.mod)" : `${cap}`,
         spent: cap ?? 20,
-        recovery: [{ period: "sr", type: "loseAll", formula: undefined }],
-      },
+        period: "sr",
+        type: "loseAll",
+      }),
     };
   }
 

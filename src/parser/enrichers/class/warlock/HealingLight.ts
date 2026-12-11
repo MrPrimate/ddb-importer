@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class HealingLight extends DDBEnricherData {
 
@@ -30,13 +31,11 @@ export default class HealingLight extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: `1 + @classes.${this.classIdentifier("Warlock")}.levels`,
-        recovery: [
-          { period: "lr", type: "recoverAll", formula: undefined },
-        ],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class PrimalCompanionRestoreBeast extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -31,7 +32,7 @@ export default class PrimalCompanionRestoreBeast extends DDBEnricherData {
           },
           spellSlot: true,
         },
-        uses: { spent: null, max: "" },
+        uses: usesPatch({ spent: null, max: "" }),
         midiProperties: {
           confirmTargets: "default",
         },
@@ -67,7 +68,7 @@ export default class PrimalCompanionRestoreBeast extends DDBEnricherData {
   //         },
   //         spellSlot: true,
   //       },
-  //       uses: { spent: null, max: "" },
+  //       uses: usesPatch({ spent: null, max: "" }),
   //       midiProperties: {
   //         confirmTargets: "default",
   //       },

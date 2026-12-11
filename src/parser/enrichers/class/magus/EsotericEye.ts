@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Magus level 1. A Bonus Action marks a creature until the end of the magus's next turn: the
@@ -57,14 +57,11 @@ export default class EsotericEye extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: this._getSpentValue("class", "Esoteric Eye") ?? 0,
+      uses: limitedUses({
         max: "max(1, @abilities.int.mod)",
-        recovery: [
-          { period: "lr", type: "recoverAll", formula: undefined },
-          { period: "sr", type: "formula", formula: "1" },
-        ],
-      },
+        spent: this._getSpentValue("class", "Esoteric Eye") ?? 0,
+        recovery: [{ period: "lr" }, { period: "sr", type: "formula", formula: "1" }],
+      }),
     };
   }
 

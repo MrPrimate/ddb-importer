@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Coven Patron (OTFY) parent feature. Forging the bond and the coven's bond effect live on the
@@ -16,7 +17,7 @@ export default class CovensBond extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
     };
   }
 

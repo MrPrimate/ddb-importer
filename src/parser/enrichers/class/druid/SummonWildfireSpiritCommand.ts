@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class SummonWildfireSpiritCommand extends DDBEnricherData {
 
@@ -20,10 +21,10 @@ export default class SummonWildfireSpiritCommand extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         spent: null,
         max: "",
-      },
+      }),
     };
   }
 

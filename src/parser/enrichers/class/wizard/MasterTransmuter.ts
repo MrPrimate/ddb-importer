@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024 and 2014 School of Transmutation): the DDB action that consumes the stone
@@ -107,11 +107,11 @@ export default class MasterTransmuter extends Generic {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

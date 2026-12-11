@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class ConsumeDarkness extends DDBEnricherData {
 
@@ -25,10 +25,10 @@ export default class ConsumeDarkness extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "1",
         recovery: [{ period: "sr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Tasha's 2014 Deft Explorer bundles Canny, Roving (level 6) and Tireless (level 10). The 2024 feature
@@ -23,11 +24,10 @@ export default class DeftExplorer extends DDBEnricherData {
           customFormula: "1d8 + @abilities.wis.mod", // "@classes.artificer.levels * 2",
           types: ["temphp"],
         }),
-        uses: {
+        uses: limitedUses({
           max: "@prof",
-          spent: 0,
-          recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-        },
+          period: "lr",
+        }),
         visibility: {
           identifier: this.classIdentifier("Ranger"),
           level: {

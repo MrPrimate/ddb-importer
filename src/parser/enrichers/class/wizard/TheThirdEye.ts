@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class TheThirdEye extends DDBEnricherData {
 
@@ -85,11 +86,11 @@ export default class TheThirdEye extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "sr", type: "recoverAll", formula: undefined }],
-      },
+        spent: null,
+        period: "sr",
+      }),
     };
   }
 

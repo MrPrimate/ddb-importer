@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 interface IBeastBenefitsTier {
   profileId: string;
@@ -93,7 +93,7 @@ export default class PrimalCompanion extends DDBEnricherData {
                 },
                 spellSlot: true,
               },
-              uses: { spent: null, max: "" },
+              uses: usesPatch({ spent: null, max: "" }),
               midiProperties: {
                 confirmTargets: "default",
               },

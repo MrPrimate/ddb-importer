@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class SpellStoringItem extends DDBEnricherData {
 
@@ -30,11 +31,10 @@ export default class SpellStoringItem extends DDBEnricherData {
   override get override(): IDDBOverrideData | null {
     if (this.is2014) return null;
     return {
-      uses: {
+      uses: limitedUses({
         max: "",
         spent: null,
-        recovery: [],
-      },
+      }),
     };
   }
 

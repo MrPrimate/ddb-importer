@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rollPatch } from "../../data/ActivityShapes";
+import { rollPatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class FlashOfGenius extends DDBEnricherData {
 
@@ -25,9 +25,9 @@ export default class FlashOfGenius extends DDBEnricherData {
     if (this.is2014) return {};
     if (!this.ddbParser.isMuncher) return {};
     return {
-      uses: {
+      uses: usesPatch({
         recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-      },
+      }),
     };
   }
 

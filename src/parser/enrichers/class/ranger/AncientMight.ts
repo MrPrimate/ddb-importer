@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class AncientMight extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -48,13 +49,11 @@ export default class AncientMight extends DDBEnricherData {
               customFormula: `@classes.${this.classIdentifier("Ranger")}.levels`,
               types: ["healing"],
             }),
-            uses: {
-              spent: null,
+            uses: limitedUses({
               max: "1",
-              recovery: [
-                { period: "lr", type: "recoverAll", formula: undefined },
-              ],
-            },
+              spent: null,
+              period: "lr",
+            }),
           },
         },
       },

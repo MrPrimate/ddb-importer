@@ -141,7 +141,7 @@ describe("Wizard SignatureSpells", () => {
       addActivityConsume: true,
       data: {
         spell: { spellbook: true, level: 3 },
-        uses: { spent: 1, max: "1", recovery: [{ period: "sr", type: "recoverAll" }] },
+        uses: { spent: 1, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] },
       },
     });
     expect(e.additionalActivities[0].overrides).toMatchObject({

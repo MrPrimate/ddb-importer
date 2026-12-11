@@ -1,6 +1,6 @@
 import { DDBCompendiumFolders, DDBItemImporter, utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rollPatch } from "../../data/ActivityShapes";
+import { limitedUses, rollPatch } from "../../data/ActivityShapes";
 
 interface IElixirDetail {
   roll: string;
@@ -51,11 +51,10 @@ export default class ExperimentalElixir extends DDBEnricherData {
     return {
       retainResourceConsumption: true,
       retainUseSpent: true,
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: `@scale.${this.subclassIdentifier("Alchemist")}.experimental-elixir`,
-        recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-      },
+        period: "lr",
+      }),
     };
   }
 

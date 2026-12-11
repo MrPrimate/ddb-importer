@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class Tireless extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -35,12 +36,12 @@ export default class Tireless extends DDBEnricherData {
             },
           ],
           data: {
-            uses: {
-              override: true,
-              spent: null,
+            uses: limitedUses({
               max: "1",
-              recovery: [{ period: "sr", type: "recoverAll", formula: undefined }],
-            },
+              spent: null,
+              period: "sr",
+              override: true,
+            }),
           },
         },
       },

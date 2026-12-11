@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Drake Companion (Drakewarden). The later Drakewarden benefits that are the drake's ride on the
@@ -30,14 +31,12 @@ export default class DrakeCompanion extends DDBEnricherData {
       activationType: "action",
       addActivityConsume: true,
       data: {
-        uses: {
-          spent: null,
+        uses: limitedUses({
           max: "1",
+          spent: null,
+          period: "lr",
           override: true,
-          recovery: [
-            { period: "lr", type: "recoverAll", formula: undefined },
-          ],
-        },
+        }),
         // the effects' level gates count ranger levels
         visibility: {
           identifier: this.classIdentifier("Ranger"),
@@ -54,10 +53,10 @@ export default class DrakeCompanion extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "",
         recovery: [],
-      },
+      }),
     };
   }
 
@@ -91,7 +90,7 @@ export default class DrakeCompanion extends DDBEnricherData {
               },
               spellSlot: true,
             },
-            uses: { spent: null, max: "" },
+            uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",
             },

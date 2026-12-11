@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class Permafrost extends DDBEnricherData {
 
@@ -23,10 +23,10 @@ export default class Permafrost extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "max(1, @abilities.con.mod)",
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

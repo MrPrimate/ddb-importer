@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class GuidedPrecision extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -26,7 +27,7 @@ export default class GuidedPrecision extends DDBEnricherData {
   // once per turn; DDB ships no action for the feature so the uses are spelled out
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: null, max: "1", recovery: [{ period: "turn", type: "recoverAll", formula: undefined }] },
+      uses: limitedUses({ max: "1", spent: null, period: "turn" }),
     };
   }
 

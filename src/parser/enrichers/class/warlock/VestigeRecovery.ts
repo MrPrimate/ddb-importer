@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Vestige Patron (AU 2024) level 10: when the vestige would drop to 0 HP, a reaction and a pact
@@ -76,11 +76,11 @@ export default class VestigeRecovery extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

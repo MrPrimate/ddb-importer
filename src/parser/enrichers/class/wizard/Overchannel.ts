@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import SystemHelpers from "../../../../lib/SystemHelpers";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Overchannel follows the official Player's Handbook / SRD activities, a "First Use" utility that rolls
@@ -102,11 +102,12 @@ export default class Overchannel extends DDBEnricherData {
     // re-import keeps the count already on the document; a new import starts at 0 of 20 used
     return {
       retainUseSpent: true,
-      uses: {
-        spent: Overchannel.MAX_USES,
+      uses: limitedUses({
         max: `${Overchannel.MAX_USES}`,
-        recovery: [{ period: "lr", type: "loseAll", formula: undefined }],
-      },
+        spent: Overchannel.MAX_USES,
+        period: "lr",
+        type: "loseAll",
+      }),
     };
   }
 

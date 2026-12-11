@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class KeeperOfSouls extends DDBEnricherData {
 
@@ -17,11 +18,10 @@ export default class KeeperOfSouls extends DDBEnricherData {
       noConsumeTargets: true,
       addActivityConsume: true,
       data: {
-        uses: {
-          spent: 0,
+        uses: limitedUses({
           max: "1",
-          recovery: [{ period: "turnStart", type: "recoverAll" }],
-        },
+          period: "turnStart",
+        }),
         description: {
           chatFlavor: "Enemy dies within 60 feet of you.",
         },

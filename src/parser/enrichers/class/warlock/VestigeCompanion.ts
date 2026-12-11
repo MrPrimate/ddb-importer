@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Vestige Patron (AU 2024). A companion feature (companions.ts): the primary activity is the
@@ -67,11 +68,10 @@ export default class VestigeCompanion extends DDBEnricherData {
   /** DDB's limited use here is its tracker for the vestige's HP, not a use of the feature. */
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "",
-        recovery: [],
-      },
+        spent: null,
+      }),
     };
   }
 

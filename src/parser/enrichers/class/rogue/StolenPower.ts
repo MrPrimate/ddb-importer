@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class StolenPower extends DDBEnricherData {
 
@@ -9,10 +10,10 @@ export default class StolenPower extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       // Sangromancy Dice pool: d8s equal to the Sneak Attack dice count
-      uses: {
+      uses: usesPatch({
         max: `@scale.${this.classIdentifier("Rogue")}.sneak-attack.number`,
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Noble's Presence level 1. On a character import the extra Leadership Dice at warlord levels 3, 9
@@ -36,7 +37,7 @@ export default class DestinedLeader extends _Warlord {
     return {
       data: {
         system: {
-          uses: { spent: null, max: "", recovery: [] },
+          uses: limitedUses({ max: "", spent: null }),
         },
       },
     };

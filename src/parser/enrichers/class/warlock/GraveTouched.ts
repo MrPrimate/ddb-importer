@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class GraveTouched extends DDBEnricherData {
 
@@ -31,11 +32,10 @@ export default class GraveTouched extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: limitedUses({
         max: "1",
-        spent: 0,
-        recovery: [{ period: "turnStart", type: "recoverAll", formula: undefined }],
-      },
+        period: "turnStart",
+      }),
     };
   }
 

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Infernal Conduit is a pool of d10s (Infernal Conduit Dice scale, long rest
@@ -84,11 +85,10 @@ export default class InfernalConduit extends _Illrigger {
     return {
       data: {
         system: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: "@scale.illrigger.infernal-conduit",
-            recovery: [{ period: "lr", type: "recoverAll" }],
-          },
+            period: "lr",
+          }),
         },
       },
     };

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { emanation, regionTrigger } from "../../data/RegionBuilders";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class CrownOfHorns extends DDBEnricherData {
   // DDB lists the Horned King form under both "Crown of Horns" and its
@@ -101,16 +101,10 @@ export default class CrownOfHorns extends DDBEnricherData {
   override get override(): IDDBOverrideData | null {
     if (!this.isPrimary) return null;
     return {
-      uses: {
-        spent: 0,
-        recovery: [
-          {
-            period: "lr",
-            type: "recoverAll",
-          },
-        ],
+      uses: limitedUses({
         max: "1",
-      },
+        period: "lr",
+      }),
       descriptionSuffix: `
 <section class="secret ddbSecret" id="secret-ddbCrownOfHorns">
 <p><strong>Implementation Details</strong></p>

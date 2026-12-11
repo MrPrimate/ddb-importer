@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class DreadfulStrike extends DDBEnricherData {
 
@@ -15,14 +16,12 @@ export default class DreadfulStrike extends DDBEnricherData {
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["psychic"] })],
         },
-        uses: {
-          override: true,
-          spent: null,
+        uses: limitedUses({
           max: "max(1, @abilities.wis.mod)",
-          recovery: [
-            { period: "lr", type: "recoverAll", formula: undefined },
-          ],
-        },
+          spent: null,
+          period: "lr",
+          override: true,
+        }),
       },
     };
   }

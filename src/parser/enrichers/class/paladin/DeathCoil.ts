@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Death Coil (World of Warcraft Death Knight and Oath of the Ebon Blade, replacing Lay On Hands): a
@@ -126,11 +126,11 @@ export default class DeathCoil extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "max(1 + @abilities.cha.mod, 1)",
-        recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

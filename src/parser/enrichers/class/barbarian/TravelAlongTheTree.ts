@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, feetRange, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, feetRange, rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class TravelAlongTheTree extends DDBEnricherData {
 
@@ -64,7 +64,7 @@ export default class TravelAlongTheTree extends DDBEnricherData {
   // feature tracks no uses
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: null, max: "" },
+      uses: usesPatch({ spent: null, max: "" }),
     };
   }
 

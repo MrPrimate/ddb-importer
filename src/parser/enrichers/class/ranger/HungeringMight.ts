@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class HungeringMight extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -19,13 +20,10 @@ export default class HungeringMight extends DDBEnricherData {
           bonus: "@abilities.wis.mod",
           types: ["healing"],
         }),
-        uses: {
-          spent: 0,
+        uses: limitedUses({
           max: "1",
-          recovery: [
-            { period: "turnStart", type: "recoverAll", formula: undefined },
-          ],
-        },
+          period: "turnStart",
+        }),
       },
     };
   }

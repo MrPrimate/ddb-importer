@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class Grim extends DDBEnricherData {
 
@@ -57,10 +58,10 @@ export default class Grim extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "",
         recovery: [],
-      },
+      }),
     };
   }
 

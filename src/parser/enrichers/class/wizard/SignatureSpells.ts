@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MasteredSpells from "./_MasteredSpells";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Wizard level 20: two level 3 spells from the spellbook are always prepared and each can be cast
@@ -31,11 +32,10 @@ export default class SignatureSpells extends _MasteredSpells {
         targetType: "self",
         addActivityConsume: true,
         data: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: "1",
-            recovery: [{ period: "sr", type: "recoverAll" }],
-          },
+            period: "sr",
+          }),
         },
       },
     }));
@@ -51,11 +51,11 @@ export default class SignatureSpells extends _MasteredSpells {
     hint.addActivityConsume = true;
     hint.data = {
       ...hint.data,
-      uses: {
-        spent: spell.spent,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "sr", type: "recoverAll" }],
-      },
+        spent: spell.spent,
+        period: "sr",
+      }),
     };
     return hint;
   }

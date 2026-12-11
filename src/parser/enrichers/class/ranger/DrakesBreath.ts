@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class DrakesBreath extends DDBEnricherData {
 
@@ -67,7 +68,7 @@ export default class DrakesBreath extends DDBEnricherData {
               },
               spellSlot: true,
             },
-            uses: { spent: null, max: "" },
+            uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",
             },

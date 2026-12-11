@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Arcane Archer (AU 2024): one imbued piece of ammunition per short rest, the three magical
@@ -104,11 +104,11 @@ export default class MagicalAmmunition extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "sr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "sr",
+      }),
     };
   }
 

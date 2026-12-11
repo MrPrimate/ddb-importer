@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Demonic Veil (World of Warcraft Demon Hunter): a Bonus Action giving the Invisible condition until
@@ -22,10 +23,10 @@ export default class DemonicVeil extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "max(1, @abilities.wis.mod)",
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

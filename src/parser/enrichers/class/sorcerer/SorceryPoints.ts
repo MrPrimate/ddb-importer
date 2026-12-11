@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class SorceryPoints extends DDBEnricherData {
 
@@ -19,9 +20,9 @@ export default class SorceryPoints extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: {
+          uses: usesPatch({
             max: `@scale.${this.classIdentifier("Sorcerer")}.points`,
-          },
+          }),
         },
       },
     };

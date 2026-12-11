@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class EldritchCannon extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -99,7 +100,7 @@ export default class EldritchCannon extends DDBEnricherData {
               },
               spellSlot: true,
             },
-            uses: { spent: null, max: "" },
+            uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",
             },

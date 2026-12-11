@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Risk is the Gunslinger's resource pool (Risk Dice, a scaling dice pool
@@ -11,11 +12,10 @@ export default class Risk extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: "@scale.gunslinger.risk.number",
-            recovery: [{ period: "sr", type: "recoverAll" }],
-          },
+            period: "sr",
+          }),
         },
       },
     };

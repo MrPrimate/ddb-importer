@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class Interdiction extends DDBEnricherData {
 
@@ -8,11 +9,9 @@ export default class Interdiction extends DDBEnricherData {
       // per turn, which is not a tracked resource
       data: {
         system: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: "",
-            recovery: [],
-          },
+          }),
         },
       },
     };

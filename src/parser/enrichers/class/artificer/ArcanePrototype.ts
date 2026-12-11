@@ -2,6 +2,7 @@ import { logger, CompendiumHelper } from "../../../../lib/_module";
 import { DDBBasicActivity } from "../../../activities/_module";
 import SystemHelpers from "../../../../lib/SystemHelpers";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 interface IPrototypeSelection {
   slotFeatureId: number;
@@ -33,11 +34,10 @@ export default class ArcanePrototype extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: `@scale.${this.subclassIdentifier("Maverick")}.arcane-charges`,
-            recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-          },
+            period: "lr",
+          }),
         },
       },
     };
@@ -145,7 +145,7 @@ export default class ArcanePrototype extends DDBEnricherData {
         quantity: 1,
         weight: { value: 0 },
         rarities: ["common"],
-        uses: { spent: 0, max: "1", autoDestroy: true, recovery: [] },
+        uses: limitedUses({ max: "1", autoDestroy: true }),
         properties: ["mgc"],
         identified: true,
         activities: {},

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * School of Necromancy: killing a creature with a spell of 1st level or higher heals twice the
@@ -70,11 +71,11 @@ export default class GrimHarvest extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "turn", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "turn",
+      }),
     };
   }
 

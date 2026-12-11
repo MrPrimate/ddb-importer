@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class TranceOfOrder extends DDBEnricherData {
 
@@ -63,17 +63,11 @@ export default class TranceOfOrder extends DDBEnricherData {
       replaceActivityUses: true,
       retainOriginalConsumption: true,
       retainUseSpent: true,
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          {
-            period: "lr",
-            type: "recoverAll",
-            formula: "",
-          },
-        ],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

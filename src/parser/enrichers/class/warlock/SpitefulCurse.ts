@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Spiteful Curse is implemented on the Malediction feature, which carries the Cast Bestow
@@ -13,16 +14,10 @@ export default class SpitefulCurse extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          {
-            period: "lr",
-            type: "recoverAll",
-          },
-        ],
-      },
+        period: "lr",
+      }),
       descriptionSuffix: `
 <section class="secret ddbSecret" id="secret-ddbSpitefulCurse">
 <p><strong>Implementation Details</strong></p>

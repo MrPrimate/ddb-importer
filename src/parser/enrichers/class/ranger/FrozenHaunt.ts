@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the partially incorporeal effect and the
@@ -155,7 +155,7 @@ export default class FrozenHaunt extends DDBEnricherData {
   // DDB ships no action (and so no limited use) for this feature; the activities consume item uses, which need a max
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: null, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: undefined }] },
+      uses: limitedUses({ max: "1", spent: null, period: "lr" }),
     };
   }
 

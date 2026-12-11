@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 export default class FormOfDread extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -49,11 +49,10 @@ export default class FormOfDread extends DDBEnricherData {
               },
             },
             range: rangePatch({ units: "spec", value: null }),
-            uses: {
+            uses: limitedUses({
               max: "1",
-              spent: 0,
-              recovery: [{ period: "turnStart", type: "recoverAll", formula: undefined }],
-            },
+              period: "turnStart",
+            }),
           },
         },
       },

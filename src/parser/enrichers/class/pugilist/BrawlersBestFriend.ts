@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses, rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Brawler's Best Friend (Dog & Hound). Coordinated Attack (level 6) lets the hound deal Force damage
@@ -27,14 +27,12 @@ export default class BrawlersBestFriend extends DDBEnricherData {
       addActivityConsume: true,
       noeffect: true,
       data: {
-        uses: {
-          spent: null,
+        uses: limitedUses({
           max: "1",
+          spent: null,
+          period: "lr",
           override: true,
-          recovery: [
-            { period: "lr", type: "recoverAll", formula: undefined },
-          ],
-        },
+        }),
         bonuses: {
           ac: "@abilities.con.mod",
           hd: `@classes.${this.classIdentifier("Pugilist")}.levels`,
@@ -117,10 +115,10 @@ export default class BrawlersBestFriend extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "",
         recovery: [],
-      },
+      }),
       descriptionSuffix: `
 <section class="secret ddbSecret" id="secret-ddbBrawlersBestFriend">
 <p><strong>Implementation Details</strong></p>
@@ -147,7 +145,7 @@ export default class BrawlersBestFriend extends DDBEnricherData {
             activity: {
               id: "summonHound11111",
             },
-            uses: { spent: null, max: "" },
+            uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",
             },

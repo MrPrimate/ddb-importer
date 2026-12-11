@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class RelentlessRage extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -57,16 +58,10 @@ export default class RelentlessRage extends DDBEnricherData {
     return {
       retainResourceConsumption: true,
       retainUseSpent: true,
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "30",
-        recovery: [
-          {
-            period: this.is2014 ? "sr" : "lr",
-            type: "recoverAll",
-          },
-        ],
-      },
+        period: this.is2014 ? "sr" : "lr",
+      }),
     };
   }
 }

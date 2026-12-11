@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class DreadAllegiance extends DDBEnricherData {
 
@@ -144,7 +145,7 @@ export default class DreadAllegiance extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       // the daily choice activities consume an item use; DDB ships no action carrying one
-      uses: { spent: null, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: undefined }] },
+      uses: limitedUses({ max: "1", spent: null, period: "lr" }),
       descriptionSuffix: `
 <section class="secret ddbSecret" id="secret-ddbDreadAllegiance">
 <p><strong>Implementation Details</strong></p>

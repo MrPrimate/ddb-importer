@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { runesFor, type TRune } from "./_Runes";
+import { usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Runic Mastery (Oath of the Ebon Blade, World of Warcraft Death Knight): once per Long Rest, the
@@ -107,10 +108,10 @@ export default class RunicMastery extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "1",
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

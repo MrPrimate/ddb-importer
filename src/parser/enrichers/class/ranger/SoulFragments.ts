@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Demon Hunter (World of Warcraft: the Ranger option and the WoW Demon Hunter): the soul fragment pool
@@ -90,10 +90,10 @@ export default class SoulFragments extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     const levels = `@classes.${this.classIdentifier("Ranger")}.levels`;
     return {
-      uses: {
+      uses: usesPatch({
         max: `max(1, @abilities.wis.mod) + min(2, floor(max(0, ${levels} - 9) / 4))`,
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

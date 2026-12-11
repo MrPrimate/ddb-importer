@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class StrangeModifications extends DDBEnricherData {
 
@@ -13,11 +14,10 @@ export default class StrangeModifications extends DDBEnricherData {
       activationType: "special",
       addActivityConsume: true,
       data: {
-        uses: {
-          spent: 0,
+        uses: limitedUses({
           max: "1",
-          recovery: [{ period: "turnStart", type: "recoverAll", formula: undefined }],
-        },
+          period: "turnStart",
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /** One benefit the stone can carry: a self-enchantment profile and the actor effect it rides in. */
 interface IStoneBenefit {
@@ -243,11 +244,11 @@ export default class TransmutersStone extends DDBEnricherData {
       : "";
     return {
       retainUseSpent: true,
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
       ignoredConsumptionActivities: [TransmutersStone.SECOND_ACTIVITY_NAME],
       descriptionSuffix: `<p><em>${TransmutersStone.CREATE_ACTIVITY_NAME}</em> spends the daily use and applies the chosen benefit to the bearer. While a stone exists the activity becomes <em>Change Stone Benefit</em> and costs nothing: pick a different benefit to swap it, or the same benefit to end the stone.${second}</p>`,
     };

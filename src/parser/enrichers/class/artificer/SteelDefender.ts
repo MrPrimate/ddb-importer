@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Steel Defender (Battle Smith). Improved Defender's benefits to the defender belong to the defender,
@@ -227,11 +227,10 @@ export default class SteelDefender extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "",
-        recovery: [],
-      },
+        spent: null,
+      }),
       descriptionSuffix: `
 <section class="secret ddbSecret" id="secret-ddbSteelDefender">
 <p><strong>Implementation Details</strong></p>

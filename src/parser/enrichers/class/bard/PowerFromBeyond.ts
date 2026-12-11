@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 export default class PowerFromBeyond extends DDBEnricherData {
 
@@ -47,11 +47,10 @@ export default class PowerFromBeyond extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: limitedUses({
         max: "1",
-        spent: 0,
-        recovery: [{ period: "turnStart", type: "recoverAll", formula: undefined }],
-      },
+        period: "turnStart",
+      }),
     };
   }
 

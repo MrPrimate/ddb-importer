@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Arcane Archer. In the AU 2024 printing the chosen shot options hang directly off this feature,
@@ -38,11 +39,11 @@ export default class ArcaneShot extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     if (this.is2014) return {};
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "max(1, @abilities.int.mod)",
-        recovery: [{ period: "sr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "sr",
+      }),
     };
   }
 

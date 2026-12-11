@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class VoiceOfDeath extends DDBEnricherData {
 
@@ -21,7 +22,7 @@ export default class VoiceOfDeath extends DDBEnricherData {
   // DDB ships no action (and so no limited use) for this feature; the activities consume item uses, which need a max
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: null, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: undefined }] },
+      uses: limitedUses({ max: "1", spent: null, period: "sr" }),
     };
   }
 

@@ -1,5 +1,5 @@
 import _Dreadlord from "./_Dreadlord";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Dreadlord's Presence level 3. Each Leadership Die spent earns a Demoralization Die of the same
@@ -49,13 +49,12 @@ export default class DemoralizationDice extends _Dreadlord {
     // on the first rest. The dice last a minute at most, so a re-import starts empty again.
     const level = this.warlordLevel;
     return {
-      uses: {
+      uses: limitedUses({
         max: level === null ? _Dreadlord.WARLORD_LEVEL : `${level}`,
         spent: level ?? 20,
-        recovery: [
-          { period: "sr", type: "loseAll", formula: undefined },
-        ],
-      },
+        period: "sr",
+        type: "loseAll",
+      }),
     };
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class TemporaryHitPoints extends DDBEnricherData {
 
@@ -15,14 +16,12 @@ export default class TemporaryHitPoints extends DDBEnricherData {
       addActivityConsume: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "max(1, @abilities.wis.mod)", types: ["temphp"] }),
-        uses: {
-          override: true,
-          spent: null,
+        uses: limitedUses({
           max: "max(1, @abilities.wis.mod)",
-          recovery: [
-            { period: "lr", type: "recoverAll", formula: undefined },
-          ],
-        },
+          spent: null,
+          period: "lr",
+          override: true,
+        }),
       },
     };
   }

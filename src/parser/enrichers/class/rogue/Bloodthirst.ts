@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class Bloodthirst extends DDBEnricherData {
 
@@ -26,12 +27,12 @@ export default class Bloodthirst extends DDBEnricherData {
       midiManualReaction: true,
       data: {
         system: {
-          uses: {
+          uses: usesPatch({
             recovery: [
               { period: "lr", type: "recoverAll", formula: undefined },
               { period: "sr", type: "formula", formula: "1" },
             ],
-          },
+          }),
         },
       },
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class Maneuver extends DDBEnricherData {
   // get addAutoAdditionalActivities() {
@@ -82,11 +83,10 @@ export default class Maneuver extends DDBEnricherData {
             "value": "class",
             "subtype": "maneuver",
           },
-          uses: {
-            spent: null,
+          uses: limitedUses({
             max: "",
-            recovery: [],
-          },
+            spent: null,
+          }),
         },
       },
     };

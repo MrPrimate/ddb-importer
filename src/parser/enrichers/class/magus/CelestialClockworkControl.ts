@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Sidereal Cabal level 7. After a creature within 60 feet makes a D20 Test, spend a spell slot to
@@ -29,11 +29,10 @@ export default class CelestialClockworkControl extends DDBEnricherData {
       addSpellSlotScalingMode: "level",
       addConsumptionScalingMax: "5",
       data: {
-        uses: {
-          spent: 0,
+        uses: limitedUses({
           max: "1",
-          recovery: [{ period: "turnStart", type: "recoverAll" }],
-        },
+          period: "turnStart",
+        }),
         roll: activityRoll({ formula: "@scaling", name: "Roll Adjustment" }),
       },
     };

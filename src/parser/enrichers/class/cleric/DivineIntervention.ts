@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, limitedUses } from "../../data/ActivityShapes";
 
 export default class DivineIntervention extends DDBEnricherData {
 
@@ -22,13 +22,10 @@ export default class DivineIntervention extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          { period: "lr", type: "recoverAll", formula: undefined },
-        ],
-      },
+        period: "lr",
+      }),
       retainOriginalConsumption: true,
       retainUseSpent: true,
     };

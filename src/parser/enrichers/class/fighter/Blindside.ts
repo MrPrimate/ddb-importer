@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class Blindside extends DDBEnricherData {
 
@@ -32,10 +33,10 @@ export default class Blindside extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     if (this.isAction) return {};
     return {
-      uses: {
+      uses: usesPatch({
         max: "1",
         recovery: [{ period: "sr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

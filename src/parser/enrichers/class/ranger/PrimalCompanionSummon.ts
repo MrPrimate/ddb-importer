@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class PrimalCompanionSummon extends DDBEnricherData {
 
@@ -10,14 +11,12 @@ export default class PrimalCompanionSummon extends DDBEnricherData {
       activationCondition: "After a Long Rest",
       addActivityConsume: true,
       data: {
-        uses: {
-          spent: null,
+        uses: limitedUses({
           max: "1",
+          spent: null,
+          period: "lr",
           override: true,
-          recovery: [
-            { period: "lr", type: "recoverAll", formula: undefined },
-          ],
-        },
+        }),
         bonuses: {
           ac: "@abilities.wis.mod",
           hd: `@classes.${this.classIdentifier("Ranger")}.levels`,

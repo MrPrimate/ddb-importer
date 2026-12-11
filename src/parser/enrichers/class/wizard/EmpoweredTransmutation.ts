@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024). DDB's use count is the bare Intelligence modifier; the feature grants a
@@ -9,11 +10,11 @@ export default class EmpoweredTransmutation extends Generic {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "max(1, @abilities.int.mod)",
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

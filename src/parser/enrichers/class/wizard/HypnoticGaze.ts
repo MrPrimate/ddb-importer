@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class HypnoticGaze extends DDBEnricherData {
 
@@ -47,11 +48,10 @@ export default class HypnoticGaze extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "",
-        recovery: [],
-      },
+        spent: null,
+      }),
     };
   }
 

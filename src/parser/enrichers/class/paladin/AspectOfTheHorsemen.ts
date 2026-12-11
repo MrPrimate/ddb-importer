@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Aspect of the Horsemen (Oath of the Ebon Blade, World of Warcraft Death Knight) level 20: a 1/LR
@@ -56,10 +56,10 @@ export default class AspectOfTheHorsemen extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "1",
         recovery: [{ period: "lr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

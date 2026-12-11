@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -199,11 +199,10 @@ export default class ArmorModel extends DDBEnricherData {
               "requireMagic": false,
               "identifier": this.classIdentifier("Artificer"),
             },
-            uses: {
-              spent: 0,
+            uses: limitedUses({
               max: "max(1, @abilities.int.mod)",
-              recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-            },
+              period: "lr",
+            }),
           },
         },
       });
@@ -380,11 +379,10 @@ export default class ArmorModel extends DDBEnricherData {
               "requireMagic": false,
               "identifier": this.classIdentifier("Artificer"),
             },
-            uses: {
-              spent: 0,
+            uses: limitedUses({
               max: "max(1, @abilities.int.mod)",
-              recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-            },
+              period: "lr",
+            }),
           },
         },
       });

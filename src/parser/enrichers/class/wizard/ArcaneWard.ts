@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class ArcaneWard extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -17,12 +18,12 @@ export default class ArcaneWard extends DDBEnricherData {
       rangeSelf: true,
       data: {
         img: "systems/dnd5e/icons/svg/activity/save.svg",
-        uses: {
-          override: true,
-          spent: null,
+        uses: limitedUses({
           max: "1",
-          recovery: [{ period: "lr", type: "recoverAll" }],
-        },
+          spent: null,
+          period: "lr",
+          override: true,
+        }),
       },
     };
   }

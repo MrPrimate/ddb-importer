@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024) level 10. Two separate once-per-long-rest limits: the free Polymorph cast
@@ -23,7 +24,7 @@ export default class ShapeShifter extends DDBEnricherData {
         spell: {
           spellbook: true,
         },
-        uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll" }] },
+        uses: limitedUses({ max: "1", period: "lr" }),
       },
     };
   }
@@ -69,11 +70,11 @@ export default class ShapeShifter extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

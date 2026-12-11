@@ -1,6 +1,6 @@
 import { CompendiumHelper, logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../../data/ActivityShapes";
 
 interface ISpiritForm {
   /** Activity id, fixed so re-imports keep the same activities. */
@@ -124,7 +124,7 @@ export default class SemblanceOfLife extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
-      uses: { spent: null, max: "1", recovery: [{ period: "lr", type: "recoverAll" }] },
+      uses: limitedUses({ max: "1", spent: null, period: "lr" }),
     };
   }
 

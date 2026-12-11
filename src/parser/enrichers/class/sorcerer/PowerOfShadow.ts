@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 export default class PowerOfShadow extends DDBEnricherData {
 
@@ -68,11 +69,10 @@ export default class PowerOfShadow extends DDBEnricherData {
       //   type: "class",
       //   name: "Strength of the Grave",
       // }),
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll", formula: undefined }],
-      },
+        period: "lr",
+      }),
     };
   }
 

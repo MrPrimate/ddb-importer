@@ -1,6 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 interface IBladeBreakerManeuver {
   cost: number;
@@ -203,7 +203,7 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
   // the shared Maneuver Points action brought DDB's whole pool onto every option
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: null, max: "", recovery: [] },
+      uses: limitedUses({ max: "", spent: null }),
     };
   }
 

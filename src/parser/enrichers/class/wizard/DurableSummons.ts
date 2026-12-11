@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Durable Summons (Conjuration wizard, level 14). The 2024 feature gives twice the wizard level in
@@ -41,7 +41,7 @@ export default class DurableSummons extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: null, max: "", recovery: [] } };
+    return { uses: limitedUses({ max: "", spent: null }) };
   }
 
   override get effects(): IDDBEffectHint[] {

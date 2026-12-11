@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class EyesOfNight extends DDBEnricherData {
 
@@ -57,7 +58,7 @@ export default class EyesOfNight extends DDBEnricherData {
               },
               spellSlot: true,
             },
-            uses: { spent: null, max: "" },
+            uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",
             },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 export default class HurlThroughHell extends DDBEnricherData {
 
@@ -83,13 +83,11 @@ export default class HurlThroughHell extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          { period: "lr", type: "recoverAll", formula: undefined },
-        ],
-      },
+        spent: null,
+        period: "lr",
+      }),
       retainOriginalConsumption: true,
       retainUseSpent: true,
     };

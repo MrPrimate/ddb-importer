@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, durationPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch, usesPatch } from "../../data/ActivityShapes";
 
 /** One Physical Specimen benefit, chosen by its own self-enchant activity. */
 interface ISpecimenBenefit {
@@ -225,10 +225,10 @@ export default class PhysicalSpecimen extends DDBEnricherData {
   // DDB ships no limited use for this feature; each benefit activation spends the one use
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: "1",
         recovery: [{ period: "sr", type: "recoverAll", formula: "" }],
-      },
+      }),
     };
   }
 

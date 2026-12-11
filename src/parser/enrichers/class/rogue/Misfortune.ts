@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Shared shape for the Misfortune Bringer rogue's Misfortunes. Each chosen option arrives as a
@@ -67,7 +68,7 @@ export default class Misfortune extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: { spent: null, max: "", recovery: [] },
+          uses: limitedUses({ max: "", spent: null }),
         },
       },
     };

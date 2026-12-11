@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { usesPatch } from "../../data/ActivityShapes";
 
 export default class Moxie extends DDBEnricherData {
 
@@ -63,9 +64,9 @@ export default class Moxie extends DDBEnricherData {
           ddbimporter: { skipScale: true },
         },
         system: {
-          uses: {
+          uses: usesPatch({
             max: "@scale.pugilist.moxie",
-          },
+          }),
         },
       },
     };

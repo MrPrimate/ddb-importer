@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class Rage extends DDBEnricherData {
 
@@ -29,7 +29,7 @@ export default class Rage extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         max: `@scale.${this.classIdentifier("Barbarian")}.rages`,
         recovery: this.is2014
           ? [{ period: "lr", type: "recoverAll", formula: "" }]
@@ -37,7 +37,7 @@ export default class Rage extends DDBEnricherData {
             { period: "lr", type: "recoverAll", formula: "" },
             { period: "sr", type: "formula", formula: "1" },
           ],
-      },
+      }),
       data: {
         name: "Rage",
       },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Baleful Interdict is the Illrigger's seal pool (Baleful Interdict Seals
@@ -153,11 +153,10 @@ export default class BalefulInterdict extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: "@scale.illrigger.seals",
-            recovery: [{ period: "sr", type: "recoverAll" }],
-          },
+            period: "sr",
+          }),
         },
       },
     };

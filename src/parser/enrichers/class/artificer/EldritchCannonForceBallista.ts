@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class EldritchCannonForceBallista extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -37,7 +37,7 @@ export default class EldritchCannonForceBallista extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: null, max: "" },
+      uses: usesPatch({ spent: null, max: "" }),
     };
   }
 }
