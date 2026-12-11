@@ -21,6 +21,23 @@ import HalfDragonClaw from "../../../src/parser/enrichers/monster/HalfDragon/Cla
 import DeadlyAim from "../../../src/parser/enrichers/monster/BanditCrimeLord/DeadlyAim";
 import ToxicEscape from "../../../src/parser/enrichers/monster/Yochlol/ToxicEscape";
 import VowOfRevenge from "../../../src/parser/enrichers/monster/Revenant/VowOfRevenge";
+import BeguilingHex from "../../../src/parser/enrichers/monster/UnspeakableHorror/BeguilingHex";
+import BileHex from "../../../src/parser/enrichers/monster/UnspeakableHorror/BileHex";
+import RealityStealingHex from "../../../src/parser/enrichers/monster/UnspeakableHorror/RealityStealingHex";
+import LarvalBurst from "../../../src/parser/enrichers/monster/CarrionStalker/LarvalBurst";
+import DeadlyShaping from "../../../src/parser/enrichers/monster/RelentlessJuggernaut/DeadlyShaping";
+import SufferingEchoes from "../../../src/parser/enrichers/monster/GallowsSpeaker/SufferingEchoes";
+import ForetellingTouch from "../../../src/parser/enrichers/monster/GallowsSpeaker/ForetellingTouch";
+import SpellRedirection from "../../../src/parser/enrichers/monster/SwarmOfGremishkas/SpellRedirection";
+import PixieDust from "../../../src/parser/enrichers/monster/WitchlightHand/PixieDust";
+import AlterSize from "../../../src/parser/enrichers/monster/SkabathaNightshade/AlterSize";
+import FeyBeguilement from "../../../src/parser/enrichers/monster/IggwilvTheWitchQueen/FeyBeguilement";
+import Feint from "../../../src/parser/enrichers/monster/Elkhorn/Feint";
+import SaltOsmosis from "../../../src/parser/enrichers/monster/GiantSnail/SaltOsmosis";
+import StaffSpell from "../../../src/parser/enrichers/monster/Ringlerun/StaffSpell";
+import Steel from "../../../src/parser/enrichers/monster/Strongheart/Steel";
+import EldritchEscape from "../../../src/parser/enrichers/monster/Skylla/EldritchEscape";
+import BrandingIron from "../../../src/parser/enrichers/monster/AgdonLongscarf/BrandingIron";
 import BloodLeechBloodDrain from "../../../src/parser/enrichers/monster/BloodLeech/BloodDrain";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -666,5 +683,147 @@ describe("MM 2024 monster enrichers", () => {
     const e = feature(VowOfRevenge, "Vow of Revenge (1/Day)", "The test revenant curses one creature it can see within 30 feet of itself.");
     expect(e.effects[0]).toMatchObject({ statuses: ["Cursed"], activityTypesMatch: ["utility"] });
     expect(e.effects[0].options).not.toHaveProperty("durationSeconds");
+  });
+});
+
+describe("Ravenloft and Witchlight monster enrichers", () => {
+  it("incapacitates a creature failing the hex until the end of its next turn", () => {
+    const e = feature(BeguilingHex, "Beguiling Hex (Recharge 5-6)", "The test horror hums. Nearby creatures roll a DC 12 Wisdom saving throw; a failure means 9 (2d8) psychic damage and being incapacitated.");
+    expect(e.effects).toMatchObject([{ statuses: ["Incapacitated"], activityTypesMatch: ["save"], options: { expiry: "targetEnd" } }]);
+  });
+
+  it("moves the bile's damage off the save into a start-of-turn roll", () => {
+    const e = feature(BileHex, "Bile Hex (Recharge 5-6)", "The test horror spits goo, and a creature failing a DC 12 Dexterity saving throw is gooey. A gooey creature takes 9 (2d8) acid damage at the start of each of its turns.");
+    expect(e.split?.initial).toEqual([]);
+    expect(e.additionalActivities[0].build).toMatchObject({
+      activationOverride: { type: "turnStart" },
+      damageParts: [{ number: 2, denomination: 8, types: ["acid"] }],
+    });
+    expect(e.effects).toMatchObject([{ name: "Bile Hex: Covered in Bile", activityTypesMatch: ["save"] }]);
+    expect(e.effects[0].statuses).toBeUndefined();
+    expect(e.clearAutoEffects).toBe(true);
+  });
+
+  it("poisons a creature failing the burst and rolls the larvae on its turns", () => {
+    const e = feature(LarvalBurst, "Larval Burst (1/Day)", "The test grub bursts, and a creature failing a DC 11 Constitution saving throw is poisoned. The grubs inside it deal 3 (1d6) poison damage at the start of each of its turns.");
+    expect(e.split?.initial).toEqual([]);
+    expect(e.additionalActivities[0].build?.damageParts).toMatchObject([{ number: 1, denomination: 6, types: ["poison"] }]);
+    expect(e.effects).toMatchObject([{ statuses: ["Poisoned"], activityTypesMatch: ["save"] }]);
+  });
+
+  it("deafens on a failed save and blinds as long on one failed by 5", () => {
+    const e = feature(RealityStealingHex, "Reality-Stealing Hex (Recharge 5-6)", "The test horror whispers.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects.map((effect) => effect.statuses)).toEqual([["Deafened"], ["Blinded"]]);
+    expect(e.effects.map((effect) => effect.name)).toEqual(["Reality-Stealing Hex: Deafened", "Blinded (fails by 5 or more)"]);
+    expect(e.effects.every((effect) => effect.options?.expiry === "targetEnd")).toBe(true);
+  });
+
+  it("makes each implement an activity used on the failed save", () => {
+    const e = feature(DeadlyShaping, "Deadly Shaping (Recharge 5-6)", "A creature within 60 feet of the test golem must make a DC 14 Dexterity saving throw. If the saving throw fails, the creature is struck by one of the following: Flying Stone. The target takes 9 (2d8) bludgeoning damage and is incapacitated until the start of the test golem's next turn. Scything Shrapnel. The target takes 7 (2d6) slashing damage. At the start of each of its turns, the target takes 3 (1d6) necrotic damage from the wound.");
+    expect(e.activity).toEqual({ removeDamageParts: true });
+    const extras = e.additionalActivities;
+    expect(extras.map((a) => a.init?.name)).toEqual(["Flying Stone", "Scything Shrapnel", "Shrapnel Wound"]);
+    expect(extras.every((a) => a.init?.id?.length === 16)).toBe(true);
+    expect(extras.map((a) => a.build?.damageParts?.[0]?.types)).toEqual([["bludgeoning"], ["slashing"], ["necrotic"]]);
+    expect(extras[2].build?.activationOverride?.type).toBe("turnStart");
+    expect(extras[0].overrides?.noeffect).toBeUndefined();
+    expect(e.effects).toMatchObject([
+      { statuses: ["Incapacitated"], activityMatch: "Flying Stone", options: { expiry: "sourceStart" } },
+      { activityMatch: "Scything Shrapnel" },
+    ]);
+  });
+
+  it("splits the echoes' damage from the target's", () => {
+    const e = feature(SufferingEchoes, "Suffering Echoes", "The target must make a DC 12 Wisdom saving throw. On a failed save, the target takes 6 (1d12) psychic damage, and up to three other creatures within 30 feet of the target each take 4 (1d8) psychic damage.");
+    expect(e.activity).toMatchObject({ removeDamageParts: true, damageParts: [{ number: 1, denomination: 12 }], data: { damage: { onSave: "none" } } });
+    const [echoes] = e.additionalActivities;
+    expect(echoes.build).toMatchObject({
+      damageParts: [{ number: 1, denomination: 8, types: ["psychic"] }],
+      targetOverride: { affects: { count: "3", choice: true } },
+      rangeOverride: { units: "spec", special: "Within 30 feet of the target" },
+    });
+  });
+
+  it("takes a d4 off the foretold creature's next attack or save", () => {
+    const e = feature(ForetellingTouch, "Foretelling Touch", "Melee Spell Attack: +5 to hit, reach 5 ft., one creature. Hit: 5 (1d10) psychic damage, and the target subtracts a d4 from the next attack roll or saving throw it makes before the start of the test seer's next turn.");
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ activityTypesMatch: ["attack"], daeSpecialDurations: ["1Attack", "isSave"], options: { expiry: "sourceStart" } });
+    expect(effect.changes?.map((change) => change.key)).toEqual([
+      "system.rolls.attack.mwak.bonus", "system.rolls.attack.rwak.bonus", "system.rolls.attack.msak.bonus",
+      "system.rolls.attack.rsak.bonus", "system.rolls.ability.save.bonus",
+    ]);
+    expect(effect.changes?.every((change) => change.value === "-1d4")).toBe(true);
+  });
+
+  it("aims the redirected spell at one creature with no area", () => {
+    expect(feature(SpellRedirection, "Spell Redirection", "The test swarm sends a missed spell at another creature within 30 feet.").activity)
+      .toEqual({ targetType: "creature", targetCount: "1", noTemplate: true });
+  });
+
+  it("grants the dust's flying speed for a minute", () => {
+    const e = feature(PixieDust, "Pixie Dust (1/Day)", "The test sprite sprinkles glitter, and the creature gains a flying speed of 20 feet for 1 minute.");
+    expect(e.effects[0]).toMatchObject({ options: { durationSeconds: 60 }, changes: [{ key: "system.attributes.movement.speeds.fly", value: "20" }] });
+  });
+
+  it("shrinks the hag to Tiny with her Stealth and Strength rolls", () => {
+    const e = feature(AlterSize, "Alter Size", "The test hag shrinks herself to Tiny size or returns to her normal size.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetType: "self", removeDamageParts: true });
+    expect(e.effects[0].changes?.map((change) => change.key)).toEqual([
+      "system.traits.size", "system.skills.ste.roll.mode", "system.abilities.str.check.roll.mode", "system.abilities.str.save.roll.mode",
+    ]);
+  });
+
+  it("possesses without a condition", () => {
+    const e = feature(FeyBeguilement, "Fey Beguilement (Costs 3 Actions)", "The target must succeed on a DC 15 Charisma saving throw or be possessed by a fey spirit.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ name: "Fey Beguilement: Possessed", activityTypesMatch: ["save"] }]);
+    expect(e.effects[0].statuses).toBeUndefined();
+  });
+
+  it("gives the feint Advantage and a weapon-typed extra roll", () => {
+    const e = feature(Feint, "Feint (Recharge 5-6)", "The test duelist has advantage on its next attack roll this turn. If that attack hits, the target takes an extra 3 (1d6) damage of the weapon's type.");
+    expect(e.type).toBe("utility");
+    expect(e.effects[0]).toMatchObject({ daeSpecialDurations: ["1Attack"], options: { expiry: "turnEnd" } });
+    const [extra] = e.additionalActivities;
+    expect(extra.init?.id).toHaveLength(16);
+    expect(extra.build).toMatchObject({ allowCritical: true, damageParts: [{ number: 1, denomination: 6, types: ["piercing", "slashing"] }] });
+    expect(feature(Feint, "Feint", "The test duelist has advantage on its next attack roll this turn.").additionalActivities).toEqual([]);
+  });
+
+  it("rolls the salt's dice once", () => {
+    const e = feature(SaltOsmosis, "Salt Osmosis", "The test slug takes 1d6 necrotic damage when salted, and another 1d6 necrotic damage at the start of its next turn.");
+    expect(e.activity).toMatchObject({ targetType: "self", noTemplate: true, removeDamageParts: true, damageParts: [{ number: 1, denomination: 6, types: ["necrotic"] }] });
+    expect(feature(SaltOsmosis, "Salt Osmosis", "The test slug dislikes salt.").activity).toBeNull();
+  });
+
+  it("casts from the staff without adding up the spells' damage", () => {
+    const e = feature(StaffSpell, "Staff Spell", "The test wizard casts fireball (8d6 fire damage) or lightning bolt (8d6 lightning damage) from its staff.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toEqual({ removeDamageParts: true });
+  });
+
+  it("offers the gleaming blade's Blinded as its own activity, not on every hit", () => {
+    const e = feature(Steel, "Steel", "Melee Weapon Attack: +5 to hit. Hit: 7 (1d8 + 3) slashing damage. Once on each of its turns, the test knight can blind the target until the start of its next turn.");
+    const [gleam] = e.additionalActivities;
+    expect(gleam.init).toMatchObject({ name: "Gleaming Blade", type: "utility" });
+    expect(gleam.init?.id).toHaveLength(16);
+    expect(gleam.overrides?.noeffect).toBeUndefined();
+    expect(e.effects).toMatchObject([{ statuses: ["Blinded"], activityMatch: "Gleaming Blade", options: { expiry: "sourceStart" } }]);
+    expect(e.effects[0].activityTypesMatch).toBeUndefined();
+  });
+
+  it("turns the wizard invisible and teleports it", () => {
+    const e = feature(EldritchEscape, "Eldritch Escape", "When the test wizard takes damage, it turns invisible and teleports up to 40 feet to an unoccupied space it can see.");
+    const [teleport] = e.additionalActivities;
+    expect(teleport.init).toMatchObject({ type: "teleport" });
+    expect(teleport.build?.rangeOverride).toMatchObject({ value: "40", units: "ft" });
+    expect(e.effects[0]).toMatchObject({ statuses: ["Invisible"], daeSpecialDurations: ["1Attack", "1Spell"], options: { expiry: "turnStart" } });
+  });
+
+  it("brands the hit creature for a day", () => {
+    const e = feature(BrandingIron, "Branding Iron", "Melee Weapon Attack: +5 to hit. Hit: 7 (2d6) fire damage, and the target is branded.");
+    expect(e.effects).toMatchObject([{ activityTypesMatch: ["attack"], options: { durationSeconds: 86400 } }]);
   });
 });
