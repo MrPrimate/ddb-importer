@@ -791,12 +791,16 @@ export default class ChangeHelper {
     ];
   }
 
+  /**
+   * DAE matches `macro.StatusEffect` against the registered status id exactly. A capitalised label
+   * ("Prone") becomes its id; an id already starting lower case ("coverTotal") is kept as is.
+   */
   static daeStatusEffectChange(statusName: string, priority = 20): IActiveEffectChangeData {
     return {
       key: "macro.StatusEffect",
       type: "custom",
       phase: "final",
-      value: statusName.toLowerCase(),
+      value: (/^[a-z]/).test(statusName) ? statusName : statusName.toLowerCase(),
       priority: priority,
     };
   }

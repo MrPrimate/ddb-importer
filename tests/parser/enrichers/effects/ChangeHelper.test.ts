@@ -251,6 +251,10 @@ describe("ChangeHelper.daeStatusEffectChange", () => {
     expect(result.priority).toBe(20);
   });
 
+  it("keeps a camelCase status id", () => {
+    expect(ChangeHelper.daeStatusEffectChange("coverTotal").value).toBe("coverTotal");
+  });
+
   it("accepts custom priority", () => {
     const result = ChangeHelper.daeStatusEffectChange("Prone", 30);
     expect(result.priority).toBe(30);
