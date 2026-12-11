@@ -1409,3 +1409,60 @@ describe("DDBMonsterFeature.participleHealLead", () => {
     expect(DDBMonsterFeature.participleHealLead("The test troll regains 10 hit points.")).toBeUndefined();
   });
 });
+
+// =============================================================================
+// _getAttackActivity - the hit's target beside a save's area
+// =============================================================================
+describe("DDBMonsterFeature.prototype._getAttackActivity", () => {
+  // the mocked factory base has no builder; hand back the options the attack would be built with
+  const base = Object.getPrototypeOf(DDBMonsterFeature.prototype) as Record<string, unknown>;
+  beforeAll(() => {
+    base._getAttackActivity = (_names: unknown, options: Record<string, unknown>) => options;
+  });
+  afterAll(() => {
+    delete base._getAttackActivity;
+  });
+
+  function attackOptions(props: Record<string, unknown>): Record<string, any> {
+    const mock = makeFeatureMock({ templateType: "weapon", ...props });
+    mock.actionData.damageParts = [];
+    return mock._getAttackActivity({});
+  }
+
+  it("aims the hit at one creature when the save beside it reads an area", () => {
+    const options = attackOptions({
+      isSave: true,
+      actionData: { target: { template: { type: "radius", size: "10" } } },
+    });
+    expect(options.targetOverride).toMatchObject({
+      template: { type: "" },
+      affects: { count: "1", type: "creature" },
+    });
+  });
+
+  it("keeps the number of targets the attack roll names", () => {
+    const options = attackOptions({
+      isSave: true,
+      strippedHtml: "Melee Attack Roll: +9, reach 10 ft., up to two targets. Hit: 20 (3d10 + 4) Bludgeoning damage. Strength Saving Throw: DC 16, each creature within 30 feet. Failure: Prone.",
+      actionData: { target: { template: { type: "radius", size: "30" } } },
+    });
+    // "targets" may be objects as well as creatures
+    expect(options.targetOverride.affects).toMatchObject({ count: "2", type: "creatureOrObject" });
+    expect(DDBMonsterFeature.attackRollTargets("Melee Attack Roll: +5, reach 5 ft., one creature. Hit: 5 (1d6 + 2) damage.")).toEqual({ count: "1", type: "creature" });
+    // a count after the hit is the save's, not the roll's
+    expect(DDBMonsterFeature.attackRollTargets("Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d6 + 2) damage, and each of two creatures nearby saves.")).toEqual({ count: "1", type: "creature" });
+  });
+
+  it("leaves the target alone with no save, or a save with no area", () => {
+    expect(attackOptions({ isSave: false, actionData: { target: { template: { type: "radius" } } } }).targetOverride).toBeUndefined();
+    expect(attackOptions({ isSave: true, actionData: { target: { template: { type: "" } } } }).targetOverride).toBeUndefined();
+  });
+
+  it("merges a caller's target keys over the default", () => {
+    const mock = makeFeatureMock({ templateType: "weapon", isSave: true, actionData: { damageParts: [], target: { template: { type: "cone" } } } });
+    expect(mock._getAttackActivity({}, { targetOverride: { affects: { count: "2" } } }).targetOverride).toMatchObject({
+      template: { type: "" },
+      affects: { count: "2", type: "creature" },
+    });
+  });
+});

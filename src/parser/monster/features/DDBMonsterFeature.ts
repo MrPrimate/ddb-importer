@@ -279,6 +279,20 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   }
 
   /**
+   * The targets an attack roll names before its hit ("reach 10 ft., up to two targets. Hit:"): how
+   * many, one when it names none, and whether a "target" may be an object as well as a creature.
+   */
+  static attackRollTargets(text: string): { count: string; type: "creature" | "creatureOrObject" } {
+    const roll = text.split(/\bHit:/i)[0];
+    const words = DICTIONARY.numbers.filter((entry) => !entry.natural.includes(" ") && entry.natural !== "a");
+    const match = roll.match(new RegExp(`\\b(?:up to )?(${words.map((entry) => entry.natural).join("|")}) (targets?|creatures?)\\b`, "i"));
+    return {
+      count: `${words.find((entry) => entry.natural === match?.[1]?.toLowerCase())?.num ?? 1}`,
+      type: match && (/^targets?$/i).test(match[2]) ? "creatureOrObject" : "creature",
+    };
+  }
+
+  /**
    * A parsed part as a weapon roll part, without the ability modifier, which dnd5e adds to a
    * weapon's base roll itself. The parsed parts keep it, as they also serve activities that do not
    * include the base (a save, an ongoing grapple's damage) and would otherwise roll without it.
@@ -2293,6 +2307,18 @@ ${this.data.system.description.value}
       damageParts: parts,
       // every attack of the hit, its versatile and conditional modes too, rolls the critical extra
       ...(this.ddbMonsterDamage?.criticalDamage ? { criticalDamage: this.ddbMonsterDamage.criticalDamage } : {}),
+      // the area a save beside the hit reads ("each creature within 10 feet of the target") is the
+      // save's; the attack roll is made against the targets it names
+      ...(this.isSave && this.actionData.target?.template?.type
+        ? {
+          targetOverride: {
+            template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+            affects: { ...DDBMonsterFeature.attackRollTargets(this.strippedHtml ?? ""), choice: false, special: "" },
+            prompt: true,
+            override: false,
+          },
+        }
+        : {}),
     }, options);
 
     return super._getAttackActivity({ name, nameIdPostfix }, itemOptions);
