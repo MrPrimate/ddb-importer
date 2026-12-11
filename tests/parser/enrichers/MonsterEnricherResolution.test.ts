@@ -34,6 +34,8 @@ describe("monster enricher resolution", () => {
     expect(monsterHint("Unspeakable Horror (Oozing Organs)", "Bile Hex")).toBe("Unspeakable Horror");
     expect(MonsterEnrichers.WitchlightHand?.PixieDust).toBeDefined();
     expect(monsterHint("Witchlight Hand (Small)", "Pixie Dust (1/Day)")).toBe("Witchlight Hand");
+    expect(MonsterEnrichers.AnimatedBreath?.LightningBurst).toBeDefined();
+    expect(monsterHint("Animated Breath (Lightning Form)", "Lightning Burst (Lightning Form Only)")).toBe("Animated Breath");
   });
 
   it.each([
@@ -50,6 +52,10 @@ describe("monster enricher resolution", () => {
     ["Shadow Slip", "Ends Inside Damage"],
     ["Surge of Artistry", "Ends Inside Damage"],
     ["Spiny Hide", "Barbed Hide"],
+    ["Arcane Spear", "Arcane Spear"],
+    ["Desiccating Breath", "Desiccating Breath"],
+    ["Disorienting Breath", "Disorienting Breath"],
+    ["Magic Shield", "Parry"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

@@ -53,6 +53,17 @@ import Diminish from "../../../src/parser/enrichers/monster/FractalMascot/Dimini
 import DiminutionBreath from "../../../src/parser/enrichers/monster/TanazirQuandrix/DiminutionBreath";
 import Demotivate from "../../../src/parser/enrichers/monster/SilverquillPledgemage/Demotivate";
 import VociferousForm from "../../../src/parser/enrichers/monster/WitherbloomPledgemage/VociferousForm";
+import DesiccatingBreath from "../../../src/parser/enrichers/monster/Generic/DesiccatingBreath";
+import DisorientingBreath from "../../../src/parser/enrichers/monster/Generic/DisorientingBreath";
+import ArcaneSpear from "../../../src/parser/enrichers/monster/Generic/ArcaneSpear";
+import CalmingMist from "../../../src/parser/enrichers/monster/MetallicWarbler/CalmingMist";
+import TorporSpores from "../../../src/parser/enrichers/monster/EggHunterAdult/TorporSpores";
+import Pinion from "../../../src/parser/enrichers/monster/DragonboneGolem/Pinion";
+import LightningBurst from "../../../src/parser/enrichers/monster/AnimatedBreath/LightningBurst";
+import ArmorOfStorms from "../../../src/parser/enrichers/monster/AncientDragonTurtle/ArmorOfStorms";
+import ChromaticFlames from "../../../src/parser/enrichers/monster/AspectOfTiamat/ChromaticFlames";
+import InhabitObject from "../../../src/parser/enrichers/monster/DraconicShard/InhabitObject";
+import PutridAura from "../../../src/parser/enrichers/monster/AnimatedBreath/PutridAura";
 import BloodLeechBloodDrain from "../../../src/parser/enrichers/monster/BloodLeech/BloodDrain";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -968,5 +979,107 @@ describe("Strixhaven monster enrichers", () => {
       changes: [{ key: "system.attributes.movement.multiplier", value: "0.5" }],
       midiChanges: [{ key: "flags.midi-qol.noReaction" }],
     });
+  });
+});
+
+describe("Fizban's Treasury of Dragons monster enrichers", () => {
+  it("weakens Strength checks and saves until the end of the target's next turn", () => {
+    const e = feature(DesiccatingBreath, "Desiccating Breath (Recharge 5-6)", "On a failed save, a creature takes 7 (2d6) necrotic damage and is weakened until the end of its next turn.");
+    expect(e.effects[0]).toMatchObject({ name: "Desiccating Breath: Weakened", activityTypesMatch: ["save"], options: { expiry: "targetEnd" } });
+    expect(e.effects[0].changes?.map((change) => change.key)).toEqual(["system.abilities.str.check.roll.mode", "system.abilities.str.save.roll.mode"]);
+  });
+
+  it("subtracts the breath's die from attack rolls and ability checks", () => {
+    const e = feature(DisorientingBreath, "Disorienting Breath (Recharge 5-6)", "On a failed save, the creature takes 7 (2d6) psychic damage, and until the end of its next turn it must roll a d10 and reduce the total by the number rolled.");
+    expect(e.effects[0]).toMatchObject({ activityTypesMatch: ["save"], options: { expiry: "targetEnd" } });
+    expect(e.effects[0].changes?.map((change) => change.value)).toEqual(["-1d10", "-1d10", "-1d10", "-1d10", "-1d10"]);
+    expect(e.effects[0].changes?.at(-1)?.key).toBe("system.rolls.ability.check.bonus");
+  });
+
+  it("aims one roll at each spear's chosen creature", () => {
+    const e = feature(ArcaneSpear, "Arcane Spear (Costs 3 Actions)", "The test wyrm creates three spears of light. Each spear hits a creature of its choice within 90 feet of it, dealing 5 (1d6 + 2) force damage.");
+    expect(e.activity).toMatchObject({ targetCount: "3", targetChoice: true, rangeValue: 90 });
+  });
+
+  it("reads a reaction granting a bonus to its AC", () => {
+    const e = feature(Parry, "Magic Shield (3/Day)", "When the test mage is hit, it raises a barrier, granting it a +4 bonus to its AC against that attack.");
+    expect(e.benefit?.changes).toMatchObject([{ key: "system.attributes.ac.bonus", value: "4" }]);
+  });
+
+  it("charms, incapacitates and stops a creature failing the mist's save", () => {
+    const e = feature(CalmingMist, "Calming Mist (Recharge 5-6)", "Each creature in the gas must succeed on a DC 10 Charisma saving throw or be charmed by the test construct for 1 minute.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects[0]).toMatchObject({ statuses: ["Charmed", "Incapacitated"], options: { durationSeconds: 60 }, changes: [{ key: "system.attributes.movement.multiplier", value: "0" }] });
+  });
+
+  it("poisons for a minute with no reactions", () => {
+    const e = feature(TorporSpores, "Torpor Spores (Recharge 5-6)", "Each creature nearby rolls a DC 12 Constitution saving throw or is poisoned for 1 minute.");
+    expect(e.effects[0]).toMatchObject({ statuses: ["Poisoned"], options: { durationSeconds: 60 }, midiChanges: [{ key: "flags.midi-qol.noReaction" }] });
+  });
+
+  it("restrains a creature the pinion pins", () => {
+    const e = feature(Pinion, "Pinion", "Hit: 9 (2d6 + 2) piercing damage. A small target is pinned beneath the test golem's wing and restrained.");
+    expect(e.effects).toMatchObject([{ statuses: ["Restrained"], activityTypesMatch: ["attack"] }]);
+  });
+
+  it("bursts in a small radius after a teleport of its own", () => {
+    const e = feature(LightningBurst, "Lightning Burst (Lightning Form Only)", "Crackling, it teleports to an unoccupied space it can see within 20 feet. Sparks leap at whoever stands within 10 feet of the animated breath after it teleports: 2 (1d4) lightning damage.");
+    expect(e.activity).toMatchObject({ rangeSelf: true, data: { target: { template: { type: "radius", size: "10" } } } });
+    const [teleport] = e.additionalActivities;
+    expect(teleport.init).toMatchObject({ type: "teleport" });
+    expect(teleport.init?.id).toHaveLength(16);
+    expect(teleport.build?.rangeOverride).toMatchObject({ value: "20" });
+    expect(teleport.build?.activationOverride).toMatchObject({ type: "special" });
+  });
+
+  it("reads the burst size when the text says \"with\" for \"within\"", () => {
+    const e = feature(LightningBurst, "Lightning Burst (Lightning Form Only)", "It teleports to an unoccupied space it can see within 20 feet. Anyone with 10 feet of the animated breath after it teleports: 2 (1d4) lightning damage.");
+    expect(e.activity).toMatchObject({ data: { target: { template: { size: "10" } } } });
+    expect(e.additionalActivities).toHaveLength(1);
+  });
+
+  it("makes the mythic action the temporary hit points and the lightning a retaliation roll", () => {
+    const e = feature(ArmorOfStorms, "Armor of Storms (Costs 2 Actions)", "Sparks surround the test turtle, and it gains 20 temporary hit points until the start of its next turn. Until they are gone, a creature that hits it with a melee attack takes 9 (2d8) lightning damage.");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ removeDamageParts: true, targetSelf: true });
+    const [retaliation] = e.additionalActivities;
+    expect(retaliation.init?.id).toHaveLength(16);
+    expect(retaliation.build?.damageParts).toMatchObject([{ number: 2, denomination: 8, types: ["lightning"] }]);
+  });
+
+  it("gives the flames the listed damage types to choose from", () => {
+    const e = feature(ChromaticFlames, "Chromatic Flames (Recharge 5-6)", "Each creature takes 13 (2d12) damage of a type of the test dragon's choosing: cold, fire, or thunder.");
+    expect(e.activity?.damageParts).toMatchObject([{ number: 2, denomination: 12, types: ["cold", "fire", "thunder"] }]);
+  });
+
+  it("moves the aura's touch damage off its turn-start save", () => {
+    const e = makeEnricherData(PutridAura, {
+      name: "Putrid Aura (Acid and Poison Forms Only)",
+      actions: null,
+      ddbParser: {
+        strippedHtml: "Rot hangs around the test breath: a creature that starts its turn within 5 feet of it must succeed on a DC 11 Constitution saving throw or be poisoned. Anyone who touches the animated breath or hits it with a melee attack takes 2 (1d4) acid damage.",
+        actionData: { damageParts: [] },
+      },
+    });
+    e.document = { system: { activities: {} }, effects: [] };
+    expect(e.activity).toMatchObject({ removeDamageParts: true });
+    const touch = e.additionalActivities.find((activity) => activity.init?.name === "Touch Damage");
+    expect(touch?.init?.id).toHaveLength(16);
+    expect(touch?.build?.damageParts).toMatchObject([{ number: 1, denomination: 4, types: ["acid"] }]);
+    expect(touch?.build?.rangeOverride).toMatchObject({ units: "any" });
+  });
+
+  it("makes possessing the object a utility and the bearer's benefits an effect", () => {
+    const e = feature(InhabitObject, "Inhabit Object", "The test shard possesses an object it can see within 20 feet of it. A creature carrying it gains these benefits: Each of the creature's attacks deals an extra 1d4 force damage on a hit.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ removeDamageParts: true, targetType: "object", rangeValue: 20 });
+    expect(e.effects[0].changes).toContainEqual(expect.objectContaining({ key: "system.rolls.damage.mwak.bonus", value: "1d4[force]" }));
+    expect(e.effects[0].changes).toContainEqual(expect.objectContaining({ key: "system.traits.dr.value", value: "psychic" }));
+    expect(e.effects[0].activityMatch).toBe("Bearer's Benefits");
+    const [bearer] = e.additionalActivities;
+    expect(bearer.init).toMatchObject({ name: "Bearer's Benefits", type: "utility" });
+    expect(bearer.init?.id).toHaveLength(16);
+    expect(bearer.build?.targetOverride).toMatchObject({ affects: { type: "creature" } });
+    expect(bearer.overrides?.noeffect).toBe(false);
   });
 });

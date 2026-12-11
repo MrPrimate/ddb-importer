@@ -248,6 +248,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Unspeakable Horror": "Unspeakable Horror",
     // "Witchlight Hand (Small)"
     "Witchlight Hand": "Witchlight Hand",
+    // one stat block per breath form ("Animated Breath (Lightning Form)")
+    "Animated Breath": "Animated Breath",
   };
 
   override NAME_HINTS_2014: Record<string, Record<string, string>> = {};
@@ -937,6 +939,11 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Shadow Slip": "Ends Inside Damage",
     "Spiny Hide": "Barbed Hide",
     "Surge of Artistry": "Ends Inside Damage",
+    // Fizban's Treasury of Dragons
+    "Arcane Spear": "Arcane Spear",
+    "Desiccating Breath": "Desiccating Breath",
+    "Disorienting Breath": "Disorienting Breath",
+    "Magic Shield": "Parry",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1123,6 +1130,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Ally Buff Aura": MonsterEnrichers.Generic.AllyBuffAura,
     "Teleport": MonsterEnrichers.Generic.Teleport,
     "Ends Inside Damage": MonsterEnrichers.Generic.EndsInsideDamage,
+    "Arcane Spear": MonsterEnrichers.Generic.ArcaneSpear,
+    "Desiccating Breath": MonsterEnrichers.Generic.DesiccatingBreath,
+    "Disorienting Breath": MonsterEnrichers.Generic.DisorientingBreath,
     "Self Resistance": MonsterEnrichers.Generic.SelfResistance,
     "Grant Resistance": MonsterEnrichers.Generic.GrantResistance,
     "Form Resistance": MonsterEnrichers.Generic.FormResistance,
