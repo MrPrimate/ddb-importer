@@ -122,6 +122,12 @@ describe("ActivityShapes rolls and uses", () => {
     expect(activityUses).toBe(limitedUses);
   });
 
+  it("limitedUses gives a recharge without a formula dnd5e's 6, and keeps a given one", () => {
+    expect(limitedUses({ max: "1", period: "recharge" }).recovery).toEqual([{ period: "recharge", type: "recoverAll", formula: "6" }]);
+    expect(limitedUses({ max: "1", period: "recharge", formula: "5" }).recovery?.[0]?.formula).toBe("5");
+    expect(limitedUses({ max: "1", period: "lr" }).recovery?.[0]?.formula).toBe("");
+  });
+
   it("usesPatch writes only the fields given", () => {
     expect(usesPatch({ max: "2", recovery: [{ period: "sr", type: "recoverAll" }] })).toEqual({
       max: "2", recovery: [{ period: "sr", type: "recoverAll" }],

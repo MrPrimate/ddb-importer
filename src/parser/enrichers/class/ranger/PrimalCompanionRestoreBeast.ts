@@ -68,7 +68,7 @@ export default class PrimalCompanionRestoreBeast extends DDBEnricherData {
   //         },
   //         spellSlot: true,
   //       },
-  //       uses: usesPatch({ spent: null, max: "" }),
+  //       uses: { spent: null, max: "" },
   //       midiProperties: {
   //         confirmTargets: "default",
   //       },

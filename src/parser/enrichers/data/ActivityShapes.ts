@@ -106,15 +106,19 @@ export function activityRoll({
   return { prompt, visible, formula, name };
 }
 
-/** One recovery entry, `recoverAll` unless `type` says otherwise. */
-function usesRecovery({ period, type = "recoverAll", formula = "" }: IUsesRecoveryShape): I5eSystemLimitedUsesRecovery {
-  return { period, type, formula };
+/**
+ * One recovery entry, `recoverAll` unless `type` says otherwise. A recharge without a formula gets
+ * dnd5e's "6": dnd5e fills in only a missing formula, and rolls a stored "" against NaN.
+ */
+function usesRecovery({ period, type = "recoverAll", formula }: IUsesRecoveryShape): I5eSystemLimitedUsesRecovery {
+  return { period, type, formula: formula ?? (period === "recharge" ? "6" : "") };
 }
 
 /**
  * Limited uses, for an activity or for the item itself (`override.uses`, `system.uses`): dnd5e
  * stores both in the same shape. They recover on `period` (one entry), or on each `recovery` entry;
- * with neither they never recover. `autoDestroy` is a consumable's, `override` an activity's.
+ * with neither they never recover. `autoDestroy` is a consumable's. `override` is the importer's own
+ * marker, which dnd5e's uses field does not store: activity uses need no `override` to apply.
  */
 export function limitedUses(shape: ILimitedUsesShape & { autoDestroy: boolean }): I5eConsumableUses;
 export function limitedUses(shape: ILimitedUsesShape): I5eSystemLimitedUses;

@@ -81,7 +81,9 @@ global {
 
   type TFeatProperties = "mgc" | "trait";
 
-  type TLimitedUsePeriod = "" | "lr" | "sr" | "day" | "dawn" | "dusk" | "initiative" | "turnStart" | "turnEnd" | "turn" | "recharge";
+  /** A recovery period, or a scale value whose `period` dnd5e reads at prepare time ("@scale.bard.recovery"). */
+  type TLimitedUsePeriod = "" | "lr" | "sr" | "day" | "dawn" | "dusk" | "initiative" | "turnStart" | "turnEnd" | "turn" | "recharge"
+    | `@scale.${string}`;
 
   interface I5eSystemBaseDocumentData {
     _id?: string;

@@ -79,7 +79,7 @@ export default class BardicInspiration extends DDBEnricherData {
     return {
       uses: {
         ...foundry.utils.deepClone(this.data?.system?.uses ?? {}),
-        recovery: [{ period: `@scale.${BardicInspiration.FEATURE_IDENTIFIER}.recovery` as TLimitedUsePeriod, type: "recoverAll" }],
+        recovery: [{ period: `@scale.${BardicInspiration.FEATURE_IDENTIFIER}.recovery`, type: "recoverAll" }],
       },
       data: {
         flags: {

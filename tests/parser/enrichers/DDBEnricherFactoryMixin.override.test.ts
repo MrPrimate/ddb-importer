@@ -1039,7 +1039,7 @@ describe("DDBEnricherFactoryMixin._applyActivityDataOverride", () => {
       expect(untouched.midiProperties).toBeUndefined();
       const merged = await e._applyActivityDataOverride(makeActivity(), {
         midiOtherActivityCompatible: false,
-        data: { midiProperties: { otherActivityCompatible: true } } as any,
+        data: { midiProperties: { otherActivityCompatible: true } },
       });
       expect(merged.midiProperties.otherActivityCompatible).toBe(true);
     });

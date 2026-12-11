@@ -229,7 +229,7 @@ global {
 
   type TActivityRollPatch = Partial<IActivityRollShape>;
 
-  /** A recovery entry; `type` defaults to "recoverAll", `formula` to "". */
+  /** A recovery entry; `type` defaults to "recoverAll", `formula` to "" ("6" on a recharge). */
   interface IUsesRecoveryShape {
     period: TLimitedUsePeriod;
     type?: "recoverAll" | "loseAll" | "formula";

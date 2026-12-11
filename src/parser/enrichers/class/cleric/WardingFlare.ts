@@ -33,7 +33,7 @@ export default class WardingFlare extends Generic {
     return {
       uses: {
         ...foundry.utils.deepClone(this.data?.system?.uses ?? {}),
-        recovery: [{ period: `@scale.${WardingFlare.FEATURE_IDENTIFIER}.recovery` as TLimitedUsePeriod, type: "recoverAll" }],
+        recovery: [{ period: `@scale.${WardingFlare.FEATURE_IDENTIFIER}.recovery`, type: "recoverAll" }],
       },
       data: {
         flags: this.classAdvancementRootFlags("Cleric"),
