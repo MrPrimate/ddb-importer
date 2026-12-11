@@ -957,6 +957,12 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Lightning Strikes": "Up To Targets",
     "Surreal Step": "Teleport",
     "Whirlpool Step": "Teleport",
+    // Dragonlance: Shadow of the Dragon Queen
+    "Mounted Evasion": "Evasion",
+    // Monstrous Compendium Vol. 2: Dragonlance Creatures
+    "Always Thinking Ahead": "Ambusher",
+    // Tyranny of Dragons
+    "Dragon Fanatic": "Dark Devotion",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

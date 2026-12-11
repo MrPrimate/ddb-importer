@@ -82,8 +82,16 @@ import SpelljammingHelmInterface from "../../../src/parser/enrichers/monster/Clo
 import InvisibilityCloak from "../../../src/parser/enrichers/monster/StarLancer/InvisibilityCloak";
 import RadiantBeam from "../../../src/parser/enrichers/monster/AstralElfAristocrat/RadiantBeam";
 import BloodLeechBloodDrain from "../../../src/parser/enrichers/monster/BloodLeech/BloodDrain";
+import ToxicMastery from "../../../src/parser/enrichers/monster/Lohezet/ToxicMastery";
+import SeekerAugmentPhysicality from "../../../src/parser/enrichers/monster/IrdaSeeker/AugmentPhysicality";
+import VeilKeeperAugmentPhysicality from "../../../src/parser/enrichers/monster/IrdaVeilKeeper/AugmentPhysicality";
+import VeilWalk from "../../../src/parser/enrichers/monster/IrdaSeeker/VeilWalk";
+import ObscuringMist from "../../../src/parser/enrichers/monster/IrdaVeilKeeper/ObscuringMist";
+import EngulfingNightmare from "../../../src/parser/enrichers/monster/DreamEater/EngulfingNightmare";
+import HellishChains from "../../../src/parser/enrichers/monster/Severin/HellishChains";
+import IgniteEnemy from "../../../src/parser/enrichers/monster/Severin/IgniteEnemy";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
-import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
+import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
 
 beforeEach(() => setMockSettings({ "enable-ddb-macro-region-behaviors": true, "add-ddb-macro-region-behaviors": true }));
@@ -1240,5 +1248,85 @@ describe("Radiant Citadel and Spelljammer monster enrichers", () => {
   it("reads a width-first line", () => {
     const e = feature(RadiantBeam, "Radiant Beam (3/Day)", "Light leaves the test elf's hand in a 10-foot-wide, 40-foot-long line. Each creature there makes a DC 12 Constitution saving throw.");
     expect(e.activity).toMatchObject({ rangeSelf: true, overrideTemplate: true, data: { target: { template: { type: "line", size: "40", width: "10" }, affects: { type: "creature", count: "" } } } });
+  });
+});
+
+describe("Dragonlance and Tyranny of Dragons monster enrichers", () => {
+  afterEach(() => setDnd5e61Features(false));
+
+  it("makes a standing rule ignoring resistance to the named damage", () => {
+    setDnd5e61Features(true);
+    const e = makeEnricherData(ToxicMastery, {
+      name: "Toxic Mastery",
+      ddbParser: { strippedHtml: "The test mage ignores a creature's resistance to acid damage." },
+    });
+    expect(e.effects).toMatchObject([{ name: "Toxic Mastery", options: { transfer: true }, changes: [{ type: "dnd5e.damage.ignore.resistance", value: "acid" }] }]);
+    expect(e.effects[0].changes).toHaveLength(1);
+    expect(e.effects[0].changes?.[0].conditions).toBeUndefined();
+  });
+
+  it("builds no damage rule before dnd5e 6.1", () => {
+    const e = makeEnricherData(ToxicMastery, {
+      name: "Toxic Mastery",
+      ddbParser: { strippedHtml: "The test mage ignores a creature's resistance to acid damage." },
+    });
+    expect(e.effects).toEqual([]);
+  });
+
+  it("enlarges the irda with Strength and Dexterity save advantage", () => {
+    const e = feature(SeekerAugmentPhysicality, "Augment Physicality (1/Day)", "For 1 minute the test irda is Large and rolls its Strength and Dexterity saving throws with advantage.");
+    expect(e.activity).toMatchObject({ targetSelf: true, noTemplate: true });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Augment Physicality", options: { durationSeconds: 60 }, ac5eChanges: [], midiChanges: [] });
+    expect(effect.changes?.map((change) => change.key)).toEqual(["system.traits.size", "system.abilities.str.save.roll.mode", "system.abilities.dex.save.roll.mode"]);
+    expect(effect.options?.description).not.toContain("Disadvantage");
+  });
+
+  it("gives attackers Disadvantage against the veil keeper's augmentation", () => {
+    const e = feature(VeilKeeperAugmentPhysicality, "Augment Physicality (1/Day)", "For 1 minute the test irda is Large, rolls its Strength and Dexterity saving throws with advantage, and attack rolls against the test irda have disadvantage.");
+    expect(e.effects[0].ac5eChanges).toMatchObject([{ key: "flags.automated-conditions-5e.grants.attack.disadvantage" }]);
+    expect(e.effects[0].midiChanges).toMatchObject([{ key: "flags.midi-qol.grants.disadvantage.attack.all" }]);
+    expect(e.effects[0].options?.description).toContain("Attack rolls against it have Disadvantage");
+  });
+
+  it("teleports and turns invisible until the start of its next turn", () => {
+    const e = feature(VeilWalk, "Veil Walk (Recharge 4-6)", "The test irda turns invisible and teleports to an unoccupied space it can see within 20 feet of itself, staying invisible until the start of its next turn or until it makes an attack roll.");
+    expect(e.type).toBe("teleport");
+    expect(e.activity).toMatchObject({ data: { range: { value: "20", units: "ft" } } });
+    expect(e.effects).toMatchObject([{ name: "Veil Walk: Invisible", statuses: ["Invisible"], activityTypesMatch: ["teleport"], options: { expiry: "targetStart" }, daeSpecialDurations: ["1Attack"] }]);
+  });
+
+  it("wraps one creature in half cover until the start of the veil keeper's next turn", () => {
+    const e = feature(ObscuringMist, "Obscuring Mist", "If a creature the test irda can see within 30 feet is targeted by an attack, mist gives it half cover until the start of the test irda's next turn.");
+    expect(e.activity).toMatchObject({ noTemplate: true, targetType: "creature", targetCount: "1" });
+    expect(e.effects).toMatchObject([{ statuses: ["coverHalf"], options: { expiry: "sourceStart" } }]);
+  });
+
+  it("engulfs a target that fails the save", () => {
+    const e = feature(EngulfingNightmare, "Engulfing Nightmare", "A creature that fails a DC 12 Wisdom saving throw is engulfed: restrained and blinded, it suffers 3 (1d6) psychic damage at the start of each of the test horror's turns. Each engulfed creature escapes at the start of its turn on a DC 14 Wisdom saving throw success.");
+    expect(e.additionalActivities).toMatchObject([
+      { init: { name: "Ongoing Damage", id: "ddbOngoingDmg001", type: "damage" }, build: { damageParts: [{ number: 1, denomination: 6, types: ["psychic"] }], activationOverride: { type: "turnStart" } } },
+      { init: { name: "Escape Save", id: "ddbEngulfEscape1", type: "save" }, build: { saveOverride: { ability: ["wis"], dc: { formula: "14" } }, activationOverride: { type: "turnStart" } } },
+    ]);
+    expect(e.effects).toMatchObject([{ statuses: ["Restrained", "Blinded"], activityTypesMatch: ["save"], activityIdsExclude: ["ddbEngulfEscape1"] }]);
+  });
+
+  it("restrains with no save up front and saves at the end of the target's turns", () => {
+    const e = feature(HellishChains, "Hellish Chains (Costs 3 Actions)", "Chains bind one creature within 30 feet of the test mage, leaving it restrained. Bound so, it suffers 7 (2d6) fire damage at the start of each of its turns. When each of its turns ends, a DC 13 Strength saving throw frees it.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "1", noTemplate: true });
+    expect(e.additionalActivities.map((activity) => activity.init?.name)).toEqual(["Ongoing Damage", "End of Turn Save"]);
+    expect(e.additionalActivities[0].build).toMatchObject({ activationOverride: { type: "turnStart" } });
+    expect(e.additionalActivities[1].build).toMatchObject({ saveOverride: { ability: ["str"], dc: { formula: "13" } }, activationOverride: { type: "turnEnd" } });
+    expect(e.effects).toMatchObject([{ name: "Hellish Chains: Restrained", statuses: ["Restrained"], activityTypesMatch: ["utility"] }]);
+    expect(e.effects[0].activityIdsExclude).toBeUndefined();
+  });
+
+  it("sets the target alight on a special trigger", () => {
+    const e = feature(IgniteEnemy, "Ignite Enemy", "If the test mage deals fire damage to a creature, it catches fire. At the start of each of its turns, the burning target takes 3 (1d6) fire damage.");
+    expect(e.activity).toMatchObject({ activationType: "special", rangeType: "any", targetType: "creature", targetCount: "1" });
+    expect(e.additionalActivities[0].build).toMatchObject({ activationOverride: { type: "turnStart" } });
+    expect(e.effects).toMatchObject([{ name: "Ignite Enemy: On Fire", activityTypesMatch: ["utility"], options: { expiry: null, durationSeconds: null, description: expect.stringContaining("put the fire out") } }]);
+    expect(e.effects[0].statuses).toBeUndefined();
   });
 });

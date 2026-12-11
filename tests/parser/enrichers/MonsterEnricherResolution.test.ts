@@ -67,6 +67,9 @@ describe("monster enricher resolution", () => {
     ["Lightning Strikes", "Up To Targets"],
     ["Surreal Step", "Teleport"],
     ["Whirlpool Step", "Teleport"],
+    ["Mounted Evasion", "Evasion"],
+    ["Always Thinking Ahead", "Ambusher"],
+    ["Dragon Fanatic", "Dark Devotion"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
