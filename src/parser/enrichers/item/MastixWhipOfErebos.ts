@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Mastix, Whip of Erebos (Mythic Odysseys of Theros): +3 (DDB's modifier) and an extra 2d8
@@ -56,7 +56,7 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
             attack: { type: { value: "melee", classification: "weapon" } },
             damage: { includeBase: true, parts: [MastixWhipOfErebos.necrotic()] },
             duration: instantDuration(),
-            uses: { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] },
+            uses: limitedUses({ max: "1", period: "dusk" }),
           },
         },
       },
@@ -92,7 +92,7 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainActivityUseSpent: true,
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
       func: ({ enricher }) => {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
         const restricted = Object.entries(activities).filter(([, activity]) => (activity.name ?? "").startsWith("Restriction:"));

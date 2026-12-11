@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Essence of Great Rivers (Obojima: Tales from the Tall Grass): for the next 24 hours, when you fail
@@ -46,7 +46,7 @@ export default class EssenceOfGreatRivers extends DDBEnricherData {
         noConsumeTargets: false,
         addActivityConsume: true,
         data: {
-          uses: { spent: 0, max: "3", recovery: [] },
+          uses: limitedUses({ max: "3" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

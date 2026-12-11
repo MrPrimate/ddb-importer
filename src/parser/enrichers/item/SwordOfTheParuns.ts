@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Sword of the Paruns (Guildmasters' Guide to Ravnica): a +1 longsword. Once on each of your turns
@@ -21,7 +21,7 @@ export default class SwordOfTheParuns extends DDBEnricherData {
           range: feetRange("60"),
           target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: {} },
           duration: instantDuration(),
-          uses: { spent: 0, max: "1", recovery: [{ period: "turnStart", type: "recoverAll" }] },
+          uses: limitedUses({ max: "1", period: "turnStart" }),
         },
       }),
     ];

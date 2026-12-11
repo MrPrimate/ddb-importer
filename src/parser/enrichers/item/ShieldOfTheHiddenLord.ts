@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Shield of the Hidden Lord: +2 AC and fire resistance (DDB's modifiers), and 3 charges regained at
@@ -34,7 +34,7 @@ export default class ShieldOfTheHiddenLord extends DDBEnricherData {
         activationType: "special",
         activationCondition: "The shield chooses, at any time during your turn (not a power you control)",
         duration: durationPatch({ units: "minute", value: "1", special: "" }),
-        uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "dawn" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenTurnStart"],

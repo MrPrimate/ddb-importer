@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Catspeed (Obojima: Tales from the Tall Grass): once within the next 24 hours, when you take the
@@ -47,7 +47,7 @@ export default class Catspeed extends DDBEnricherData {
         noConsumeTargets: false,
         addActivityConsume: true,
         data: {
-          uses: { spent: 0, max: "1", recovery: [] },
+          uses: limitedUses({ max: "1" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Rod of Lordly Might: a +3 magic mace, the three weapon buttons as attacks, and the Drain Life,
@@ -299,11 +300,9 @@ export default class RodOfLordlyMight extends DDBEnricherData {
         // the 2024 item carries a +3 magic bonus modifier, the 2014 one only says so in its text
         "system.magicalBonus": 3,
       },
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "",
-        recovery: [],
-      },
+      }),
     };
   }
 

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, touchRange } from "../data/ActivityShapes";
 
 /**
  * Black Ghost Orchid Seed (Journeys through the Radiant Citadel): a creature that eats the seed is
@@ -35,7 +35,7 @@ export default class BlackGhostOrchidSeed extends DDBEnricherData {
 
   /** The seed is eaten or ground up: spending its use takes one from the stack (the parse kept it spent). */
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "1", recovery: [], autoDestroy: true } };
+    return { uses: limitedUses({ max: "1", autoDestroy: true }) };
   }
 
   /** The cast, built or shipped, spends the seed. */

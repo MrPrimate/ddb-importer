@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shroud of Ending (Humblewood Tales): DDB's Blessings of Tyton (+2 AC and saves, poison and disease
@@ -31,7 +31,7 @@ export default class ShroudOfEnding extends DDBEnricherData {
       data: {
         // made as the creature attunes, so usable before the item is attuned
         visibility: { requireMagic: false },
-        uses: { spent: 0, max: "", recovery: [] },
+        uses: limitedUses({ max: "" }),
         duration: activityDuration({ units: "hour", value: "1" }),
       },
     };

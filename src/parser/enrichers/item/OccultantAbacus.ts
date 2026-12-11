@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Occultant Abacus (Acquisitions Incorporated), one record for every rank, each property with its
@@ -117,7 +118,7 @@ export default class OccultantAbacus extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

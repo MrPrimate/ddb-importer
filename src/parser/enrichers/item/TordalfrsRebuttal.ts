@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import type DDBItem from "../../item/DDBItem";
 import { hasNickname, itemProperty, setThrownAttackMode, thrownDamageAttack, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Tordalfr's Rebuttal, a javelin that grows with the wielder's character level. DDB ships one
@@ -120,7 +121,7 @@ export default class TordalfrsRebuttal extends DDBEnricherData {
     const parser = this.ddbParser as DDBItem | undefined;
     return {
       // the activities carry their own uses; DDB's records put the bolt's limit on the item
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
       data: {
         ...(parser?.isMuncher || hasNickname(this) ? {} : { name: TordalfrsRebuttal.BASE_NAME }),
         ...(this.isAtgeirRecord ? { system: TordalfrsRebuttal.SNAERISPEAR_SYSTEM } : {}),

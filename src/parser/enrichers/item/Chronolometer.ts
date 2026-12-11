@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Chronolometer (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to
@@ -33,7 +34,7 @@ export default class Chronolometer extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Chain (2024): as a Utilize action, wrap it around an unwilling creature within 5 feet that is
@@ -37,7 +38,7 @@ export default class Chain extends DDBEnricherData {
 
   // DDB's use belonged to its utility, which the checks replace; nothing spends it
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "", recovery: [] } };
+    return { uses: limitedUses({ max: "" }) };
   }
 
 }

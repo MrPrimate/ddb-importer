@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, specialDuration } from "../data/ActivityShapes";
+import { feetRange, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Iron Net (Grim Hollow): thrown in place of an attack at a creature within 10 feet, a Dexterity
@@ -49,7 +49,7 @@ export default class IronNet extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     // the net is not spent when thrown
-    return { data: { system: { uses: { max: "", spent: 0, recovery: [] } } } };
+    return { data: { system: { uses: limitedUses({ max: "" }) } } };
   }
 
 }

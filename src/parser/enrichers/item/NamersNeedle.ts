@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class NamersNeedle extends DDBEnricherData {
 
@@ -42,11 +42,10 @@ export default class NamersNeedle extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "dawn", type: "recoverAll" }],
-      },
+        period: "dawn",
+      }),
     };
   }
 

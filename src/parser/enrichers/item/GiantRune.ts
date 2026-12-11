@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * The giant rune items whose properties include a spell (Orb of the Stein Rune, Pennant of the Vind
@@ -26,7 +26,7 @@ export default class GiantRune extends DDBEnricherData {
   // the cast's and the properties' own uses keep their spent count across a re-import; each
   // limited property has its own short rest use, so the item keeps no pool for nothing to spend
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
   override get ignoredDescriptionSpells(): string[] {
@@ -63,7 +63,7 @@ export default class GiantRune extends DDBEnricherData {
         noConsumeTargets: true,
         addActivityConsume: true,
         data: {
-          uses: { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "sr" }),
           duration: instant,
         },
       };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Lustrous Harpy Feather (Frontiers of Eberron: Quickstone): once, you can choose Advantage on a
@@ -18,7 +19,7 @@ export default class LustrousHarpyFeather extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "1", recovery: [] }, retainUseSpent: true };
+    return { uses: limitedUses({ max: "1" }), retainUseSpent: true };
   }
 
   override get effects(): IDDBEffectHint[] {

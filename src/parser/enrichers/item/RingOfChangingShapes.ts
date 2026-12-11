@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Ring of Changing Shapes (The Griffon's Saddlebag: Book Two), for a sorcerer, each property once per
@@ -48,7 +49,7 @@ export default class RingOfChangingShapes extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "", recovery: [] }, retainActivityUseSpent: true };
+    return { uses: limitedUses({ max: "" }), retainActivityUseSpent: true };
   }
 
 }

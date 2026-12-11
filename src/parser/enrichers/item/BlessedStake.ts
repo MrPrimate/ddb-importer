@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Blessed Stake (Grim Hollow): a melee attack with Strength as an Attack action, 1d4 Piercing
@@ -29,7 +29,7 @@ export default class BlessedStake extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { max: "", spent: 0, recovery: [] } } } };
+    return { data: { system: { uses: limitedUses({ max: "" }) } } };
   }
 
 }

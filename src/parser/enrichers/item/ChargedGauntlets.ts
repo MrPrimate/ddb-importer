@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Charged Gauntlets (Monsters of Drakkenheim): each Unarmed Strike hit while attuned gives a charge,
@@ -105,7 +105,7 @@ export default class ChargedGauntlets extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
-      uses: { max: "10", spent: 10, recovery: [{ period: "lr", type: "loseAll", formula: undefined }] },
+      uses: limitedUses({ max: "10", spent: 10, period: "lr", type: "loseAll" }),
     };
   }
 

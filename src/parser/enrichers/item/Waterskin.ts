@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default class Waterskin extends DDBEnricherData {
 
@@ -16,12 +17,11 @@ export default class Waterskin extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "4",
-        recovery: [],
+        spent: null,
         autoDestroy: false,
-      },
+      }),
     };
   }
 

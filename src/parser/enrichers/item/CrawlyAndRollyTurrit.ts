@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemHeal } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Crawly & Rolly Turrit (Heliana's Guide to Monster Hunting: Part 2): Deploy (an action, once per dawn)
@@ -40,7 +40,7 @@ export default class CrawlyAndRollyTurrit extends DDBEnricherData {
       noTemplate: true,
       addActivityConsume: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "dawn" }),
         summon: { mode: "", prompt: true },
         profiles: [{ name: this.crawly ? "Crawly Turrit" : "Rolly Turrit", count: "1" }],
         match: { proficiency: false, attacks: false, saves: false, disposition: true },

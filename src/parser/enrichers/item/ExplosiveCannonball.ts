@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Explosive Cannonball (Steinhardt's Guide to the Eldritch Hunt): cannon ammunition, so it is a
@@ -22,7 +22,7 @@ export default class ExplosiveCannonball extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       data: { "system.type.subtype": "cannonballs" },
-      uses: { spent: 0, max: "", recovery: [], autoDestroy: false },
+      uses: limitedUses({ max: "", autoDestroy: false }),
     };
   }
 

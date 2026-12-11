@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Fargab (Dragonlance: Shadow of the Dragon Queen), a reusable radio: while wearing it, an action sends
@@ -25,7 +25,7 @@ export default class Fargab extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "", recovery: [] } };
+    return { uses: limitedUses({ max: "" }) };
   }
 
 }

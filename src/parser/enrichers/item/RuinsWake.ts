@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, unrestrictedDamageParts } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Ruin's Wake, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -54,7 +54,7 @@ export default class RuinsWake extends DDBEnricherData {
           attack: { ability: "", bonus: "", flat: false, type: { value: "melee", classification: "weapon" } },
           // the spear's own attack: its damage and DDB's extra piercing die
           damage: { includeBase: true, parts: this.extraParts },
-          uses: { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "sr" }),
           duration: instantDuration(),
         },
       }, {
@@ -77,7 +77,7 @@ export default class RuinsWake extends DDBEnricherData {
             data: {
               // the damage dealt is only known at the table, so it is entered as the roll's bonus
               healing: DDBEnricherData.basicDamagePart({ customFormula: "0", type: "healing" }),
-              uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+              uses: limitedUses({ max: "1", period: "dawn" }),
               duration: instantDuration(),
             },
           }, {
@@ -125,7 +125,7 @@ export default class RuinsWake extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainActivityUseSpent: true,
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
       func: ({ enricher }) => {
         // the unsuffixed record carries no magical bonus modifier; it reads as exalted
         if (!foundry.utils.getProperty(enricher.data, "system.magicalBonus") && this.stage === 2) {

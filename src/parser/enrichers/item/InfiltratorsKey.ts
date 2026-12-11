@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, dropAutoChanges, itemCast, itemFeature, optinSkillAdvantage, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Infiltrator's Key, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened,
@@ -94,7 +95,7 @@ export default class InfiltratorsKey extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainActivityUseSpent: true,
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
       ...(this.stage >= 1
         ? {
           data: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, permanentDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Kharash's Promise (Frontiers of Eberron: Quickstone), an artifact horn. Its +3 applies to spell
@@ -51,7 +51,7 @@ export default class KharashsPromise extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "1", recovery: [] }, retainUseSpent: true };
+    return { uses: limitedUses({ max: "1" }), retainUseSpent: true };
   }
 
   override get effects(): IDDBEffectHint[] {

@@ -1454,7 +1454,7 @@ describe("small partner books item pass, ninth set (2026-12-06)", () => {
 
   it("starts the charged gauntlets empty, gains charges by negative spend and enchants the unarmed strike", async () => {
     const gauntlets = mod(ItemEnrichers.ChargedGauntlets, "Charged Gauntlets");
-    expect(gauntlets.override.uses).toEqual({ max: "10", spent: 10, recovery: [{ period: "lr", type: "loseAll", formula: undefined }] });
+    expect(gauntlets.override.uses).toEqual({ max: "10", spent: 10, recovery: [{ period: "lr", type: "loseAll", formula: "" }] });
     expect(gauntlets.activity.itemConsumeValue).toBe("-min(1, @item.uses.spent)");
     expect(gauntlets.effects.map((hint: any) => hint.name)).toEqual(["Charged", "Overcharged"]);
     expect(effect(gauntlets, "Overcharged").changes[2].key).toBe("activities[attack].damage.parts");

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration, specialRange } from "../data/ActivityShapes";
+import { limitedUses, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * The Book of Ebon Tides illusion seeds: thrown 5 feet or more away (an action) to become the seed's
@@ -65,7 +65,7 @@ export default abstract class IllusionSeed extends DDBEnricherData {
 
   // the seed is used up: spending its one use takes it from the stack
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "1", recovery: [], autoDestroy: true } };
+    return { uses: limitedUses({ max: "1", autoDestroy: true }) };
   }
 
 }

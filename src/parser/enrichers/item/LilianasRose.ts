@@ -7,7 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { instantDuration, specialDuration, touchRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Liliana's Rose (Tales from the Shadows), carried:
@@ -52,7 +52,7 @@ export default class LilianasRose extends DDBEnricherData {
         addActivityConsume: true,
         noConsumeTargets: false,
         data: {
-          uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "lr" }),
           damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6 })] },
           duration: instantDuration(),
         },
@@ -126,7 +126,7 @@ export default class LilianasRose extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainActivityUseSpent: true,
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
     };
   }
 }

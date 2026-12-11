@@ -1,6 +1,7 @@
 import type DDBItem from "../../item/DDBItem";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { finishOwnUseCasts, itemFeature } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Spymaster's Signet, a Seal of Drakkenheim (Dungeons of Drakkenheim): disguise self at will (DDB's
@@ -54,6 +55,6 @@ export default class SpymastersSignet extends SealOfDrakkenheim {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 }

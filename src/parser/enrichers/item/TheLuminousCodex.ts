@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemCast, itemFeature, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * The Luminous Codex (Tales from the Shadows), attuned by a wizard:
@@ -61,7 +62,7 @@ export default class TheLuminousCodex extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainActivityUseSpent: true,
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
     };
   }
 }

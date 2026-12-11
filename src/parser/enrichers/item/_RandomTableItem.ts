@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, limitedUses } from "../data/ActivityShapes";
 import { itemActivity } from "./_ItemActivities";
 
 /**
@@ -53,7 +53,7 @@ export default abstract class RandomTableItem extends DDBEnricherData {
 
   override get override(): IDDBOverrideData | null {
     if (!this.clearScrapedUses) return null;
-    return { data: { system: { uses: { spent: null, max: "", recovery: [] } } } };
+    return { data: { system: { uses: limitedUses({ max: "", spent: null }) } } };
   }
 
   override get activity(): IDDBActivityData {

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * A Northlands Worldbook honey whose benefit lasts 1 hour and that lets the eater cast one spell
@@ -51,7 +52,7 @@ export default abstract class NorthlandsHoney extends DDBEnricherData {
       ...ACTIVE_CONSUMABLE_OVERRIDE,
       retainUseSpent: true,
       // after spendOwnQuantity, which clears the uses
-      data: { system: { uses: { spent: 0, max: "0", recovery: [], autoDestroy: false } } },
+      data: { system: { uses: limitedUses({ max: "0", autoDestroy: false }) } },
     };
   }
 

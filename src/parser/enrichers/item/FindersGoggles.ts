@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemCheck, setItemCastDetails } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Finder's Goggles: +1d4 on Wisdom (Insight) checks (DDB's modifier). Once per dawn, an action
@@ -49,7 +50,7 @@ export default class FindersGoggles extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

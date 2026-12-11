@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
 import utils from "../../../lib/Utils";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Drinking is a self-enchantment lasting the potion's hour (see _ActiveConsumable). Its rider is
@@ -45,7 +46,7 @@ export default class PotionOfFireBreath extends DDBEnricherData {
         targetType: "creature",
         targetCount: "1",
         data: {
-          uses: { max: "3", spent: 0, recovery: [] },
+          uses: limitedUses({ max: "3" }),
           save: { ability: ["dex"], dc: { calculation: "", formula: "13" } },
           damage: {
             includeBase: false,

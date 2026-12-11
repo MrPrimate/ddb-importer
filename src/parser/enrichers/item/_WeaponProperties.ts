@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { artifactStage, itemText, itemUses } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Base for a weapon whose properties are built by hand. The parser's generic save rider, its
@@ -31,7 +32,7 @@ export default abstract class WeaponProperties extends DDBEnricherData {
 
   /** Clears the item uses the parser reads from a property's own "until the next dawn" limit. */
   get noItemUses(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "", recovery: [] } };
+    return { uses: limitedUses({ max: "" }) };
   }
 
   /**

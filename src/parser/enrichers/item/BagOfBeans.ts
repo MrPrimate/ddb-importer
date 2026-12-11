@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dump Beans is the primary save: a 10 ft sphere of 5d4 damage (fire in 2014, force in 2024),
@@ -103,11 +104,9 @@ export default class BagOfBeans extends DDBEnricherData {
                 { type: "activityUses", value: "1", scaling: {} },
               ],
             },
-            uses: {
-              spent: 0,
+            uses: limitedUses({
               max: "1",
-              recovery: [],
-            },
+            }),
             target: {
               affects: {
                 count: "1",
@@ -164,11 +163,10 @@ export default class BagOfBeans extends DDBEnricherData {
       retainUseSpent: true,
       // the bag holds 3d4 beans, so 12 is the most it can be found with. It starts with every use
       // spent, and Count Beans' negative consumption hands back the number actually rolled.
-      uses: {
-        spent: 12,
+      uses: limitedUses({
         max: "12",
-        recovery: [],
-      } as I5eSystemLimitedUses,
+        spent: 12,
+      }),
     };
   }
 

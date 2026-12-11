@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Sunfeather Shroud (Heliana's Guide to Monster Hunting: Part 2). Sunstep, a bonus action in bright
@@ -73,7 +73,7 @@ export default class SunfeatherShroud extends DDBEnricherData {
       data: {
         duration: activityDuration({ units: "minute", value: "1" }),
         // recharged by an hour of daylight, which no rest period models
-        uses: { spent: 0, max: "1", recovery: [] },
+        uses: limitedUses({ max: "1" }),
       },
     });
     foundry.utils.setProperty(flash, "overrides.noConsumeTargets", false);

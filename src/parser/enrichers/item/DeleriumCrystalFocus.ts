@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Delerium Crystal Focus (Dungeons of Drakkenheim): +2 to spell attacks and spell save DCs and a
@@ -22,7 +22,7 @@ export default class DeleriumCrystalFocus extends DDBEnricherData {
       noConsumeTargets: true,
       addActivityConsume: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "day", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "day" }),
         duration: instantDuration(),
       },
     };
@@ -37,7 +37,7 @@ export default class DeleriumCrystalFocus extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

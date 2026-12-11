@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activityDuration, selfRange, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, limitedUses, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Ratatam's Glowskin Elixir (Obojima: Tales from the Tall Grass): for 8 hours your skin sheds dim light
@@ -63,7 +63,7 @@ export default class RatatamsGlowskinElixir extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           // one flare per drink: each drink adds a fresh copy of this rider
-          uses: { spent: 0, max: "1", recovery: [] },
+          uses: limitedUses({ max: "1" }),
           save: { ability: ["con"], dc: { calculation: "", formula: "16" } },
           range: selfRange(),
           target: {

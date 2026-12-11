@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Shadow's Edge (World of Warcraft: Icecrown Citadel): +3 (DDB's). Drain Soul: a creature it reduces
@@ -39,7 +39,7 @@ export default class ShadowsEdge extends DDBEnricherData {
 
   // each infusion's cast has its own dawn use, and DDB's casts arrive spending one pooled item use
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
 
@@ -42,11 +42,10 @@ export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
             formula: `${16 + this.bonus}`,
           },
         },
-        uses: {
-          spent: 0,
+        uses: limitedUses({
           max: "1",
-          recovery: [{ period: "dusk", type: "recoverAll" }],
-        },
+          period: "dusk",
+        }),
       },
     };
   }

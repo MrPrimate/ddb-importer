@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Pride Silk (Explorer's Guide to Wildemount): a trade good sold by the square yard. DDB types it
@@ -13,7 +14,7 @@ export default class PrideSilk extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: 0, max: "", recovery: [], autoDestroy: false },
+      uses: limitedUses({ max: "", autoDestroy: false }),
     };
   }
 

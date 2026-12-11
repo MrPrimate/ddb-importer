@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Hydra Charm (The Griffon's Saddlebag: Book Two): five benefits, each once per long rest on its own
@@ -24,7 +25,7 @@ export default class HydraCharm extends DDBEnricherData {
       noConsumeTargets: true,
       addActivityConsume: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "lr" }),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "10", types: ["healing"] }),
       } as Partial<I5eActivity>,
     };
@@ -54,7 +55,7 @@ export default class HydraCharm extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

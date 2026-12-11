@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Fractal Key (Monsters of Drakkenheim): as an action in a Thin Place, open a gate to the Ethereal
@@ -22,7 +22,7 @@ export default class FractalKey extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "1", recovery: [] }, retainUseSpent: true };
+    return { uses: limitedUses({ max: "1" }), retainUseSpent: true };
   }
 
 }

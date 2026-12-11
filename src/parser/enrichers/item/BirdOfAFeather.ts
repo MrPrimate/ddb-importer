@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Bird of a Feather (The Griffon's Saddlebag: Book One), the root and its Common and Uncommon records
@@ -28,7 +28,7 @@ export default class BirdOfAFeather extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [] },
+        uses: limitedUses({ max: "1" }),
         duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       },
     };

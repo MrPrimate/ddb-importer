@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, activityRoll, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Wind-Up Merchant (The Griffon's Saddlebag: Book Two): an action winds the toy (Wind Up), which
@@ -19,7 +19,7 @@ export default class WindUpMerchant extends DDBEnricherData {
       addActivityConsume: true,
       targetType: "self",
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "day", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "day" }),
         roll: activityRoll({ formula: "3d12", name: "Items Listed" }),
         range: selfRange(),
         duration: activityDuration({ units: "minute", value: "5", special: "Or until every listed item is bought" }),

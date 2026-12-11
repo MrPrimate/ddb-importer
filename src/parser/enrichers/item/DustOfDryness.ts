@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dust of Dryness: a pinch absorbs a 15-foot cube of water; on a water elemental it forces a DC 13
@@ -23,7 +24,7 @@ export default class DustOfDryness extends DDBEnricherData {
           generateActivation: true,
           activationOverride: { type: "special", value: null, condition: "Once, when the bag is found" },
           generateUses: true,
-          usesOverride: { spent: 0, max: "1", recovery: [] },
+          usesOverride: limitedUses({ max: "1" }),
           generateConsumption: true,
           consumptionOverride: {
             targets: [

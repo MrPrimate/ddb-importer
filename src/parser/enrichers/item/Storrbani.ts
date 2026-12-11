@@ -3,7 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { fabledLevel } from "./_FabledItem";
 import { itemActivity, itemCast, itemProperty, shippedItemSpellNames, weaponRange } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Storrbani, a fabled longsword DDB ships as one record per level from 5th ("(Lv. 9)") plus an
@@ -61,7 +61,7 @@ export default class Storrbani extends WeaponProperties {
           ...cast.overrides,
           noConsumeTargets: false,
           addActivityConsume: true,
-          data: { uses: { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll" }] } },
+          data: { uses: limitedUses({ max: "1", period: "sr" }) },
         },
       } as IDDBAdditionalActivity);
     }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Concealed Blade (Grim Hollow): when you roll Initiative, a Dexterity (Deception) check opposed by
@@ -78,7 +78,7 @@ export default class ConcealedBlade extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { max: "", spent: 0, recovery: [] } } } };
+    return { data: { system: { uses: limitedUses({ max: "" }) } } };
   }
 
 }

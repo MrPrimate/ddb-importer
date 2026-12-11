@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, permanentDuration } from "../data/ActivityShapes";
+import { feetRange, limitedUses, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Deck of Miscellany (The Book of Many Things): thirty-two cards, each drawn (your choice) as an
@@ -24,7 +24,7 @@ export default class DeckOfMiscellany extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
-      uses: { spent: 0, max: "32", recovery: [], autoDestroy: false },
+      uses: limitedUses({ max: "32", autoDestroy: false }),
     };
   }
 

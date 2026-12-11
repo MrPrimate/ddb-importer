@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, itemActivity, itemCast, itemProperty, optinSkillAdvantage, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Verminshroud, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -91,7 +91,7 @@ export default class Verminshroud extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainActivityUseSpent: true,
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
       // dnd5e reads an attack's proficiency from the item: a character's trinket has none and an
       // NPC's always has it, so the exalted bite (an unarmed strike) is marked proficient for both
       ...(this.stage >= 2 ? { data: { system: { proficient: 1 } } } : {}),

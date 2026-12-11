@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Skymetal Shield (Dungeons of Drakkenheim): when hit by a melee or ranged attack while wielding
@@ -68,7 +68,7 @@ export default class SkymetalShield extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
-      uses: { max: "5", spent: 5, recovery: [{ period: "dawn", type: "loseAll", formula: undefined }] },
+      uses: limitedUses({ max: "5", spent: 5, period: "dawn", type: "loseAll" }),
     };
   }
 

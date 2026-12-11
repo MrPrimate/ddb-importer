@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Airbag Shield (OTFY): casts Airbag on yourself once per dawn, as a reaction. The cast is built here
@@ -27,11 +28,10 @@ export default class AirbagShield extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "dawn", type: "recoverAll" }],
-      },
+        period: "dawn",
+      }),
     };
   }
 

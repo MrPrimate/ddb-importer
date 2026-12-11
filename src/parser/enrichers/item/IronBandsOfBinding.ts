@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default class IronBandsOfBinding extends DDBEnricherData {
 
@@ -24,15 +25,12 @@ export default class IronBandsOfBinding extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{
-          period: "day",
-          type: "recoverAll",
-        }],
+        spent: null,
+        period: "day",
         autoDestroy: false,
-      },
+      }),
     };
   }
 

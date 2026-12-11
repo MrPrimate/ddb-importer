@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Hearthfire Breastplate, by tier of attunement. Aspirant: the wearer casts shield a number of times
@@ -66,7 +66,7 @@ export default class HearthfireBreastplate extends DDBEnricherData {
         overrideRange: true,
         noeffect: false,
         data: {
-          uses: { spent: 0, max: "@prof", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "@prof", period: "lr" }),
           healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "5", types: ["temphp"] }),
           duration: instantDuration(),
         },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, specialRange, usesPatch } from "../data/ActivityShapes";
 
 /**
  * Smokepowder (Waterdeep: Dragon Heist): set on fire, dropped or handled roughly, it explodes, fire
@@ -64,7 +64,7 @@ export default class Smokepowder extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { autoDestroy: true } } } };
+    return { data: { system: { uses: usesPatch({ autoDestroy: true }) } } };
   }
 
 }

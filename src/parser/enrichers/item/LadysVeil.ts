@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Lady's Veil (Heliana's Guide to Monster Hunting: Part 2): once per dawn, an action opens your
@@ -19,7 +19,7 @@ export default class LadysVeil extends DDBEnricherData {
       noTemplate: true,
       addActivityConsume: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "dawn" }),
         duration: activityDuration({ units: "round", value: "1", special: "Until the end of your next turn" }),
       },
     };

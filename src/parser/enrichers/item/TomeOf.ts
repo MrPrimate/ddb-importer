@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default abstract class TomeOf extends DDBEnricherData {
 
@@ -56,12 +57,11 @@ export default abstract class TomeOf extends DDBEnricherData {
     return {
       retainResourceConsumption: true,
       retainUseSpent: true,
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "48",
-        recovery: [],
+        spent: null,
         autoDestroy: false,
-      },
+      }),
       descriptionSuffix: `
 <section class="secret ddbSecret" id="secret-ddbTomeOf">
 <p><strong>Implementation Details</strong></p>

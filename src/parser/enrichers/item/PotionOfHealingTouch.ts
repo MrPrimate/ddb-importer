@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, touchRange } from "../data/ActivityShapes";
 
 /**
  * Potion of Healing Touch (Obojima: Tales from the Tall Grass): poured on your hands, for 1 hour or
@@ -51,7 +51,7 @@ export default class PotionOfHealingTouch extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           // one touch per pour: each pour adds a fresh copy of this rider
-          uses: { spent: 0, max: "1", recovery: [] },
+          uses: limitedUses({ max: "1" }),
           range: touchRange(),
           target: {
             override: true,

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Sea Sink Boots (Obojima: Tales from the Tall Grass): weighted boots of the Mariners' Guild. While you
@@ -24,7 +25,7 @@ export default class SeaSinkBoots extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: { max: "", spent: 0, recovery: [], autoDestroy: false },
+      uses: limitedUses({ max: "", autoDestroy: false }),
     };
   }
 

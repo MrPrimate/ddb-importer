@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, noExtraAttackDamage, weaponRange } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Storm Boomerang: a hit deals 1d4 bludgeoning, plus 3d4 thunder and a DC 10 Constitution save
@@ -33,7 +34,7 @@ export default class StormBoomerang extends DDBEnricherData {
       onSave: "full",
       condition: "On a hit while the boomerang still holds its storm; it regains it after spending at least 1 hour inside an elemental air node",
       range: weaponRange(this),
-      data: { uses: { spent: 0, max: "1", recovery: [] } },
+      data: { uses: limitedUses({ max: "1" }) },
     });
     return [
       {

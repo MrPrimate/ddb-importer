@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dämglesvir (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: +2 (DDB's), every weapon
@@ -69,7 +69,7 @@ export default class Damglesvir extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     // the Master property's daily use is the Slay activity's own
-    return { uses: { spent: 0, max: "", recovery: [] }, retainActivityUseSpent: true };
+    return { uses: limitedUses({ max: "" }), retainActivityUseSpent: true };
   }
 
   override get effects(): IDDBEffectHint[] {

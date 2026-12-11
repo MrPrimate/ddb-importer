@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemFeature } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Potion of Near-Death Portent (Northlands Worldbook): the next time within 1 hour you would drop to
@@ -49,7 +50,7 @@ export default class PotionOfNearDeathPortent extends DDBEnricherData {
       ...portent.overrides,
       noConsumeTargets: false,
       addActivityConsume: true,
-      data: { ...portent.overrides?.data, uses: { spent: 0, max: "1", recovery: [] } },
+      data: { ...portent.overrides?.data, uses: limitedUses({ max: "1" }) },
     };
     return [portent];
   }

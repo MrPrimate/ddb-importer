@@ -1,5 +1,6 @@
 import SRDSummonItem from "./SRDSummonItem";
 import { setItemCastDetails } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Eaglereign (The Griffon's Saddlebag: Book One): an hour focusing on the glove summons a giant eagle
@@ -17,7 +18,7 @@ export default class Eaglereign extends SRDSummonItem {
     return {
       ...activity,
       noConsumeTargets: true,
-      data: { ...activity.data, uses: { spent: 0, max: "", recovery: [] } } as Partial<I5eActivity>,
+      data: { ...activity.data, uses: limitedUses({ max: "" }) } as Partial<I5eActivity>,
     };
   }
 

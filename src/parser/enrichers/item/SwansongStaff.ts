@@ -1,4 +1,5 @@
 import SRDSummonItem from "./SRDSummonItem";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Swansong Staff (One-Shot Wonders: Holiday Adventure Pack): +1 (DDB's). Once a day, when its wielder
@@ -19,7 +20,7 @@ export default class SwansongStaff extends SRDSummonItem {
       },
       overrides: {
         addActivityConsume: true,
-        data: { uses: { spent: 0, max: "1", recovery: [{ period: "day", type: "recoverAll", formula: "" }] } },
+        data: { uses: limitedUses({ max: "1", period: "day" }) },
       },
     }, { inplace: false }) as IDDBAdditionalActivity);
   }

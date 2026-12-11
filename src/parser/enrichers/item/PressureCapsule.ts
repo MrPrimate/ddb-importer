@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { usesPatch } from "../data/ActivityShapes";
 
 /**
  * Pressure Capsule (Ghosts of Saltmarsh): a creature who swallows one ignores the effects of
@@ -8,7 +9,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class PressureCapsule extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { autoDestroy: true } } } };
+    return { data: { system: { uses: usesPatch({ autoDestroy: true }) } } };
   }
 
 }

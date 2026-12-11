@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Glamerweave (Wayfinder's Guide to Eberron / Eberron: Rising from the Last War): while worn, a
@@ -26,7 +26,7 @@ export default class Glamerweave extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "", recovery: [] } };
+    return { uses: limitedUses({ max: "" }) };
   }
 
 }

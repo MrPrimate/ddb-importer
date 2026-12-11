@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, usesPatch } from "../data/ActivityShapes";
 
 /**
  * Bead of Nourishment and Bead of Refreshment: the official items' single Consume activity, spending
@@ -29,7 +29,7 @@ export default abstract class DissolvingBead extends DDBEnricherData {
   // the parser keeps wondrous consumables (and wands, trinkets and rings) when their uses run out,
   // but a dissolved bead is gone
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { autoDestroy: true } } } };
+    return { data: { system: { uses: usesPatch({ autoDestroy: true }) } } };
   }
 
 }

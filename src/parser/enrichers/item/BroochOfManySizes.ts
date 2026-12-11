@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Brooch of Many Sizes (The Griffon's Saddlebag: Book One): once per dawn (DDB's cast use), turning
@@ -29,7 +30,7 @@ export default class BroochOfManySizes extends DDBEnricherData {
       ...overload.overrides,
       noConsumeTargets: false,
       addActivityConsume: true,
-      data: { ...overload.overrides?.data, uses: { spent: 0, max: "1", recovery: [] } },
+      data: { ...overload.overrides?.data, uses: limitedUses({ max: "1" }) },
     };
     return [
       overload,

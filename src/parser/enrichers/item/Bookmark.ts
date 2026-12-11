@@ -7,7 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Bookmark (Tomb of Annihilation), Artus Cimber's +3 dagger: while it is drawn, a bonus action
@@ -68,7 +68,7 @@ export default class Bookmark extends DDBEnricherData {
 
   // each property has its own once-per-dawn use; a re-import keeps the spent ones
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
   override async cleanup(): Promise<void> {

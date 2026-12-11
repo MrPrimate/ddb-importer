@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Sun Eater's Mind (Flee, Mortals!): two features, each three times per dusk on its own uses. Pierce
@@ -20,7 +20,7 @@ export default class SunEatersMind extends DDBEnricherData {
       noConsumeTargets: true,
       addActivityConsume: true,
       data: {
-        uses: { spent: 0, max: "3", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "3", period: "dusk" }),
         duration: instantDuration(),
       },
     };

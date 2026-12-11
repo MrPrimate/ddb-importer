@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, moveItemUseToCast, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, activityRoll } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Deck of Oracles (The Book of Many Things): after a long rest, 10 minutes consulting the cards rolls
@@ -27,7 +27,7 @@ export default class DeckOfOracles extends DDBEnricherData {
       data: {
         duration: activityDuration({ units: "hour", value: "8" }),
         roll: activityRoll({ formula: "1d20", name: "Omen" }),
-        uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "lr" }),
       },
     };
   }

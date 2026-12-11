@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Base for Fizban's hoard items, which DDB ships as one record per stage ("Scaled Ornament
@@ -34,7 +35,7 @@ export default abstract class HoardItem extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "", recovery: [] } };
+    return { uses: limitedUses({ max: "" }) };
   }
 
   /**

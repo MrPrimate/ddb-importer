@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, instantDuration, permanentDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, limitedUses, permanentDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Iggwilv's Cauldron (The Wild Beyond the Witchlight), an artifact: the root and the gold and iron
@@ -57,7 +57,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
   /** Each property has its own use. */
   override get override(): IDDBOverrideData {
     return {
-      uses: { max: "", spent: 0, recovery: [], autoDestroy: false },
+      uses: limitedUses({ max: "", autoDestroy: false }),
     };
   }
 
@@ -121,7 +121,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         noConsumeTargets: false,
         noeffect: false,
         data: {
-          uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "dawn" }),
           duration: activityDuration({ units: "hour", value: "1" }),
           range: selfRange(),
           target: {
@@ -138,7 +138,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         noConsumeTargets: false,
         data: {
           // once per 8 days: eight uses regaining one a day, all spent by the property
-          uses: { spent: 0, max: "8", recovery: [{ period: "day", type: "formula", formula: "1" }] },
+          uses: limitedUses({ max: "8", period: "day", type: "formula", formula: "1" }),
           duration: instantDuration(),
         },
       }),

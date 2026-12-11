@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * The character level a fabled item record is for: "(Lv. 13)", "(13th Level)", or "(Base)" for the
@@ -36,7 +37,7 @@ export default abstract class FabledItem extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "", recovery: [] } };
+    return { uses: limitedUses({ max: "" }) };
   }
 
 }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Minotaur's Map (Frontiers of Eberron: Quickstone): speaking its command word in its city adds
@@ -24,7 +25,7 @@ export default class MinotaursMap extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "1", recovery: [], autoDestroy: false }, retainUseSpent: true };
+    return { uses: limitedUses({ max: "1", autoDestroy: false }), retainUseSpent: true };
   }
 
   override get effects(): IDDBEffectHint[] {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Akmon, Hammer of Purphoros (Mythic Odysseys of Theros): +3 and an extra 3d10 fire on a hit, fire
@@ -43,7 +44,7 @@ export default class AkmonHammerOfPurphoros extends DDBEnricherData {
 
   // each property has its own use, and DDB's shipped casts arrive spending pooled item uses
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

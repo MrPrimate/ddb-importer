@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Grappling Gun (Grim Hollow): shoots a Grappling Hook on a rope up to 150 feet, catching on a DC 10
@@ -43,7 +43,7 @@ export default class GrapplingGun extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { max: "", spent: 0, recovery: [] } } } };
+    return { data: { system: { uses: limitedUses({ max: "" }) } } };
   }
 
 }

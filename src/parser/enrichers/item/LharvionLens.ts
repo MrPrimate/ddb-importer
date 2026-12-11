@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Lharvion Lens (Frontiers of Eberron: Quickstone): speaking its command word activates it for 1
@@ -17,7 +18,7 @@ export default class LharvionLens extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "1", recovery: [] }, retainUseSpent: true };
+    return { uses: limitedUses({ max: "1" }), retainUseSpent: true };
   }
 
 }

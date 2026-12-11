@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Band of Mirrored Essence (The Griffon's Saddlebag: Book One): reducing a Small or larger enemy to 0
@@ -25,7 +25,7 @@ export default class BandOfMirroredEssence extends DDBEnricherData {
       noConsumeTargets: true,
       addActivityConsume: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [] },
+        uses: limitedUses({ max: "1" }),
         range: specialRange("The enemy you reduced to 0 Hit Points"),
         duration: instantDuration(),
       },

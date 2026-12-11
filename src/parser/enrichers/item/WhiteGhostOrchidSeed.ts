@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastSpellName, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * White Ghost Orchid Seed (Journeys through the Radiant Citadel): ground and scattered over a dead body,
@@ -21,7 +22,7 @@ export default class WhiteGhostOrchidSeed extends DDBEnricherData {
 
   /** The seed is eaten or ground up: spending its use takes one from the stack (the parse kept it spent). */
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "1", recovery: [], autoDestroy: true } };
+    return { uses: limitedUses({ max: "1", autoDestroy: true }) };
   }
 
   /** The cast, built or shipped, spends the seed, and takes as long as scattering it, not the spell's hour. */

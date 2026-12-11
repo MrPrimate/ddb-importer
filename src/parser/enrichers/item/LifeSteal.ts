@@ -1,7 +1,7 @@
 import { CompendiumHelper, DDBCompendiumFolders, DDBItemImporter, logger, utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Life-Steal (Obojima: Tales from the Tall Grass): as an action you uncork it at a creature within 10
@@ -107,7 +107,7 @@ export default class LifeSteal extends DDBEnricherData {
         },
         identifier: utils.referenceNameString(name),
         source: foundry.utils.deepClone(this.data.system.source),
-        uses: { spent: 0, max: "1", autoDestroy: true, recovery: [] },
+        uses: limitedUses({ max: "1", autoDestroy: true }),
         identified: true,
         quantity: 1,
         weight: foundry.utils.deepClone(this.data.system.weight),

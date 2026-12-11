@@ -1,4 +1,5 @@
 import SRDSummonItem from "./SRDSummonItem";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Titancall Dagger (Northlands Worldbook): a +2 dagger (DDB's bonus; its "Restriction: +2 to damage
@@ -18,7 +19,7 @@ export default class TitancallDagger extends SRDSummonItem {
         addActivityConsume: true,
         data: {
           ...summon.overrides?.data,
-          uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "dawn" }),
         },
       },
     }));

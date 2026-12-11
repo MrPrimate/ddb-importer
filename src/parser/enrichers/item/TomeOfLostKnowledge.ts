@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Tome of Lost Knowledge (The Griffon's Saddlebag: Book Two), a spellbook and arcane focus for a
@@ -59,7 +59,7 @@ export default class TomeOfLostKnowledge extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     // each property has its own use; a re-import keeps the spent ones
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

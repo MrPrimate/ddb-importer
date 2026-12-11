@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default class OrbOfSorcery extends DDBEnricherData {
 
@@ -38,11 +39,10 @@ export default class OrbOfSorcery extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "dawn", type: "recoverAll" }],
-      },
+        period: "dawn",
+      }),
     };
   }
 

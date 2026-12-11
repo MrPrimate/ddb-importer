@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSkillAdvantage, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Coat of Many Eyes (Exploring Eberron), every rarity record. DDB's 120-foot darkvision and the Rare
@@ -46,7 +47,7 @@ export default class CoatOfManyEyes extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     if (rarityAtLeast(this.recordName, "very rare", "uncommon")) return {};
     return {
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
       func: ({ enricher }) => {
         // DDB's unsuffixed record carries the Rare coat's +1 AC; only Rare and Very Rare have it
         if (!rarityAtLeast(this.recordName, "rare", "uncommon")) foundry.utils.setProperty(enricher.data, "system.armor.magicalBonus", null);

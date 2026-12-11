@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Underworld Asphodel Regalia: the wearer casts animate dead from it a number of times equal to
@@ -36,7 +36,7 @@ export default class UnderworldAsphodelRegalia extends DDBEnricherData {
       data: {
         save: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
         damage: { onSave: "none", parts: [] },
-        uses: { spent: 0, max: "@attributes.spell.mod", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "@attributes.spell.mod", period: "dusk" }),
         duration: activityDuration({ units: "minute", value: "1" }),
       },
     };

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Hide of the Feral Guardian, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant,
@@ -44,7 +45,7 @@ export default class HideOfTheFeralGuardian extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
   override get effects(): IDDBEffectHint[] {

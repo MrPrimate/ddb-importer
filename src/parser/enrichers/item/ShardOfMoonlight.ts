@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Shard of Moonlight: a +3 Longsword with the Light property and an extra 1d6 Radiant on a hit,
@@ -78,7 +79,7 @@ export default class ShardOfMoonlight extends TrickWeapon {
   override get systemData(): Record<string, unknown> {
     return {
       proficient: 1,
-      uses: { spent: 0, max: "10", recovery: [] },
+      uses: limitedUses({ max: "10" }),
     };
   }
 

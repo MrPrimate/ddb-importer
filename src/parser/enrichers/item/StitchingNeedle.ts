@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, touchRange } from "../data/ActivityShapes";
+import { activityDuration, limitedUses, touchRange } from "../data/ActivityShapes";
 
 /**
  * Stitching Needle (Grim Hollow): sewing shut the mouth of a willing, Unconscious or Incapacitated
@@ -28,7 +28,7 @@ export default class StitchingNeedle extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { max: "", spent: 0, recovery: [] } } } };
+    return { data: { system: { uses: limitedUses({ max: "" }) } } };
   }
 
   override get effects(): IDDBEffectHint[] {

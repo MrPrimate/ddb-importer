@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Blessing of the Moon Spirit (Obojima: Tales from the Tall Grass): its effects are permanent.
@@ -55,7 +55,7 @@ export default class BlessingOfTheMoonSpirit extends DDBEnricherData {
         addActivityConsume: true,
         additionalConsumptionTargets: [{ type: "hitDice", target: "largest", value: "3", scaling: { mode: "", formula: "" } }],
         data: {
-          uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "lr" }),
           healing: DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd + (3 * @abilities.con.mod)", types: ["healing"] }),
           duration: instantDuration(),
         },

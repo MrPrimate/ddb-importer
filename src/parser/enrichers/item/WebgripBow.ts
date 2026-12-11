@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Webgrip Bow (The Griffon's Saddlebag: Book Two), every bow record (the name hints) and the
@@ -57,7 +57,7 @@ export default class WebgripBow extends SRDSummonItem {
         addActivityConsume: true,
         data: {
           ...summon.overrides?.data,
-          uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "dawn" }),
         },
       },
     }));

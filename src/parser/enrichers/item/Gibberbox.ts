@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../data/RegionBuilders";
-import { activityRoll, durationPatch } from "../data/ActivityShapes";
+import { activityRoll, durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Opening the lid rolls nothing: it places a 20-foot emanation for 1 minute, once per 24 hours,
@@ -18,7 +18,7 @@ export default class Gibberbox extends DDBEnricherData {
     return regionPlacerData("Open the Lid", {
       template: { type: "radius", size: "20" },
       duration: durationPatch({ units: "minute", value: "1" }),
-      uses: { spent: 0, max: "1", recovery: [{ period: "day", type: "recoverAll" }] },
+      uses: limitedUses({ max: "1", period: "day" }),
       behaviors: [
         DDBEnricherData.BehaviorHelper.activity({
           events: ["tokenTurnStart"],

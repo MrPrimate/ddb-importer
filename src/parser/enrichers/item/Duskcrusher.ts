@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Duskcrusher (Explorer's Guide to Wildemount): a bonus action summons a radiant warhammer head that
@@ -41,7 +41,7 @@ export default class Duskcrusher extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
   override get effects(): IDDBEffectHint[] {

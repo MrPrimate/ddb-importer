@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default class CauldronOfRebirth extends DDBEnricherData {
 
@@ -24,7 +25,7 @@ export default class CauldronOfRebirth extends DDBEnricherData {
       targetType: "object",
       targetCount: "1",
       rangeSelf: true,
-      data: { uses: { max: "1", spent: 0, recovery: [{ period: "lr", type: "recoverAll" }] } },
+      data: { uses: limitedUses({ max: "1", period: "lr" }) },
     };
   }
 
@@ -49,7 +50,7 @@ export default class CauldronOfRebirth extends DDBEnricherData {
         rangeType: "touch",
         activationCondition:
           "A Humanoid corpse and 200 pounds of salt for at least 8 hours; return to life next dawn. Reset this use manually after 7 days.",
-        data: { uses: { max: "1", spent: 0, recovery: [] } },
+        data: { uses: limitedUses({ max: "1" }) },
       }),
     ];
   }

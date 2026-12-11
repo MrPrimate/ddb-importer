@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, usesPatch } from "../data/ActivityShapes";
 
 /**
  * Breakfast in a Bottle (Obojima: Tales from the Tall Grass): the brewer rolls a d4 for its servings,
@@ -48,7 +48,7 @@ export default class BreakfastInABottle extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { max: "4", recovery: [] } } } };
+    return { data: { system: { uses: usesPatch({ max: "4", recovery: [] }) } } };
   }
 
 }

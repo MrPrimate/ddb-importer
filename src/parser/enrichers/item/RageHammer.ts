@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Rage Hammer (Northlands Worldbook), the "Rage Maul" and "Rage Warhammer" records and the "Rage
@@ -34,7 +35,7 @@ export default class RageHammer extends WeaponProperties {
         noeffect: true,
         addActivityConsume: true,
         data: {
-          uses: { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "sr" }),
           visibility: { requireMagic: true },
         } as Partial<I5eActivity>,
       },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Ruinblade (Infernal Machine Rebuild): a +2 greatsword whose hit on an undead creature deals an
@@ -26,7 +26,7 @@ export default class Ruinblade extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainActivityUseSpent: true,
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
       func: ({ enricher }) => {
         const activities = (enricher.data.system as { activities?: Record<string, I5eActivity> }).activities ?? {};
         for (const activity of Object.values(activities)) {

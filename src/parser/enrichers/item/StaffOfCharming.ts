@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default class StaffOfCharming extends DDBEnricherData {
 
@@ -15,12 +16,11 @@ export default class StaffOfCharming extends DDBEnricherData {
           generateConsumption: true,
           consumeActivity: true,
           generateUses: true,
-          usesOverride: {
-            override: true,
+          usesOverride: limitedUses({
             max: "1",
-            spent: 0,
-            recovery: [{ period: "lr", type: "recoverAll" }],
-          },
+            period: "lr",
+            override: true,
+          }),
         },
       },
       {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * AU 2024 (with a DMAU reprint). activating the bouncing ball is a
@@ -87,11 +87,10 @@ export default class WorkshopWrecker extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "dawn", type: "recoverAll" }],
-      },
+        period: "dawn",
+      }),
     };
   }
 

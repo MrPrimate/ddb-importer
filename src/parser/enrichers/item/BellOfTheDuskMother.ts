@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Dolorous Tolling is the primary save: a 30 ft emanation, Wisdom save or 3d10 psychic plus a
@@ -79,11 +79,10 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
             formula: `${16 + this.bonus}`,
           },
         },
-        uses: {
-          spent: 0,
+        uses: limitedUses({
           max: "1",
-          recovery: [{ period: "dusk", type: "recoverAll" }],
-        },
+          period: "dusk",
+        }),
       },
     };
   }
@@ -108,11 +107,10 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
             condition: "Create a doll (Animated Armor stat block) from a 5-foot Cube of wood, clay or stone within 10 feet",
           },
           durationOverride: durationPatch({ units: "minute", value: "10", special: "" }),
-          usesOverride: {
-            spent: 0,
+          usesOverride: limitedUses({
             max: "1",
-            recovery: [{ period: "dusk", type: "recoverAll" }],
-          },
+            period: "dusk",
+          }),
         },
         overrides: {
           targetType: "self",
@@ -154,11 +152,10 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
           ],
           targetOverride: BellOfTheDuskMother.EMANATION_30 as I5eActivityTarget,
           rangeOverride: rangePatch({ units: "self", value: "", override: true }),
-          usesOverride: {
-            spent: 0,
+          usesOverride: limitedUses({
             max: "1",
-            recovery: [{ period: "dusk", type: "recoverAll" }],
-          },
+            period: "dusk",
+          }),
         },
         overrides: {
           addActivityConsume: true,

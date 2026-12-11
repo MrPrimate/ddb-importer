@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemCast, itemProperty, setItemCastCharges, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Demonomicon of Iggwilv, the 2014 (Tasha's Cauldron of Everything, "(Legacy)") and 2024 records,
@@ -66,7 +66,7 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "dawn" }),
         range: specialRange("A fiend you can see"),
         duration: instantDuration(),
       },

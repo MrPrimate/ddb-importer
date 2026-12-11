@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, instantDuration, specialRange } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Shield of the Uven Rune (Waterdeep: Dungeon of the Mad Mage): while holding it, immunity to cold
@@ -51,7 +51,7 @@ export default class ShieldOfTheUvenRune extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
   override async cleanup(): Promise<void> {

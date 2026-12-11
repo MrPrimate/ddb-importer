@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * The feather robes of Humblewood Tales (Corvum, Gallus, Luma, Raptor and Strig, by NAME_HINTS): your
@@ -28,7 +28,7 @@ export default class FeatherRobe extends DDBEnricherData {
     const daily: Partial<IDDBActivityData> = {
       addActivityConsume: true,
       data: {
-        uses: { spent: 0, max: "3", recovery: [{ period: "day", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "3", period: "day" }),
         duration: instantDuration(),
       },
     };

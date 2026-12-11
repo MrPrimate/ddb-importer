@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Enchantment Breaker (The Griffon's Saddlebag: Book One): when a spell restores your Hit Points, a
@@ -35,7 +35,7 @@ export default class EnchantmentBreaker extends DDBEnricherData {
         noConsumeTargets: false,
         addActivityConsume: true,
         data: {
-          uses: { spent: 0, max: "1", recovery: [] },
+          uses: limitedUses({ max: "1" }),
           duration: instantDuration(),
           roll: activityRoll({ formula: "1d4", name: "Days Until Reuse" }),
         } as Partial<I5eActivity>,

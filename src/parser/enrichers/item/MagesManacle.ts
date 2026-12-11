@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class MagesManacle extends DDBEnricherData {
 
@@ -35,11 +35,10 @@ export default class MagesManacle extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "dawn", type: "recoverAll" }],
-      },
+        period: "dawn",
+      }),
     };
   }
 

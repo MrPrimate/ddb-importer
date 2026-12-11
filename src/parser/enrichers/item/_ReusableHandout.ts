@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * A mundane book, recipe or device record DDB sends as untagged Adventuring Gear, which the parser
@@ -12,7 +13,7 @@ export default class ReusableHandout extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { uses: { spent: 0, max: "", recovery: [], autoDestroy: false } };
+    return { uses: limitedUses({ max: "", autoDestroy: false }) };
   }
 
 }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
-import { activityDuration, activityRoll, feetRange } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Magen Handbell (Netheril's Fall): a Magic action summons the book's Terran Magen in a space within
@@ -29,7 +29,7 @@ export default class MagenHandbell extends DDBEnricherData {
         target: { override: true, affects: { type: "space", count: "1", choice: false, special: "" } },
         duration: activityDuration({ units: "hour", value: "1", special: "Or until it dies or you dismiss it as a Bonus Action" }),
         // not again for 1d6 days: restored by hand
-        ...(itemUses ? {} : { uses: { spent: 0, max: "1", recovery: [] } }),
+        ...(itemUses ? {} : { uses: limitedUses({ max: "1" }) }),
         roll: activityRoll({ formula: "1d6", name: "Days Until the Bell Can Ring Again" }),
       },
     };

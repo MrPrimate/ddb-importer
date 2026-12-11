@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { touchRange } from "../data/ActivityShapes";
+import { limitedUses, touchRange } from "../data/ActivityShapes";
 
 /**
  * Dust of Deliciousness (Explorer's Guide to Wildemount): enough dust for six servings; anyone who
@@ -21,7 +21,7 @@ export default class DustOfDeliciousness extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: 0, max: "6", recovery: [], autoDestroy: false },
+      uses: limitedUses({ max: "6", autoDestroy: false }),
     };
   }
 

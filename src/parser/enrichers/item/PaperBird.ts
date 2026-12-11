@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, usesPatch } from "../data/ActivityShapes";
 
 /**
  * Paper Bird (Waterdeep: Dragon Heist): each sheet folds into a bird carrying a message of fifty
@@ -22,7 +22,7 @@ export default class PaperBird extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { autoDestroy: true } } } };
+    return { data: { system: { uses: usesPatch({ autoDestroy: true }) } } };
   }
 
 }

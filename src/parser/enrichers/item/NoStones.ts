@@ -1,5 +1,6 @@
 import { itemCheck, itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * No-Stones (The Griffon's Saddlebag: Book Two): a geode split in two halves, each usable once per
@@ -34,7 +35,7 @@ export default class NoStones extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     // the halves' dawn uses replace DDB's single item use
-    return { retainActivityUseSpent: true, uses: { spent: 0, max: "", recovery: [] } };
+    return { retainActivityUseSpent: true, uses: limitedUses({ max: "" }) };
   }
 
 }

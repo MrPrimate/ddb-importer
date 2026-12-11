@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Blessed Reliquary (Grim Hollow Campaign Guide): Advantage on saving throws caused by Undead (AC5e
@@ -22,7 +22,7 @@ export default class BlessedReliquary extends DDBEnricherData {
       noConsumeTargets: false,
       additionalConsumptionTargets: [{ type: "itemUses", target: `feat:channel-divinity-${classIdentifier}`, value: "-1", scaling: { mode: "", formula: "" } }],
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "lr" }),
         duration: instantDuration(),
         visibility: { identifier: classIdentifier, level: { min: level, max: null } },
       },
@@ -42,7 +42,7 @@ export default class BlessedReliquary extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "1", period: "lr" }),
         duration: instantDuration(),
       },
     };

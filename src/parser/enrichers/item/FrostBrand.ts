@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
 import { hasItemEffectChange } from "./_ItemPassive";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default class FrostBrand extends DDBEnricherData {
 
@@ -21,7 +22,7 @@ export default class FrostBrand extends DDBEnricherData {
         rangeType: "ft",
         rangeValue: 30,
         overrideRange: true,
-        data: { uses: { max: "1", spent: 0, recovery: [] } },
+        data: { uses: limitedUses({ max: "1" }) },
       }),
       itemActivity("Freezing Light", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationCondition:

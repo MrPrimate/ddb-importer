@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { instantDuration, rangePatch } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class JavelinOfLightning extends DDBEnricherData {
 
@@ -15,12 +15,11 @@ export default class JavelinOfLightning extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     const overrideData: Record<string, any> = {
       system: {
-        uses: {
-          spent: null,
+        uses: limitedUses({
           max: "",
-          recovery: [],
+          spent: null,
           autoDestroy: false,
-        },
+        }),
       },
     };
     const override: IDDBOverrideData = {
@@ -100,17 +99,11 @@ export default class JavelinOfLightning extends DDBEnricherData {
             types: ["lightning"],
           }),
         ],
-        usesOverride: {
-          spent: 0,
+        usesOverride: limitedUses({
           max: "1",
+          period: "dawn",
           autoDestroy: true,
-          recovery: [
-            {
-              period: "dawn",
-              type: "recoverAll",
-            },
-          ],
-        },
+        }),
       },
       overrides: {
         addActivityConsume: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration, usesPatch } from "../data/ActivityShapes";
 
 /**
  * Corrupted Pendant (Obojima: Tales from the Tall Grass): once per dawn, while wearing it, an action
@@ -12,7 +12,7 @@ import { instantDuration, specialDuration } from "../data/ActivityShapes";
 export default class CorruptedPendant extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { recovery: [] } } } };
+    return { data: { system: { uses: usesPatch({ recovery: [] }) } } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

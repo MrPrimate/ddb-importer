@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Staff of Thunder and Lightning: the five properties as their own saves and damage rolls, each
@@ -257,11 +258,9 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainActivityUseSpent: true,
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "",
-        recovery: [],
-      },
+      }),
     };
   }
 

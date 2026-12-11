@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRoll, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Powered Armor (Lost Laboratory of Kwalish): +1 AC, Strength 18 and Advantage on death saves
@@ -127,7 +127,7 @@ export default class PoweredArmor extends DDBEnricherData {
     if (!this.isKwalish) return null;
     return {
       retainUseSpent: true,
-      uses: { max: "20", spent: 0, recovery: [], autoDestroy: false },
+      uses: limitedUses({ max: "20", autoDestroy: false }),
     };
   }
 

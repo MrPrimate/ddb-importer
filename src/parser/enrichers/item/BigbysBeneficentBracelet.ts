@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, ownUseCasts, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Bigby's Beneficent Bracelet (Bigby Presents: Glory of the Giants), an artifact; its random
@@ -29,7 +29,7 @@ export default class BigbysBeneficentBracelet extends DDBEnricherData {
       targetSelf: true,
       noTemplate: true,
       data: {
-        uses: { spent: 0, max: "3", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+        uses: limitedUses({ max: "3", period: "dawn" }),
         range: feetRange("10"),
         duration: activityDuration({ units: "hour", value: "8" }),
       },

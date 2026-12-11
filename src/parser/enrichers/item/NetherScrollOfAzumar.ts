@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Nether Scroll of Azumar (Candlekeep Mysteries): not consumed. After 30 days of study, a DC 25
@@ -75,7 +75,7 @@ export default class NetherScrollOfAzumar extends DDBEnricherData {
   /** Studying the scroll never uses it up. */
   override get override(): IDDBOverrideData {
     return {
-      uses: { max: "", spent: 0, recovery: [], autoDestroy: false },
+      uses: limitedUses({ max: "", autoDestroy: false }),
     };
   }
 

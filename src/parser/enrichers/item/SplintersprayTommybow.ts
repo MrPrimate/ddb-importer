@@ -3,6 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import _ReloadFirearm from "./_ReloadFirearm";
 import { itemProperty } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Splinterspray Tommybow (Heliana's Guide to Monster Hunting: Part 2), every tommybow record:
@@ -66,7 +67,7 @@ export default class SplintersprayTommybow extends _ReloadFirearm {
 
   override get override(): IDDBOverrideData | null {
     // the unsuffixed ammunition record has no magazine, and its parsed charges are Splinterspray's
-    return super.override ?? { uses: { spent: 0, max: "", recovery: [] } };
+    return super.override ?? { uses: limitedUses({ max: "" }) };
   }
 
 }

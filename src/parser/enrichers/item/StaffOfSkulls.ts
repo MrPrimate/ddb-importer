@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { shippedItemSpellNames } from "./_ItemActivities";
-import { rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The three AU Staff of Skulls variants share one enricher and branch on the item name. The
@@ -123,11 +123,10 @@ export default class StaffOfSkulls extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     if (this.variant !== "pulverizing") return {};
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "dawn", type: "recoverAll" }],
-      },
+        period: "dawn",
+      }),
     };
   }
 

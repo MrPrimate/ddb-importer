@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 interface IRequiemVariant {
   /** the addiction save is "DC <base> + 1 per question asked" */
@@ -58,11 +59,9 @@ export default class Requiem extends DDBEnricherData {
             formula: `${variant.dcBase} + @scaling`,
           },
         },
-        uses: {
-          spent: 0,
+        uses: limitedUses({
           max: `${variant.maxQuestions}`,
-          recovery: [],
-        },
+        }),
       },
     };
   }

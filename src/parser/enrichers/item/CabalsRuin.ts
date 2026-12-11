@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 type TCabalStage = "dormant" | "awakened" | "exalted";
 
@@ -64,12 +65,11 @@ export default class CabalsRuin extends DDBEnricherData {
           generateTarget: false,
           generateConsumption: false,
           generateUses: true,
-          usesOverride: {
-            override: true,
+          usesOverride: limitedUses({
             max: "1",
-            spent: 0,
-            recovery: [{ period: "sr", type: "recoverAll" }],
-          },
+            period: "sr",
+            override: true,
+          }),
         },
         overrides: {
           activationType: "reaction",

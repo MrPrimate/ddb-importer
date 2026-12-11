@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange } from "../data/ActivityShapes";
+import { limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Prosthetics (Grim Hollow): while a creature with a Grievous Wound wears a Prosthetic that replaces
@@ -23,7 +23,7 @@ export default class Prosthetics extends DDBEnricherData {
   }
 
   override get override(): IDDBOverrideData {
-    return { data: { system: { uses: { max: "", spent: 0, recovery: [] } } } };
+    return { data: { system: { uses: limitedUses({ max: "" }) } } };
   }
 
 }

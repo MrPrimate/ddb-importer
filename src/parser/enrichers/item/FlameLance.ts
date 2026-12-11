@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Flame Lance (Dungeons of Drakkenheim): a +1 lance (DDB's) with a 5-charge tank (DDB's) that
@@ -21,7 +22,7 @@ export default class FlameLance extends DDBEnricherData {
         itemConsumeValue: "-@item.uses.spent",
         addActivityConsume: true,
         data: {
-          uses: { spent: 0, max: "1", recovery: [{ period: "day", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "day" }),
         },
       }),
     ];

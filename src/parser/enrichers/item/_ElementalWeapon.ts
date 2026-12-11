@@ -8,7 +8,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 interface IElementalCharges {
   max: string;
@@ -55,7 +55,7 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
       noConsumeTargets: false,
       addActivityConsume: true,
       data: {
-        uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll" }] },
+        uses: limitedUses({ max: "1", period: "dawn" }),
         duration: instantDuration(),
       },
     }, {
@@ -85,7 +85,7 @@ export default abstract class ElementalWeapon extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     const uses = this.charges
       ? itemUses(this, this.charges.max, this.charges.recovery)
-      : { uses: { spent: 0, max: "", recovery: [] } };
+      : { uses: limitedUses({ max: "" }) };
     return { retainActivityUseSpent: true, ...uses };
   }
 

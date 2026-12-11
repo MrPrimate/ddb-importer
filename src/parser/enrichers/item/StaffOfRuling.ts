@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Ruling (Quests from the Infinite Staircase): a quarterstaff that, as an action while held,
@@ -43,7 +43,7 @@ export default class StaffOfRuling extends SRDSummonItem {
         activationCondition: "Throw the staff to an unoccupied space within 10 feet; it acts after you, and reverts when you speak the command word again as a bonus action or it drops to 0 hit points",
         data: {
           ...summon.overrides?.data,
-          uses: { spent: 0, max: "1", recovery: [{ period: "dawn", type: "recoverAll", formula: "" }] },
+          uses: limitedUses({ max: "1", period: "dawn" }),
           duration: specialDuration("Until it reverts to staff form"),
         } as Partial<I5eActivity>,
       },

@@ -906,7 +906,7 @@ describe("BanjoOfOlJerichoSticks", () => {
   it("gives Fiendish Lure its own once-per-dusk clock and a non-transferring Charmed effect", () => {
     const lure = banjo("Banjo of Ol' Jericho Sticks, +3", 3);
     expect(lure.activity.addActivityConsume).toBe(true);
-    expect(lure.activity.data.uses).toEqual({ spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll" }] });
+    expect(lure.activity.data.uses).toEqual({ spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] });
     expect(lure.effects[0]).toMatchObject({ activityMatch: "Fiendish Lure", statuses: ["Charmed"], options: { transfer: false, durationSeconds: 60 } });
   });
 });

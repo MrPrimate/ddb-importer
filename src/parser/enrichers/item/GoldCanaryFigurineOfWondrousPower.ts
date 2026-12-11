@@ -1,6 +1,6 @@
 import { itemActivityId, itemFeature } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Gold Canary Figurine of Wondrous Power (Fizban's Treasury of Dragons): thrown within 60 feet it
@@ -41,7 +41,7 @@ export default class GoldCanaryFigurineOfWondrousPower extends SRDSummonItem {
         // the table's item-use target is replaced by the activity's own use
         noConsumeTargets: true,
         addActivityConsume: true,
-        data: { ...summon.overrides?.data, uses: { spent: 0, max: "1", recovery: [] } },
+        data: { ...summon.overrides?.data, uses: limitedUses({ max: "1" }) },
       },
     }));
     return [

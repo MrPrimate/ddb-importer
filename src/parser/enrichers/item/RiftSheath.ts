@@ -2,6 +2,7 @@ import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 type TRiftForm = "quarterstaff" | "shortsword";
 
@@ -52,7 +53,7 @@ export default class RiftSheath extends WeaponProperties {
         noConsumeTargets: false,
         addActivityConsume: true,
         data: {
-          uses: { spent: 0, max: "1", recovery: [] },
+          uses: limitedUses({ max: "1" }),
           // anywhere within 5 feet of a target up to the 30-foot long range
           teleport: { override: true, units: "ft", value: "35" },
         },

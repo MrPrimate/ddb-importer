@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Withered Will (Obojima: Tales from the Tall Grass): for 1 minute you can use a Bonus Action to
@@ -51,7 +51,7 @@ export default class WitheredWill extends DDBEnricherData {
         noTemplate: false,
         data: {
           save: { ability: ["con"], dc: { calculation: "", formula: "17" } },
-          uses: { spent: 0, max: "1", recovery: [{ period: "recharge", type: "recoverAll", formula: "4" }] },
+          uses: limitedUses({ max: "1", period: "recharge", formula: "4" }),
           range: selfRange(),
           target: {
             override: true,
