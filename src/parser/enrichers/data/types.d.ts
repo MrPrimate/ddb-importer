@@ -267,6 +267,13 @@ global {
     | { calculation: string; dc?: string | number }
   );
 
+  /** Any of a save's fields, each written only when given. */
+  interface IActivitySavePatch {
+    ability?: string | string[];
+    calculation?: string;
+    dc?: string | number;
+  }
+
   /**
    * An activity's own target; `count` defaults to "", `choice` to false, `special` to "",
    * `override` to true. `template` fields are laid over an empty template.
@@ -281,6 +288,8 @@ global {
     prompt?: boolean;
     override?: boolean;
   }
+
+  type TActivityTargetPatch = Partial<IActivityTargetShape>;
 
   // -- Magical Bonus ----------------------------------------------------------
 

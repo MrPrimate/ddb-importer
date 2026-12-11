@@ -14,10 +14,12 @@ import {
   permanentDuration,
   rangePatch,
   rollPatch,
+  savePatch,
   selfRange,
   selfTarget,
   specialDuration,
   specialRange,
+  targetPatch,
   touchRange,
   usesPatch,
 } from "../../../src/parser/enrichers/data/ActivityShapes";
@@ -157,6 +159,15 @@ describe("ActivityShapes saves", () => {
   });
 });
 
+describe("ActivityShapes savePatch", () => {
+  it("writes only the fields given, so a merge keeps the parsed DC or abilities", () => {
+    expect(savePatch({ ability: "con" })).toEqual({ ability: ["con"] });
+    expect(savePatch({ ability: ["str", "dex"], calculation: "spellcasting" }))
+      .toEqual({ ability: ["str", "dex"], dc: { calculation: "spellcasting" } });
+    expect(savePatch({ calculation: "", dc: 15 })).toEqual({ dc: { calculation: "", formula: "15" } });
+  });
+});
+
 describe("ActivityShapes targets", () => {
   it("selfTarget and creatureTarget own their block with an empty template", () => {
     const empty = { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" };
@@ -176,6 +187,16 @@ describe("ActivityShapes targets", () => {
     });
     expect(target.prompt).toBe(false);
     expect(selfTarget()).not.toHaveProperty("prompt");
+  });
+});
+
+describe("ActivityShapes targetPatch", () => {
+  it("writes only the affects and template fields given", () => {
+    expect(targetPatch({ type: "creature", count: "1", override: true }))
+      .toEqual({ override: true, affects: { type: "creature", count: "1" } });
+    expect(targetPatch({ template: { type: "cone", size: "15", units: "ft" } }))
+      .toEqual({ template: { type: "cone", size: "15", units: "ft" } });
+    expect(targetPatch({ prompt: false })).toEqual({ prompt: false });
   });
 });
 

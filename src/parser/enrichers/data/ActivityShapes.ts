@@ -156,6 +156,18 @@ export function activitySave(shape: TActivitySaveShape): I5eActivitySave {
   };
 }
 
+/**
+ * Only the save fields given, nothing defaulted, for a block merged over the parsed save (keeping
+ * its DC or its abilities) or a `saveOverride` that leaves `calculation` to dnd5e's "initial".
+ */
+export function savePatch({ ability, calculation, dc }: IActivitySavePatch): I5eActivitySave {
+  const dcFields = definedFields({ calculation, formula: dc === undefined ? undefined : `${dc}` });
+  return definedFields({
+    ability: ability === undefined ? undefined : Array.isArray(ability) ? [...ability] : [ability],
+    dc: Object.keys(dcFields).length ? dcFields : undefined,
+  });
+}
+
 export function activityTarget({
   type, count = "", choice = false, special = "", template, prompt, override = true,
 }: IActivityTargetShape): I5eActivityTarget {
@@ -165,6 +177,23 @@ export function activityTarget({
     template: { ...emptyTargetTemplate(), ...(template ?? {}) },
     ...(prompt === undefined ? {} : { prompt }),
   };
+}
+
+/**
+ * Only the target fields given, nothing defaulted, for a block merged over the parsed target or a
+ * `targetOverride` the parser takes whole. `type`, `count`, `choice` and `special` are the
+ * `affects` fields; `template` holds only the template fields given.
+ */
+export function targetPatch({
+  type, count, choice, special, template, prompt, override,
+}: TActivityTargetPatch): I5eActivityTarget {
+  const affects = definedFields({ type, count, choice, special });
+  return definedFields({
+    override,
+    affects: Object.keys(affects).length ? affects : undefined,
+    template: template ? { ...template } : undefined,
+    prompt,
+  });
 }
 
 /** The user alone. */
