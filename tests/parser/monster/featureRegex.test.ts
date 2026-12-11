@@ -1276,6 +1276,19 @@ describe("DDBMonsterFeature.legendaryCopyActivityIds", () => {
     });
     expect([...ids]).toEqual(["saveMain", "checkOwn"]);
   });
+
+  it("leaves a special follow-up roll beside the option's own activity special", () => {
+    const ids = DDBMonsterFeature.legendaryCopyActivityIds({
+      saveMain: activity("save", "bonus"),
+      damageSelf: activity("damage", "special", "Ends Inside"),
+    });
+    expect([...ids]).toEqual(["saveMain"]);
+  });
+
+  it("still spends the option on an action whose only activity is special", () => {
+    const ids = DDBMonsterFeature.legendaryCopyActivityIds({ utilityMain: activity("utility", "special") });
+    expect([...ids]).toEqual(["utilityMain"]);
+  });
 });
 
 // =============================================================================

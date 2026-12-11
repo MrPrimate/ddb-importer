@@ -2047,12 +2047,16 @@ ${this.data.system.description.value}
    * The activities of an action copied as a legendary action that take that legendary action. A
    * copied attack's own saves and escape checks follow the hit, so only the attacks (the hit and its
    * alternatives) do; without an attack, everything but the target's escape check does. Damage on
-   * the target's later turns stays on that turn. The rest keep the action's own activation, as dnd5e
-   * spends a legendary action for any legendary activation without a consumption target.
+   * the target's later turns stays on that turn, and a roll that only follows the option's outcome
+   * (a special activation beside one that is not, such as the monster's own damage for ending the move
+   * inside an object) stays special. The rest keep the action's own activation, as dnd5e spends a
+   * legendary action for any legendary activation without a consumption target.
    */
   static legendaryCopyActivityIds(activities: Record<string, I5eActivity>): Set<string> {
-    const entries = Object.entries(activities)
+    const timed = Object.entries(activities)
       .filter(([, activity]) => !["turnStart", "turnEnd"].includes(activity.activation?.type ?? ""));
+    const unconditional = timed.filter(([, activity]) => activity.activation?.type !== "special");
+    const entries = unconditional.length > 0 ? unconditional : timed;
     const hasAttack = entries.some(([, activity]) => activity.type === "attack");
     return new Set(entries
       .filter(([, activity]) => hasAttack
