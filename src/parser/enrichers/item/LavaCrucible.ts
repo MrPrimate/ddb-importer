@@ -65,7 +65,7 @@ export default class LavaCrucible extends DDBEnricherData {
           count: "1",
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

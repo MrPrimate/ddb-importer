@@ -56,7 +56,7 @@ export default class WrapsOfTheRestless extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       itemProperty(WrapsOfTheRestless.BLAST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], formula: "15" },

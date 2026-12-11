@@ -65,7 +65,7 @@ export default class GalvanicSteelsnare extends DDBEnricherData {
         choice: false,
         template: {},
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     });
     return [
       shock("Shock", 1, GalvanicSteelsnare.SHOCK_CONDITION),

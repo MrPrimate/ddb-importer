@@ -79,7 +79,7 @@ export default class ShardCrown extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }));
     }
     return result;

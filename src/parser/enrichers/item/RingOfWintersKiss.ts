@@ -35,7 +35,7 @@ export default class RingOfWintersKiss extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

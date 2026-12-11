@@ -40,7 +40,7 @@ export default class StarmetalShield extends DDBEnricherData {
         special: "Creatures, objects or points",
         template: {},
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     });
   }
 

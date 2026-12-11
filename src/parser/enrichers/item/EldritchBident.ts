@@ -35,7 +35,7 @@ export default class EldritchBident extends WeaponProperties {
         choice: true,
         template: { type: "" },
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     });
   }
 

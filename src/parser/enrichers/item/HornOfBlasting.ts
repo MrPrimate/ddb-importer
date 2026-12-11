@@ -12,13 +12,15 @@ export default class HornOfBlasting extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Blow Horn",
-      data: { target: targetPatch({
-        type: "creature",
-        count: "",
-        choice: false,
-        special: "",
-        template: { count: "", type: "cone", size: "30", units: "ft" },
-      }) },
+      data: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", type: "cone", size: "30", units: "ft" },
+        }),
+      },
     };
   }
 

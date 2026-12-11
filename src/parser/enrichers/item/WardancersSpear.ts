@@ -42,7 +42,7 @@ export default class WardancersSpear extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

@@ -48,7 +48,7 @@ export default class WhirlingWeapons extends WeaponProperties {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

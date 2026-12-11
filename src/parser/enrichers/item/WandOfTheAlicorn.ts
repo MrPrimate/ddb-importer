@@ -125,7 +125,7 @@ export default class WandOfTheAlicorn extends SRDSummonItem {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

@@ -91,7 +91,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
             choice: false,
             special: "Each creature within 60 feet of the grenade when it explodes",
             override: true,
-          }) as IDDBActivityBuild["targetOverride"],
+          }),
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst", value: "", override: true }),
         },

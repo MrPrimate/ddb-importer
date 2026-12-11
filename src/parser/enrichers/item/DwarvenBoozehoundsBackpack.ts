@@ -87,7 +87,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       itemActivity("Brew Elixirs", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noConsumeTargets: false,
@@ -117,7 +117,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       itemActivity(DwarvenBoozehoundsBackpack.DWARF, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
@@ -133,7 +133,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

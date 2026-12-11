@@ -69,7 +69,7 @@ export default class Wave extends DDBEnricherData {
         choice: false,
         template: { count: "1", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     });
   }
 

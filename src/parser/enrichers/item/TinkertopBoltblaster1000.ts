@@ -31,7 +31,7 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       itemProperty("Springing Gears", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], formula: "14" },

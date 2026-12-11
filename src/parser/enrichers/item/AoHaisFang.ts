@@ -31,7 +31,7 @@ export default class AoHaisFang extends DDBEnricherData {
         choice: false,
         template: {},
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     };
     return [
       itemActivity(AoHaisFang.WRATH, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

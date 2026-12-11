@@ -29,8 +29,8 @@ export function dosedCreatureBuild(): IDDBActivityBuild {
       choice: false,
       template: {},
       override: true,
-    }) as IDDBActivityBuild["targetOverride"],
-    rangeOverride: specialRange("The creature that took the dose") as IDDBActivityBuild["rangeOverride"],
+    }),
+    rangeOverride: specialRange("The creature that took the dose"),
   };
 }
 

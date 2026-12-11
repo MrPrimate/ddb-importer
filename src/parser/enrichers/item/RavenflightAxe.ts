@@ -42,7 +42,7 @@ export default class RavenflightAxe extends DDBEnricherData {
           choice: true,
           template: { count: "", contiguous: false, type: "cone", size: "60", width: "", height: "", units: "ft" },
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

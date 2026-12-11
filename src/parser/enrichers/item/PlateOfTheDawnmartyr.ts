@@ -76,7 +76,7 @@ export default class PlateOfTheDawnmartyr extends DDBEnricherData {
           choice: false,
           template: { type: "radius", size: "10", units: "ft" },
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

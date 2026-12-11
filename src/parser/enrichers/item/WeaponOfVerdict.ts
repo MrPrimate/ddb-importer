@@ -37,7 +37,7 @@ export default class WeaponOfVerdict extends WeaponProperties {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

@@ -41,10 +41,12 @@ export default class GodsteelWorldcarver extends WeaponProperties {
           template: { type: "radius", size: "30" },
           range: { value: null, units: "self" },
           noeffect: true,
-          data: { target: targetPatch({
-            choice: true,
-            special: "You and each creature of your choice within 30 feet of you",
-          }) },
+          data: {
+            target: targetPatch({
+              choice: true,
+              special: "You and each creature of your choice within 30 feet of you",
+            }),
+          },
         });
         return {
           ...restore,

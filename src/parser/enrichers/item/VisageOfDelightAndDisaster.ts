@@ -39,7 +39,7 @@ export default class VisageOfDelightAndDisaster extends DDBEnricherData {
         choice: false,
         template: {},
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     });
   }
 

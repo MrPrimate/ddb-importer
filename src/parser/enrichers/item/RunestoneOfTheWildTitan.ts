@@ -81,7 +81,7 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
             choice: false,
             template: {},
             override: true,
-          }) as IDDBActivityBuild["targetOverride"],
+          }),
         }),
         itemProperty(RunestoneOfTheWildTitan.TOPPLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
           save: { ability: ["str"], formula: `${this.dc}` },

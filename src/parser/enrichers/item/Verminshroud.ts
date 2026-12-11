@@ -65,7 +65,7 @@ export default class Verminshroud extends DDBEnricherData {
               choice: false,
               template: {},
               override: true,
-            }) as IDDBActivityBuild["targetOverride"],
+            }),
           }),
           itemProperty(Verminshroud.VENOM, helper.ACTIVITY_TYPES.SAVE, {
             save: { ability: ["con"], formula: "17" },

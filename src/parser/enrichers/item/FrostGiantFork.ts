@@ -40,7 +40,7 @@ export default class FrostGiantFork extends WeaponProperties {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

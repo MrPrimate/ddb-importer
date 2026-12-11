@@ -82,7 +82,7 @@ export default class LilianasRose extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       })),
       itemFeature("Inspiration of the Muse", {
         activationType: "action",

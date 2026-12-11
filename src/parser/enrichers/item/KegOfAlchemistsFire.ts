@@ -58,7 +58,7 @@ export default class KegOfAlchemistsFire extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

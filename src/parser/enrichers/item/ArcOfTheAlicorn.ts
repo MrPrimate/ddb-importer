@@ -44,7 +44,7 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       // the charge is spent when the attack is made, hit or miss
       itemActivity(ArcOfTheAlicorn.TRAMPLE, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {

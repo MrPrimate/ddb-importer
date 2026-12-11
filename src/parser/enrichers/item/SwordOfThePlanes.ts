@@ -26,13 +26,10 @@ export default class SwordOfThePlanes extends DDBEnricherData {
       duration: { value: "1", units: "minute" },
     });
     // an unoccupied space, not the wielder
-    rift.build = { ...rift.build, targetOverride: targetPatch({
-      type: "space",
-      count: "1",
-      choice: false,
-      template: {},
-      override: true,
-    }) as IDDBActivityBuild["targetOverride"] };
+    rift.build = {
+      ...rift.build,
+      targetOverride: targetPatch({ type: "space", count: "1", choice: false, template: {}, override: true }),
+    };
     return [rift];
   }
 

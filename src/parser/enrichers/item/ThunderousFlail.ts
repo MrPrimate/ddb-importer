@@ -52,7 +52,7 @@ export default class ThunderousFlail extends WeaponProperties {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       offMidiHitPath(itemProperty("Thunderous Strike: Released Ball", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Release the Ball hits the first target you hit with the flail on your turn, while it has at least 1 charge",

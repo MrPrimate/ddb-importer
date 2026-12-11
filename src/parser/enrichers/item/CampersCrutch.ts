@@ -24,7 +24,7 @@ export default class CampersCrutch extends WeaponProperties {
         choice: false,
         template: {},
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     };
     return [kindle];
   }

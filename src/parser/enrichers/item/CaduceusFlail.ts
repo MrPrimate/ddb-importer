@@ -56,7 +56,7 @@ export default class CaduceusFlail extends WeaponProperties {
           choice: false,
           template: { type: "radius", size: "10", units: "ft" },
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
         rangeOverride: selfRange(),
       }),
     ];

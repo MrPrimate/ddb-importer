@@ -40,10 +40,10 @@ export default class StormOfVengeance extends DDBEnricherData {
         generateDamage: true,
         damageParts: [part],
         generateSave: Boolean(save),
-        ...(save ? { saveOverride: activitySave({
-          ability: [save],
-          calculation: "spellcasting",
-        }), onSave: "half" } : {}),
+        ...(save ? {
+          saveOverride: activitySave({ ability: [save], calculation: "spellcasting" }),
+          onSave: "half",
+        } : {}),
         generateActivation: true,
         activationOverride: { type: "special", value: null, condition },
         noeffect: true,

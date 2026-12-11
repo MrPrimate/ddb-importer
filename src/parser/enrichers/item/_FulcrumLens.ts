@@ -29,6 +29,6 @@ export function fulcrumInfuseAttack(name: string, bonus: string): IDDBAdditional
       choice: false,
       template: {},
       override: true,
-    }) as IDDBActivityBuild["targetOverride"],
+    }),
   });
 }

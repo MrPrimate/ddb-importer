@@ -61,7 +61,7 @@ export default class CanisterOfVreyvalsSoothingTea extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
         rangeOverride: selfRange(),
       }),
     ];

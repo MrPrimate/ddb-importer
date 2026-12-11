@@ -59,7 +59,7 @@ export default class FourarmBracers extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       itemFeature("Empowered Arms", {
         activationType: "action",

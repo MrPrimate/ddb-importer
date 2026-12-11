@@ -53,7 +53,7 @@ export default class PaintedStones extends DDBEnricherData {
           choice: false,
           special: "You and one willing creature you can see",
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       },
     },
     Slate: {
@@ -146,7 +146,7 @@ export default class PaintedStones extends DDBEnricherData {
               choice: false,
               template: {},
               override: true,
-            }) as IDDBActivityBuild["targetOverride"],
+            }),
           }),
         ];
       case "Mustard":

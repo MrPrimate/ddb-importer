@@ -69,20 +69,28 @@ export default class HelmOfTheSentinel extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     const data = this.data as { system?: { activities?: Record<string, I5eActivity> } };
     setItemCastDetails(data, {
-      "Protection from Energy": { activation: { type: "action", value: 1, condition: "Cast on yourself" }, range: { value: "", units: "self" }, target: targetPatch({
-        type: "self",
-        count: "",
-        choice: false,
-        special: "",
-        template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
-      }) },
-      "Shield of Faith": { activation: { type: "bonus", value: 1, condition: "Cast on yourself" }, range: { value: "", units: "self" }, target: targetPatch({
-        type: "self",
-        count: "",
-        choice: false,
-        special: "",
-        template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
-      }) },
+      "Protection from Energy": {
+        activation: { type: "action", value: 1, condition: "Cast on yourself" },
+        range: { value: "", units: "self" },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+        }),
+      },
+      "Shield of Faith": {
+        activation: { type: "bonus", value: 1, condition: "Cast on yourself" },
+        range: { value: "", units: "self" },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+        }),
+      },
     });
     for (const activity of Object.values(data.system?.activities ?? {})) {
       // by the trigger's name: itemCastSpellName derives the spell from the activity name

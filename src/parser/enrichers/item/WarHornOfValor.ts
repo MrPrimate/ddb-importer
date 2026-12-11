@@ -50,7 +50,7 @@ export default class WarHornOfValor extends DDBEnricherData {
           choice: true,
           template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       },
     }];
   }

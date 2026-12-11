@@ -34,7 +34,7 @@ export default class LordCommandersBadge extends SealOfDrakkenheim {
           choice: true,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

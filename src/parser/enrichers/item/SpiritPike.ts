@@ -41,7 +41,7 @@ export default class SpiritPike extends WeaponProperties {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       offMidiHitPath(itemProperty("Radiant Charge", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "You hit a target with an attack using the pike, physical or spectral",

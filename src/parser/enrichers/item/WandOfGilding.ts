@@ -75,7 +75,7 @@ export default class WandOfGilding extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       ...WandOfGilding.CASTS.map((cast) => itemCast(cast.spell, cast)),
       itemFeature(WandOfGilding.TONGUE, {

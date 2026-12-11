@@ -38,7 +38,7 @@ export default class RingOfScarletShadows extends SoulbinderItem {
         count: "1",
         template: {},
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     });
   }
 

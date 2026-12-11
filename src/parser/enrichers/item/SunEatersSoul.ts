@@ -54,7 +54,7 @@ export default class SunEatersSoul extends DDBEnricherData {
           count: "1",
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

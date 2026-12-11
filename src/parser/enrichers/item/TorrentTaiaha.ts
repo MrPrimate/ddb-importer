@@ -42,7 +42,7 @@ export default class TorrentTaiaha extends WeaponProperties {
         choice: false,
         template: {},
         override: true,
-      }) as IDDBActivityBuild["targetOverride"],
+      }),
     });
   }
 

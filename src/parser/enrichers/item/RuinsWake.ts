@@ -66,7 +66,7 @@ export default class RuinsWake extends DDBEnricherData {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       ...(this.stage >= 2
         ? [

@@ -38,7 +38,7 @@ export default class WandOfWhispers extends DDBEnricherData {
           count: "",
           choice: false,
           template: { type: "" },
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       itemFeature("Last Charge", {
         condition: "You expend the wand's last charge: on a 1, the flame burns out and the wand becomes a nonmagical candle and candlestick",

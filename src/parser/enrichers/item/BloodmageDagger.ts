@@ -59,7 +59,7 @@ export default class BloodmageDagger extends WeaponProperties {
           choice: false,
           template: {},
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
       itemHeal("Blood Siphon", DDBEnricherData.basicDamagePart({ bonus: "0", types: ["healing"] }), {
         condition: "Crimson Dagger hits a creature that is not a Construct, Plant or Undead: enter the Necrotic damage dealt as a situational bonus",

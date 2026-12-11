@@ -52,7 +52,7 @@ export default class EnchantmentBreaker extends DDBEnricherData {
           special: "You and allies the spell targeted",
           template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-        }) as IDDBActivityBuild["targetOverride"],
+        }),
       }),
     ];
   }

@@ -12,13 +12,15 @@ export default class DustOfDisappearance extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Scatter Dust",
-      data: { target: targetPatch({
-        type: "creatureOrObject",
-        count: "",
-        choice: false,
-        special: "",
-        template: { count: "", type: "radius", size: "10", units: "ft" },
-      }) },
+      data: {
+        target: targetPatch({
+          type: "creatureOrObject",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", type: "radius", size: "10", units: "ft" },
+        }),
+      },
     };
   }
 
