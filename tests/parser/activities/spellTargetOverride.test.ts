@@ -43,8 +43,8 @@ async function areaSpell() {
 
 /**
  * A spell activity's `build.targetOverride` replaces the spell's whole target: a block without a
- * template is a one-creature follow-up (an Ongoing Save, a ray's save, a self teleport) that must
- * not ask for the spell's area again. Copying the spell's missing sections in would give 77 such
+ * template is a follow-up (an Ongoing Save, a ray's save, a self teleport, Scatter's five creatures)
+ * that targets what its `affects` names and must not ask for the spell's area again. Copying the spell's missing sections in would give 77 such
  * activities in the spell corpus the cast's template.
  */
 describe("spell activity targetOverride", () => {

@@ -54,7 +54,7 @@ global {
     /**
      * Replaces the activity's whole target and marks it `override: true` (feature and monster activities
      * keep the block as given). On a spell activity a section left out is not taken from the spell, so a
-     * block without a template is a single-target follow-up that never asks for the spell's area.
+     * block without a template never asks for the spell's area; its `affects` alone sets what it targets.
      */
     targetOverride?: I5eActivityTarget | null;
 

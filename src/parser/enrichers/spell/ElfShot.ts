@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, attackPatch } from "../data/ActivityShapes";
 
 /**
  * DDB sends a utility; the spell is a ranged spell attack whose hit pushes the target 5 feet in a
@@ -10,10 +10,7 @@ import { actionActivation } from "../data/ActivityShapes";
  */
 export default class ElfShot extends DDBEnricherData {
 
-  static ATTACK: I5eActivityAttack = {
-    ability: "spellcasting",
-    type: { value: "ranged", classification: "spell" },
-  };
+  static ATTACK: I5eActivityAttack = attackPatch({ ability: "spellcasting", type: "ranged", classification: "spell" });
 
   override get type(): IDDBActivityType | null {
     return DDBEnricherData.ACTIVITY_TYPES.ATTACK;

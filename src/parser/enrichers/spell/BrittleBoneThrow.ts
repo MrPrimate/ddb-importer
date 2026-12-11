@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, rangePatch } from "../data/ActivityShapes";
+import { activityActivation, attackPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the ranged spell attack for 1d8 Piercing. DDB rolled the redirected shard's 1d4 with it:
@@ -42,7 +42,7 @@ export default class BrittleBoneThrow extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
+            attack: attackPatch({ ability: "spellcasting", type: "ranged", classification: "spell" }),
           },
         },
       }),

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { attackPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Parasite Patron: the manifested weapon is a melee spell attack with reach five times your
@@ -27,10 +27,7 @@ export default class ParasiticWeaponAttack extends DDBEnricherData {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: [this.damageType] })],
         },
-        attack: {
-          ability: "spellcasting",
-          type: { value: "melee", classification: "spell" },
-        },
+        attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "spell" }),
         range: rangePatch({ units: "ft", value: "5 * @prof", override: true }),
       },
     };

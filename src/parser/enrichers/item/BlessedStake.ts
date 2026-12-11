@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { attackPatch, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Blessed Stake (Grim Hollow): a melee attack with Strength as an Attack action, 1d4 Piercing
@@ -21,7 +21,7 @@ export default class BlessedStake extends DDBEnricherData {
       activationCondition: "Attack action, using Strength (no Proficiency Bonus unless you have Tavern Brawler: the stake is not a listed weapon). A hit on a Stunned or Incapacitated Vampire kills it (CR 10 or lower crumbles to dust at once)",
       data: {
         range: feetRange("5"),
-        attack: { ability: "str", type: { value: "melee", classification: "weapon" } },
+        attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })] },
         duration: instantDuration(),
       },

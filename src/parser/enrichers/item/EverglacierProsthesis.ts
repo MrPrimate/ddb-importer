@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, permanentDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, permanentDuration, rangedSpellAttack, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Everglacier Prosthesis (The Griffon's Saddlebag: Book Two): attached, it gives cold resistance
@@ -29,7 +29,7 @@ export default class EverglacierProsthesis extends DDBEnricherData {
       // the factory leaves attacks visible unattuned, as weapon swings; this is the prosthesis's magic
       requireMagic: true,
       data: {
-        attack: { ability: "", bonus: "7", flat: true, type: { value: "ranged", classification: "spell" } },
+        attack: rangedSpellAttack({ bonus: "7", flat: true }),
         damage: {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["cold"] })],

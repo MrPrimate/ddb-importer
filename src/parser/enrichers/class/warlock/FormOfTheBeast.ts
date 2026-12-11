@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, attackPatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Form of the Beast: a 10-minute transformation that lasts 1 hour from warlock level 6. The span
@@ -91,14 +91,12 @@ export default class FormOfTheBeast extends DDBEnricherData {
           data: {
             // Unarmed Strikes using the better of Strength and Charisma. The bonus carries that
             // modifier, so the attack names no ability of its own: dnd5e would add Strength again.
-            attack: {
+            attack: attackPatch({
               ability: "none",
               bonus: "max(@abilities.str.mod, @abilities.cha.mod)",
-              type: {
-                value: "melee",
-                classification: "unarmed",
-              },
-            },
+              type: "melee",
+              classification: "unarmed",
+            }),
             range: rangePatch({ units: "ft", value: "5" }),
             damage: {
               parts: [
@@ -136,14 +134,12 @@ export default class FormOfTheBeast extends DDBEnricherData {
           data: {
             // Unarmed Strikes using the better of Strength and Charisma. The bonus carries that
             // modifier, so the attack names no ability of its own: dnd5e would add Strength again.
-            attack: {
+            attack: attackPatch({
               ability: "none",
               bonus: "max(@abilities.str.mod, @abilities.cha.mod)",
-              type: {
-                value: "melee",
-                classification: "unarmed",
-              },
-            },
+              type: "melee",
+              classification: "unarmed",
+            }),
             range: rangePatch({ units: "ft", value: "5" }),
             damage: {
               parts: [

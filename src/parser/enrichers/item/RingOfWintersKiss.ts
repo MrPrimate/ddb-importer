@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, rangedSpellAttack, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Winter's Kiss (Book of Ebon Tides): when you take cold damage, on your next turn you can make
@@ -19,7 +19,7 @@ export default class RingOfWintersKiss extends DDBEnricherData {
         // the factory's attunement gate skips attacks; this one exists only through the ring
         requireMagic: true,
         data: {
-          attack: { ability: "none", bonus: "7", flat: true, type: { value: "ranged", classification: "spell" } },
+          attack: rangedSpellAttack({ ability: "none", bonus: "7", flat: true }),
           damage: {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["cold"] })],

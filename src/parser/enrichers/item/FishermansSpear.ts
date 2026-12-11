@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { weaponStrike } from "./_ItemActivities";
+import { attackPatch } from "../data/ActivityShapes";
 
 /**
  * Fisherman's Spear (Obojima: Tales from the Tall Grass): a melee attack with it can extend the
@@ -23,7 +24,7 @@ export default class FishermansSpear extends DDBEnricherData {
       condition: `A melee attack (not thrown): the haft extends to a creature up to ${reach} feet away`,
     });
     foundry.utils.mergeObject(strike.overrides!.data as object, {
-      attack: { bonus: `${penalty}`, type: { value: "melee", classification: "weapon" } },
+      attack: attackPatch({ bonus: `${penalty}`, type: "melee", classification: "weapon" }),
       range: { value: `${reach}`, units: "ft", special: "", override: true },
     });
     return strike;

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Canseco Bat (Obojima: Tales from the Tall Grass): a +1 warhammer. Once per dawn, when a hostile
@@ -16,7 +16,7 @@ export default class CansecoBat extends DDBEnricherData {
 
   // the parse reads the redirected "ranged spell attack" as the bat's own attack type
   override get activity(): IDDBActivityData {
-    return { data: { attack: { type: { value: "melee", classification: "weapon" } } } as Partial<I5eActivity> };
+    return { data: { attack: attackPatch({ type: "melee", classification: "weapon" }) } as Partial<I5eActivity> };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -32,7 +32,7 @@ export default class CansecoBat extends DDBEnricherData {
         data: {
           // the bat's own melee roll (a ranged one would take ranged-only bonuses such as Archery),
           // with AC5e's reach check widened to 30 feet below
-          attack: { type: { value: "melee", classification: "weapon" } },
+          attack: attackPatch({ type: "melee", classification: "weapon" }),
           damage: { includeBase: false, parts: [] },
           range: feetRange("30"),
           duration: instantDuration(),

@@ -3,7 +3,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import BabaYagasMortar from "./BabaYagasMortar";
 import BabaYagasPestle from "./BabaYagasPestle";
 import { itemActivity, itemFeature, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, attackPatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Baba Yaga's Mortar and Pestle (Tasha's Cauldron of Everything), the pair's record. DDB ships it as
@@ -41,7 +41,7 @@ export default class BabaYagasMortarAndPestle extends DDBEnricherData {
       noConsumeTargets: true,
       allowCritical: true,
       data: {
-        attack: { type: { value: "melee", classification: "weapon" } },
+        attack: attackPatch({ type: "melee", classification: "weapon" }),
         damage: { includeBase: true, parts: [] },
       },
     };

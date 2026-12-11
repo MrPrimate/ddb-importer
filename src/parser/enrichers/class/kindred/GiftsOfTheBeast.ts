@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { actionActivation, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { actionActivation, attackPatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Kindred (Gifts of the Beast): a bonus action and 1 Blood Point grow claws for a minute; Unarmed
@@ -53,7 +53,7 @@ export default class GiftsOfTheBeast extends DDBEnricherData {
           targetType: "creature",
           noConsumeTargets: true,
           data: {
-            attack: { ability: "dex", type: { value: "melee", classification: "unarmed" } },
+            attack: attackPatch({ ability: "dex", type: "melee", classification: "unarmed" }),
             range: rangePatch({ units: "ft", value: "5" }),
           },
         },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, unrestrictedDamageParts } from "./_ItemActivities";
-import { activityTemplate, activityUsesTarget, feetRange, instantDuration, limitedUses, reactionActivation, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityTemplate, activityUsesTarget, feetRange, instantDuration, limitedUses, meleeWeaponAttack, reactionActivation, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ruin's Wake, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -51,7 +51,7 @@ export default class RuinsWake extends DDBEnricherData {
       itemActivity("Retaliate", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         addActivityConsume: true,
         data: {
-          attack: { ability: "", bonus: "", flat: false, type: { value: "melee", classification: "weapon" } },
+          attack: meleeWeaponAttack(),
           // the spear's own attack: its damage and DDB's extra piercing die
           damage: { includeBase: true, parts: this.extraParts },
           uses: limitedUses({ max: "1", period: "sr" }),

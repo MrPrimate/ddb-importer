@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { attackPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverFeralFighting extends DDBEnricherData {
 
@@ -25,13 +25,7 @@ export default class ManeuverFeralFighting extends DDBEnricherData {
         }),
       ],
       data: {
-        attack: {
-          ability: "str",
-          type: {
-            value: "melee",
-            classification: "unarmed",
-          },
-        },
+        attack: attackPatch({ ability: "str", type: "melee", classification: "unarmed" }),
         range: rangePatch({ units: "ft", value: "5" }),
       },
     };

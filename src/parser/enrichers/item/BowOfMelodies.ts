@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { attackPatch } from "../data/ActivityShapes";
 
 /**
  * Bow of Melodies (The Book of Many Things), the longbow and shortbow (the root, DDB's ammunition-typed
@@ -20,7 +21,7 @@ export default class BowOfMelodies extends DDBEnricherData {
         overrides: {
           name: "Melody of Precision",
           activationCondition: "Played as you set the arrow, before the attack roll (one melody per attack)",
-          data: { attack: { bonus: "floor(@skills.prf.value)" } },
+          data: { attack: attackPatch({ bonus: "floor(@skills.prf.value)" }) },
         },
       },
       {

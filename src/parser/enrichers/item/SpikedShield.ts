@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityTarget, activityTemplate, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, activityTemplate, attackPatch, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spiked Shield (Stranger Things: Welcome to the Hellfire Club): Shield Bash, one attack of the Attack
@@ -56,7 +56,7 @@ export default class SpikedShield extends DDBEnricherData {
           // an attack is exempt from the attunement gate other enricher activities get
           requireMagic: true,
           data: {
-            attack: { ability: "str", type: { value: "melee", classification: "weapon" } },
+            attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
             damage: {
               includeBase: false,
               parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "@mod", types: ["piercing"] })],

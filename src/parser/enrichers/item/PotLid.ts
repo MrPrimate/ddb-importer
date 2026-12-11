@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Pot Lid (Obojima: Tales from the Tall Grass): a shield. When you take the Attack action with a
@@ -21,7 +21,7 @@ export default class PotLid extends DDBEnricherData {
       activationCondition: "When you take the Attack action with a finesse or light melee weapon held in your other hand",
       targetType: "creature",
       data: {
-        attack: { ability: "str", type: { value: "melee", classification: "weapon" } },
+        attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "1d4 + min(0, @mod)", types: ["bludgeoning"] })] },
         range: feetRange("5"),
         duration: instantDuration(),

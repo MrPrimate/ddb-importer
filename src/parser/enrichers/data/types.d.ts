@@ -287,7 +287,7 @@ global {
   /**
    * A check; every field optional. `associated` takes one skill or tool id or several, `dc` a fixed
    * formula and `calculation` "spellcasting" or an ability key. No `dc` and no `calculation` is a
-   * check without a DC (a contested roll). `bonus` and `visible` are written only when given.
+   * check that shows no DC. `bonus` and `visible` are written only when given.
    */
   interface IActivityCheckShape {
     ability?: string;
@@ -301,8 +301,26 @@ global {
   }
 
   /**
-   * A consumption target's own scaling: `scalingMode` "amount" spends more of it, "level" spends a
-   * higher slot or a larger die; `scalingFormula` overrides how much each step spends.
+   * An attack's fields, each optional: `type` "melee" or "ranged" and `classification` "weapon",
+   * "spell" or "unarmed" are dnd5e's `type.value` and `type.classification`;
+   * `criticalThreshold` is `critical.threshold`. A blank ability lets dnd5e pick from the abilities
+   * the item and classification allow.
+   */
+  interface IActivityAttackShape {
+    ability?: T5eActivityAttackAbility;
+    bonus?: string;
+    flat?: boolean;
+    type?: "" | "melee" | "ranged" | string;
+    classification?: "" | "weapon" | "spell" | "unarmed" | string;
+    criticalThreshold?: number;
+  }
+
+  /** An attack shorthand's fields: the shorthand sets the type and classification. */
+  type TAttackShorthandShape = Omit<IActivityAttackShape, "type" | "classification">;
+
+  /**
+   * A consumption target's own scaling: `scalingMode` "amount" scales the cost, "level" scales the
+   * spell slot's level; `scalingFormula` sets the increment each step adds.
    */
   interface IConsumeTargetScalingShape {
     scalingMode?: "" | "amount" | "level" | string;

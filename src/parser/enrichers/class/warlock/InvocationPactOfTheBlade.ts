@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, durationPatch, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, durationPatch, meleeWeaponAttack, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Pact of the Blade (2024 invocation): a bonus-action enchant that turns a simple or martial
@@ -58,13 +58,7 @@ export default class InvocationPactOfTheBlade extends DDBEnricherData {
           generateDamage: false,
           generateRange: false,
           generateTarget: false,
-          attackOverride: {
-            ability: "spellcasting",
-            type: {
-              value: "melee",
-              classification: "weapon",
-            },
-          },
+          attackOverride: meleeWeaponAttack({ ability: "spellcasting" }),
           activationOverride: actionActivation(),
         },
         overrides: {

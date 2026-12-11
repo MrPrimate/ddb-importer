@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivity, itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityRange, feetRange, instantDuration, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, feetRange, instantDuration, rangedWeaponAttack, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Runestone of the Wild Titan (The Crooked Moon Part One), a relic whose Strength and Constitution
@@ -59,7 +59,7 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
           // DDB's parse makes no attack, so the importer's attuned-only rule doesn't reach this one
           requireMagic: true,
           data: {
-            attack: { ability: "str", bonus: "", flat: false, type: { value: "ranged", classification: "weapon" } },
+            attack: rangedWeaponAttack({ ability: "str" }),
             damage: {
               includeBase: false,
               parts: [DDBEnricherData.basicDamagePart({ number: this.legendary ? 3 : 2, denomination: 10, bonus: "@mod", types: ["bludgeoning"] })],

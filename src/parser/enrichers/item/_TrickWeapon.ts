@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasNickname, itemActivity } from "./_ItemActivities";
+import { attackPatch } from "../data/ActivityShapes";
 
 /**
  * The trick weapons DDB ships as several items: a base copy (often a wondrous item with no weapon
@@ -127,9 +128,7 @@ export default abstract class TrickWeapon extends DDBEnricherData {
       id: utils.namedIDStub(this.weaponName, { prefix: "attack" }),
       noeffect: true,
       data: {
-        attack: {
-          type: { value: this.untransformed.attackType, classification: "weapon" },
-        },
+        attack: attackPatch({ type: this.untransformed.attackType, classification: "weapon" }),
         damage: {
           includeBase: true,
           parts: this.untransformedAttackParts,

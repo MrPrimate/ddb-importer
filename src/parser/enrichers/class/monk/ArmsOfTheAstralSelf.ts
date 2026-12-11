@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { attackPatch } from "../../data/ActivityShapes";
 
 export default class ArmsOfTheAstralSelf extends DDBEnricherData {
 
@@ -11,9 +12,7 @@ export default class ArmsOfTheAstralSelf extends DDBEnricherData {
       noConsumeTargets: true,
       noeffect: true,
       data: {
-        attack: {
-          ability: "",
-        },
+        attack: attackPatch({ ability: "" }),
         damage: {
           parts: [DDBEnricherData.basicDamagePart({
             customFormula: `@scale.${this.classIdentifier("Monk")}.die.die + @mod`,

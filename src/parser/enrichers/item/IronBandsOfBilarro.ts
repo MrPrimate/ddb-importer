@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityCheck } from "../data/ActivityShapes";
+import { activityCheck, attackPatch } from "../data/ActivityShapes";
 
 /**
  * Throw Bands is a 60 ft ranged weapon attack using Dexterity plus proficiency that spends the
@@ -38,7 +38,7 @@ export default class IronBandsOfBilarro extends DDBEnricherData {
       noTemplate: true,
       flatAttack: "@abilities.dex.mod + @prof",
       data: {
-        attack: { type: { value: "ranged", classification: "weapon" } },
+        attack: attackPatch({ type: "ranged", classification: "weapon" }),
         damage: { includeBase: false, parts: [] },
       },
     };

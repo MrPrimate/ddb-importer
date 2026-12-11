@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, attackPatch } from "../data/ActivityShapes";
 
 /**
  * Bow of the Twilight Valkyrie (The Griffon's Saddlebag: Book Two), every bow and crossbow record:
@@ -23,7 +23,7 @@ export default class BowOfTheTwilightValkyrie extends WeaponProperties {
       // channeling is the bow's magic, unlike its plain attack
       requireMagic: true,
       data: {
-        attack: { bonus: "-5" },
+        attack: attackPatch({ bonus: "-5" }),
         damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: [damageType] })] },
       } as Partial<I5eActivity>,
     }, {

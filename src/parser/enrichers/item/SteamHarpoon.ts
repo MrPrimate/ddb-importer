@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Steam Harpoon (The Griffon's Saddlebag: Book Two), a +1 spear (DDB's). Once on each of your turns
@@ -35,7 +35,7 @@ export default class SteamHarpoon extends DDBEnricherData {
         noeffect: true,
         allowCritical: true,
         data: {
-          attack: { ability: "dex", type: { value: "ranged", classification: "weapon" } },
+          attack: attackPatch({ ability: "dex", type: "ranged", classification: "weapon" }),
           damage: { includeBase: true, parts: [] },
           range: { override: true, value: "20", long: null, units: "ft", special: "" },
           duration: instantDuration(),

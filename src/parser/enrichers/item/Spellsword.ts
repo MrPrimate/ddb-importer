@@ -3,7 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { actionActivation, activityTemplate, selfRange } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, attackPatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Spellsword: activating the blade with a 3rd or 4th level slot makes its damage die a d8 with +1
@@ -39,7 +39,7 @@ export default class Spellsword extends WeaponProperties {
         noConsumeTargets: true,
         noeffect: true,
         data: {
-          attack: { bonus: attackBonus === 0 ? "" : `${attackBonus}` },
+          attack: attackPatch({ bonus: attackBonus === 0 ? "" : `${attackBonus}` }),
           damage: {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, bonus: `@mod + ${bonus}`, types: ["force"] })],

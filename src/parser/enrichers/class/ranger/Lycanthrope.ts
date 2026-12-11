@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, rangePatch } from "../../data/ActivityShapes";
+import { actionActivation, rangePatch, unarmedAttack } from "../../data/ActivityShapes";
 
 export default class Lycanthrope extends DDBEnricherData {
 
@@ -29,16 +29,7 @@ export default class Lycanthrope extends DDBEnricherData {
           allowCritical: true,
           activationOverride: actionActivation(),
           rangeOverride: rangePatch({ units: "ft", value: "5", special: "" }),
-          attackOverride: {
-            ability,
-            bonus: "",
-            critical: {},
-            flat: false,
-            type: {
-              value: "melee",
-              classification: "unarmed",
-            },
-          },
+          attackOverride: unarmedAttack({ ability }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,

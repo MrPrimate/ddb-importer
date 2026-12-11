@@ -6,7 +6,7 @@ import {
   noExtraAttackDamage,
   setItemCastDetails,
 } from "./_ItemActivities";
-import { actionActivation, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Torrent Taiaha (The Griffon's Saddlebag: Book One): a +1 Quarterstaff whose water can lash out in a
@@ -20,11 +20,11 @@ export default class TorrentTaiaha extends WeaponProperties {
 
   static CONDITION = "Flood or part water only. The spell ends early if you are no longer holding the staff";
 
-  static lash(name: string, ability: string, condition: string): IDDBAdditionalActivity {
+  static lash(name: string, ability: T5eAbility, condition: string): IDDBAdditionalActivity {
     return itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
       noeffect: true,
       data: {
-        attack: { ability, bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: "melee", classification: "weapon" } },
+        attack: attackPatch({ ability, bonus: ACTOR_PROF_ATTACK_BONUS, type: "melee", classification: "weapon" }),
         damage: {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["bludgeoning"], bonus: "@mod + 1" })],

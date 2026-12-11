@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { activityTarget, activityTemplate, bonusActivation, selfRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, bonusActivation, meleeWeaponAttack, selfRange } from "../data/ActivityShapes";
 
 /**
  * Charged Rapier (The Griffon's Saddlebag: Book Two), +1 with DDB's extra 1d4 lightning on every
@@ -19,7 +19,7 @@ export default class ChargedRapier extends WeaponProperties {
         requireMagic: true,
         data: {
           // the item's own d20 + 9, not the wielder's attack bonus
-          attack: { ability: "", bonus: "9", flat: true, type: { value: "melee", classification: "weapon" } },
+          attack: meleeWeaponAttack({ bonus: "9", flat: true }),
           damage: {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "1", types: ["lightning"] })],

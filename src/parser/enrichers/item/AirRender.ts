@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, attackPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class AirRender extends DDBEnricherData {
 
@@ -44,9 +44,7 @@ export default class AirRender extends DDBEnricherData {
         overrides: {
           noeffect: true,
           data: {
-            attack: {
-              bonus: "1",
-            },
+            attack: attackPatch({ bonus: "1" }),
             damage: {
               includeBase: false,
               parts: [

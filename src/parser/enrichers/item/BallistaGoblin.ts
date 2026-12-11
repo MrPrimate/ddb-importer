@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, attackPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ballista, Goblin (Faster, Purple Worm! Everybody Dies, Vol. 1): a mounted crossbow (a Large object,
@@ -24,7 +24,7 @@ export default class BallistaGoblin extends DDBEnricherData {
       targetCount: "1",
       noTemplate: true,
       data: {
-        attack: { ability: "none", type: { value: "ranged", classification: "weapon" } },
+        attack: attackPatch({ ability: "none", type: "ranged", classification: "weapon" }),
         // an activity range has no long range, so it goes in the special text
         range: activityRange({ units: "ft", value: "80", special: "Long range 320 feet, with Disadvantage" }),
         duration: instantDuration(),

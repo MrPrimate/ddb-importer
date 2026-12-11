@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, rangedWeaponAttack, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class HammerOfThunderbolts extends DDBEnricherData {
 
@@ -41,13 +41,7 @@ export default class HammerOfThunderbolts extends DDBEnricherData {
           generateDamage: true,
           generateAttack: true,
           generateConsumption: true,
-          attackOverride: {
-            ability: "str",
-            type: {
-              value: "ranged",
-              classification: "weapon",
-            },
-          },
+          attackOverride: rangedWeaponAttack({ ability: "str" }),
           rangeOverride: {
             override: true,
             value: "20",

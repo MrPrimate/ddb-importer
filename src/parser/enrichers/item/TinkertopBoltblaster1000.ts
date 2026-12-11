@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { instantDuration, rangedWeaponAttack, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Tinkertop Boltblaster 1000 (Tal'Dorei Campaign Setting Reborn): a +1 hand crossbow (DDB's). Rolling a
@@ -18,7 +18,7 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
         // a property of the attuned crossbow; attacks are otherwise left usable unattuned
         requireMagic: true,
         data: {
-          attack: { ability: "", bonus: "", flat: false, type: { value: "ranged", classification: "weapon" } },
+          attack: rangedWeaponAttack(),
           damage: { includeBase: true, parts: [] },
           duration: instantDuration(),
         },

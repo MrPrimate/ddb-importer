@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { bonusActivation, rangePatch } from "../data/ActivityShapes";
+import { attackPatch, bonusActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Four feathers orbit the caster. Cast is the first feather's ranged spell attack (1d8 Force, +1d8
@@ -34,7 +34,7 @@ export default class ZephyrsFeather extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
+            attack: attackPatch({ ability: "spellcasting", type: "ranged", classification: "spell" }),
           },
         },
       }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { actionActivation, activityRange, feetRange } from "../data/ActivityShapes";
+import { actionActivation, activityRange, attackPatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Dwarven Thrower: a +3 warhammer that is thrown (20/60) and flies back to the hand, and deals an
@@ -52,7 +52,7 @@ export default class DwarvenThrower extends DDBEnricherData {
         noeffect: true,
         allowCritical: true,
         data: {
-          attack: { type: { value: "ranged", classification: "weapon" } },
+          attack: attackPatch({ type: "ranged", classification: "weapon" }),
           damage: { includeBase: true, parts },
           // no override: the attack takes the hammer's thrown 20/60 set below
           range: activityRange({ units: "", override: false }),

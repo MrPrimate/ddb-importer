@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
+import { attackPatch } from "../data/ActivityShapes";
 
 /**
  * Sword of Kas: no target makes a save against it. Bloodthirst is the wielder's own Charisma save
@@ -11,7 +12,7 @@ import { itemProperty, weaponRange } from "./_ItemActivities";
 export default class SwordOfKas extends WeaponProperties {
 
   override get activity(): IDDBActivityData {
-    return { noeffect: true, data: { attack: { critical: { threshold: 19 } } } };
+    return { noeffect: true, data: { attack: attackPatch({ criticalThreshold: 19 }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

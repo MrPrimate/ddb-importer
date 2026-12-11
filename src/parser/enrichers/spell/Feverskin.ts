@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, attackPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility: +15 feet of walking speed for the duration. The melee spell attack
@@ -49,7 +49,7 @@ export default class Feverskin extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            attack: { ability: "spellcasting", type: { value: "melee", classification: "spell" } },
+            attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "spell" }),
           },
         },
       }),

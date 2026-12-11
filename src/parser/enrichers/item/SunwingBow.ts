@@ -3,7 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivityId, itemCast, itemProperty, longRangeNote, setShotRange, textDC } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { activityTemplate, rangePatch, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, attackPatch, rangePatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Sunwing Bow (Heliana's Guide to Monster Hunting: Part 2), every bow and crossbow record. DDB's
@@ -34,7 +34,10 @@ export default class SunwingBow extends WeaponProperties {
       condition: "While in sunlight, draw the bowstring without nocking ammunition: the weapon creates a radiant arrow, which vanishes after it hits or misses. A creature that takes radiant damage from the bow is marked for 1 hour, leaving an invisible trail seen with truesight or detect magic",
       noeffect: true,
       // the bow's normal and long range, which an overridden activity range would hide
-      data: { attack: { ability: "", type: { value: "ranged", classification: "weapon" } }, range: rangePatch({ override: false }) } as Partial<I5eActivity>,
+      data: {
+        attack: attackPatch({ ability: "", type: "ranged", classification: "weapon" }),
+        range: rangePatch({ override: false }),
+      } as Partial<I5eActivity>,
     });
   }
 

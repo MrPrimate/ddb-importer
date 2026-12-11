@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, activityDuration, feetRange, instantDuration, limitedUses, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, attackPatch, feetRange, instantDuration, limitedUses, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Mastix, Whip of Erebos (Mythic Odysseys of Theros): +3 (DDB's modifier) and an extra 2d8
@@ -53,7 +53,7 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
           allowCritical: true,
           noeffect: true,
           data: {
-            attack: { type: { value: "melee", classification: "weapon" } },
+            attack: attackPatch({ type: "melee", classification: "weapon" }),
             damage: { includeBase: true, parts: [MastixWhipOfErebos.necrotic()] },
             duration: instantDuration(),
             uses: limitedUses({ max: "1", period: "dusk" }),

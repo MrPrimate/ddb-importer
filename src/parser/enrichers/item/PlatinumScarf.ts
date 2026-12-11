@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, activityRange, feetRange, instantDuration, touchRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, attackPatch, feetRange, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Platinum Scarf (Fizban's Treasury of Dragons): three scales a dawn, each pulled as an action:
@@ -68,7 +68,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         data: {
           // the scarf is a trinket, set not proficient; dnd5e writes its 0 proficiency term into the
           // roll data as `prof`, so the wielder's bonus is read from the attributes
-          attack: { ability: "str", bonus: "@attributes.prof", type: { value: "melee", classification: "weapon" } },
+          attack: attackPatch({ ability: "str", bonus: "@attributes.prof", type: "melee", classification: "weapon" }),
           range: feetRange("5"),
           duration: instantDuration(),
           damage: {
@@ -87,7 +87,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         targetType: "creature",
         targetCount: 1,
         data: {
-          attack: { ability: "str", bonus: "@attributes.prof", type: { value: "ranged", classification: "weapon" } },
+          attack: attackPatch({ ability: "str", bonus: "@attributes.prof", type: "ranged", classification: "weapon" }),
           // an activity range has no long range
           range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
           duration: instantDuration(),

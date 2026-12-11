@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { attackPatch, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Heliana's Fearsome Flourisher, the "Fearsome Flourisher: Bonus Attack" DDB action: after the
@@ -16,10 +16,7 @@ export default class FearsomeFlourisherBonusAttack extends DDBEnricherData {
     return {
       range: rangePatch({ units: "ft", value: 5, override: true }),
       duration: durationPatch({ units: "inst", override: true }),
-      attack: {
-        ability,
-        type: { value: "melee", classification: "weapon" },
-      },
+      attack: attackPatch({ ability, type: "melee", classification: "weapon" }),
       damage: {
         parts: [
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["bludgeoning"] }),

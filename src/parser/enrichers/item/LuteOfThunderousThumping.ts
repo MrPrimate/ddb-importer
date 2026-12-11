@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { attackPatch } from "../data/ActivityShapes";
 
 export default class LuteOfThunderousThumping extends DDBEnricherData {
 
@@ -12,7 +13,7 @@ export default class LuteOfThunderousThumping extends DDBEnricherData {
           activationCondition: "While singing or humming, if you are a Bard",
           noConsumeTargets: true,
           // The source replaces only the attack modifier; damage keeps Strength.
-          data: { attack: { ability: "str", bonus: "@abilities.cha.mod - @abilities.str.mod" } },
+          data: { attack: attackPatch({ ability: "str", bonus: "@abilities.cha.mod - @abilities.str.mod" }) },
         },
       },
     ];

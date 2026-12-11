@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import RandomTableItem from "./_RandomTableItem";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { attackPatch, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * A rod that doubles as a magical club swung with Charisma. Each hit rolls a d100, and only a
@@ -36,7 +36,7 @@ export default class MarotteOfChance extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["bludgeoning"] }),
       ],
       data: {
-        attack: { ability: "cha", type: { value: "melee", classification: "weapon" } },
+        attack: attackPatch({ ability: "cha", type: "melee", classification: "weapon" }),
         damage: { includeBase: false },
         range: rangePatch({ units: "ft", value: "5", override: true }),
         duration: durationPatch({ units: "inst", value: "", override: true }),

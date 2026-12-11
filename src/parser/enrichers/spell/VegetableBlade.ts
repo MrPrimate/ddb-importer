@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, bonusActivation, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, bonusActivation, rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB built the cast as the blade's attack. The cast grows the fronds (a utility). Blade Attack is
@@ -43,7 +43,7 @@ export default class VegetableBlade extends DDBEnricherData {
           ],
         },
         // spell activities ignore attackOverride, so the attack block is set as data
-        overrides: { data: { attack: { ability: "dex", type: { value: "melee", classification: "weapon" } } } },
+        overrides: { data: { attack: attackPatch({ ability: "dex", type: "melee", classification: "weapon" }) } },
       }),
       slotFreeActivity({
         name: "Bite",

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { attackPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Empowered Strikes (2024, Monk 6): Unarmed Strikes can deal Force damage. Ki-Empowered Strikes
@@ -28,13 +28,7 @@ export default class EmpoweredStrikes extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: rangePatch({ units: "ft", value: 5 }),
-        attack: {
-          ability: "dex",
-          type: {
-            value: "melee",
-            classification: "unarmed",
-          },
-        },
+        attack: attackPatch({ ability: "dex", type: "melee", classification: "unarmed" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

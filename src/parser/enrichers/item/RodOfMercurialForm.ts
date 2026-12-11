@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, srdWeaponForms } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { attackPatch, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Mercurial Form (Tal'Dorei Campaign Setting Reborn): a steel rod, stubbed as an improvised
@@ -43,7 +43,7 @@ export default class RodOfMercurialForm extends DDBEnricherData {
       allowCritical: true,
       noeffect: true,
       data: {
-        attack: { type: { value: "", classification: "weapon" } },
+        attack: attackPatch({ type: "", classification: "weapon" }),
         damage: { includeBase: true, parts: [] },
       },
     };

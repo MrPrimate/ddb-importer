@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activitySave, limitedUses, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, attackPatch, limitedUses, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Rod of Lordly Might: a +3 magic mace, the three weapon buttons as attacks, and the Drain Life,
@@ -63,10 +63,11 @@ export default class RodOfLordlyMight extends DDBEnricherData {
         rangeValue: 5,
         noeffect: true,
         data: {
-          attack: {
+          attack: attackPatch({
             ...(magical ? {} : { flat: true, bonus: "@mod + @item.prof" }),
-            type: { value: "melee", classification: "weapon" },
-          },
+            type: "melee",
+            classification: "weapon",
+          }),
           damage: {
             includeBase: false,
             parts: [

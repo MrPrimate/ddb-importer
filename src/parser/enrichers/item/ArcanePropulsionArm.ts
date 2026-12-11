@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { attackPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Arcane Propulsion Arm: the attuned prosthetic is a magic melee weapon you are proficient with,
@@ -30,7 +30,7 @@ export default class ArcanePropulsionArm extends DDBEnricherData {
       noTemplate: true,
       allowCritical: true,
       data: {
-        attack: { ability: "", type: { value: "melee", classification: "weapon" } },
+        attack: attackPatch({ ability: "", type: "melee", classification: "weapon" }),
         damage: { includeBase: true, parts: [] },
         duration: instantDuration(),
       },

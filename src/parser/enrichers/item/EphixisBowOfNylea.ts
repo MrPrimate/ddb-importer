@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemCast, itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, attackPatch, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Ephixis, Bow of Nylea (Mythic Odysseys of Theros): a +3 shortbow (DDB's modifier) that scores a
@@ -48,7 +48,7 @@ export default class EphixisBowOfNylea extends DDBEnricherData {
         overrides: {
           addActivityConsume: true,
           data: {
-            attack: { type: { value: "ranged", classification: "weapon" } },
+            attack: attackPatch({ type: "ranged", classification: "weapon" }),
             damage: { includeBase: false, parts: [] },
             duration: activityDuration({ units: "hour", value: "8" }),
             uses: limitedUses({ max: "1", period: "dusk" }),

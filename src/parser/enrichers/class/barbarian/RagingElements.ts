@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, bonusActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, rangePatch, rangedSpellAttack, targetPatch } from "../../data/ActivityShapes";
 
 type TRagingElement = "Icefury" | "Lava Burst" | "Lightning Bolt";
 
@@ -76,10 +76,7 @@ export default class RagingElements extends DDBEnricherData {
           ...build,
           generateAttack: true,
           includeBaseDamage: false,
-          attackOverride: {
-            ability: "con",
-            type: { value: "ranged", classification: "spell" },
-          },
+          attackOverride: rangedSpellAttack({ ability: "con" }),
         },
       };
     }

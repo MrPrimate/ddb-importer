@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, attackPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Tentacle Rod: three +9 tentacle attacks; a creature hit by all three makes a DC 15 Dexterity save or is Restrained with halved speed.
@@ -30,7 +30,10 @@ export default class TentacleRod extends DDBEnricherData {
           rangeType: "ft",
           rangeValue: 15,
           noeffect: true,
-          data: { attack: { bonus: "9", ability: "none" }, damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["psychic"] })] } },
+          data: {
+            attack: attackPatch({ ability: "none", bonus: "9" }),
+            damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["psychic"] })] },
+          },
         },
       },
     ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activitySave, specialActivation } from "../../data/ActivityShapes";
+import { actionActivation, activitySave, meleeSpellAttack, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * College of Fleshweaving. Three uses of a Bardic Inspiration die: temporary
@@ -67,13 +67,7 @@ export default class Suturer extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateActivation: true,
-          attackOverride: {
-            ability: "spellcasting",
-            type: {
-              value: "melee",
-              classification: "spell",
-            },
-          },
+          attackOverride: meleeSpellAttack({ ability: "spellcasting" }),
           activationOverride: actionActivation(),
           damageParts: [
             DDBEnricherData.basicDamagePart({

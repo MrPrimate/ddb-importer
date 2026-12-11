@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
-import { activityActivation, durationPatch, rangePatch, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, attackPatch, durationPatch, rangePatch, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 const BURNING = "Burning Oil Damage";
 
@@ -91,13 +91,7 @@ export default class Oil extends DDBEnricherData {
         overrides: {
           addItemConsume: true,
           data: {
-            attack: {
-              ability: "dex",
-              type: {
-                value: "ranged",
-                classification: "weapon",
-              },
-            },
+            attack: attackPatch({ ability: "dex", type: "ranged", classification: "weapon" }),
             range: rangePatch({ units: "ft", value: "20", override: true }),
           },
         },

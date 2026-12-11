@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemProperty } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { attackPatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Throwing Scarab (Exploring Eberron), a daelkyr symbiont: each attack of your Attack action can use
@@ -26,7 +26,12 @@ export default class ThrowingScarab extends DDBEnricherData {
       data: {
         // a trinket's attack has no weapon proficiency of its own, and dnd5e picks Strength for a melee
         // attack and Dexterity for a ranged one; the shard is a finesse weapon, so Dexterity
-        attack: { ability: "dex", bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: ranged ? "ranged" : "melee", classification: "weapon" } },
+        attack: attackPatch({
+          ability: "dex",
+          bonus: ACTOR_PROF_ATTACK_BONUS,
+          type: ranged ? "ranged" : "melee",
+          classification: "weapon",
+        }),
       } as Partial<I5eActivity>,
     });
   }

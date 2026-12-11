@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, rangePatch, reactionActivation, specialActivation } from "../../data/ActivityShapes";
+import { durationPatch, meleeWeaponAttack, rangePatch, reactionActivation, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are Revenging Strike, Unslakeable Bloodlust and
@@ -71,13 +71,7 @@ export default class DreadHand extends DDBEnricherData {
           generateConsumption: false,
           activationOverride: reactionActivation("When you are hit by a melee attack by a creature within reach"),
           rangeOverride: rangePatch({ units: "ft", value: 5, special: "" }),
-          attackOverride: {
-            ability: "str",
-            type: {
-              value: "melee",
-              classification: "weapon",
-            },
-          },
+          attackOverride: meleeWeaponAttack({ ability: "str" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@scale.pugilist.fisticuffs + @abilities.str.mod",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityActivation, activityTarget, feetRange, instantDuration, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, activityTarget, feetRange, instantDuration, meleeSpellAttack, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Circlet of the Sharpened Mind (The Griffon's Saddlebag: Book Two): a special Attack action
@@ -19,7 +19,7 @@ export default class CircletOfTheSharpenedMind extends DDBEnricherData {
       noeffect: true,
       requireMagic: true,
       data: {
-        attack: { ability: "int", bonus: "", flat: false, type: { value: "melee", classification: "spell" } },
+        attack: meleeSpellAttack({ ability: "int" }),
         damage: {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod", types: ["force"] })],

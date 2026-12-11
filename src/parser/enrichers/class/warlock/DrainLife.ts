@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attributeTarget, consumptionPatch, rangePatch, specialActivation } from "../../data/ActivityShapes";
+import { attackPatch, attributeTarget, consumptionPatch, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 export default class DrainLife extends DDBEnricherData {
 
@@ -14,13 +14,7 @@ export default class DrainLife extends DDBEnricherData {
       activationType: "bonus",
       activationCondition: "You take the Attack or Magic action",
       data: {
-        attack: {
-          ability: "str",
-          type: {
-            value: "melee",
-            classification: "unarmed",
-          },
-        },
+        attack: attackPatch({ ability: "str", type: "melee", classification: "unarmed" }),
         range: rangePatch({ units: "ft", value: "5" }),
         damage: {
           parts: [

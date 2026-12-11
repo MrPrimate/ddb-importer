@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, creatureTarget, feetRange, instantDuration, itemUsesTarget, limitedUses, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, attackPatch, creatureTarget, feetRange, instantDuration, itemUsesTarget, limitedUses, rangedSpellAttack, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -64,9 +64,9 @@ export function itemCantripAttack(
   },
 ): IDDBAdditionalActivity {
   const parts = [DDBEnricherData.basicDamagePart({ number: dice, denomination, type: damageType })];
-  const attack: I5eActivityAttack = bonus === undefined
-    ? { ability: "spellcasting", bonus: "", flat: false, type: { value: "ranged", classification: "spell" } }
-    : { ability: "none", bonus: `${bonus}`, flat: true, type: { value: "ranged", classification: "spell" } };
+  const attack = bonus === undefined
+    ? rangedSpellAttack({ ability: "spellcasting" })
+    : rangedSpellAttack({ ability: "none", bonus: `${bonus}`, flat: true });
   return {
     init: { name, type: DDBEnricherData.ACTIVITY_TYPES.ATTACK, id: utils.namedIDStub(name, { prefix: "ddbItem" }) },
     build: {
@@ -253,7 +253,7 @@ export function thrownDamageAttack(enricher: DDBEnricherData, extraTypes: string
   return [itemActivity("Thrown", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
     allowCritical: true,
     data: {
-      attack: { type: { value: "ranged", classification: "weapon" } },
+      attack: attackPatch({ type: "ranged", classification: "weapon" }),
       damage: {
         includeBase: false,
         parts: [DDBEnricherData.basicDamagePart({ number: Number(dice[1]), denomination: Number(dice[2]), types: [...new Set(types)], bonus: "@mod" })],

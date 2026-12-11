@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heliana's Guide to Monster Hunting (the item, Heliana's Guide to Monster Hunting: Part 1): Weapon of
@@ -35,11 +35,12 @@ export default class HelianasGuideToMonsterHunting extends DDBEnricherData {
       data: {
         // equipment has no weapon proficiency, so the bonus adds it when any of the four skills is
         // proficient; the item's own term is taken off, as in ACTOR_PROF_ATTACK_BONUS (_ItemActivities)
-        attack: {
+        attack: attackPatch({
           ability: "str",
           bonus: "min(1, floor(max(@skills.arc.value, @skills.his.value, @skills.nat.value, @skills.rel.value))) * @attributes.prof - @item.prof.flat",
-          type: { value: "melee", classification: "weapon" },
-        },
+          type: "melee",
+          classification: "weapon",
+        }),
         range: feetRange("5"),
         duration: instantDuration(),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", types: ["bludgeoning"] })] },

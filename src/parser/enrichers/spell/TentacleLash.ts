@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, activitySave, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, attackPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility (DDB rolled the damage as the cast). The melee spell attack against a
@@ -50,7 +50,7 @@ export default class TentacleLash extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            attack: { ability: "spellcasting", type: { value: "melee", classification: "spell" } },
+            attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "spell" }),
           },
         },
       }),

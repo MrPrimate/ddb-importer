@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRoll, bonusActivation, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, bonusActivation, feetRange, instantDuration, limitedUses, rangedWeaponAttack, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Powered Armor (Lost Laboratory of Kwalish): +1 AC, Strength 18 and Advantage on death saves
@@ -74,7 +74,7 @@ export default class PoweredArmor extends DDBEnricherData {
         // dnd5e leaves attacks visible without requireMagic; the armor's powers need attunement
         requireMagic: true,
         data: {
-          attack: { ability: "none", bonus: "8", flat: true, type: { value: "ranged", classification: "weapon" } },
+          attack: rangedWeaponAttack({ ability: "none", bonus: "8", flat: true }),
           damage: { includeBase: false, parts: laser },
           range: feetRange("120"),
           target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),

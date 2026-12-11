@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { attackPatch, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Keg of Alchemist's Fire (Spelljammer: Adventures in Space): lobbed at a creature or object (an
@@ -33,7 +33,7 @@ export default class KegOfAlchemistsFire extends DDBEnricherData {
       data: {
         range: specialRange("Lobbed"),
         duration: instantDuration(),
-        attack: { ability: "dex", type: { value: "ranged", classification: "weapon" } },
+        attack: attackPatch({ ability: "dex", type: "ranged", classification: "weapon" }),
         damage: { includeBase: false, parts: [KegOfAlchemistsFire.FIRE] },
       },
     };

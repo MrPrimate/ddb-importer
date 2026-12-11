@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, rangePatch } from "../data/ActivityShapes";
 
 /** The claw damage, stepping with the slot as described below. */
 const CLAW_DAMAGE = "(3 + min(2, floor((@item.level - 3) / 2)) + floor(@item.level / 9))d(10 - 2 * floor(@item.level / 9)) + @mod";
@@ -43,7 +43,7 @@ export default class ClawsOfTheBear extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            attack: { ability: "spellcasting", type: { value: "melee", classification: "spell" } },
+            attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "spell" }),
           },
         },
       }),

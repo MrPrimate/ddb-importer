@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { attackPatch } from "../../data/ActivityShapes";
 
 export default class ClawsDexterity extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -8,9 +9,7 @@ export default class ClawsDexterity extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        attack: {
-          ability: "dex",
-        },
+        attack: attackPatch({ ability: "dex" }),
       },
     };
   }

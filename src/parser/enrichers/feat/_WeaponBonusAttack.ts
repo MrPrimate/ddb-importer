@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, durationPatch } from "../data/ActivityShapes";
+import { activityActivation, durationPatch, meleeWeaponAttack } from "../data/ActivityShapes";
 
 interface IWeaponBonusAttackOptions {
   /** Base item keys from `DDBItem.#generateBaseItem` the enchantment is applied to on import. */
@@ -55,10 +55,7 @@ export default class _WeaponBonusAttack {
         generateRange: false,
         generateTarget: true,
         // blank ability: on the weapon dnd5e offers the weapon's own abilities
-        attackOverride: {
-          ability: "",
-          type: { value: "melee", classification: "weapon" },
-        },
+        attackOverride: meleeWeaponAttack(),
         activationOverride: activityActivation({
           type: options.activationType,
           value: 1,

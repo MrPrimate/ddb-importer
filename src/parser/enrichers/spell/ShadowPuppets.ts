@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave, meleeSpellAttack } from "../data/ActivityShapes";
 
 /**
  * The cast animates the target's shadow (a marker effect for the concentration). Its attack is a
@@ -11,10 +11,7 @@ import { activityActivation, activitySave } from "../data/ActivityShapes";
  */
 export default class ShadowPuppets extends DDBEnricherData {
 
-  static ATTACK: I5eActivityAttack = {
-    ability: "spellcasting",
-    type: { value: "melee", classification: "spell" },
-  };
+  static ATTACK: I5eActivityAttack = meleeSpellAttack({ ability: "spellcasting" });
 
   static TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "The creature whose shadow is animated" }, template: {} };
 

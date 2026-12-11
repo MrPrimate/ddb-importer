@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, litWeaponEnchantment } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { attackPatch, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Morath, Scepter of the Soul Vortex: while its flames are lit, an action makes a ranged spell
@@ -41,7 +41,7 @@ export default class MorathScepterOfTheSoulVortex extends DDBEnricherData {
       // the rod's magic, not a weapon attack, so an unattuned holder has no skull
       requireMagic: true,
       data: {
-        attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
+        attack: attackPatch({ ability: "spellcasting", type: "ranged", classification: "spell" }),
         duration: instantDuration(),
       },
     };

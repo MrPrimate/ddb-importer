@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { activityActivation, activitySave, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -17,13 +17,7 @@ export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnrich
       addItemConsume: true,
       itemConsumeTargetName: "Bardic Inspiration",
       data: {
-        attack: {
-          ability: "dex",
-          type: {
-            value: "melee",
-            classification: "unarmed",
-          },
-        },
+        attack: attackPatch({ ability: "dex", type: "melee", classification: "unarmed" }),
         range: rangePatch({ units: "ft", value: 5 }),
         damage: {
           parts: [

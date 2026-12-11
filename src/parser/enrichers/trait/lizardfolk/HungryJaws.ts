@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation } from "../../data/ActivityShapes";
+import { attackPatch, specialActivation } from "../../data/ActivityShapes";
 
 export default class HungryJaws extends DDBEnricherData {
 
@@ -13,13 +13,7 @@ export default class HungryJaws extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        attack: {
-          ability: "str",
-          type: {
-            value: "melee",
-            classification: "unarmed",
-          },
-        },
+        attack: attackPatch({ ability: "str", type: "melee", classification: "unarmed" }),
         damage: {
           includeBase: false,
           parts: [

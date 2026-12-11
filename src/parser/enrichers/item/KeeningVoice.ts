@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, rangedSpellAttack } from "../data/ActivityShapes";
 
 /**
  * Keening Voice (Obojima: Tales from the Tall Grass): for 1 hour, as a Bonus Action, you can make a
@@ -50,12 +50,7 @@ export default class KeeningVoice extends DDBEnricherData {
         targetType: "creature",
         targetCount: "1",
         data: {
-          attack: {
-            ability: "none",
-            bonus: "@skills.prf.total",
-            flat: true,
-            type: { value: "ranged", classification: "spell" },
-          },
+          attack: rangedSpellAttack({ ability: "none", bonus: "@skills.prf.total", flat: true }),
           damage: {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["thunder"] })],

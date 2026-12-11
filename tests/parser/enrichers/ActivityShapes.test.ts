@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   actionActivation,
   activationPatch,
+  attackPatch,
   activityActivation,
+  activityAttack,
   activityCheck,
   activityConsumption,
   activityDuration,
@@ -25,8 +27,12 @@ import {
   itemUsesTarget,
   limitedUses,
   materialTarget,
+  meleeSpellAttack,
+  meleeWeaponAttack,
   permanentDuration,
   rangePatch,
+  rangedSpellAttack,
+  rangedWeaponAttack,
   reactionActivation,
   rollPatch,
   savePatch,
@@ -40,6 +46,7 @@ import {
   targetPatch,
   templatePatch,
   touchRange,
+  unarmedAttack,
   usesPatch,
 } from "../../../src/parser/enrichers/data/ActivityShapes";
 
@@ -222,7 +229,7 @@ describe("ActivityShapes savePatch", () => {
 });
 
 describe("ActivityShapes checks", () => {
-  it("activityCheck writes every stored field, a DC-less contested check by default", () => {
+  it("activityCheck writes every stored field, a check with no DC by default", () => {
     expect(activityCheck()).toEqual({ ability: "", associated: [], dc: { calculation: "", formula: "" } });
     expect(activityCheck({ ability: "cha", associated: "prf" }))
       .toEqual({ ability: "cha", associated: ["prf"], dc: { calculation: "", formula: "" } });
@@ -325,6 +332,30 @@ describe("ActivityShapes consumption", () => {
     expect(consumptionPatch({ scaling: "@item.uses.value" })).toEqual({ scaling: { allowed: true, max: "@item.uses.value" } });
     expect(consumptionPatch({ targets: [] })).toEqual({ targets: [] });
     expect(consumptionPatch({ spellSlot: false, scaling: false })).toEqual({ spellSlot: false, scaling: { allowed: false, max: "" } });
+  });
+});
+
+describe("ActivityShapes attacks", () => {
+  it("activityAttack writes every field and the shorthands set the type and classification", () => {
+    expect(activityAttack()).toEqual({
+      ability: "", bonus: "", critical: { threshold: undefined }, flat: false, type: { value: "", classification: "" },
+    });
+    expect(meleeWeaponAttack({ ability: "str", criticalThreshold: 19 })).toEqual({
+      ability: "str", bonus: "", critical: { threshold: 19 }, flat: false, type: { value: "melee", classification: "weapon" },
+    });
+    expect(rangedWeaponAttack().type).toEqual({ value: "ranged", classification: "weapon" });
+    expect(meleeSpellAttack().type).toEqual({ value: "melee", classification: "spell" });
+    expect(rangedSpellAttack({ ability: "none", bonus: "5", flat: true })).toMatchObject({
+      ability: "none", bonus: "5", flat: true, type: { value: "ranged", classification: "spell" },
+    });
+    expect(unarmedAttack().type).toEqual({ value: "melee", classification: "unarmed" });
+  });
+
+  it("attackPatch writes only the fields given, the type fields nested", () => {
+    expect(attackPatch({ ability: "dex" })).toEqual({ ability: "dex" });
+    expect(attackPatch({ type: "ranged" })).toEqual({ type: { value: "ranged" } });
+    expect(attackPatch({ bonus: "2", flat: true, classification: "spell", criticalThreshold: 18 }))
+      .toEqual({ bonus: "2", flat: true, critical: { threshold: 18 }, type: { classification: "spell" } });
   });
 });
 

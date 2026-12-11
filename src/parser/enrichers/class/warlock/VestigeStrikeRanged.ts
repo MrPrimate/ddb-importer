@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { attackPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class VestigeStrikeRanged extends DDBEnricherData {
 
@@ -12,7 +12,7 @@ export default class VestigeStrikeRanged extends DDBEnricherData {
       name: "Vestige's Strike (Ranged)",
       targetType: "creature",
       data: {
-        attack: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
+        attack: attackPatch({ ability: "spellcasting", type: "ranged", classification: "spell" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

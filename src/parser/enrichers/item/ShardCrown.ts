@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, itemUses, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration, activitySave, bonusActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, activitySave, attackPatch, bonusActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Shard Crown (Heliana's Guide to Monster Hunting: Part 1): 5, 8 or 12 charges (1d4 + 1, 1d4 + 4 or
@@ -66,7 +66,7 @@ export default class ShardCrown extends DDBEnricherData {
         noConsumeTargets: false,
         requireMagic: true,
         data: {
-          attack: { ability: "none", type: { value: "ranged", classification: "spell" } },
+          attack: attackPatch({ ability: "none", type: "ranged", classification: "spell" }),
           range: feetRange("90"),
           duration: instantDuration(),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["piercing"] })] },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, attackPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bracer of Flying Daggers (Waterdeep: Dragon Heist): an action pulls up to two magic daggers and
@@ -35,7 +35,7 @@ export default class BracerOfFlyingDaggers extends DDBEnricherData {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["piercing"] })],
       requireMagic: true,
       data: {
-        attack: { ability: "dex", type: { value: "ranged", classification: "weapon" } },
+        attack: attackPatch({ ability: "dex", type: "ranged", classification: "weapon" }),
         damage: { includeBase: false },
         range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
         duration: instantDuration(),

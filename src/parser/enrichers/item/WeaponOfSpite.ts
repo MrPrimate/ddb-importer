@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, attackPatch } from "../data/ActivityShapes";
 
 /**
  * Weapon of Spite (The Griffon's Saddlebag: Book One), the "Varies" root and each weapon record
@@ -48,7 +48,7 @@ export default class WeaponOfSpite extends WeaponProperties {
         // the importer leaves attacks visible unattuned; this one is the weapon's magic
         requireMagic: true,
         data: {
-          attack: { bonus: "1" },
+          attack: attackPatch({ bonus: "1" }),
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ bonus: "1" })] },
         },
       },

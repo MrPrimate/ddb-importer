@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { attackPatch } from "../data/ActivityShapes";
 
 export default class AcidVial extends DDBEnricherData {
 
@@ -8,13 +9,7 @@ export default class AcidVial extends DDBEnricherData {
       addItemConsume: true,
       targetType: "creature",
       data: {
-        attack: {
-          ability: "dex",
-          type: {
-            value: "ranged",
-            classification: "weapon",
-          },
-        },
+        attack: attackPatch({ ability: "dex", type: "ranged", classification: "weapon" }),
       },
     };
   }

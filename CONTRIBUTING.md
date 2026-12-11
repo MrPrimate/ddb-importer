@@ -314,7 +314,7 @@ When there is no DDB action to read the spent count from, build the uses with `l
 
 ### Activity data blocks: use the builders
 
-Do not write an activation, duration, range, target, template, roll, save, check, uses or consumption block as an object literal.
+Do not write an activation, duration, range, target, template, roll, save, check, attack, uses or consumption block as an object literal.
 Use the builders in `src/parser/enrichers/data/ActivityShapes.ts`, which return the shapes dnd5e stores.
 If dnd5e changes its activity data model, only that file changes, not every enricher.
 Older enrichers still contain some literal blocks, so do not copy one from a neighbour.
@@ -328,7 +328,8 @@ Older enrichers still contain some literal blocks, so do not copy one from a nei
 | template | `activityTemplate({ type: "cone", size: "15" })` (inside `activityTarget`), `templatePatch({ size: "20" })` (inside `targetPatch`, keeps the parsed type) |
 | roll | `activityRoll({ formula: "1d6", name: "Misfortune" })`, `rollPatch({ ... })` |
 | save | `activitySave({ ability: "dex", dc: 15 })`, `activitySave({ ability: "wis", calculation: "spellcasting" })`, `savePatch({ ... })` |
-| check | `activityCheck({ ability: "str", associated: "ath", dc: 15 })`, `activityCheck({ ability: "cha" })` (no DC, a contested roll), `spellcastingCheck("str", "ath")` (against your spell save DC), `checkPatch({ ... })` |
+| check | `activityCheck({ ability: "str", associated: "ath", dc: 15 })`, `activityCheck({ ability: "cha" })` (no DC shown), `spellcastingCheck("str", "ath")` (against your spell save DC), `checkPatch({ ... })` |
+| attack | `meleeWeaponAttack({ ability: "str" })`, `rangedWeaponAttack()`, `meleeSpellAttack()`, `rangedSpellAttack({ ability: "none", bonus: "5", flat: true })`, `unarmedAttack()`, `activityAttack({ ability: "str", bonus: "2", type: "melee", classification: "weapon", criticalThreshold: 19 })`, `attackPatch({ ... })` |
 | uses | `limitedUses({ max: "1", period: "lr" })`, `limitedUses({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] })`, `usesPatch({ ... })` |
 | consumption | `activityConsumption({ targets: [itemUsesTarget()], scaling: "9" })` (scaling `true` for no maximum), `consumptionPatch({ ... })` |
 | consumption target | `itemUsesTarget("1", "feat:sorcery-points")`, `activityUsesTarget()`, `spellSlotTarget("1", "1", { scalingMode: "level" })`, `hitDiceTarget("largest")`, `attributeTarget("spells.pact.value")`, `materialTarget("arrow")`, `consumeTarget({ type, target, value })` |
@@ -356,7 +357,7 @@ Bracer of Flying Daggers, at `src/parser/enrichers/item/BracerOfFlyingDaggers.ts
 
 ```ts
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, attackPatch, instantDuration } from "../data/ActivityShapes";
 
 export default class BracerOfFlyingDaggers extends DDBEnricherData {
 
@@ -369,7 +370,7 @@ export default class BracerOfFlyingDaggers extends DDBEnricherData {
       name: "Hurl Dagger",
       requireMagic: true,
       data: {
-        attack: { ability: "dex", type: { value: "ranged", classification: "weapon" } },
+        attack: attackPatch({ ability: "dex", type: "ranged", classification: "weapon" }),
         range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
         duration: instantDuration(),
       },

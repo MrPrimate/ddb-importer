@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, activitySave, spellcastingCheck } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, meleeSpellAttack, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * DDB applies the restraint on a hit as well as on the failed save. The cast is the first melee
@@ -12,10 +12,7 @@ import { actionActivation, activityActivation, activitySave, spellcastingCheck }
  */
 export default class ShadowTendrils extends DDBEnricherData {
 
-  static ATTACK: I5eActivityAttack = {
-    ability: "spellcasting",
-    type: { value: "melee", classification: "spell" },
-  };
+  static ATTACK: I5eActivityAttack = meleeSpellAttack({ ability: "spellcasting" });
 
   static cold(): I5eDamagePart {
     return DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "cold", scalingMode: "none", scalingNumber: null });

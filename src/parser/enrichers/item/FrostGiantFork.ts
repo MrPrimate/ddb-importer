@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { bonusActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { bonusActivation, meleeWeaponAttack, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Frost Giant Fork (The Griffon's Saddlebag: Book One): a +1 trident (DDB's bonus). Right after a melee
@@ -18,12 +18,7 @@ export default class FrostGiantFork extends WeaponProperties {
         activationType: "bonus",
         requireMagic: true,
         data: {
-          attack: {
-            ability: "",
-            bonus: "@abilities.str.mod + @prof",
-            flat: true,
-            type: { value: "melee", classification: "weapon" },
-          },
+          attack: meleeWeaponAttack({ bonus: "@abilities.str.mod + @prof", flat: true }),
           damage: {
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@abilities.str.mod", type: "piercing" })],

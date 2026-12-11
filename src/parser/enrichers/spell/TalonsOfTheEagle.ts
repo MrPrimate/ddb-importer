@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility with Advantage on Dexterity checks and saves (DDB made the talon
@@ -42,7 +42,7 @@ export default class TalonsOfTheEagle extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            attack: { ability: "spellcasting", type: { value: "melee", classification: "spell" } },
+            attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "spell" }),
           },
         },
       }),

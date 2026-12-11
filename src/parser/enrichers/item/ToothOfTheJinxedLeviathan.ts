@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, attackPatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Tooth of the Jinxed Leviathan (The Crooked Moon Part One), a relic dagger and Spellcasting Focus
@@ -29,7 +29,7 @@ export default class ToothOfTheJinxedLeviathan extends CrookedMoonRelic {
 
   override get activity(): IDDBActivityData {
     // dnd5e 6 weapons hold the critical threshold on the attack activity, not the item
-    return { noeffect: true, ...(this.veryRare ? { data: { attack: { critical: { threshold: 19 } } } } : {}) };
+    return { noeffect: true, ...(this.veryRare ? { data: { attack: attackPatch({ criticalThreshold: 19 }) } } : {}) };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

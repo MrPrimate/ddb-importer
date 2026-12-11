@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, rangePatch, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, attackPatch, rangePatch, rangedSpellAttack, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Holy Bolt (Discipline Domain, World of Warcraft; the WoW Priest's Discipline Specialization): a
@@ -28,10 +28,7 @@ export default class HolyBolt extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: rangePatch({ units: "ft", value: "60" }),
-        attack: {
-          ability: "wis",
-          type: { value: "ranged", classification: "spell" },
-        },
+        attack: attackPatch({ ability: "wis", type: "ranged", classification: "spell" }),
         damage: {
           includeBase: false,
           parts: this.boltDamage,
@@ -94,10 +91,7 @@ export default class HolyBolt extends DDBEnricherData {
           }),
           targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
-          attackOverride: {
-            ability: "wis",
-            type: { value: "ranged", classification: "spell" },
-          },
+          attackOverride: rangedSpellAttack({ ability: "wis" }),
           damageParts: this.boltDamage,
           consumptionOverride: activityConsumption({
             targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],

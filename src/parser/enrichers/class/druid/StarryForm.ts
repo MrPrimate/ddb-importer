@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, bonusActivation, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, bonusActivation, durationPatch, rangePatch, rangedSpellAttack, targetPatch } from "../../data/ActivityShapes";
 
 export default class StarryForm extends DDBEnricherData {
   // the options are modelled on this feature, so DDB's options are not built as documents
@@ -67,13 +67,7 @@ export default class StarryForm extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateDamage: true,
-          attackOverride: {
-            ability: "spellcasting",
-            type: {
-              classification: "spell",
-              value: "ranged",
-            },
-          },
+          attackOverride: rangedSpellAttack({ ability: "spellcasting" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.starsIdentifier}.die + @abilities.wis.mod`,

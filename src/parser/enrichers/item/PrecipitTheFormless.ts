@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasNickname, itemActivity, itemCast, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityTemplate, durationPatch, rangePatch, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, attackPatch, durationPatch, rangePatch, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 type TPrecipitState = "Gas" | "Liquid" | "Solid";
 
@@ -162,7 +162,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
       itemConsumeValue: "1",
       noConsumeTargets: false,
       data: {
-        attack: { bonus: "10", flat: true, type: { value: "ranged", classification: "spell" } },
+        attack: attackPatch({ bonus: "10", flat: true, type: "ranged", classification: "spell" }),
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["cold"] })] },
       },
     }, {

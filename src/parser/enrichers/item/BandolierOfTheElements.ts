@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { activityRange, activityTarget, itemUsesTarget } from "../data/ActivityShapes";
+import { activityRange, activityTarget, itemUsesTarget, rangedWeaponAttack } from "../data/ActivityShapes";
 
 /**
  * Bandolier of the Elements (The Griffon's Saddlebag: Book Two): 6 magic daggers, 1d6 of the
@@ -26,7 +26,7 @@ export default class BandolierOfTheElements extends DDBEnricherData {
       requireMagic: true,
       data: {
         // a flat bonus: the item is not a weapon, so dnd5e has no ability or proficiency for it
-        attack: { ability: "", bonus: "@abilities.dex.mod + @prof", flat: true, type: { value: "ranged", classification: "weapon" } },
+        attack: rangedWeaponAttack({ bonus: "@abilities.dex.mod + @prof", flat: true }),
         damage: {
           includeBase: false,
           parts: [

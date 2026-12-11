@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, slotLevels } from "./_SelfEnchantSpell";
-import { rangePatch, targetPatch, usesPatch } from "../data/ActivityShapes";
+import { attackPatch, rangePatch, targetPatch, usesPatch } from "../data/ActivityShapes";
 
 /**
  * The spheres are the spell's uses, set by a self-enchantment while it lasts. There is one profile
@@ -84,9 +84,7 @@ export default class ElminstersEffulgentSpheres extends DDBEnricherData {
           data: {
             img: "systems/dnd5e/icons/svg/damage/force.svg",
             sort: 3,
-            attack: {
-              type: { value: "ranged", classification: "spell" },
-            },
+            attack: attackPatch({ type: "ranged", classification: "spell" }),
             // one 3d6 of the caster's chosen type; more spheres, not more damage, at higher levels
             damage: {
               parts: [

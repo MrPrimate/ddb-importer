@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activityActivation, bonusActivation, rangePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, attackPatch, bonusActivation, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * School of Biomancy: crack a crafted Brutish or Swift capsule as a bonus action for a minute of
@@ -62,7 +62,7 @@ export default class EndocrineOverload extends DDBEnricherData {
           targetType: "creature",
           noConsumeTargets: true,
           data: {
-            attack: { ability: "str", type: { value: "melee", classification: "weapon" } },
+            attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
             range: rangePatch({ units: "ft", value: "5" }),
           },
         },

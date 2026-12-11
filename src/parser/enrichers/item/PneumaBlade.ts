@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, attackPatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * The Pneuma blades (Rare and Very Rare greatsword and longsword, and the "Varies" record, built as
@@ -66,7 +66,7 @@ export default class PneumaBlade extends DDBEnricherData {
           noeffect: true,
           activationCondition: "Bonus action: pull the trigger after the attack roll, before the result is known",
           data: {
-            attack: { bonus: veryRare ? "5" : "4" },
+            attack: attackPatch({ bonus: veryRare ? "5" : "4" }),
           } as Partial<I5eActivity>,
         },
       },

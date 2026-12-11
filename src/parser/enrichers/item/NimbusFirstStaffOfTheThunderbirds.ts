@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivity, itemCastSpellName, itemFeature, itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { bonusActivation, feetRange, instantDuration, itemUsesTarget, limitedUses, specialRange } from "../data/ActivityShapes";
+import { attackPatch, bonusActivation, feetRange, instantDuration, itemUsesTarget, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Nimbus, First Staff of the Thunderbirds (The Griffon's Saddlebag: Book Two), an artifact: a +1 magic
@@ -61,7 +61,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        attack: { type: { value: "melee", classification: "weapon" } },
+        attack: attackPatch({ type: "melee", classification: "weapon" }),
         damage: { includeBase: true, parts: [] },
       },
     };
@@ -78,7 +78,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
       // attacks are exempt from the default attunement gate
       requireMagic: true,
       data: {
-        attack: { ability: "wis", type: { value: "ranged", classification: "spell" } },
+        attack: attackPatch({ ability: "wis", type: "ranged", classification: "spell" }),
         // dnd5e adds the staff's bonus to the attack roll, but to damage only on a base damage part
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, bonus: "@mod + @item.magicalBonus", types: ["bludgeoning"] })] },
         range: feetRange("30"),

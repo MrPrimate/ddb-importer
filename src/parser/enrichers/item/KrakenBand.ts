@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
-import { feetRange, instantDuration, permanentDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { attackPatch, feetRange, instantDuration, permanentDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Kraken Band (The Griffon's Saddlebag: Book Two): while attuned, the arm wearing it can lash out
@@ -56,7 +56,7 @@ export default class KrakenBand extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "When you take the Attack action: an unarmed strike with the tentacle, reach 15 feet",
         data: {
-          attack: { ability: "", type: { value: "melee", classification: "unarmed" } },
+          attack: attackPatch({ ability: "", type: "melee", classification: "unarmed" }),
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["acid"] })] },
           range: feetRange("15"),
           duration: instantDuration(),

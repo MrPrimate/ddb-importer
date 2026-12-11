@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { bonusActivation } from "../../data/ActivityShapes";
+import { attackPatch, bonusActivation, meleeWeaponAttack } from "../../data/ActivityShapes";
 
 export default class PsychicBlade extends DDBEnricherData {
 
@@ -19,9 +19,7 @@ export default class PsychicBlade extends DDBEnricherData {
     return {
       name: "Psychic Blades",
       data: {
-        attack: {
-          ability: "",
-        },
+        attack: attackPatch({ ability: "" }),
       },
     };
   }
@@ -70,13 +68,7 @@ export default class PsychicBlade extends DDBEnricherData {
           includeBase: false,
           generateTarget: true,
           generateDamage: true,
-          attackOverride: {
-            ability: "",
-            type: {
-              value: "melee",
-              classification: "weapon",
-            },
-          },
+          attackOverride: meleeWeaponAttack(),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,

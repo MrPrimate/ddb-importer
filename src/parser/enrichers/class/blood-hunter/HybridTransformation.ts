@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The transformation toggle itself. DDB's matching action ships no limitedUse, so the once per
@@ -77,16 +77,14 @@ export default class HybridTransformation extends DDBEnricherData {
       }),
     ];
 
-    const attack = {
-      ability: "none" as T5eActivityAttackAbility,
+    const attack = attackPatch({
+      ability: "none",
       bonus: attackBonus > 0
         ? `${HybridTransformation.ATTACK_BONUS} + ${attackBonus}`
         : HybridTransformation.ATTACK_BONUS,
-      type: {
-        value: "melee",
-        classification: "unarmed",
-      },
-    };
+      type: "melee",
+      classification: "unarmed",
+    });
 
     const target: I5eActivityTarget = {
       affects: {

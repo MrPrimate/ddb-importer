@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemCheck, itemFeature } from "./_ItemActivities";
-import { consumptionPatch, instantDuration, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { attackPatch, consumptionPatch, instantDuration, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Razortooth weapons (Dr Dhrolin's Dictionary of Dinosaurs), every record and DDB's "Razortooth
@@ -29,7 +29,7 @@ export default class RazortoothWeapon extends WeaponProperties {
     const bonus = this.levels - 1;
     return {
       noeffect: true,
-      ...(bonus > 0 ? { data: { attack: { bonus: `${bonus}` } } as Partial<I5eActivity> } : {}),
+      ...(bonus > 0 ? { data: { attack: attackPatch({ bonus: `${bonus}` }) } as Partial<I5eActivity> } : {}),
     };
   }
 

@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target, template and consumption. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template, consumption and attack. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -342,4 +342,53 @@ export function attributeTarget(path: string, value: string | number = "1", scal
 /** Quantity of an inventory item, by its identifier. */
 export function materialTarget(identifier: string, value: string | number = "1", scaling: IConsumeTargetScalingShape = {}): I5eConsumptionTarget {
   return consumeTarget({ type: "material", target: identifier, value, ...scaling });
+}
+
+/**
+ * An attack with every field written: a blank ability (dnd5e picks one), no bonus, not flat, and
+ * dnd5e's own critical threshold unless one is given.
+ */
+export function activityAttack({
+  ability = "", bonus = "", flat = false, type = "", classification = "", criticalThreshold,
+}: IActivityAttackShape = {}): I5eActivityAttack {
+  return { ability, bonus, critical: { threshold: criticalThreshold }, flat, type: { value: type, classification } };
+}
+
+/** Only the attack fields given, for a block merged over the parsed attack. */
+export function attackPatch({
+  ability, bonus, flat, type, classification, criticalThreshold,
+}: IActivityAttackShape): I5eActivityAttack {
+  const typeFields = definedFields({ value: type, classification });
+  return definedFields({
+    ability,
+    bonus,
+    critical: criticalThreshold === undefined ? undefined : { threshold: criticalThreshold },
+    flat,
+    type: Object.keys(typeFields).length ? typeFields : undefined,
+  });
+}
+
+/** A melee weapon attack with every field written. */
+export function meleeWeaponAttack(fields: TAttackShorthandShape = {}): I5eActivityAttack {
+  return activityAttack({ ...fields, type: "melee", classification: "weapon" });
+}
+
+/** A ranged weapon attack with every field written. */
+export function rangedWeaponAttack(fields: TAttackShorthandShape = {}): I5eActivityAttack {
+  return activityAttack({ ...fields, type: "ranged", classification: "weapon" });
+}
+
+/** A melee spell attack with every field written. */
+export function meleeSpellAttack(fields: TAttackShorthandShape = {}): I5eActivityAttack {
+  return activityAttack({ ...fields, type: "melee", classification: "spell" });
+}
+
+/** A ranged spell attack with every field written. */
+export function rangedSpellAttack(fields: TAttackShorthandShape = {}): I5eActivityAttack {
+  return activityAttack({ ...fields, type: "ranged", classification: "spell" });
+}
+
+/** A melee unarmed attack with every field written. */
+export function unarmedAttack(fields: TAttackShorthandShape = {}): I5eActivityAttack {
+  return activityAttack({ ...fields, type: "melee", classification: "unarmed" });
 }

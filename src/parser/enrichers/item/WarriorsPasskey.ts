@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, attackPatch } from "../data/ActivityShapes";
 
 /**
  * Warrior's Passkey (The Book of Many Things): a key that casts knock as an action while in its
@@ -34,7 +34,7 @@ export default class WarriorsPasskey extends DDBEnricherData {
       noConsumeTargets: true,
       allowCritical: true,
       data: {
-        attack: { type: { value: "melee", classification: "weapon" } },
+        attack: attackPatch({ type: "melee", classification: "weapon" }),
         damage: { includeBase: true, parts: [] },
       },
     };

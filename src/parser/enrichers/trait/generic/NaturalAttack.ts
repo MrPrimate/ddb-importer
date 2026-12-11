@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { attackPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Grim Hollow Accursed natural weapons: Unarmed Strikes deal 1d6 + Strength or Dexterity (the option
@@ -23,10 +23,7 @@ export default class NaturalAttack extends DDBEnricherData {
       activationType: "action",
       data: {
         range: rangePatch({ units: "ft", value: "5", override: true }),
-        attack: {
-          ability: this.ability,
-          type: { value: "melee", classification: "unarmed" },
-        },
+        attack: attackPatch({ ability: this.ability, type: "melee", classification: "unarmed" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemProperty, shippedItemSpellNames, weaponRange } from "./_ItemActivities";
-import { durationPatch, limitedUses } from "../data/ActivityShapes";
+import { attackPatch, durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Pyremaul, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -36,7 +36,7 @@ export default class Pyremaul extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        attack: { bonus: `${this.stage + 1}`, flat: false },
+        attack: attackPatch({ bonus: `${this.stage + 1}`, flat: false }),
         damage: {
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: this.fireDice, denomination: 6, types: ["fire"] })],

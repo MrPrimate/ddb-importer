@@ -23,8 +23,6 @@ export default class StaffOfRuling extends SRDSummonItem {
 
   static THUNDER = "Thunderclap";
 
-  static dawnUse: I5eSystemLimitedUses = limitedUses({ max: "1", period: "dawn" });
-
   override get clearAutoStatusEffect(): boolean {
     return true;
   }
@@ -81,7 +79,7 @@ export default class StaffOfRuling extends SRDSummonItem {
         condition: "Each creature of your choice in the sphere centered on you",
         template: activityTemplate({ type: "radius", size: "30" }),
         range: selfRange(),
-        uses: StaffOfRuling.dawnUse,
+        uses: limitedUses({ max: "1", period: "dawn" }),
         data: {
           target: targetPatch({ type: "creature", choice: true }),
           duration: specialDuration("Until the end of your next turn"),

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { actionActivation, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Eldritch Bident: an action releases two eldritch beams, a ranged spell attack each at a flat +7
@@ -54,10 +54,10 @@ export default class EldritchBident extends WeaponProperties {
     return [
       EldritchBident.beamAttack(EldritchBident.BEAMS, {
         flatAttack: "7",
-        data: { attack: { ability: "none", type: { value: "ranged", classification: "spell" } } },
+        data: { attack: attackPatch({ ability: "none", type: "ranged", classification: "spell" }) },
       }, DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["force"] })),
       EldritchBident.beamAttack(`${EldritchBident.BEAMS} (Warlock)`, {
-        data: { attack: { ability: "cha", type: { value: "ranged", classification: "spell" } } },
+        data: { attack: attackPatch({ ability: "cha", type: "ranged", classification: "spell" }) },
       }, DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, bonus: "@abilities.cha.mod", types: ["force"] })),
       itemProperty(EldritchBident.SHUNT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["cha"], dc: "10" },

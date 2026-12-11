@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { activityTemplate, bonusActivation, feetRange, instantDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityTemplate, bonusActivation, feetRange, instantDuration, meleeSpellAttack, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wraps of the Restless (The Griffon's Saddlebag: Book Two): resistance to necrotic damage (DDB's;
@@ -36,7 +36,7 @@ export default class WrapsOfTheRestless extends DDBEnricherData {
         // the wraps' own attack, not a weapon attack, so it needs attunement like the rest
         requireMagic: true,
         data: {
-          attack: { ability: "none", bonus: "7", flat: true, type: { value: "melee", classification: "spell" } },
+          attack: meleeSpellAttack({ ability: "none", bonus: "7", flat: true }),
           damage: { includeBase: false, parts: lash },
           duration: instantDuration(),
         },

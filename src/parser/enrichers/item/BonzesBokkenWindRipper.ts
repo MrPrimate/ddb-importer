@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, itemProperty, noExtraAttackDamage, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue, recordRarity } from "./_RarityTier";
-import { activityDuration, feetRange, instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, attackPatch, feetRange, instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Bonze's Bokken, Wind Ripper (Heliana's Guide to Monster Hunting: Part 2), every weapon record. DDB's
@@ -29,7 +29,7 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
     return {
       ...super.activity,
       ...base,
-      data: { ...base.data, attack: { type: { value: "melee", classification: "weapon" } } } as Partial<I5eActivity>,
+      data: { ...base.data, attack: attackPatch({ type: "melee", classification: "weapon" }) } as Partial<I5eActivity>,
     };
   }
 
@@ -39,7 +39,7 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
    * scimitar, shortsword), Strength otherwise. dnd5e adds the sword's magic bonus to the attack roll
    * only, as for any attack made with a magic item.
    */
-  get windRipAbility(): string {
+  get windRipAbility(): T5eAbility {
     return (/\b(?:Rapier|Scimitar|Shortsword)\b/).test(this.recordName) ? "dex" : "str";
   }
 
@@ -53,7 +53,7 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
         noeffect: true,
         requireMagic: true,
         data: {
-          attack: { ability: this.windRipAbility, type: { value: "ranged", classification: "spell" } },
+          attack: attackPatch({ ability: this.windRipAbility, type: "ranged", classification: "spell" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

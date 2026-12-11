@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Riff's Dimensional Ripper (The Griffon's Saddlebag: Book Two): a dagger with 4 charges, 1d4 back at
@@ -29,7 +29,7 @@ export default class RiffsDimensionalRipper extends WeaponProperties {
         activationCondition: "Immediately after the Planar Tear, against the creature you slipped past: on a hit it also can't take reactions until the end of your turn",
         requireMagic: true,
         data: {
-          attack: { type: { value: "melee", classification: "weapon" } },
+          attack: attackPatch({ type: "melee", classification: "weapon" }),
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"] })] },
           duration: instantDuration(),
         } as Partial<I5eActivity>,

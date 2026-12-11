@@ -1,4 +1,5 @@
 import VorpalSword from "./VorpalSword";
+import { attackPatch } from "../data/ActivityShapes";
 
 /**
  * Snicker-Snack (The Wild Beyond the Witchlight), a sentient +3 vorpal greatsword: it ignores
@@ -18,7 +19,7 @@ export default class SnickerSnack extends VorpalSword {
           name: "Attack (Charisma)",
           // only while attuned, as the text says; dnd5e hides it until then
           requireMagic: true,
-          data: { attack: { ability: "cha" } },
+          data: { attack: attackPatch({ ability: "cha" }) },
         },
       },
     ];

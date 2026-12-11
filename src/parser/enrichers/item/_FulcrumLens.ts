@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * A Fulcrum Lens's Infuse property (Abomination Vaults): a Magic action melee attack with the lens's
@@ -12,7 +12,7 @@ export function fulcrumInfuseAttack(name: string, bonus: string): IDDBAdditional
     flatAttack: bonus,
     noeffect: true,
     data: {
-      attack: { ability: "none", type: { value: "melee", classification: "weapon" } },
+      attack: attackPatch({ ability: "none", type: "melee", classification: "weapon" }),
       range: feetRange("5"),
       duration: instantDuration(),
     } as Partial<I5eActivity>,

@@ -3,7 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import _ReloadFirearm from "./_ReloadFirearm";
 import { itemProperty } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { feetRange, limitedUses } from "../data/ActivityShapes";
+import { attackPatch, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Splinterspray Tommybow (Heliana's Guide to Monster Hunting: Part 2), every tommybow record:
@@ -47,7 +47,7 @@ export default class SplintersprayTommybow extends _ReloadFirearm {
       range: feetRange(String(range.range || 30)),
       uses: limitedUses({ max: charges, period: "dawn" }),
       noeffect: true,
-      data: { attack: { ability: "", type: { value: "ranged", classification: "weapon" } } } as Partial<I5eActivity>,
+      data: { attack: attackPatch({ ability: "", type: "ranged", classification: "weapon" }) } as Partial<I5eActivity>,
     });
     // its own card, so the second creature's critical is not read from the first attack
     const second = itemProperty(SplintersprayTommybow.SECOND, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
@@ -56,7 +56,7 @@ export default class SplintersprayTommybow extends _ReloadFirearm {
       condition: "The second creature of the same Splinterspray, within 5 feet of the first: it spends no charge, shot or bolt",
       range: feetRange(String(range.range || 30)),
       noeffect: true,
-      data: { attack: { ability: "", type: { value: "ranged", classification: "weapon" } } } as Partial<I5eActivity>,
+      data: { attack: attackPatch({ ability: "", type: "ranged", classification: "weapon" }) } as Partial<I5eActivity>,
     });
     // the weapon's normal and long range, which an overridden activity range would hide
     for (const activity of [splinter, second]) foundry.utils.setProperty(activity, "overrides.data.range.override", false);

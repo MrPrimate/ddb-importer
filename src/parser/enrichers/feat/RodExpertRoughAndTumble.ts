@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { attackPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Frontiers of Eberron Rod Expert, the "Rough and Tumble" DDB action: a Bonus Action melee attack
@@ -20,13 +20,7 @@ export default class RodExpertRoughAndTumble extends DDBEnricherData {
       targetCount: 1,
       data: {
         range: rangePatch({ units: "ft", value: 5, override: true }),
-        attack: {
-          ability: "str",
-          type: {
-            value: "melee",
-            classification: "weapon",
-          },
-        },
+        attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", type: "bludgeoning" }),

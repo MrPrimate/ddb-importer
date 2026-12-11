@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -106,10 +106,7 @@ export default class ArmorModel extends DDBEnricherData {
             : { section: "Thunder Pulse" },
           targetType: "creature",
           data: {
-            attack: {
-              ability: "none",
-              bonus: this._specialWeaponAttackBonus("str"),
-            },
+            attack: attackPatch({ ability: "none", bonus: this._specialWeaponAttackBonus("str") }),
             img: "icons/magic/lightning/bolt-forked-large-blue.webp",
             range: {
               value: 5,
@@ -269,13 +266,7 @@ export default class ArmorModel extends DDBEnricherData {
             : { section: "Lightning Launcher" },
           targetType: "creature",
           data: {
-            attack: {
-              ability: "none",
-              bonus: this._specialWeaponAttackBonus("dex"),
-              type: {
-                value: "ranged",
-              },
-            },
+            attack: attackPatch({ ability: "none", bonus: this._specialWeaponAttackBonus("dex"), type: "ranged" }),
             img: "icons/magic/lightning/projectile-orb-blue.webp",
             range: {
               value: 90,
@@ -442,13 +433,7 @@ export default class ArmorModel extends DDBEnricherData {
           targetType: "creature",
           data: {
             range: rangePatch({ units: "ft", value: 10 }),
-            attack: {
-              ability: "none",
-              bonus: this._specialWeaponAttackBonus("str"),
-              type: {
-                value: "melee",
-              },
-            },
+            attack: attackPatch({ ability: "none", bonus: this._specialWeaponAttackBonus("str"), type: "melee" }),
             img: "icons/weapons/hammers/hammer-double-glowing-yellow.webp",
             damage: {
               parts: [

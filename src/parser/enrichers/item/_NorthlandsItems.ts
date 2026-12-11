@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivityId } from "./_ItemActivities";
-import { activityActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, feetRange, instantDuration, meleeWeaponAttack, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A melee attack a worn item makes on its own ("make a melee weapon attack with the antlers. Add
@@ -23,7 +23,7 @@ export function wornMeleeAttack(
   },
 ): IDDBAdditionalActivity {
   const data: Partial<I5eActivity> = {
-    attack: { ability, bonus: ACTOR_PROF_ATTACK_BONUS, flat: false, type: { value: "melee", classification: "weapon" } },
+    attack: meleeWeaponAttack({ ability, bonus: ACTOR_PROF_ATTACK_BONUS }),
     damage: { includeBase: false, parts: damageParts },
     duration: instantDuration(),
   };

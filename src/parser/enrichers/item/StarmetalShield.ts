@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity } from "./_ItemActivities";
-import { actionActivation, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Starmetal Shield (The Griffon's Saddlebag: Book One): a hovering shield paired with a gauntlet, giving
@@ -12,13 +12,13 @@ import { actionActivation, feetRange, targetPatch, templatePatch } from "../data
  */
 export default class StarmetalShield extends DDBEnricherData {
 
-  static shootingStar(ability: string, label: string): IDDBAdditionalActivity {
+  static shootingStar(ability: T5eAbility, label: string): IDDBAdditionalActivity {
     return itemActivity(`Shooting Star (${label})`, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
       noeffect: true,
       // the factory leaves attacks visible unattuned, but this throw is the shield's magic
       requireMagic: true,
       data: {
-        attack: { ability, bonus: ACTOR_PROF_ATTACK_BONUS, type: { value: "ranged", classification: "weapon" } },
+        attack: attackPatch({ ability, bonus: ACTOR_PROF_ATTACK_BONUS, type: "ranged", classification: "weapon" }),
         damage: {
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["slashing"], bonus: "@mod" })],

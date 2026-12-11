@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { attackPatch } from "../../data/ActivityShapes";
 
 export default class TentacleOfTheDeepsAttack extends DDBEnricherData {
 
@@ -14,12 +15,7 @@ export default class TentacleOfTheDeepsAttack extends DDBEnricherData {
           long: null,
           units: "ft",
         },
-        attack: {
-          type: {
-            value: "melee",
-            classification: "spell",
-          },
-        },
+        attack: attackPatch({ type: "melee", classification: "spell" }),
         // DDB flags the action with a Charisma modifier, but the tentacle deals a flat 1d8
         // (2d8 from 10th level) cold damage
         damage: {

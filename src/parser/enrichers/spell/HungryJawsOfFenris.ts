@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, attackPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is the Magic action that turns the caster's mouth into a maw (no speech or Verbal
@@ -48,7 +48,7 @@ export default class HungryJawsOfFenris extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            attack: { ability: "spellcasting", type: { value: "melee", classification: "spell" } },
+            attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "spell" }),
             // the grapple ends with the spell
             flags: { ddbimporter: { joinConcentration: true } },
           },

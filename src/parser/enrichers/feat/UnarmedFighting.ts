@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, attackPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Unarmed Strike's alternative damage (1d6 + Strength, a d8 while holding no weapons or
@@ -13,10 +13,7 @@ export default class UnarmedFighting extends DDBEnricherData {
 
   #attackData(denomination: number): Partial<I5eActivity> {
     return {
-      attack: {
-        ability: "str",
-        type: { value: "melee", classification: "unarmed" },
-      },
+      attack: attackPatch({ ability: "str", type: "melee", classification: "unarmed" }),
       damage: {
         includeBase: false,
         parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, type: "bludgeoning", bonus: "@mod" })],

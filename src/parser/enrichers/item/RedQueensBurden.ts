@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemHeal, itemProperty, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { activityDuration, activityTemplate, instantDuration, permanentDuration, selfRange, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, attackPatch, instantDuration, permanentDuration, selfRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Red Queen's Burden (The Griffon's Saddlebag: Book Two): a +1 glaive (Strength 17 to wield) whose hits
@@ -81,7 +81,7 @@ export default class RedQueensBurden extends WeaponProperties {
         activationCondition: "While an unyielding pillar: a creature within 10 feet of you makes an attack against you or another target. A hit forces the Pillar Hold save",
         requireMagic: true,
         data: {
-          attack: { type: { value: "melee", classification: "weapon" } },
+          attack: attackPatch({ type: "melee", classification: "weapon" }),
           // the fire comes from the damage enchantment, as on every glaive attack
           damage: { includeBase: true, parts: [] },
           duration: instantDuration(),

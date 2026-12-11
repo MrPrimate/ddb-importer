@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS } from "./_ItemActivities";
-import { activityCheck, limitedUses } from "../data/ActivityShapes";
+import { activityCheck, attackPatch, limitedUses } from "../data/ActivityShapes";
 
 export default class IronBandsOfBinding extends DDBEnricherData {
 
@@ -11,14 +11,12 @@ export default class IronBandsOfBinding extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        attack: {
-          bonus: ACTOR_PROF_ATTACK_BONUS,
+        attack: attackPatch({
           ability: "dex",
-          type: {
-            value: "ranged",
-            classification: "weapon",
-          },
-        },
+          bonus: ACTOR_PROF_ATTACK_BONUS,
+          type: "ranged",
+          classification: "weapon",
+        }),
       },
     };
   }

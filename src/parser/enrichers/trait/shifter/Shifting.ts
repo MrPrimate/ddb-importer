@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { bonusActivation, durationPatch } from "../../data/ActivityShapes";
+import { bonusActivation, durationPatch, meleeWeaponAttack } from "../../data/ActivityShapes";
 
 /**
  * Shifting is a self enchantment: using "Shift" picks a shifter type, and that type's enchantment
@@ -99,13 +99,7 @@ export default class Shifting extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateDamage: true,
-          attackOverride: {
-            ability: "str",
-            type: {
-              value: "melee",
-              classification: "weapon",
-            },
-          },
+          attackOverride: meleeWeaponAttack({ ability: "str" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,

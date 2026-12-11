@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { bonusActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { attackPatch, bonusActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the claw as the cast. The cast surrounds the caster with the form: AC at least 20, a
@@ -46,7 +46,7 @@ export default class CrustaceanForm extends DDBEnricherData {
           ],
         },
         // spell activities ignore attackOverride, so the attack block is set as data
-        overrides: { data: { attack: { ability: "spellcasting", type: { value: "melee", classification: "weapon" } } } },
+        overrides: { data: { attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "weapon" }) } },
       }),
     ];
   }

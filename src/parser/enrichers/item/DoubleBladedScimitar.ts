@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { bonusActivation, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Double-Bladed Scimitar (Wayfinder's Guide to Eberron): after attacking with it as part of the
@@ -34,7 +34,7 @@ export default class DoubleBladedScimitar extends DDBEnricherData {
         noeffect: true,
         allowCritical: true,
         data: {
-          attack: { type: { value: "melee", classification: "weapon" } },
+          attack: attackPatch({ type: "melee", classification: "weapon" }),
           damage: { includeBase: false, parts },
           duration: instantDuration(),
         },

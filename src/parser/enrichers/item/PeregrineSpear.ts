@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { attackPatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Peregrine Spear (The Griffon's Saddlebag: Book Two): a +1 spear (DDB's). Once per dawn (DDB's use),
@@ -21,7 +21,7 @@ export default class PeregrineSpear extends WeaponProperties {
         itemConsumeValue: "1",
         addConsumptionScalingMax: "12",
         data: {
-          attack: { type: { value: "ranged", classification: "weapon" } },
+          attack: attackPatch({ type: "ranged", classification: "weapon" }),
           damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })] },
           duration: instantDuration(),
         } as Partial<I5eActivity>,

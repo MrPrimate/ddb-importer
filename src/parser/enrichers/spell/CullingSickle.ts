@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, bonusActivation } from "../data/ActivityShapes";
+import { activityActivation, bonusActivation, rangedSpellAttack } from "../data/ActivityShapes";
 
 const RANGE: I5eActivityRange = { override: true, value: "30", units: "ft" };
 
@@ -42,7 +42,7 @@ export default class CullingSickle extends DDBEnricherData {
           generateRange: true,
           rangeOverride: RANGE,
           generateAttack: true,
-          attackOverride: { ability: "spellcasting", type: { value: "ranged", classification: "spell" } },
+          attackOverride: rangedSpellAttack({ ability: "spellcasting" }),
           generateDamage: true,
           damageParts: CullingSickle.damageParts(),
         },
