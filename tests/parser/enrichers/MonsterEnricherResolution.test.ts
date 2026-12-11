@@ -29,6 +29,26 @@ describe("monster enricher resolution", () => {
     expect(monsterHint("Test Wyrm", "Lair Actions")).toBe("Generic");
   });
 
+  it("routes every body form or size of a monster to its own enrichers", () => {
+    expect(MonsterEnrichers.UnspeakableHorror?.BileHex).toBeDefined();
+    expect(monsterHint("Unspeakable Horror (Oozing Organs)", "Bile Hex")).toBe("Unspeakable Horror");
+    expect(MonsterEnrichers.WitchlightHand?.PixieDust).toBeDefined();
+    expect(monsterHint("Witchlight Hand (Small)", "Pixie Dust (1/Day)")).toBe("Witchlight Hand");
+  });
+
+  it.each([
+    ["Telekinetic Deflection", "Parry"],
+    ["Arcane Defense", "Shield"],
+    ["Blink Step", "Teleport"],
+    ["Flaming Blade", "Illumination"],
+    ["Soul Light", "Illumination"],
+  ])("routes %s to the %s generic", (name, generic) => {
+    const enricher = new DDBMonsterFeatureEnricher({
+      activityGenerator: null as unknown as TActivityGenerator,
+    });
+    expect(enricher._genericFeatureHint(name)).toBe(generic);
+  });
+
   function auraHint(text: string): string | null {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

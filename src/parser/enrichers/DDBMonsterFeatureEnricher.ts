@@ -244,6 +244,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Vestige Companion (": "Vestige Companion",
     // the Horrors Within darklord and her Project_Lamordia reprint ("CEO Viktra Mordenheim")
     "Viktra Mordenheim": "Viktra Mordenheim",
+    // one stat block per body form ("Unspeakable Horror (Aberrant Armor)")
+    "Unspeakable Horror": "Unspeakable Horror",
+    // "Witchlight Hand (Small)"
+    "Witchlight Hand": "Witchlight Hand",
   };
 
   override NAME_HINTS_2014: Record<string, Record<string, string>> = {};
@@ -918,6 +922,12 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Made of Shadows": "Form Resistance",
     "Orb of Water": "Form Resistance",
     "Shield of Erasmus": "Form Resistance",
+    // Van Richten's Guide to Ravenloft and The Wild Beyond the Witchlight
+    "Arcane Defense": "Shield",
+    "Blink Step": "Teleport",
+    "Flaming Blade": "Illumination",
+    "Soul Light": "Illumination",
+    "Telekinetic Deflection": "Parry",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
