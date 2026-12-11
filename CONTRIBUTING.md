@@ -323,9 +323,9 @@ Older enrichers still contain some literal blocks, so do not copy one from a nei
 |---|---|
 | duration | `instantDuration()`, `permanentDuration()`, `specialDuration("Until the grapple ends")`, `activityDuration({ units: "minute", value: "1" })`, `durationPatch({ ... })` |
 | range | `selfRange()`, `touchRange()`, `feetRange("30")`, `specialRange("The creature hit")`, `activityRange({ units: "ft", value: "20", special: "Long range 60 feet" })`, `rangePatch({ ... })` |
-| target | `selfTarget()`, `creatureTarget("2")`, `activityTarget({ type: "creature", template: { type: "radius", size: "10" } })` |
+| target | `selfTarget()`, `creatureTarget("2")`, `activityTarget({ type: "creature", template: { type: "radius", size: "10" } })`, `targetPatch({ ... })` |
 | roll | `activityRoll({ formula: "1d6", name: "Misfortune" })`, `rollPatch({ ... })` |
-| save | `activitySave({ ability: "dex", dc: 15 })` |
+| save | `activitySave({ ability: "dex", dc: 15 })`, `activitySave({ ability: "wis", calculation: "spellcasting" })`, `savePatch({ ... })` |
 | uses | `limitedUses({ max: "1", period: "lr" })`, `limitedUses({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] })`, `usesPatch({ ... })` |
 
 Import them with a path relative to your file, for example `"../data/ActivityShapes"` from `item/` or `"../../data/ActivityShapes"` from `class/<class>/`.
@@ -334,7 +334,7 @@ A full builder writes the whole block, with dnd5e's defaults filled in.
 For duration, range and target that includes `override: true`, which marks the block as the activity's own, so dnd5e does not replace it with a spell's own duration, range or target, or with a weapon's own range.
 Blocks inside `data` are merged over what the parser already built.
 To change only some fields, use the `*Patch` builder, which writes only the fields you pass.
-For example, use `rangePatch({ value: "60" })` to keep a parsed `special`.
+For example, use `rangePatch({ value: "60" })` to keep a parsed `special`, or `savePatch({ ability: "con" })` to keep the parsed DC.
 Inside `data`, use `usesPatch` to change uses while keeping the `spent` count the parser read.
 `override.uses` and `build.usesOverride` replace the whole block, so a patch there drops the parsed count and recovery.
 
