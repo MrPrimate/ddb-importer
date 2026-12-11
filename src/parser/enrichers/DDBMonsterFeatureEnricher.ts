@@ -165,6 +165,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     if (MonsterEnrichers.Generic.Elusive.matches(text)) return "Elusive";
     if (MonsterEnrichers.Generic.GrappleInstead.matches(text)) return "Grapple Instead";
     if (MonsterEnrichers.Generic.SaveOnHit.matches(text)) return "Save On Hit";
+    if (MonsterEnrichers.Generic.NextAttackDisadvantage.matches(this.name ?? "", text)) return "Next Attack Disadvantage";
     return null;
   }
 
@@ -601,7 +602,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Deathly Stench": "Turn Start Aura Save",
     "Stench of Death": "Turn Start Aura Save",
     "Fear Aura": "Turn Start Aura Save",
-    "Lordly Presence": "Turn Start Aura Save",
+    "Lordly Presence": "Lordly Presence",
     "Annihilating Aura": "Turn Start Aura Save",
     "Rotting Presence": "Turn Start Aura Save",
     "Searing Presence": "Turn Start Aura Save",
@@ -961,6 +962,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Slaying Longbow": MonsterEnrichers.Generic.SlayingLongbow,
     "Tail Spike": MonsterEnrichers.Generic.TailSpike,
     "Save On Hit": MonsterEnrichers.Generic.SaveOnHit,
+    "Next Attack Disadvantage": MonsterEnrichers.Generic.NextAttackDisadvantage,
     "Form Damage Type": MonsterEnrichers.Generic.FormDamageType,
     "Wounded Fury": MonsterEnrichers.Generic.WoundedFury,
     "Panpipes": MonsterEnrichers.Generic.Panpipes,
@@ -1045,6 +1047,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Placed Zone": MonsterEnrichers.Generic.PlacedZone,
     "Summon Creatures": MonsterEnrichers.Generic.SummonCreatures,
     "Turn Start Aura Save": MonsterEnrichers.Generic.TurnStartAuraSave,
+    "Lordly Presence": MonsterEnrichers.Generic.LordlyPresence,
     "War Cry": MonsterEnrichers.Generic.WarCry,
     "Bolster": MonsterEnrichers.Generic.Bolster,
     "Fortify": MonsterEnrichers.Generic.Fortify,

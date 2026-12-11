@@ -14,6 +14,13 @@ import InfernalWound from "../../../src/parser/enrichers/monster/Generic/Inferna
 import FeyMelody from "../../../src/parser/enrichers/monster/Generic/FeyMelody";
 import StatusRider from "../../../src/parser/enrichers/monster/Generic/StatusRider";
 import StirgeBloodDrain from "../../../src/parser/enrichers/monster/Stirge/BloodDrain";
+import NextAttackDisadvantage from "../../../src/parser/enrichers/monster/Generic/NextAttackDisadvantage";
+import LordlyPresence from "../../../src/parser/enrichers/monster/Generic/LordlyPresence";
+import HalfDragonBreath from "../../../src/parser/enrichers/monster/HalfDragon/DragonsBreath";
+import HalfDragonClaw from "../../../src/parser/enrichers/monster/HalfDragon/Claw";
+import DeadlyAim from "../../../src/parser/enrichers/monster/BanditCrimeLord/DeadlyAim";
+import ToxicEscape from "../../../src/parser/enrichers/monster/Yochlol/ToxicEscape";
+import VowOfRevenge from "../../../src/parser/enrichers/monster/Revenant/VowOfRevenge";
 import BloodLeechBloodDrain from "../../../src/parser/enrichers/monster/BloodLeech/BloodDrain";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -23,7 +30,7 @@ beforeEach(() => setMockSettings({ "enable-ddb-macro-region-behaviors": true, "a
 
 beforeAll(() => installActivityConfigStubs());
 
-function feature<T extends _MonsterFeatureSupport>(
+function feature<T extends _MonsterFeatureSupport | LordlyPresence>(
   Enricher: new (options: ConstructorParameters<typeof DamageAura>[0]) => T,
   name: string,
   text: string,
@@ -469,6 +476,35 @@ describe("monster StatusRider", () => {
     expect(feature(StatusRider, "Repulsion Breath", "On a failed save, the creature is pushed 60 feet away from the dragon.").effects).toEqual([]);
   });
 
+  it("ends a rider of a minute or less on the turn edge its text names", () => {
+    const sourceStart = feature(StatusRider, "Faerie Dust", "Each creature in the cloud must succeed on a DC 13 Wisdom saving throw or have the Charmed condition until the start of the test sprite's next turn.");
+    expect(sourceStart.effects[0].options).toMatchObject({ durationSeconds: 60, expiry: "sourceStart" });
+    const targetEnd = feature(StatusRider, "Freezing Burst", "Failure: 10 (3d6) Cold damage, and the target's Speed is 0 until the end of its next turn.");
+    expect(targetEnd.effects[0].options).toMatchObject({ durationSeconds: 6, expiry: "targetEnd" });
+    // a day-long curse keeps its duration, whatever turn the text mentions
+    const curse = feature(StatusRider, "Restless Touch", "Failure: The target is cursed until the end of its next turn passes a day later.");
+    expect(curse.effects[0].options).toMatchObject({ durationSeconds: 86400 });
+    expect(curse.effects[0].options).not.toHaveProperty("expiry");
+  });
+
+  it("asks midi-qol for one rider where the monster picks or rolls which applies", () => {
+    const either = feature(StatusRider, "Faerie Dust", "Hit: 2 Radiant damage, and the target has the Charmed or Poisoned condition (the test sprite's choice) until the start of the test sprite's next turn.");
+    expect(either.effects).toHaveLength(2);
+    expect(either.activity).toMatchObject({ data: { midiProperties: { chooseEffects: true } }, primaryOnly: true });
+    // a pick-one name whose text leaves a single rider has nothing to choose between
+    const lone = feature(StatusRider, "Psychic Warp", "Hit: 9 (2d8) Psychic damage, and the target has the Charmed condition until the start of the test psion's next turn.");
+    expect(lone.effects).toHaveLength(1);
+    expect(lone.activity).toBeNull();
+    // a name outside the pick-one set is left alone
+    expect(feature(StatusRider, "Tendril", "Hit: 3 (1d6) Poison damage, and the target has the Poisoned condition until the end of its next turn.").activity).toBeNull();
+  });
+
+  it("reads Giggling Magic's die from the text", () => {
+    const dieOf = (text: string) => feature(StatusRider, "Giggling Magic", text).effects[0].changes?.map((change) => change.value);
+    expect(new Set(dieOf("Failure: The target giggles and rolls 1d8 whenever it makes an attack roll or ability check, subtracting the number rolled, until the end of its next turn."))).toEqual(new Set(["-1d8"]));
+    expect(new Set(dieOf("Failure: The target giggles until the end of its next turn."))).toEqual(new Set(["-1d6"]));
+  });
+
   it("names the effect without the feature's recharge suffix", () => {
     expect(feature(StatusRider, "Euphoria Breath (Recharge 5-6)", "Failure: The target has the Incapacitated condition until the end of its next turn.").effects[0].name)
       .toBe("Euphoria Breath: Incapacitated");
@@ -512,5 +548,123 @@ describe("ongoing damage with bare dice", () => {
   it("prefers averaged tokens when the text prints them", () => {
     const e = feature(OngoingDamage, "Spores", "Hit: 5 (1d6 + 2) piercing damage, and the target takes 3 (1d6) poison damage at the start of each of its turns. 1d6 fire damage.");
     expect(e.tokens.map((token) => token.type)).toEqual(["piercing", "poison"]);
+  });
+});
+
+describe("monster next-attack Disadvantage", () => {
+  const hit = "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage, and the target has Disadvantage on the next attack roll it makes before the end of its next turn.";
+
+  it("puts one Disadvantage on the hit, ending at the turn edge the text names", () => {
+    const e = feature(NextAttackDisadvantage, "Club", hit, { isAttack: true, isSave: false });
+    expect(e.effects).toHaveLength(1);
+    expect(e.effects[0]).toMatchObject({
+      name: "Club: Disadvantage",
+      activityTypesMatch: ["attack"],
+      options: { expiry: "targetEnd" },
+      daeSpecialDurations: ["1Attack"],
+    });
+    expect(e.effects[0].changes?.[0]).toMatchObject({ key: "attack", type: "dnd5e.advantage", value: "-1" });
+  });
+
+  it("rides on the save when one sits beside the hit, and reads the monster's turn edge", () => {
+    const text = "Hit: 5 (1d4 + 3) Slashing damage, and the target must make a DC 12 Constitution saving throw. On a failed save, the target has disadvantage on the next attack roll it makes before the start of the test cat's next turn.";
+    const e = feature(NextAttackDisadvantage, "Claw", text, { isAttack: true, isSave: true });
+    expect(e.effects[0]).toMatchObject({ activityTypesMatch: ["save"], options: { expiry: "sourceStart" } });
+  });
+
+  it("reads the possessive wording, on a hit and on a failed save", () => {
+    const hitText = "Hit: 6 (1d6 + 3) Piercing damage. The target has Disadvantage on its next attack roll before the start of the test scout's next turn.";
+    expect(feature(NextAttackDisadvantage, "Javelin", hitText, { isAttack: true }).effects[0])
+      .toMatchObject({ activityTypesMatch: ["attack"], options: { expiry: "sourceStart" } });
+    const saveText = "Failure: 7 (2d6) Psychic damage, and the creature has Disadvantage on its next attack roll before the end of the test merrow's next turn.";
+    expect(feature(NextAttackDisadvantage, "Taunt", saveText, { isSave: true }).effects[0])
+      .toMatchObject({ activityTypesMatch: ["save"], options: { expiry: "sourceEnd" } });
+    expect(NextAttackDisadvantage.matches("Saber", "Hit: 7 (1d8 + 3) slashing damage, and the target has disadvantage on their next attack roll made before the start of the test raider's next turn.")).toBe(true);
+    // with no end, or on more than attacks, it is left to the parser
+    expect(NextAttackDisadvantage.matches("Slam", "Hit: 10 (2d6 + 3) bludgeoning damage, and the target has disadvantage on their next attack roll.")).toBe(false);
+    expect(NextAttackDisadvantage.matches("Buzz", "it has disadvantage on its next attack roll, saving throw, or ability check.")).toBe(false);
+  });
+
+  it("reads a bare 'before X's next turn' as the start of it", () => {
+    const text = "Hit: 10 (1d6 + 7) Piercing damage, and the target has disadvantage on the next attack roll it makes before Testra's next turn.";
+    expect(feature(NextAttackDisadvantage, "Shortsword", text, { isAttack: true }).effects[0].options?.expiry).toBe("sourceStart");
+  });
+
+  it("matches only the next-attack wording", () => {
+    expect(NextAttackDisadvantage.matches("Club", hit)).toBe(true);
+    // Vicious Mockery has its own generic
+    expect(NextAttackDisadvantage.matches("Vicious Mockery (Cantrip)", hit)).toBe(false);
+    // a pick from a list of riders is left to the parser
+    expect(NextAttackDisadvantage.matches("Longbow", `${hit} The test knight can apply one of the following masteries.`)).toBe(false);
+    // Disadvantage on more than attacks, or only this turn
+    expect(NextAttackDisadvantage.matches("Gaze", "Failure: The target has disadvantage on the next attack roll, ability check, or saving throw it makes before the start of the test automaton's next turn.")).toBe(false);
+    expect(NextAttackDisadvantage.matches("Shrapnel", "On a failed save, the creature has disadvantage on the next attack roll it makes this turn.")).toBe(false);
+  });
+});
+
+describe("Animal Lord Lordly Presence", () => {
+  const lead = "Wisdom Saving Throw: DC 14, any enemy that starts its turn in a 20-foot Emanation originating from the test monarch. Failure, by variant: ";
+  const captivated = "Captivated. Charmed, and so Incapacitated, until the end of its next turn. ";
+  const fearful = "Fearful. Frightened until the end of its next turn. ";
+  const mired = "Mired. 7 (2d6) Psychic damage, then a d4 off its saving throws until the end of its next turn.";
+
+  it("gives the base stat block an activity per option, used on a failed save, and a save that rolls nothing", () => {
+    const e = feature(LordlyPresence, "Lordly Presence", `${lead}${captivated}${fearful}${mired}`, { isSave: true });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.activity).toMatchObject({ removeDamageParts: true });
+    const options = e.additionalActivities.filter((activity) => ["Captivated", "Fearful", "Mired"].includes(activity.init?.name ?? ""));
+    expect(options.map((activity) => [activity.init?.name, activity.init?.type])).toEqual([["Captivated", "utility"], ["Fearful", "utility"], ["Mired", "damage"]]);
+    for (const activity of options) expect(activity.init?.id).toHaveLength(16);
+    expect(options[2].build?.damageParts).toMatchObject([{ number: 2, denomination: 6, types: ["psychic"] }]);
+    expect(e.effects.map((effect) => [effect.name, effect.activityMatch])).toEqual([
+      ["Captivated: Charmed and Incapacitated", "Captivated"],
+      ["Fearful: Frightened", "Fearful"],
+      ["Mired: Bewildered", "Mired"],
+    ]);
+    for (const effect of e.effects) expect(effect.options).toMatchObject({ expiry: "targetEnd" });
+    expect(e.effects[2].changes?.[0]).toMatchObject({ key: "system.rolls.ability.save.bonus", value: "-1d4" });
+  });
+
+  it("puts a variant's one option on its save", () => {
+    const e = feature(LordlyPresence, "Lordly Presence", `${lead}${fearful}`, { isSave: true });
+    expect(e.effects.map((effect) => [effect.statuses, effect.activityTypesMatch])).toEqual([[["Frightened"], ["save"]]]);
+    expect(e.activity).not.toHaveProperty("removeDamageParts");
+    expect(e.additionalActivities.map((activity) => activity.init?.name)).not.toContain("Fearful");
+  });
+});
+
+describe("MM 2024 monster enrichers", () => {
+  it("offers the half-dragon's chosen damage types on its breath and claw", () => {
+    const breath = feature(HalfDragonBreath, "Dragon's Breath (Recharge 5-6)", "The test drake breathes on everything in a 15-foot cone, which saves (DC 12) or takes 21 (6d6) damage of the type chosen for the Draconic Origin trait, half as much on a success.");
+    expect((breath.activity?.data as { damage?: unknown } | undefined)?.damage).toMatchObject({
+      onSave: "half",
+      parts: [{ number: 6, denomination: 6, types: ["acid", "cold", "fire", "lightning", "poison"] }],
+    });
+    const claw = feature(HalfDragonClaw, "Claw", "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Piercing damage plus 3 (1d6) damage of the type chosen for the Draconic Origin trait.");
+    expect((claw.activity?.data as { damage?: { parts?: unknown } } | undefined)?.damage?.parts).toMatchObject([{ number: 1, denomination: 6, types: ["acid", "cold", "fire", "lightning", "poison"] }]);
+    expect(feature(HalfDragonClaw, "Claw", "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Piercing damage.").activity).toBeNull();
+  });
+
+  it("gives the crime lord's aim Advantage on its next attack and the hit's extra roll", () => {
+    const e = feature(DeadlyAim, "Deadly Aim", "For its next attack this turn the test thug rolls with Advantage. On a hit, that attack deals an extra 14 (4d6) Poison damage.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetType: "self", activationType: "bonus" });
+    expect(e.effects[0]).toMatchObject({ activityTypesMatch: ["utility"], daeSpecialDurations: ["1Attack"], options: { expiry: "turnEnd" } });
+    expect(e.effects[0].changes?.[0]).toMatchObject({ key: "attack", type: "dnd5e.advantage", value: "1" });
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Extra Damage", type: "damage" });
+    expect(extra.init?.id).toHaveLength(16);
+    expect(extra.build).toMatchObject({ allowCritical: true, damageParts: [{ number: 4, denomination: 6, types: ["poison"] }] });
+  });
+
+  it("puts the yochlol's escape save around its arrival space", () => {
+    const e = feature(ToxicEscape, "Toxic Escape", "The test demon teleports up to 30 feet. Constitution Saving Throw: DC 15, each creature within 5 feet of its destination space.");
+    expect(e.activity.data).toMatchObject({ range: { units: "self" }, target: { template: { type: "radius", size: "5" } } });
+  });
+
+  it("curses the revenant's quarry with no duration", () => {
+    const e = feature(VowOfRevenge, "Vow of Revenge (1/Day)", "The test revenant curses one creature it can see within 30 feet of itself.");
+    expect(e.effects[0]).toMatchObject({ statuses: ["Cursed"], activityTypesMatch: ["utility"] });
+    expect(e.effects[0].options).not.toHaveProperty("durationSeconds");
   });
 });

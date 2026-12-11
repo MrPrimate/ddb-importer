@@ -1,4 +1,5 @@
 import { ACTOR } from "../../../../config/dictionary/actor/actor";
+import DDBDescriptions from "../../../lib/DDBDescriptions";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 
@@ -6,6 +7,12 @@ interface IStatusRider {
   name: string;
   statuses?: string[];
   changes?: IActiveEffectChangeData[];
+  /** Changes whose values the stat block prints ("rolls 1d6", "rolls 1d8"), read from its text. */
+  textChanges?: (text: string) => IActiveEffectChangeData[];
+  /**
+   * How long a rider with no turn edge of its own lasts. A rider lasting a minute or less ends on
+   * the turn edge its text names ("until the start of the pixie's next turn"), where it names one.
+   */
   durationSeconds?: number | null;
   /** A turn-edge end, such as the start of the monster's next turn (`sourceStart`). */
   expiry?: T5eEffectExpiry;
@@ -114,15 +121,19 @@ export default class StatusRider extends _MonsterFeatureSupport {
       "Second Roar": [{ name: "Deafened, Frightened and Paralyzed", statuses: ["Deafened", "Frightened", "Paralyzed"], durationSeconds: 60 }],
       "Third Roar": [{ name: "Prone", statuses: ["Prone"] }],
       "Freezing Burst": [{ name: "Speed 0", changes: [C.movementMultiplierChange("0")], durationSeconds: 6, only2024: true }],
+      // the die grows with the dragon: 1d6 for the adult, 1d8 for the ancient
       "Giggling Magic": [{
         name: "Giggling",
-        changes: [
-          C.unsignedAddChange("-1d6", 20, "system.rolls.ability.check.bonus"),
-          C.unsignedAddChange("-1d6", 20, "system.rolls.attack.msak.bonus"),
-          C.unsignedAddChange("-1d6", 20, "system.rolls.attack.mwak.bonus"),
-          C.unsignedAddChange("-1d6", 20, "system.rolls.attack.rsak.bonus"),
-          C.unsignedAddChange("-1d6", 20, "system.rolls.attack.rwak.bonus"),
-        ],
+        textChanges: (text) => {
+          const die = `-${(/\brolls (\d+d\d+) whenever\b/i).exec(text)?.[1] ?? "1d6"}`;
+          return [
+            C.unsignedAddChange(die, 20, "system.rolls.ability.check.bonus"),
+            C.unsignedAddChange(die, 20, "system.rolls.attack.msak.bonus"),
+            C.unsignedAddChange(die, 20, "system.rolls.attack.mwak.bonus"),
+            C.unsignedAddChange(die, 20, "system.rolls.attack.rsak.bonus"),
+            C.unsignedAddChange(die, 20, "system.rolls.attack.rwak.bonus"),
+          ];
+        },
         durationSeconds: 60,
       }],
       // 2024 speed penalties; the 2014 Ice Spear is a save with its own duration, left to the parser
@@ -133,8 +144,8 @@ export default class StatusRider extends _MonsterFeatureSupport {
       "Inferno Blast": [{ name: "Exhaustion", statuses: ["Exhaustion:1"], durationSeconds: null }],
       "Invitation": [{ name: "Total Cover", statuses: ["coverTotal"], requires: /Total Cover/i }],
       "Majestic Song": [
-        { name: "Charmed", statuses: ["Charmed"] },
-        { name: "Frightened", statuses: ["Frightened"] },
+        { name: "Charmed", statuses: ["Charmed"], durationSeconds: 6 },
+        { name: "Frightened", statuses: ["Frightened"], durationSeconds: 6 },
       ],
       "Misty Escape": [{ name: "Paralyzed", statuses: ["Paralyzed"], durationSeconds: null, description: "Paralyzed in the resting place until it regains at least 1 hit point." }],
       "Mucus Cloud": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null }],
@@ -147,7 +158,7 @@ export default class StatusRider extends _MonsterFeatureSupport {
       "Rapport Spores": [{ name: "Telepathy 30 ft", changes: [C.upgradeChange("30", 20, "system.traits.languages.communication.telepathy.value")], durationSeconds: 3600 }],
       "Ravage": [{ name: "Prone", statuses: ["Prone"], requires: /Prone condition/i }],
       "Repulsion Breath": [{ name: "Prone", statuses: ["Prone"] }],
-      "Restless Touch": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null }],
+      "Restless Touch": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: 86400 }],
       "Rotting Fist": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: null }],
       "Scorching Sands": [{ name: "Half Speed", changes: [C.movementMultiplierChange("0.5")], durationSeconds: 6, only2024: true }],
       "Shadowy Teleport": [{ name: "Invisible", statuses: ["Invisible"], durationSeconds: 60 }],
@@ -333,17 +344,31 @@ export default class StatusRider extends _MonsterFeatureSupport {
     return `${this.riderKey}: ${rider.name}`;
   }
 
+  /**
+   * Riders of which the target takes one, picked by the monster ("the Charmed or Frightened
+   * condition (performer's choice)") or rolled (the slaad's d4): midi-qol, which applies every effect
+   * an activity links, asks for the one instead.
+   */
+  static #ALTERNATIVES = new Set(["Chaos Blade", "Chaos Claw", "Chaos Staff", "Faerie Dust", "Majestic Song", "Psychic Warp"]);
+
   override get activity(): IDDBActivityData | null {
     if (!this.#needsActivity) {
       // the table entry is checked first: reading `riders` can ask the parser for its save
       // sections, which reads this activity hint back (BurningRider)
       const shapesActivity = (rider: IStatusRider) => !rider.self && (!!rider.condition || !!rider.emanation);
-      if (!this.riderEntry.some(shapesActivity)) return null;
-      const rider = this.riders.find(shapesActivity);
-      if (!rider) return null;
+      const alternatives = StatusRider.#ALTERNATIVES.has(this.riderKey);
+      if (!alternatives && !this.riderEntry.some(shapesActivity)) return null;
+      const riders = this.riders;
+      const chooses = alternatives && riders.length > 1;
+      const rider = riders.find(shapesActivity);
+      if (!rider && !chooses) return null;
+      const data = {
+        ...(rider?.emanation ? this.emanation(rider.emanation) : {}),
+        ...(chooses ? { midiProperties: { chooseEffects: true } } : {}),
+      };
       return {
-        ...(rider.condition ? { activationCondition: rider.condition } : {}),
-        ...(rider.emanation ? { data: this.emanation(rider.emanation) } : {}),
+        ...(rider?.condition ? { activationCondition: rider.condition } : {}),
+        ...(Object.keys(data).length > 0 ? { data } : {}),
         primaryOnly: true,
       };
     }
@@ -384,23 +409,36 @@ export default class StatusRider extends _MonsterFeatureSupport {
     return this.riders.length > 0;
   }
 
+  /**
+   * The turn edge a rider ends on: its own, else for a rider lasting a minute or less the one its
+   * text names. A rider with no duration (Prone) has no edge, even beside a timed one.
+   */
+  #expiry(rider: IStatusRider): T5eEffectExpiry | null {
+    if (rider.expiry) return rider.expiry;
+    if (!rider.durationSeconds || rider.durationSeconds > 60) return null;
+    return DDBDescriptions.nextTurnExpiry(this.text)?.expiry ?? null;
+  }
+
   override get effects(): IDDBEffectHint[] {
     // an attack with a save beside it ("Hit: ... Constitution Saving Throw: DC 15. Failure: The
     // target is cursed") imposes the rider on the failed save, never on the hit
     const onSave = !!(this.parser.isAttack && this.parser.isSave);
-    return this.riders.map((rider) => ({
-      name: `${this.riderKey}: ${rider.name}`,
-      ...(rider.self
-        ? { activityMatch: this.selfName(rider) }
-        : onSave ? { activityTypesMatch: [DDBEnricherData.ACTIVITY_TYPES.SAVE] } : {}),
-      statuses: rider.statuses,
-      changes: rider.changes,
-      options: {
-        ...(rider.durationSeconds !== undefined ? { durationSeconds: rider.durationSeconds } : {}),
-        ...(rider.expiry ? { expiry: rider.expiry } : {}),
-        ...(rider.description ? { description: rider.description } : {}),
-      },
-    }));
+    return this.riders.map((rider) => {
+      const expiry = this.#expiry(rider);
+      return {
+        name: `${this.riderKey}: ${rider.name}`,
+        ...(rider.self
+          ? { activityMatch: this.selfName(rider) }
+          : onSave ? { activityTypesMatch: [DDBEnricherData.ACTIVITY_TYPES.SAVE] } : {}),
+        statuses: rider.statuses,
+        changes: rider.textChanges ? rider.textChanges(this.text) : rider.changes,
+        options: {
+          ...(rider.durationSeconds !== undefined ? { durationSeconds: rider.durationSeconds } : {}),
+          ...(expiry ? { expiry } : {}),
+          ...(rider.description ? { description: rider.description } : {}),
+        },
+      };
+    });
   }
 
 }
