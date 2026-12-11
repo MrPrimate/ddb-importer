@@ -310,6 +310,72 @@ Two common variations:
 - Conditional max. Metamagic Adept (`src/parser/enrichers/feat/MetamagicAdept.ts`) checks whether the character already has Font of Magic and only generates uses when they do not, so a Sorcerer does not get a duplicate pool.
 - Class resources. Monk's Focus (`src/parser/enrichers/class/monk/MonksFocus.ts`) uses `type: "class"`, `name: "Focus Points"`, a scale value for `max` and `period: "sr"` to track the focus point pool shared across several activities.
 
+When there is no DDB action to read the spent count from, build the uses with `limitedUses` (see the next section).
+
+### Activity data blocks: use the builders
+
+Do not write a duration, range, target, roll, save or uses block as an object literal.
+Use the builders in `src/parser/enrichers/data/ActivityShapes.ts`, which return the shapes dnd5e stores.
+If dnd5e changes its activity data model, only that file changes, not every enricher.
+Older enrichers still contain some literal blocks, so do not copy one from a neighbour.
+
+| Block | Builders |
+|---|---|
+| duration | `instantDuration()`, `permanentDuration()`, `specialDuration("Until the grapple ends")`, `activityDuration({ units: "minute", value: "1" })`, `durationPatch({ ... })` |
+| range | `selfRange()`, `touchRange()`, `feetRange("30")`, `specialRange("The creature hit")`, `activityRange({ units: "ft", value: "20", special: "Long range 60 feet" })`, `rangePatch({ ... })` |
+| target | `selfTarget()`, `creatureTarget("2")`, `activityTarget({ type: "creature", template: { type: "radius", size: "10" } })` |
+| roll | `activityRoll({ formula: "1d6", name: "Misfortune" })`, `rollPatch({ ... })` |
+| save | `activitySave({ ability: "dex", dc: 15 })` |
+| uses | `limitedUses({ max: "1", period: "lr" })`, `limitedUses({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] })`, `usesPatch({ ... })` |
+
+Import them with a path relative to your file, for example `"../data/ActivityShapes"` from `item/` or `"../../data/ActivityShapes"` from `class/<class>/`.
+
+A full builder writes the whole block, with dnd5e's defaults filled in.
+For duration, range and target that includes `override: true`, which marks the block as the activity's own, so dnd5e does not replace it with a spell's own duration, range or target, or with a weapon's own range.
+Blocks inside `data` are merged over what the parser already built.
+To change only some fields, use the `*Patch` builder, which writes only the fields you pass.
+For example, use `rangePatch({ value: "60" })` to keep a parsed `special`.
+Use `usesPatch` to change uses while keeping the `spent` count the parser read.
+
+Two activity settings have their own hint fields instead of a `data` entry:
+
+- `requireMagic: true` hides the activity until the item is attuned.
+  dnd5e derives its attunement gate from this field.
+  On an item that requires attunement, every activity except a weapon's attack gets `requireMagic: true` by default.
+  Use `requireMagic: false` for an activity that has to work unattuned, such as a curse or an attunement ritual.
+- `midiOtherActivityCompatible: false` stops midi-qol from running this activity after every attack hit with the item.
+  A utility, check or save that sits beside a weapon attack on the same item usually needs it.
+
+Bracer of Flying Daggers, at `src/parser/enrichers/item/BracerOfFlyingDaggers.ts` (trimmed):
+
+```ts
+import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRange, instantDuration } from "../data/ActivityShapes";
+
+export default class BracerOfFlyingDaggers extends DDBEnricherData {
+
+  override get type(): IDDBActivityType {
+    return DDBEnricherData.ACTIVITY_TYPES.ATTACK;
+  }
+
+  override get activity(): IDDBActivityData {
+    return {
+      name: "Hurl Dagger",
+      requireMagic: true,
+      data: {
+        attack: { ability: "dex", type: { value: "ranged", classification: "weapon" } },
+        range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
+        duration: instantDuration(),
+      },
+    };
+  }
+
+}
+```
+
+The helpers in `src/parser/enrichers/item/_ItemActivities.ts` (`itemProperty`, `itemFeature`, `itemActivity` and others) build whole item activities from a few options and already use the builders.
+Check them before building an item activity by hand.
+
 ## Common patterns and gotchas
 
 These come up constantly once you start writing enrichers.
